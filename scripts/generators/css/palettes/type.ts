@@ -22,5 +22,5 @@ export default async function generateColorPalettesType(palettes: string[]) {
   await mkdir(dirname(fileToGenerate), { recursive: true });
   await writeFile(fileToGenerate, colorPalettesTypeContent, "utf-8");
 
-  console.log("Successful generate", fileToGenerate);
+  console.log("Successful generate CSS types ->", fileToGenerate);
 }

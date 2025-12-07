@@ -1,5 +1,11 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, relative, resolve } from "node:path";
+
+import {
+  cssMainFileDirectoryPath,
+  cssMainFilePath,
+  generateDirectory,
+} from "./_.ts";
 
 const STATE_PREFIX_MAP = new Map([
   ["default", ""],
@@ -40,13 +46,7 @@ export default async function generatePalettesStyles(
   states: string[],
   palettes: string[]
 ) {
-  const fileToGenerate = resolve(
-    process.cwd(),
-    "app",
-    "constants",
-    "color",
-    fileName
-  );
+  const fileToGenerate = resolve(generateDirectory, fileName);
 
   const palettesFormatted = palettes
     .map((p) => {
@@ -65,5 +65,30 @@ export default async function generatePalettesStyles(
   await mkdir(dirname(fileToGenerate), { recursive: true });
   await writeFile(fileToGenerate, content, "utf-8");
 
-  console.log("Successful generate", fileToGenerate);
+  let mainCssFileContent = await readFile(cssMainFilePath, "utf-8");
+  const relativeCssMainToGenerated = relative(
+    cssMainFileDirectoryPath,
+    fileToGenerate
+  );
+
+  if (!mainCssFileContent.includes(relativeCssMainToGenerated)) {
+    const insertAfter = '@import "tailwindcss";';
+    const insertContent = `@source "${relativeCssMainToGenerated}";`;
+
+    const toInsert = [
+      mainCssFileContent.substring(
+        0,
+        mainCssFileContent.indexOf(insertAfter) + insertAfter.length
+      ),
+      "\n",
+      insertContent,
+      mainCssFileContent.substring(
+        mainCssFileContent.indexOf(insertAfter) + insertAfter.length
+      ),
+    ].join("");
+
+    await writeFile(cssMainFilePath, toInsert, "utf-8");
+  }
+
+  console.log("Successful generate CSS classes -> ", fileToGenerate);
 }

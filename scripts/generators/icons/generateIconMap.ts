@@ -35,5 +35,5 @@ export default async function () {
   await mkdir(dirname(toWritePath), { recursive: true });
   await writeFile(toWritePath, toWriteContent, "utf-8");
 
-  console.log(`Successful generate ${toWritePath}`);
+  console.log("Successful generate icons types ->", toWritePath);
 }

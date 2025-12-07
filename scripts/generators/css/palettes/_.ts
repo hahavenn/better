@@ -5,11 +5,33 @@ import generateColorPalettesType from "./type.ts";
 import generateColorEntity from "./entity.ts";
 import generatePalettesStyles from "./styles.ts";
 
+export const generateDirectory = resolve(
+  process.cwd(),
+  "app",
+  "constants",
+  "color"
+);
+
+export const cssVariablesFilePath = resolve(
+  process.cwd(),
+  "app",
+  "assets",
+  "css",
+  "colors",
+  "index.css"
+);
+
+export const cssMainFileDirectoryPath = resolve(
+  process.cwd(),
+  "app",
+  "assets",
+  "css"
+);
+
+export const cssMainFilePath = resolve(cssMainFileDirectoryPath, "main.css");
+
 export default async function runPalettesGenerators() {
-  const cssContent = await readFile(
-    resolve(process.cwd(), "app", "assets", "css", "colors", "index.css"),
-    "utf-8"
-  );
+  const cssContent = await readFile(cssVariablesFilePath, "utf-8");
 
   // const cssVars = cssContent.match(
   //   /--plt-[a-zA-Z]+-[a-zA-Z]+-[a-zA-Z]+-[a-zA-Z]+/g
@@ -54,7 +76,7 @@ export default async function runPalettesGenerators() {
   ].filter((s) => s !== undefined);
   // console.log("states", states);
 
-  generateColorPalettesType(palettes);
-  generateColorEntity(entities, themes, states, palettes);
-  generatePalettesStyles(entities, themes, states, palettes);
+  await generateColorPalettesType(palettes);
+  await generateColorEntity(entities, themes, states, palettes);
+  await generatePalettesStyles(entities, themes, states, palettes);
 }

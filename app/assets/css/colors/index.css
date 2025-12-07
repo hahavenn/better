@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* red */
-@theme inline {
+@theme static {
   --plt-red-border-light-default: var(--color-red-400);
   --plt-red-border-dark-default: var(--color-red-500);
   --plt-red-border-light-hover: var(--color-red-500);
@@ -40,7 +40,7 @@
 }
 
 /* orange */
-@theme inline {
+@theme static {
   --plt-orange-border-light-default: var(--color-orange-400);
   --plt-orange-border-dark-default: var(--color-orange-500);
   --plt-orange-border-light-hover: var(--color-orange-500);
@@ -79,7 +79,7 @@
 }
 
 /* amber */
-@theme inline {
+@theme static {
   --plt-amber-border-light-default: var(--color-amber-400);
   --plt-amber-border-dark-default: var(--color-amber-500);
   --plt-amber-border-light-hover: var(--color-amber-500);
@@ -118,7 +118,7 @@
 }
 
 /* yellow */
-@theme inline {
+@theme static {
   --plt-yellow-border-light-default: var(--color-yellow-400);
   --plt-yellow-border-dark-default: var(--color-yellow-500);
   --plt-yellow-border-light-hover: var(--color-yellow-500);
@@ -157,7 +157,7 @@
 }
 
 /* lime */
-@theme inline {
+@theme static {
   --plt-lime-border-light-default: var(--color-lime-400);
   --plt-lime-border-dark-default: var(--color-lime-500);
   --plt-lime-border-light-hover: var(--color-lime-500);
@@ -196,7 +196,7 @@
 }
 
 /* green */
-@theme inline {
+@theme static {
   --plt-green-border-light-default: var(--color-green-400);
   --plt-green-border-dark-default: var(--color-green-500);
   --plt-green-border-light-hover: var(--color-green-500);
@@ -235,7 +235,7 @@
 }
 
 /* emerald */
-@theme inline {
+@theme static {
   --plt-emerald-border-light-default: var(--color-emerald-400);
   --plt-emerald-border-dark-default: var(--color-emerald-500);
   --plt-emerald-border-light-hover: var(--color-emerald-500);
@@ -274,7 +274,7 @@
 }
 
 /* teal */
-@theme inline {
+@theme static {
   --plt-teal-border-light-default: var(--color-teal-400);
   --plt-teal-border-dark-default: var(--color-teal-500);
   --plt-teal-border-light-hover: var(--color-teal-500);
@@ -313,7 +313,7 @@
 }
 
 /* cyan */
-@theme inline {
+@theme static {
   --plt-cyan-border-light-default: var(--color-cyan-400);
   --plt-cyan-border-dark-default: var(--color-cyan-500);
   --plt-cyan-border-light-hover: var(--color-cyan-500);
@@ -352,7 +352,7 @@
 }
 
 /* sky */
-@theme inline {
+@theme static {
   --plt-sky-border-light-default: var(--color-sky-400);
   --plt-sky-border-dark-default: var(--color-sky-500);
   --plt-sky-border-light-hover: var(--color-sky-500);
@@ -391,7 +391,7 @@
 }
 
 /* blue */
-@theme inline {
+@theme static {
   --plt-blue-border-light-default: var(--color-blue-400);
   --plt-blue-border-dark-default: var(--color-blue-500);
   --plt-blue-border-light-hover: var(--color-blue-500);
@@ -430,7 +430,7 @@
 }
 
 /* indigo */
-@theme inline {
+@theme static {
   --plt-indigo-border-light-default: var(--color-indigo-400);
   --plt-indigo-border-dark-default: var(--color-indigo-500);
   --plt-indigo-border-light-hover: var(--color-indigo-500);
@@ -469,7 +469,7 @@
 }
 
 /* violet */
-@theme inline {
+@theme static {
   --plt-violet-border-light-default: var(--color-violet-400);
   --plt-violet-border-dark-default: var(--color-violet-500);
   --plt-violet-border-light-hover: var(--color-violet-500);
@@ -508,7 +508,7 @@
 }
 
 /* purple */
-@theme inline {
+@theme static {
   --plt-purple-border-light-default: var(--color-purple-400);
   --plt-purple-border-dark-default: var(--color-purple-500);
   --plt-purple-border-light-hover: var(--color-purple-500);
@@ -547,7 +547,7 @@
 }
 
 /* fuchsia */
-@theme inline {
+@theme static {
   --plt-fuchsia-border-light-default: var(--color-fuchsia-400);
   --plt-fuchsia-border-dark-default: var(--color-fuchsia-500);
   --plt-fuchsia-border-light-hover: var(--color-fuchsia-500);
@@ -586,7 +586,7 @@
 }
 
 /* pink */
-@theme inline {
+@theme static {
   --plt-pink-border-light-default: var(--color-pink-400);
   --plt-pink-border-dark-default: var(--color-pink-500);
   --plt-pink-border-light-hover: var(--color-pink-500);
@@ -625,7 +625,7 @@
 }
 
 /* rose */
-@theme inline {
+@theme static {
   --plt-rose-border-light-default: var(--color-rose-400);
   --plt-rose-border-dark-default: var(--color-rose-500);
   --plt-rose-border-light-hover: var(--color-rose-500);
@@ -664,7 +664,7 @@
 }
 
 /* slate */
-@theme inline {
+@theme static {
   --plt-slate-border-light-default: var(--color-slate-400);
   --plt-slate-border-dark-default: var(--color-slate-500);
   --plt-slate-border-light-hover: var(--color-slate-500);
@@ -703,7 +703,7 @@
 }
 
 /* gray */
-@theme inline {
+@theme static {
   --plt-gray-border-light-default: var(--color-gray-400);
   --plt-gray-border-dark-default: var(--color-gray-500);
   --plt-gray-border-light-hover: var(--color-gray-500);
@@ -742,7 +742,7 @@
 }
 
 /* zinc */
-@theme inline {
+@theme static {
   --plt-zinc-border-light-default: var(--color-zinc-400);
   --plt-zinc-border-dark-default: var(--color-zinc-500);
   --plt-zinc-border-light-hover: var(--color-zinc-500);
@@ -781,7 +781,7 @@
 }
 
 /* neutral */
-@theme inline {
+@theme static {
   --plt-neutral-border-light-default: var(--color-neutral-400);
   --plt-neutral-border-dark-default: var(--color-neutral-500);
   --plt-neutral-border-light-hover: var(--color-neutral-500);
@@ -820,7 +820,7 @@
 }
 
 /* stone */
-@theme inline {
+@theme static {
   --plt-stone-border-light-default: var(--color-stone-400);
   --plt-stone-border-dark-default: var(--color-stone-500);
   --plt-stone-border-light-hover: var(--color-stone-500);
