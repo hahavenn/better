@@ -73,10 +73,11 @@
         type="button"
       >
         <UiIcon
-          :icon="'expand'"
           :palette="palette"
           :rotateDeg="isSubStepsExpanded ? -180 : 0"
-        />
+        >
+          <Expand />
+        </UiIcon>
       </button>
       <button
         @click="addBtnClickHandler"
@@ -90,10 +91,11 @@
         type="button"
       >
         <UiIcon
-          :icon="'add'"
           :palette="palette"
           :rotateDeg="isEnterNewSubStepVisible ? 45 : 0"
-        />
+        >
+          <Add />
+        </UiIcon>
       </button>
     </div>
   </li>
@@ -115,6 +117,8 @@ import type { UserGoalStep } from "~~/shared/types/goal";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
+import Expand from "~/components/ui/Icon/icons/Expand.vue";
+import Add from "~/components/ui/Icon/icons/Add.vue";
 
 const UserGoalSubStep = defineAsyncComponent(
   () => import("./UserGoalSubStep.vue")

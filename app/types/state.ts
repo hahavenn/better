@@ -5,6 +5,7 @@ export type StateTypes =
   | "default"
   | "hover"
   | "active"
+  | "press"
   | "focus"
   | "disabled"
   | "visited"

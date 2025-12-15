@@ -27,7 +27,6 @@
       :style="inputStyles"
     />
     <button
-      v-if="icon !== undefined"
       @click.prevent="emit('submit')"
       :type="buttonType"
       class="border-l-solid absolute top-(--size) right-(--size) flex w-8 cursor-pointer items-center justify-center border-t-0 border-r-0 border-b-0 border-l-(length:--size)"
@@ -35,10 +34,11 @@
       :style="buttonStyles"
     >
       <UiIcon
-        :icon
         :palette
         :state="iconState"
-      />
+      >
+        <slot name="icon"></slot>
+      </UiIcon>
     </button>
   </form>
 </template>
@@ -102,9 +102,6 @@ const autocapitalize = computed(() =>
 
 const buttonType = computed(() =>
   props.preset ? InputUIPresets[props.preset].buttonType : props.buttonType
-);
-const icon = computed(() =>
-  props.preset ? InputUIPresets[props.preset].icon : props.icon
 );
 
 const isDarkTheme = useDark();

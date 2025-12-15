@@ -17,6 +17,17 @@
 
           <template #fallback></template>
         </ClientOnly>
+
+        <div class="flex w-full flex-row justify-end">
+          <UiLink :preset="'auth'">
+            <UiIconText :icon="'login'">
+              <template #icon>
+                <Login />
+              </template>
+              <template #text>Login</template>
+            </UiIconText>
+          </UiLink>
+        </div>
       </div>
     </UiContainer>
   </header>
@@ -24,6 +35,7 @@
 
 <script lang="ts" setup>
 import AppSearch from "~/components/app/Search/AppSearch.vue";
+import Login from "~/components/ui/Icon/icons/Login.vue";
 </script>
 
 <style scoped></style>

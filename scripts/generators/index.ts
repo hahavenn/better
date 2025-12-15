@@ -1,6 +1,5 @@
 import runCssGenerators from "./css/index.ts";
-import generateIconMap from "./icons/generateIconMap.ts";
 
-const generatorsToRun = [runCssGenerators, generateIconMap];
+const generatorsToRun = [runCssGenerators];
 
 generatorsToRun.forEach((g) => g());

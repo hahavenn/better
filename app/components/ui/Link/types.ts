@@ -1,12 +1,5 @@
 import type { LinkRelAttribute } from "~/types/linkRelAttribute";
-
-/**
- * All possible link types' presets in project, that can be re-used
- *
- * @description
- * - `home`: represents link to home page of project (root /)
- */
-export type LinkPresets = "home";
+import type { LinkPresets } from "./presets";
 
 export type LinkUIProps = {
   /**

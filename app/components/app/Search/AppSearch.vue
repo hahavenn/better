@@ -7,11 +7,17 @@
     <UiInput
       v-model="searchValue"
       :preset="'search'"
-    />
+    >
+      <template #icon>
+        <Search />
+      </template>
+    </UiInput>
   </form>
 </template>
 
 <script lang="ts" setup>
+import Search from "~/components/ui/Icon/icons/Search.vue";
+
 const searchValue = shallowRef("");
 </script>
 
