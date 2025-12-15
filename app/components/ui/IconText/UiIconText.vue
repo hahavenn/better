@@ -3,7 +3,10 @@
     ref="wrpElRef"
     class="flex flex-row items-center gap-1"
   >
-    <UiIcon :fill="color">
+    <UiIcon
+      v-if="$slots['icon']"
+      :fill="color"
+    >
       <slot name="icon"></slot>
     </UiIcon>
     <span

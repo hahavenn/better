@@ -27,6 +27,7 @@
       :style="inputStyles"
     />
     <button
+      v-if="$slots['icon']"
       @click.prevent="emit('submit')"
       :type="buttonType"
       class="border-l-solid absolute top-(--size) right-(--size) flex w-8 cursor-pointer items-center justify-center border-t-0 border-r-0 border-b-0 border-l-(length:--size)"
