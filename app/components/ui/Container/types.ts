@@ -34,7 +34,7 @@ export type UiContainerProps = {
   noShrink?: boolean;
 
   /**
-   * Does container should be responsive to media-query
+   * Does container should be responsive to media-query, used with `attachedTo` combination
    */
   responsive?: boolean;
 
