@@ -25,6 +25,7 @@ function formatStates(
   themes: string[]
 ) {
   return states
+    .filter((s) => STATE_PREFIX_MAP.has(s))
     .map((s) => {
       const themeFormatted = themes
         .map((t) => {

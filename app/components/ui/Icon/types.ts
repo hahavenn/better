@@ -2,7 +2,7 @@ import type { StateTypes } from "~/types/state";
 
 export type IconState = Extract<
   StateTypes,
-  "default" | "hover" | "focus" | "disabled" | "active"
+  "default" | "hover" | "focus" | "disabled" | "active" | "press"
 >;
 
 export type IconProps = {
