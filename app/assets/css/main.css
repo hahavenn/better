@@ -35,14 +35,10 @@
   @apply underline hover:text-neutral-600 dark:hover:text-neutral-400;
 }
 
-html {
-  @apply h-fit w-full;
-}
-
 body {
-  @apply h-fit w-full bg-neutral-200 dark:bg-neutral-950;
+  @apply bg-neutral-200 dark:bg-neutral-950;
 }
 
 #__better {
-  @apply flex h-fit w-full flex-col items-center justify-start gap-2.5 pt-0 pr-2.5 pb-2.5 pl-2.5;
+  @apply flex flex-col items-center justify-start gap-2.5 pt-0 pr-2.5 pb-2.5 pl-2.5;
 }
