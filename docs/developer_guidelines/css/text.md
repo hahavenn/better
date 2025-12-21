@@ -4,9 +4,11 @@ This page contains info about working with text with CSS:
 
 [[toc]]
 
-## Text sizes
+## Sizes
 
 ### Headers \<h1\> -> \<h6\>
+
+Sizes for heading elements are predefined in [app/assets/css/main.css](https://github.com/hahavenn/better/tree/main/app/assets/css/main.css)
 
 | Header | Tailwind class |
 | ------ | -------------- |
@@ -19,7 +21,7 @@ This page contains info about working with text with CSS:
 
 ### Plain text
 
-Plain text should'nt has tailwind class. Because it should refer to default user's system font-size
+Plain text should not has tailwind class. Because it should refer to default user's system font-size
 
 ### Smaller texts
 

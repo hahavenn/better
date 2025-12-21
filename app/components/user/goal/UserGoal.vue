@@ -3,11 +3,15 @@
     v-if="currGoal"
     class="flex flex-col gap-4"
   >
-    <SectionHeader
-      :headerId="props.goalId.toString()"
-      :header="`Goal: ${currGoal.name} (${completePercent}%)`"
-      :description="currGoal.description"
-    />
+    <h1
+      :id="props.goalId.toString()"
+      class="font-bold"
+    >
+      {{ `Goal: ${currGoal.name} (${completePercent}%)` }}
+    </h1>
+    <p>
+      {{ currGoal.description }}
+    </p>
 
     <ProgressBar
       :ariaLabelledBy="props.goalId.toString()"
@@ -37,7 +41,6 @@ import type { UserGoal } from "~~/shared/types/goal";
 
 import UserGoalStep from "./components/UserGoalStep.vue";
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
-import SectionHeader from "~/components/shared/SectionHeader/SectionHeader.vue";
 
 const props = defineProps<{
   goalId: UserGoal["id"];
