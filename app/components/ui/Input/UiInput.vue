@@ -1,5 +1,5 @@
 <template>
-  <form
+  <div
     @mouseenter="!hover && (hover = true)"
     @mouseleave="hover && (hover = false)"
     class="relative flex h-full w-full"
@@ -41,7 +41,7 @@
         <slot name="icon"></slot>
       </UiIcon>
     </button>
-  </form>
+  </div>
 </template>
 
 <script lang="ts" setup>

@@ -45,7 +45,7 @@
             :stepId="props.step.id"
           />
         </li>
-        <div
+        <form
           v-show="isEnterNewSubStepVisible"
           class="h-8 shrink-0"
         >
@@ -59,7 +59,7 @@
             :label="'Enter new sub step to do'"
             :buttonType="'submit'"
           />
-        </div>
+        </form>
       </ul>
     </UiCustomScroll>
 
