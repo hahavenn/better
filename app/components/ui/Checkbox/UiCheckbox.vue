@@ -74,7 +74,8 @@ const emit = defineEmits<{
   toggle: [check: boolean];
 }>();
 
-const isDark = useDark();
+const colorMode = useColorMode();
+const theme = computed(() => (colorMode.value === "dark" ? "DARK" : "LIGHT"));
 
 const check = defineModel<boolean>({ required: true });
 const pressed = shallowRef(false);
@@ -115,10 +116,10 @@ const checkmarkClasses = computed(() => [
   focused.value ? COLOR_GENERATED_PALETTES_CLASSES[props.palette].BG.FOCUS : "",
 ]);
 
-const checkmarkCheckedColor = computed(
-  () =>
-    `var(${COLOR_GENERATED_BORDER_HOVER[props.palette][isDark ? "DARK" : "LIGHT"]})`
-);
+const checkmarkCheckedColor = computed(() => {
+  const color = COLOR_GENERATED_BORDER_HOVER[props.palette][theme.value];
+  return `var(${color})`;
+});
 </script>
 
 <style scoped>

@@ -9,15 +9,16 @@
       :preset="'search'"
     >
       <template #icon>
-        <Search />
+        <UiIcon
+          :icon="'search'"
+          :palette="'blue'"
+        />
       </template>
     </UiInput>
   </form>
 </template>
 
 <script lang="ts" setup>
-import Search from "~/components/ui/Icon/icons/Search.vue";
-
 const searchValue = shallowRef("");
 </script>
 

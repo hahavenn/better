@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 
 import generateColorPalettesType from "./type.ts";
 import generateColorEntity from "./entity.ts";
-import generatePalettesStyles from "./styles.ts";
+import generatePalettesClasses from "./classes.ts";
 
 export const generateDirectory = resolve(
   process.cwd(),
@@ -78,5 +78,5 @@ export default async function runPalettesGenerators() {
 
   await generateColorPalettesType(palettes);
   await generateColorEntity(entities, themes, states, palettes);
-  await generatePalettesStyles(entities, themes, states, palettes);
+  await generatePalettesClasses(entities, themes, states, palettes);
 }

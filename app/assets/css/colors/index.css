@@ -15,19 +15,6 @@
   --plt-red-border-light-disabled: var(--color-red-700);
   --plt-red-border-dark-disabled: var(--color-red-700);
 
-  --plt-red-fill-light-default: var(--color-red-400);
-  --plt-red-fill-dark-default: var(--color-red-500);
-  --plt-red-fill-light-hover: var(--color-red-500);
-  --plt-red-fill-dark-hover: var(--color-red-600);
-  --plt-red-fill-light-active: var(--color-red-700);
-  --plt-red-fill-dark-active: var(--color-red-700);
-  --plt-red-fill-light-focus: var(--color-red-700);
-  --plt-red-fill-dark-focus: var(--color-red-700);
-  --plt-red-fill-light-press: var(--color-red-700);
-  --plt-red-fill-dark-press: var(--color-red-700);
-  --plt-red-fill-light-disabled: var(--color-red-700);
-  --plt-red-fill-dark-disabled: var(--color-red-700);
-
   --plt-red-bg-light-default: var(--color-red-200);
   --plt-red-bg-dark-default: var(--color-red-950);
   --plt-red-bg-light-hover: var(--color-red-300);
@@ -53,6 +40,9 @@
   --plt-red-text-dark-press: var(--color-red-300);
   --plt-red-text-light-disabled: var(--color-red-700);
   --plt-red-text-dark-disabled: var(--color-red-700);
+
+  --plt-red-icon-light-default: var(--plt-red-text-light-default);
+  --plt-red-icon-dark-default: var(--plt-red-text-dark-default);
 }
 
 /* orange */
@@ -69,19 +59,6 @@
   --plt-orange-border-dark-press: var(--color-orange-700);
   --plt-orange-border-light-disabled: var(--color-orange-700);
   --plt-orange-border-dark-disabled: var(--color-orange-700);
-
-  --plt-orange-fill-light-default: var(--color-orange-400);
-  --plt-orange-fill-dark-default: var(--color-orange-500);
-  --plt-orange-fill-light-hover: var(--color-orange-500);
-  --plt-orange-fill-dark-hover: var(--color-orange-600);
-  --plt-orange-fill-light-active: var(--color-orange-700);
-  --plt-orange-fill-dark-active: var(--color-orange-700);
-  --plt-orange-fill-light-focus: var(--color-orange-700);
-  --plt-orange-fill-dark-focus: var(--color-orange-700);
-  --plt-orange-fill-light-press: var(--color-orange-700);
-  --plt-orange-fill-dark-press: var(--color-orange-700);
-  --plt-orange-fill-light-disabled: var(--color-orange-700);
-  --plt-orange-fill-dark-disabled: var(--color-orange-700);
 
   --plt-orange-bg-light-default: var(--color-orange-200);
   --plt-orange-bg-dark-default: var(--color-orange-950);
@@ -108,6 +85,9 @@
   --plt-orange-text-dark-press: var(--color-orange-300);
   --plt-orange-text-light-disabled: var(--color-orange-800);
   --plt-orange-text-dark-disabled: var(--color-orange-300);
+
+  --plt-orange-icon-light-default: var(--plt-orange-text-light-default);
+  --plt-orange-icon-dark-default: var(--plt-orange-text-dark-default);
 }
 
 /* amber */
@@ -124,19 +104,6 @@
   --plt-amber-border-dark-press: var(--color-amber-700);
   --plt-amber-border-light-disabled: var(--color-amber-600);
   --plt-amber-border-dark-disabled: var(--color-amber-700);
-
-  --plt-amber-fill-light-default: var(--color-amber-400);
-  --plt-amber-fill-dark-default: var(--color-amber-500);
-  --plt-amber-fill-light-hover: var(--color-amber-500);
-  --plt-amber-fill-dark-hover: var(--color-amber-700);
-  --plt-amber-fill-light-active: var(--color-amber-600);
-  --plt-amber-fill-dark-active: var(--color-amber-700);
-  --plt-amber-fill-light-focus: var(--color-amber-600);
-  --plt-amber-fill-dark-focus: var(--color-amber-700);
-  --plt-amber-fill-light-press: var(--color-amber-600);
-  --plt-amber-fill-dark-press: var(--color-amber-700);
-  --plt-amber-fill-light-disabled: var(--color-amber-600);
-  --plt-amber-fill-dark-disabled: var(--color-amber-700);
 
   --plt-amber-bg-light-default: var(--color-amber-200);
   --plt-amber-bg-dark-default: var(--color-amber-950);
@@ -163,6 +130,9 @@
   --plt-amber-text-dark-press: var(--color-amber-300);
   --plt-amber-text-light-disabled: var(--color-amber-900);
   --plt-amber-text-dark-disabled: var(--color-amber-300);
+
+  --plt-amber-icon-light-default: var(--plt-amber-text-light-default);
+  --plt-amber-icon-dark-default: var(--plt-amber-text-dark-default);
 }
 
 /* yellow */
@@ -179,19 +149,6 @@
   --plt-yellow-border-dark-press: var(--color-yellow-700);
   --plt-yellow-border-light-disabled: var(--color-yellow-700);
   --plt-yellow-border-dark-disabled: var(--color-yellow-700);
-
-  --plt-yellow-fill-light-default: var(--color-yellow-400);
-  --plt-yellow-fill-dark-default: var(--color-yellow-500);
-  --plt-yellow-fill-light-hover: var(--color-yellow-500);
-  --plt-yellow-fill-dark-hover: var(--color-yellow-600);
-  --plt-yellow-fill-light-active: var(--color-yellow-700);
-  --plt-yellow-fill-dark-active: var(--color-yellow-700);
-  --plt-yellow-fill-light-focus: var(--color-yellow-700);
-  --plt-yellow-fill-dark-focus: var(--color-yellow-700);
-  --plt-yellow-fill-light-press: var(--color-yellow-700);
-  --plt-yellow-fill-dark-press: var(--color-yellow-700);
-  --plt-yellow-fill-light-disabled: var(--color-yellow-700);
-  --plt-yellow-fill-dark-disabled: var(--color-yellow-700);
 
   --plt-yellow-bg-light-default: var(--color-yellow-200);
   --plt-yellow-bg-dark-default: var(--color-yellow-950);
@@ -218,6 +175,9 @@
   --plt-yellow-text-dark-press: var(--color-yellow-300);
   --plt-yellow-text-light-disabled: var(--color-yellow-900);
   --plt-yellow-text-dark-disabled: var(--color-yellow-300);
+
+  --plt-yellow-icon-light-default: var(--plt-yellow-text-light-default);
+  --plt-yellow-icon-dark-default: var(--plt-yellow-text-dark-default);
 }
 
 /* lime */
@@ -234,19 +194,6 @@
   --plt-lime-border-dark-press: var(--color-lime-700);
   --plt-lime-border-light-disabled: var(--color-lime-700);
   --plt-lime-border-dark-disabled: var(--color-lime-700);
-
-  --plt-lime-fill-light-default: var(--color-lime-400);
-  --plt-lime-fill-dark-default: var(--color-lime-500);
-  --plt-lime-fill-light-hover: var(--color-lime-500);
-  --plt-lime-fill-dark-hover: var(--color-lime-600);
-  --plt-lime-fill-light-active: var(--color-lime-700);
-  --plt-lime-fill-dark-active: var(--color-lime-700);
-  --plt-lime-fill-light-focus: var(--color-lime-700);
-  --plt-lime-fill-dark-focus: var(--color-lime-700);
-  --plt-lime-fill-light-press: var(--color-lime-700);
-  --plt-lime-fill-dark-press: var(--color-lime-700);
-  --plt-lime-fill-light-disabled: var(--color-lime-700);
-  --plt-lime-fill-dark-disabled: var(--color-lime-700);
 
   --plt-lime-bg-light-default: var(--color-lime-200);
   --plt-lime-bg-dark-default: var(--color-lime-950);
@@ -273,6 +220,9 @@
   --plt-lime-text-dark-press: var(--color-lime-300);
   --plt-lime-text-light-disabled: var(--color-lime-900);
   --plt-lime-text-dark-disabled: var(--color-lime-300);
+
+  --plt-lime-icon-light-default: var(--plt-lime-text-light-default);
+  --plt-lime-icon-dark-default: var(--plt-lime-text-dark-default);
 }
 
 /* green */
@@ -289,19 +239,6 @@
   --plt-green-border-dark-press: var(--color-green-700);
   --plt-green-border-light-disabled: var(--color-green-700);
   --plt-green-border-dark-disabled: var(--color-green-700);
-
-  --plt-green-fill-light-default: var(--color-green-400);
-  --plt-green-fill-dark-default: var(--color-green-500);
-  --plt-green-fill-light-hover: var(--color-green-500);
-  --plt-green-fill-dark-hover: var(--color-green-600);
-  --plt-green-fill-light-active: var(--color-green-700);
-  --plt-green-fill-dark-active: var(--color-green-700);
-  --plt-green-fill-light-focus: var(--color-green-700);
-  --plt-green-fill-dark-focus: var(--color-green-700);
-  --plt-green-fill-light-press: var(--color-green-700);
-  --plt-green-fill-dark-press: var(--color-green-700);
-  --plt-green-fill-light-disabled: var(--color-green-700);
-  --plt-green-fill-dark-disabled: var(--color-green-700);
 
   --plt-green-bg-light-default: var(--color-green-200);
   --plt-green-bg-dark-default: var(--color-green-950);
@@ -328,6 +265,9 @@
   --plt-green-text-dark-press: var(--color-green-300);
   --plt-green-text-light-disabled: var(--color-green-900);
   --plt-green-text-dark-disabled: var(--color-green-300);
+
+  --plt-green-icon-light-default: var(--plt-green-text-light-default);
+  --plt-green-icon-dark-default: var(--plt-green-text-dark-default);
 }
 
 /* emerald */
@@ -344,19 +284,6 @@
   --plt-emerald-border-dark-press: var(--color-emerald-700);
   --plt-emerald-border-light-disabled: var(--color-emerald-700);
   --plt-emerald-border-dark-disabled: var(--color-emerald-700);
-
-  --plt-emerald-fill-light-default: var(--color-emerald-400);
-  --plt-emerald-fill-dark-default: var(--color-emerald-500);
-  --plt-emerald-fill-light-hover: var(--color-emerald-500);
-  --plt-emerald-fill-dark-hover: var(--color-emerald-600);
-  --plt-emerald-fill-light-active: var(--color-emerald-700);
-  --plt-emerald-fill-dark-active: var(--color-emerald-700);
-  --plt-emerald-fill-light-focus: var(--color-emerald-700);
-  --plt-emerald-fill-dark-focus: var(--color-emerald-700);
-  --plt-emerald-fill-light-press: var(--color-emerald-700);
-  --plt-emerald-fill-dark-press: var(--color-emerald-700);
-  --plt-emerald-fill-light-disabled: var(--color-emerald-700);
-  --plt-emerald-fill-dark-disabled: var(--color-emerald-700);
 
   --plt-emerald-bg-light-default: var(--color-emerald-200);
   --plt-emerald-bg-dark-default: var(--color-emerald-950);
@@ -383,6 +310,9 @@
   --plt-emerald-text-dark-press: var(--color-emerald-300);
   --plt-emerald-text-light-disabled: var(--color-emerald-900);
   --plt-emerald-text-dark-disabled: var(--color-emerald-300);
+
+  --plt-emerald-icon-light-default: var(--plt-emerald-text-light-default);
+  --plt-emerald-icon-dark-default: var(--plt-emerald-text-dark-default);
 }
 
 /* teal */
@@ -399,19 +329,6 @@
   --plt-teal-border-dark-press: var(--color-teal-700);
   --plt-teal-border-light-disabled: var(--color-teal-700);
   --plt-teal-border-dark-disabled: var(--color-teal-700);
-
-  --plt-teal-fill-light-default: var(--color-teal-400);
-  --plt-teal-fill-dark-default: var(--color-teal-500);
-  --plt-teal-fill-light-hover: var(--color-teal-500);
-  --plt-teal-fill-dark-hover: var(--color-teal-600);
-  --plt-teal-fill-light-active: var(--color-teal-700);
-  --plt-teal-fill-dark-active: var(--color-teal-700);
-  --plt-teal-fill-light-focus: var(--color-teal-700);
-  --plt-teal-fill-dark-focus: var(--color-teal-700);
-  --plt-teal-fill-light-press: var(--color-teal-700);
-  --plt-teal-fill-dark-press: var(--color-teal-700);
-  --plt-teal-fill-light-disabled: var(--color-teal-700);
-  --plt-teal-fill-dark-disabled: var(--color-teal-700);
 
   --plt-teal-bg-light-default: var(--color-teal-200);
   --plt-teal-bg-dark-default: var(--color-teal-950);
@@ -438,6 +355,9 @@
   --plt-teal-text-dark-press: var(--color-teal-300);
   --plt-teal-text-light-disabled: var(--color-teal-900);
   --plt-teal-text-dark-disabled: var(--color-teal-300);
+
+  --plt-teal-icon-light-default: var(--plt-teal-text-light-default);
+  --plt-teal-icon-dark-default: var(--plt-teal-text-dark-default);
 }
 
 /* cyan */
@@ -454,19 +374,6 @@
   --plt-cyan-border-dark-press: var(--color-cyan-700);
   --plt-cyan-border-light-disabled: var(--color-cyan-700);
   --plt-cyan-border-dark-disabled: var(--color-cyan-700);
-
-  --plt-cyan-fill-light-default: var(--color-cyan-400);
-  --plt-cyan-fill-dark-default: var(--color-cyan-500);
-  --plt-cyan-fill-light-hover: var(--color-cyan-500);
-  --plt-cyan-fill-dark-hover: var(--color-cyan-600);
-  --plt-cyan-fill-light-active: var(--color-cyan-700);
-  --plt-cyan-fill-dark-active: var(--color-cyan-700);
-  --plt-cyan-fill-light-focus: var(--color-cyan-700);
-  --plt-cyan-fill-dark-focus: var(--color-cyan-700);
-  --plt-cyan-fill-light-press: var(--color-cyan-700);
-  --plt-cyan-fill-dark-press: var(--color-cyan-700);
-  --plt-cyan-fill-light-disabled: var(--color-cyan-700);
-  --plt-cyan-fill-dark-disabled: var(--color-cyan-700);
 
   --plt-cyan-bg-light-default: var(--color-cyan-200);
   --plt-cyan-bg-dark-default: var(--color-cyan-950);
@@ -493,6 +400,9 @@
   --plt-cyan-text-dark-press: var(--color-cyan-300);
   --plt-cyan-text-light-disabled: var(--color-cyan-900);
   --plt-cyan-text-dark-disabled: var(--color-cyan-300);
+
+  --plt-cyan-icon-light-default: var(--plt-cyan-text-light-default);
+  --plt-cyan-icon-dark-default: var(--plt-cyan-text-dark-default);
 }
 
 /* sky */
@@ -509,19 +419,6 @@
   --plt-sky-border-dark-press: var(--color-sky-700);
   --plt-sky-border-light-disabled: var(--color-sky-700);
   --plt-sky-border-dark-disabled: var(--color-sky-700);
-
-  --plt-sky-fill-light-default: var(--color-sky-400);
-  --plt-sky-fill-dark-default: var(--color-sky-500);
-  --plt-sky-fill-light-hover: var(--color-sky-500);
-  --plt-sky-fill-dark-hover: var(--color-sky-600);
-  --plt-sky-fill-light-active: var(--color-sky-700);
-  --plt-sky-fill-dark-active: var(--color-sky-700);
-  --plt-sky-fill-light-focus: var(--color-sky-700);
-  --plt-sky-fill-dark-focus: var(--color-sky-700);
-  --plt-sky-fill-light-press: var(--color-sky-700);
-  --plt-sky-fill-dark-press: var(--color-sky-700);
-  --plt-sky-fill-light-disabled: var(--color-sky-700);
-  --plt-sky-fill-dark-disabled: var(--color-sky-700);
 
   --plt-sky-bg-light-default: var(--color-sky-200);
   --plt-sky-bg-dark-default: var(--color-sky-950);
@@ -548,6 +445,9 @@
   --plt-sky-text-dark-press: var(--color-sky-300);
   --plt-sky-text-light-disabled: var(--color-sky-900);
   --plt-sky-text-dark-disabled: var(--color-sky-300);
+
+  --plt-sky-icon-light-default: var(--plt-sky-text-light-default);
+  --plt-sky-icon-dark-default: var(--plt-sky-text-dark-default);
 }
 
 /* blue */
@@ -564,19 +464,6 @@
   --plt-blue-border-dark-press: var(--color-blue-700);
   --plt-blue-border-light-disabled: var(--color-blue-700);
   --plt-blue-border-dark-disabled: var(--color-blue-700);
-
-  --plt-blue-fill-light-default: var(--color-blue-400);
-  --plt-blue-fill-dark-default: var(--color-blue-500);
-  --plt-blue-fill-light-hover: var(--color-blue-500);
-  --plt-blue-fill-dark-hover: var(--color-blue-600);
-  --plt-blue-fill-light-active: var(--color-blue-700);
-  --plt-blue-fill-dark-active: var(--color-blue-700);
-  --plt-blue-fill-light-focus: var(--color-blue-700);
-  --plt-blue-fill-dark-focus: var(--color-blue-700);
-  --plt-blue-fill-light-press: var(--color-blue-700);
-  --plt-blue-fill-dark-press: var(--color-blue-700);
-  --plt-blue-fill-light-disabled: var(--color-blue-700);
-  --plt-blue-fill-dark-disabled: var(--color-blue-700);
 
   --plt-blue-bg-light-default: var(--color-blue-200);
   --plt-blue-bg-dark-default: var(--color-blue-950);
@@ -603,6 +490,9 @@
   --plt-blue-text-dark-press: var(--color-blue-300);
   --plt-blue-text-light-disabled: var(--color-blue-900);
   --plt-blue-text-dark-disabled: var(--color-blue-300);
+
+  --plt-blue-icon-light-default: var(--plt-blue-text-light-default);
+  --plt-blue-icon-dark-default: var(--plt-blue-text-dark-default);
 }
 
 /* indigo */
@@ -619,19 +509,6 @@
   --plt-indigo-border-dark-press: var(--color-indigo-700);
   --plt-indigo-border-light-disabled: var(--color-indigo-700);
   --plt-indigo-border-dark-disabled: var(--color-indigo-700);
-
-  --plt-indigo-fill-light-default: var(--color-indigo-400);
-  --plt-indigo-fill-dark-default: var(--color-indigo-500);
-  --plt-indigo-fill-light-hover: var(--color-indigo-500);
-  --plt-indigo-fill-dark-hover: var(--color-indigo-600);
-  --plt-indigo-fill-light-active: var(--color-indigo-700);
-  --plt-indigo-fill-dark-active: var(--color-indigo-700);
-  --plt-indigo-fill-light-focus: var(--color-indigo-700);
-  --plt-indigo-fill-dark-focus: var(--color-indigo-700);
-  --plt-indigo-fill-light-press: var(--color-indigo-700);
-  --plt-indigo-fill-dark-press: var(--color-indigo-700);
-  --plt-indigo-fill-light-disabled: var(--color-indigo-700);
-  --plt-indigo-fill-dark-disabled: var(--color-indigo-700);
 
   --plt-indigo-bg-light-default: var(--color-indigo-200);
   --plt-indigo-bg-dark-default: var(--color-indigo-950);
@@ -658,6 +535,9 @@
   --plt-indigo-text-dark-press: var(--color-indigo-300);
   --plt-indigo-text-light-disabled: var(--color-indigo-900);
   --plt-indigo-text-dark-disabled: var(--color-indigo-300);
+
+  --plt-indigo-icon-light-default: var(--plt-indigo-text-light-default);
+  --plt-indigo-icon-dark-default: var(--plt-indigo-text-dark-default);
 }
 
 /* violet */
@@ -674,19 +554,6 @@
   --plt-violet-border-dark-press: var(--color-violet-700);
   --plt-violet-border-light-disabled: var(--color-violet-700);
   --plt-violet-border-dark-disabled: var(--color-violet-700);
-
-  --plt-violet-fill-light-default: var(--color-violet-400);
-  --plt-violet-fill-dark-default: var(--color-violet-500);
-  --plt-violet-fill-light-hover: var(--color-violet-500);
-  --plt-violet-fill-dark-hover: var(--color-violet-600);
-  --plt-violet-fill-light-active: var(--color-violet-700);
-  --plt-violet-fill-dark-active: var(--color-violet-700);
-  --plt-violet-fill-light-focus: var(--color-violet-700);
-  --plt-violet-fill-dark-focus: var(--color-violet-700);
-  --plt-violet-fill-light-press: var(--color-violet-700);
-  --plt-violet-fill-dark-press: var(--color-violet-700);
-  --plt-violet-fill-light-disabled: var(--color-violet-700);
-  --plt-violet-fill-dark-disabled: var(--color-violet-700);
 
   --plt-violet-bg-light-default: var(--color-violet-200);
   --plt-violet-bg-dark-default: var(--color-violet-950);
@@ -713,6 +580,9 @@
   --plt-violet-text-dark-press: var(--color-violet-300);
   --plt-violet-text-light-disabled: var(--color-violet-900);
   --plt-violet-text-dark-disabled: var(--color-violet-300);
+
+  --plt-violet-icon-light-default: var(--plt-violet-text-light-default);
+  --plt-violet-icon-dark-default: var(--plt-violet-text-dark-default);
 }
 
 /* purple */
@@ -729,19 +599,6 @@
   --plt-purple-border-dark-press: var(--color-purple-700);
   --plt-purple-border-light-disabled: var(--color-purple-700);
   --plt-purple-border-dark-disabled: var(--color-purple-700);
-
-  --plt-purple-fill-light-default: var(--color-purple-400);
-  --plt-purple-fill-dark-default: var(--color-purple-500);
-  --plt-purple-fill-light-hover: var(--color-purple-500);
-  --plt-purple-fill-dark-hover: var(--color-purple-600);
-  --plt-purple-fill-light-active: var(--color-purple-700);
-  --plt-purple-fill-dark-active: var(--color-purple-700);
-  --plt-purple-fill-light-focus: var(--color-purple-700);
-  --plt-purple-fill-dark-focus: var(--color-purple-700);
-  --plt-purple-fill-light-press: var(--color-purple-700);
-  --plt-purple-fill-dark-press: var(--color-purple-700);
-  --plt-purple-fill-light-disabled: var(--color-purple-700);
-  --plt-purple-fill-dark-disabled: var(--color-purple-700);
 
   --plt-purple-bg-light-default: var(--color-purple-200);
   --plt-purple-bg-dark-default: var(--color-purple-950);
@@ -768,6 +625,9 @@
   --plt-purple-text-dark-press: var(--color-purple-300);
   --plt-purple-text-light-disabled: var(--color-purple-900);
   --plt-purple-text-dark-disabled: var(--color-purple-300);
+
+  --plt-purple-icon-light-default: var(--plt-purple-text-light-default);
+  --plt-purple-icon-dark-default: var(--plt-purple-text-dark-default);
 }
 
 /* fuchsia */
@@ -784,19 +644,6 @@
   --plt-fuchsia-border-dark-press: var(--color-fuchsia-700);
   --plt-fuchsia-border-light-disabled: var(--color-fuchsia-700);
   --plt-fuchsia-border-dark-disabled: var(--color-fuchsia-700);
-
-  --plt-fuchsia-fill-light-default: var(--color-fuchsia-400);
-  --plt-fuchsia-fill-dark-default: var(--color-fuchsia-500);
-  --plt-fuchsia-fill-light-hover: var(--color-fuchsia-500);
-  --plt-fuchsia-fill-dark-hover: var(--color-fuchsia-600);
-  --plt-fuchsia-fill-light-active: var(--color-fuchsia-700);
-  --plt-fuchsia-fill-dark-active: var(--color-fuchsia-700);
-  --plt-fuchsia-fill-light-focus: var(--color-fuchsia-700);
-  --plt-fuchsia-fill-dark-focus: var(--color-fuchsia-700);
-  --plt-fuchsia-fill-light-press: var(--color-fuchsia-700);
-  --plt-fuchsia-fill-dark-press: var(--color-fuchsia-700);
-  --plt-fuchsia-fill-light-disabled: var(--color-fuchsia-700);
-  --plt-fuchsia-fill-dark-disabled: var(--color-fuchsia-700);
 
   --plt-fuchsia-bg-light-default: var(--color-fuchsia-200);
   --plt-fuchsia-bg-dark-default: var(--color-fuchsia-950);
@@ -823,6 +670,9 @@
   --plt-fuchsia-text-dark-press: var(--color-fuchsia-300);
   --plt-fuchsia-text-light-disabled: var(--color-fuchsia-900);
   --plt-fuchsia-text-dark-disabled: var(--color-fuchsia-300);
+
+  --plt-fuchsia-icon-light-default: var(--plt-fuchsia-text-light-default);
+  --plt-fuchsia-icon-dark-default: var(--plt-fuchsia-text-dark-default);
 }
 
 /* pink */
@@ -839,19 +689,6 @@
   --plt-pink-border-dark-press: var(--color-pink-700);
   --plt-pink-border-light-disabled: var(--color-pink-700);
   --plt-pink-border-dark-disabled: var(--color-pink-700);
-
-  --plt-pink-fill-light-default: var(--color-pink-400);
-  --plt-pink-fill-dark-default: var(--color-pink-500);
-  --plt-pink-fill-light-hover: var(--color-pink-500);
-  --plt-pink-fill-dark-hover: var(--color-pink-600);
-  --plt-pink-fill-light-active: var(--color-pink-700);
-  --plt-pink-fill-dark-active: var(--color-pink-700);
-  --plt-pink-fill-light-focus: var(--color-pink-700);
-  --plt-pink-fill-dark-focus: var(--color-pink-700);
-  --plt-pink-fill-light-press: var(--color-pink-700);
-  --plt-pink-fill-dark-press: var(--color-pink-700);
-  --plt-pink-fill-light-disabled: var(--color-pink-700);
-  --plt-pink-fill-dark-disabled: var(--color-pink-700);
 
   --plt-pink-bg-light-default: var(--color-pink-200);
   --plt-pink-bg-dark-default: var(--color-pink-950);
@@ -878,6 +715,9 @@
   --plt-pink-text-dark-press: var(--color-pink-300);
   --plt-pink-text-light-disabled: var(--color-pink-900);
   --plt-pink-text-dark-disabled: var(--color-pink-300);
+
+  --plt-pink-icon-light-default: var(--plt-pink-text-light-default);
+  --plt-pink-icon-dark-default: var(--plt-pink-text-dark-default);
 }
 
 /* rose */
@@ -894,19 +734,6 @@
   --plt-rose-border-dark-press: var(--color-rose-700);
   --plt-rose-border-light-disabled: var(--color-rose-700);
   --plt-rose-border-dark-disabled: var(--color-rose-700);
-
-  --plt-rose-fill-light-default: var(--color-rose-400);
-  --plt-rose-fill-dark-default: var(--color-rose-500);
-  --plt-rose-fill-light-hover: var(--color-rose-500);
-  --plt-rose-fill-dark-hover: var(--color-rose-600);
-  --plt-rose-fill-light-active: var(--color-rose-700);
-  --plt-rose-fill-dark-active: var(--color-rose-700);
-  --plt-rose-fill-light-focus: var(--color-rose-700);
-  --plt-rose-fill-dark-focus: var(--color-rose-700);
-  --plt-rose-fill-light-press: var(--color-rose-700);
-  --plt-rose-fill-dark-press: var(--color-rose-700);
-  --plt-rose-fill-light-disabled: var(--color-rose-700);
-  --plt-rose-fill-dark-disabled: var(--color-rose-700);
 
   --plt-rose-bg-light-default: var(--color-rose-200);
   --plt-rose-bg-dark-default: var(--color-rose-950);
@@ -933,6 +760,9 @@
   --plt-rose-text-dark-press: var(--color-rose-300);
   --plt-rose-text-light-disabled: var(--color-rose-900);
   --plt-rose-text-dark-disabled: var(--color-rose-300);
+
+  --plt-rose-icon-light-default: var(--plt-rose-text-light-default);
+  --plt-rose-icon-dark-default: var(--plt-rose-text-dark-default);
 }
 
 /* slate */
@@ -949,19 +779,6 @@
   --plt-slate-border-dark-press: var(--color-slate-700);
   --plt-slate-border-light-disabled: var(--color-slate-700);
   --plt-slate-border-dark-disabled: var(--color-slate-700);
-
-  --plt-slate-fill-light-default: var(--color-slate-400);
-  --plt-slate-fill-dark-default: var(--color-slate-500);
-  --plt-slate-fill-light-hover: var(--color-slate-500);
-  --plt-slate-fill-dark-hover: var(--color-slate-600);
-  --plt-slate-fill-light-active: var(--color-slate-700);
-  --plt-slate-fill-dark-active: var(--color-slate-700);
-  --plt-slate-fill-light-focus: var(--color-slate-700);
-  --plt-slate-fill-dark-focus: var(--color-slate-700);
-  --plt-slate-fill-light-press: var(--color-slate-700);
-  --plt-slate-fill-dark-press: var(--color-slate-700);
-  --plt-slate-fill-light-disabled: var(--color-slate-700);
-  --plt-slate-fill-dark-disabled: var(--color-slate-700);
 
   --plt-slate-bg-light-default: var(--color-slate-200);
   --plt-slate-bg-dark-default: var(--color-slate-950);
@@ -988,6 +805,9 @@
   --plt-slate-text-dark-press: var(--color-slate-300);
   --plt-slate-text-light-disabled: var(--color-slate-900);
   --plt-slate-text-dark-disabled: var(--color-slate-300);
+
+  --plt-slate-icon-light-default: var(--plt-slate-text-light-default);
+  --plt-slate-icon-dark-default: var(--plt-slate-text-dark-default);
 }
 
 /* gray */
@@ -1004,19 +824,6 @@
   --plt-gray-border-dark-press: var(--color-gray-700);
   --plt-gray-border-light-disabled: var(--color-gray-700);
   --plt-gray-border-dark-disabled: var(--color-gray-700);
-
-  --plt-gray-fill-light-default: var(--color-gray-400);
-  --plt-gray-fill-dark-default: var(--color-gray-500);
-  --plt-gray-fill-light-hover: var(--color-gray-500);
-  --plt-gray-fill-dark-hover: var(--color-gray-600);
-  --plt-gray-fill-light-active: var(--color-gray-700);
-  --plt-gray-fill-dark-active: var(--color-gray-700);
-  --plt-gray-fill-light-focus: var(--color-gray-700);
-  --plt-gray-fill-dark-focus: var(--color-gray-700);
-  --plt-gray-fill-light-press: var(--color-gray-700);
-  --plt-gray-fill-dark-press: var(--color-gray-700);
-  --plt-gray-fill-light-disabled: var(--color-gray-700);
-  --plt-gray-fill-dark-disabled: var(--color-gray-700);
 
   --plt-gray-bg-light-default: var(--color-gray-200);
   --plt-gray-bg-dark-default: var(--color-gray-950);
@@ -1043,6 +850,9 @@
   --plt-gray-text-dark-press: var(--color-gray-300);
   --plt-gray-text-light-disabled: var(--color-gray-900);
   --plt-gray-text-dark-disabled: var(--color-gray-300);
+
+  --plt-gray-icon-light-default: var(--plt-gray-text-light-default);
+  --plt-gray-icon-dark-default: var(--plt-gray-text-dark-default);
 }
 
 /* zinc */
@@ -1059,19 +869,6 @@
   --plt-zinc-border-dark-press: var(--color-zinc-700);
   --plt-zinc-border-light-disabled: var(--color-zinc-700);
   --plt-zinc-border-dark-disabled: var(--color-zinc-700);
-
-  --plt-zinc-fill-light-default: var(--color-zinc-400);
-  --plt-zinc-fill-dark-default: var(--color-zinc-500);
-  --plt-zinc-fill-light-hover: var(--color-zinc-500);
-  --plt-zinc-fill-dark-hover: var(--color-zinc-600);
-  --plt-zinc-fill-light-active: var(--color-zinc-700);
-  --plt-zinc-fill-dark-active: var(--color-zinc-700);
-  --plt-zinc-fill-light-focus: var(--color-zinc-700);
-  --plt-zinc-fill-dark-focus: var(--color-zinc-700);
-  --plt-zinc-fill-light-press: var(--color-zinc-700);
-  --plt-zinc-fill-dark-press: var(--color-zinc-700);
-  --plt-zinc-fill-light-disabled: var(--color-zinc-700);
-  --plt-zinc-fill-dark-disabled: var(--color-zinc-700);
 
   --plt-zinc-bg-light-default: var(--color-zinc-200);
   --plt-zinc-bg-dark-default: var(--color-zinc-950);
@@ -1098,6 +895,9 @@
   --plt-zinc-text-dark-press: var(--color-zinc-300);
   --plt-zinc-text-light-disabled: var(--color-zinc-900);
   --plt-zinc-text-dark-disabled: var(--color-zinc-300);
+
+  --plt-zinc-icon-light-default: var(--plt-zinc-text-light-default);
+  --plt-zinc-icon-dark-default: var(--plt-zinc-text-dark-default);
 }
 
 /* neutral */
@@ -1114,19 +914,6 @@
   --plt-neutral-border-dark-press: var(--color-neutral-700);
   --plt-neutral-border-light-disabled: var(--color-neutral-700);
   --plt-neutral-border-dark-disabled: var(--color-neutral-700);
-
-  --plt-neutral-fill-light-default: var(--color-neutral-400);
-  --plt-neutral-fill-dark-default: var(--color-neutral-500);
-  --plt-neutral-fill-light-hover: var(--color-neutral-500);
-  --plt-neutral-fill-dark-hover: var(--color-neutral-600);
-  --plt-neutral-fill-light-active: var(--color-neutral-700);
-  --plt-neutral-fill-dark-active: var(--color-neutral-700);
-  --plt-neutral-fill-light-focus: var(--color-neutral-700);
-  --plt-neutral-fill-dark-focus: var(--color-neutral-700);
-  --plt-neutral-fill-light-press: var(--color-neutral-700);
-  --plt-neutral-fill-dark-press: var(--color-neutral-700);
-  --plt-neutral-fill-light-disabled: var(--color-neutral-700);
-  --plt-neutral-fill-dark-disabled: var(--color-neutral-700);
 
   --plt-neutral-bg-light-default: var(--color-neutral-200);
   --plt-neutral-bg-dark-default: var(--color-neutral-950);
@@ -1153,6 +940,9 @@
   --plt-neutral-text-dark-press: var(--color-neutral-300);
   --plt-neutral-text-light-disabled: var(--color-neutral-900);
   --plt-neutral-text-dark-disabled: var(--color-neutral-300);
+
+  --plt-neutral-icon-light-default: var(--plt-neutral-text-light-default);
+  --plt-neutral-icon-dark-default: var(--plt-neutral-text-dark-default);
 }
 
 /* stone */
@@ -1169,19 +959,6 @@
   --plt-stone-border-dark-press: var(--color-stone-700);
   --plt-stone-border-light-disabled: var(--color-stone-700);
   --plt-stone-border-dark-disabled: var(--color-stone-700);
-
-  --plt-stone-fill-light-default: var(--color-stone-400);
-  --plt-stone-fill-dark-default: var(--color-stone-500);
-  --plt-stone-fill-light-hover: var(--color-stone-500);
-  --plt-stone-fill-dark-hover: var(--color-stone-600);
-  --plt-stone-fill-light-active: var(--color-stone-700);
-  --plt-stone-fill-dark-active: var(--color-stone-700);
-  --plt-stone-fill-light-focus: var(--color-stone-700);
-  --plt-stone-fill-dark-focus: var(--color-stone-700);
-  --plt-stone-fill-light-press: var(--color-stone-700);
-  --plt-stone-fill-dark-press: var(--color-stone-700);
-  --plt-stone-fill-light-disabled: var(--color-stone-700);
-  --plt-stone-fill-dark-disabled: var(--color-stone-700);
 
   --plt-stone-bg-light-default: var(--color-stone-200);
   --plt-stone-bg-dark-default: var(--color-stone-950);
@@ -1208,4 +985,7 @@
   --plt-stone-text-dark-press: var(--color-stone-300);
   --plt-stone-text-light-disabled: var(--color-stone-900);
   --plt-stone-text-dark-disabled: var(--color-stone-300);
+
+  --plt-stone-icon-light-default: var(--plt-stone-text-light-default);
+  --plt-stone-icon-dark-default: var(--plt-stone-text-dark-default);
 }

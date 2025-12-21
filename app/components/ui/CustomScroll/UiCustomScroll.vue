@@ -12,32 +12,19 @@ const props = defineProps<{
   palette: ColorGeneratedPalettes;
 }>();
 
-const isDark = useDark();
+const colorMode = useColorMode();
+const theme = computed(() => (colorMode.value === "dark" ? "DARK" : "LIGHT"));
 
-const scrollbarColor = computed(
-  () =>
-    `var(${COLOR_GENERATED_BORDER_ACTIVE[props.palette][isDark ? "DARK" : "LIGHT"]})`
-);
+const scrollbarColor = computed(() => {
+  const color = COLOR_GENERATED_BORDER_ACTIVE[props.palette][theme.value];
+
+  return `var(${color})`;
+});
 </script>
 
 <style scoped>
 .custom_scroll {
-  --size: 0.25rem;
-
-  /* Firefox */
   scrollbar-width: thin;
   scrollbar-color: v-bind("scrollbarColor") transparent; /* scrollbar + bg */
-
-  /* Webkit */
-  &::-webkit-scrollbar {
-    width: var(--size);
-    height: var(--size);
-    background-color: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background-color: v-bind("scrollbarColor"); /* scrollbar */
-    border-radius: var(--size);
-  }
 }
 </style>

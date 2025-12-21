@@ -26,7 +26,7 @@ Or you can use custom input:
   v-model="inputValue"
   :autocapitalize=""
   :autocomplete=""
-  :button-type=""
+  :buttonType=""
   :icon=""
   :label=""
   :placeholder=""

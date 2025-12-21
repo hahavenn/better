@@ -14,9 +14,7 @@ const fileToGenerate = resolve(
 
 /** used to generate color palettes as types for usage in project */
 export default async function generateColorPalettesType(palettes: string[]) {
-  const formattedPalettes = palettes
-    .map((p) => `"${p.toUpperCase()}"`)
-    .join("|");
+  const formattedPalettes = palettes.map((p) => `"${p}"`).join("|");
   const colorPalettesTypeContent = `export type ${generatedName} = ${formattedPalettes};`;
 
   await mkdir(dirname(fileToGenerate), { recursive: true });
