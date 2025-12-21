@@ -3,6 +3,7 @@
     ".vitepress/**/*.ts",
     "entities/**/*.ts",
     "scripts/**/*.ts",
-    "testing/**/*.ts"
+    "testing/**/*.ts",
+    "developer_guidelines/**/*.ts"
   ]
 }

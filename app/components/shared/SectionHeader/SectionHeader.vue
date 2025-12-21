@@ -1,15 +1,12 @@
 <template>
   <h1
     :id="props.headerId"
-    class="text-3xl font-bold"
+    class="text-4xl font-bold"
   >
     {{ props.header }}
   </h1>
 
-  <p
-    v-if="props.description !== undefined"
-    class="text-xl"
-  >
+  <p v-if="props.description !== undefined">
     {{ props.description }}
   </p>
 </template>

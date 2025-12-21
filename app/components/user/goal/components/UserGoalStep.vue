@@ -4,7 +4,7 @@
     :class="stepClasses"
   >
     <header class="flex w-full items-center justify-between gap-2">
-      <h2 class="flex items-center gap-1 text-2xl font-semibold">
+      <h2 class="flex items-center gap-1 text-3xl font-semibold">
         <span
           class="line-clamp-1"
           :class="[props.step.complete ? 'line-through' : '']"
