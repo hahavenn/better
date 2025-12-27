@@ -214,6 +214,12 @@ const bgColorDefaultLight = computed(
 const bgColorDefaultDark = computed(
   () => `var(--plt-${palette}-bg-dark-default)`
 );
+const bgColorHoverLight = computed(
+  () => `var(--plt-${palette}-bg-light-hover)`
+);
+const bgColorHoverDark = computed(
+  () => `var(--plt-${palette}-bg-dark-hover)`
+);
 
 const textColorDefaultLight = computed(
   () => `var(--plt-${palette}-text-light-default)`
@@ -231,25 +237,33 @@ const borderColorDefaultDark = computed(
 </script>
 
 <style scoped>
-li {
+li, button {
   background: v-bind(bgColorDefaultLight);
-  color: v-bind(textColorDefaultLight);
   border-color: v-bind(borderColorDefaultLight);
 
   @media(prefers-color-scheme: dark) {
     background: v-bind(bgColorDefaultDark);
-    color: v-bind(textColorDefaultDark);
     border-color: v-bind(borderColorDefaultDark);
   }
 }
-
-button {
-  background: v-bind(bgColorDefaultLight);
-  border-color: v-bind(borderColorDefaultLight);
+li {
+  color: v-bind(textColorDefaultLight);
 
   @media(prefers-color-scheme: dark) {
-    background: v-bind(bgColorDefaultDark);
-    border-color: v-bind(borderColorDefaultDark);
+    color: v-bind(textColorDefaultDark);
+  }
+}
+button {
+  @media (hover: hover) {
+    &:hover {
+      background: v-bind(bgColorHoverLight);
+
+      @media (hover: hover) {
+        &:hover {
+          background: v-bind(bgColorHoverDark);
+        }
+      }
+    }
   }
 }
 </style>
