@@ -20,7 +20,7 @@
 
         <div class="flex w-full flex-row justify-end">
           <UiLink :preset="'auth'">
-            <UiIconText>
+            <UiIconText :hoverEnable="true">
               <template #icon>
                 <UiIcon :icon="'login'" />
               </template>
