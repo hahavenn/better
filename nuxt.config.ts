@@ -39,7 +39,7 @@ export default defineNuxtConfig({
     port: parseInt(process.env["PORT"] ?? "3000"),
   },
 
-  css: ["~/assets/css/main.css", "~/assets/css/colors/index.css"],
+  css: ["~/assets/main.css", "~/assets/colors/index.css"],
 
   modules: [
     "@vueuse/nuxt",

@@ -7,6 +7,7 @@
     <UiInput
       v-model="searchValue"
       :preset="'search'"
+      :size="'--s-13'"
     >
       <template #icon>
         <UiIcon

@@ -1,11 +1,20 @@
 /**
  * Sizes for UI things
+ * 
+ * @see https://github.com/hahavenn/better/tree/main/app/assets/sizes/index.css
  */
 export type Sizes =
-  | "size__xxs"
-  | "size__xs"
-  | "size__s"
-  | "size__m"
-  | "size__l"
-  | "size__xl"
-  | "size__xxl";
+  | "--s-0"
+  | "--s-1"
+  | "--s-2"
+  | "--s-3"
+  | "--s-4"
+  | "--s-5"
+  | "--s-6"
+  | "--s-7"
+  | "--s-8"
+  | "--s-9"
+  | "--s-10"
+  | "--s-11"
+  | "--s-12"
+  | "--s-13"

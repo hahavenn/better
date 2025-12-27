@@ -68,7 +68,6 @@ export default async function runPalettesGenerators() {
       process.cwd(), 
       "app", 
       "assets", 
-      "css", 
       "colors", 
       "index.css"
     ),
