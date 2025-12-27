@@ -1,8 +1,8 @@
 import db from "~~/server/db";
 import * as tables from "~~/server/db/schema/_";
 
-import type { DevResetDbResponse } from "~~/shared/types/response/dev/db/reset";
-import type { ErrorResponse } from "~~/shared/types/response/error";
+import type { DevResetDbResponse } from "~~/shared/types/api_response/dev/db/reset";
+import type { ErrorResponse } from "~~/shared/types/api_response/error";
 
 defineRouteMeta({
   openAPI: {

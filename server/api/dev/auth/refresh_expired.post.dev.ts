@@ -6,8 +6,8 @@ import LOG_TYPES from "~~/server/constants/logs";
 import db from "~~/server/db";
 import { refreshTokensTable } from "~~/server/db/schema/refreshTokens";
 
-import type { ErrorResponse } from "~~/shared/types/response/error";
-import type { DevAuthRefreshExpired } from "~~/shared/types/response/dev/auth/refresh_expired";
+import type { ErrorResponse } from "~~/shared/types/api_response/error";
+import type { DevAuthRefreshExpired } from "~~/shared/types/api_response/dev/auth/refresh_expired";
 
 function isCorrectBodyType(body: unknown): body is {
   userId: string;

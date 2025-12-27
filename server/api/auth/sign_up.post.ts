@@ -7,8 +7,8 @@ import { usersTable } from "~~/server/db/schema/users";
 import LOG_TYPES from "~~/server/constants/logs";
 import SQLITE_RESULT_CODES from "~~/server/constants/SQLiteResultCodes";
 
-import type { AuthSignUpResponse } from "~~/shared/types/response/auth/signUp";
-import type { ErrorResponse } from "~~/shared/types/response/error";
+import type { AuthSignUpResponse } from "~~/shared/types/api_response/auth/signUp";
+import type { ErrorResponse } from "~~/shared/types/api_response/error";
 
 import { UserCredentialsZodSchema } from "~~/server/zod/user";
 

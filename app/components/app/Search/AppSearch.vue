@@ -2,7 +2,7 @@
   <form
     role="search"
     aria-label="Site search"
-    class="relative h-[36px] w-[220px]"
+    class="relative h-[2.25rem] w-[14rem]"
   >
     <UiInput
       v-model="searchValue"
@@ -11,7 +11,6 @@
       <template #icon>
         <UiIcon
           :icon="'search'"
-          :palette="'blue'"
         />
       </template>
     </UiInput>

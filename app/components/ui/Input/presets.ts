@@ -4,7 +4,6 @@ type InputUIPreset = {
   placeholder: InputUIProps["placeholder"];
   type: HTMLInputElement["type"];
   autocapitalize?: InputUIProps["autocapitalize"];
-  icon?: InputUIProps["icon"];
   buttonType?: HTMLButtonElement["type"];
   label: InputUIProps["label"];
 };
@@ -19,7 +18,6 @@ export const InputUIPresets: {
     placeholder: "Search",
     type: "text",
     autocapitalize: "off",
-    icon: "search",
     buttonType: "submit",
     label: "Search",
   },

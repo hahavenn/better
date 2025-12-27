@@ -11,8 +11,8 @@ import type { RefreshTokenSelectType } from "~~/server/db/types/refreshTokens";
 
 import { UserIdZod } from "~~/server/zod/user";
 
-import type { AuthRefreshResponse } from "~~/shared/types/response/auth/refresh";
-import type { ErrorResponse } from "~~/shared/types/response/error";
+import type { AuthRefreshResponse } from "~~/shared/types/api_response/auth/refresh";
+import type { ErrorResponse } from "~~/shared/types/api_response/error";
 
 defineRouteMeta({
   openAPI: {

@@ -18,19 +18,19 @@ export default async function runIconsTypeGenerator() {
     `export type IconTypes = ${icons.map((i) => `"${i.replace(".vue", "").toLowerCase()}"`).join("|")};`,
     "\n",
     "\n",
-    "export default new Map([",
+    "export default {",
     "\n\t",
     icons
       .map(
         (i) =>
-          `["${i.replace(".vue", "").toLowerCase()}", defineAsyncComponent(() => import("./${i}"))],`
+          `${i.replace(".vue", "").toLowerCase()}: defineAsyncComponent(() => import("./${i}")),`
       )
       .join("\n\t"),
     "\n",
-    "]);",
+    "} as const;",
   ].join("");
 
   await writeFile(pathToGenerate, contentToWrite, "utf-8");
 
-  console.log("contentToWrite", contentToWrite);
+  console.log("Successful generate icon map ->", pathToGenerate);
 }
