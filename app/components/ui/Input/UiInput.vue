@@ -123,6 +123,12 @@ const bgColorDefaultLight = computed(
 const bgColorDefaultDark = computed(
   () => `var(--plt-${props.palette}-bg-dark-default)`
 );
+const bgColorHoverLight = computed(
+  () => `var(--plt-${props.palette}-bg-light-hover)`
+);
+const bgColorHoverDark = computed(
+  () => `var(--plt-${props.palette}-bg-dark-hover)`
+);
 
 const borderColorDefaultLight = computed(
   () => `var(--plt-${props.palette}-border-light-default)`
@@ -130,25 +136,53 @@ const borderColorDefaultLight = computed(
 const borderColorDefaultDark = computed(
   () => `var(--plt-${props.palette}-border-dark-default)`
 );
+const borderColorFocusLight = computed(
+  () => `var(--plt-${props.palette}-border-light-focus)`
+);
+const borderColorFocusDark = computed(
+  () => `var(--plt-${props.palette}-border-dark-focus)`
+);
 </script>
 
 <style scoped>
-input {
-  background: v-bind(bgColorDefaultLight);
-
-  @media(prefers-color-scheme: dark) {
-    & {
-      background: v-bind(bgColorDefaultDark);
-    }
-  }
-}
 input, button {
+  background: v-bind(bgColorDefaultLight);
   border-color: v-bind(borderColorDefaultLight);
 
   @media(prefers-color-scheme: dark) {
     & {
+      background: v-bind(bgColorDefaultDark);
       border-color: v-bind(borderColorDefaultDark);
     }
   }
+
+  @media (hover: hover) {
+    &:hover {
+      background: v-bind(bgColorHoverLight);
+
+        @media (prefers-color-scheme: dark) {
+          & {
+            background: v-bind(bgColorHoverDark);
+          }
+        }
+    }
+  }
+}
+
+input:focus,
+input:focus ~ button {
+  border-color: v-bind(borderColorFocusLight);
+
+  @media (prefers-color-scheme: dark) {
+    & {
+      border-color: v-bind(borderColorFocusDark);
+    }
+  }
+}
+
+button {
+  --radius: 0.1875rem;
+  border-top-right-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
 }
 </style>

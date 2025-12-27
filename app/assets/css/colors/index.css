@@ -903,22 +903,22 @@
 /* neutral */
 @theme static {
   --plt-neutral-border-light-default: var(--color-neutral-400);
-  --plt-neutral-border-dark-default: var(--color-neutral-500);
+  --plt-neutral-border-dark-default: var(--color-neutral-700);
   --plt-neutral-border-light-hover: var(--color-neutral-500);
   --plt-neutral-border-dark-hover: var(--color-neutral-600);
   --plt-neutral-border-light-active: var(--color-neutral-700);
-  --plt-neutral-border-dark-active: var(--color-neutral-700);
+  --plt-neutral-border-dark-active: var(--color-neutral-500);
   --plt-neutral-border-light-focus: var(--color-neutral-700);
-  --plt-neutral-border-dark-focus: var(--color-neutral-700);
+  --plt-neutral-border-dark-focus: var(--color-neutral-500);
   --plt-neutral-border-light-press: var(--color-neutral-700);
-  --plt-neutral-border-dark-press: var(--color-neutral-700);
+  --plt-neutral-border-dark-press: var(--color-neutral-500);
   --plt-neutral-border-light-disabled: var(--color-neutral-700);
   --plt-neutral-border-dark-disabled: var(--color-neutral-700);
 
   --plt-neutral-bg-light-default: var(--color-neutral-200);
   --plt-neutral-bg-dark-default: var(--color-neutral-950);
   --plt-neutral-bg-light-hover: var(--color-neutral-300);
-  --plt-neutral-bg-dark-hover: var(--color-neutral-900);
+  --plt-neutral-bg-dark-hover: var(--color-neutral-800);
   --plt-neutral-bg-light-active: var(--color-neutral-400);
   --plt-neutral-bg-dark-active: var(--color-neutral-800);
   --plt-neutral-bg-light-focus: var(--color-neutral-400);
