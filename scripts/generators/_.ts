@@ -1,5 +1,5 @@
-import runPalettesGenerators from "./palettes/index.ts";
-import runIconsTypeGenerator from "./icons/index.ts";
+import runPalettesGenerators from "./palettes.ts";
+import runIconsTypeGenerator from "./icons.ts";
 
 /**
  * @todo make auto import for generators and run them
