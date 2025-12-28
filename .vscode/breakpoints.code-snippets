@@ -4,7 +4,7 @@
     "prefix": "b_desktop",
     "body": ["80rem"],
   },
-  "tablet >= 48rem": {
+  "tablet >= 768px": {
     "scope": "css,html,vue",
     "prefix": "b_tablet",
     "body": ["48rem"],

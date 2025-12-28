@@ -1,28 +1,20 @@
 <template>
   <div
-    class="rounded-xl border-[1px] border-solid border-neutral-400 bg-neutral-50 p-3 dark:border-neutral-600 dark:bg-neutral-800"
     :class="[
-      props.attachedTo
-        ? {
-            top: 'rounded-tl-none rounded-tr-none rounded-br-xl rounded-bl-xl border-t-0',
-            left: 'rounded-tl-none rounded-tr-xl rounded-br-xl rounded-bl-none border-l-0',
-            right:
-              'rounded-tl-xl rounded-tr-none rounded-br-none rounded-bl-xl border-r-0',
-            bottom:
-              'rounded-tl-xl rounded-tr-xl rounded-br-none rounded-bl-none border-b-0',
-          }[props.attachedTo]
-        : '',
-      props.responsive ? 'xl:max-w-7xl' : '',
-      props.fullHeight ? 'min-h-full' : 'min-h-fit',
-      props.fullWidth
-        ? 'w-full'
-        : props.width !== undefined
-          ? `w-[${props.width}rem]`
-          : 'w-fit',
+      props.attachedTo,
+      props.responsive ? 'responsive' :'',
       props.grow ? 'grow' : '',
-      props.noShrink ? 'shrink-0' : '',
-      props.fullPageAvailable ? 'ui-container-full-page h-full w-full' : '',
+      props.noShrink ? 'no_shrink' : '',
+      props.fullPageAvailable ? 'ui_container_full_page' : '',
     ]"
+    :style="{
+      minHeight: props.fullHeight ? '100%':'fit-content',
+      width: props.fullWidth 
+        ? '100%'
+        : props.width !== undefined
+          ? `${props.width}rem`
+          : 'fit-content'
+    }"
   >
     <slot></slot>
   </div>
@@ -86,4 +78,58 @@ const props = defineProps<{
 }>();
 </script>
 
-<style scoped></style>
+<style scoped>
+div {
+  border-radius: var(--s-7);
+  border: var(--s-1) solid var(--color-neutral-400);
+  background-color: var(--color-neutral-50);
+  padding: var(--s-7);
+
+  @media (prefers-color-scheme: dark) {
+    border-color: var(--color-neutral-600);
+    background-color: var(--color-neutral-800);
+  }
+}
+
+div.left {
+  border-radius: var(--s-0) var(--s-7) var(--s-7) var(--s-0);
+  border-left-width: var(--s-0);
+}
+div.right {
+  border-radius: var(--s-7) var(--s-0) var(--s-0) var(--s-7);
+  border-right-width: var(--s-0);
+}
+div.top {
+  border-radius: var(--s-0) var(--s-0) var(--s-7) var(--s-7);
+  border-top-width: var(--s-0);
+}
+div.bottom {
+  border-radius: var(--s-7) var(--s-7) var(--s-0) var(--s-0);
+  border-bottom-width: var(--s-0);
+}
+
+div.responsive {
+  @media (width >= 80rem) {
+    max-width: var(--s-15);
+  }
+}
+div.grow {
+  flex-grow: 1;
+}
+div.no_shrink {
+  flex-shrink: 0;
+}
+div.ui_container_full_page {
+  height: 100% !important;
+  width: 100% !important;
+}
+</style>
+
+<style>
+html:has(.ui_container_full_page),
+body:has(.ui_container_full_page),
+#__better:has(.ui_container_full_page),
+main:has(.ui_container_full_page) {
+  height: 100%;
+}
+</style>
