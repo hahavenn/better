@@ -1,24 +1,18 @@
 <template>
-  <header
-    class="sticky top-0 left-0 z-[1] flex w-screen flex-col items-center xl:w-full"
-  >
+  <header>
     <UiContainer
       :responsive="true"
       :attachedTo="'top'"
       :fullWidth="true"
     >
-      <div class="flex w-full flex-row items-center gap-5">
+      <div class="wrp_main">
         <UiLink :preset="'home'">
           <span class="text_link text-2xl font-bold underline"> better </span>
         </UiLink>
 
-        <ClientOnly>
-          <AppSearch />
+        <AppSearch />
 
-          <template #fallback></template>
-        </ClientOnly>
-
-        <div class="flex w-full flex-row justify-end">
+        <div class="wrp_controls">
           <UiLink :preset="'auth'">
             <UiIconText :hoverEnable="true">
               <template #icon>
@@ -34,7 +28,43 @@
 </template>
 
 <script lang="ts" setup>
+import zIndex from "~/constants/zIndex";
+
 import AppSearch from "~/components/app/Search/AppSearch.vue";
 </script>
 
-<style scoped></style>
+<style scoped>
+header {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: v-bind("zIndex.header");
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100dvw;
+
+  @media (width >= 80rem) {
+    width: 100%;
+  }
+}
+
+.wrp_main {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s-9);
+
+  width: 100%;
+}
+
+.wrp_controls {
+  width: 100%;
+
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+</style>

@@ -1,0 +1,12 @@
+{
+  "desktop >= 1280px": {
+    "scope": "css,html,vue",
+    "prefix": "b_desktop",
+    "body": ["80rem"],
+  },
+  "tablet >= 48rem": {
+    "scope": "css,html,vue",
+    "prefix": "b_tablet",
+    "body": ["48rem"],
+  }
+}
