@@ -1,14 +1,14 @@
 <template>
   <div
     @click.stop.prevent="checkHandler"
-    class="text_plain flex max-w-fit cursor-pointer items-start gap-2 text-sm"
+    class="checkbox text_plain text-sm"
   >
     <span
       v-if="(props.label?.length ?? 0) > 0"
-      :class="[
-        props.crossOut && checked ? 'line-through' : '',
-        props.labelAlign === 'left' ? '' : 'order-1',
-      ]"
+      :style="{
+        order: props.labelAlign === 'right' ? '1':'',
+        textDecorationLine: props.crossOut && checked ? 'line-through' : ''
+      }"
     >
       {{ props.label }}
     </span>
@@ -18,13 +18,11 @@
       tabindex="0"
       :ariaLabel="props.ariaLabel"
       role="checkbox"
-      class="relative flex items-center"
     >
       <input
         v-model="checked"
         @focus="focused = true"
         @blur="focused = false"
-        class="hidden"
         aria-hidden="true"
         type="checkbox"
         :checked="checked"
@@ -111,16 +109,29 @@ const bgColorHoverDark = computed(
 </script>
 
 <style scoped>
-label {
-  box-sizing: border-box;
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-5);
 
-  --border-width: 0.0625rem;
+  max-width: fit-content;
   
-  width: calc(1.25rem + 2 * var(--border-width));
-  height: calc(1.25rem + 2 * var(--border-width));
+  cursor: pointer;
+}
+
+label {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  width: calc(var(--s-9) + 2 * var(--s-1));
+  height: calc(var(--s-9) + 2 * var(--s-1));
   
-  border: var(--border-width) solid v-bind(borderColorDefaultLight);
-  border-radius: 0.25rem;
+  border: var(--s-1) solid v-bind(borderColorDefaultLight);
+  border-radius: var(--s-3);
   background-color: v-bind(bgColorDefaultLight);
 
   @media (prefers-color-scheme: dark) {
@@ -144,5 +155,9 @@ label {
       }
     }
   }
+}
+
+input {
+  display: none;
 }
 </style>
