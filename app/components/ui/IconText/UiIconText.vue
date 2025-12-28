@@ -1,6 +1,5 @@
 <template>
   <div 
-    class="flex flex-row items-center gap-1"
     :class="{
       hoverEnable: props.hoverEnable
     }"
@@ -45,6 +44,11 @@ const colorHoverDark = computed(
 
 <style scoped>
 div {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s-3);
+
   span {
     color: v-bind(colorDefaultLight);
 
@@ -54,7 +58,6 @@ div {
       }
     }
   }
-
   & :deep(svg) {
     fill: v-bind(colorDefaultLight);
 
@@ -64,7 +67,6 @@ div {
       }
     }
   }
-
 
   @media (hover: hover) {
     &.hoverEnable:hover {
@@ -77,7 +79,6 @@ div {
           }
         }
       }
-
       & :deep(svg) {
         fill: v-bind(colorHoverLight);
 

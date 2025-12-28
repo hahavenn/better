@@ -1,5 +1,5 @@
 <template>
-  <div class="custom_scroll">
+  <div>
     <slot></slot>
   </div>
 </template>
@@ -20,7 +20,7 @@ const colorDark = computed(
 </script>
 
 <style scoped>
-.custom_scroll {
+div {
   scrollbar-width: thin;
   scrollbar-color: v-bind(colorLight) transparent;
 
