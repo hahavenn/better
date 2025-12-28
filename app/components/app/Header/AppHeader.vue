@@ -1,5 +1,9 @@
 <template>
-  <header>
+  <header
+    :style="{
+      zIndex: zIndex.header
+    }"
+  >
     <UiContainer
       :responsive="true"
       :attachedTo="'top'"
@@ -38,7 +42,6 @@ header {
   position: sticky;
   top: 0;
   left: 0;
-  z-index: v-bind("zIndex.header");
 
   display: flex;
   flex-direction: column;

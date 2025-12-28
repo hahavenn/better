@@ -2,7 +2,6 @@
   <form
     role="search"
     aria-label="Site search"
-    class="relative h-[2.25rem] w-[14rem]"
   >
     <UiInput
       v-model="searchValue"
@@ -22,4 +21,9 @@
 const searchValue = shallowRef("");
 </script>
 
-<style scoped></style>
+<style scoped>
+form {
+  height: var(--s-13);
+  width: 30%;
+}
+</style>
