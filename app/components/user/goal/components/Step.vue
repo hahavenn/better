@@ -130,8 +130,6 @@ function cancelAddInputHandler() {
 
 const bgColorDefaultLight = computed(() => `var(--plt-${palette}-bg-light-default)`);
 const bgColorDefaultDark = computed(() => `var(--plt-${palette}-bg-dark-default)`);
-const bgColorHoverLight = computed(() => `var(--plt-${palette}-bg-light-hover)`);
-const bgColorHoverDark = computed(() => `var(--plt-${palette}-bg-dark-hover)`);
 
 const textColorDefaultLight = computed(() => `var(--plt-${palette}-text-light-default)`);
 const textColorDefaultDark = computed(() => `var(--plt-${palette}-text-dark-default)`);
