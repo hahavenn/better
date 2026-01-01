@@ -133,12 +133,9 @@ label {
   border: var(--s-1) solid v-bind(borderColorDefaultLight);
   border-radius: var(--s-3);
   background-color: v-bind(bgColorDefaultLight);
-
   @media (prefers-color-scheme: dark) {
-    & {
-      border-color: v-bind(borderColorDefaultDark);
-      background-color: v-bind(bgColorDefaultDark);
-    }    
+    border-color: v-bind(borderColorDefaultDark);
+    background-color: v-bind(bgColorDefaultDark);
   }
 
   @media (hover: hover) {
@@ -146,12 +143,9 @@ label {
       cursor: pointer;
       border-color: v-bind(borderColorHoverLight);
       background-color: v-bind(bgColorHoverLight);
-
       @media (prefers-color-scheme: dark) {
-        & {
-          border-color: v-bind(borderColorHoverDark);
-          background-color: v-bind(bgColorHoverDark);
-        }
+        border-color: v-bind(borderColorHoverDark);
+        background-color: v-bind(bgColorHoverDark);
       }
     }
   }

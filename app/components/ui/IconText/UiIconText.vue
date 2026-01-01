@@ -49,20 +49,14 @@ div {
 
   span {
     color: v-bind(colorDefaultLight);
-
     @media(prefers-color-scheme: dark) {
-      & {
-        color: v-bind(colorDefaultDark);
-      }
+      color: v-bind(colorDefaultDark);
     }
   }
   & :deep(svg) {
     fill: v-bind(colorDefaultLight);
-
     @media(prefers-color-scheme: dark) {
-      & {
-        fill: v-bind(colorDefaultDark);
-      }
+      fill: v-bind(colorDefaultDark);
     }
   }
 
@@ -70,20 +64,14 @@ div {
     &.hoverEnable:hover {
       span {
         color: v-bind(colorHoverLight);
-
         @media(prefers-color-scheme: dark) {
-          & {
-            color: v-bind(colorHoverDark);
-          }
+          color: v-bind(colorHoverDark);
         }
       }
       & :deep(svg) {
         fill: v-bind(colorHoverLight);
-
         @media(prefers-color-scheme: dark) {
-          & {
-            fill: v-bind(colorHoverDark);
-          }
+          fill: v-bind(colorHoverDark);
         }
       }
     }

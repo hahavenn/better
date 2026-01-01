@@ -13,52 +13,45 @@ h1 {
   --fs: var(--s-13);
   font-size: var(--fs);
   line-height: calc(1.1 * var(--fs));
-  
   font-weight: 700;
 }
 h2 {
   --fs: var(--s-11);
   font-size: var(--fs);
   line-height: calc(1.1 * var(--fs));
-  
   font-weight: 700;
 }
 h3 {
   --fs: var(--s-10);
   font-size: var(--fs);
   line-height: calc(1.1 * var(--fs));
-  
   font-weight: 700;
 }
 h4 {
   --fs: var(--s-9);
   font-size: var(--fs);
   line-height: calc(1.1 * var(--fs));
-  
   font-weight: 700;
 }
 h5 {
   --fs: var(--s-8);
   font-size: var(--fs);
   line-height: calc(1.1 * var(--fs));
-  
   font-weight: 700;
 }
 h6 {
   --fs: var(--s-8);
   font-size: var(--fs);
   line-height: calc(1.1 * var(--fs));
-  
   font-weight: 700;
 }
 
 .text_link {
   text-decoration: underline;
 
-  &:hover {
-    @media (hover: hover) {
+  @media (hover: hover) {
+    &:hover {
       color: var(--color-neutral-600);
-
       @media (prefers-color-scheme: dark) {
         color: var(--color-neutral-400);
       }

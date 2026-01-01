@@ -22,12 +22,10 @@ const colorDark = computed(
 <style scoped>
 div {
   scrollbar-width: thin;
+  
   scrollbar-color: v-bind(colorLight) transparent;
-
   @media (prefers-color-scheme: dark) {
-    & {
-      scrollbar-color: v-bind(colorDark) transparent;
-    }
+    scrollbar-color: v-bind(colorDark) transparent;
   }
 }
 </style>

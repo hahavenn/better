@@ -37,25 +37,21 @@
         ref="stepExpandBtnRef"
         :palette
       >
-        <div :rotateDeg="isSubStepsExpanded ? -180 : 0">
-          <!-- @todo Rotate logic -->
-          <UiIcon
-            :icon="'expand'"
-            :palette="palette"
-          />
-        </div>
+        <UiIcon
+          :icon="'expand'"
+          :palette="palette"
+          :rotateTurn="isSubStepsExpanded ? -0.5 : 0"
+        />
       </UiButton>
       <UiButton
         @click="addBtnClickHandler"
         :palette
       >
-        <div :rotateDeg="isEnterNewSubStepVisible ? 45 : 0">
-          <!-- @todo Rotate logic -->
-          <UiIcon
-            :icon="'add'"
-            :palette="palette"
-          />
-        </div>
+        <UiIcon
+          :icon="'add'"
+          :palette="palette"
+          :rotateTurn="isEnterNewSubStepVisible ? -0.125 : 0"
+        />
       </UiButton>
     </div>
   </li>
@@ -158,28 +154,10 @@ const borderColorDefaultDark = computed(() => `var(--plt-${palette}-border-dark-
   border-style: solid;
 
   color: v-bind(textColorDefaultLight);
-  @media(prefers-color-scheme: dark) {
-    color: v-bind(textColorDefaultDark);
-  }
-}
-
-button {
-  @media (hover: hover) {
-    &:hover {
-      background: v-bind(bgColorHoverLight);
-      @media (hover: hover) {
-        &:hover {
-          background: v-bind(bgColorHoverDark);
-        }
-      }
-    }
-  }
-}
-
-.step, button {
   background: v-bind(bgColorDefaultLight);
   border-color: v-bind(borderColorDefaultLight);
   @media(prefers-color-scheme: dark) {
+    color: v-bind(textColorDefaultDark);
     background: v-bind(bgColorDefaultDark);
     border-color: v-bind(borderColorDefaultDark);
   }

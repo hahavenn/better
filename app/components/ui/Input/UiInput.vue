@@ -155,34 +155,25 @@ button {
 div, button {
   background: v-bind(bgColorDefaultLight);
   border-color: v-bind(borderColorDefaultLight);
-
   @media(prefers-color-scheme: dark) {
-    & {
-      background: v-bind(bgColorDefaultDark);
-      border-color: v-bind(borderColorDefaultDark);
-    }
+    background: v-bind(bgColorDefaultDark);
+    border-color: v-bind(borderColorDefaultDark);
   }
 }
 @media (hover: hover) {
   div:has(input:hover),
   button:hover {
     background: v-bind(bgColorHoverLight);
-
     @media (prefers-color-scheme: dark) {
-      & {
-        background: v-bind(bgColorHoverDark);
-      }
+      background: v-bind(bgColorHoverDark);
     }
   }
 }
 div:has(input:focus),
 div:has(input:focus) button {
   border-color: v-bind(borderColorFocusLight);
-
   @media (prefers-color-scheme: dark) {
-    & {
-      border-color: v-bind(borderColorFocusDark);
-    }
+    border-color: v-bind(borderColorFocusDark);
   }
 }
 </style>

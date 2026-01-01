@@ -80,11 +80,11 @@ const props = defineProps<{
 
 <style scoped>
 div {
+  padding: var(--s-7);
   border-radius: var(--s-7);
+
   border: var(--s-1) solid var(--color-neutral-400);
   background-color: var(--color-neutral-50);
-  padding: var(--s-7);
-
   @media (prefers-color-scheme: dark) {
     border-color: var(--color-neutral-600);
     background-color: var(--color-neutral-800);
