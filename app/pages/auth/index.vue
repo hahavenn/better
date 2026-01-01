@@ -1,6 +1,6 @@
 <template>
   <UiContainer :fullPageAvailable="true">
-    <div class="flex h-full w-full flex-col items-center justify-center">
+    <div>
       <h1>Authorization</h1>
       <form>
         <UiInput v-model="login" />
@@ -15,4 +15,14 @@ const login = shallowRef("");
 const password = shallowRef("");
 </script>
 
-<style scoped></style>
+<style scoped>
+div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  height: 100%;
+  width: 100%;
+}
+</style>
