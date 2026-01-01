@@ -1,18 +1,17 @@
 <template>
   <header>
-    <h2 
-      class="font-semibold"
+    <h3
       :style="{
         textDecorationLine: props.step.complete ? 'line-through' : '',
       }"
     >
       {{ props.step.name }}
-    </h2>
+    </h3>
 
     <div class="wrp">
       <span
         v-if="props.step.subSteps.length > 0"
-        class="text-sm font-bold"
+        class="text_small"
         :aria-label="`Progress: ${completedSubStepsCount} out of ${props.step.subSteps.length}`"
       >
         {{ `(${completedSubStepsCount}/${props.step.subSteps.length})` }}
@@ -74,7 +73,7 @@ header {
   gap: var(--s-5);
 }
 
-h2 {
+h3 {
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;

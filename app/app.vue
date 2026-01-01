@@ -1,9 +1,7 @@
 <template>
   <AppHeader />
 
-  <main
-    class="flex w-full flex-row flex-wrap items-center justify-start gap-2.5 xl:max-w-7xl"
-  >
+  <main>
     <NuxtPage />
   </main>
 </template>
@@ -12,4 +10,17 @@
 import AppHeader from "./components/app/Header/AppHeader.vue";
 </script>
 
-<style scoped></style>
+<style scoped>
+main {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--s-6);
+
+  width: 100%;
+  @media (width >= 80rem) {
+    max-width: var(--s-15);
+  }
+}
+</style>

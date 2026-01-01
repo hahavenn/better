@@ -1,14 +1,9 @@
 <template>
-  <article
-    class="flex flex-col gap-4"
-  >
-    <h1
-      :id="props.goal.id.toString()"
-      class="font-bold"
-    >
+  <article>
+    <h1 :id="props.goal.id.toString()">
       {{ `Goal: ${props.goal.name} (${completePercent}%)` }}
     </h1>
-    <p>
+    <p class="text_default">
       {{ props.goal.description }}
     </p>
 
@@ -18,12 +13,15 @@
       :completed
     />
 
+    <h2>
+      Your milestones:
+    </h2>
     <ul
+      class="steps"
       :aria-label="'Steps to complete your goal'"
       :aria-labelledby="props.goal.id.toString()"
-      class="grid-rows-masonry grid w-full grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-4"
     >
-      <UserGoalStep
+      <Step
         v-for="step in props.goal.steps"
         :key="step.id"
         :step
@@ -38,7 +36,7 @@ import useGoalsStore from "~/stores/goals";
 import { goalIdKey } from "./provideInject";
 import type { UserGoal } from "~~/shared/types/goal";
 
-import UserGoalStep from "./components/Step.vue";
+import Step from "./components/Step.vue";
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
 
 const props = defineProps<{
@@ -59,4 +57,26 @@ const completePercent = computed(() =>
 );
 </script>
 
-<style scoped></style>
+<style scoped>
+article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+}
+
+.steps {
+  width: 100%;
+
+  display: grid;
+  grid-auto-flow: row dense;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--s-8);
+
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (width >= 80rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+</style>
