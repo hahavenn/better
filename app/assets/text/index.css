@@ -17,28 +17,28 @@ h1 {
   font-weight: 700;
 }
 h2 {
-  --fs: var(--s-12);
-  font-size: var(--fs);
-  line-height: calc(1.1 * var(--fs));
-  
-  font-weight: 700;
-}
-h3 {
   --fs: var(--s-11);
   font-size: var(--fs);
   line-height: calc(1.1 * var(--fs));
   
   font-weight: 700;
 }
-h4 {
+h3 {
   --fs: var(--s-10);
   font-size: var(--fs);
   line-height: calc(1.1 * var(--fs));
   
   font-weight: 700;
 }
-h5 {
+h4 {
   --fs: var(--s-9);
+  font-size: var(--fs);
+  line-height: calc(1.1 * var(--fs));
+  
+  font-weight: 700;
+}
+h5 {
+  --fs: var(--s-8);
   font-size: var(--fs);
   line-height: calc(1.1 * var(--fs));
   
