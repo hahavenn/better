@@ -76,7 +76,7 @@ const buttonType = computed(() =>
   props.preset ? InputUIPresets[props.preset].buttonType : props.buttonType
 );
 
-const size = computed(() => `var(${props.size})`)
+const size = computed(() => `var(${props.size})`);
 
 const bgColorDefaultLight = computed(() => `var(--plt-${props.palette}-bg-light-default)`);
 const bgColorDefaultDark = computed(() => `var(--plt-${props.palette}-bg-dark-default)`);
