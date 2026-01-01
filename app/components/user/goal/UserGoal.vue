@@ -13,9 +13,7 @@
       :completed
     />
 
-    <h2>
-      Your milestones:
-    </h2>
+    <h2>Your milestones:</h2>
     <ul
       class="steps"
       :aria-label="'Steps to complete your goal'"

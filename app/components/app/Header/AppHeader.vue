@@ -11,7 +11,7 @@
     >
       <div class="wrp_main">
         <UiLink :preset="'home'">
-          <span class="text_link text-2xl font-bold underline"> better </span>
+          <span class="text_link main_link"> better </span>
         </UiLink>
 
         <AppSearch />
@@ -69,5 +69,11 @@ header {
   display: flex;
   flex-direction: row;
   justify-content: flex-end;
+}
+
+.main_link {
+  font-size: var(--s-10);
+  font-weight: 700;
+  text-decoration: underline;
 }
 </style>

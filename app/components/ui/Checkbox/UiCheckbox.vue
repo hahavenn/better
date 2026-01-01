@@ -1,7 +1,7 @@
 <template>
   <div
     @click.stop.prevent="checkHandler"
-    class="checkbox text_plain text-sm"
+    class="checkbox text_default"
   >
     <span
       v-if="(props.label?.length ?? 0) > 0"

@@ -5,9 +5,7 @@
     }"
   >
     <slot name="icon"></slot>
-    <span
-      class="text-base"
-    >
+    <span class="text-default">
       <slot name="text"></slot>
     </span>
   </div>

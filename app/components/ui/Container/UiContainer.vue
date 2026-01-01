@@ -3,8 +3,6 @@
     :class="[
       props.attachedTo,
       props.responsive ? 'responsive' :'',
-      props.grow ? 'grow' : '',
-      props.noShrink ? 'no_shrink' : '',
       props.fullPageAvailable ? 'ui_container_full_page' : '',
     ]"
     :style="{
@@ -13,7 +11,9 @@
         ? '100%'
         : props.width !== undefined
           ? `${props.width}rem`
-          : 'fit-content'
+          : 'fit-content',
+      flexGrow: props.grow ? '1' : '',
+      flexShrink: props.noShrink ? '0' : ''
     }"
   >
     <slot></slot>
@@ -113,12 +113,7 @@ div.responsive {
     max-width: var(--s-15);
   }
 }
-div.grow {
-  flex-grow: 1;
-}
-div.no_shrink {
-  flex-shrink: 0;
-}
+
 div.ui_container_full_page {
   height: 100% !important;
   width: 100% !important;

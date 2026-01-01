@@ -24,3 +24,27 @@ main {
   }
 }
 </style>
+
+<style>
+body {
+  background-color: var(--color-neutral-200);
+  @media (prefers-color-scheme: dark) {
+    background-color: var(--color-neutral-950);
+  }
+}
+
+#__better {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--s-6);
+
+  padding: 
+    0px
+    var(--s-6)
+    var(--s-6)
+    var(--s-6)
+  ;
+}
+</style>

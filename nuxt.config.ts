@@ -24,10 +24,6 @@ export default defineNuxtConfig({
         },
       ],
       title: "Better",
-
-      bodyAttrs: {
-        class: "text_plain",
-      },
     },
     rootAttrs: {
       id: "__better",

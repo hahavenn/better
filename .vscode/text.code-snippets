@@ -1,0 +1,17 @@
+{
+  "text_default": {
+    "scope": "css,html,vue",
+    "prefix": "text_default",
+    "body": ["text_default"],
+  },
+  "text_small": {
+    "scope": "css,html,vue",
+    "prefix": "text_small",
+    "body": ["text_small"],
+  },
+  "text_link": {
+    "scope": "css,html,vue",
+    "prefix": "text_link",
+    "body": ["text_link"],
+  },
+}
