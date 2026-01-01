@@ -5,9 +5,9 @@
       :fullWidth="true"
     >
       <UserGoal
-        v-for="g in goalsStore.goals"
-        :key="g.id"
-        :goalId="g.id"
+        v-for="goal in goalsStore.goals"
+        :key="goal.id"
+        :goal
       />
     </UiContainer>
 
