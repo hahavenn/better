@@ -11,6 +11,7 @@
       @keydown.enter.prevent="emit('submit')"
       @keydown.esc="emit('cancel')"
       ref="inputRef"
+      class="text_default"
       :id
       :type
       :placeholder
