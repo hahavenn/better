@@ -430,13 +430,13 @@
 /* indigo */
 :root {
   --plt-indigo-border-light-default: #3949ab;
-  --plt-indigo-border-dark-default: #4f5fae;
+  --plt-indigo-border-dark-default: #5c6bc0;
   --plt-indigo-border-light-hover: #303f9f;
-  --plt-indigo-border-dark-hover: #6b78c8;
+  --plt-indigo-border-dark-hover: #7c8df0;
   --plt-indigo-border-light-active: #283593;
-  --plt-indigo-border-dark-active: #7c8df0;
+  --plt-indigo-border-dark-active: #99adff;
   --plt-indigo-border-light-focus: #283593;
-  --plt-indigo-border-dark-focus: #7c8df0;
+  --plt-indigo-border-dark-focus: #99adff;
   --plt-indigo-border-light-disabled: #c5cae9;
   --plt-indigo-border-dark-disabled: #1a2035;
 
@@ -452,15 +452,15 @@
   --plt-indigo-bg-dark-disabled: #10152f;
 
   --plt-indigo-text-light-default: #283593;
-  --plt-indigo-text-dark-default: #8c9eff;
+  --plt-indigo-text-dark-default: #99adff;
   --plt-indigo-text-light-hover: #303f9f;
-  --plt-indigo-text-dark-hover: #aabfff;
+  --plt-indigo-text-dark-hover: #b3c9ff;
   --plt-indigo-text-light-active: #3949ab;
-  --plt-indigo-text-dark-active: #bfcfff;
+  --plt-indigo-text-dark-active: #c0d4ff;
   --plt-indigo-text-light-focus: #283593;
-  --plt-indigo-text-dark-focus: #bfcfff;
+  --plt-indigo-text-dark-focus: #c0d4ff;
   --plt-indigo-text-light-disabled: #c5cae9;
-  --plt-indigo-text-dark-disabled: #1a2035;
+  --plt-indigo-text-dark-disabled: #4f4f7f;
 
   --plt-indigo-icon-light-default: var(--plt-indigo-text-light-default);
   --plt-indigo-icon-dark-default: var(--plt-indigo-text-dark-default);
