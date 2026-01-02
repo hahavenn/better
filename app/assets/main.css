@@ -15,6 +15,10 @@ li {
   list-style: none;
 }
 
+a {
+  text-decoration: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
