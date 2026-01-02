@@ -83,11 +83,11 @@ div {
   padding: var(--s-7);
   border-radius: var(--s-7);
 
-  border: var(--s-1) solid var(--color-neutral-400);
+  border: var(--s-1) solid #a1a1a1;
   background-color: var(--color-neutral-50);
   @media (prefers-color-scheme: dark) {
-    border-color: var(--color-neutral-600);
-    background-color: var(--color-neutral-800);
+    border-color: #525252;
+    background-color: #262626;
   }
 }
 

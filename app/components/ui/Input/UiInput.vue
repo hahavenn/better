@@ -117,6 +117,9 @@ input {
 
   padding-inline: var(--s-6);
   padding-block: var(--s-0);
+
+  background-color: transparent;
+  border: none;
 }
 
 button {

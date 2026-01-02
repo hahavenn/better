@@ -41,6 +41,10 @@ const rotate = computed(() => `${props.rotateTurn}turn`)
 </script>
 
 <style scoped>
+div {
+  display: flex;
+}
+
 div :deep(svg) {
   rotate: v-bind(rotate);
 

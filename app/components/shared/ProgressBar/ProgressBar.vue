@@ -55,7 +55,7 @@ const progressValue = computed(() =>
   overflow: hidden;
 
   border-radius: var(--s-3);
-  border: var(--s-1) solid var(--color-neutral-500);
+  border: var(--s-1) solid #737373;
 }
 
 .progress {
@@ -76,6 +76,6 @@ const progressValue = computed(() =>
 .separator {
   height: 100%;
   width: var(--s-1);
-  background-color: var(--color-neutral-500);
+  background-color: #737373;
 }
 </style>
