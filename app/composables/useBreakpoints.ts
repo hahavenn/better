@@ -1,54 +1,29 @@
-import getDocumentFontSize from "../utils/getDocumentFontSize";
-
-/** @description breakpoints in rem */
-const breakpoints = {
-  /** 0px */
-  xs: 0,
-  /** 640px */
-  sm: 40,
-  /** 768px */
-  md: 48,
-  /** 1024px */
-  lg: 64,
-  /** 1280px */
-  xl: 80,
-  /** 1536px */
-  "2xl": 96,
-} as const;
+import type { Breakpoints } from "~/types/page/breakpoints";
+import pxToRem from "~/utils/page/pxToRem";
 
 const { width } = useWindowSize();
 
-const active = computed(
-  () =>
-    Object.entries(breakpoints)
-      .toReversed()
-      .find(
-        (b) => width.value >= b[1] * getDocumentFontSize()
-      )?.[0] as keyof typeof breakpoints
-);
-const activePx = computed(
-  () =>
-    breakpoints[
-      Object.entries(breakpoints)
-        .toReversed()
-        .find(
-          (b) => width.value >= b[1] * getDocumentFontSize()
-        )?.[0] as keyof typeof breakpoints
-    ] * getDocumentFontSize()
-);
+export default function() {
+  const active = computed<Breakpoints>(() => {
+    const widthInRem = pxToRem(width.value);
 
-export default function () {
+    switch (true) {
+      case(widthInRem >= 80): {
+        return "desktop";
+      }
+      case(widthInRem >= 48): {
+        return "tablet";
+      }
+      default: {
+        return "mobile";
+      }
+    }
+  })
+
   return {
-    /** Current width of window */
-    width,
-
-    /** Breakpoint used in project */
-    breakpoints,
-
-    /** Active breakpoint (minimal) */
-    active,
-
-    /** Active breakpoint (minimal) in `px`*/
-    activePx,
+    /**
+     * Active window breakpoint resolution
+     */
+    active
   };
 }
