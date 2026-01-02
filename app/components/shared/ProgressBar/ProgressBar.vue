@@ -55,12 +55,16 @@ const progressValue = computed(() =>
   overflow: hidden;
 
   border-radius: var(--s-3);
-  border: var(--s-1) solid #737373;
+  border: var(--s-1) solid var(--plt-neutral-border-dark-default);
+  @media (prefers-color-scheme: dark) {
+    border-color: var(--plt-neutral-border-light-default);
+  }
 }
 
 .progress {
   position: absolute;
   height: 100%;
+  /* @todo success color */
   background-color: #00c951;
 }
 
@@ -76,6 +80,9 @@ const progressValue = computed(() =>
 .separator {
   height: 100%;
   width: var(--s-1);
-  background-color: #737373;
+  background-color: var(--plt-neutral-border-dark-default);
+  @media (prefers-color-scheme: dark) {
+    background-color: var(--plt-neutral-border-light-default);
+  }
 }
 </style>

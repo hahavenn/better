@@ -26,9 +26,9 @@ a {
 }
 
 html, html * {
-  color: #262626;
+  color: var(--plt-neutral-text-light-default);
   @media (prefers-color-scheme: dark) {
-    color: #d4d4d4;
+    color: var(--plt-neutral-text-dark-default);
   } 
 }
 

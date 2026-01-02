@@ -27,9 +27,9 @@ main {
 
 <style>
 body {
-  background-color: #e5e5e5;
+  background-color: var(--plt-neutral-bg-light-default);
   @media (prefers-color-scheme: dark) {
-    background-color: #0a0a0a;
+    background-color: var(--plt-neutral-bg-dark-default);
   }
 }
 
