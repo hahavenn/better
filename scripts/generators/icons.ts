@@ -15,15 +15,26 @@ export default async function runIconsTypeGenerator() {
   const icons = (await readdir(iconsDir)).filter((f) => f.includes(".vue"));
 
   const contentToWrite = [
-    `export type IconTypes = ${icons.map((i) => `"${i.replace(".vue", "").toLowerCase()}"`).join("|")};`,
+    `export type IconTypes = ${icons.map((i) => `"${
+      i
+      .replace(".vue", "")
+      .replace(/([a-z])([A-Z])/g, '$1_$2')
+      .replace(/([A-Z]+)/g, '$1')
+      .toLowerCase()
+    }"`).join("|")};`,
     "\n",
     "\n",
     "export default {",
     "\n\t",
     icons
       .map(
-        (i) =>
-          `${i.replace(".vue", "").toLowerCase()}: defineAsyncComponent(() => import("./${i}")),`
+        (i) =>`${
+          i
+          .replace(".vue", "")
+          .replace(/([a-z])([A-Z])/g, '$1_$2')
+          .replace(/([A-Z]+)/g, '$1')
+          .toLowerCase()
+        }: defineAsyncComponent(() => import("./${i}")),`
       )
       .join("\n\t"),
     "\n",

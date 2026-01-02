@@ -1,9 +1,25 @@
 <template>
   <UiContainer :fullPageAvailable="true">
     <div>
-      <h1>Authorization</h1>
       <form>
-        <UiInput v-model="login" />
+        <h1>Authorization</h1>
+        <UiInput 
+          v-model="login"
+          :label="'Login'"
+          :placeholder="'Login'"
+        />
+        <UiInput 
+          v-model="password"
+          @btnClick="isPasswordVisible = !isPasswordVisible"
+          :label="'Password'"
+          :placeholder="'Password'"
+          :type="isPasswordVisible ? 'text' : 'password'"
+          :buttonType="'button'"
+        >
+          <template #icon>
+            <UiIcon :icon="isPasswordVisible ? 'visibility' : 'visibility_off'" />
+          </template>
+        </UiInput>
       </form>
     </div>
   </UiContainer>
@@ -13,16 +29,25 @@
 const login = shallowRef("");
 /** @todo check if passord input type exists */
 const password = shallowRef("");
+
+const isPasswordVisible = shallowRef<boolean>(false);
 </script>
 
 <style scoped>
 div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
 
   height: 100%;
   width: 100%;
+}
+
+form {
+  width: 18rem;
+
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: var(--s-5);
 }
 </style>
