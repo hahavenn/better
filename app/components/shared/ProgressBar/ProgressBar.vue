@@ -61,7 +61,7 @@ const progressValue = computed(() =>
 .progress {
   position: absolute;
   height: 100%;
-  background-color: var(--color-green-500);
+  background-color: #00c951;
 }
 
 .cell {
