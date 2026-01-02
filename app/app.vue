@@ -41,7 +41,7 @@ body {
   gap: var(--s-6);
 
   padding: 
-    0px
+    var(--s-0)
     var(--s-6)
     var(--s-6)
     var(--s-6)
