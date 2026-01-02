@@ -35,6 +35,7 @@
 import zIndex from "~/constants/zIndex";
 
 import AppSearch from "~/components/app/Search/AppSearch.vue";
+import UiLink from "~/components/shared/Link/UiLink.vue";
 </script>
 
 <style scoped>
