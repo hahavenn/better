@@ -69,7 +69,7 @@ export default async function runPalettesGenerators() {
       "app", 
       "assets", 
       "colors", 
-      "index.css"
+      "palettes.css"
     ),
     "utf-8"
   );

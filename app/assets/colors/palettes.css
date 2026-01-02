@@ -274,13 +274,13 @@
 /* lime */
 :root {
   --plt-lime-border-light-default: #64dd17;
-  --plt-lime-border-dark-default: #b9f6ca;
+  --plt-lime-border-dark-default: #52c41a;
   --plt-lime-border-light-hover: #52c41a;
-  --plt-lime-border-dark-hover: #69f0ae;
+  --plt-lime-border-dark-hover: #69f04d;
   --plt-lime-border-light-active: #43a047;
-  --plt-lime-border-dark-active: #00e676;
+  --plt-lime-border-dark-active: #7ce070;
   --plt-lime-border-light-focus: #43a047;
-  --plt-lime-border-dark-focus: #00e676;
+  --plt-lime-border-dark-focus: #7ce070;
   --plt-lime-border-light-disabled: #ccf3d6;
   --plt-lime-border-dark-disabled: #004d28;
 
@@ -296,13 +296,13 @@
   --plt-lime-bg-dark-disabled: #00220f;
 
   --plt-lime-text-light-default: #43a047;
-  --plt-lime-text-dark-default: #b9f6ca;
+  --plt-lime-text-dark-default: #69f04d;
   --plt-lime-text-light-hover: #52c41a;
-  --plt-lime-text-dark-hover: #69f0ae;
+  --plt-lime-text-dark-hover: #7ce070;
   --plt-lime-text-light-active: #64dd17;
-  --plt-lime-text-dark-active: #00e676;
+  --plt-lime-text-dark-active: #8df88c;
   --plt-lime-text-light-focus: #43a047;
-  --plt-lime-text-dark-focus: #00e676;
+  --plt-lime-text-dark-focus: #8df88c;
   --plt-lime-text-light-disabled: #ccf3d6;
   --plt-lime-text-dark-disabled: #004d28;
 
@@ -352,13 +352,13 @@
 /* azure */
 :root {
   --plt-azure-border-light-default: #039be5;
-  --plt-azure-border-dark-default: #80d6ff;
+  --plt-azure-border-dark-default: #4fc3f7;
   --plt-azure-border-light-hover: #0288d1;
-  --plt-azure-border-dark-hover: #4fc3f7;
+  --plt-azure-border-dark-hover: #6ec6ff;
   --plt-azure-border-light-active: #0277bd;
-  --plt-azure-border-dark-active: #29b6f6;
+  --plt-azure-border-dark-active: #80d6ff;
   --plt-azure-border-light-focus: #0277bd;
-  --plt-azure-border-dark-focus: #29b6f6;
+  --plt-azure-border-dark-focus: #80d6ff;
   --plt-azure-border-light-disabled: #b3e5fc;
   --plt-azure-border-dark-disabled: #002131;
 
@@ -376,11 +376,11 @@
   --plt-azure-text-light-default: #0277bd;
   --plt-azure-text-dark-default: #80d6ff;
   --plt-azure-text-light-hover: #0288d1;
-  --plt-azure-text-dark-hover: #4fc3f7;
+  --plt-azure-text-dark-hover: #99e0ff;
   --plt-azure-text-light-active: #039be5;
-  --plt-azure-text-dark-active: #29b6f6;
+  --plt-azure-text-dark-active: #b3f0ff;
   --plt-azure-text-light-focus: #0277bd;
-  --plt-azure-text-dark-focus: #29b6f6;
+  --plt-azure-text-dark-focus: #b3f0ff;
   --plt-azure-text-light-disabled: #b3e5fc;
   --plt-azure-text-dark-disabled: #002131;
 
