@@ -1,5 +1,10 @@
 <template>
-  <div class="ui_input">
+  <div 
+    class="ui_input"
+    :class="{
+      highlight: props.highlight
+    }"  
+  >
     <label
       v-if="(props.label ?? '').length > 0"
       :for="id"
@@ -21,7 +26,8 @@
     <button
       v-if="$slots['icon']"
       @click.prevent="emit('btnClick')"
-      :type="props.buttonType"
+      :type="props.button?.type"
+      :aria-label="props.button?.ariaLabel"
     >
       <slot name="icon"></slot>
     </button>
@@ -45,10 +51,17 @@ const props = withDefaults(defineProps<{
    */
   autocapitalize?: "none" | "off" | "sentences" | "on" | "words" | "characters";
   
-  /** 
-   * Type for button. Mainly used for a11y 
-   */
-  buttonType?: HTMLButtonElement["type"];
+  button?: {
+    /**
+     * Type for button. Mainly used for a11y
+     */
+    type?: HTMLButtonElement["type"];
+
+    /**
+     * Aria label for describing button
+     */
+    ariaLabel?: string;
+  }
 
   type?: "text" | "password";
 
@@ -67,6 +80,7 @@ const props = withDefaults(defineProps<{
   size?: Extract<
     Sizes, 
     | "--s-13"
+    | "--s-16"
   >;
 
   /**
@@ -79,10 +93,13 @@ const props = withDefaults(defineProps<{
    * 
    * @description
    * Sets `required="true"` attribute to input
-   * 
-   * @todo add + styles
    */
   required?: boolean;
+
+  /**
+   * Highlight is with red/error color
+   */
+  highlight?: boolean;
 }>(), {
   buttonType: "button",
   type: "text",
@@ -138,7 +155,7 @@ defineExpose({
 
 label {
   position: absolute;
-  clip-path: circle(0);
+  opacity: 0;
 }
 
 input {
@@ -209,6 +226,12 @@ button {
   border-color: v-bind(borderColorFocusLight);
   @media (prefers-color-scheme: dark) {
     border-color: v-bind(borderColorFocusDark);
+  }
+}
+.ui_input.highlight, .ui_input.highlight button {
+  border-color: var(--status-error-light);
+  @media(prefers-color-scheme: dark) {
+    border-color: var(--status-error-dark);
   }
 }
 </style>

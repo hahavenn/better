@@ -84,7 +84,7 @@ div {
   border-radius: var(--s-7);
 
   border: var(--s-1) solid var(--plt-neutral-border-light-default);
-  background-color: #ffffff;
+  background-color: #eeeeee;
   @media (prefers-color-scheme: dark) {
     border-color: var(--plt-neutral-border-dark-default);
     background-color: #272727;

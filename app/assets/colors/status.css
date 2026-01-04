@@ -1,0 +1,10 @@
+:root {
+  --status-error-light: #ff1d24;
+  --status-error-dark: #b91c21;
+
+  --status-warning-light: #f5a524;
+  --status-warning-dark: #ffad23;
+
+  --status-success-light: #2fb344;
+  --status-success-dark: #33b900;
+}

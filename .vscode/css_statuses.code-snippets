@@ -1,0 +1,32 @@
+{
+  "--status-error-light": {
+    "scope": "css,typescript,javascript,html,vue",
+    "prefix": "--status-error-light",
+    "body": ["--status-error-light"],
+  },
+  "--status-error-dark": {
+    "scope": "css,typescript,javascript,html,vue",
+    "prefix": "--status-error-dark",
+    "body": ["--status-error-dark"],
+  },
+  "--status-warning-light": {
+    "scope": "css,typescript,javascript,html,vue",
+    "prefix": "--status-warning-light",
+    "body": ["--status-warning-light"],
+  },
+  "--status-warning-dark": {
+    "scope": "css,typescript,javascript,html,vue",
+    "prefix": "--status-warning-dark",
+    "body": ["--status-warning-dark"],
+  },
+  "--status-success-light": {
+    "scope": "css,typescript,javascript,html,vue",
+    "prefix": "--status-success-light",
+    "body": ["--status-success-light"],
+  },
+  "--status-success-dark": {
+    "scope": "css,typescript,javascript,html,vue",
+    "prefix": "--status-success-dark",
+    "body": ["--status-success-dark"],
+  },
+}

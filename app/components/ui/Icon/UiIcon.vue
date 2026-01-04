@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div aria-hidden="true">
     <component :is="icon" />
   </div>
 </template>

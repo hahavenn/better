@@ -6,7 +6,9 @@
     <UiInput
       v-model="searchValue"
       :placeholder="'Search'"
-      :buttonType="'submit'"
+      :button="{
+        type: 'submit'
+      }"
       :label="'Search'"
       :size="'--s-13'"
     >

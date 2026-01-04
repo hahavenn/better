@@ -24,7 +24,9 @@
             :icon="'add'"
             :palette
             :label="'Enter new sub step to do'"
-            :buttonType="'submit'"
+            :button="{
+              type: 'submit'
+            }"
           />
         </form>
       </ul>
