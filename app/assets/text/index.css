@@ -62,10 +62,7 @@ h6 {
 
   @media (hover: hover) {
     &:hover {
-      color: var(--plt-neutral-text-light-hover);
-      @media (prefers-color-scheme: dark) {
-        color: var(--plt-neutral-text-dark-hover);
-      }
+      color: var(--plt-neutral-text-hover);
     }
   }
 }

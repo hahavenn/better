@@ -121,15 +121,10 @@ const id = useId();
 
 const size = computed(() => `var(${props.size})`);
 
-const bgColorDefaultLight = computed(() => `var(--plt-${props.palette}-bg-light-default)`);
-const bgColorDefaultDark = computed(() => `var(--plt-${props.palette}-bg-dark-default)`);
-const bgColorHoverLight = computed(() => `var(--plt-${props.palette}-bg-light-hover)`);
-const bgColorHoverDark = computed(() => `var(--plt-${props.palette}-bg-dark-hover)`);
-
-const borderColorDefaultLight = computed(() => `var(--plt-${props.palette}-border-light-default)`);
-const borderColorDefaultDark = computed(() => `var(--plt-${props.palette}-border-dark-default)`);
-const borderColorFocusLight = computed(() => `var(--plt-${props.palette}-border-light-focus)`);
-const borderColorFocusDark = computed(() => `var(--plt-${props.palette}-border-dark-focus)`);
+const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
+const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
+const borderColorDefault = computed(() => `var(--plt-${props.palette}-border-default)`);
+const borderColorFocus = computed(() => `var(--plt-${props.palette}-border-focus)`);
 
 defineExpose({ 
   focus: () => focused.value = true,
@@ -204,28 +199,18 @@ button {
 }
 
 .ui_input, button {
-  background: v-bind(bgColorDefaultLight);
-  border-color: v-bind(borderColorDefaultLight);
-  @media(prefers-color-scheme: dark) {
-    background: v-bind(bgColorDefaultDark);
-    border-color: v-bind(borderColorDefaultDark);
-  }
+  background: v-bind(bgColorDefault);
+  border-color: v-bind(borderColorDefault);
 }
 @media (hover: hover) {
   .ui_input:has(input:hover),
   button:hover {
-    background: v-bind(bgColorHoverLight);
-    @media (prefers-color-scheme: dark) {
-      background: v-bind(bgColorHoverDark);
-    }
+    background: v-bind(bgColorHover);
   }
 }
 .ui_input:has(input:focus),
 .ui_input:has(input:focus) button {
-  border-color: v-bind(borderColorFocusLight);
-  @media (prefers-color-scheme: dark) {
-    border-color: v-bind(borderColorFocusDark);
-  }
+  border-color: v-bind(borderColorFocus);
 }
 .ui_input.highlight, .ui_input.highlight button {
   border-color: var(--status-error);

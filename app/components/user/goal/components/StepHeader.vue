@@ -64,8 +64,7 @@ function checkboxToggleHandler(state: boolean) {
   );
 }
 
-const headerColorLight = computed(() => `var(--plt-${props.palette}-border-light-default)`);
-const headerColorDark = computed(() => `var(--plt-${props.palette}-border-light-default)`);
+const headerColor = computed(() => `var(--plt-${props.palette}-border-default)`);
 </script>
 
 <style scoped>
@@ -83,10 +82,7 @@ h3 {
   -webkit-line-clamp: 1;
   line-clamp: 1;
 
-  color: v-bind(headerColorLight);
-  @media (prefers-color-scheme: dark) {
-    color: v-bind(headerColorDark);
-  }
+  color: v-bind(headerColor);
 }
 
 .wrp {

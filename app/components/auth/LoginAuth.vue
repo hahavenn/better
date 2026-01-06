@@ -93,6 +93,6 @@ form {
 }
 
 .error {
-  color: var(--plt-red-text-dark-default);
+  color: var(--plt-red-text-default);
 }
 </style>

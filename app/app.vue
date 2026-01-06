@@ -54,17 +54,11 @@ a {
 }
 
 html, html * {
-  color: var(--plt-neutral-text-light-default);
-  @media (prefers-color-scheme: dark) {
-    color: var(--plt-neutral-text-dark-default);
-  } 
+  color: var(--plt-neutral-text-default);
 }
 
 body {
-  background-color: var(--plt-neutral-bg-light-default);
-  @media (prefers-color-scheme: dark) {
-    background-color: var(--plt-neutral-bg-dark-default);
-  }
+  background-color: var(--plt-neutral-bg-default);
 }
 
 #__better {

@@ -45,13 +45,9 @@ const props = withDefaults(
 
 const size = computed(() => `var(${props.size})`);
 
-const bgColorDefaultLight = computed(() => `var(--plt-${props.palette}-bg-light-default)`);
-const bgColorDefaultDark = computed(() => `var(--plt-${props.palette}-bg-dark-default)`);
-const bgColorHoverLight = computed(() => `var(--plt-${props.palette}-bg-light-hover)`);
-const bgColorHoverDark = computed(() => `var(--plt-${props.palette}-bg-dark-hover)`);
-
-const borderColorDefaultLight = computed(() => `var(--plt-${props.palette}-border-light-default)`);
-const borderColorDefaultDark = computed(() => `var(--plt-${props.palette}-border-dark-default)`);
+const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
+const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
+const borderColorDefault = computed(() => `var(--plt-${props.palette}-border-default)`);
 </script>
 
 <style scoped>
@@ -68,20 +64,11 @@ button {
   --br: var(--s-4);
   border-radius: var(--br);
 
-  border: var(--s-1) solid v-bind(borderColorDefaultLight);
-  background-color: v-bind(bgColorDefaultLight);
+  border: var(--s-1) solid v-bind(borderColorDefault);
+  background-color: v-bind(bgColorDefault);
   @media (hover: hover) {
     &:hover {
-      background-color: v-bind(bgColorHoverLight);
-    }
-  }
-  @media (prefers-color-scheme: dark) {
-    border-color: v-bind(borderColorDefaultDark);
-    background-color: v-bind(bgColorDefaultDark);
-    @media (hover: hover) {
-      &:hover {
-        background-color: v-bind(bgColorHoverDark);
-      }
+      background-color: v-bind(bgColorHover);
     }
   }
 }

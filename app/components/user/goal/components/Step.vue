@@ -123,14 +123,9 @@ function cancelAddInputHandler() {
   isEnterNewSubStepVisible.value = false;
 }
 
-const bgColorDefaultLight = computed(() => `var(--plt-${palette}-bg-light-default)`);
-const bgColorDefaultDark = computed(() => `var(--plt-${palette}-bg-dark-default)`);
-
-const textColorDefaultLight = computed(() => `var(--plt-${palette}-text-light-default)`);
-const textColorDefaultDark = computed(() => `var(--plt-${palette}-text-dark-default)`);
-
-const borderColorDefaultLight = computed(() => `var(--plt-${palette}-border-light-default)`);
-const borderColorDefaultDark = computed(() => `var(--plt-${palette}-border-dark-default)`);
+const bgColorDefault = computed(() => `var(--plt-${palette}-bg-default)`);
+const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
+const borderColorDefault = computed(() => `var(--plt-${palette}-border-default)`);
 </script>
 
 <style scoped>
@@ -146,14 +141,9 @@ const borderColorDefaultDark = computed(() => `var(--plt-${palette}-border-dark-
   border-width: var(--s-1);
   border-style: solid;
 
-  color: v-bind(textColorDefaultLight);
-  background: v-bind(bgColorDefaultLight);
-  border-color: v-bind(borderColorDefaultLight);
-  @media(prefers-color-scheme: dark) {
-    color: v-bind(textColorDefaultDark);
-    background: v-bind(bgColorDefaultDark);
-    border-color: v-bind(borderColorDefaultDark);
-  }
+  color: v-bind(textColorDefault);
+  background: v-bind(bgColorDefault);
+  border-color: v-bind(borderColorDefault);
 }
 
 ul {

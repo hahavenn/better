@@ -23,4 +23,4 @@ For CSS styling - snippets defined for better work with palettes
 
 <<< ../../../.vscode/css_palettes.code-snippets
 
-With this snippet you can get `--plt-palette-entity-theme-state` string, where you can customize parts of this variable
+With this snippet you can get `--plt-palette-entity-state` string, where you can customize parts of this variable

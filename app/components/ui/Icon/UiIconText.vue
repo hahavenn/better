@@ -25,19 +25,8 @@ const props = withDefaults(
   }
 );
 
-const colorDefaultLight = computed(
-  () => `var(--plt-${props.palette}-text-light-default)`
-)
-const colorDefaultDark = computed(
-  () => `var(--plt-${props.palette}-text-dark-default)`
-)
-
-const colorHoverLight = computed(
-  () => `var(--plt-${props.palette}-text-light-hover)`
-)
-const colorHoverDark = computed(
-  () => `var(--plt-${props.palette}-text-dark-hover)`
-)
+const colorDefault = computed(() => `var(--plt-${props.palette}-text-default)`);
+const colorHover = computed(() => `var(--plt-${props.palette}-text-hover)`);
 </script>
 
 <style scoped>
@@ -48,31 +37,19 @@ div {
   gap: var(--s-3);
 
   span {
-    color: v-bind(colorDefaultLight);
-    @media(prefers-color-scheme: dark) {
-      color: v-bind(colorDefaultDark);
-    }
+    color: v-bind(colorDefault);
   }
   & :deep(svg) {
-    fill: v-bind(colorDefaultLight);
-    @media(prefers-color-scheme: dark) {
-      fill: v-bind(colorDefaultDark);
-    }
+    fill: v-bind(colorDefault);
   }
 
   @media (hover: hover) {
     &.hoverEnable:hover {
       span {
-        color: v-bind(colorHoverLight);
-        @media(prefers-color-scheme: dark) {
-          color: v-bind(colorHoverDark);
-        }
+        color: v-bind(colorHover);
       }
       & :deep(svg) {
-        fill: v-bind(colorHoverLight);
-        @media(prefers-color-scheme: dark) {
-          fill: v-bind(colorHoverDark);
-        }
+        fill: v-bind(colorHover);
       }
     }
   }

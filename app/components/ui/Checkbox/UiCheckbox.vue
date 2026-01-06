@@ -81,31 +81,10 @@ async function checkHandler() {
   emit("toggle", checked.value);
 }
 
-const borderColorDefaultLight = computed(
-  () => `var(--plt-${props.palette}-border-light-default)`
-);
-const borderColorDefaultDark = computed(
-  () => `var(--plt-${props.palette}-border-dark-default)`
-);
-const borderColorHoverLight = computed(
-  () => `var(--plt-${props.palette}-border-light-hover)`
-);
-const borderColorHoverDark = computed(
-  () => `var(--plt-${props.palette}-border-dark-hover)`
-);
-
-const bgColorDefaultLight = computed(
-  () => `var(--plt-${props.palette}-bg-light-default)`
-);
-const bgColorDefaultDark = computed(
-  () => `var(--plt-${props.palette}-bg-dark-default)`
-);
-const bgColorHoverLight = computed(
-  () => `var(--plt-${props.palette}-bg-light-hover)`
-);
-const bgColorHoverDark = computed(
-  () => `var(--plt-${props.palette}-bg-dark-hover)`
-);
+const borderColorDefault = computed(() => `var(--plt-${props.palette}-border-default)`);
+const borderColorHover = computed(() => `var(--plt-${props.palette}-border-hover)`);
+const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
+const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
 </script>
 
 <style scoped>
@@ -130,23 +109,15 @@ label {
   width: calc(var(--s-9) + 2 * var(--s-1));
   height: calc(var(--s-9) + 2 * var(--s-1));
   
-  border: var(--s-1) solid v-bind(borderColorDefaultLight);
+  border: var(--s-1) solid v-bind(borderColorDefault);
   border-radius: var(--s-3);
-  background-color: v-bind(bgColorDefaultLight);
-  @media (prefers-color-scheme: dark) {
-    border-color: v-bind(borderColorDefaultDark);
-    background-color: v-bind(bgColorDefaultDark);
-  }
+  background-color: v-bind(bgColorDefault);
 
   @media (hover: hover) {
     &:hover {
       cursor: pointer;
-      border-color: v-bind(borderColorHoverLight);
-      background-color: v-bind(bgColorHoverLight);
-      @media (prefers-color-scheme: dark) {
-        border-color: v-bind(borderColorHoverDark);
-        background-color: v-bind(bgColorHoverDark);
-      }
+      border-color: v-bind(borderColorHover);
+      background-color: v-bind(bgColorHover);
     }
   }
 }

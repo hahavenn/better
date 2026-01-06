@@ -30,12 +30,7 @@ const props = withDefaults(
 
 const icon = computed(() => iconMap[props.icon]);
 
-const fillLight = computed(
-  () => `var(--plt-${props.palette}-icon-light-default)`
-);
-const fillDark = computed(
-  () => `var(--plt-${props.palette}-icon-dark-default)`
-);
+const fill = computed(() => `var(--plt-${props.palette}-icon-default)`);
 
 const rotate = computed(() => `${props.rotateTurn}turn`)
 </script>
@@ -48,9 +43,6 @@ div {
 div :deep(svg) {
   rotate: v-bind(rotate);
 
-  fill: v-bind(fillLight) !important;
-  @media (prefers-color-scheme: dark) {
-    fill: v-bind(fillDark) !important;
-  }
+  fill: v-bind(fill) !important;
 }
 </style>
