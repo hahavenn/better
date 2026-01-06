@@ -7,7 +7,7 @@ import { usersTable } from "~~/server/db/schema/users";
 import LOG_TYPES from "~~/server/constants/logs";
 import SQLITE_RESULT_CODES from "~~/server/constants/SQLiteResultCodes";
 
-import type { AuthSignUpResponse } from "~~/shared/types/api_response/auth/signUp";
+import type { AuthRegisterResponse } from "~~/shared/types/api_response/auth/register";
 import type { ErrorResponse } from "~~/shared/types/api_response/error";
 
 import { UserCredentialsZodSchema } from "~~/shared/zod/user";
@@ -16,8 +16,8 @@ defineRouteMeta({
   openAPI: {
     tags: ["Auth"],
     description:
-      "Sign up user by user credentials and set access&refresh jwt's",
-    summary: "Sign up user",
+      "Register user by user credentials and set access&refresh jwt's",
+    summary: "Register user",
     requestBody: {
       content: {
         "application/json": {
@@ -75,7 +75,7 @@ defineRouteMeta({
 });
 
 export default defineEventHandler({
-  async handler(event): Promise<AuthSignUpResponse | ErrorResponse> {
+  async handler(event): Promise<AuthRegisterResponse | ErrorResponse> {
     const userCredentialsParse = UserCredentialsZodSchema.safeParse(
       await readBody(event)
     );

@@ -8,7 +8,7 @@ import type { UserSelectType } from "~~/server/db/types/users";
 import { UserCredentialsZodSchema } from "~~/shared/zod/user";
 
 import type { ErrorResponse } from "~~/shared/types/api_response/error";
-import type { AuthSignInResponse } from "~~/shared/types/api_response/auth/signIn";
+import type { AuthLoginResponse } from "~~/shared/types/api_response/auth/login";
 
 import LOG_TYPES from "~~/server/constants/logs";
 
@@ -16,8 +16,8 @@ defineRouteMeta({
   openAPI: {
     tags: ["Auth"],
     description:
-      "Sign in user by user credentials and set access&refresh jwt's",
-    summary: "Sign in user",
+      "Login user by user credentials and set access&refresh jwt's",
+    summary: "Login user",
     requestBody: {
       content: {
         "application/json": {
@@ -76,7 +76,7 @@ defineRouteMeta({
 });
 
 export default defineEventHandler({
-  async handler(event): Promise<AuthSignInResponse | ErrorResponse> {
+  async handler(event): Promise<AuthLoginResponse | ErrorResponse> {
     const userCredentialsParse = UserCredentialsZodSchema.safeParse(
       await readBody(event)
     );

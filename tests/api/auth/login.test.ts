@@ -2,27 +2,27 @@ import { beforeAll, describe, test } from "vitest";
 
 import useFetch from "../../../app/hooks/useFetch";
 
-import type { AuthSignUpResponse } from "../../../shared/types/response/auth/signUp";
-import type { ErrorResponse } from "../../../shared/types/response/error";
+import type { ErrorResponse } from "../../../shared/types/api_response/error";
+import type { AuthLoginResponse } from "../../../shared/types/api_response/auth/login";
 
 import COOKIE from "../../../server/constants/cookie";
-import signUpUser from "../../helpers/user/signUp";
+import registerUser from "../../helpers/user/register";
 
-const signInUrl = "/api/auth/sign_in";
+const loginUrl = "/api/auth/login";
 
 const user = {
-  login: "hahavenn_sign_in",
+  login: "hahavenn_login",
   password: "hahavenn",
 };
 
-describe(signInUrl, () => {
+describe(loginUrl, () => {
   beforeAll(async () => {
-    await signUpUser(user);
+    await registerUser(user);
   });
 
-  test("Sign in an existing user", async ({ expect }) => {
-    const response = await useFetch<AuthSignUpResponse, ErrorResponse>({
-      url: signInUrl,
+  test("Login an existing user", async ({ expect }) => {
+    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+      url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: user,
@@ -46,9 +46,9 @@ describe(signInUrl, () => {
     expect(containsRefreshJWT).toBe(true);
   });
 
-  test("Sign in a non-existing user", async ({ expect }) => {
-    const response = await useFetch<AuthSignUpResponse, ErrorResponse>({
-      url: signInUrl,
+  test("Login a non-existing user", async ({ expect }) => {
+    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+      url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
@@ -74,9 +74,9 @@ describe(signInUrl, () => {
     expect(containsRefreshJWT).toBe(false);
   });
 
-  test("Sign in user with incorrect password", async ({ expect }) => {
-    const response = await useFetch<AuthSignUpResponse, ErrorResponse>({
-      url: signInUrl,
+  test("Login user with incorrect password", async ({ expect }) => {
+    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+      url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
@@ -102,12 +102,12 @@ describe(signInUrl, () => {
     expect(containsRefreshJWT).toBe(false);
   });
 
-  test("Sign in user with invalid login", async ({ expect }) => {
+  test("Login user with invalid login", async ({ expect }) => {
     const invalidLoginResponse = await useFetch<
-      AuthSignUpResponse,
+      AuthLoginResponse,
       ErrorResponse
     >({
-      url: signInUrl,
+      url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
@@ -135,9 +135,9 @@ describe(signInUrl, () => {
     expect(containsRefreshJWT).toBe(false);
   });
 
-  test("Sign in user with long login", async ({ expect }) => {
-    const response = await useFetch<AuthSignUpResponse, ErrorResponse>({
-      url: signInUrl,
+  test("Login user with long login", async ({ expect }) => {
+    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+      url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
@@ -163,9 +163,9 @@ describe(signInUrl, () => {
     expect(containsRefreshJWT).toBe(false);
   });
 
-  test("Sign in user with non-string login", async ({ expect }) => {
-    const response = await useFetch<AuthSignUpResponse, ErrorResponse>({
-      url: signInUrl,
+  test("Login user with non-string login", async ({ expect }) => {
+    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+      url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
@@ -191,9 +191,9 @@ describe(signInUrl, () => {
     expect(containsRefreshJWT).toBe(false);
   });
 
-  test("Sign in user with non-string password", async ({ expect }) => {
-    const response = await useFetch<AuthSignUpResponse, ErrorResponse>({
-      url: signInUrl,
+  test("Login user with non-string password", async ({ expect }) => {
+    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+      url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
@@ -219,9 +219,9 @@ describe(signInUrl, () => {
     expect(containsRefreshJWT).toBe(false);
   });
 
-  test("Sign in user with long password", async ({ expect }) => {
-    const response = await useFetch<AuthSignUpResponse, ErrorResponse>({
-      url: signInUrl,
+  test("Login user with long password", async ({ expect }) => {
+    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+      url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
@@ -248,9 +248,9 @@ describe(signInUrl, () => {
     expect(containsRefreshJWT).toBe(false);
   });
 
-  test("Sign in user with incorrect body", async ({ expect }) => {
-    const response = await useFetch<AuthSignUpResponse, ErrorResponse>({
-      url: signInUrl,
+  test("Login user with incorrect body", async ({ expect }) => {
+    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+      url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: 123,

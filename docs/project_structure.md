@@ -192,17 +192,17 @@ Backend server utils
 
 [Source link](https://github.com/hahavenn/better/tree/main/server/utils)
 
-### zod/
-
-Zod schema files for validating incoming data to backend server. Please see [`Zod docs`](https://zod.dev/) for more details
-
-[Source link](https://github.com/hahavenn/better/tree/main/server/zod)
-
 ## shared/
 
 Shared functionality between frontend and backend. Please see [`Nuxt's shared/ docs`](https://nuxt.com/docs/4.x/directory-structure/shared) for more details
 
 [Source link](https://github.com/hahavenn/better/tree/main/shared)
+
+### zod/
+
+Zod schema files for validating incoming data to backend server. Please see [`Zod docs`](https://zod.dev/) for more details
+
+[Source link](https://github.com/hahavenn/better/tree/main/shared/zod)
 
 ## tests/
 

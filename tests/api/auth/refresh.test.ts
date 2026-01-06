@@ -4,12 +4,12 @@ import { createSigner } from "fast-jwt";
 
 import useFetch from "../../../app/hooks/useFetch";
 
-import signUpUser from "../../helpers/user/signUp";
-import signInUser from "../../helpers/user/signIn";
+import registerUser from "../../helpers/user/register";
+import loginUser from "../../helpers/user/login";
 
-import type { AuthRefreshResponse } from "../../../shared/types/response/auth/refresh";
-import type { ErrorResponse } from "../../../shared/types/response/error";
-import type { DevAuthRefreshExpired } from "../../../shared/types/response/dev/auth/refresh_expired";
+import type { AuthRefreshResponse } from "../../../shared/types/api_response/auth/refresh";
+import type { ErrorResponse } from "../../../shared/types/api_response/error";
+import type { DevAuthRefreshExpired } from "../../../shared/types/api_response/dev/auth/refresh_expired";
 
 import COOKIE from "../../../server/constants/cookie";
 import TOKEN_EXPIRATION_IN_TIME from "../../../server/constants/token";
@@ -28,8 +28,8 @@ const refreshJWTRegex =
 
 describe(refreshUrl, () => {
   test("Get new pair jwt's", async ({ expect }) => {
-    const signUpUserResponse = await signUpUser(user);
-    if (!signUpUserResponse) throw `No sign up user response`;
+    const signUpUserResponse = await registerUser(user);
+    if (!signUpUserResponse) throw `No register user response`;
 
     if (!signUpUserResponse.setCookies[2]) {
       throw "setCookies changed";
@@ -65,8 +65,8 @@ describe(refreshUrl, () => {
   });
 
   test("Use self-signed refresh jwt", async ({ expect }) => {
-    const signUpUserResponse = await signInUser(user);
-    if (!signUpUserResponse) throw `No sign up user response`;
+    const signUpUserResponse = await loginUser(user);
+    if (!signUpUserResponse) throw `No register user response`;
 
     if (!signUpUserResponse.setCookies[2]) {
       throw "setCookies changed";
@@ -115,8 +115,8 @@ describe(refreshUrl, () => {
   });
 
   test("Try used refresh token for another usage", async ({ expect }) => {
-    const signUpUserResponse = await signInUser(user);
-    if (!signUpUserResponse) throw `No sign up user response`;
+    const signUpUserResponse = await loginUser(user);
+    if (!signUpUserResponse) throw `No register user response`;
 
     if (!signUpUserResponse.setCookies[2]) {
       throw "setCookies changed";
@@ -185,8 +185,8 @@ describe(refreshUrl, () => {
   });
 
   test("Use expired refresh jwt", async ({ expect }) => {
-    const signUpUserResponse = await signInUser(user);
-    if (!signUpUserResponse) throw `No sign up user response`;
+    const signUpUserResponse = await loginUser(user);
+    if (!signUpUserResponse) throw `No register user response`;
 
     const expiredRefreshResponse = await useFetch<
       DevAuthRefreshExpired,
