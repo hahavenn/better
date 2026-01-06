@@ -1,6 +1,6 @@
 import { beforeAll, describe, test } from "vitest";
 
-import useFetch from "../../../app/hooks/useFetch";
+import useCustomFetch from "../../../app/hooks/useCustomFetch";
 
 import type { ErrorResponse } from "../../../shared/types/api_response/error";
 import type { AuthLoginResponse } from "../../../shared/types/api_response/auth/login";
@@ -21,7 +21,7 @@ describe(loginUrl, () => {
   });
 
   test("Login an existing user", async ({ expect }) => {
-    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
       url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -47,7 +47,7 @@ describe(loginUrl, () => {
   });
 
   test("Login a non-existing user", async ({ expect }) => {
-    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
       url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -75,7 +75,7 @@ describe(loginUrl, () => {
   });
 
   test("Login user with incorrect password", async ({ expect }) => {
-    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
       url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -103,7 +103,7 @@ describe(loginUrl, () => {
   });
 
   test("Login user with invalid login", async ({ expect }) => {
-    const invalidLoginResponse = await useFetch<
+    const invalidLoginResponse = await useCustomFetch<
       AuthLoginResponse,
       ErrorResponse
     >({
@@ -136,7 +136,7 @@ describe(loginUrl, () => {
   });
 
   test("Login user with long login", async ({ expect }) => {
-    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
       url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -164,7 +164,7 @@ describe(loginUrl, () => {
   });
 
   test("Login user with non-string login", async ({ expect }) => {
-    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
       url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -192,7 +192,7 @@ describe(loginUrl, () => {
   });
 
   test("Login user with non-string password", async ({ expect }) => {
-    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
       url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -220,7 +220,7 @@ describe(loginUrl, () => {
   });
 
   test("Login user with long password", async ({ expect }) => {
-    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
       url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -249,7 +249,7 @@ describe(loginUrl, () => {
   });
 
   test("Login user with incorrect body", async ({ expect }) => {
-    const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
       url: loginUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",

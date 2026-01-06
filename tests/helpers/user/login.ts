@@ -1,4 +1,4 @@
-import useFetch from "../../../app/hooks/useFetch";
+import useCustomFetch from "../../../app/hooks/useCustomFetch";
 
 import type { AuthLoginResponse } from "../../../shared/types/api_response/auth/login";
 import type { ErrorResponse } from "../../../shared/types/api_response/error";
@@ -11,7 +11,7 @@ export default async function signInUser(user: {
   login: string;
   password: string;
 }) {
-  const response = await useFetch<AuthLoginResponse, ErrorResponse>({
+  const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
     url: "/api/auth/login",
     baseUrl: process.env["SERVER_BASE_URL"],
     method: "POST",

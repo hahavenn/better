@@ -2,7 +2,7 @@ import { describe, test } from "vitest";
 import { v4 } from "uuid";
 import { createSigner } from "fast-jwt";
 
-import useFetch from "../../../app/hooks/useFetch";
+import useCustomFetch from "../../../app/hooks/useCustomFetch";
 
 import registerUser from "../../helpers/user/register";
 import loginUser from "../../helpers/user/login";
@@ -35,7 +35,7 @@ describe(refreshUrl, () => {
       throw "setCookies changed";
     }
 
-    const response = await useFetch<AuthRefreshResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthRefreshResponse, ErrorResponse>({
       url: refreshUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -79,7 +79,7 @@ describe(refreshUrl, () => {
       jti: v4(),
     })({});
 
-    const response = await useFetch<AuthRefreshResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthRefreshResponse, ErrorResponse>({
       url: refreshUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -123,7 +123,7 @@ describe(refreshUrl, () => {
     }
 
     // Take new jwt pair
-    const response1 = await useFetch<AuthRefreshResponse, ErrorResponse>({
+    const response1 = await useCustomFetch<AuthRefreshResponse, ErrorResponse>({
       url: refreshUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -152,7 +152,7 @@ describe(refreshUrl, () => {
     expect(containsRefreshJWT1).toBe(true);
 
     // Now our first refresh jwt should be invalid and removed from active tokes
-    const response2 = await useFetch<AuthRefreshResponse, ErrorResponse>({
+    const response2 = await useCustomFetch<AuthRefreshResponse, ErrorResponse>({
       url: refreshUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -188,7 +188,7 @@ describe(refreshUrl, () => {
     const signUpUserResponse = await loginUser(user);
     if (!signUpUserResponse) throw `No register user response`;
 
-    const expiredRefreshResponse = await useFetch<
+    const expiredRefreshResponse = await useCustomFetch<
       DevAuthRefreshExpired,
       ErrorResponse
     >({
@@ -205,7 +205,7 @@ describe(refreshUrl, () => {
 
     const expiredRefreshJWT = expiredRefreshResponse.expiredRefreshJWT;
 
-    const response = await useFetch<AuthRefreshResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthRefreshResponse, ErrorResponse>({
       url: refreshUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",

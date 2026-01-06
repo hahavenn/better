@@ -1,6 +1,6 @@
 import { describe, test } from "vitest";
 
-import useFetch from "../../../app/hooks/useFetch";
+import useCustomFetch from "../../../app/hooks/useCustomFetch";
 
 import type { AuthRegisterResponse } from "../../../shared/types/api_response/auth/register";
 import type { ErrorResponse } from "../../../shared/types/api_response/error";
@@ -16,7 +16,7 @@ const user = {
 
 describe(registerUrl, () => {
   test("Register a new user", async ({ expect }) => {
-    const response = await useFetch<AuthRegisterResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
       url: registerUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -42,7 +42,7 @@ describe(registerUrl, () => {
   });
 
   test("Register an existing user", async ({ expect }) => {
-    const response = await useFetch<AuthRegisterResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
       url: registerUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -69,7 +69,7 @@ describe(registerUrl, () => {
   });
 
   test("Register a new user with invalid login", async ({ expect }) => {
-    const response = await useFetch<AuthRegisterResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
       url: registerUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -99,7 +99,7 @@ describe(registerUrl, () => {
   });
 
   test("Register a new user with long login", async ({ expect }) => {
-    const response = await useFetch<AuthRegisterResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
       url: registerUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -127,7 +127,7 @@ describe(registerUrl, () => {
   });
 
   test("Register a new user with non-string login", async ({ expect }) => {
-    const response = await useFetch<AuthRegisterResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
       url: registerUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -155,7 +155,7 @@ describe(registerUrl, () => {
   });
 
   test("Register a new user with non-string password", async ({ expect }) => {
-    const response = await useFetch<AuthRegisterResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
       url: registerUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -183,7 +183,7 @@ describe(registerUrl, () => {
   });
 
   test("Register a new user with long password", async ({ expect }) => {
-    const response = await useFetch<AuthRegisterResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
       url: registerUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
@@ -212,7 +212,7 @@ describe(registerUrl, () => {
   });
 
   test("Register a new user with incorrect body", async ({ expect }) => {
-    const response = await useFetch<AuthRegisterResponse, ErrorResponse>({
+    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
       url: registerUrl,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",

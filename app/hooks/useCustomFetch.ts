@@ -1,4 +1,4 @@
-type UseFetchOptions = {
+type UseCustomFetchOptions = {
   url: string | URL;
   headers?: HeadersInit;
   /**
@@ -23,7 +23,7 @@ type HeadersInitObj =
       "Content-Type"?: "application/json; charset=utf-8";
     };
 
-type UseFetchBaseReturn = {
+type UseCustomFetchBaseReturn = {
   statusCode: Response["status"];
   setCookies: ReturnType<Headers["getSetCookie"]>;
 };
@@ -35,7 +35,7 @@ type UseFetchBaseReturn = {
  * ------
  * @example
  * // with query parameters
- * const response = await useFetch<
+ * const response = await useCustomFetch<
  *   SearchByQuerySuccessResponse,
  *   SearchByQueryErrorResponse
  * >({
@@ -47,7 +47,7 @@ type UseFetchBaseReturn = {
  *
  * @example
  * // with body and different method
- * const response = await useFetch<
+ * const response = await useCustomFetch<
  *   SuccessResponse,
  *   ErrorResponse
  * >({
@@ -63,7 +63,7 @@ type UseFetchBaseReturn = {
  * const formData = new FormData();
  * formData.append("file", file);
  *
- * const response = await useFetch<Success, Error>({
+ * const response = await useCustomFetch<Success, Error>({
  *   url: "/some/url/",
  *   method: "POST",
  *   formData,
@@ -73,11 +73,11 @@ type UseFetchBaseReturn = {
  * // somewhere in your code if you need to abort request
  * window.dispatchEvent(new CustomEvent("abort_some_url"));
  */
-export default async function useFetch<SuccessResponse, ErrorResponse>(
-  options: UseFetchOptions
+export default async function useCustomFetch<SuccessResponse, ErrorResponse>(
+  options: UseCustomFetchOptions
 ): Promise<
-  | (SuccessResponse & UseFetchBaseReturn)
-  | (ErrorResponse & UseFetchBaseReturn)
+  | (SuccessResponse & UseCustomFetchBaseReturn)
+  | (ErrorResponse & UseCustomFetchBaseReturn)
   | null
 > {
   const url = new URL(options.url, options.baseUrl ?? location.origin);
