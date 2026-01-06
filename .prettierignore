@@ -1,0 +1,5 @@
+server/*
+shared/*
+app/*
+tests/*
+scripts/*

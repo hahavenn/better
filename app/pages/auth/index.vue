@@ -32,7 +32,7 @@
           :type="'submit'"
           :size="elementsSize"
         >
-          <span class="text_default">Log in</span>
+          <span>Log in</span>
         </UiButton>
       </form>
     </div>

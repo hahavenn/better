@@ -21,7 +21,6 @@
             @submit="console.log('submitted')"
             @cancel="cancelAddInputHandler"
             ref="enterNewSubStepRef"
-            :icon="'add'"
             :palette
             :label="'Enter new sub step to do'"
             :button="{

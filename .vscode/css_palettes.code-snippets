@@ -1,0 +1,8 @@
+{
+  "--plt-palette-entity-theme-state": {
+    "scope": "css,typescript,javascript,html,vue",
+    "prefix": "--plt-palette-entity-theme-state",
+    "body": ["--plt-palette-entity-theme-state"],
+    "description": "Main snippet for palettes' CSS variable"
+  }
+}

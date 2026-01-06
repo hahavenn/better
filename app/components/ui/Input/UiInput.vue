@@ -16,7 +16,6 @@
       @keydown.enter.prevent="emit('btnClick')"
       @keydown.esc="emit('cancel')"
       ref="inputRef"
-      class="text_default"
       :id
       :type="props.type"
       :placeholder="props.placeholder"

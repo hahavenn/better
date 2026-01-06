@@ -4,25 +4,25 @@ This page contains info about working with text with CSS:
 
 [[toc]]
 
-## Sizes
+## Default text styles
 
-### Headers \<h1\> -> \<h6\>
+Default text styles are applied to all elements in [app/app.vue](https://github.com/hahavenn/better/tree/main/app/app.vue)
 
-Sizes for heading elements are predefined in [app/assets/css/main.css](https://github.com/hahavenn/better/tree/main/app/assets/css/main.css)
+## Classes
 
-| Header | Tailwind class |
-| ------ | -------------- |
-| h1     | text-4xl       |
-| h2     | text-3xl       |
-| h3     | text-2xl       |
-| h4     | text-xl        |
-| h5     | text-lg        |
-| h6     | text-base      |
+For text in this project used these classes:
 
-### Plain text
+| class      | description                       |
+| ---------- | --------------------------------- |
+| text_small | Small text to use in page         |
+| text_link  | Link text with interactive styles |
 
-Plain text should not has tailwind class. Because it should refer to default user's system font-size
+Classes are defined in [app/assets/text/index.css](https://github.com/hahavenn/better/tree/main/app/assets/text/index.css)
 
-### Smaller texts
+## Headers
 
-Smaller texts in this project are 'bad practice'. Because smaller texts can be harder to read. And due to project principles and aims - everything should be good and simple looking, without any restrictions ors problems
+For headers `<h1>-<h6>` font styles are predefined in [app/assets/text/index.css](https://github.com/hahavenn/better/tree/main/app/assets/text/index.css)
+
+## Snippets
+
+Snippets for working with text are defined in [.vscode/text.code-snippets](https://github.com/hahavenn/better/tree/main/.vscode/text.code-snippets)

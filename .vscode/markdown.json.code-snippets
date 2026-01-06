@@ -1,0 +1,8 @@
+{
+  "better_github": {
+    "scope": "markdown, md",
+    "prefix": "better_github",
+    "body": ["https://github.com/hahavenn/better/tree/main/$1"],
+    "description": "Snippet of github link"
+  }
+}

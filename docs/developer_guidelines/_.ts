@@ -12,7 +12,27 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
         text: "Text",
         link: "/text.md",
       },
+      {
+        text: "Sizes",
+        link: "/sizes.md",
+      },
+      {
+        text: "Status",
+        link: "/status.md",
+      },
+      {
+        text: "Transitions",
+        link: "/transitions.md",
+      },
+      {
+        text: "Palettes",
+        link: "/palettes.md",
+      },
     ],
+  },
+  {
+    text: "Icons",
+    link: "/icons.md",
   },
 ];
 export default docsDeveloperGuidelines;

@@ -3,7 +3,7 @@
     <h1 :id="props.goal.id.toString()">
       {{ `Goal: ${props.goal.name} (${completePercent}%)` }}
     </h1>
-    <p class="text_default">
+    <p>
       {{ props.goal.description }}
     </p>
 
