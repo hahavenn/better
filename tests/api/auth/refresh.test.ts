@@ -3,6 +3,7 @@ import { v4 } from "uuid";
 import { createSigner } from "fast-jwt";
 
 import useCustomFetch from "../../../app/hooks/useCustomFetch";
+import AUTH_ENDPOINTS from "../../../shared/constants/endpoints/auth";
 
 import registerUser from "../../helpers/user/register";
 import loginUser from "../../helpers/user/login";
@@ -14,8 +15,6 @@ import type { DevAuthRefreshExpired } from "../../../shared/types/api_response/d
 import COOKIE from "../../../server/constants/cookie";
 import TOKEN_EXPIRATION_IN_TIME from "../../../server/constants/token";
 
-const refreshUrl = "/api/auth/refresh";
-
 const user = {
   login: "hahavenn_refresh",
   password: "hahavenn",
@@ -26,7 +25,7 @@ const accessJWTRegex =
 const refreshJWTRegex =
   /refresh_jwt=([A-Za-z0-9-._~%]{1,}\.[A-Za-z0-9-._~%]{1,}\.[A-Za-z0-9-._~%]{1,}); Max-Age=21600; Path=\/api\/auth\/refresh; HttpOnly; Secure; SameSite=Strict/;
 
-describe(refreshUrl, () => {
+describe(AUTH_ENDPOINTS.REFRESH, () => {
   test("Get new pair jwt's", async ({ expect }) => {
     const signUpUserResponse = await registerUser(user);
     if (!signUpUserResponse) throw `No register user response`;
@@ -36,7 +35,7 @@ describe(refreshUrl, () => {
     }
 
     const response = await useCustomFetch<AuthRefreshResponse, ErrorResponse>({
-      url: refreshUrl,
+      url: AUTH_ENDPOINTS.REFRESH,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
@@ -80,7 +79,7 @@ describe(refreshUrl, () => {
     })({});
 
     const response = await useCustomFetch<AuthRefreshResponse, ErrorResponse>({
-      url: refreshUrl,
+      url: AUTH_ENDPOINTS.REFRESH,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
@@ -124,7 +123,7 @@ describe(refreshUrl, () => {
 
     // Take new jwt pair
     const response1 = await useCustomFetch<AuthRefreshResponse, ErrorResponse>({
-      url: refreshUrl,
+      url: AUTH_ENDPOINTS.REFRESH,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
@@ -153,7 +152,7 @@ describe(refreshUrl, () => {
 
     // Now our first refresh jwt should be invalid and removed from active tokes
     const response2 = await useCustomFetch<AuthRefreshResponse, ErrorResponse>({
-      url: refreshUrl,
+      url: AUTH_ENDPOINTS.REFRESH,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
@@ -206,7 +205,7 @@ describe(refreshUrl, () => {
     const expiredRefreshJWT = expiredRefreshResponse.expiredRefreshJWT;
 
     const response = await useCustomFetch<AuthRefreshResponse, ErrorResponse>({
-      url: refreshUrl,
+      url: AUTH_ENDPOINTS.REFRESH,
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {

@@ -37,6 +37,7 @@
       <span
         v-show="errorMessage"
         class="error"
+        role="alert"
       >
         {{ errorMessage }}
       </span>
@@ -63,14 +64,8 @@ async function loginHandler() {
     login: userLogin.value,
     password: password.value
   });
-  if(!response.ok) {
-    errorMessage.value = response.error;
-    return;
-  }
 
   errorMessage.value = null;
-
-  console.log("response", response)
 }
 </script>
 

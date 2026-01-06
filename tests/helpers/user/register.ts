@@ -1,4 +1,5 @@
 import useCustomFetch from "../../../app/hooks/useCustomFetch";
+import AUTH_ENDPOINTS from "../../../shared/constants/endpoints/auth";
 
 import type { AuthRegisterResponse } from "../../../shared/types/api_response/auth/register";
 import type { ErrorResponse } from "../../../shared/types/api_response/error";
@@ -12,7 +13,7 @@ export default async function signUpUser(user: {
   password: string;
 }) {
   const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
-    url: "/api/auth/register",
+    url: AUTH_ENDPOINTS.REGISTER,
     baseUrl: process.env["SERVER_BASE_URL"],
     method: "POST",
     body: user,
