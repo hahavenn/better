@@ -10,7 +10,7 @@ import SQLITE_RESULT_CODES from "~~/server/constants/SQLiteResultCodes";
 import type { AuthSignUpResponse } from "~~/shared/types/api_response/auth/signUp";
 import type { ErrorResponse } from "~~/shared/types/api_response/error";
 
-import { UserCredentialsZodSchema } from "~~/server/zod/user";
+import { UserCredentialsZodSchema } from "~~/shared/zod/user";
 
 defineRouteMeta({
   openAPI: {
