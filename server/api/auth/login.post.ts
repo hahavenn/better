@@ -83,9 +83,7 @@ export default defineEventHandler({
     if (!userCredentialsParse.success) {
       setResponseStatus(event, 422);
       return {
-        message:
-          userCredentialsParse.error.issues[0]?.message ??
-          "Incorrect user credentials",
+        message: userCredentialsParse.error.issues[0]?.message ?? "Incorrect user credentials",
       };
     }
     const userCredentials = userCredentialsParse.data;

@@ -132,5 +132,4 @@ const useGoalsStore = defineStore("goalsStore", () => {
     updateGoalCompleteness,
   };
 });
-
 export default useGoalsStore;

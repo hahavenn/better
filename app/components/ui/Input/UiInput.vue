@@ -228,9 +228,6 @@ button {
   }
 }
 .ui_input.highlight, .ui_input.highlight button {
-  border-color: var(--status-error-light);
-  @media(prefers-color-scheme: dark) {
-    border-color: var(--status-error-dark);
-  }
+  border-color: var(--status-error);
 }
 </style>
