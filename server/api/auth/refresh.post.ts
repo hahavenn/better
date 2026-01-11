@@ -17,8 +17,7 @@ import type { ErrorResponse } from "~~/shared/types/api_response/error";
 defineRouteMeta({
   openAPI: {
     tags: ["Auth"],
-    description:
-      "Update access&refresh jwt pair by valid refresh jwt and relative userId",
+    description: "Update access&refresh jwt pair by valid refresh jwt and relative userId",
     summary: "Update access&refresh jwt pair",
     requestBody: {
       content: {
@@ -51,8 +50,7 @@ defineRouteMeta({
         },
       },
       401: {
-        description:
-          "Token verification failed due different reasons. Requested 'userId' is different from payload's 'userId'",
+        description: "Token verification failed due different reasons. Requested 'userId' is different from payload's 'userId'",
         content: {
           "application/json": {
             example: {
@@ -90,9 +88,8 @@ export default defineEventHandler({
       .safeParse(await readBody(event));
     if (!refreshParse.success) {
       setResponseStatus(event, 422);
-      return {
-        message:
-          refreshParse.error.issues[0]?.message ?? "Incorrect request body",
+      return { 
+        message: refreshParse.error.issues[0]?.message ?? "Incorrect request body",
       };
     }
     const userId = refreshParse.data.userId;
@@ -102,9 +99,7 @@ export default defineEventHandler({
 
     let payload: unknown = null;
     try {
-      payload = createVerifier({ key: process.env["JWT_SECRET"] })(
-        refreshToken
-      );
+      payload = createVerifier({ key: process.env["JWT_SECRET"] })(refreshToken);
     } catch (error) {
       if (error instanceof TokenError) {
         try {
