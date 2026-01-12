@@ -8,7 +8,7 @@ type JwtPayload = {
   iat: number;
   exp: number;
 };
-export default function (payload: unknown): payload is JwtPayload {
+export default function isJWTPayload (payload: unknown): payload is JwtPayload {
   const p = payload as any;
 
   return [

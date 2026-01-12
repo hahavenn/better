@@ -12,6 +12,8 @@ import type { ErrorResponse } from "~~/shared/types/api_response/error";
 
 import { UserCredentialsZodSchema } from "~~/shared/zod/user";
 
+import JWTGenerator from "~~/server/utils/jwt/generator";
+
 defineRouteMeta({
   openAPI: {
     tags: ["Auth"],

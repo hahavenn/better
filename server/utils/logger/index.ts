@@ -2,7 +2,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
 
-import LOG_TYPES from "../constants/logs";
+import LOG_TYPES from "../../constants/logs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 

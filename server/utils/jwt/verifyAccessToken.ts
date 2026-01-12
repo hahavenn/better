@@ -2,9 +2,9 @@ import { createVerifier, TokenError } from "fast-jwt";
 
 import type { User } from "~~/shared/types/user";
 
-import COOKIE from "../constants/cookie";
+import COOKIE from "../../../shared/constants/cookie";
 
-import isJWTPayload from "./isJWTPayload";
+import isJWTPayload from "./isPayload";
 
 /**
  * Verify access jwt.
@@ -33,7 +33,7 @@ import isJWTPayload from "./isJWTPayload";
  * })
  * ```
  */
-export default function (event: any, userId: User["id"]) {
+export default function verifyAccessToken (event: any, userId: User["id"]) {
   const accessToken = getCookie(event, COOKIE.ACCESS_JWT);
   if (accessToken === undefined) {
     setResponseStatus(event, 401);

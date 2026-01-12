@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { createVerifier, TokenError } from "fast-jwt";
 import z from "zod";
 
-import COOKIE from "~~/server/constants/cookie";
+import COOKIE from "~~/shared/constants/cookie";
 import LOG_TYPES from "~~/server/constants/logs";
 
 import db from "~~/server/db";
@@ -13,6 +13,9 @@ import { UserIdZod } from "~~/shared/zod/user";
 
 import type { AuthRefreshResponse } from "~~/shared/types/api_response/auth/refresh";
 import type { ErrorResponse } from "~~/shared/types/api_response/error";
+
+import JWTGenerator from "~~/server/utils/jwt/generator"
+import isJWTPayload from "~~/server/utils/jwt/isPayload";
 
 defineRouteMeta({
   openAPI: {

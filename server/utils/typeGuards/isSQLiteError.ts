@@ -1,4 +1,4 @@
-import type SQLITE_RESULT_CODES from "../constants/SQLiteResultCodes";
+import type SQLITE_RESULT_CODES from "../../constants/SQLiteResultCodes";
 
 type SQLiteResultError = {
   readonly query: string;

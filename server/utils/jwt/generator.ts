@@ -3,12 +3,12 @@ import { v4 } from "uuid";
 
 import type { User } from "~~/shared/types/user";
 
-import db from "../db";
-import { refreshTokensTable } from "../db/schema/refreshTokens";
+import db from "../../db";
+import { refreshTokensTable } from "../../db/schema/refreshTokens";
 
-import COOKIE from "../constants/cookie";
-import TOKEN_EXPIRATION_IN_TIME from "../constants/token";
-import LOG_TYPES from "../constants/logs";
+import COOKIE from "~~/shared/constants/cookie";
+import TOKEN_EXPIRATION_IN_TIME from "../../constants/token";
+import LOG_TYPES from "../../constants/logs";
 
 /**
  * Generator to work with access+refresh jwt's
