@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { createVerifier, TokenError } from "fast-jwt";
+import { TokenError } from "fast-jwt";
 import z from "zod";
 
 import COOKIE from "~~/shared/constants/cookie";
@@ -13,9 +13,7 @@ import { UserIdZod } from "~~/shared/zod/user";
 
 import type { AuthRefreshResponse } from "~~/shared/types/api_response/auth/refresh";
 import type { ErrorResponse } from "~~/shared/types/api_response/error";
-
-import JWTGenerator from "~~/server/utils/jwt/generator"
-import isJWTPayload from "~~/server/utils/jwt/isPayload";
+import type { JwtPayload } from "~~/shared/types/jwt/payload";
 
 defineRouteMeta({
   openAPI: {
@@ -97,12 +95,12 @@ export default defineEventHandler({
     }
     const userId = refreshParse.data.userId;
 
-    const jwtGen = JWTGenerator(event, userId);
+    const jwtGen = JwtGenerator(event, userId);
     await jwtGen.next();
-
-    let payload: unknown = null;
+    let payload: JwtPayload;
+    
     try {
-      payload = createVerifier({ key: process.env["JWT_SECRET"] })(refreshToken);
+      payload = getJwtPayload(refreshToken);
     } catch (error) {
       if (error instanceof TokenError) {
         try {
@@ -123,7 +121,7 @@ export default defineEventHandler({
         return { message: "Fatal" };
       }
     }
-    if (!isJWTPayload(payload) || payload.sub !== userId) {
+    if (payload.sub !== userId) {
       setResponseStatus(event, 401);
       return { message: "Unauthorized" };
     }

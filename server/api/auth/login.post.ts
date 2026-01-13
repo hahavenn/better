@@ -12,8 +12,6 @@ import type { AuthLoginResponse } from "~~/shared/types/api_response/auth/login"
 
 import LOG_TYPES from "~~/server/constants/logs";
 
-import JWTGenerator from "~~/server/utils/jwt/generator";
-
 defineRouteMeta({
   openAPI: {
     tags: ["Auth"],
@@ -120,7 +118,7 @@ export default defineEventHandler({
       return { message: "Invalid login or password" };
     }
 
-    const jwtGen = JWTGenerator(event, user.id);
+    const jwtGen = JwtGenerator(event, user.id);
     await jwtGen.next();
     const successJWTSet = await jwtGen.next();
     if (successJWTSet.value?.message !== undefined) {

@@ -19,7 +19,7 @@ import LOG_TYPES from "../../constants/logs";
  * @description
  * Yields order+operations:
  * 1. Remove access&refresh cookies
- * 2. Add refresh token to database of active refresh tokens + set access&refresh jwt's to cookie. If error occurred - return error message (response code already was set in generator)
+ * 2. Add refresh token to database of active refresh tokens + set access&refresh jwt's to cookie. If error occurred - return error message (correct response code **already was set** in generator)
  *
  * @example
  * ```typescript
@@ -47,7 +47,7 @@ import LOG_TYPES from "../../constants/logs";
  * })
  * ```
  */
-export default async function* JWTGenerator(event: any, userId: User["id"]) {
+export default async function* JwtGenerator(event: any, userId: User["id"]) {
   deleteCookie(event, COOKIE.ACCESS_JWT);
   deleteCookie(event, COOKIE.REFRESH_JWT);
   yield;

@@ -12,8 +12,6 @@ import type { ErrorResponse } from "~~/shared/types/api_response/error";
 
 import { UserCredentialsZodSchema } from "~~/shared/zod/user";
 
-import JWTGenerator from "~~/server/utils/jwt/generator";
-
 defineRouteMeta({
   openAPI: {
     tags: ["Auth"],
@@ -128,7 +126,7 @@ export default defineEventHandler({
       return { message: "Fatal" };
     }
 
-    const jwtGen = JWTGenerator(event, userId);
+    const jwtGen = JwtGenerator(event, userId);
     await jwtGen.next();
 
     const successJWTSet = await jwtGen.next();

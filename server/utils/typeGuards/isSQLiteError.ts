@@ -27,7 +27,7 @@ type SQLiteResultError = {
  * }
  * ```
  */
-export default function (error: unknown): error is SQLiteResultError {
+export default function isSQLiteError(error: unknown): error is SQLiteResultError {
   const e = error as any;
 
   return [

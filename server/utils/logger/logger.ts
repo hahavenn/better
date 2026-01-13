@@ -56,7 +56,7 @@ type LoggerOptions = {
  * logger("message to log")
  * ```
  */
-export default function (
+export default function logger(
   /**
    * Value to log
    */
