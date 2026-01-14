@@ -124,7 +124,7 @@ Tsconfig for `docs/` ts-files
 
 ## logs/
 
-Directory, that contains all logs, that writes by server (available in sidebar). Doesn't tracked by git. For logs types please see -> [`server/utils/logger.ts`](https://github.com/hahavenn/better/tree/main/server/utils/logger.ts), [`server/constants/logs.ts`](https://github.com/hahavenn/better/tree/main/server/constants/logs.ts), [`Pino docs`](https://getpino.io/#/) for more info
+Directory, that contains all logs, that writes by server (available in sidebar). Doesn't tracked by git. For logs types please see -> [`server/utils/logger/logger.ts`](https://github.com/hahavenn/better/tree/main/server/utils/logger/logger.ts), [`server/constants/logs.ts`](https://github.com/hahavenn/better/tree/main/server/constants/logs.ts), [`Pino docs`](https://getpino.io/#/) for more info
 
 ## public/
 

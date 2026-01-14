@@ -27,8 +27,8 @@ logger(error, {
 
 ## Logger options
 
-<<< ../server/utils/logger.ts#loggerOptions
+<<< ../server/utils/logger/logger.ts#loggerOptions
 
 ## Logger definition
 
-<<< ../server/utils/logger.ts#logger
+<<< ../server/utils/logger/logger.ts#logger
