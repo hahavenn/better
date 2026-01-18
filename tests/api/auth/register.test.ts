@@ -6,7 +6,7 @@ import AUTH_ENDPOINTS from "../../../shared/constants/endpoints/auth";
 import type { AuthRegisterResponse } from "../../../shared/types/api_response/auth/register";
 import type { ErrorResponse } from "../../../shared/types/api_response/error";
 
-import COOKIE from "../../../server/constants/cookie";
+import COOKIE from "../../../shared/constants/cookie";
 
 const user = {
   login: "hahavenn_register",
@@ -28,7 +28,7 @@ describe(AUTH_ENDPOINTS.REGISTER, () => {
 
     expect(response.statusCode).toBe(201);
     expect(response.login).toBe(user.login);
-    expect(response.userId).toBeTypeOf("string");
+    expect(response.id).toBeTypeOf("string");
 
     const containsAccessJWT = response.setCookies.some((c) =>
       c.includes(COOKIE.ACCESS_JWT)

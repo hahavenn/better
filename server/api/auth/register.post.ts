@@ -136,7 +136,7 @@ export default defineEventHandler({
 
     setResponseStatus(event, 201);
     return {
-      userId,
+      id: userId,
       login: credentials.login,
     };
   },

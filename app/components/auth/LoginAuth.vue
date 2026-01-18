@@ -46,8 +46,18 @@
 </template>
 
 <script lang="ts" setup>
-import AuthService from '~/services/auth';
+import type z from 'zod';
+import { UserCredentialsZodSchema } from '~~/shared/zod/user';
+
 import type { Sizes } from '~/types/sizes';
+
+import type { AuthLoginResponse } from '~~/shared/types/api_response/auth/login';
+import type { ErrorResponse } from '~~/shared/types/api_response/error';
+import AUTH_ENDPOINTS from '~~/shared/constants/endpoints/auth';
+
+import useUserStore from '~/stores/user';
+
+const userStore = useUserStore();
 
 const formId = useId();
 const elementsSize: Sizes = "--s-16";
@@ -60,16 +70,35 @@ const isPasswordVisible = shallowRef<boolean>(false);
 const errorMessage = shallowRef<string | null>(null);
 
 async function loginHandler() {
-  const response = await AuthService.login({
+  const userCredentials: z.infer<typeof UserCredentialsZodSchema> = {
     login: userLogin.value,
     password: password.value
-  });
+  }
 
-  errorMessage.value = null;
+  const userCredentialsParse = UserCredentialsZodSchema.safeParse(userCredentials);
+  if(!userCredentialsParse.success) {
+    errorMessage.value = userCredentialsParse.error.issues[0]?.message ?? "Incorrect user credentials"
+    return
+  }
+
+  let response: AuthLoginResponse | ErrorResponse
+  try {
+    response = await $fetch<AuthLoginResponse | ErrorResponse>(
+      AUTH_ENDPOINTS.LOGIN,
+      {
+        method: "POST",
+        body: userCredentials
+      }
+    );
+    if("message" in response) throw response.message
+  } catch (error) {
+    errorMessage.value = typeof error === "string" ? error : "Unknown error. Please contact developers for help"
+  }
 }
 </script>
 
 <style scoped>
+/* @todo maybe remove? */
 div {
   display: grid;
   place-items: center;

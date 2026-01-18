@@ -12,7 +12,7 @@ import type { AuthRefreshResponse } from "../../../shared/types/api_response/aut
 import type { ErrorResponse } from "../../../shared/types/api_response/error";
 import type { DevAuthRefreshExpired } from "../../../shared/types/api_response/dev/auth/refresh_expired";
 
-import COOKIE from "../../../server/constants/cookie";
+import COOKIE from "../../../shared/constants/cookie";
 import TOKEN_EXPIRATION_IN_TIME from "../../../server/constants/token";
 
 const user = {
@@ -39,7 +39,7 @@ describe(AUTH_ENDPOINTS.REFRESH, () => {
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
-        userId: signUpUserResponse.userId,
+        id: signUpUserResponse.id,
       },
       headers: {
         Cookie: signUpUserResponse.setCookies[2]!,
@@ -51,7 +51,7 @@ describe(AUTH_ENDPOINTS.REFRESH, () => {
     }
 
     expect(response.statusCode).toBe(200);
-    expect(response.userId).toBe(signUpUserResponse.userId);
+    expect(response.id).toBe(signUpUserResponse.id);
 
     const containsAccessJWT = response.setCookies.some((c) =>
       Boolean(c.match(accessJWTRegex))
@@ -73,7 +73,7 @@ describe(AUTH_ENDPOINTS.REFRESH, () => {
 
     const someSelfCreatedToken = createSigner({
       key: process.env["JWT_SECRET"],
-      sub: signUpUserResponse.userId,
+      sub: signUpUserResponse.id,
       expiresIn: TOKEN_EXPIRATION_IN_TIME.REFRESH,
       jti: v4(),
     })({});
@@ -83,7 +83,7 @@ describe(AUTH_ENDPOINTS.REFRESH, () => {
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
-        userId: signUpUserResponse.userId,
+        id: signUpUserResponse.id,
       },
       headers: {
         Cookie: signUpUserResponse.setCookies[2].replace(
@@ -127,7 +127,7 @@ describe(AUTH_ENDPOINTS.REFRESH, () => {
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
-        userId: signUpUserResponse.userId,
+        id: signUpUserResponse.id,
       },
       headers: {
         Cookie: signUpUserResponse.setCookies[2],
@@ -139,7 +139,7 @@ describe(AUTH_ENDPOINTS.REFRESH, () => {
     }
 
     expect(response1.statusCode).toBe(200);
-    expect(response1.userId).toBe(signUpUserResponse.userId);
+    expect(response1.id).toBe(signUpUserResponse.id);
 
     const containsAccessJWT1 = response1.setCookies.some((c) =>
       Boolean(c.match(accessJWTRegex))
@@ -156,7 +156,7 @@ describe(AUTH_ENDPOINTS.REFRESH, () => {
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
-        userId: signUpUserResponse.userId,
+        id: signUpUserResponse.id,
       },
       headers: {
         Cookie: signUpUserResponse.setCookies[2],
@@ -195,7 +195,7 @@ describe(AUTH_ENDPOINTS.REFRESH, () => {
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
-        userId: signUpUserResponse.userId,
+        id: signUpUserResponse.id,
       },
     });
     if (!expiredRefreshResponse || "message" in expiredRefreshResponse) {
@@ -209,7 +209,7 @@ describe(AUTH_ENDPOINTS.REFRESH, () => {
       baseUrl: process.env["SERVER_BASE_URL"],
       method: "POST",
       body: {
-        userId: signUpUserResponse.userId,
+        id: signUpUserResponse.id,
       },
       headers: {
         Cookie: `${COOKIE.REFRESH_JWT}=${expiredRefreshJWT}; Max-Age=21600; Path=/api/auth/refresh; HttpOnly; Secure; SameSite=Strict`,

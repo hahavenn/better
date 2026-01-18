@@ -6,7 +6,7 @@ import AUTH_ENDPOINTS from "../../../shared/constants/endpoints/auth";
 import type { ErrorResponse } from "../../../shared/types/api_response/error";
 import type { AuthLoginResponse } from "../../../shared/types/api_response/auth/login";
 
-import COOKIE from "../../../server/constants/cookie";
+import COOKIE from "../../../shared/constants/cookie";
 import registerUser from "../../helpers/user/register";
 
 const user = {
@@ -33,7 +33,7 @@ describe(AUTH_ENDPOINTS.LOGIN, () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.login).toBe(user.login);
-    expect(response.userId).toBeTypeOf("string");
+    expect(response.id).toBeTypeOf("string");
 
     const containsAccessJWT = response.setCookies.some((c) =>
       c.includes(COOKIE.ACCESS_JWT)

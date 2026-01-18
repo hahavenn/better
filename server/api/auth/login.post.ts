@@ -15,8 +15,7 @@ import LOG_TYPES from "~~/server/constants/logs";
 defineRouteMeta({
   openAPI: {
     tags: ["Auth"],
-    description:
-      "Login user by user credentials and set access&refresh jwt's",
+    description: "Log in user by user credentials and set access&refresh jwt's",
     summary: "Login user",
     requestBody: {
       content: {
@@ -88,7 +87,11 @@ export default defineEventHandler({
     }
     const userCredentials = userCredentialsParse.data;
 
-    let user: UserSelectType | undefined = undefined;
+    let user: {
+      id: UserSelectType["id"],
+      login: UserSelectType["login"],
+      password: UserSelectType["password"],
+    } | undefined;
     try {
       user = (
         await db
@@ -126,7 +129,7 @@ export default defineEventHandler({
     }
 
     return {
-      userId: user.id,
+      id: user.id,
       login: user.login,
     };
   },

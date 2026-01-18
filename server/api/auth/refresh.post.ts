@@ -167,6 +167,6 @@ export default defineEventHandler({
     }
 
     setResponseStatus(event, 200);
-    return { userId };
+    return { id: userId };
   },
 });
