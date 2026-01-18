@@ -1,3 +1,4 @@
+import { FetchError } from "ofetch";
 import useUserStore from "~/stores/user";
 
 import USER_ENDPOINTS from "~~/shared/constants/endpoints/user";
@@ -13,6 +14,13 @@ export default defineNuxtPlugin(async () => {
     response = await requestFetch<UserMeResponse | ErrorResponse>(USER_ENDPOINTS.ME);
     if("message" in response) throw response.message
   } catch (error) {
+    if(error instanceof FetchError) {
+      console.log(error.statusCode)
+    }
+    /**
+     * @todo if 401 - call refresh. If success - resume init state. Otherwise - nothing
+     */
+
     return
   }
 
