@@ -110,6 +110,8 @@ const config: UserConfig<DefaultTheme.Config> = {
       level: [2, 3, 4, 5, 6],
     },
   },
+
+  ignoreDeadLinks: "localhostLinks",
 };
 
 export default withMermaid(config);

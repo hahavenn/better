@@ -5,7 +5,7 @@ When you add new icon - it needed to be registered in icon types and async compo
 How it works:
 
 1. you add new icon
-2. in icon generator [scripts/generators/icons.ts](https://github.com/hahavenn/better/tree/main/scripts/generators/icons.ts) icons are automatically registered via npm script. Please see [package.json docs](../package_json_scripts.md) for more details
+2. in icon generator [scripts/generators/icons.ts](https://github.com/hahavenn/better/tree/main/scripts/generators/icons.ts) icons are automatically registered via npm script. Please see [package.json docs](../../package_json_scripts.md) for more details
 
 What is registered by running icons' generator:
 
