@@ -26,7 +26,7 @@
     "drizzle-orm": "0.45.1",
     "fast-jwt": "6.1.0",
     "nuxt": "4.2.2",
-    "ofetch": "^1.5.1",
+    "nuxt-auth-utils": "^0.5.27",
     "pinia": "3.0.4",
     "pino": "10.2.0",
     "uuid": "13.0.0",

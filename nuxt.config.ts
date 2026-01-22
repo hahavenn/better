@@ -41,6 +41,7 @@ export default defineNuxtConfig({
     "@vueuse/nuxt",
     "@pinia/nuxt",
     "@nuxt/test-utils/module",
+    "nuxt-auth-utils",
   ],
 
   nitro: {

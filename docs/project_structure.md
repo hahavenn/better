@@ -44,12 +44,6 @@ Frontend constants
 
 [Source link](https://github.com/hahavenn/better/tree/main/app/constants)
 
-### hooks/
-
-Frontend hooks
-
-[Source link](https://github.com/hahavenn/better/tree/main/app/hooks)
-
 ### pages/
 
 Project route pages. Please see [`Nuxt's pages/ docs`](https://nuxt.com/docs/4.x/directory-structure/app/pages) for more details
