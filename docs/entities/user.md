@@ -23,11 +23,3 @@ Database schema for SQLite database
 Location -> [`server/db/schema/users.ts`](https://github.com/hahavenn/better/tree/main/server/db/schema/users.ts)
 
 <<< ../../server/db/schema/users.ts
-
-## Type for returning values from database
-
-Used for typing value, that returns from querying from users table
-
-Location -> [`server/db/types/users.ts`](https://github.com/hahavenn/better/tree/main/server/db/types/users.ts)
-
-<<< ../../server/db/types/users.ts

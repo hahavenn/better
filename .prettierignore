@@ -3,3 +3,5 @@ shared/*
 app/*
 tests/*
 scripts/*
+nuxt.config.ts
+drizzle-dev.config.ts

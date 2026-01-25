@@ -1,4 +1,3 @@
-import { genSalt, hash } from "bcryptjs";
 import { v4 } from "uuid";
 
 import db from "~~/server/db";
@@ -8,7 +7,6 @@ import LOG_TYPES from "~~/server/constants/logs";
 import SQLITE_RESULT_CODES from "~~/server/constants/SQLiteResultCodes";
 
 import type { AuthRegisterResponse } from "~~/shared/types/api_response/auth/register";
-import type { ErrorResponse } from "~~/shared/types/api_response/error";
 
 import { UserCredentialsZodSchema } from "~~/shared/zod/user";
 
@@ -42,72 +40,48 @@ defineRouteMeta({
       },
       409: {
         description: "User with given login already exist",
-        content: {
-          "application/json": {
-            example: {
-              message: "User with login 'hahavenn' already exist",
-            },
-          },
-        },
       },
       422: {
         description: "Invalid user credentials",
-        content: {
-          "application/json": {
-            example: {
-              message: "Invalid user credentials",
-            },
-          },
-        },
       },
       500: {
         description: "Fatal error occurred, see logs for details",
-        content: {
-          "application/json": {
-            example: {
-              message: "Fatal",
-            },
-          },
-        },
       },
     },
   },
 });
 
 export default defineEventHandler({
-  async handler(event): Promise<AuthRegisterResponse | ErrorResponse> {
+  async handler(event): Promise<AuthRegisterResponse> {
     const userCredentialsParse = UserCredentialsZodSchema.safeParse(
       await readBody(event)
     );
     if (!userCredentialsParse.success) {
-      setResponseStatus(event, 422);
-      return {
-        message:
-          userCredentialsParse.error.issues[0]?.message ??
-          "Incorrect user credentials",
-      };
+      throw createError({
+        status: 422,
+        statusText: userCredentialsParse.error.issues[0]?.message ?? "Incorrect user credentials"
+      })
     }
 
     const credentials = userCredentialsParse.data;
-    const salt = await genSalt(10);
-    const hashPassword = await hash(credentials.password, salt);
+    const hashedPassword = await hashPassword(credentials.password);
     const userId = v4();
 
     try {
       await db.insert(usersTable).values({
         id: userId,
         login: credentials.login,
-        password: hashPassword,
+        password: hashedPassword,
         updatedAt: new Date().toUTCString(),
       });
     } catch (error) {
       if (isSQLiteError(error)) {
         switch (error.cause.code) {
           case SQLITE_RESULT_CODES[2067]: {
-            setResponseStatus(event, 409);
-            return {
-              message: `User with login '${credentials.login}' already exist`,
-            };
+            throw createError({
+              status: 409,
+              statusText: `User with login '${credentials.login}' already exist`
+            })
           }
 
           default: {
@@ -115,16 +89,28 @@ export default defineEventHandler({
               type: LOG_TYPES.SQLITE,
             });
 
-            setResponseStatus(event, 500);
-            return { message: "Fatal" };
+            throw createError({
+              status: 500,
+              statusText: "Fatal"
+            })
           }
         }
       }
 
       logger(error);
-      setResponseStatus(event, 500);
-      return { message: "Fatal" };
+      throw createError({
+        status: 500,
+        statusText: "Fatal"
+      })
     }
+
+    const user = {
+      id: userId,
+      login: credentials.login,
+    }
+    await setUserSession(event, {
+      user
+    })
 
     setResponseStatus(event, 201);
     return {

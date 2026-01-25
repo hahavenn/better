@@ -15,17 +15,6 @@ const docsScripts: DefaultTheme.SidebarItem[] = [
     ],
   },
   {
-    text: "env",
-    collapsed: false,
-    link: "/env/_.md",
-    items: [
-      {
-        text: "jwtSecret",
-        link: "/env/jwtSecret.md",
-      },
-    ],
-  },
-  {
     text: `${generators_prefix}`,
     collapsed: false,
     link: `/${generators_prefix}/_.md`,

@@ -182,4 +182,26 @@ export default defineNuxtConfig({
       include: ["../shared/**/*.ts"],
     },
   },
+
+  runtimeConfig: {
+    session: {
+      password:
+        process.env["NUXT_SESSION_PASSWORD"] ?? "password-with-at-least-32-characters",
+      maxAge: 1 * 60 * 60 * 24,
+      cookie: {
+        sameSite: true,
+        secure: true,
+        httpOnly: true,
+        maxAge: 1 * 60 * 60 * 24,
+      }
+    },
+  },
+
+  auth: {
+    hash: {
+      scrypt: {
+        keyLength: 64,
+      },
+    },
+  },
 });

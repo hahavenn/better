@@ -47,23 +47,20 @@
 
 <script lang="ts" setup>
 import type z from 'zod';
+import { FetchError } from 'ofetch';
 import { UserCredentialsZodSchema } from '~~/shared/zod/user';
 
 import type { Sizes } from '~/types/sizes';
 
 import type { AuthLoginResponse } from '~~/shared/types/api_response/auth/login';
-import type { ErrorResponse } from '~~/shared/types/api_response/error';
-import AUTH_ENDPOINTS from '~~/shared/constants/endpoints/auth';
+import USER_ENDPOINTS from '~~/shared/constants/endpoints/user';
 
-import useUserStore from '~/stores/user';
-
-const userStore = useUserStore();
 
 const formId = useId();
 const elementsSize: Sizes = "--s-16";
 
+const { fetch: fetchUserSession } = useUserSession()
 const userLogin = shallowRef("");
-
 const password = shallowRef("");
 const isPasswordVisible = shallowRef<boolean>(false);
 
@@ -81,19 +78,23 @@ async function loginHandler() {
     return
   }
 
-  let response: AuthLoginResponse | ErrorResponse
-  try {
-    response = await $fetch<AuthLoginResponse | ErrorResponse>(
-      AUTH_ENDPOINTS.LOGIN,
-      {
-        method: "POST",
-        body: userCredentials
-      }
-    );
-    if("message" in response) throw response.message
-  } catch (error) {
-    errorMessage.value = typeof error === "string" ? error : "Unknown error. Please contact developers for help"
-  }
+  const user = await $fetch<AuthLoginResponse>(
+    USER_ENDPOINTS.AUTH.LOGIN,
+    {
+      method: "POST",
+      body: userCredentials
+    }
+  ).catch((error) => {
+    errorMessage.value = error instanceof FetchError && error.statusText 
+      ? error.statusText 
+      : "Unknown error. Please contact developers for help"
+    return null
+  })
+
+  if(!user) return
+
+  await fetchUserSession()
+  navigateTo("/")
 }
 </script>
 

@@ -14,7 +14,7 @@ export const usersTable = sqliteTable("users", {
   /**
    * User hashed password
    */
-  password: text({ length: 60 }).notNull(),
+  password: text({ length: 64 }).notNull(),
 
   /**
    * Time when happened last update of user data in UTC format

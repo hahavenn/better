@@ -14,7 +14,6 @@
     "scripts:generators": "ts-node scripts/generators/_.ts",
     "scripts:dev:db:init": "npm run scripts:dev:db:rm && npx drizzle-kit push --config=drizzle-dev.config.ts",
     "scripts:dev:db:rm": "ts-node scripts/dev/rmDB.ts dev",
-    "scripts:env:jwtSecret": "ts-node scripts/env/jwtSecret.ts",
     "test": "vitest"
   },
   "dependencies": {
@@ -22,11 +21,10 @@
     "@pinia/nuxt": "0.11.3",
     "@vueuse/core": "14.1.0",
     "@vueuse/nuxt": "14.1.0",
-    "bcryptjs": "3.0.3",
     "drizzle-orm": "0.45.1",
-    "fast-jwt": "6.1.0",
     "nuxt": "4.3.0",
     "nuxt-auth-utils": "^0.5.27",
+    "ofetch": "^1.5.1",
     "pinia": "3.0.4",
     "pino": "10.3.0",
     "uuid": "13.0.0",

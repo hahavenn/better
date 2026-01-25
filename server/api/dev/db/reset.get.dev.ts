@@ -2,7 +2,6 @@ import db from "~~/server/db";
 import * as tables from "~~/server/db/schema/_";
 
 import type { DevResetDbResponse } from "~~/shared/types/api_response/dev/db/reset";
-import type { ErrorResponse } from "~~/shared/types/api_response/error";
 
 defineRouteMeta({
   openAPI: {
@@ -22,20 +21,13 @@ defineRouteMeta({
       },
       500: {
         description: "Failed reset",
-        content: {
-          "application/json": {
-            example: {
-              error: "error object",
-            },
-          },
-        },
       },
     },
   },
 });
 
 export default defineEventHandler({
-  async handler(event): Promise<DevResetDbResponse | ErrorResponse> {
+  async handler(): Promise<DevResetDbResponse> {
     try {
       for (const key of Object.keys(tables)) {
         const table = { ...tables }[key];
@@ -45,10 +37,10 @@ export default defineEventHandler({
         await db.delete(table);
       }
     } catch (error) {
-      setResponseStatus(event, 500);
-      return {
-        message: JSON.stringify(error),
-      };
+      throw createError({
+        status: 500,
+        statusText: JSON.stringify(error)
+      })
     }
 
     return { ok: true };

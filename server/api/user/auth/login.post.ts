@@ -1,12 +1,8 @@
 import { eq } from "drizzle-orm";
-import { compare } from "bcryptjs";
-
 import db from "~~/server/db";
 import { usersTable } from "~~/server/db/schema/users";
 
 import { UserCredentialsZodSchema } from "~~/shared/zod/user";
-
-import type { ErrorResponse } from "~~/shared/types/api_response/error";
 import type { AuthLoginResponse } from "~~/shared/types/api_response/auth/login";
 
 import LOG_TYPES from "~~/server/constants/logs";
@@ -39,50 +35,28 @@ defineRouteMeta({
         },
       },
       401: {
-        description:
-          "Authorization failed. Invalid login or password or non-exist user",
-        content: {
-          "application/json": {
-            example: {
-              message: "Invalid login or password",
-            },
-          },
-        },
+        description: "Authorization failed. Invalid login or password or non-exist user",
       },
       422: {
         description: "Invalid user credentials",
-        content: {
-          "application/json": {
-            example: {
-              message: "Invalid user credentials",
-            },
-          },
-        },
       },
       500: {
         description: "Fatal error occurred, see logs for details",
-        content: {
-          "application/json": {
-            example: {
-              message: "Fatal",
-            },
-          },
-        },
       },
     },
   },
 });
 
 export default defineEventHandler({
-  async handler(event): Promise<AuthLoginResponse | ErrorResponse> {
+  async handler(event): Promise<AuthLoginResponse> {
     const userCredentialsParse = UserCredentialsZodSchema.safeParse(
       await readBody(event)
     );
     if (!userCredentialsParse.success) {
-      setResponseStatus(event, 422);
-      return {
-        message: userCredentialsParse.error.issues[0]?.message ?? "Incorrect user credentials",
-      };
+      throw createError({
+        status: 422,
+        statusText: userCredentialsParse.error.issues[0]?.message ?? "Incorrect user credentials"
+      })
     }
     const userCredentials = userCredentialsParse.data;
 
@@ -102,34 +76,35 @@ export default defineEventHandler({
       logger(error, {
         type: isSQLiteError(error) ? LOG_TYPES.SQLITE : undefined,
       });
-      setResponseStatus(event, 500);
-      return { message: "Fatal" };
+      throw createError({
+        status: 500,
+        statusText: "Fatal"
+      })
     }
 
     if (user === undefined) {
-      setResponseStatus(event, 401);
-      return { message: "Invalid login or password" };
+      throw createError({
+        status: 401,
+        statusText: "Invalid login or password"
+      })
     }
 
-    const isPasswordCorrect = await compare(
-      userCredentials.password,
-      user?.password ?? ""
-    );
+    const isPasswordCorrect = await verifyPassword(user.password, userCredentials.password);
     if (!isPasswordCorrect) {
-      setResponseStatus(event, 401);
-      return { message: "Invalid login or password" };
+      throw createError({
+        status: 401,
+        statusText: "Invalid login or password"
+      })
     }
 
-    const jwtGen = JwtGenerator(event, user.id);
-    await jwtGen.next();
-    const successJWTSet = await jwtGen.next();
-    if (successJWTSet.value?.message !== undefined) {
-      return { message: successJWTSet.value.message };
-    }
-
-    return {
+    const authenticatedUser = {
       id: user.id,
       login: user.login,
-    };
+    }
+    await setUserSession(event, {
+      user: authenticatedUser
+    })
+
+    return authenticatedUser;
   },
 });

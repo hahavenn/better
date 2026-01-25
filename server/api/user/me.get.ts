@@ -5,7 +5,6 @@ import { usersTable } from "~~/server/db/schema/users"
 import LOG_TYPES from "~~/server/constants/logs"
 
 import type { UserMeResponse } from "~~/shared/types/api_response/user/me"
-import type { ErrorResponse } from "~~/shared/types/api_response/error"
 
 defineRouteMeta({
   openAPI: {
@@ -26,44 +25,27 @@ defineRouteMeta({
       },
       401: {
         description: "Unauthorized. No access token or invalid access token",
-        content: {
-          "application/json": {
-            example: {
-              message: "Unauthorized",
-            }
-          }
-        }
       },
       404: {
         description: "User not found",
-        content: {
-          "application/json": {
-            example: {
-              message: "User not found",
-            }
-          }
-        }
       },
       500: {
         description: "Server error. See logs",
-        content: {
-          "application/json": {
-            example: {
-              message: "Fatal",
-            }
-          }
-        }
       }
     }
   }
 })
 
 export default defineEventHandler({
-  async handler(event): Promise<UserMeResponse | ErrorResponse> {
-    const userId = getUserId(event);
+  async handler(event): Promise<UserMeResponse> {
+    const session = await getUserSession(event);
+    console.log("session", session.user)
+    const userId = session.user?.id;
     if(!userId) {
-      setResponseStatus(event, 401)
-      return { message: "Unauthorized" }
+      throw createError({
+        status: 401,
+        statusText: "Unauthorized"
+      })
     }
 
     let user: {
@@ -87,12 +69,16 @@ export default defineEventHandler({
       logger(error, {
         type: isSQLiteError(error) ? LOG_TYPES.SQLITE : undefined,
       });
-      setResponseStatus(event, 500);
-      return { message: "Fatal" };
+      throw createError({
+        status: 500,
+        statusText: "Fatal"
+      })
     }
     if(!user) {
-      setResponseStatus(event, 404)
-      return { message: "User not found" }
+      throw createError({
+        status: 404,
+        statusText: "User not found"
+      })
     }
 
     return {
