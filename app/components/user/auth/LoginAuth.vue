@@ -32,7 +32,7 @@
         :type="'submit'"
         :size="elementsSize"
       >
-        <span>Log in</span>
+        Log in
       </UiButton>
       <span
         v-show="errorMessage"
@@ -55,6 +55,7 @@ import type { Sizes } from '~/types/sizes';
 import type { AuthLoginResponse } from '~~/shared/types/api_response/auth/login';
 import USER_ENDPOINTS from '~~/shared/constants/endpoints/user';
 
+import SITE_LINKS from '~/constants/links';
 
 const formId = useId();
 const elementsSize: Sizes = "--s-16";
@@ -94,7 +95,7 @@ async function loginHandler() {
   if(!user) return
 
   await fetchUserSession()
-  navigateTo("/")
+  navigateTo(SITE_LINKS.PROFILE)
 }
 </script>
 

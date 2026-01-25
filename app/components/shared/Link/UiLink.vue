@@ -1,42 +1,22 @@
 <template>
   <NuxtLink
-    :target
-    :to
-    :rel
-    :title
-    :aria-label="ariaLabel"
+    :target="props.target"
+    :to="props.to"
+    :rel="props.rel?.join(' ')"
+    :title="props.title"
+    :aria-label="props.title"
   >
     <slot></slot>
   </NuxtLink>
 </template>
 
 <script lang="ts" setup>
-import { LinkUIPresets } from "./presets";
-import type { LinkUIProps } from "./types";
-
-const props = withDefaults(defineProps<LinkUIProps>(), {
+const props = withDefaults(defineProps<{
+  to: string;
+  target?: "_blank" | "_self";
+  title?: string;
+  rel?: string[];
+}>(), {
   target: "_self",
-  to: "",
-  rel: () => [""],
-  ariaLabel: "",
-  title: "",
-});
-
-const target = computed<NonNullable<LinkUIProps["target"]>>(() =>
-  props.preset
-    ? (LinkUIPresets[props.preset].target ?? props.target)
-    : props.target
-);
-const to = computed<NonNullable<LinkUIProps["to"]>>(() =>
-  props.preset ? (LinkUIPresets[props.preset].to ?? props.to) : props.to
-);
-const rel = computed<string>(() =>
-  (props.preset ? LinkUIPresets[props.preset].rel : props.rel)!.join(" ")
-);
-const title = computed<string>(() =>
-  props.preset ? LinkUIPresets[props.preset].title : props.title
-);
-const ariaLabel = computed<string>(() =>
-  props.preset ? LinkUIPresets[props.preset].ariaLabel : (props.ariaLabel ?? "")
-);
+})
 </script>
