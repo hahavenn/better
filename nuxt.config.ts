@@ -185,8 +185,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     session: {
-      password:
-        process.env["NUXT_SESSION_PASSWORD"] ?? "password-with-at-least-32-characters",
+      password: process.env["NUXT_SESSION_PASSWORD"] ?? "password-with-at-least-32-characters",
       maxAge: 1 * 60 * 60 * 24,
       cookie: {
         sameSite: true,
