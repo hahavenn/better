@@ -126,14 +126,6 @@ export default defineEventHandler({
       return { message: "Fatal" };
     }
 
-    const jwtGen = JwtGenerator(event, userId);
-    await jwtGen.next();
-
-    const successJWTSet = await jwtGen.next();
-    if (successJWTSet.value?.message !== undefined) {
-      return { message: successJWTSet.value.message };
-    }
-
     setResponseStatus(event, 201);
     return {
       id: userId,
