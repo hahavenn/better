@@ -1,4 +1,4 @@
-import type { User } from "~~/shared/types/user";
+import type { User } from "#auth-utils";
 
 const useUserStore = defineStore("userStore", () => {
   const _user = useState<User|null>("user", () => shallowRef(null))

@@ -1,6 +1,7 @@
+import type { User } from "#auth-utils";
+
 import COOKIE from "~~/shared/constants/cookie";
 import type { JwtPayload } from "~~/shared/types/jwt/payload";
-import type { User } from "~~/shared/types/user";
 
 /**
  * Get authorized user id from accessToken from `event` object

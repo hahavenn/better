@@ -1,7 +1,7 @@
 import { createSigner } from "fast-jwt";
 import { v4 } from "uuid";
 
-import type { User } from "~~/shared/types/user";
+import type { User } from "#auth-utils";
 
 import db from "../../db";
 import { refreshTokensTable } from "../../db/schema/refreshTokens";

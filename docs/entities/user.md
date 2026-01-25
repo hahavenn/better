@@ -4,9 +4,9 @@ This article relates to user in project as entity with types, schemas and etc.
 
 ## Type definition
 
-Location -> [`shared/types/user/index.ts`](https://github.com/hahavenn/better/tree/main/shared/types/user/index.ts)
+Location -> [`shared/types/auth/auth.d.ts`](https://github.com/hahavenn/better/tree/main/shared/types/auth/auth.d.ts)
 
-<<< ../../shared/types/user/index.ts
+<<< ../../shared/types/auth/auth.d.ts
 
 ## Zod schema
 

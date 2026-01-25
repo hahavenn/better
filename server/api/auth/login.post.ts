@@ -3,7 +3,6 @@ import { compare } from "bcryptjs";
 
 import db from "~~/server/db";
 import { usersTable } from "~~/server/db/schema/users";
-import type { UserSelectType } from "~~/server/db/types/users";
 
 import { UserCredentialsZodSchema } from "~~/shared/zod/user";
 
@@ -88,9 +87,9 @@ export default defineEventHandler({
     const userCredentials = userCredentialsParse.data;
 
     let user: {
-      id: UserSelectType["id"],
-      login: UserSelectType["login"],
-      password: UserSelectType["password"],
+      id: typeof usersTable.$inferSelect["id"],
+      login: typeof usersTable.$inferSelect["login"],
+      password: typeof usersTable.$inferSelect["password"],
     } | undefined;
     try {
       user = (

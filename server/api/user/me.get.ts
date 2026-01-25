@@ -1,7 +1,6 @@
 import { eq } from "drizzle-orm"
 import db from "~~/server/db"
 import { usersTable } from "~~/server/db/schema/users"
-import type { UserSelectType } from "~~/server/db/types/users"
 
 import LOG_TYPES from "~~/server/constants/logs"
 
@@ -68,8 +67,8 @@ export default defineEventHandler({
     }
 
     let user: {
-      id: UserSelectType["id"],
-      login: UserSelectType["login"],
+      id: typeof usersTable.$inferSelect["id"],
+      login: typeof usersTable.$inferSelect["login"],
     } | undefined
 
     try {

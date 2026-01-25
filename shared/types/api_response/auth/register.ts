@@ -1,4 +1,4 @@
-import type { User } from "~~/shared/types/user";
+import type { User } from "#auth-utils";
 
 export type AuthRegisterResponse = {
   id: User["id"];
