@@ -5,12 +5,6 @@
       highlight: props.highlight
     }"  
   >
-    <label
-      v-if="(props.label ?? '').length > 0"
-      :for="id"
-    >
-      {{ props.label }}
-    </label>
     <input
       v-model="inputModel"
       @keydown.enter.prevent="emit('btnClick')"
@@ -21,6 +15,7 @@
       :placeholder="props.placeholder"
       :autocapitalize="props.autocapitalize"
       :spellcheck="Boolean(props.spellcheck)"
+      :aria-label="props.label"
     />
     <button
       v-if="$slots['icon']"
@@ -145,11 +140,6 @@ defineExpose({
   border-radius: var(--s-4);
   border-width: var(--s-1);
   border-style: solid;
-}
-
-label {
-  position: absolute;
-  opacity: 0;
 }
 
 input {

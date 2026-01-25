@@ -31,8 +31,9 @@
         :palette="'neutral'"
         :type="'submit'"
         :size="elementsSize"
+        :ariaLabel="'Log in'"
       >
-        Log in
+        <span aria-hidden="true">Log in</span>
       </UiButton>
       <span
         v-show="errorMessage"
@@ -41,6 +42,12 @@
       >
         {{ errorMessage }}
       </span>
+
+      <UiSwitcherSlash 
+        v-model="currAuthOption"
+        :options="authOptions"
+        :title="'Authenticate action options'"
+      />
     </form>
   </div>
 </template>
@@ -51,13 +58,37 @@ import { FetchError } from 'ofetch';
 import { UserCredentialsZodSchema } from '~~/shared/zod/user';
 
 import type { Sizes } from '~/types/sizes';
+import type { SwitcherOption } from '~/components/ui/Switcher/Slash/types';
 
 import type { AuthLoginResponse } from '~~/shared/types/api_response/auth/login';
 import USER_ENDPOINTS from '~~/shared/constants/endpoints/user';
 
 import SITE_LINKS from '~/constants/links';
+import logout from '~/utils/user/logout';
 
-const formId = useId();
+const { user } = useUserSession()
+
+const AUTH_OPTIONS = {
+  login: { name: "Login" },
+  register: { name: "Register" },
+  logout: { name: "Logout" }
+}
+const authOptions = computed<SwitcherOption[]>(() => {
+  const options = [
+    AUTH_OPTIONS.login,
+    AUTH_OPTIONS.register
+  ]
+
+  if(user.value) options.push(AUTH_OPTIONS.logout)
+
+  return options
+})
+const currAuthOption = shallowRef<SwitcherOption>({ name: "Login" })
+watch(currAuthOption, async (o) => {
+  if(o.name === AUTH_OPTIONS.logout.name) logout()
+})
+
+const formId = "Authorization";
 const elementsSize: Sizes = "--s-16";
 
 const { fetch: fetchUserSession } = useUserSession()

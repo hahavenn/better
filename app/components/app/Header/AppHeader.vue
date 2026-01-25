@@ -11,15 +11,15 @@
     >
       <div class="wrp_main">
         <UiLink :to="SITE_LINKS.HOME" :title="'Go to main page'">
-          <span class="text_link main_link"> better </span>
+          <span class="text_link main_link" aria-hidden="true"> better </span>
         </UiLink>
 
         <AppSearch />
 
         <div class="wrp_controls">
-          <UiLink :to>
+          <UiLink :to="userTo">
             <UiIconText :hoverEnable="true">
-              <template #icon> <UiIcon :icon /> </template>
+              <template #icon> <UiIcon :icon="userIcon" /> </template>
               <template #text>{{ user?.login ?? "Login" }}</template>
             </UiIconText>
           </UiLink>
@@ -41,8 +41,8 @@ import UiLink from "~/components/shared/Link/UiLink.vue";
 
 const { user } = useUserSession()
 
-const icon = computed<IconTypes>(() => user.value ? "account_circle" : "login")
-const to = computed(() => user.value ? SITE_LINKS.PROFILE : SITE_LINKS.AUTH)
+const userIcon = computed<IconTypes>(() => user.value ? "account_circle" : "login")
+const userTo = computed(() => user.value ? SITE_LINKS.PROFILE : SITE_LINKS.AUTH)
 </script>
 
 <style scoped>
