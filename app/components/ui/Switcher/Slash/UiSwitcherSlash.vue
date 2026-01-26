@@ -4,10 +4,12 @@
       <template v-for="(o, i) in props.options" :key="o.name">
         <label 
           @click="active = o"
+          @keyup.enter="active = o"
           :class="{
             active: o.name === active.name
           }"
           :aria-label="o.name"
+          tabindex="0"
         >
           <input 
             aria-hidden="true"
@@ -58,7 +60,7 @@ label {
   border-radius: var(--s-4);
   
 
-  &.active {
+  &.active, &:focus {
     border-color: var(--plt-neutral-border-active);
     background-color: var(--plt-neutral-bg-active);
     
