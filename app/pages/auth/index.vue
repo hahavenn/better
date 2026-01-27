@@ -105,6 +105,4 @@ form {
     color: var(--plt-red-text-default);
   }
 }
-
-
 </style>

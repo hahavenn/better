@@ -38,7 +38,7 @@
     </template>
   </UiInput>
   <UiButton
-    @click="loginHandler"
+    @click="registerHandler"
     :palette="'neutral'"
     :type="'submit'"
     :ariaLabel="'Log in'"
@@ -52,7 +52,7 @@ import type z from 'zod';
 import { FetchError } from 'ofetch';
 import { UserCredentialsZodSchema } from '~~/shared/zod/user';
 
-import type { AuthLoginResponse } from '~~/shared/types/api_response/auth/login';
+import type { AuthLoginResponse as AuthRegisterResponse } from '~~/shared/types/api_response/auth/login';
 import USER_ENDPOINTS from '~~/shared/constants/endpoints/user';
 
 import SITE_LINKS from '~/constants/links';
@@ -66,7 +66,7 @@ const isConfirmPasswordVisible = shallowRef(false);
 
 const errorMessage = defineModel<string | null>();
 
-async function loginHandler() {
+async function registerHandler() {
   const userCredentials: z.infer<typeof UserCredentialsZodSchema> = {
     login: userLogin.value,
     password: password.value
@@ -78,8 +78,8 @@ async function loginHandler() {
     return
   }
 
-  const user = await $fetch<AuthLoginResponse>(
-    USER_ENDPOINTS.AUTH.LOGIN,
+  const user = await $fetch<AuthRegisterResponse>(
+    USER_ENDPOINTS.AUTH.REGISTER,
     {
       method: "POST",
       body: userCredentials
