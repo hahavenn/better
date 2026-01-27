@@ -83,7 +83,7 @@ div {
   padding: var(--s-7);
   border-radius: var(--s-7);
 
-  --bg-color: #eeeeee;
+  --bg-color: #f6f6f6;
   @media (prefers-color-scheme: dark) {
     --bg-color: #272727;
   }

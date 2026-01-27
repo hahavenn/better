@@ -637,9 +637,9 @@
   --plt-neutral-border-disabled: #d9d9d9;
 
   --plt-neutral-bg-default: #ffffff;
-  --plt-neutral-bg-hover: #d6d6d6;
-  --plt-neutral-bg-active: #e0e0e0;
-  --plt-neutral-bg-focus: #e0e0e0;
+  --plt-neutral-bg-hover: #e1e1e1;
+  --plt-neutral-bg-active: #eceaea;
+  --plt-neutral-bg-focus: #eceaea;
   --plt-neutral-bg-disabled: #f0f0f0;
 
   --plt-neutral-text-default: #333333;
