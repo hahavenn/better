@@ -1,5 +1,5 @@
-import { promises as fs } from "fs";
-import * as path from "path";
+import { readdir, readFile } from "node:fs/promises";
+import { extname, join, relative } from "node:path";
 
 const EXTENSIONS = new Set([
   ".ts", 
@@ -25,18 +25,18 @@ let totalLines = 0;
 let codeLines = 0;
 
 async function walk(dir: string) {
-  const entries = await fs.readdir(dir, { withFileTypes: true });
+  const entries = await readdir(dir, { withFileTypes: true });
   for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
-    const relPath = path.relative(process.cwd(), fullPath);
+    const fullPath = join(dir, entry.name);
+    const relPath = relative(process.cwd(), fullPath);
 
     if (entry.isDirectory()) {
       if ([...EXCLUDE_DIRS].some(ex => relPath.startsWith(ex))) continue;
       await walk(fullPath);
     } else if (entry.isFile()) {
       if (EXCLUDE_FILES.has(entry.name)) continue;
-      if (!EXTENSIONS.has(path.extname(entry.name))) continue;
-      const content = await fs.readFile(fullPath, "utf8");
+      if (!EXTENSIONS.has(extname(entry.name))) continue;
+      const content = await readFile(fullPath, "utf8");
       const lines = content.split(/\r?\n/);
       totalLines += lines.length;
       codeLines += lines.filter(line => line.trim().length > 0).length;
