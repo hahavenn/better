@@ -1,0 +1,68 @@
+.text_small {
+  --fs: var(--s-7);
+  font-size: var(--fs);
+  line-height: calc(1.5 * var(--fs));
+}
+
+h1 {
+  --fs: var(--s-13);
+  font-size: var(--fs);
+  line-height: calc(1.1 * var(--fs));
+  font-weight: 700;
+
+  @media (width < 48rem) {
+    --fs: var(--s-11);
+  }
+}
+h2 {
+  --fs: var(--s-11);
+  font-size: var(--fs);
+  line-height: calc(1.1 * var(--fs));
+  font-weight: 700;
+
+  @media (width < 48rem) {
+    --fs: var(--s-10);
+  }
+}
+h3 {
+  --fs: var(--s-10);
+  font-size: var(--fs);
+  line-height: calc(1.1 * var(--fs));
+  font-weight: 700;
+  
+  @media (width < 48rem) {
+    --fs: var(--s-9);
+  }
+}
+h4 {
+  --fs: var(--s-9);
+  font-size: var(--fs);
+  line-height: calc(1.1 * var(--fs));
+  font-weight: 700;
+  
+  @media (width < 48rem) {
+    --fs: var(--s-8);
+  }
+}
+h5 {
+  --fs: var(--s-8);
+  font-size: var(--fs);
+  line-height: calc(1.1 * var(--fs));
+  font-weight: 700;
+}
+h6 {
+  --fs: var(--s-8);
+  font-size: var(--fs);
+  line-height: calc(1.1 * var(--fs));
+  font-weight: 700;
+}
+
+.text_link {
+  text-decoration: underline;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--plt-neutral-text-hover);
+    }
+  }
+}

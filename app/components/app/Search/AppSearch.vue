@@ -2,12 +2,22 @@
   <form
     role="search"
     aria-label="Site search"
-    class="relative h-[36px] w-[220px]"
   >
     <UiInput
       v-model="searchValue"
-      :preset="'search'"
-    />
+      :placeholder="'Search'"
+      :button="{
+        type: 'submit'
+      }"
+      :label="'Search'"
+      :size="'--s-13'"
+    >
+      <template #icon>
+        <UiIcon
+          :icon="'search'"
+        />
+      </template>
+    </UiInput>
   </form>
 </template>
 
@@ -15,4 +25,9 @@
 const searchValue = shallowRef("");
 </script>
 
-<style scoped></style>
+<style scoped>
+form {
+  height: var(--s-13);
+  width: 30%;
+}
+</style>

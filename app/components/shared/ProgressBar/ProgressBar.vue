@@ -1,15 +1,15 @@
 <template>
   <div
+    class="progressbar"  
     role="progressbar"
     :aria-valuemin="0"
     :aria-valuemax="100"
     :aria-valuenow="(progressValue * 100).toFixed(2)"
     :aria-labelledby="props.ariaLabelledBy"
-    class="relative h-3 w-full overflow-hidden rounded-sm border-[1px] border-solid border-neutral-500"
   >
     <div
       aria-hidden="true"
-      class="absolute h-full bg-green-500"
+      class="progress"
       :style="{
         width: `${progressValue * 100}%`,
       }"
@@ -17,16 +17,16 @@
 
     <template v-if="total !== 0">
       <div
-        aria-hidden="true"
         v-for="i in total - 1"
-        class="absolute flex h-full px-[3px]"
+        class="cell"
         :style="{
-          left: `calc(${(i / total) * 100}% - 3px)`,
+          left: `calc(${(i / total) * 100}% - var(--s-3))`,
         }"
+        aria-hidden="true"
       >
         <div
           v-if="i !== total"
-          class="h-full w-[1px] bg-neutral-500"
+          class="separator"
         ></div>
       </div>
     </template>
@@ -45,4 +45,37 @@ const progressValue = computed(() =>
 );
 </script>
 
-<style scoped></style>
+<style scoped>
+.progressbar {
+  position: relative;
+
+  height: var(--s-7);
+  width: 100%;
+
+  overflow: hidden;
+
+  border-radius: var(--s-3);
+  border: var(--s-1) solid var(--plt-neutral-border-default);
+}
+
+.progress {
+  position: absolute;
+  height: 100%;
+  background-color: var(--status-success);
+}
+
+.cell {
+  position: absolute;
+  
+  display: flex;
+
+  height: 100%;
+
+  padding-inline: var(--s-3);
+}
+.separator {
+  height: 100%;
+  width: var(--s-1);
+  background-color: var(--plt-neutral-border-default);
+}
+</style>

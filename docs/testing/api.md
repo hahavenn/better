@@ -22,15 +22,9 @@ Now do regular testing routine by running and writing tests
 
 ## Helpers
 
-Because we testing API functionality - out tests has constant data for operating with server. Here comes some issues. For example, when perform testing for sign up endpoint - we create user with defined credentials. But we can't create more than one user with defined login by restrictions of security. So we need to reset our database for testing API to be able to use same data
+Because we testing API functionality - out tests has constant data for operating with server. Here comes some issues. For example, when perform testing for register endpoint - we create user with defined credentials. But we can't create more than one user with defined login by restrictions of security. So we need to reset our database for testing API to be able to use same data
 
-Here comes helpers, to work with API tests:
-
-- [`tests/helpers/db/reset.ts`](https://github.com/hahavenn/better/tree/main/tests/helpers/db/reset.ts) -> Send request to reset all databases for correct testing process
-- [`tests/helpers/user/signIn.ts`](https://github.com/hahavenn/better/tree/main/tests/helpers/user/signIn.ts) -> Sign in by provided user credentials
-- [`tests/helpers/user/signUp.ts`](https://github.com/hahavenn/better/tree/main/tests/helpers/user/signUp.ts) -> Sign up by provided user credentials
-
-For example, to reset database after testing - [`tests/helpers/db/reset.ts`](https://github.com/hahavenn/better/tree/main/tests/helpers/db/reset.ts) runs on `setup` and `teardown` stages of testing. Please see [`Vitest globalSetup docs`](https://vitest.dev/config/globalsetup.html) for more details
+[Some of helpers](https://github.com/hahavenn/better/tree/main/tests/helpers) runs on `setup` and `teardown` stages of testing. Please see [`Vitest globalSetup docs`](https://vitest.dev/config/globalsetup.html) for more details
 
 ## For future
 

@@ -5,6 +5,9 @@ import { withMermaid } from "vitepress-plugin-mermaid";
 import docsEntities from "../entities/_";
 import docsScripts from "../scripts/_";
 import docsTesting from "../testing/_";
+import docsDeveloperGuidelines, {
+  docsDeveloperGuidelinesBase,
+} from "../developer_guidelines/_";
 
 const config: UserConfig<DefaultTheme.Config> = {
   srcDir: ".",
@@ -54,6 +57,13 @@ const config: UserConfig<DefaultTheme.Config> = {
         link: "/project_structure.md",
       },
       {
+        text: "Developer guidelines",
+        base: `/${docsDeveloperGuidelinesBase}`,
+        link: "/_.md",
+        collapsed: true,
+        items: docsDeveloperGuidelines,
+      },
+      {
         text: "Logs",
         link: "/logs.md",
       },
@@ -100,6 +110,8 @@ const config: UserConfig<DefaultTheme.Config> = {
       level: [2, 3, 4, 5, 6],
     },
   },
+
+  ignoreDeadLinks: "localhostLinks",
 };
 
 export default withMermaid(config);

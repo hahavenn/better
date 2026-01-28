@@ -1,0 +1,16 @@
+:root {
+  --status-error: #ff1d24;
+  @media (prefers-color-scheme: dark) {
+    --status-error: #b91c21;
+  }
+
+  --status-warning: #f5a524;
+  @media (prefers-color-scheme: dark) {
+    --status-warning: #ffad23;
+  }
+
+  --status-success: #2fb344;
+  @media (prefers-color-scheme: dark) {
+    --status-success: #33b900;
+  }
+}

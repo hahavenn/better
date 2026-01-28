@@ -1,27 +1,26 @@
 <template>
-  <article
-    v-if="currGoal"
-    class="flex flex-col gap-4"
-  >
-    <SectionHeader
-      :headerId="props.goalId.toString()"
-      :header="`Goal: ${currGoal.name} (${completePercent}%)`"
-      :description="currGoal.description"
-    />
+  <article>
+    <h1 :id="props.goal.id.toString()">
+      {{ `Goal: ${props.goal.name} (${completePercent}%)` }}
+    </h1>
+    <p>
+      {{ props.goal.description }}
+    </p>
 
     <ProgressBar
-      :ariaLabelledBy="props.goalId.toString()"
+      :ariaLabelledBy="props.goal.id.toString()"
       :total
       :completed
     />
 
+    <h2>Your milestones:</h2>
     <ul
+      class="steps"
       :aria-label="'Steps to complete your goal'"
-      :aria-labelledby="props.goalId.toString()"
-      class="grid-rows-masonry grid w-full grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-4"
+      :aria-labelledby="props.goal.id.toString()"
     >
-      <UserGoalStep
-        v-for="step in currGoal.steps"
+      <Step
+        v-for="step in props.goal.steps"
         :key="step.id"
         :step
       />
@@ -35,30 +34,47 @@ import useGoalsStore from "~/stores/goals";
 import { goalIdKey } from "./provideInject";
 import type { UserGoal } from "~~/shared/types/goal";
 
-import UserGoalStep from "./components/UserGoalStep.vue";
+import Step from "./components/Step.vue";
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
-import SectionHeader from "~/components/shared/SectionHeader/SectionHeader.vue";
 
 const props = defineProps<{
-  goalId: UserGoal["id"];
+  goal: UserGoal;
 }>();
-provide(goalIdKey, props.goalId);
+provide(goalIdKey, props.goal.id);
 
 const goalsStore = useGoalsStore();
 
-const currGoal = computed(() =>
-  goalsStore.goals.find((g) => g.id === props.goalId)
-);
-
 const completed = computed(() =>
-  currGoal.value ? goalsStore.calcCompletedParts(currGoal.value) : 0
+  goalsStore.calcCompletedParts(props.goal)
 );
 const total = computed(() =>
-  currGoal.value ? goalsStore.calcTotalParts(currGoal.value) : 0
+  goalsStore.calcTotalParts(props.goal)
 );
 const completePercent = computed(() =>
   ((completed.value / total.value) * 100).toFixed(2)
 );
 </script>
 
-<style scoped></style>
+<style scoped>
+article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+}
+
+.steps {
+  width: 100%;
+
+  display: grid;
+  grid-auto-flow: row dense;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--s-8);
+
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (width >= 80rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+</style>

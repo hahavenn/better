@@ -1,3 +1,6 @@
+import pxToRem from "~/utils/page/pxToRem";
+import useBreakpoints from "./useBreakpoints";
+
 type AccordionElementParams = {
   /** Accordion element */
   accordionEl: ReturnType<typeof useTemplateRef<HTMLElement>>;
@@ -6,7 +9,7 @@ type AccordionElementParams = {
   /** Aria label of accordion element for a11y */
   ariaLabel: string;
 
-  /** Max height of expanded accordion element in pixels */
+  /** Max height of expanded accordion element in rem */
   maxHeight?: number;
 
   /** Element that toggles accordion expanded state */
@@ -34,9 +37,15 @@ type AccordionElementParams = {
  * ```
  */
 export default function (params: AccordionElementParams) {
-  const { accordionEl, accordionId, ariaLabel, maxHeight, expandToggleEl } =
-    params;
+  const { 
+    accordionEl, 
+    accordionId, 
+    ariaLabel, 
+    maxHeight, 
+    expandToggleEl 
+  } = params;
 
+  const { active } = useBreakpoints()
   const { y } = useScroll(accordionEl, { behavior: "smooth" });
 
   function setAccordionEl(expandState?: boolean) {
@@ -51,12 +60,18 @@ export default function (params: AccordionElementParams) {
     } else {
       el.setAttribute("aria-hidden", String(expandState));
 
+      const maxHeightValue = active.value === "mobile" 
+        ? pxToRem(el.scrollHeight) 
+        : maxHeight ?? pxToRem(el.scrollHeight);
+
       el.style.maxHeight = expandState
-        ? `${maxHeight ?? el.scrollHeight}px`
+        ? `${maxHeightValue}rem`
         : "0px";
     }
   }
   function setExpandToggleEl(expandState?: boolean) {
+    /** @todo doesn't work, check */
+    
     const el = unrefElement(expandToggleEl);
 
     if (el === null || el === undefined) return;
@@ -70,10 +85,10 @@ export default function (params: AccordionElementParams) {
 
   const expanded = shallowRef(Boolean(params.expanded));
   watch(
-    expanded,
-    (v) => {
-      setAccordionEl(v);
-      setExpandToggleEl(v);
+    [expanded, active],
+    ([expandedNew]) => {
+      setAccordionEl(expandedNew);
+      setExpandToggleEl(expandedNew);
     },
     { immediate: true }
   );

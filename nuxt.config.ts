@@ -24,10 +24,6 @@ export default defineNuxtConfig({
         },
       ],
       title: "Better",
-
-      bodyAttrs: {
-        class: "text_plain",
-      },
     },
     rootAttrs: {
       id: "__better",
@@ -39,13 +35,13 @@ export default defineNuxtConfig({
     port: parseInt(process.env["PORT"] ?? "3000"),
   },
 
-  css: ["~/assets/css/main.css", "~/assets/css/colors/index.css"],
+  css: ["~/assets/main.css"],
 
   modules: [
     "@vueuse/nuxt",
     "@pinia/nuxt",
-    "@nuxtjs/tailwindcss",
     "@nuxt/test-utils/module",
+    "nuxt-auth-utils",
   ],
 
   nitro: {
@@ -184,6 +180,27 @@ export default defineNuxtConfig({
         forceConsistentCasingInFileNames: true,
       },
       include: ["../shared/**/*.ts"],
+    },
+  },
+
+  runtimeConfig: {
+    session: {
+      password: process.env["NUXT_SESSION_PASSWORD"] ?? "password-with-at-least-32-characters",
+      maxAge: 1 * 60 * 60 * 24,
+      cookie: {
+        sameSite: true,
+        secure: true,
+        httpOnly: true,
+        maxAge: 1 * 60 * 60 * 24,
+      }
+    },
+  },
+
+  auth: {
+    hash: {
+      scrypt: {
+        keyLength: 64,
+      },
     },
   },
 });

@@ -44,12 +44,6 @@ Frontend constants
 
 [Source link](https://github.com/hahavenn/better/tree/main/app/constants)
 
-### hooks/
-
-Frontend hooks
-
-[Source link](https://github.com/hahavenn/better/tree/main/app/hooks)
-
 ### pages/
 
 Project route pages. Please see [`Nuxt's pages/ docs`](https://nuxt.com/docs/4.x/directory-structure/app/pages) for more details
@@ -124,7 +118,7 @@ Tsconfig for `docs/` ts-files
 
 ## logs/
 
-Directory, that contains all logs, that writes by server (available in sidebar). Doesn't tracked by git. For logs types please see -> [`server/utils/logger.ts`](https://github.com/hahavenn/better/tree/main/server/utils/logger.ts), [`server/constants/logs.ts`](https://github.com/hahavenn/better/tree/main/server/constants/logs.ts), [`Pino docs`](https://getpino.io/#/) for more info
+Directory, that contains all logs, that writes by server (available in sidebar). Doesn't tracked by git. For logs types please see -> [`server/utils/logger/logger.ts`](https://github.com/hahavenn/better/tree/main/server/utils/logger/logger.ts), [`server/constants/logs.ts`](https://github.com/hahavenn/better/tree/main/server/constants/logs.ts), [`Pino docs`](https://getpino.io/#/) for more info
 
 ## public/
 
@@ -174,12 +168,6 @@ Drizzle ORM schema files, that describe database tables. Please see [`Drizzle OR
 
 [Source link](https://github.com/hahavenn/better/tree/main/server/db/schema)
 
-#### types/
-
-Types of schema instances for better ts experience. Please see [`Drizzle ORM release notes`](https://orm.drizzle.team/docs/latest-releases/drizzle-orm-v0283#-added-tableinferselect--table_inferselect-and-tableinferinsert--table_inferinsert-for-more-convenient-table-model-type-inference) for more details
-
-[Source link](https://github.com/hahavenn/better/tree/main/server/db/types)
-
 #### index.ts
 
 Connection file between Drizzle ORM and database. Please see [`SQLite + Drizzle`](https://orm.drizzle.team/docs/get-started/sqlite-new) for more details
@@ -192,17 +180,29 @@ Backend server utils
 
 [Source link](https://github.com/hahavenn/better/tree/main/server/utils)
 
-### zod/
-
-Zod schema files for validating incoming data to backend server. Please see [`Zod docs`](https://zod.dev/) for more details
-
-[Source link](https://github.com/hahavenn/better/tree/main/server/zod)
-
 ## shared/
 
 Shared functionality between frontend and backend. Please see [`Nuxt's shared/ docs`](https://nuxt.com/docs/4.x/directory-structure/shared) for more details
 
 [Source link](https://github.com/hahavenn/better/tree/main/shared)
+
+### constants/
+
+Constants files, that required everywhere
+
+[Source link](https://github.com/hahavenn/better/tree/main/shared/constants)
+
+### types/
+
+Types, that required everywhere. For example - response types
+
+[Source link](https://github.com/hahavenn/better/tree/main/shared/types)
+
+### zod/
+
+Zod schema files for validating incoming data to backend server. Please see [`Zod docs`](https://zod.dev/) for more details
+
+[Source link](https://github.com/hahavenn/better/tree/main/shared/zod)
 
 ## tests/
 
@@ -245,6 +245,18 @@ Tsconfig for `tests/` ts-files
 Git-ignore file for whole project. Please see [`Git docs about .gitignore`](https://git-scm.com/docs/gitignore) for more details
 
 [Source link](https://github.com/hahavenn/better/tree/main/.gitignore)
+
+## .nuxtrc
+
+Git-ignore file for whole project. Please see [`Nuxt docs about .nuxtrc`](https://nuxt.com/docs/4.x/directory-structure/nuxtrc) for more details
+
+[Source link](https://github.com/hahavenn/better/tree/main/.nuxtrc)
+
+## .prettierignore
+
+Ignore file for Prettier formatter. Please see [`Prettier docs`](https://prettier.io/docs/) for more details
+
+[Source link](https://github.com/hahavenn/better/tree/main/.prettierrc.json)
 
 ## .prettierrc.json
 
@@ -297,6 +309,12 @@ Readme file for project. Contains information about running, project and etc
 Base tsconfig file with configured preferred options for typescript
 
 [Source link](https://github.com/hahavenn/better/tree/main/tsconfig.base.json)
+
+## tsconfig.json
+
+Main ts configuration file
+
+[Source link](https://github.com/hahavenn/better/tree/main/tsconfig.json)
 
 ## vitest.config.ts
 

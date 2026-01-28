@@ -1,0 +1,17 @@
+@import url("./transitions/index.css");
+@import url("./sizes/index.css");
+@import url("./colors/_.css");
+@import url("./text/index.css");
+
+.a11y_visible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

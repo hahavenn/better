@@ -19,6 +19,5 @@
   "singleAttributePerLine": true,
   "singleQuote": false,
   "trailingComma": "es5",
-  "vueIndentScriptAndStyle": false,
-  "plugins": ["prettier-plugin-tailwindcss"]
+  "vueIndentScriptAndStyle": false
 }

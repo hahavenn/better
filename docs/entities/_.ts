@@ -1,4 +1,6 @@
-const docsEntities = [
+import type { DefaultTheme } from "vitepress";
+
+const docsEntities: DefaultTheme.SidebarItem[] = [
   {
     text: "Goal",
     link: "/goal.md",
