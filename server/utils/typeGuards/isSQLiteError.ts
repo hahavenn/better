@@ -1,11 +1,9 @@
-import type SQLITE_RESULT_CODES from "../../constants/SQLiteResultCodes";
-
 type SQLiteResultError = {
   readonly query: string;
   readonly params: string[];
   readonly cause: {
-    readonly code: (typeof SQLITE_RESULT_CODES)[keyof typeof SQLITE_RESULT_CODES];
-    readonly rawCode: keyof typeof SQLITE_RESULT_CODES;
+    readonly code: string;
+    readonly rawCode: number;
     readonly name: string;
   };
 };

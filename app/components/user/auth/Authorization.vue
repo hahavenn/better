@@ -67,6 +67,7 @@ async function loginHandler() {
       body: userCredentials
     }
   ).catch((error) => {
+    /** @todo check after nuxt fix */
     errorMessage.value = error instanceof FetchError && error.statusText 
       ? error.statusText 
       : "Unknown error. Please contact developers for help"

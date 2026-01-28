@@ -4,7 +4,6 @@ import db from "~~/server/db";
 import { usersTable } from "~~/server/db/schema/users";
 
 import LOG_TYPES from "~~/server/constants/logs";
-import SQLITE_RESULT_CODES from "~~/server/constants/SQLiteResultCodes";
 
 import type { AuthRegisterResponse } from "~~/shared/types/api_response/auth/register";
 
@@ -76,8 +75,8 @@ export default defineEventHandler({
       });
     } catch (error) {
       if (isSQLiteError(error)) {
-        switch (error.cause.code) {
-          case SQLITE_RESULT_CODES[2067]: {
+        switch (error.cause.rawCode) {
+          case 2067: {
             throw createError({
               status: 409,
               statusText: `User with login '${credentials.login}' already exist`

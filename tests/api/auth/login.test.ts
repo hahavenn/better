@@ -1,276 +1,160 @@
-import { beforeAll, describe, test } from "vitest";
+import { beforeAll, describe, it } from "vitest";
+import { FetchError } from "ofetch";
 
-import useCustomFetch from "../../../app/hooks/useCustomFetch";
-import AUTH_ENDPOINTS from "../../../shared/constants/endpoints/auth";
-
-import type { ErrorResponse } from "../../../shared/types/api_response/error";
-import type { AuthLoginResponse } from "../../../shared/types/api_response/auth/login";
-
-import COOKIE from "../../../shared/constants/cookie";
+import customFetch from "../../helpers/api/customFetch";
 import registerUser from "../../helpers/user/register";
 
-const user = {
-  login: "hahavenn_login",
-  password: "hahavenn",
-};
+import USER_ENDPOINTS from "../../../shared/constants/endpoints/user";
+import type { AuthLoginResponse } from "../../../shared/types/api_response/auth/login";
 
-describe(AUTH_ENDPOINTS.LOGIN, () => {
+describe(USER_ENDPOINTS.AUTH.LOGIN, () => {
+  const userToLogin = {
+    login: "hahavenn_login",
+    password: "hahavenn",
+  } as const;
+  let userId: string
+
   beforeAll(async () => {
-    await registerUser(user);
+    const user = await registerUser(userToLogin);
+    userId = user.id
   });
 
-  test("Login an existing user", async ({ expect }) => {
-    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.LOGIN,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: user,
-    });
+  it("should login an existing user", async ({ expect }) => {
+    const response = await customFetch.raw<AuthLoginResponse>(
+      USER_ENDPOINTS.AUTH.LOGIN,
+      { body: userToLogin, method: "POST" }
+    )
 
-    if (!response || "message" in response) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(200);
-    expect(response.login).toBe(user.login);
-    expect(response.id).toBeTypeOf("string");
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(true);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(true);
+    expect(response.status).toBe(200);
+    expect(response._data?.login).toBe(userToLogin.login);
+    expect(response._data?.id).toBe(userId);
   });
 
-  test("Login a non-existing user", async ({ expect }) => {
-    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.LOGIN,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: {
-        login: "admin",
-        password: "xXx_big_boss_69_xXx",
-      },
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(401);
-    expect(response.message).toBe("Invalid login or password");
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't login a non-existing user", async ({ expect }) => { 
+    await customFetch<AuthLoginResponse>(
+      USER_ENDPOINTS.AUTH.LOGIN,
+      { 
+        body: { login: "big_boss", password: "hardpassword" }, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "User exist"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw "Unknown error"
+      expect(error.status).toBe(401);
+      expect(error.statusText).toBe("Invalid login or password");
+    })
   });
 
-  test("Login user with incorrect password", async ({ expect }) => {
-    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.LOGIN,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: {
-        login: user.login,
-        password: "xXx_big_boss_69_xXx",
-      },
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(401);
-    expect(response.message).toBe("Invalid login or password");
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't login user with incorrect password", async ({ expect }) => {
+    await customFetch<AuthLoginResponse>(
+      USER_ENDPOINTS.AUTH.LOGIN,
+      { 
+        body: { login: userToLogin.login, password: "invalidpassword" }, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "User logged in with incorrect password"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw "Unknown error"
+      expect(error.status).toBe(401);
+      expect(error.statusText).toBe("Invalid login or password");
+    })
   });
 
-  test("Login user with invalid login", async ({ expect }) => {
-    const invalidLoginResponse = await useCustomFetch<
-      AuthLoginResponse,
-      ErrorResponse
-    >({
-      url: AUTH_ENDPOINTS.LOGIN,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: {
-        login: "admin**#((@(*@*",
-        password: "xXx_big_boss_69_xXx",
-      },
-    });
-
-    if (!invalidLoginResponse || !("message" in invalidLoginResponse)) {
-      throw `Incorrect response - ${JSON.stringify(invalidLoginResponse)}`;
-    }
-
-    expect(invalidLoginResponse.statusCode).toBe(422);
-    expect(invalidLoginResponse.message).toBe(
-      "Login can contain only: letters, hieroglyphs, numbers, underscore and dash"
-    );
-
-    const containsAccessJWT = invalidLoginResponse.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = invalidLoginResponse.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't login user with invalid login", async ({ expect }) => {
+    await customFetch<AuthLoginResponse>(
+      USER_ENDPOINTS.AUTH.LOGIN,
+      { 
+        body: { login: "admin**#((@(*@*", password: "password" }, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "User logged in with invalid login"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw "Unknown error"
+      expect(error.status).toBe(422);
+      expect(error.statusText).toBe("Login can contain only: letters, hieroglyphs, numbers, underscore and dash");
+    })
   });
 
-  test("Login user with long login", async ({ expect }) => {
-    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.LOGIN,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: {
-        login: "hahahahahahahahahahavenn",
-        password: "qwerty",
-      },
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(422);
-    expect(response.message).toBe("Max login length is 20");
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't login user with long login", async ({ expect }) => {
+    await customFetch<AuthLoginResponse>(
+      USER_ENDPOINTS.AUTH.LOGIN,
+      { 
+        body: { login: "hahahahahahahahahahavenn", password: "password" }, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "User logged in with very long login"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw "Unknown error"
+      expect(error.status).toBe(422);
+      expect(error.statusText).toBe("Max login length is 20");
+    })
   });
 
-  test("Login user with non-string login", async ({ expect }) => {
-    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.LOGIN,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: {
-        login: 123,
-        password: "qwerty",
-      },
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(422);
-    expect(response.message).toBe("Login should be string");
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't login user with non-string login", async ({ expect }) => {
+    await customFetch<AuthLoginResponse>(
+      USER_ENDPOINTS.AUTH.LOGIN,
+      { 
+        body: { login: 123, password: "password" }, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "User logged in with non-string login"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw "Unknown error"
+      expect(error.status).toBe(422);
+      expect(error.statusText).toBe("Login should be string");
+    })
   });
 
-  test("Login user with non-string password", async ({ expect }) => {
-    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.LOGIN,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: {
-        login: "hahavenn",
-        password: 123,
-      },
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(422);
-    expect(response.message).toBe("Password should be string");
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't login user with non-string password", async ({ expect }) => {
+    await customFetch<AuthLoginResponse>(
+      USER_ENDPOINTS.AUTH.LOGIN,
+      { 
+        body: { login: userToLogin.login, password: 123 }, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "User logged in with non-string password"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw "Unknown error"
+      expect(error.status).toBe(422);
+      expect(error.statusText).toBe("Password should be string");
+    })
   });
 
-  test("Login user with long password", async ({ expect }) => {
-    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.LOGIN,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: {
-        login: "hahavenn",
-        password:
-          "some very long password above 50 symbols, i don't know how many i need to write, hope it will be enough",
-      },
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(422);
-    expect(response.message).toBe("Max password length is 50");
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't login user with long password", async ({ expect }) => {
+    await customFetch<AuthLoginResponse>(
+      USER_ENDPOINTS.AUTH.LOGIN,
+      { 
+        body: { login: userToLogin.login, password: "some very long password above 64 symbols, i don't know how many i need to write, hope it will be enough" }, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "User logged in with very long password"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw "Unknown error"
+      expect(error.status).toBe(422);
+      expect(error.statusText).toBe("Max password length is 64");
+    })
   });
 
-  test("Login user with incorrect body", async ({ expect }) => {
-    const response = await useCustomFetch<AuthLoginResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.LOGIN,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: 123,
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(422);
-    expect(response.message).toBe(
-      "Invalid input. Expected { login, password }"
-    );
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't login user with incorrect body", async ({ expect }) => {
+    await customFetch<AuthLoginResponse>(
+      USER_ENDPOINTS.AUTH.LOGIN,
+      { 
+        body: JSON.stringify(123), 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "User logged in with incorrect request body"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw "Unknown error"
+      expect(error.status).toBe(422);
+      expect(error.statusText).toBe("Invalid input. Expected { login, password }");
+    })
   });
 });

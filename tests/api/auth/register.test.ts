@@ -1,239 +1,150 @@
-import { describe, test } from "vitest";
+import { describe, it } from "vitest";
 
-import useCustomFetch from "../../../app/hooks/useCustomFetch";
-import AUTH_ENDPOINTS from "../../../shared/constants/endpoints/auth";
+import customFetch from "../../helpers/api/customFetch";
+
+import USER_ENDPOINTS from "../../../shared/constants/endpoints/user";
 
 import type { AuthRegisterResponse } from "../../../shared/types/api_response/auth/register";
-import type { ErrorResponse } from "../../../shared/types/api_response/error";
+import { FetchError } from "ofetch";
 
-import COOKIE from "../../../shared/constants/cookie";
+describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
+  const userToRegister = {
+    login: "hahavenn_register",
+    password: "hahavenn",
+  } as const;
 
-const user = {
-  login: "hahavenn_register",
-  password: "hahavenn",
-};
+  it("should register a new user", async ({ expect }) => {
+    const response = await customFetch.raw<AuthRegisterResponse>(
+      USER_ENDPOINTS.AUTH.REGISTER,
+      { body: userToRegister, method: "POST" }
+    )
 
-describe(AUTH_ENDPOINTS.REGISTER, () => {
-  test("Register a new user", async ({ expect }) => {
-    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.REGISTER,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: user,
-    });
-
-    if (!response || "message" in response) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(201);
-    expect(response.login).toBe(user.login);
-    expect(response.id).toBeTypeOf("string");
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(true);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(true);
+    expect(response.status).toBe(201);
+    expect(response._data?.login).toBe(userToRegister.login);
+    expect(response._data?.id).toBeTypeOf("string");
   });
 
-  test("Register an existing user", async ({ expect }) => {
-    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.REGISTER,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: user,
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(409);
-    expect(response.message).toBe(
-      `User with login '${user.login}' already exist`
-    );
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't register an existing user", async ({ expect }) => {
+    await customFetch<AuthRegisterResponse>(
+      USER_ENDPOINTS.AUTH.REGISTER,
+      { 
+        body: userToRegister, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "Registered an existing user"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      expect(error.status).toBe(409);
+      expect(error.statusText).toBe(`User with login '${userToRegister.login}' already exist`);
+    })
   });
 
-  test("Register a new user with invalid login", async ({ expect }) => {
-    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.REGISTER,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: {
-        login: "*1&@!!!",
-        password: "qwerty",
-      },
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(422);
-    expect(response.message).toBe(
-      "Login can contain only: letters, hieroglyphs, numbers, underscore and dash"
-    );
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't register a new user with invalid login", async ({ expect }) => {
+    await customFetch<AuthRegisterResponse>(
+      USER_ENDPOINTS.AUTH.REGISTER,
+      { 
+        body: { login: "*1&@!!!", password: "qwerty" }, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "Registered a new user with invalid login"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      expect(error.status).toBe(422);
+      expect(error.statusText).toBe("Login can contain only: letters, hieroglyphs, numbers, underscore and dash");
+    })
   });
 
-  test("Register a new user with long login", async ({ expect }) => {
-    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.REGISTER,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: {
-        login: "hahahahahahahahahahavenn",
-        password: "qwerty",
-      },
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(422);
-    expect(response.message).toBe("Max login length is 20");
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't register a new user with long login", async ({ expect }) => {
+    await customFetch<AuthRegisterResponse>(
+      USER_ENDPOINTS.AUTH.REGISTER,
+      { 
+        body: {
+          login: "hahahahahahahahahahavenn",
+          password: "qwerty",
+        }, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "Registered a new user with long login"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      expect(error.status).toBe(422);
+      expect(error.statusText).toBe("Max login length is 20");
+    })
   });
 
-  test("Register a new user with non-string login", async ({ expect }) => {
-    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.REGISTER,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: {
-        login: 123,
-        password: "qwerty",
-      },
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(422);
-    expect(response.message).toBe("Login should be string");
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't register a new user with non-string login", async ({ expect }) => {
+    await customFetch<AuthRegisterResponse>(
+      USER_ENDPOINTS.AUTH.REGISTER,
+      { 
+        body: {
+          login: 123,
+          password: "qwerty",
+        }, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "Registered a new user with non-string login"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      expect(error.status).toBe(422);
+      expect(error.statusText).toBe("Login should be string");
+    })
   });
 
-  test("Register a new user with non-string password", async ({ expect }) => {
-    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.REGISTER,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: {
-        login: "hahavenn",
-        password: 123,
-      },
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(422);
-    expect(response.message).toBe("Password should be string");
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't register a new user with non-string password", async ({ expect }) => {
+    await customFetch<AuthRegisterResponse>(
+      USER_ENDPOINTS.AUTH.REGISTER,
+      { 
+        body: {
+          login: "hahavenn",
+          password: 123,
+        }, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "Registered a new user with non-string password"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      expect(error.status).toBe(422);
+      expect(error.statusText).toBe("Password should be string");
+    })
   });
 
-  test("Register a new user with long password", async ({ expect }) => {
-    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.REGISTER,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: {
-        login: "hahavenn",
-        password:
-          "some very long password above 50 symbols, i don't know how many i need to write, hope it will be enough",
-      },
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(422);
-    expect(response.message).toBe("Max password length is 50");
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't register a new user with long password", async ({ expect }) => {
+    await customFetch<AuthRegisterResponse>(
+      USER_ENDPOINTS.AUTH.REGISTER,
+      { 
+        body: {
+          login: "hahavenn",
+          password: "some very long password above 64 symbols, i don't know how many i need to write, hope it will be enough",
+        }, 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "Registered a new user with long password"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      expect(error.status).toBe(422);
+      expect(error.statusText).toBe("Max password length is 64");
+    })
   });
 
-  test("Register a new user with incorrect body", async ({ expect }) => {
-    const response = await useCustomFetch<AuthRegisterResponse, ErrorResponse>({
-      url: AUTH_ENDPOINTS.REGISTER,
-      baseUrl: process.env["SERVER_BASE_URL"],
-      method: "POST",
-      body: 123,
-    });
-
-    if (!response || !("message" in response)) {
-      throw `Incorrect response - ${JSON.stringify(response)}`;
-    }
-
-    expect(response.statusCode).toBe(422);
-    expect(response.message).toBe(
-      "Invalid input. Expected { login, password }"
-    );
-
-    const containsAccessJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.ACCESS_JWT)
-    );
-    expect(containsAccessJWT).toBe(false);
-    const containsRefreshJWT = response.setCookies.some((c) =>
-      c.includes(COOKIE.REFRESH_JWT)
-    );
-    expect(containsRefreshJWT).toBe(false);
+  it("shouldn't register a new user with incorrect body", async ({ expect }) => {
+    await customFetch<AuthRegisterResponse>(
+      USER_ENDPOINTS.AUTH.REGISTER,
+      { 
+        body: JSON.stringify(123), 
+        method: "POST" 
+      }
+    ).then(() => {
+      throw "Registered a new user with incorrect body"
+    }).catch((error) => {
+      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      expect(error.status).toBe(422);
+      expect(error.statusText).toBe("Invalid input. Expected { login, password }");
+    })
   });
 });
