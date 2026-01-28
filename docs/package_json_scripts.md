@@ -23,3 +23,4 @@ List of written `package.json` scripts:
 - `scripts:dev:db:rm"` -> Remove dev database
 - `scripts:env:jwtSecret` -> Generates random JWT secret key for signing and verifying tokens
 - `test` -> Run test process with Vitest
+- `test:debug` -> Run test process with Vitest with unset timeout for requests. Good for debug working instance of application

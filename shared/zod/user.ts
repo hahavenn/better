@@ -27,12 +27,4 @@ const UserCredentialsZodSchema = z.object(
   { error: "Invalid input. Expected { login, password }" }
 );
 
-/**
- * User id zod definition
- */
-const UserIdZod = z.uuid({
-  version: "v4",
-  error: "User id should be in uuid v4 format",
-});
-
-export { UserCredentialsZodSchema, UserIdZod };
+export { UserCredentialsZodSchema };

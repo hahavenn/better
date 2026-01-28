@@ -168,12 +168,6 @@ Drizzle ORM schema files, that describe database tables. Please see [`Drizzle OR
 
 [Source link](https://github.com/hahavenn/better/tree/main/server/db/schema)
 
-#### types/
-
-Types of schema instances for better ts experience. Please see [`Drizzle ORM release notes`](https://orm.drizzle.team/docs/latest-releases/drizzle-orm-v0283#-added-tableinferselect--table_inferselect-and-tableinferinsert--table_inferinsert-for-more-convenient-table-model-type-inference) for more details
-
-[Source link](https://github.com/hahavenn/better/tree/main/server/db/types)
-
 #### index.ts
 
 Connection file between Drizzle ORM and database. Please see [`SQLite + Drizzle`](https://orm.drizzle.team/docs/get-started/sqlite-new) for more details
@@ -191,6 +185,18 @@ Backend server utils
 Shared functionality between frontend and backend. Please see [`Nuxt's shared/ docs`](https://nuxt.com/docs/4.x/directory-structure/shared) for more details
 
 [Source link](https://github.com/hahavenn/better/tree/main/shared)
+
+### constants/
+
+Constants files, that required everywhere
+
+[Source link](https://github.com/hahavenn/better/tree/main/shared/constants)
+
+### types/
+
+Types, that required everywhere. For example - response types
+
+[Source link](https://github.com/hahavenn/better/tree/main/shared/types)
 
 ### zod/
 
@@ -239,6 +245,18 @@ Tsconfig for `tests/` ts-files
 Git-ignore file for whole project. Please see [`Git docs about .gitignore`](https://git-scm.com/docs/gitignore) for more details
 
 [Source link](https://github.com/hahavenn/better/tree/main/.gitignore)
+
+## .nuxtrc
+
+Git-ignore file for whole project. Please see [`Nuxt docs about .nuxtrc`](https://nuxt.com/docs/4.x/directory-structure/nuxtrc) for more details
+
+[Source link](https://github.com/hahavenn/better/tree/main/.nuxtrc)
+
+## .prettierignore
+
+Ignore file for Prettier formatter. Please see [`Prettier docs`](https://prettier.io/docs/) for more details
+
+[Source link](https://github.com/hahavenn/better/tree/main/.prettierrc.json)
 
 ## .prettierrc.json
 
@@ -291,6 +309,12 @@ Readme file for project. Contains information about running, project and etc
 Base tsconfig file with configured preferred options for typescript
 
 [Source link](https://github.com/hahavenn/better/tree/main/tsconfig.base.json)
+
+## tsconfig.json
+
+Main ts configuration file
+
+[Source link](https://github.com/hahavenn/better/tree/main/tsconfig.json)
 
 ## vitest.config.ts
 
