@@ -16,7 +16,8 @@
     "scripts:dev:db:rm": "ts-node scripts/dev/rmDB.ts dev",
     "scripts:other:statistic": "ts-node scripts/other/statistic.ts",
     "test": "vitest",
-    "test:debug": "vitest --testTimeout 0"
+    "test:debug": "vitest --testTimeout 0",
+    "test:project:api": "vitest --project api"
   },
   "dependencies": {
     "@libsql/client": "0.17.0",

@@ -23,7 +23,7 @@ export default defineConfig({
           name: "api",
           include: ["tests/api/**/*.{test,spec}.ts"],
           environment: "node",
-          globalSetup: ["./tests/globalSetup"],
+          globalSetup: ["./tests/setup/api"],
         },
       },
     ],
