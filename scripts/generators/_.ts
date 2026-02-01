@@ -1,10 +1,11 @@
-import runPalettesGenerators from "./palettes.ts";
-import runIconsTypeGenerator from "./icons.ts";
+import { readdir } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-/**
- * @todo make auto import for generators and run them
- */
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const files = await readdir(__dirname);
 
-const generatorsToRun = [runPalettesGenerators, runIconsTypeGenerator];
-
-generatorsToRun.forEach((g) => g());
+for (const file of files.filter((file) => file !== "_.ts")) {
+  const module = await import(join(__dirname, file));
+  await module.default();
+}
