@@ -1,9 +1,6 @@
 <template>
   <ClientOnly v-if="goalsStore.goals.length > 0">
-    <UiContainer
-      :grow="true"
-      :fullWidth="true"
-    >
+    <UiContainer>
       <UserGoal
         v-for="goal in goalsStore.goals"
         :key="goal.id"
@@ -18,7 +15,6 @@
 <script lang="ts" setup>
 import useGoalsStore from "~/stores/goals";
 
-import UiContainer from "~/components/ui/Container/UiContainer.vue";
 import UserGoal from "~/components/user/goal/UserGoal.vue";
 
 const goalsStore = useGoalsStore();

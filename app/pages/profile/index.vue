@@ -1,5 +1,5 @@
 <template>
-  <UiContainer :fullPageAvailable="true"> 
+  <UiContainer> 
     <UiButton @click="btnHandler">
       Logout
     </UiButton>
@@ -8,8 +8,6 @@
 
 <script setup lang="ts">
 import SITE_LINKS from "~/constants/links";
-
-import UiContainer from "~/components/ui/Container/UiContainer.vue";
 
 const { clear: clearUserSession } = useUserSession()
  

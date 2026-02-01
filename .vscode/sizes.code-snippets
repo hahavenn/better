@@ -69,4 +69,24 @@
     "prefix": "--s-13",
     "body": ["--s-13"],
   },
+  "48rem <-> 768px": {
+    "scope": "css,typescript,javascript,html,vue",
+    "prefix": "--s-14",
+    "body": ["--s-14"],
+  },
+  "80rem <-> 1280px": {
+    "scope": "css,typescript,javascript,html,vue",
+    "prefix": "--s-15",
+    "body": ["--s-15"],
+  },
+  "2.5rem <-> 40px": {
+    "scope": "css,typescript,javascript,html,vue",
+    "prefix": "--s-16",
+    "body": ["--s-16"],
+  },
+  "3.75rem <-> 60px": {
+    "scope": "css,typescript,javascript,html,vue",
+    "prefix": "--s-17",
+    "body": ["--s-17"],
+  },
 }

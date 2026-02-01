@@ -1,5 +1,5 @@
 <template>
-  <UiContainer :fullPageAvailable="true">
+  <UiContainer>
     <div class="wrp">
       <form @submit.prevent="" :aria-labelledby="formName">
         <h1 :id="formName">{{ formName }}</h1>
@@ -89,8 +89,7 @@ const formError = shallowRef<string | null>(null)
 
   gap: var(--s-8);
 
-  width: 100%;
-  height: 100%;
+  flex: 1;
 }
 
 form {
