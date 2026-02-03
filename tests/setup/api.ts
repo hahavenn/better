@@ -1,6 +1,6 @@
 import type { TestProject } from "vitest/node";
 
-import resetDb from "../helpers/db/reset";
+import resetDb from "../helpers/db/reset.js";
 
 export async function setup(project: TestProject) {
   await resetDb();

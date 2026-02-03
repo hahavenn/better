@@ -32,7 +32,7 @@ export default defineEventHandler({
       for (const key of Object.keys(tables)) {
         const table = { ...tables }[key];
 
-        if (table === undefined) throw `Table '${table}' is undefined`;
+        if (table === undefined) throw new Error("Table is undefined", { cause: table });
 
         await db.delete(table);
       }

@@ -1,8 +1,8 @@
-import customFetch from "../api/customFetch";
+import customFetch from "../api/customFetch.js";
 
-import USER_ENDPOINTS from "../../../shared/constants/endpoints/user";
+import USER_ENDPOINTS from "../../../shared/constants/endpoints/user.js";
 
-import type { AuthLoginResponse } from "../../../shared/types/api_response/auth/login";
+import type { AuthLoginResponse } from "../../../shared/types/api_response/auth/login.js";
 
 /**
  * Login user for testing purposes

@@ -1,11 +1,10 @@
 import { describe, it } from "vitest";
-
-import customFetch from "../../helpers/api/customFetch";
-
-import USER_ENDPOINTS from "../../../shared/constants/endpoints/user";
-
-import type { AuthRegisterResponse } from "../../../shared/types/api_response/auth/register";
 import { FetchError } from "ofetch";
+
+import customFetch from "../../helpers/api/customFetch.js";
+
+import USER_ENDPOINTS from "../../../shared/constants/endpoints/user.js";
+import type { AuthRegisterResponse } from "../../../shared/types/api_response/auth/register.js";
 
 describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
   const userToRegister = {
@@ -32,9 +31,9 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "Registered an existing user"
+      throw new Error("Registered an existing user")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(409);
       expect(error.statusText).toBe(`User with login '${userToRegister.login}' already exist`);
     })
@@ -48,9 +47,9 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "Registered a new user with invalid login"
+      throw new Error("Registered a new user with invalid login")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(422);
       expect(error.statusText).toBe("Login can contain only: letters, hieroglyphs, numbers, underscore and dash");
     })
@@ -67,9 +66,9 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "Registered a new user with long login"
+      throw new Error("Registered a new user with long login")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(422);
       expect(error.statusText).toBe("Max login length is 20");
     })
@@ -86,9 +85,9 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "Registered a new user with non-string login"
+      throw new Error("Registered a new user with non-string login")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(422);
       expect(error.statusText).toBe("Login should be string");
     })
@@ -105,9 +104,9 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "Registered a new user with non-string password"
+      throw new Error("Registered a new user with non-string password")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(422);
       expect(error.statusText).toBe("Password should be string");
     })
@@ -124,9 +123,9 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "Registered a new user with long password"
+      throw new Error("Registered a new user with long password")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(422);
       expect(error.statusText).toBe("Max password length is 64");
     })
@@ -140,9 +139,9 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "Registered a new user with incorrect body"
+      throw new Error("Registered a new user with incorrect body")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw `Unknown error -> ${JSON.stringify(error)}`
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(422);
       expect(error.statusText).toBe("Invalid input. Expected { login, password }");
     })

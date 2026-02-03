@@ -6,7 +6,9 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "esModuleInterop": true,
-    "module": "nodenext"
+    "module": "nodenext",
+    "target": "ESNext",
+    "moduleResolution": "nodenext"
   },
   "include": ["./**/*.ts"]
 }

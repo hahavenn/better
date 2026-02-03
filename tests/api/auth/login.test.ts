@@ -1,11 +1,11 @@
 import { beforeAll, describe, it } from "vitest";
 import { FetchError } from "ofetch";
 
-import customFetch from "../../helpers/api/customFetch";
-import registerUser from "../../helpers/user/register";
+import customFetch from "../../helpers/api/customFetch.js";
+import registerUser from "../../helpers/user/register.js";
 
-import USER_ENDPOINTS from "../../../shared/constants/endpoints/user";
-import type { AuthLoginResponse } from "../../../shared/types/api_response/auth/login";
+import USER_ENDPOINTS from "../../../shared/constants/endpoints/user.js";
+import type { AuthLoginResponse } from "../../../shared/types/api_response/auth/login.js";
 
 describe(USER_ENDPOINTS.AUTH.LOGIN, () => {
   const userToLogin = {
@@ -38,9 +38,9 @@ describe(USER_ENDPOINTS.AUTH.LOGIN, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "User exist"
+      throw new Error("User exist")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw "Unknown error"
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(401);
       expect(error.statusText).toBe("Invalid login or password");
     })
@@ -54,9 +54,9 @@ describe(USER_ENDPOINTS.AUTH.LOGIN, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "User logged in with incorrect password"
+      throw new Error("User logged in with incorrect password")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw "Unknown error"
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(401);
       expect(error.statusText).toBe("Invalid login or password");
     })
@@ -70,9 +70,9 @@ describe(USER_ENDPOINTS.AUTH.LOGIN, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "User logged in with invalid login"
+      throw new Error("User logged in with invalid login")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw "Unknown error"
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(422);
       expect(error.statusText).toBe("Login can contain only: letters, hieroglyphs, numbers, underscore and dash");
     })
@@ -86,9 +86,9 @@ describe(USER_ENDPOINTS.AUTH.LOGIN, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "User logged in with very long login"
+      throw new Error("User logged in with very long login")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw "Unknown error"
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(422);
       expect(error.statusText).toBe("Max login length is 20");
     })
@@ -102,9 +102,9 @@ describe(USER_ENDPOINTS.AUTH.LOGIN, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "User logged in with non-string login"
+      throw new Error("User logged in with non-string login")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw "Unknown error"
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(422);
       expect(error.statusText).toBe("Login should be string");
     })
@@ -118,9 +118,9 @@ describe(USER_ENDPOINTS.AUTH.LOGIN, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "User logged in with non-string password"
+      throw new Error("User logged in with non-string password")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw "Unknown error"
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(422);
       expect(error.statusText).toBe("Password should be string");
     })
@@ -134,9 +134,9 @@ describe(USER_ENDPOINTS.AUTH.LOGIN, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "User logged in with very long password"
+      throw new Error("User logged in with very long password")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw "Unknown error"
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(422);
       expect(error.statusText).toBe("Max password length is 64");
     })
@@ -150,9 +150,9 @@ describe(USER_ENDPOINTS.AUTH.LOGIN, () => {
         method: "POST" 
       }
     ).then(() => {
-      throw "User logged in with incorrect request body"
+      throw new Error("User logged in with incorrect request body")
     }).catch((error) => {
-      if(!(error instanceof FetchError)) throw "Unknown error"
+      if(!(error instanceof FetchError)) throw new Error("Unknown error", { cause: error })
       expect(error.status).toBe(422);
       expect(error.statusText).toBe("Invalid input. Expected { login, password }");
     })
