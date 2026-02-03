@@ -73,9 +73,15 @@ export default defineEventHandler({
           .where(eq(usersTable.login, userCredentials.login))
       )[0];
     } catch (error) {
-      logger(error, {
-        type: isSQLiteError(error) ? LOG_TYPES.SQLITE : undefined,
-      });
+      switch (true) {
+        case (isSQLiteError(error)): {
+          logger(error, { type: LOG_TYPES.SQLITE })
+          break
+        }
+        default: {
+          logger(error)
+        }
+      }
       throw createError({
         status: 500,
         statusText: "Fatal"
