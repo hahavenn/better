@@ -8,7 +8,7 @@
           :aria-label="$t('better.go_to')"
           :target="'_self'"
         >
-          <span class="text_link main_link" aria-hidden="true"> {{ $t("better._") }} </span>
+          <span class="text_link main_link" aria-hidden="true"> {{ $t("better._").toLowerCase() }} </span>
         </NuxtLink>
 
         <AppSearch />
@@ -41,9 +41,28 @@ import PATHS from "~/constants/app/paths";
 
 import AppSearch from "~/components/app/Search/AppSearch.vue";
 
+const colorMode = useColorMode()
 const { t } = useI18n()
-
 const { user } = useUserSession()
+
+useHead({
+  title: t("better._"),
+  meta: [
+    {
+      name: "viewport",
+      content: "width=device-width, initial-scale=1",
+    },
+    {
+      charset: "utf-8",
+    },
+  ],
+  link: [
+    {
+      rel: "icon",
+      href: colorMode.value === "light" ? "favicon_light.ico" : "favicon_dark.ico",
+    },
+  ],
+})
 
 const userIcon = computed<IconTypes>(() => user.value ? "account_circle" : "login")
 const userTo = computed(() => user.value ? PATHS.PROFILE : PATHS.AUTH)
@@ -96,59 +115,5 @@ main {
   flex-direction: column;
 
   margin-top: calc(var(--header-size) + var(--s-6));
-}
-</style>
-
-<style>
-* {
-  transition: var(--transition__0);
-  
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-  
-  font-family: system-ui, Arial, Helvetica, sans-serif;
-  --fs: var(--s-8);
-  font-size: var(--fs);
-  line-height: calc(1.5 * var(--fs));
-  color: var(--plt-neutral-text-default);
-}
-
-:root {
-  --header-size: var(--s-17);
-}
-
-li {
-  list-style: none;
-}
-
-a {
-  text-decoration: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-
-#__better {
-  background-color: var(--plt-neutral-bg-default);
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--s-6);
-
-  min-height: 100dvh;
-  width: 100%;
-
-  padding: 
-    var(--s-0)
-    var(--s-6)
-    var(--s-6)
-    var(--s-6)
-  ;
 }
 </style>
