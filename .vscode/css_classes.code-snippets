@@ -3,6 +3,6 @@
     "scope": "css,typescript,javascript,html,vue",
     "prefix": "a11y_visible",
     "body": ["a11y_visible"],
-    "description": "Hides visually content, but keep it accessable fro screenreaders",
+    "description": "Hides visually content, but keep it accessable for screenreaders",
   },
 }
