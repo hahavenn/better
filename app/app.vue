@@ -59,7 +59,7 @@ useHead({
   link: [
     {
       rel: "icon",
-      href: colorMode.value === "light" ? "favicon_light.ico" : "favicon_dark.ico",
+      href: colorMode.value === "light" ? "/favicon_light.ico" : "/favicon_dark.ico",
     },
   ],
 })
