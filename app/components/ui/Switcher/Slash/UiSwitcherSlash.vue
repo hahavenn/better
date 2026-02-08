@@ -1,12 +1,12 @@
 <template>
   <fieldset>
     <legend class="a11y_visible" :aria-label="props.title"></legend>
-      <template v-for="(o, i) in props.options" :key="o.name">
+      <template v-for="(o, i) in props.options" :key="o.value">
         <label 
           @click="active = o"
           @keyup.enter="active = o"
           :class="{
-            active: o.name === active.name
+            active: o.value === active.value
           }"
           :aria-label="o.name"
           tabindex="0"

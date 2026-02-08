@@ -1,5 +1,7 @@
 /**
  * All links used in project (project-only)
+ * 
+ * @todo rename to paths
  */
 const SITE_LINKS = {
   HOME: "/",

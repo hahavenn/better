@@ -1,19 +1,19 @@
 <template>
   <UiInput 
     v-model="userLogin"
-    :label="'Login'"
-    :placeholder="'Login'"
+    :label="$t('user.login')"
+    :placeholder="$t('user.login')"
     :required="true"
   />
   <UiInput 
     v-model="password"
     @btnClick="isPasswordVisible = !isPasswordVisible"
-    :label="'Password'"
-    :placeholder="'Password'"
+    :label="$t('user.password._')"
+    :placeholder="$t('user.password._')"
     :type="isPasswordVisible ? 'text' : 'password'"
     :button="{
       type: 'button',
-      ariaLabel: isPasswordVisible ? 'Hide password' : 'Show password'
+      ariaLabel: isPasswordVisible ? $t('user.password.hide') : $t('user.password.show')
     }"
     :required="true"
   >
@@ -25,9 +25,9 @@
     @click="loginHandler"
     :palette="'neutral'"
     :type="'submit'"
-    :ariaLabel="'Log in'"
+    :ariaLabel="$t('auth.log_in')"
   >
-    <span aria-hidden="true">Log in</span>
+    <span aria-hidden="true">{{ $t('auth.log_in') }}</span>
   </UiButton>
 </template>
 
@@ -41,7 +41,9 @@ import USER_ENDPOINTS from '~~/shared/constants/endpoints/user';
 
 import SITE_LINKS from '~/constants/links';
 
+const localeRoute = useLocaleRoute()
 const { fetch: fetchUserSession } = useUserSession()
+
 const userLogin = shallowRef("");
 const password = shallowRef("");
 const isPasswordVisible = shallowRef(false);
@@ -56,6 +58,7 @@ async function loginHandler() {
 
   const userCredentialsParse = UserCredentialsZodSchema.safeParse(userCredentials);
   if(!userCredentialsParse.success) {
+    /** @todo i18n */
     errorMessage.value = userCredentialsParse.error.issues[0]?.message ?? "Incorrect user credentials"
     return
   }
@@ -67,7 +70,7 @@ async function loginHandler() {
       body: userCredentials
     }
   ).catch((error) => {
-    /** @todo check after nuxt fix */
+    /** @todo check after nuxt fix @todo i18n */
     errorMessage.value = error instanceof FetchError && error.statusText 
       ? error.statusText 
       : "Unknown error. Please contact developers for help"
@@ -77,7 +80,7 @@ async function loginHandler() {
   if(!user) return
 
   await fetchUserSession()
-  navigateTo(SITE_LINKS.PROFILE)
+  navigateTo(localeRoute({ path: SITE_LINKS.PROFILE }))
 }
 </script>
 

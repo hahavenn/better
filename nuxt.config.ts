@@ -37,12 +37,7 @@ export default defineNuxtConfig({
 
   css: ["~/assets/main.css"],
 
-  modules: [
-    "@vueuse/nuxt",
-    "@pinia/nuxt",
-    "@nuxt/test-utils/module",
-    "nuxt-auth-utils",
-  ],
+  modules: ["@vueuse/nuxt", "@pinia/nuxt", "@nuxt/test-utils/module", "nuxt-auth-utils", "@nuxtjs/i18n"],
 
   nitro: {
     typescript: {
@@ -207,4 +202,42 @@ export default defineNuxtConfig({
       },
     },
   },
+
+  i18n: {
+    baseUrl: process.env['BASE_URL']!,
+    locales: [
+      { 
+        code: "en",
+        name: "English",
+        file: "en.json",
+        dir: "ltr",
+        isCatchallLocale: true,
+        language: "en"
+      },
+      { 
+        code: "ru",
+        name: "Русский",
+        file: "ru.json",
+        language: "ru"
+      }
+    ],
+    defaultLocale: "en",
+    strategy: "prefix",
+
+    /** @todo skipSettingLocaleOnNavigate when add transitions for page */
+
+    detectBrowserLanguage: {
+      fallbackLocale: "en",
+      redirectOn: "root",
+      useCookie: true,
+      cookieCrossOrigin: false,
+      cookieSecure: true,
+    },
+
+    bundle: {
+      fullInstall: false,
+    },
+
+    hmr: true,
+  }
 });

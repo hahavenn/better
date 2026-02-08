@@ -3,25 +3,25 @@
     <UiContainer :attachedTo="'top'">
       <div class="wrp_main">
         <NuxtLink 
-          :to="SITE_LINKS.HOME" 
-          :title="'Go to main page'"
-          :aria-label="'Go to main page'"
+          :to="$localePath(SITE_LINKS.HOME)" 
+          :title="$t('better.go_to')"
+          :aria-label="$t('better.go_to')"
           :target="'_self'"
         >
-          <span class="text_link main_link" aria-hidden="true"> better </span>
+          <span class="text_link main_link" aria-hidden="true"> {{ $t("better._") }} </span>
         </NuxtLink>
 
         <AppSearch />
 
         <div class="wrp_controls">
           <NuxtLink 
-            :to="userTo"
+            :to="$localePath(userTo)"
             :title="userTitle"
             :aria-label="userTitle"
           >
             <UiIconText :hoverEnable="true">
               <template #icon> <UiIcon :icon="userIcon" /> </template>
-              <template #text>{{ user?.login ?? "Login" }}</template>
+              <template #text>{{ user?.login ?? $t("auth.log_in") }}</template>
             </UiIconText>
           </NuxtLink>
         </div>
@@ -43,13 +43,15 @@ import SITE_LINKS from "~/constants/links";
 
 import AppSearch from "~/components/app/Search/AppSearch.vue";
 
+const { t } = useI18n()
+
 const { user } = useUserSession()
 
 const zIndexHeader = zIndex.header
 
 const userIcon = computed<IconTypes>(() => user.value ? "account_circle" : "login")
 const userTo = computed(() => user.value ? SITE_LINKS.PROFILE : SITE_LINKS.AUTH)
-const userTitle = computed(() => user.value ? "Go to profile page" : "Go to authentication page")
+const userTitle = computed(() => user.value ? t("profile.go_to") : t("auth.go_to"))
 </script>
 
 <style scoped>

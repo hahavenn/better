@@ -1,3 +1,4 @@
+/** @todo refactor + check i18n error*/
 export default defineNuxtPlugin(() => {
   const colorMode = useColorMode();
 

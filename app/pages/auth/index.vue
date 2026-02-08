@@ -20,7 +20,7 @@
       <UiSwitcherSlash 
         v-model="currAuthOption"
         :options="authOptions"
-        :title="'Authenticate action options'"
+        :title="$t('auth.action_options')"
       />
     </div>
   </UiContainer>
@@ -38,12 +38,13 @@ import { UiInputSizeKey } from '~/components/ui/Input/provideInject';
 import Authorization from '~/components/user/auth/Authorization.vue';
 import Registration from '~/components/user/auth/Registration.vue';
 
+const { t } = useI18n()
 const { user } = useUserSession()
 
 const AUTH_OPTIONS = {
-  login: { name: "Login" },
-  register: { name: "Register" },
-  logout: { name: "Logout" }
+  login: { value: "authorization", name: t("auth.authorization") },
+  register: { value: "registration", name: t("auth.registration") },
+  logout: { value: "logout", name: t("auth.log_out") }
 }
 const authOptions = computed<SwitcherOption[]>(() => {
   const options = [
@@ -55,7 +56,7 @@ const authOptions = computed<SwitcherOption[]>(() => {
 
   return options
 })
-const currAuthOption = shallowRef<SwitcherOption>({ name: "Login" })
+const currAuthOption = shallowRef<SwitcherOption>(AUTH_OPTIONS.login)
 watch(currAuthOption, (newOption, oldOption) => {
   if(newOption !== oldOption) {
     formError.value = null
@@ -74,8 +75,8 @@ const currFormComponent = computed(() =>
 )
 const formName = computed(() => 
   currAuthOption.value.name === AUTH_OPTIONS.register.name 
-    ? "Registration"
-    : "Authorization"
+    ? t("auth.registration")
+    : t("auth.authorization")
 )
 const formError = shallowRef<string | null>(null)
 </script>

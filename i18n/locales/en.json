@@ -1,0 +1,29 @@
+{
+  "better": {
+    "_": "better",
+    "go_to": "Go to main page"
+  },
+  "auth": {
+    "log_in": "Log in",
+    "go_to": "Go to authentication page",
+    "authorization": "Authorization",
+    "registration": "Registration",
+    "register": "Register",
+    "log_out": "Log out",
+    "action_options": "Authenticate action options"
+  },
+  "user": {
+    "login": "Login",
+    "password": {
+      "_": "Password",
+      "hide": "Hide password",
+      "show": "Show password",
+      "confirm": "Confirm password",
+      "hide_confirmed": "Hide confirmed password",
+      "show_confirmed": "Show confirmed password"
+    }
+  },
+  "profile": {
+    "go_to": "Go to profile page"
+  }
+}
