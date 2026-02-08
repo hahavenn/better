@@ -1,6 +1,7 @@
 <template>
   <UiInput 
     v-model="userLogin"
+    @enter="passwordInputRef?.focus()"
     :label="$t('user.login')"
     :placeholder="$t('user.login')"
     :required="true"
@@ -8,6 +9,8 @@
   <UiInput 
     v-model="password"
     @btnClick="isPasswordVisible = !isPasswordVisible"
+    @enter="confirmPasswordInputRef?.focus()"
+    ref="passwordInputRef"
     :label="$t('user.password._')"
     :placeholder="$t('user.password._')"
     :type="isPasswordVisible ? 'text' : 'password'"
@@ -24,6 +27,8 @@
   <UiInput 
     v-model="confirmPassword"
     @btnClick="isConfirmPasswordVisible = !isConfirmPasswordVisible"
+    @enter="registerBtnRef?.focus()"
+    ref="confirmPasswordInputRef"
     :label="$t('user.password.confirm')"
     :placeholder="$t('user.password.confirm')"
     :type="isConfirmPasswordVisible ? 'text' : 'password'"
@@ -39,6 +44,7 @@
   </UiInput>
   <UiButton
     @click="registerHandler"
+    ref="registerBtnRef"
     :palette="'neutral'"
     :type="'submit'"
     :ariaLabel="$t('auth.register')"
@@ -59,6 +65,10 @@ import PATHS from '~/constants/app/paths';
 
 const localeRoute = useLocaleRoute()
 const { fetch: fetchUserSession } = useUserSession()
+
+const passwordInputRef = useTemplateRef("passwordInputRef")
+const confirmPasswordInputRef = useTemplateRef("confirmPasswordInputRef")
+const registerBtnRef = useTemplateRef("registerBtnRef")
 
 const userLogin = shallowRef("");
 const password = shallowRef("");

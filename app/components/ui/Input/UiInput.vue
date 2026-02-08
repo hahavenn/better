@@ -7,7 +7,7 @@
   >
     <input
       v-model="inputModel"
-      @keydown.enter.prevent="emit('btnClick')"
+      @keydown.enter.prevent="emit('enter')"
       @keydown.esc="emit('cancel')"
       ref="inputRef"
       :id
@@ -43,6 +43,7 @@ const props = withDefaults(defineProps<UiInputProps>(), {
 });
 const emit = defineEmits<{
   btnClick: [];
+  enter: [];
   cancel: [];
 }>();
 

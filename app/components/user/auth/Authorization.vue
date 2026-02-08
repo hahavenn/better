@@ -1,6 +1,7 @@
 <template>
   <UiInput 
     v-model="userLogin"
+    @enter="passwordInputRef?.focus()"
     :label="$t('user.login')"
     :placeholder="$t('user.login')"
     :required="true"
@@ -8,6 +9,8 @@
   <UiInput 
     v-model="password"
     @btnClick="isPasswordVisible = !isPasswordVisible"
+    @enter="logInBtnRef?.focus()"
+    ref="passwordInputRef"
     :label="$t('user.password._')"
     :placeholder="$t('user.password._')"
     :type="isPasswordVisible ? 'text' : 'password'"
@@ -23,6 +26,7 @@
   </UiInput>
   <UiButton
     @click="loginHandler"
+    ref="logInBtnRef"
     :palette="'neutral'"
     :type="'submit'"
     :ariaLabel="$t('auth.log_in')"
@@ -43,6 +47,9 @@ import PATHS from '~/constants/app/paths';
 
 const localeRoute = useLocaleRoute()
 const { fetch: fetchUserSession } = useUserSession()
+
+const passwordInputRef = useTemplateRef("passwordInputRef")
+const logInBtnRef = useTemplateRef("logInBtnRef")
 
 const userLogin = shallowRef("");
 const password = shallowRef("");

@@ -1,6 +1,7 @@
 <template>
   <button
     class="ui_button"
+    ref="btnRef"
     :class="{
       preventMultiRounded: props.preventMultiRounded
     }"
@@ -25,12 +26,20 @@ const props = withDefaults(
   }
 );
 
+const btnRef = useTemplateRef("btnRef")
+const { focused } = useFocus(btnRef);
+
 const sizeInject = inject(UiButtonSizeKey, props.size)
 const size = computed(() => `var(${sizeInject})`);
 
 const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
 const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
 const borderColorDefault = computed(() => `var(--plt-${props.palette}-border-default)`);
+
+defineExpose({
+  focus: () => focused.value = true,
+  blur: () => focused.value = false,
+})
 </script>
 
 <style scoped>
