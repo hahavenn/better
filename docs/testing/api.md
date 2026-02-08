@@ -1,8 +1,10 @@
 # Testing API
 
-Testing API means, that test are sending requests to [`Nitro`](https://nitro.build/guide) server instance
+Testing API means, that test are sending requests to [Nitro](https://nitro.build/guide) server instance
 
 Because nitro (on moment of writing this article and development API) doesn't have proper way to test API - some interesting details exists in testing API
+
+Test for API placed here -> [`tests/api/`](https://github.com/hahavenn/better/tree/main/tests/api)
 
 ## How to test endpoints
 
@@ -24,7 +26,7 @@ Now do regular testing routine by running and writing tests
 
 Because we testing API functionality - out tests has constant data for operating with server. Here comes some issues. For example, when perform testing for register endpoint - we create user with defined credentials. But we can't create more than one user with defined login by restrictions of security. So we need to reset our database for testing API to be able to use same data
 
-[Some of helpers](https://github.com/hahavenn/better/tree/main/tests/helpers) runs on `setup` and `teardown` stages of testing. Please see [`Vitest globalSetup docs`](https://vitest.dev/config/globalsetup.html) for more details
+[Some of helpers](https://github.com/hahavenn/better/tree/main/tests/helpers) runs on `setup` and `teardown` stages of testing. Please see [Vitest globalSetup docs](https://vitest.dev/config/globalsetup.html) for more details
 
 ## For future
 

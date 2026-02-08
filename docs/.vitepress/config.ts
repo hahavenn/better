@@ -31,12 +31,12 @@ const config: UserConfig<DefaultTheme.Config> = {
     nav: [
       {
         text: "Back to better",
-        link: process.argv[process.argv.length - 1],
+        link: process.argv[process.argv.length - 1]!,
         target: "_self",
       },
       {
         text: "Endpoints OpenAPI",
-        link: `${process.argv[process.argv.length - 1]}/swagger`,
+        link: `${process.argv[process.argv.length - 1]!}/swagger`,
         target: "_self",
       },
     ],
@@ -59,7 +59,6 @@ const config: UserConfig<DefaultTheme.Config> = {
       {
         text: "Developer guidelines",
         base: `/${docsDeveloperGuidelinesBase}`,
-        link: "/_.md",
         collapsed: true,
         items: docsDeveloperGuidelines,
       },
@@ -79,7 +78,6 @@ const config: UserConfig<DefaultTheme.Config> = {
       },
       {
         text: "Testing",
-        link: "/testing/_.md",
         collapsed: true,
         items: docsTesting,
       },

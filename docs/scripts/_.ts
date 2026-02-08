@@ -5,7 +5,7 @@ const generators_prefix = "generators";
 const docsScripts: DefaultTheme.SidebarItem[] = [
   {
     text: "dev",
-    collapsed: false,
+    collapsed: true,
     link: "/dev/_.md",
     items: [
       {
@@ -16,7 +16,7 @@ const docsScripts: DefaultTheme.SidebarItem[] = [
   },
   {
     text: `${generators_prefix}`,
-    collapsed: false,
+    collapsed: true,
     link: `/${generators_prefix}/_.md`,
     items: [
       {
@@ -26,6 +26,17 @@ const docsScripts: DefaultTheme.SidebarItem[] = [
       {
         text: "icons",
         link: `/${generators_prefix}/icons.md`,
+      },
+    ],
+  },
+  {
+    text: "other",
+    collapsed: true,
+    link: "/other/_.md",
+    items: [
+      {
+        text: "statistics",
+        link: "/other/statistics.md",
       },
     ],
   },

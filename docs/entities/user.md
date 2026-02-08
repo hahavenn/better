@@ -2,6 +2,10 @@
 
 This article relates to user in project as entity with types, schemas and etc.
 
+## Authentication
+
+For working with authentication [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils) used. Please see documentation for more details
+
 ## Type definition
 
 Location -> [`shared/types/auth/auth.d.ts`](https://github.com/hahavenn/better/tree/main/shared/types/auth/auth.d.ts)

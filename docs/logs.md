@@ -1,6 +1,6 @@
 # Logs
 
-As underlying library for logging used [`Pino logger`](https://getpino.io/#/)
+As underlying library for logging used [Pino logger](https://getpino.io/#/)
 
 ## Supported errors to log
 

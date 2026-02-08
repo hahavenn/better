@@ -1,26 +1,26 @@
 <template>
   <fieldset>
     <legend class="a11y_visible" :aria-label="props.title"></legend>
-      <template v-for="(o, i) in props.options" :key="o.value">
-        <label 
-          @click="active = o"
-          @keyup.enter="active = o"
-          :class="{
-            active: o.value === active.value
-          }"
-          :aria-label="o.name"
-          tabindex="0"
-        >
-          <input 
-            aria-hidden="true"
-            name="colorOption" 
-            type="radio"
-          />
-          
-          <span aria-hidden="true">{{ o.name }}</span>
-        </label>
-        <span v-if="i !== props.options.length - 1" aria-hidden="true"> | </span>
-      </template>
+    <template v-for="(o, i) in props.options" :key="o.value">
+      <label 
+        @click="active = o"
+        @keyup.enter="active = o"
+        :class="{
+          active: o.value === active.value
+        }"
+        :aria-label="o.name"
+        tabindex="0"
+      >
+        <input 
+          aria-hidden="true"
+          name="colorOption" 
+          type="radio"
+        />
+        
+        <span aria-hidden="true">{{ o.name }}</span>
+      </label>
+      <span v-if="i !== props.options.length - 1" aria-hidden="true"> | </span>
+    </template>
   </fieldset>
 </template>
 

@@ -4,6 +4,10 @@ All icon files are located in [app/components/ui/Icon](https://github.com/hahave
 
 [[toc]]
 
+## Size of icons
+
+For single pattern when working with icons across project - size of `20px` is used for standard
+
 ## Add new icon
 
 To add new icon you need to place vue component in [app/components/ui/Icon/icons](https://github.com/hahavenn/better/tree/main/app/components/ui/Icon/icons)

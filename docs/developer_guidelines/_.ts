@@ -28,11 +28,30 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
         text: "Palettes",
         link: "/palettes.md",
       },
+      {
+        text: "z-index",
+        link: "/z_index.md",
+      },
     ],
   },
   {
     text: "Icons",
     link: "/icons.md",
+  },
+  {
+    text: "API",
+    base: `/${docsDeveloperGuidelinesBase}/api/`,
+    collapsed: true,
+    items: [
+      {
+        text: "/api/dev",
+        link: "dev.md",
+      },
+      {
+        text: "Rules",
+        link: "rules.md",
+      },
+    ],
   },
 ];
 export default docsDeveloperGuidelines;

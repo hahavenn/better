@@ -115,10 +115,6 @@ main {
 }
 
 :root {
-  --z-header: 1;
-}
-
-:root {
   --header-size: var(--s-17);
 }
 

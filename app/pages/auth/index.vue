@@ -30,7 +30,7 @@
 import logout from '~/utils/user/logout';
 
 import type { SwitcherOption } from '~/components/ui/Switcher/Slash/types';
-import type { Sizes } from '~/types/sizes';
+import type { Sizes } from '~/types/elements/sizes';
 
 import { UiButtonSizeKey } from '~/components/ui/Button/provideInject';
 import { UiInputSizeKey } from '~/components/ui/Input/provideInject';
