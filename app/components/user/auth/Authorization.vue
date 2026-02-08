@@ -39,7 +39,7 @@ import { UserCredentialsZodSchema } from '~~/shared/zod/user';
 import type { AuthLoginResponse } from '~~/shared/types/api_response/auth/login';
 import USER_ENDPOINTS from '~~/shared/constants/endpoints/user';
 
-import SITE_LINKS from '~/constants/links';
+import PATHS from '~/constants/app/paths';
 
 const localeRoute = useLocaleRoute()
 const { fetch: fetchUserSession } = useUserSession()
@@ -80,7 +80,7 @@ async function loginHandler() {
   if(!user) return
 
   await fetchUserSession()
-  navigateTo(localeRoute({ path: SITE_LINKS.PROFILE }))
+  navigateTo(localeRoute({ path: PATHS.PROFILE }))
 }
 </script>
 

@@ -7,14 +7,14 @@
 </template>
 
 <script setup lang="ts">
-import SITE_LINKS from "~/constants/links";
+import PATHS from "~/constants/app/paths";
 
 const localeRoute = useLocaleRoute()
 const { clear: clearUserSession } = useUserSession()
  
 async function btnHandler() {
   await clearUserSession()
-  navigateTo(localeRoute({ path: SITE_LINKS.HOME }))
+  navigateTo(localeRoute({ path: PATHS.HOME }))
 }
 </script>
 
