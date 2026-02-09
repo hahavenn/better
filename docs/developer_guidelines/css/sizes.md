@@ -18,16 +18,6 @@ For now, supported breakpoints for adaptive layout are:
 
 We don't follows desktop-first or mobile-first CSS development. It's up to you, what to choose. But you should write your CSS-styles clear and understandable
 
-## Types
+## Generators
 
-Also for sizes defined types in [app/types/elements/sizes.ts](https://github.com/hahavenn/better/tree/main/app/types/elements/sizes.ts)
-
-They are should be updated, when new sizes are added to project
-
-<<< ../../../app/types/elements/sizes.ts
-
-## Snippets
-
-Also snippets exists, for CSS styles across project
-
-Source -> [.vscode/sizes.code-snippets](https://github.com/hahavenn/better/tree/main/.vscode/sizes.code-snippets)
+Please see [generator for sizes](../../scripts/generators/sizes.md) for more info about useful generated files

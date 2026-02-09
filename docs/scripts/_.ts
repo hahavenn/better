@@ -27,6 +27,10 @@ const docsScripts: DefaultTheme.SidebarItem[] = [
         text: "icons",
         link: `/${generators_prefix}/icons.md`,
       },
+      {
+        text: "sizes",
+        link: `/${generators_prefix}/sizes.md`,
+      },
     ],
   },
   {

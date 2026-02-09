@@ -140,6 +140,12 @@ Project NodeJS scripts (available in sidebar)
 
 [Source link](https://github.com/hahavenn/better/tree/main/scripts)
 
+### index.ts
+
+Files that contains settings/config for scripts
+
+[Source link](https://github.com/hahavenn/better/tree/main/scripts/index.ts)
+
 ### tsconfig.json
 
 Tsconfig for `scripts/` ts-files
