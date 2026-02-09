@@ -35,6 +35,7 @@ const size = computed(() => `var(${sizeInject})`);
 const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
 const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
 const borderColorDefault = computed(() => `var(--plt-${props.palette}-border-default)`);
+const borderColorFocus = computed(() => `var(--plt-${props.palette}-border-focus)`);
 
 defineExpose({
   focus: () => focused.value = true,
@@ -62,6 +63,10 @@ button {
     &:hover {
       background-color: v-bind(bgColorHover);
     }
+  }
+
+  &:focus {
+    outline: var(--outline-1) solid v-bind(borderColorFocus);
   }
 }
 </style>

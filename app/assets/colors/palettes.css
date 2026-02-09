@@ -643,18 +643,18 @@
   --plt-neutral-bg-disabled: #f0f0f0;
 
   --plt-neutral-text-default: #333333;
-  --plt-neutral-text-hover: #1f1f1f;
-  --plt-neutral-text-active: #000000;
-  --plt-neutral-text-focus: #000000;
+  --plt-neutral-text-hover: #9d9d9d;
+  --plt-neutral-text-active: #d8d8d8;
+  --plt-neutral-text-focus: #d8d8d8;
   --plt-neutral-text-disabled: #888888;
 
   --plt-neutral-icon-default: var(--plt-neutral-text-default);
 
   @media (prefers-color-scheme: dark) {
     --plt-neutral-border-default: #6b6b6b;
-    --plt-neutral-border-hover: #8c8c8c;
-    --plt-neutral-border-active: #a0a0a0;
-    --plt-neutral-border-focus: #a0a0a0;
+    --plt-neutral-border-hover: #a5a5a5;
+    --plt-neutral-border-active: #c7c7c7;
+    --plt-neutral-border-focus: #c7c7c7;
     --plt-neutral-border-disabled: #2a2a2a;
 
     --plt-neutral-bg-default: #121212;
@@ -663,7 +663,7 @@
     --plt-neutral-bg-focus: #2a2a2a;
     --plt-neutral-bg-disabled: #0d0d0d;
 
-    --plt-neutral-text-default: #d0d0d0;
+    --plt-neutral-text-default: #d7d7d7;
     --plt-neutral-text-hover: #ffffff;
     --plt-neutral-text-active: #ffffff;
     --plt-neutral-text-focus: #ffffff;

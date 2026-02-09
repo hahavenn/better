@@ -14,7 +14,7 @@
       :type="props.type"
       :placeholder="props.placeholder"
       :autocapitalize="props.autocapitalize"
-      :spellcheck="Boolean(props.spellcheck)"
+      :spellcheck="props.spellcheck"
       :aria-label="props.label"
     />
     <button
@@ -60,6 +60,7 @@ const size = computed(() => `var(${sizeInject})`);
 
 const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
 const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
+const bgColorFocus = computed(() => `var(--plt-${props.palette}-bg-focus)`);
 const borderColorDefault = computed(() => `var(--plt-${props.palette}-border-default)`);
 const borderColorFocus = computed(() => `var(--plt-${props.palette}-border-focus)`);
 
@@ -128,6 +129,14 @@ button {
     calc(var(--s-4) - var(--s-1)) 
     var(--s-0)
   ;
+
+  &:focus {
+    border-color: v-bind(borderColorFocus);
+    border-width: var(--outline-1);
+    border-style: solid;
+    outline: none;
+    background-color: v-bind(bgColorFocus);
+  }
 }
 
 .ui_input, button {
@@ -143,6 +152,7 @@ button {
 .ui_input:has(input:focus),
 .ui_input:has(input:focus) button {
   border-color: v-bind(borderColorFocus);
+  border-width: var(--outline-1);
 }
 .ui_input.highlight, .ui_input.highlight button {
   border-color: var(--status-error);

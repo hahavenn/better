@@ -48,7 +48,7 @@ div {
       span {
         color: v-bind(colorHover);
       }
-      & :deep(svg) {
+      & :deep(svg *) {
         fill: v-bind(colorHover);
       }
     }

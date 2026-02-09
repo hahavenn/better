@@ -83,6 +83,7 @@ async function checkHandler() {
 
 const borderColorDefault = computed(() => `var(--plt-${props.palette}-border-default)`);
 const borderColorHover = computed(() => `var(--plt-${props.palette}-border-hover)`);
+const borderColorFocus = computed(() => `var(--plt-${props.palette}-border-focus)`);
 const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
 const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
 </script>
@@ -114,11 +115,15 @@ label {
   background-color: v-bind(bgColorDefault);
 
   @media (hover: hover) {
-    &:hover {
+    .checkbox:hover & {
       cursor: pointer;
       border-color: v-bind(borderColorHover);
       background-color: v-bind(bgColorHover);
     }
+  }
+
+  &:focus {
+    outline: var(--outline-1) solid v-bind(borderColorFocus);
   }
 }
 

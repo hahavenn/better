@@ -1,4 +1,4 @@
-/** @todo move types to separate files */
+/** move types to separate files */
 
 // #region goal
 export type UserGoal = {

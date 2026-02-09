@@ -6,7 +6,6 @@ export const goalsTable = sqliteTable("goals", {
   /**
    * User identifier, that owns goal
    *
-   * @todo add see link in docs
    * @see `server/db/schema/user.ts`
    */
   user: text()
