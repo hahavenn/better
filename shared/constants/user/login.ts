@@ -1,1 +1,0 @@
-export const MAX_LOGIN_LENGTH = 20

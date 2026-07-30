@@ -1,0 +1,30 @@
+import db from "~~/server/db/index.js";
+
+import type { DbNoteValue } from "~~/server/types/notesValues.js";
+import type { RepositoryResult } from "~~/server/types/repository.js";
+
+import NotesValuesRepository from "./index.js";
+
+import CustomError from "~~/shared/helpers/error/customError.js";
+
+/**
+ * Create notesValues
+ * 
+ * @param toCreate - list of notesValues to create
+ */
+export default async function(
+  toCreate: DbNoteValue[]
+): RepositoryResult<{ success: true }> {
+  try {
+    await db.transaction(async (tx) => {
+      const createTransaction = await NotesValuesRepository.runCreateMultipleTransaction(tx, toCreate)
+      if(createTransaction.error) throw createTransaction.error
+    })
+    return { data: { success: true } }
+  } catch (error) {
+    if(CustomError.check(error)) return { error }
+
+    logger(error)
+    return { error: { message: "Fatal", code: CustomError.codes.FATAL } }
+  }
+}

@@ -2,15 +2,18 @@ import { type DefaultTheme, type UserConfig } from "vitepress";
 
 import { withMermaid } from "vitepress-plugin-mermaid";
 
-import docsEntities from "../entities/_";
-import docsScripts from "../scripts/_";
-import docsTesting from "../testing/_";
+import docsEntities from "../src/entities/_";
+import docsScripts from "../src/scripts/_";
+import docsTesting from "../src/testing/_";
 import docsDeveloperGuidelines, {
   docsDeveloperGuidelinesBase,
-} from "../developer_guidelines/_";
+} from "../src/developerGuidelines/_";
+import docsProjectStructure, {
+  docsProjectStructureBase,
+} from "../src/projectStructure/_";
 
 const config: UserConfig<DefaultTheme.Config> = {
-  srcDir: ".",
+  srcDir: "./src",
   outDir: "../public/docs",
 
   title: "better docs",
@@ -54,7 +57,10 @@ const config: UserConfig<DefaultTheme.Config> = {
     sidebar: [
       {
         text: "Project structure",
-        link: "/project_structure.md",
+        base: `/${docsProjectStructureBase}`,
+        link: `/_.md`,
+        collapsed: true,
+        items: docsProjectStructure,
       },
       {
         text: "Developer guidelines",
@@ -68,7 +74,7 @@ const config: UserConfig<DefaultTheme.Config> = {
       },
       {
         text: "package.json scripts",
-        link: "/package_json_scripts",
+        link: "/packageJsonScripts",
       },
       {
         text: "Entities",

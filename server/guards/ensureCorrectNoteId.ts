@@ -1,0 +1,19 @@
+import { H3Event } from "#imports";
+import NotesValidator from "~~/shared/validators/notes/index.js";
+import { API_ROUTER_PARAMETERS } from "../constants/api.js";
+
+/**
+ * Ensure that noteId is correct. Otherwise throw 400 error
+ */
+export default async function(
+  event: H3Event
+) {
+  const noteIdValidation = NotesValidator.id(
+    getRouterParam(event, API_ROUTER_PARAMETERS.NOTES.ID)
+  )
+  if(!noteIdValidation.data) throw createError({
+    status: 400,
+    statusText: noteIdValidation.error ?? "Invalid noteId"
+  })
+  return noteIdValidation.data
+}

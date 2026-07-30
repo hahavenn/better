@@ -1,0 +1,31 @@
+import type { DbUser } from "~~/server/types/user.js";
+import CustomError, { type CustomErrorType } from "~~/shared/helpers/error/customError.js";
+
+/**
+ * Verify user's password with stored hashed one
+ * 
+ * @param hashedPassword hashed password from database
+ * @param password password to verify
+ * 
+ * @returns status of verification
+ */
+export default async function(
+  hashedPassword: DbUser["password"], 
+  password: string
+): Promise<
+  { success: true, error?: never } |
+  { success?: never, error: CustomErrorType }
+> {
+  const success = await verifyPassword(hashedPassword, password)
+
+  if(!success) return { 
+    error: CustomError.create({
+      message: "Invalid password",
+      code: CustomError.codes.INVALID
+    }
+  )}
+
+  return {
+    success: true
+  }
+}

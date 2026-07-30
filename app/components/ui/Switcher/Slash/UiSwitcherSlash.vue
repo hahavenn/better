@@ -57,7 +57,7 @@ label {
   padding: var(--s-3);
 
   border: var(--s-1) solid transparent;
-  border-radius: var(--s-4);
+  border-radius: var(--br-1);
   
 
   &.active, &:focus {

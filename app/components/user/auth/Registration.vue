@@ -1,9 +1,9 @@
 <template>
   <UiInput 
-    v-model="userLogin"
+    v-model="username"
     @enter="passwordInputRef?.focus()"
-    :label="$t('user.login')"
-    :placeholder="$t('user.login')"
+    :label="$t('user.username')"
+    :placeholder="$t('user.username')"
     :required="true"
   />
   <UiInput 
@@ -54,14 +54,14 @@
 </template>
 
 <script lang="ts" setup>
-import type z from 'zod';
 import { FetchError } from 'ofetch';
-import { UserCredentialsZodSchema } from '~~/shared/zod/user';
 
-import type { AuthLoginResponse as AuthRegisterResponse } from '~~/shared/types/api_response/auth/login';
-import USER_ENDPOINTS from '~~/shared/constants/endpoints/user';
+import type { UsersAuthRegisterResponse } from '~~/shared/apiResponses/users/auth/register';
+import { USER_ENDPOINTS } from '~~/shared/constants/users';
 
 import PATHS from '~/constants/app/paths';
+import type { UserCredentials } from '~~/shared/types/users.js';
+import UsersValidator from '~~/shared/validators/users/index.js';
 
 const localeRoute = useLocaleRoute()
 const { fetch: fetchUserSession } = useUserSession()
@@ -70,7 +70,7 @@ const passwordInputRef = useTemplateRef("passwordInputRef")
 const confirmPasswordInputRef = useTemplateRef("confirmPasswordInputRef")
 const registerBtnRef = useTemplateRef("registerBtnRef")
 
-const userLogin = shallowRef("");
+const username = shallowRef("");
 const password = shallowRef("");
 const isPasswordVisible = shallowRef(false);
 const confirmPassword = shallowRef("");
@@ -79,19 +79,19 @@ const isConfirmPasswordVisible = shallowRef(false);
 const errorMessage = defineModel<string | null>();
 
 async function registerHandler() {
-  const userCredentials: z.infer<typeof UserCredentialsZodSchema> = {
-    login: userLogin.value,
+  const userCredentials: UserCredentials = {
+    username: username.value,
     password: password.value
   }
 
-  const userCredentialsParse = UserCredentialsZodSchema.safeParse(userCredentials);
-  if(!userCredentialsParse.success) {
+  const userCredentialsParse = UsersValidator.credentials(userCredentials);
+  if(userCredentialsParse.error) {
     /** @todo i18n */
-    errorMessage.value = userCredentialsParse.error.issues[0]?.message ?? "Incorrect user credentials"
+    errorMessage.value = userCredentialsParse.error
     return
   }
 
-  const user = await $fetch<AuthRegisterResponse>(
+  const user = await $fetch<UsersAuthRegisterResponse>(
     USER_ENDPOINTS.AUTH.REGISTER,
     {
       method: "POST",

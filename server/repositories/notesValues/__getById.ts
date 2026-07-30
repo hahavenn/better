@@ -1,0 +1,58 @@
+import { eq } from "drizzle-orm";
+
+import LOG_TYPES from "~~/server/constants/logs.js";
+
+import db from "~~/server/db/index.js";
+import { notesValuesTable } from "~~/server/db/schemas/notesValues.js";
+
+import type { DbNoteValue } from "~~/server/types/notesValues.js";
+import type { RepositoryResult } from "~~/server/types/repository.js";
+
+import CustomError from "~~/shared/helpers/error/customError.js";
+
+/**
+ * Get noteValue data by id
+ * 
+ * @param toReturn - list of fields to return
+ */
+export default async function(
+  id: DbNoteValue['id']
+): RepositoryResult<DbNoteValue>
+export default async function(
+  id: DbNoteValue['id'],
+  toReturn: [keyof DbNoteValue, ...(keyof DbNoteValue)[]]
+): RepositoryResult<Partial<DbNoteValue> | undefined>
+export default async function(
+  id: DbNoteValue['id'],
+  toReturn?: [keyof DbNoteValue, ...(keyof DbNoteValue)[]]
+): RepositoryResult<DbNoteValue | Partial<DbNoteValue> | undefined> {
+  try {
+    const toReturnFields = toReturn 
+      ? Object.fromEntries(
+        toReturn.map(f => ([f, notesValuesTable[f]]))
+      )
+      : undefined
+
+    const note = await (toReturnFields ? db.select(toReturnFields) : db.select())
+      .from(notesValuesTable)
+      .where(eq(notesValuesTable.id, id))
+      .then(r => r[0])
+
+
+    if(toReturn) return { data: note as DbNoteValue | undefined }
+
+    return { data: note as Partial<DbNoteValue> | undefined }
+  } catch (error) {
+    if(CustomError.check(error)) return { error }
+    
+    if(isSQLiteError(error)) switch (error.cause.rawCode) {
+      default: {
+        logger(error.cause.code, { type: LOG_TYPES.SQLITE })
+        return { error: { message: "Fatal", code: CustomError.codes.FATAL } }
+      }
+    }
+
+    logger(error)
+    return { error: { message: "Fatal", code: CustomError.codes.FATAL } }
+  }
+}

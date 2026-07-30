@@ -1,5 +1,6 @@
 <template>
   <button
+    @click="focused = false"
     class="ui_button"
     ref="btnRef"
     :class="{
@@ -54,8 +55,7 @@ button {
 
   cursor: pointer;
 
-  --br: var(--s-4);
-  border-radius: var(--br);
+  border-radius: var(--br-1);
 
   border: var(--s-1) solid v-bind(borderColorDefault);
   background-color: v-bind(bgColorDefault);
@@ -75,17 +75,17 @@ button {
 .ui_button:not(.preventMultiRounded) {
   &:has(+ .ui_button):nth-of-type(1) {
     border-radius: 
-      var(--br)
+      var(--br-1)
       var(--s-0)
       var(--s-0)
-      var(--br)
+      var(--br-1)
     ;
   }
   .ui_button ~ &:last-of-type {
     border-radius: 
       var(--s-0)
-      var(--br)
-      var(--br)
+      var(--br-1)
+      var(--br-1)
       var(--s-0)
     ;
   }  

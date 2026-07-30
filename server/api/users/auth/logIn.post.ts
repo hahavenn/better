@@ -1,0 +1,101 @@
+import type { UsersAuthLogInResponse } from "~~/shared/apiResponses/users/auth/logIn";
+
+import type { User } from "#auth-utils";
+
+import UsersService from "~~/server/services/users/index.js";
+
+import UsersValidator from "~~/shared/validators/users/index.js";
+
+import CustomError from "~~/shared/helpers/error/customError.js";
+
+defineRouteMeta({
+  openAPI: {
+    tags: ["Auth"],
+    description: "Log in user by user credentials and set access&refresh jwt's",
+    summary: "Log in user",
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          example: {
+            username: "hahavenn",
+            password: "hahavenn",
+          },
+        },
+      },
+    },
+    responses: {
+      200: {
+        description: "User authorized, access&refresh jwt's was set",
+        content: {
+          "application/json": {
+            example: {
+              userId: "efdac001-68e7-4f92-9340-ea462e65c712",
+              username: "hahavenn",
+            },
+          },
+        },
+      },
+      401: {
+        description: "Authorization failed. Invalid username or password or non-exist user",
+      },
+      404: {
+        description: "User with provided username not found"
+      },
+      422: {
+        description: "Invalid user credentials",
+      },
+      500: {
+        description: "Fatal error occurred, see logs for details",
+      },
+    },
+  },
+});
+
+export default defineEventHandler({
+  async handler(event): Promise<UsersAuthLogInResponse> {
+    const userCredentialsValidateResult = UsersValidator.credentials(await readBody(event));
+    if (!userCredentialsValidateResult.data) throw createError({
+      status: 422,
+      statusText: userCredentialsValidateResult.error
+    })
+    const userCredentials = userCredentialsValidateResult.data;
+
+    const findAuthUserFieldsResult = await UsersService.getAuthFields(userCredentials.username)
+    if(findAuthUserFieldsResult.error?.code === CustomError.codes.NOT_FOUND) throw createError({
+      status: 404,
+      statusText: findAuthUserFieldsResult.error.message
+    })
+    if(findAuthUserFieldsResult.error?.code === 'fatal') throw createError({
+      status: 500,
+      statusText: findAuthUserFieldsResult.error.message
+    })
+
+    const user = findAuthUserFieldsResult.data
+    if (
+      user?.id === undefined ||
+      user.username === undefined ||
+      user.password === undefined
+    ) throw createError({
+      status: 500,
+      statusText: "Fatal"
+    })
+
+    const passwordCorrectResult = await UsersService.verifyUserPassword(
+      user.password,
+      userCredentials.password
+    );
+    if (passwordCorrectResult.error) throw createError({
+      status: 401,
+      statusText: passwordCorrectResult.error.message
+    })
+
+    const authenticatedUser: User = {
+      id: user.id,
+      username: user.username
+    }
+    await setUserSession(event, { user: authenticatedUser })
+
+    return authenticatedUser;
+  },
+});

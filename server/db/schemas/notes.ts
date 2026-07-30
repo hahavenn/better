@@ -1,0 +1,34 @@
+import { sqliteTable, text, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+
+import { MAX_NOTE_NAME_LENGTH } from "../../../shared/constants/notes";
+
+import { workspacesTable } from "./workspaces";
+
+export const notesTable = sqliteTable("notes", {
+  /**
+   * Note unique identifier in uuid v4 format
+   */
+  id: text().primaryKey().unique(),
+
+  /**
+   * Relative workspace identifier
+   */
+  workspaceId: text().references((): AnySQLiteColumn => workspacesTable.id).notNull(),
+
+  /**
+   * Before what note current is must be shown.
+   * 
+   * @description
+   * 
+   * If `null` - goes first
+   * 
+   * @default 
+   * All new notes are placed before all existing
+   */
+  afterId: text().references((): AnySQLiteColumn => notesTable.id),
+
+  /**
+   * Name of note. Can be null - unnamed note
+   */
+  name: text({ length: MAX_NOTE_NAME_LENGTH })
+})

@@ -4,6 +4,14 @@ import { resolve } from "node:path";
 import { generateFilePrefix, generateVariableNamePrefix } from "../index.ts";
 
 export default async function() {
+  function createIconName(i:string) {
+    return i
+      .replace(".vue", "")
+      .replace(/([a-z])([A-Z])/g, '$1_$2')
+      .replace(/([A-Z]+)/g, '$1')
+      .toLowerCase()
+  }
+
   const iconsDir = resolve(
     process.cwd(),
     "app",
@@ -17,27 +25,13 @@ export default async function() {
   const icons = (await readdir(iconsDir)).filter((f) => f.includes(".vue"));
 
   const contentToWrite = [
-    `export type ${generateVariableNamePrefix}IconTypes = ${icons.map((i) => `"${
-      i
-      .replace(".vue", "")
-      .replace(/([a-z])([A-Z])/g, '$1_$2')
-      .replace(/([A-Z]+)/g, '$1')
-      .toLowerCase()
-    }"`).join("|")};`,
+    `export type ${generateVariableNamePrefix}IconTypes = ${icons.map((i) => `"${createIconName(i)}"`).join("|")};`,
     "\n",
     "\n",
     "export default {",
     "\n\t",
     icons
-      .map(
-        (i) =>`${
-          i
-          .replace(".vue", "")
-          .replace(/([a-z])([A-Z])/g, '$1_$2')
-          .replace(/([A-Z]+)/g, '$1')
-          .toLowerCase()
-        }: defineAsyncComponent(() => import("./${i}")),`
-      )
+      .map((i) =>`${createIconName(i)}: defineAsyncComponent(() => import("./${i}")),`)
       .join("\n\t"),
     "\n",
     "} as const;",

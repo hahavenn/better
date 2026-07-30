@@ -1,9 +1,9 @@
 <template>
   <UiInput 
-    v-model="userLogin"
+    v-model="username"
     @enter="passwordInputRef?.focus()"
-    :label="$t('user.login')"
-    :placeholder="$t('user.login')"
+    :label="$t('user.username')"
+    :placeholder="$t('user.username')"
     :required="true"
   />
   <UiInput 
@@ -25,7 +25,7 @@
     </template>
   </UiInput>
   <UiButton
-    @click="loginHandler"
+    @click="logInHandler"
     ref="logInBtnRef"
     :palette="'neutral'"
     :type="'submit'"
@@ -36,14 +36,16 @@
 </template>
 
 <script lang="ts" setup>
-import type z from 'zod';
 import { FetchError } from 'ofetch';
-import { UserCredentialsZodSchema } from '~~/shared/zod/user';
 
-import type { AuthLoginResponse } from '~~/shared/types/api_response/auth/login';
-import USER_ENDPOINTS from '~~/shared/constants/endpoints/user';
+import type { UsersAuthLogInResponse } from '~~/shared/apiResponses/users/auth/logIn';
+import { USER_ENDPOINTS } from '~~/shared/constants/users';
 
 import PATHS from '~/constants/app/paths';
+
+import UsersValidator from '~~/shared/validators/users/index.js';
+
+import type { UserCredentials } from '~~/shared/types/users.js';
 
 const localeRoute = useLocaleRoute()
 const { fetch: fetchUserSession } = useUserSession()
@@ -51,27 +53,27 @@ const { fetch: fetchUserSession } = useUserSession()
 const passwordInputRef = useTemplateRef("passwordInputRef")
 const logInBtnRef = useTemplateRef("logInBtnRef")
 
-const userLogin = shallowRef("");
+const username = shallowRef("");
 const password = shallowRef("");
 const isPasswordVisible = shallowRef(false);
 
 const errorMessage = defineModel<string | null>();
 
-async function loginHandler() {
-  const userCredentials: z.infer<typeof UserCredentialsZodSchema> = {
-    login: userLogin.value,
+async function logInHandler() {
+  const userCredentials: UserCredentials = {
+    username: username.value,
     password: password.value
   }
 
-  const userCredentialsParse = UserCredentialsZodSchema.safeParse(userCredentials);
-  if(!userCredentialsParse.success) {
+  const userCredentialsParse = UsersValidator.credentials(userCredentials);
+  if(userCredentialsParse.error) {
     /** @todo i18n */
-    errorMessage.value = userCredentialsParse.error.issues[0]?.message ?? "Incorrect user credentials"
+    errorMessage.value = userCredentialsParse.error
     return
   }
 
-  const user = await $fetch<AuthLoginResponse>(
-    USER_ENDPOINTS.AUTH.LOGIN,
+  const user = await $fetch<UsersAuthLogInResponse>(
+    USER_ENDPOINTS.AUTH.LOG_IN,
     {
       method: "POST",
       body: userCredentials

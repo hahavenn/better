@@ -638,14 +638,14 @@
 
   --plt-neutral-bg-default: #ffffff;
   --plt-neutral-bg-hover: #e1e1e1;
-  --plt-neutral-bg-active: #eceaea;
-  --plt-neutral-bg-focus: #eceaea;
+  --plt-neutral-bg-active: #dddddd;
+  --plt-neutral-bg-focus: #dddddd;
   --plt-neutral-bg-disabled: #f0f0f0;
 
-  --plt-neutral-text-default: #333333;
-  --plt-neutral-text-hover: #9d9d9d;
-  --plt-neutral-text-active: #d8d8d8;
-  --plt-neutral-text-focus: #d8d8d8;
+  --plt-neutral-text-default: #000000;
+  --plt-neutral-text-hover: #3b3b3b;
+  --plt-neutral-text-active: #000000;
+  --plt-neutral-text-focus: #000000;
   --plt-neutral-text-disabled: #888888;
 
   --plt-neutral-icon-default: var(--plt-neutral-text-default);

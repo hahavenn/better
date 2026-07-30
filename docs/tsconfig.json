@@ -1,11 +1,5 @@
 {
   "extends": "../tsconfig.base.json",
 
-  "include": [
-    ".vitepress/**/*.ts",
-    "entities/**/*.ts",
-    "scripts/**/*.ts",
-    "testing/**/*.ts",
-    "developer_guidelines/**/*.ts"
-  ]
+  "include": [".vitepress/**/*.ts", "./src/**/*.ts"]
 }

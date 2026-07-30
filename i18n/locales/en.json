@@ -1,19 +1,18 @@
 {
   "better": {
     "_": "Better",
-    "go_to": "Go to main page"
+    "goTo": "Go to main page"
   },
   "auth": {
     "log_in": "Log in",
-    "go_to": "Go to authentication page",
-    "authorization": "Authorization",
+    "goTo": "Go to authentication page",
     "registration": "Registration",
     "register": "Register",
     "log_out": "Log out",
     "action_options": "Authenticate action options"
   },
   "user": {
-    "login": "Login",
+    "username": "Username",
     "password": {
       "_": "Password",
       "hide": "Hide password",
@@ -24,6 +23,6 @@
     }
   },
   "profile": {
-    "go_to": "Go to profile page"
+    "goTo": "Go to profile page"
   }
 }

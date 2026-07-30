@@ -80,7 +80,7 @@ defineExpose({
   width: 100%;
   height: v-bind(size);
 
-  border-radius: var(--s-4);
+  border-radius: var(--br-1);
   border-width: var(--s-1);
   border-style: solid;
 }
@@ -125,8 +125,8 @@ button {
   ;
   border-radius: 
     var(--s-0) 
-    calc(var(--s-4) - var(--s-1)) 
-    calc(var(--s-4) - var(--s-1)) 
+    calc(var(--br-1) - var(--s-1)) 
+    calc(var(--br-1) - var(--s-1)) 
     var(--s-0)
   ;
 

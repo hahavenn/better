@@ -2,10 +2,6 @@ export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
 
-  imports: {
-    scan: false,
-  },
-
   app: {
     rootAttrs: {
       id: "__better",
@@ -174,14 +170,6 @@ export default defineNuxtConfig({
         httpOnly: true,
         maxAge: 1 * 60 * 60 * 24,
       }
-    },
-  },
-
-  auth: {
-    hash: {
-      scrypt: {
-        keyLength: 64,
-      },
     },
   },
 
