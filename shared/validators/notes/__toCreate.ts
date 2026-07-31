@@ -1,4 +1,5 @@
 import NoteToCreateSchema from "~~/shared/schemas/notes/toCreate.js";
+
 import type { NoteDataToCreate } from "~~/shared/types/notes.js";
 import type { ValidatorResult } from "~~/shared/types/validators.js";
 

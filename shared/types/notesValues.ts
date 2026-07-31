@@ -1,4 +1,5 @@
 import type z from "zod";
+
 import type NoteValueToCreateSchema from "../schemas/notes/values/toCreate.js";
 import type NoteValueBaseSchema from "../schemas/notes/values/_.js";
 import type NoteValueToUpdateSchema from "../schemas/notes/values/toUpdate.js";

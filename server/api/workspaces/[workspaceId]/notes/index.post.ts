@@ -1,5 +1,6 @@
-import NotesValidator from "~~/shared/validators/notes/index.js"
+import { createError, defineEventHandler, defineRouteMeta, readBody, setResponseStatus } from "#imports"
 
+import NotesValidator from "~~/shared/validators/notes/index.js"
 import NotesService from "~~/server/services/notes/index.js"
 
 import type { NotesCreateResponse } from "~~/shared/apiResponses/notes/create.js"

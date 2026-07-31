@@ -1,7 +1,8 @@
-import type { UsersAuthRegisterResponse } from "~~/shared/apiResponses/users/auth/register";
+import { createError, defineEventHandler, defineRouteMeta, readBody, setResponseStatus, setUserSession } from "#imports";
+
+import type { UsersAuthRegisterResponse } from "~~/shared/apiResponses/users/auth/register.js";
 
 import UsersService from "~~/server/services/users/index.js";
-
 import UsersValidator from "~~/shared/validators/users/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";

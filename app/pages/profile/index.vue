@@ -7,6 +7,9 @@
 </template>
 
 <script setup lang="ts">
+import { useLocaleRoute, useUserSession } from "#imports";
+import { navigateTo } from "#app";
+
 import PATHS from "~/constants/app/paths";
 
 const localeRoute = useLocaleRoute()

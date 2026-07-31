@@ -2,7 +2,7 @@ import { v4 } from "uuid"
 
 import WorkspacesRepository from "~~/server/repositories/workspaces/index.js"
 
-import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces.js"
+import type { WorkspaceDataToCreate, WorkspacesCreationResult } from "~~/shared/types/workspaces.js"
 
 /**
  * Create `workspaces` with specified type

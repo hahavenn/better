@@ -1,4 +1,5 @@
 import NotesRepository from "~~/server/repositories/notes/index.js";
+
 import type { DbNote } from "~~/server/types/notes.js";
 import type { NoteDataToUpdate } from "~~/shared/types/notes.js";
 

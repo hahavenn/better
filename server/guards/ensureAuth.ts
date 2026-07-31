@@ -1,4 +1,4 @@
-import { H3Event } from "#imports";
+import { createError, getUserSession, H3Event } from "#imports";
 
 /**
  * Ensure user authenticated. If so - return userId, otherwise throw 401 error

@@ -1,3 +1,5 @@
+import { createError, defineEventHandler, defineRouteMeta, setResponseStatus } from "#imports"
+
 import WorkspacesService from "~~/server/services/workspaces/index.js"
 
 import type { WorkspacesGetFullResponse } from "~~/shared/apiResponses/workspaces/getFull.js"

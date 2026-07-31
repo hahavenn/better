@@ -1,4 +1,7 @@
+import { verifyPassword } from "#imports";
+
 import type { DbUser } from "~~/server/types/user.js";
+
 import CustomError, { type CustomErrorType } from "~~/shared/helpers/error/customError.js";
 
 /**

@@ -25,6 +25,9 @@ export default async function() {
   const icons = (await readdir(iconsDir)).filter((f) => f.includes(".vue"));
 
   const contentToWrite = [
+    'import { defineAsyncComponent } from "vue";',
+    "\n",
+    "\n",
     `export type ${generateVariableNamePrefix}IconTypes = ${icons.map((i) => `"${createIconName(i)}"`).join("|")};`,
     "\n",
     "\n",

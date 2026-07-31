@@ -1,4 +1,5 @@
 import NoteIdSchema from "~~/shared/schemas/notes/_id.js";
+
 import type { NoteBase } from "~~/shared/types/notes.js";
 import type { ValidatorResult } from "~~/shared/types/validators.js";
 

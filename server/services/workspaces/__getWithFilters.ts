@@ -1,6 +1,6 @@
 import WorkspacesRepository from "~~/server/repositories/workspaces/index.js";
-import type { DbWorkspace } from "~~/server/types/workspaces.js";
 
+import type { DbWorkspace } from "~~/server/types/workspaces.js";
 import type { WorkspacesGetFilters } from "~~/shared/types/workspaces.js";
 
 /**

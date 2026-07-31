@@ -3,10 +3,10 @@ import z from "zod"
 import { WORKSPACE_TYPES } from "../constants/workspaces.js"
 
 import __workspaceToCreateSchemaMap from "../schemas/workspaces/__toCreateMap.js"
+import __workspaceFullSchemaMap from "../schemas/workspaces/__fullMap.js"
 import WorkspaceBaseSchema from "../schemas/workspaces/_.js"
 import WorkspaceToCreateSchema from "../schemas/workspaces/toCreate.js"
 import WorkspaceToUpdateSchema from "../schemas/workspaces/toUpdate.js"
-import __workspaceFullSchemaMap from "../schemas/workspaces/__fullMap.js"
 import WorkspacesGetQuerySchema from "../schemas/workspaces/getQuery.js"
 
 export type WorkspaceType = (typeof WORKSPACE_TYPES)[keyof typeof WORKSPACE_TYPES] 

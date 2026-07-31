@@ -10,6 +10,7 @@ import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbUser } from "~~/server/types/user.js";
 
 import { usersTable } from "~~/server/db/schemas/users.js";
+import { isSQLiteError, logger } from "#imports";
 
 /**
  * Get user data by provided `username`

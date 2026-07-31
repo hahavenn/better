@@ -1,11 +1,15 @@
+import { isSQLiteError, logger } from "#imports";
+
 import { eq } from "drizzle-orm";
+import db from "~~/server/db/index.js";
+
 import LOG_TYPES from "~~/server/constants/logs.js";
 
-import db from "~~/server/db/index.js";
 import { notesValuesTable } from "~~/server/db/schemas/notesValues.js";
 
 import type { DbNoteValue } from "~~/server/types/notesValues.js";
 import type { RepositoryResult } from "~~/server/types/repository.js";
+
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 /**

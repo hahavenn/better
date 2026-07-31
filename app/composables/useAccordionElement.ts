@@ -1,3 +1,5 @@
+import { shallowRef, unrefElement, useScroll, watch, useTemplateRef } from "#imports";
+
 import pxToRem from "~/utils/page/pxToRem";
 import useBreakpoints from "./useBreakpoints";
 

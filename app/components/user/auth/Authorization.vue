@@ -36,6 +36,7 @@
 </template>
 
 <script lang="ts" setup>
+import { navigateTo, shallowRef, useLocaleRoute, useTemplateRef, useUserSession } from '#imports';
 import { FetchError } from 'ofetch';
 
 import type { UsersAuthLogInResponse } from '~~/shared/apiResponses/users/auth/logIn';

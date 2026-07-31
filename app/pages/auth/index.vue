@@ -27,6 +27,8 @@
 </template>
 
 <script lang="ts" setup>
+import { computed, provide, shallowRef, useI18n, useUserSession, watch } from '#imports';
+
 import logout from '~/utils/user/logout';
 
 import type { SwitcherOption } from '~/components/ui/Switcher/Slash/types';
@@ -42,9 +44,9 @@ const { t } = useI18n()
 const { user } = useUserSession()
 
 const AUTH_OPTIONS: Record<"logIn" | "register" | "logOut", SwitcherOption> = {
-  logIn: { value: "logIn", name: t("auth.logIn") },
+  logIn: { value: "logIn", name: t("auth.log_in") },
   register: { value: "registration", name: t("auth.registration") },
-  logOut: { value: "logout", name: t("auth.logOut") }
+  logOut: { value: "logout", name: t("auth.log_out") }
 } as const
 const authOptions = computed<SwitcherOption[]>(() => {
   const options = [
@@ -76,7 +78,7 @@ const currFormComponent = computed(() =>
 const formName = computed(() => 
   currAuthOption.value.name === AUTH_OPTIONS.register.name 
     ? t("auth.registration")
-    : t("auth.logIn")
+    : t("auth.log_in")
 )
 const formError = shallowRef<string | null>(null)
 </script>

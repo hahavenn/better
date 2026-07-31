@@ -1,3 +1,5 @@
+import { createError } from "#imports";
+
 import WorkspacesService from "../services/workspaces/index.js";
 
 import type { DbUser } from "../types/user.js";

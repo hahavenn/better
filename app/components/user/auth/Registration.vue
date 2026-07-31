@@ -54,13 +54,16 @@
 </template>
 
 <script lang="ts" setup>
+import { navigateTo, shallowRef, useLocaleRoute, useTemplateRef, useUserSession } from '#imports';
 import { FetchError } from 'ofetch';
 
 import type { UsersAuthRegisterResponse } from '~~/shared/apiResponses/users/auth/register';
+import type { UserCredentials } from '~~/shared/types/users.js';
+
 import { USER_ENDPOINTS } from '~~/shared/constants/users';
 
 import PATHS from '~/constants/app/paths';
-import type { UserCredentials } from '~~/shared/types/users.js';
+
 import UsersValidator from '~~/shared/validators/users/index.js';
 
 const localeRoute = useLocaleRoute()

@@ -1,8 +1,7 @@
 import NotesRepository from "~~/server/repositories/notes/index.js";
+import NotesService from "./index.js";
 
 import type { NoteDataToCreate, NotesCreationResult } from "~~/shared/types/notes.js";
-
-import NotesService from "./index.js";
 
 /**
  * Create notes

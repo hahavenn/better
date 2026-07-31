@@ -1,3 +1,4 @@
+import { isSQLiteError, logger } from "#imports";
 import { eq } from "drizzle-orm";
 
 import LOG_TYPES from "~~/server/constants/logs.js";

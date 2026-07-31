@@ -1,3 +1,5 @@
+import { createError, defineEventHandler, defineRouteMeta, setResponseStatus } from "#imports"
+
 import ensureAuth from "~~/server/guards/ensureAuth.js"
 import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js"
 import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.js"

@@ -1,4 +1,5 @@
 import UsersRepository from "~~/server/repositories/users/index.js";
+
 import type { DbUser } from "~~/server/types/user.js";
 
 /**

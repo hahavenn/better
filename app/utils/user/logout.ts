@@ -1,3 +1,5 @@
+import { useUserSession } from "#imports"
+
 /**
  * Logout function, that clears user session and all other data
  */

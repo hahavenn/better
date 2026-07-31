@@ -1,3 +1,4 @@
+import { hashPassword } from "#imports"
 import { v4 } from "uuid"
 
 import UsersRepository from "~~/server/repositories/users/index.js"

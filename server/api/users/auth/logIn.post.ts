@@ -1,9 +1,9 @@
-import type { UsersAuthLogInResponse } from "~~/shared/apiResponses/users/auth/logIn";
+import { createError, defineEventHandler, defineRouteMeta, readBody, setUserSession } from "#imports";
 
+import type { UsersAuthLogInResponse } from "~~/shared/apiResponses/users/auth/logIn.js";
 import type { User } from "#auth-utils";
 
 import UsersService from "~~/server/services/users/index.js";
-
 import UsersValidator from "~~/shared/validators/users/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";

@@ -1,7 +1,6 @@
 import WorkspaceToUpdateSchema from "~~/shared/schemas/workspaces/toUpdate.js";
 
 import type { ValidatorResult } from "~~/shared/types/validators.js";
-
 import type { WorkspaceBase, WorkspaceDataToUpdate } from "~~/shared/types/workspaces"
 
 /**

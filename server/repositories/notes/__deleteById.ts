@@ -1,3 +1,4 @@
+import { logger } from "#imports";
 import { eq } from "drizzle-orm";
 
 import db from "~~/server/db/index.js";

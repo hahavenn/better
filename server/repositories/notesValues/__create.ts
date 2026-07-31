@@ -1,3 +1,5 @@
+import { logger } from "#imports";
+
 import db from "~~/server/db/index.js";
 
 import type { DbNoteValue } from "~~/server/types/notesValues.js";

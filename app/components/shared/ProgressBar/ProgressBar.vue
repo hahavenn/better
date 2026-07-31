@@ -34,6 +34,8 @@
 </template>
 
 <script lang="ts" setup>
+import { computed } from 'vue';
+
 const props = defineProps<{
   total: number;
   completed: number;

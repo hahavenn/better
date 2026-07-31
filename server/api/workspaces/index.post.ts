@@ -1,8 +1,11 @@
+import { createError, defineEventHandler, defineRouteMeta, readBody, setResponseStatus } from "#imports";
+
 import WorkspacesValidator from "~~/shared/validators/workspaces/index.js";
 import WorkspacesService from "~~/server/services/workspaces/index.js";
 import WorkspacesHelper from "~~/shared/helpers/workspaces/index.js";
 
 import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
+import type { WorkspacesCreationResult } from "~~/shared/types/workspaces.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 

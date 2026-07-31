@@ -22,6 +22,8 @@
 </template>
 
 <script lang="ts" setup>
+import { shallowRef } from 'vue';
+
 const searchValue = shallowRef("");
 </script>
 

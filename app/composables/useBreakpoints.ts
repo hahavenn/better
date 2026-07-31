@@ -1,4 +1,7 @@
+import { computed, useWindowSize } from "#imports";
+
 import type { Breakpoints } from "~/types/page/breakpoints";
+
 import pxToRem from "~/utils/page/pxToRem";
 
 const { width } = useWindowSize();

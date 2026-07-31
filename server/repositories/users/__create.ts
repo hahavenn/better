@@ -1,3 +1,5 @@
+import { isSQLiteError, logger } from "#imports";
+
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import db from "~~/server/db/index.js";
