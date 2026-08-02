@@ -1,7 +1,9 @@
 {
   "--s-2 <-> 0.125rem <-> 2px": {
-    "scope": "css,typescript,javascript,html,vue",
+    "body": [
+      "--outline-1"
+    ],
     "prefix": "--outline-1",
-    "body": ["--outline-1"],
-  },
+    "scope": "css,typescript,javascript,html,vue"
+  }
 }

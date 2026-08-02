@@ -4,14 +4,13 @@ import { MAX_USERNAME_LENGTH } from "../../../shared/constants/users";
 
 export const usersTable = sqliteTable("users", {
   /**
+   * Time when user was created in UTC format
+   */
+  createdAt: text().notNull(),
+  /**
    * User id in uuid v4 format
    */
   id: text().primaryKey().unique(),
-
-  /**
-   * Username
-   */
-  username: text({ length: MAX_USERNAME_LENGTH }).unique().notNull(),
 
   /**
    * User hashed password
@@ -19,12 +18,16 @@ export const usersTable = sqliteTable("users", {
   password: text().notNull(),
 
   /**
-   * Time when user was created in UTC format
-   */
-  createdAt: text().notNull(),
-
-  /**
    * Time when happened last update of user data in UTC format
    */
   updatedAt: text().notNull(),
+
+  /**
+   * Username
+   */
+  username: text({
+    length: MAX_USERNAME_LENGTH,
+  })
+    .unique()
+    .notNull(),
 });

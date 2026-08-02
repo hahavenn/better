@@ -1,42 +1,49 @@
-import { defineConfig } from "vitest/config";
 import { defineVitestProject } from "@nuxt/test-utils/config";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    projects: [
-      {
-        test: {
-          name: "unit",
-          include: ["tests/{e2e,unit}/*.{test,spec}.ts"],
-          environment: "node",
-        },
-      },
-      await defineVitestProject({
-        test: {
-          name: "nuxt",
-          include: ["tests/nuxt/*.{test,spec}.ts"],
-          environment: "nuxt",
-        },
-      }),
-      {
-        test: {
-          name: "api",
-          include: ["tests/api/**/*.{test,spec}.ts"],
-          environment: "node",
-          globalSetup: ["./tests/setup/api"],
-        },
-      },
-    ],
     env: {
-      /**
-       * Named like this because `process.env` has existing variable for `BASE_URL`
-       */
-      SERVER_BASE_URL: "http://localhost:3000",
-
       /**
        * Some jwt secret (similar as in `.env.example`)
        */
       JWT_SECRET: "SOME_GENERATED_SECRET",
+      /**
+       * Named like this because `process.env` has existing variable for `BASE_URL`
+       */
+      SERVER_BASE_URL: "http://localhost:3000",
     },
+    projects: [
+      {
+        test: {
+          environment: "node",
+          include: [
+            "tests/{e2e,unit}/*.{test,spec}.ts",
+          ],
+          name: "unit",
+        },
+      },
+      await defineVitestProject({
+        test: {
+          environment: "nuxt",
+          include: [
+            "tests/nuxt/*.{test,spec}.ts",
+          ],
+          name: "nuxt",
+        },
+      }),
+      {
+        test: {
+          environment: "node",
+          globalSetup: [
+            "./tests/setup/api",
+          ],
+          include: [
+            "tests/api/**/*.{test,spec}.ts",
+          ],
+          name: "api",
+        },
+      },
+    ],
   },
 });

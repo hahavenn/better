@@ -1,19 +1,25 @@
-import NoteValueToUpdateSchema from "~~/shared/schemas/notes/values/toUpdate.js";
-
 import type { NoteValueDataToUpdate } from "~~/shared/types/notesValues.js";
 import type { ValidatorResult } from "~~/shared/types/validators.js";
+
+import NoteValueToUpdateSchema from "~~/shared/schemas/notes/values/toUpdate.js";
 
 /**
  * Validate noteValue data to update
  */
-export default function(
-  toUpdate: unknown
+export default function (
+  toUpdate: unknown,
 ): ValidatorResult<NoteValueDataToUpdate> {
-  const parsed = NoteValueToUpdateSchema.safeParse(toUpdate)
+  const parsed = NoteValueToUpdateSchema.safeParse(toUpdate);
 
-  if(!parsed.success) {
-    return { error: parsed.error?.issues[0]?.message ?? "Incorrect noteValue data to update" }
+  if (!parsed.success) {
+    return {
+      error:
+        parsed.error?.issues[0]?.message ??
+        "Incorrect noteValue data to update",
+    };
   }
 
-  return { data: parsed.data }
+  return {
+    data: parsed.data,
+  };
 }

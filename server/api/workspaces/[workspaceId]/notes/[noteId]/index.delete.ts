@@ -1,58 +1,70 @@
-import { createError, defineEventHandler, defineRouteMeta, setResponseStatus } from "#imports"
+import {
+  createError,
+  defineEventHandler,
+  defineRouteMeta,
+  setResponseStatus,
+} from "#imports";
 
-import ensureAuth from "~~/server/guards/ensureAuth.js"
-import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js"
-import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.js"
-import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js"
-import ensureWorkspaceHasNote from "~~/server/guards/ensureWorkspaceHasNote.js"
+import ensureAuth from "~~/server/guards/ensureAuth.js";
+import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js";
+import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.js";
+import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
+import ensureWorkspaceHasNote from "~~/server/guards/ensureWorkspaceHasNote.js";
 
-import NotesService from "~~/server/services/notes/index.js"
+import NotesService from "~~/server/services/notes/index.js";
 
 defineRouteMeta({
   openAPI: {
-    tags: ["Notes"],
-    description: "Delete note by provided id and workspaceId with all related note's data",
-    summary: "Delete note by provided id",
+    description:
+      "Delete note by provided id and workspaceId with all related note's data",
     parameters: [
       {
-        name: "workspaceId",
-        in: "path",
         description: "Id of related workspace",
-        schema: { type: "string" },
         example: "uuid4",
-        required: true
+        in: "path",
+        name: "workspaceId",
+        required: true,
+        schema: {
+          type: "string",
+        },
       },
       {
-        name: "noteId",
-        in: "path",
         description: "Id of note to delete",
-        schema: { type: "string" },
         example: "uuid4",
-        required: true
-      }
+        in: "path",
+        name: "noteId",
+        required: true,
+        schema: {
+          type: "string",
+        },
+      },
     ],
-    responses: {
-
-    }
-  }
-})
+    responses: {},
+    summary: "Delete note by provided id",
+    tags: [
+      "Notes",
+    ],
+  },
+});
 
 export default defineEventHandler({
   async handler(event) {
-    const userId = await ensureAuth(event)
+    const userId = await ensureAuth(event);
 
-    const workspaceId = await ensureCorrectWorkspaceId(event)
-    await ensureUserOwnWorkspace(userId, workspaceId)
+    const workspaceId = ensureCorrectWorkspaceId(event);
+    await ensureUserOwnWorkspace(userId, workspaceId);
 
-    const noteId = await ensureCorrectNoteId(event)
-    await ensureWorkspaceHasNote(noteId, workspaceId)
+    const noteId = ensureCorrectNoteId(event);
+    await ensureWorkspaceHasNote(noteId, workspaceId);
 
-    const noteDeleteResult = await NotesService.deleteById(noteId)
-    if(noteDeleteResult.error) throw createError({
-      status: 500,
-      statusText: noteDeleteResult.error.message
-    })
+    const noteDeleteResult = await NotesService.deleteById(noteId);
+    if (noteDeleteResult.error) {
+      throw createError({
+        status: 500,
+        statusText: noteDeleteResult.error.message,
+      });
+    }
 
-    setResponseStatus(event, 200)
-  }
-})
+    setResponseStatus(event, 200);
+  },
+});

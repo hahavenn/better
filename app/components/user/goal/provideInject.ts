@@ -1,4 +1,7 @@
+import type { InjectionKey } from "vue";
+
 import type { UserGoal } from "~~/shared/types/goal";
 
-const goalIdKey = Symbol() as InjectionKey<UserGoal["id"]>;
+const goalIdKey = Symbol("goalIdKey") as InjectionKey<UserGoal["id"]>;
+
 export { goalIdKey };

@@ -4,58 +4,58 @@ export const docsDeveloperGuidelinesBase = "developerGuidelines";
 
 const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
   {
-    text: "CSS",
     base: `/${docsDeveloperGuidelinesBase}/css`,
     collapsed: true,
     items: [
       {
-        text: "Text",
         link: "/text.md",
+        text: "Text",
       },
       {
-        text: "Sizes",
         link: "/sizes.md",
+        text: "Sizes",
       },
       {
-        text: "Status",
         link: "/status.md",
+        text: "Status",
       },
       {
-        text: "Transitions",
         link: "/transitions.md",
+        text: "Transitions",
       },
       {
-        text: "Palettes",
         link: "/palettes.md",
+        text: "Palettes",
       },
       {
-        text: "z-index",
         link: "/zIndex.md",
+        text: "z-index",
       },
     ],
+    text: "CSS",
   },
   {
-    text: "Icons",
     link: "/icons.md",
+    text: "Icons",
   },
   {
-    text: "API",
     base: `/${docsDeveloperGuidelinesBase}/api/`,
     collapsed: true,
     items: [
       {
-        text: "/api/dev",
         link: "dev.md",
+        text: "/api/dev",
       },
       {
-        text: "Rules",
         link: "rules.md",
+        text: "Rules",
       },
     ],
+    text: "API",
   },
   {
-    text: "Entities schemas",
     link: "/entitiesSchemas.md",
+    text: "Entities schemas",
   },
 ];
 export default docsDeveloperGuidelines;

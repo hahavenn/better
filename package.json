@@ -17,7 +17,9 @@
     "scripts:other:statistic": "ts-node scripts/other/statistic.ts",
     "test": "vitest",
     "test:debug": "vitest --testTimeout 0",
-    "test:project:api": "vitest --project api"
+    "test:project:api": "vitest --project api",
+    "biome": "biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=5",
+    "biome:staged": "biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=5 --staged"
   },
   "dependencies": {
     "@libsql/client": "^0.17.4",
@@ -36,6 +38,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.5.6",
     "@nuxt/test-utils": "^4.0.3",
     "@types/node": "^26.1.1",
     "@vue/test-utils": "^2.4.11",

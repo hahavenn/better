@@ -2,15 +2,13 @@
  * Definition of all possible router parameters
  */
 export const API_ROUTER_PARAMETERS = {
-  WORKSPACES: {
-    ID: "workspaceId"
-  },
-
   NOTES: {
-    ID: "noteId"
+    ID: "noteId",
   },
-
   NOTES_VALUES: {
-    ID: "noteValueId"
-  }
-} as const
+    ID: "noteValueId",
+  },
+  WORKSPACES: {
+    ID: "workspaceId",
+  },
+} as const;

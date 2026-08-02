@@ -1,6 +1,13 @@
-import { shallowRef, unrefElement, useScroll, watch, useTemplateRef } from "#imports";
+import {
+  shallowRef,
+  unrefElement,
+  useScroll,
+  type useTemplateRef,
+  watch,
+} from "#imports";
 
 import pxToRem from "~/utils/page/pxToRem";
+
 import useBreakpoints from "./useBreakpoints";
 
 type AccordionElementParams = {
@@ -39,22 +46,20 @@ type AccordionElementParams = {
  * ```
  */
 export default function (params: AccordionElementParams) {
-  const { 
-    accordionEl, 
-    accordionId, 
-    ariaLabel, 
-    maxHeight, 
-    expandToggleEl 
-  } = params;
+  const { accordionEl, accordionId, ariaLabel, maxHeight, expandToggleEl } =
+    params;
 
-  const { active } = useBreakpoints()
-  const { y } = useScroll(accordionEl, { behavior: "smooth" });
+  const { active } = useBreakpoints();
+  const { y } = useScroll(accordionEl, {
+    behavior: "smooth",
+  });
 
   function setAccordionEl(expandState?: boolean) {
     const el = unrefElement(accordionEl);
 
-    if (el === null || el === undefined) return;
-
+    if (el === null || el === undefined) {
+      return;
+    }
     if (expandState === undefined) {
       el.style.overflow = "hidden";
       el.setAttribute("aria-label", ariaLabel);
@@ -62,21 +67,22 @@ export default function (params: AccordionElementParams) {
     } else {
       el.setAttribute("aria-hidden", String(expandState));
 
-      const maxHeightValue = active.value === "mobile" 
-        ? pxToRem(el.scrollHeight) 
-        : maxHeight ?? pxToRem(el.scrollHeight);
+      const maxHeightValue =
+        active.value === "mobile"
+          ? pxToRem(el.scrollHeight)
+          : (maxHeight ?? pxToRem(el.scrollHeight));
 
-      el.style.maxHeight = expandState
-        ? `${maxHeightValue}rem`
-        : "0px";
+      el.style.maxHeight = expandState ? `${maxHeightValue}rem` : "0px";
     }
   }
   function setExpandToggleEl(expandState?: boolean) {
     /** @todo doesn't work, check */
-    
+
     const el = unrefElement(expandToggleEl);
 
-    if (el === null || el === undefined) return;
+    if (el === null || el === undefined) {
+      return;
+    }
 
     if (expandState) {
       el.setAttribute("aria-expanded", String(expandState));
@@ -87,12 +93,17 @@ export default function (params: AccordionElementParams) {
 
   const expanded = shallowRef(Boolean(params.expanded));
   watch(
-    [expanded, active],
+    [
+      expanded,
+      active,
+    ],
     ([expandedNew]) => {
       setAccordionEl(expandedNew);
       setExpandToggleEl(expandedNew);
     },
-    { immediate: true }
+    {
+      immediate: true,
+    },
   );
 
   /* watch for elements and init their behavior when elements are mounted */

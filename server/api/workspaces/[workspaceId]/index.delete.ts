@@ -1,46 +1,57 @@
-import { createError, defineEventHandler, defineRouteMeta, setResponseStatus } from "#imports"
+import {
+  createError,
+  defineEventHandler,
+  defineRouteMeta,
+  setResponseStatus,
+} from "#imports";
 
-import ensureAuth from "~~/server/guards/ensureAuth.js"
-import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.js"
-import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js"
+import ensureAuth from "~~/server/guards/ensureAuth.js";
+import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.js";
+import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
 
-import WorkspacesService from "~~/server/services/workspaces/index.js"
+import WorkspacesService from "~~/server/services/workspaces/index.js";
 
 defineRouteMeta({
   openAPI: {
-    tags: ["Workspaces"],
-    description: "Delete workspace by provided id with all related workspace's data",
-    summary: "Delete workspace by provided id",
+    description:
+      "Delete workspace by provided id with all related workspace's data",
     parameters: [
       {
-        name: "workspaceId",
-        in: "path",
         description: "Id of workspace to delete",
-        schema: { type: "string" },
         example: "uuid4",
-        required: true
-      }
+        in: "path",
+        name: "workspaceId",
+        required: true,
+        schema: {
+          type: "string",
+        },
+      },
     ],
-    responses: {
-
-    }
-  }
-})
+    responses: {},
+    summary: "Delete workspace by provided id",
+    tags: [
+      "Workspaces",
+    ],
+  },
+});
 
 // @todo swagger docs
 export default defineEventHandler({
   async handler(event) {
-    const userId = await ensureAuth(event)
+    const userId = await ensureAuth(event);
 
-    const workspaceId = await ensureCorrectWorkspaceId(event)
-    await ensureUserOwnWorkspace(userId, workspaceId)
+    const workspaceId = ensureCorrectWorkspaceId(event);
+    await ensureUserOwnWorkspace(userId, workspaceId);
 
-    const workspaceDeleteResult = await WorkspacesService.deleteById(workspaceId)
-    if(workspaceDeleteResult.error) throw createError({
-      status: 500,
-      statusText: workspaceDeleteResult.error.message
-    })
+    const workspaceDeleteResult =
+      await WorkspacesService.deleteById(workspaceId);
+    if (workspaceDeleteResult.error) {
+      throw createError({
+        status: 500,
+        statusText: workspaceDeleteResult.error.message,
+      });
+    }
 
-    setResponseStatus(event, 200)
-  }
-})
+    setResponseStatus(event, 200);
+  },
+});

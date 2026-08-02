@@ -4,45 +4,45 @@ const generators_prefix = "generators";
 
 const docsScripts: DefaultTheme.SidebarItem[] = [
   {
-    text: "dev",
     collapsed: true,
-    link: "/dev/_.md",
     items: [
       {
-        text: "rmDB",
         link: "/dev/rmDB.md",
+        text: "rmDB",
       },
     ],
+    link: "/dev/_.md",
+    text: "dev",
   },
   {
-    text: `${generators_prefix}`,
     collapsed: true,
-    link: `/${generators_prefix}/_.md`,
     items: [
       {
-        text: "palettes",
         link: `/${generators_prefix}/palettes.md`,
+        text: "palettes",
       },
       {
-        text: "icons",
         link: `/${generators_prefix}/icons.md`,
+        text: "icons",
       },
       {
-        text: "sizes",
         link: `/${generators_prefix}/sizes.md`,
+        text: "sizes",
       },
     ],
+    link: `/${generators_prefix}/_.md`,
+    text: `${generators_prefix}`,
   },
   {
-    text: "other",
     collapsed: true,
-    link: "/other/_.md",
     items: [
       {
-        text: "statistics",
         link: "/other/statistics.md",
+        text: "statistics",
       },
     ],
+    link: "/other/_.md",
+    text: "other",
   },
 ];
 export default docsScripts;

@@ -1,5 +1,6 @@
 import { rm } from "node:fs/promises";
 import { resolve } from "node:path";
+import process from "node:process";
 
 //#region rmDB
 /**
@@ -13,8 +14,9 @@ import { resolve } from "node:path";
  * ts-node scripts/dev/rmDB.ts test,
  * ```
  */
-(async function () {
+(() => {
   const rmPath = resolve(".", `${process.argv[2]}.db`);
+  // biome-ignore lint/suspicious/noConsole: console allowed in scripts
   rm(rmPath).catch(() => console.log("no file"));
 })();
 //#endregion rmDB

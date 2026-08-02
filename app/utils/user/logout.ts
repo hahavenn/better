@@ -1,12 +1,12 @@
-import { useUserSession } from "#imports"
+import { useUserSession } from "#imports";
 
 /**
  * Logout function, that clears user session and all other data
  */
 export default async function logout() {
-  const { clear: clearUserSession } = useUserSession()
+  const { clear: clearUserSession } = useUserSession();
 
-  await clearUserSession()
+  await clearUserSession();
 
   // clear other state
-} 
+}

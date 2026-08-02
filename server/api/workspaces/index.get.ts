@@ -1,69 +1,89 @@
-import { createError, defineEventHandler, defineRouteMeta, getQuery, setResponseStatus } from "#imports"
+import {
+  createError,
+  defineEventHandler,
+  defineRouteMeta,
+  getQuery,
+  setResponseStatus,
+} from "#imports";
 
-import ensureAuth from "~~/server/guards/ensureAuth.js"
+import type { WorkspacesGetResponse } from "~~/shared/apiResponses/workspaces/get.js";
 
-import WorkspacesService from "~~/server/services/workspaces/index.js"
+import WorkspacesGetQuerySchema from "~~/shared/schemas/workspaces/getQuery.js";
 
-import type { WorkspacesGetResponse } from "~~/shared/apiResponses/workspaces/get.js"
+import ensureAuth from "~~/server/guards/ensureAuth.js";
 
-import WorkspacesGetQuerySchema from "~~/shared/schemas/workspaces/getQuery.js"
+import WorkspacesService from "~~/server/services/workspaces/index.js";
 
 defineRouteMeta({
   openAPI: {
-    tags: ["Workspaces"],
-    description: "Get list of user's workspaces with filters.<br>Default & main filter - userId from session.<br>",
-    summary: "Get list of user's workspaces with filters",
+    description:
+      "Get list of user's workspaces with filters.<br>Default & main filter - userId from session.<br>",
     parameters: [
-      { 
-        name: "type",
-        in: "query",
+      {
         description: "Get workspaces with specified type",
-        schema: { type: "string" },
-        example: "notes"
-      }
+        example: "notes",
+        in: "query",
+        name: "type",
+        schema: {
+          type: "string",
+        },
+      },
     ],
     responses: {
       200: {
-        description: "Success fetching workspaces",
         content: {
           "application/json": {
             example: {
-              workspaces: []
-            }
-          }
-        }
+              workspaces: [],
+            },
+          },
+        },
+        description: "Success fetching workspaces",
       },
       400: {
-        description: "Query parameters doesn't passed validation"
+        description: "Query parameters doesn't passed validation",
       },
       401: {
-        description: "Unauthorized"
+        description: "Unauthorized",
       },
       500: {
-        description: "Server error when finding workspaces"
-      }
-    }
-  }
-})
+        description: "Server error when finding workspaces",
+      },
+    },
+    summary: "Get list of user's workspaces with filters",
+    tags: [
+      "Workspaces",
+    ],
+  },
+});
 
 export default defineEventHandler({
   async handler(event): Promise<WorkspacesGetResponse> {
-    const userId = await ensureAuth(event)
+    const userId = await ensureAuth(event);
 
-    const queryValidation = WorkspacesGetQuerySchema.safeParse(getQuery(event))
-    if(!queryValidation.success) throw createError({
-      status: 400,
-      statusText: queryValidation.error.issues[0]?.message ?? "Invalid query"
-    })
-    const filters = queryValidation.data
+    const queryValidation = WorkspacesGetQuerySchema.safeParse(getQuery(event));
+    if (!queryValidation.success) {
+      throw createError({
+        status: 400,
+        statusText: queryValidation.error.issues[0]?.message ?? "Invalid query",
+      });
+    }
+    const filters = queryValidation.data;
 
-    const resultQuerying = await WorkspacesService.getWithFilters(userId, filters);
-    if(resultQuerying.error) throw createError({
-      status: 500,
-      statusText: resultQuerying.error.message
-    })
+    const resultQuerying = await WorkspacesService.getWithFilters(
+      userId,
+      filters,
+    );
+    if (resultQuerying.error) {
+      throw createError({
+        status: 500,
+        statusText: resultQuerying.error.message,
+      });
+    }
 
     setResponseStatus(event, 200);
-    return { workspaces: resultQuerying.data }
-  }
-})
+    return {
+      workspaces: resultQuerying.data,
+    };
+  },
+});

@@ -1,0 +1,10 @@
+{
+  "biome_ignore": {
+    "body": [
+      "biome-ignore lint: $1"
+    ],
+    "description": "Add biome ignore comment",
+    "prefix": "biome_ignore",
+    "scope": "css,typescript,javascript,html,vue"
+  }
+}

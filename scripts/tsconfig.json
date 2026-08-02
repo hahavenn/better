@@ -1,14 +1,17 @@
 {
-  "extends": "../tsconfig.base.json",
-
   "compilerOptions": {
-    "types": ["node"],
-    "noEmit": true,
     "allowImportingTsExtensions": true,
     "esModuleInterop": true,
     "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "noEmit": true,
     "target": "ESNext",
-    "moduleResolution": "nodenext"
+    "types": [
+      "node"
+    ]
   },
-  "include": ["./**/*.ts"]
+  "extends": "../tsconfig.base.json",
+  "include": [
+    "./**/*.ts"
+  ]
 }

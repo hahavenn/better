@@ -13,10 +13,12 @@ export type UiButtonProps = {
 
   /**
    * Prevent multiple condition for rounded border
-   * 
+   *
    * @see styles of UiButton
    */
   preventMultiRounded?: boolean;
 
-  ariaLabel?: string;
-}
+  aria?: {
+    label?: string;
+  };
+};

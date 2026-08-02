@@ -14,7 +14,7 @@ const sqliteLogger = pino(
   pino.destination({
     dest: resolve(__dirname, "..", "..", "logs", "sqlite.logs"),
     mkdir: true,
-  })
+  }),
 );
 const allLogger = pino(
   {
@@ -24,7 +24,7 @@ const allLogger = pino(
   pino.destination({
     dest: resolve(__dirname, "..", "..", "logs", "all.logs"),
     mkdir: true,
-  })
+  }),
 );
 
 //#region loggerOptions
@@ -60,17 +60,23 @@ export default function logger(
   /**
    * Value to log
    */
-  toLog: any,
+  toLog: unknown,
 
-  options?: LoggerOptions
+  options?: LoggerOptions,
 ) {
   switch (options?.type ?? LOG_TYPES.ALL) {
     case LOG_TYPES.SQLITE: {
-      sqliteLogger.error({ value: toLog, stack: new Error().stack });
+      sqliteLogger.error({
+        stack: new Error("sqlite error").stack,
+        value: toLog,
+      });
       break;
     }
     default: {
-      allLogger.error({ value: toLog, stack: new Error().stack });
+      allLogger.error({
+        stack: new Error("fatal").stack,
+        value: toLog,
+      });
       break;
     }
   }

@@ -1,5 +1,5 @@
-import type { WorkspaceBase } from "../../types/workspaces.js"
+import type { WorkspaceBase } from "../../types/workspaces.js";
 
 export type WorkspacesGetResponse = {
-  workspaces: WorkspaceBase[]
-}
+  workspaces: WorkspaceBase[];
+};

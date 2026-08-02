@@ -4,104 +4,104 @@ export const docsProjectStructureBase = "projectStructure";
 
 const docsProjectStructure: DefaultTheme.SidebarItem[] = [
   {
-    text: ".vscode/",
     link: "/.vscode/_.md",
+    text: ".vscode/",
   },
   {
-    text: "app/",
     link: "/app/_.md",
+    text: "app/",
   },
   {
-    text: "docs/",
     link: "/docs/_.md",
+    text: "docs/",
   },
   {
-    text: "i18n/",
     link: "/i18n/_.md",
+    text: "i18n/",
   },
   {
-    text: "logs/",
     link: "/logs/_.md",
+    text: "logs/",
   },
   {
-    text: "public/",
     link: "/public/_.md",
+    text: "public/",
   },
   {
-    text: "scripts/",
     link: "/scripts/_.md",
+    text: "scripts/",
   },
   {
-    text: "server/",
     link: "/server/_.md",
+    text: "server/",
   },
   {
-    text: "shared/",
     link: "/shared/_.md",
+    text: "shared/",
   },
   {
-    text: "tests/",
     link: "/tests/_.md",
+    text: "tests/",
   },
   {
-    text: ".env.example",
     link: "/.env.example/_.md",
+    text: ".env.example",
   },
   {
-    text: ".gitignore",
     link: "/.gitignore/_.md",
+    text: ".gitignore",
   },
   {
-    text: ".nuxtrc",
     link: "/.nuxtrc/_.md",
+    text: ".nuxtrc",
   },
   {
-    text: ".prettierignore",
     link: "/.prettierignore/_.md",
+    text: ".prettierignore",
   },
   {
-    text: ".prettierrc.json",
     link: "/.prettierrc.json/_.md",
+    text: ".prettierrc.json",
   },
   {
-    text: "dev.db",
     link: "/dev.db/_.md",
+    text: "dev.db",
   },
   {
-    text: "drizzle-dev.config.ts",
     link: "/drizzle-dev.config.ts/_.md",
+    text: "drizzle-dev.config.ts",
   },
   {
-    text: "LICENSE",
     link: "/LICENSE/_.md",
+    text: "LICENSE",
   },
   {
-    text: "nuxt.config.ts",
     link: "/nuxt.config.ts/_.md",
+    text: "nuxt.config.ts",
   },
   {
-    text: "package-lock.json",
     link: "/package-lock.json/_.md",
+    text: "package-lock.json",
   },
   {
-    text: "package.json",
     link: "/package.json/_.md",
+    text: "package.json",
   },
   {
-    text: "readme.md",
     link: "/readme.md/_.md",
+    text: "readme.md",
   },
   {
-    text: "tsconfig.base.json",
     link: "/tsconfig.base.json/_.md",
+    text: "tsconfig.base.json",
   },
   {
-    text: "tsconfig.json",
     link: "/tsconfig.json/_.md",
+    text: "tsconfig.json",
   },
   {
-    text: "vitest.config.ts",
     link: "/vitest.config.ts/_.md",
+    text: "vitest.config.ts",
   },
 ];
 export default docsProjectStructure;

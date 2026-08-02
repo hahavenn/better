@@ -6,9 +6,9 @@ import __updateById from "./__updateById.js";
 
 const NotesService = {
   create: __create,
-  prepareToCreate: __prepareToCreate,
   deleteById: __deleteById,
+  getById: __getById,
+  prepareToCreate: __prepareToCreate,
   updateById: __updateById,
-  getById: __getById
-}
-export default NotesService
+};
+export default NotesService;

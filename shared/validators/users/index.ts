@@ -1,6 +1,6 @@
-import __credentials from "./__credentials.js"
+import __credentials from "./__credentials.js";
 
 const UsersValidator = {
-  credentials: __credentials
-}
-export default UsersValidator
+  credentials: __credentials,
+};
+export default UsersValidator;

@@ -1,8 +1,10 @@
 {
   "a11y_visible": {
-    "scope": "css,typescript,javascript,html,vue",
-    "prefix": "a11y_visible",
-    "body": ["a11y_visible"],
+    "body": [
+      "a11y_visible"
+    ],
     "description": "Hides visually content, but keep it accessable for screenreaders",
-  },
+    "prefix": "a11y_visible",
+    "scope": "css,typescript,javascript,html,vue"
+  }
 }

@@ -1,9 +1,8 @@
-import __getType from "./__getType.js"
-import __groupByType from "./__groupByType.js"
+import __getType from "./__getType.js";
+import __groupByType from "./__groupByType.js";
 
 const WorkspacesHelper = {
+  getType: __getType,
   groupByType: __groupByType,
-
-  getType: __getType
-}
-export default WorkspacesHelper
+};
+export default WorkspacesHelper;

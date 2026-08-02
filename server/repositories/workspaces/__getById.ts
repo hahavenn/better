@@ -1,58 +1,95 @@
-import { isSQLiteError, logger } from "#imports";
 import { eq } from "drizzle-orm";
-
-import db from "~~/server/db/index.js";
-import { workspacesTable } from "~~/server/db/schemas/workspaces.js";
-
-import LOG_TYPES from "~~/server/constants/logs.js";
+import { isSQLiteError, logger } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbWorkspace } from "~~/server/types/workspaces.js";
 
+import LOG_TYPES from "~~/server/constants/logs.js";
+
 import CustomError from "~~/shared/helpers/error/customError.js";
+
+import { workspacesTable } from "~~/server/db/schemas/workspaces.js";
+
+import db from "~~/server/db/index.js";
 
 /**
  * Get workspace data (without values) by id
- * 
- * @param toReturn list of fields to return 
+ *
+ * @param toReturn list of fields to return
  */
-export default async function(
-  id: DbWorkspace['id'],
-): RepositoryResult<DbWorkspace>
-export default async function(
-  id: DbWorkspace['id'],
-  toReturn: [keyof DbWorkspace, ...(keyof DbWorkspace)[]]
-): RepositoryResult<Partial<DbWorkspace> | undefined>
-export default async function(
-  id: DbWorkspace['id'],
-  toReturn?: [keyof DbWorkspace, ...(keyof DbWorkspace)[]]
+export default async function (
+  id: DbWorkspace["id"],
+): RepositoryResult<DbWorkspace>;
+export default async function (
+  id: DbWorkspace["id"],
+  toReturn: [
+    keyof DbWorkspace,
+    ...(keyof DbWorkspace)[],
+  ],
+): RepositoryResult<Partial<DbWorkspace> | undefined>;
+export default async function (
+  id: DbWorkspace["id"],
+  toReturn?: [
+    keyof DbWorkspace,
+    ...(keyof DbWorkspace)[],
+  ],
 ): RepositoryResult<DbWorkspace | Partial<DbWorkspace> | undefined> {
   try {
-    const toReturnFields = toReturn 
+    const toReturnFields = toReturn
       ? Object.fromEntries(
-        toReturn.map(f => ([f, workspacesTable[f]]))
-      )
-      : undefined
+          toReturn.map((f) => [
+            f,
+            workspacesTable[f],
+          ]),
+        )
+      : undefined;
 
-    const workspace = await (toReturnFields ? db.select(toReturnFields) : db.select())
+    const workspace = await (toReturnFields
+      ? db.select(toReturnFields)
+      : db.select()
+    )
       .from(workspacesTable)
       .where(eq(workspacesTable.id, id))
-      .then(r => r[0])
+      .then((r) => r[0]);
 
-    if(toReturn) return { data: workspace as DbWorkspace | undefined }
+    if (toReturn) {
+      return {
+        data: workspace as DbWorkspace | undefined,
+      };
+    }
 
-    return { data: workspace as Partial<DbWorkspace> | undefined }
+    return {
+      data: workspace as Partial<DbWorkspace> | undefined,
+    };
   } catch (error) {
-    if(CustomError.check(error)) return { error }
-    
-    if(isSQLiteError(error)) switch (error.cause.rawCode) {
-      default: {
-        logger(error.cause.code, { type: LOG_TYPES.SQLITE })
-        return { error: { message: "Fatal", code: CustomError.codes.FATAL } }
+    if (CustomError.check(error)) {
+      return {
+        error,
+      };
+    }
+
+    if (isSQLiteError(error)) {
+      switch (error.cause.rawCode) {
+        default: {
+          logger(error.cause.code, {
+            type: LOG_TYPES.SQLITE,
+          });
+          return {
+            error: {
+              code: CustomError.codes.FATAL,
+              message: "Fatal",
+            },
+          };
+        }
       }
     }
 
-    logger(error)
-    return { error: { message: "Fatal", code: CustomError.codes.FATAL } }
+    logger(error);
+    return {
+      error: {
+        code: CustomError.codes.FATAL,
+        message: "Fatal",
+      },
+    };
   }
 }

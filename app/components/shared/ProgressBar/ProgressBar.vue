@@ -1,11 +1,11 @@
 <template>
   <div
-    class="progressbar"  
+    class="progressbar"
     role="progressbar"
-    :aria-valuemin="0"
+    :aria-labelledby="props.aria?.labelledBy"
     :aria-valuemax="100"
+    :aria-valuemin="0"
     :aria-valuenow="(progressValue * 100).toFixed(2)"
-    :aria-labelledby="props.ariaLabelledBy"
   >
     <div
       aria-hidden="true"
@@ -17,47 +17,53 @@
 
     <template v-if="total !== 0">
       <div
-        v-for="i in total - 1"
+        aria-hidden="true"
         class="cell"
+        v-for="i in total - 1"
+        :key="i"
         :style="{
           left: `calc(${(i / total) * 100}% - var(--s-3))`,
         }"
-        aria-hidden="true"
       >
         <div
-          v-if="i !== total"
           class="separator"
+          v-if="i !== total"
         ></div>
       </div>
     </template>
   </div>
 </template>
 
-<script lang="ts" setup>
-import { computed } from 'vue';
+<script
+  lang="ts"
+  setup
+>
+import { computed } from "vue";
 
 const props = defineProps<{
   total: number;
   completed: number;
-  ariaLabelledBy?: string;
+  aria?: {
+    labelledBy?: string;
+  };
 }>();
 
 const progressValue = computed(() =>
-  props.total !== 0 ? props.completed / props.total : 0
+  props.total === 0 ? 0 : props.completed / props.total,
 );
 </script>
 
 <style scoped>
 .progressbar {
   position: relative;
-
-  height: var(--s-7);
   width: 100%;
 
+  height: var(--s-7);
+
   overflow: hidden;
+  border: var(--s-1) solid var(--plt-neutral-border-default);
 
   border-radius: var(--s-3);
-  border: var(--s-1) solid var(--plt-neutral-border-default);
 }
 
 .progress {
@@ -68,7 +74,7 @@ const progressValue = computed(() =>
 
 .cell {
   position: absolute;
-  
+
   display: flex;
 
   height: 100%;
@@ -76,8 +82,8 @@ const progressValue = computed(() =>
   padding-inline: var(--s-3);
 }
 .separator {
-  height: 100%;
   width: var(--s-1);
+  height: 100%;
   background-color: var(--plt-neutral-border-default);
 }
 </style>

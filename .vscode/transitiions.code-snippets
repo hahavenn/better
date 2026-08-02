@@ -1,8 +1,10 @@
 {
   "--transition__0": {
-    "scope": "css,typescript,javascript,html,vue",
+    "body": [
+      "--transition__0"
+    ],
+    "description": "all 0.1s",
     "prefix": "--transition__0",
-    "body": ["--transition__0"],
-    "description": "all 0.1s"
+    "scope": "css,typescript,javascript,html,vue"
   }
 }

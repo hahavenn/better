@@ -1,69 +1,79 @@
 <template>
   <fieldset>
-    <legend class="a11y_visible" :aria-label="props.title"></legend>
-    <template v-for="(o, i) in props.options" :key="o.value">
-      <label 
-        @click="active = o"
-        @keyup.enter="active = o"
+    <legend
+      class="a11y_visible"
+      :aria-label="props.title"
+    ></legend>
+    <template
+      v-for="(o, i) in props.options"
+      :key="o.value"
+    >
+      <button
+        type="button"
         :class="{
           active: o.value === active.value
         }"
-        :aria-label="o.name"
-        tabindex="0"
+        @click="() => { active = o }"
+        @keyup.enter="() => { active = o }"
       >
-        <input 
-          aria-hidden="true"
-          name="colorOption" 
-          type="radio"
-        />
-        
-        <span aria-hidden="true">{{ o.name }}</span>
-      </label>
-      <span v-if="i !== props.options.length - 1" aria-hidden="true"> | </span>
+        {{ o.name }}
+      </button>
+
+      <span
+        aria-hidden="true"
+        v-if="i !== props.options.length - 1"
+      >
+        |
+      </span>
     </template>
   </fieldset>
 </template>
 
-<script lang="ts" setup>
-import type { SwitcherOption } from './types';
+<script
+  lang="ts"
+  setup
+>
+import type { SwitcherOption } from "./types";
 
 const props = defineProps<{
-  options: SwitcherOption[],
-  
+  options: SwitcherOption[];
+
   /**
    * Title of options group. Used for a11y
    */
-  title: string,
-}>()
+  title: string;
+}>();
 
-const active = defineModel<SwitcherOption>({ required: true })
+const active = defineModel<SwitcherOption>({
+  required: true,
+});
 </script>
 
 <style scoped>
 fieldset {
-  border: none;
-
   display: flex;
-  align-items: center;
   gap: var(--s-3);
+  align-items: center;
+  border: none;
 }
 
-label {
-  span {
-    font-size: var(--s-9);
-    color: var(--plt-neutral-text-default);
-  }
+button {
+  position: relative;
 
   padding: var(--s-3);
 
   border: var(--s-1) solid transparent;
   border-radius: var(--br-1);
-  
+  span {
+    font-size: var(--s-9);
+    color: var(--plt-neutral-text-default);
+  }
 
-  &.active, &:focus {
-    border-color: var(--plt-neutral-border-active);
+  &.active,
+  &:focus {
     background-color: var(--plt-neutral-bg-active);
-    
+    border-color: var(--plt-neutral-border-active);
+
     span {
       color: var(--plt-neutral-text-active);
     }
@@ -75,7 +85,7 @@ label {
     @media (hover: hover) {
       &:hover {
         background-color: var(--plt-neutral-bg-hover);
-        
+
         span {
           color: var(--plt-neutral-text-hover);
         }
@@ -84,11 +94,7 @@ label {
   }
 }
 
-label ~ span {
+button ~ span {
   font-weight: 500;
-}
-
-input {
-  display: none;
 }
 </style>

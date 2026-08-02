@@ -1,15 +1,16 @@
 import { readdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import process from "node:process";
 
 import { generateFilePrefix, generateVariableNamePrefix } from "../index.ts";
 
-export default async function() {
-  function createIconName(i:string) {
+export default async function () {
+  function createIconName(i: string) {
     return i
       .replace(".vue", "")
-      .replace(/([a-z])([A-Z])/g, '$1_$2')
-      .replace(/([A-Z]+)/g, '$1')
-      .toLowerCase()
+      .replace(/([a-z])([A-Z])/g, "$1_$2")
+      .replace(/([A-Z]+)/g, "$1")
+      .toLowerCase();
   }
 
   const iconsDir = resolve(
@@ -18,7 +19,7 @@ export default async function() {
     "components",
     "ui",
     "Icon",
-    "icons"
+    "icons",
   );
   const pathToGenerate = resolve(iconsDir, `${generateFilePrefix}IconsData.ts`);
 
@@ -34,7 +35,10 @@ export default async function() {
     "export default {",
     "\n\t",
     icons
-      .map((i) =>`${createIconName(i)}: defineAsyncComponent(() => import("./${i}")),`)
+      .map(
+        (i) =>
+          `${createIconName(i)}: defineAsyncComponent(() => import("./${i}")),`,
+      )
       .join("\n\t"),
     "\n",
     "} as const;",
@@ -42,5 +46,6 @@ export default async function() {
 
   await writeFile(pathToGenerate, contentToWrite, "utf-8");
 
+  // biome-ignore lint/suspicious/noConsole: console allowed in scripts
   console.log("Successful generate icon map ->", pathToGenerate);
 }

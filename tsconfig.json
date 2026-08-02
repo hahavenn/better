@@ -16,6 +16,8 @@
   ],
 
   "vueCompilerOptions": {
-    "vitePressExtensions": [".md"]
+    "vitePressExtensions": [
+      ".md"
+    ]
   }
 }

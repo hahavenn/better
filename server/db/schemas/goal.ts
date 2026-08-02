@@ -1,16 +1,13 @@
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
 import { usersTable } from "./users";
 
 // #region goal
 export const goalsTable = sqliteTable("goals", {
   /**
-   * User identifier, that owns goal
-   *
-   * @see `server/db/schemas/user.ts`
+   * Description of user goal
    */
-  user: text()
-    .references(() => usersTable.username)
-    .notNull(),
+  description: text(),
 
   /**
    * Unique uuid identifier of user goal
@@ -21,32 +18,25 @@ export const goalsTable = sqliteTable("goals", {
    * Name of user goal
    */
   name: text().notNull(),
-
   /**
-   * Description of user goal
+   * User identifier, that owns goal
+   *
+   * @see `server/db/schemas/user.ts`
    */
-  description: text(),
+  user: text()
+    .references(() => usersTable.username)
+    .notNull(),
 });
 // #endregion goal
 
 // #region step
 export const stepsTable = sqliteTable("steps_table", {
   /**
-   * Unique uuid identifier of goal's step
+   * Complete state of step
    */
-  id: text().unique().notNull(),
-
-  /**
-   * Foreign identifier of relative goal
-   */
-  goalId: text()
-    .references(() => goalsTable.id)
-    .notNull(),
-
-  /**
-   * Name of user step
-   */
-  name: text().notNull(),
+  complete: integer({
+    mode: "boolean",
+  }).notNull(),
 
   /**
    * Description of user step
@@ -54,25 +44,40 @@ export const stepsTable = sqliteTable("steps_table", {
   description: text(),
 
   /**
-   * Complete state of step
+   * Foreign identifier of relative goal
    */
-  complete: integer({ mode: "boolean" }).notNull(),
+  goalId: text()
+    .references(() => goalsTable.id)
+    .notNull(),
+  /**
+   * Unique uuid identifier of goal's step
+   */
+  id: text().unique().notNull(),
+
+  /**
+   * Name of user step
+   */
+  name: text().notNull(),
 });
 // #endregion step
 
 // #region subStep
 export const subStepsTable = sqliteTable("sub_steps_table", {
   /**
+   * Complete state of sub-step
+   */
+  complete: integer({
+    mode: "boolean",
+  }).notNull(),
+
+  /**
+   * Description of user sub-step
+   */
+  description: text(),
+  /**
    * Unique uuid identifier of steps's sub-step
    */
   id: text().unique().notNull(),
-
-  /**
-   * Foreign identifier of relative step
-   */
-  stepId: text()
-    .references(() => stepsTable.id)
-    .notNull(),
 
   /**
    * Name of user sub-step
@@ -80,13 +85,10 @@ export const subStepsTable = sqliteTable("sub_steps_table", {
   name: text().notNull(),
 
   /**
-   * Description of user sub-step
+   * Foreign identifier of relative step
    */
-  description: text(),
-
-  /**
-   * Complete state of sub-step
-   */
-  complete: integer({ mode: "boolean" }).notNull(),
+  stepId: text()
+    .references(() => stepsTable.id)
+    .notNull(),
 });
 // #endregion subStep

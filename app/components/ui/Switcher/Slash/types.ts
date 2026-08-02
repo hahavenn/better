@@ -8,4 +8,4 @@ export type SwitcherOption = {
    * Value of option for dev purposes
    */
   value: string;
-}
+};

@@ -1,4 +1,5 @@
-declare module '#auth-utils' {
+declare module "#auth-utils" {
+  // biome-ignore lint/style/useConsistentTypeDefinitions: due to nuxt-auth-utils
   interface User {
     /**
      * User identifier in uuid v4 format
@@ -11,13 +12,11 @@ declare module '#auth-utils' {
     username: string;
   }
 
-  interface UserSession {
-    
-  }
+  // biome-ignore lint/style/useConsistentTypeDefinitions: due to nuxt-auth-utils
+  interface UserSession {}
 
-  interface SecureSessionData {
-    
-  }
+  // biome-ignore lint/style/useConsistentTypeDefinitions: due to nuxt-auth-utils
+  interface SecureSessionData {}
 }
 
-export {}
+export {};

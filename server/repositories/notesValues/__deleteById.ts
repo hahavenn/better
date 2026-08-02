@@ -1,40 +1,60 @@
-import { isSQLiteError, logger } from "#imports";
-
 import { eq } from "drizzle-orm";
-import db from "~~/server/db/index.js";
-
-import LOG_TYPES from "~~/server/constants/logs.js";
-
-import { notesValuesTable } from "~~/server/db/schemas/notesValues.js";
+import { isSQLiteError, logger } from "#imports";
 
 import type { DbNoteValue } from "~~/server/types/notesValues.js";
 import type { RepositoryResult } from "~~/server/types/repository.js";
 
+import LOG_TYPES from "~~/server/constants/logs.js";
+
 import CustomError from "~~/shared/helpers/error/customError.js";
+
+import { notesValuesTable } from "~~/server/db/schemas/notesValues.js";
+
+import db from "~~/server/db/index.js";
 
 /**
  * Delete noteValue by id
  */
-export default async function(
-  id: DbNoteValue['id']
-): RepositoryResult<{ success: true }> {
+export default async function (id: DbNoteValue["id"]): RepositoryResult<{
+  success: true;
+}> {
   try {
-    await db
-      .delete(notesValuesTable)
-      .where(eq(notesValuesTable.id, id))
+    await db.delete(notesValuesTable).where(eq(notesValuesTable.id, id));
 
-    return { data: { success: true } }
+    return {
+      data: {
+        success: true,
+      },
+    };
   } catch (error) {
-    if(CustomError.check(error)) return { error }
+    if (CustomError.check(error)) {
+      return {
+        error,
+      };
+    }
 
-    if(isSQLiteError(error)) switch (error.cause.rawCode) {
-      default: {
-        logger(error.cause.code, { type: LOG_TYPES.SQLITE })
-        return { error: { message: "Fatal", code: CustomError.codes.FATAL } }
+    if (isSQLiteError(error)) {
+      switch (error.cause.rawCode) {
+        default: {
+          logger(error.cause.code, {
+            type: LOG_TYPES.SQLITE,
+          });
+          return {
+            error: {
+              code: CustomError.codes.FATAL,
+              message: "Fatal",
+            },
+          };
+        }
       }
     }
 
-    logger(error)
-    return { error: { message: "Fatal", code: CustomError.codes.FATAL } }
+    logger(error);
+    return {
+      error: {
+        code: CustomError.codes.FATAL,
+        message: "Fatal",
+      },
+    };
   }
 }

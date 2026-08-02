@@ -1,7 +1,7 @@
 import UserSchema from "./_";
 
 const UserCredentialsSchema = UserSchema.pick({
+  password: true,
   username: true,
-  password: true
-})
-export default UserCredentialsSchema
+});
+export default UserCredentialsSchema;

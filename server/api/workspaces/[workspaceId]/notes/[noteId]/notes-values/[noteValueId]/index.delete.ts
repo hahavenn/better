@@ -1,71 +1,85 @@
-import { createError, defineEventHandler, defineRouteMeta, setResponseStatus } from "#imports"
+import {
+  createError,
+  defineEventHandler,
+  defineRouteMeta,
+  setResponseStatus,
+} from "#imports";
 
-import ensureAuth from "~~/server/guards/ensureAuth.js"
-import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js"
-import ensureCorrectNoteValueId from "~~/server/guards/ensureCorrectNoteValueId.js"
-import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.js"
-import ensureNoteHasNoteValue from "~~/server/guards/ensureNoteHasNoteValue.js"
-import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js"
-import ensureWorkspaceHasNote from "~~/server/guards/ensureWorkspaceHasNote.js"
+import ensureAuth from "~~/server/guards/ensureAuth.js";
+import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js";
+import ensureCorrectNoteValueId from "~~/server/guards/ensureCorrectNoteValueId.js";
+import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.js";
+import ensureNoteHasNoteValue from "~~/server/guards/ensureNoteHasNoteValue.js";
+import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
+import ensureWorkspaceHasNote from "~~/server/guards/ensureWorkspaceHasNote.js";
 
-import NotesValuesService from "~~/server/services/notesValues/index.js"
+import NotesValuesService from "~~/server/services/notesValues/index.js";
 
 defineRouteMeta({
   openAPI: {
-    tags: ["Notes"],
     description: "Delete noteValue by provided id, noteId, workspaceId",
-    summary: "Delete note by provided id",
     parameters: [
       {
-        name: "workspaceId",
-        in: "path",
         description: "Id of related workspace",
-        schema: { type: "string" },
         example: "uuid4",
-        required: true
+        in: "path",
+        name: "workspaceId",
+        required: true,
+        schema: {
+          type: "string",
+        },
       },
       {
-        name: "noteId",
-        in: "path",
         description: "Id of note to delete",
-        schema: { type: "string" },
         example: "uuid4",
-        required: true
+        in: "path",
+        name: "noteId",
+        required: true,
+        schema: {
+          type: "string",
+        },
       },
       {
-        name: "noteValueId",
-        in: "path",
         description: "Id of noteValue to delete",
-        schema: { type: "string" },
         example: "uuid4",
-        required: true
-      }
+        in: "path",
+        name: "noteValueId",
+        required: true,
+        schema: {
+          type: "string",
+        },
+      },
     ],
-    responses: {
-
-    }
-  }
-})
+    responses: {},
+    summary: "Delete note by provided id",
+    tags: [
+      "Notes",
+    ],
+  },
+});
 
 export default defineEventHandler({
   async handler(event) {
-    const userId = await ensureAuth(event)
-    
-    const workspaceId = await ensureCorrectWorkspaceId(event)
-    await ensureUserOwnWorkspace(userId, workspaceId)
+    const userId = await ensureAuth(event);
 
-    const noteId = await ensureCorrectNoteId(event)
-    await ensureWorkspaceHasNote(noteId, workspaceId)
+    const workspaceId = ensureCorrectWorkspaceId(event);
+    await ensureUserOwnWorkspace(userId, workspaceId);
 
-    const noteValueId = await ensureCorrectNoteValueId(event)
-    await ensureNoteHasNoteValue(noteValueId, noteId)
+    const noteId = ensureCorrectNoteId(event);
+    await ensureWorkspaceHasNote(noteId, workspaceId);
 
-    const noteValueDeleteResult = await NotesValuesService.deleteById(noteValueId)
-    if(noteValueDeleteResult.error) throw createError({
-      status: 500,
-      statusText: noteValueDeleteResult.error.message
-    })
+    const noteValueId = ensureCorrectNoteValueId(event);
+    await ensureNoteHasNoteValue(noteValueId, noteId);
 
-    setResponseStatus(event, 200)
-  }
-})
+    const noteValueDeleteResult =
+      await NotesValuesService.deleteById(noteValueId);
+    if (noteValueDeleteResult.error) {
+      throw createError({
+        status: 500,
+        statusText: noteValueDeleteResult.error.message,
+      });
+    }
+
+    setResponseStatus(event, 200);
+  },
+});

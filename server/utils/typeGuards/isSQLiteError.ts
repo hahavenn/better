@@ -25,15 +25,24 @@ type SQLiteResultError = {
  * }
  * ```
  */
-export default function isSQLiteError(error: unknown): error is SQLiteResultError {
-  const e = error as any;
+export default function isSQLiteError(
+  error: unknown,
+): error is SQLiteResultError {
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
+
+  const e = error as Record<string, unknown>;
+  const cause = e["cause"] as Record<string, unknown> | undefined;
 
   return [
-    "query" in e && typeof e.query === "string",
-    "params" in e && Array.isArray(e.params),
-    "cause" in e && typeof e.cause === "object",
-    e.cause && "code" in e.cause && typeof e.cause.code === "string",
-    e.cause && "rawCode" in e.cause && typeof e.cause.rawCode === "number",
-    e.cause && "name" in e.cause && typeof e.cause.name === "string",
+    "query" in e && typeof e["query"] === "string",
+    "params" in e && Array.isArray(e["params"]),
+    cause !== undefined && typeof cause === "object" && cause !== null,
+    cause !== undefined && "code" in cause && typeof cause["code"] === "string",
+    cause !== undefined &&
+      "rawCode" in cause &&
+      typeof cause["rawCode"] === "number",
+    cause !== undefined && "name" in cause && typeof cause["name"] === "string",
   ].every((condition) => condition === true);
 }

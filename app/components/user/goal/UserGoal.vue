@@ -8,9 +8,9 @@
     </p>
 
     <ProgressBar
-      :ariaLabelledBy="props.goal.id.toString()"
-      :total
+      :aria="{ labelledBy: props.goal.id.toString() }"
       :completed
+      :total
     />
 
     <h2>Your milestones:</h2>
@@ -28,14 +28,21 @@
   </article>
 </template>
 
-<script lang="ts" setup>
-import useGoalsStore from "~/stores/goals";
+<script
+  lang="ts"
+  setup
+>
+import { computed, provide } from "vue";
 
-import { goalIdKey } from "./provideInject";
-import type { UserGoal } from "~~/shared/types/goal";
+import type { UserGoal } from "~~/shared/types/goal/index.js";
 
-import Step from "./components/Step.vue";
+// @ts-expect-error
+import useGoalsStore from "~/stores/goals.js";
+
+import { goalIdKey } from "./provideInject.js";
+
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
+import Step from "./components/Step.vue";
 
 const props = defineProps<{
   goal: UserGoal;
@@ -44,14 +51,10 @@ provide(goalIdKey, props.goal.id);
 
 const goalsStore = useGoalsStore();
 
-const completed = computed(() =>
-  goalsStore.calcCompletedParts(props.goal)
-);
-const total = computed(() =>
-  goalsStore.calcTotalParts(props.goal)
-);
+const completed = computed(() => goalsStore.calcCompletedParts(props.goal));
+const total = computed(() => goalsStore.calcTotalParts(props.goal));
 const completePercent = computed(() =>
-  ((completed.value / total.value) * 100).toFixed(2)
+  ((completed.value / total.value) * 100).toFixed(2),
 );
 </script>
 
@@ -63,12 +66,11 @@ article {
 }
 
 .steps {
-  width: 100%;
-
   display: grid;
-  grid-auto-flow: row dense;
   grid-template-columns: repeat(1, minmax(0, 1fr));
+  grid-auto-flow: row dense;
   gap: var(--s-8);
+  width: 100%;
 
   @media (width >= 48rem) {
     grid-template-columns: repeat(3, minmax(0, 1fr));

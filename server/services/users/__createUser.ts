@@ -1,25 +1,25 @@
-import { hashPassword } from "#imports"
-import { v4 } from "uuid"
+import { v4 } from "uuid";
+import { hashPassword } from "#imports";
 
-import UsersRepository from "~~/server/repositories/users/index.js"
+import type { DbUser } from "~~/server/types/user.js";
 
-import type { DbUser } from "~~/server/types/user.js"
+import UsersRepository from "~~/server/repositories/users/index.js";
 
 /**
  * Create user entity, that ready to be inserted to DB
- * 
+ *
  * @param data - data that required to create a new user
  */
-export default async function(data: Pick<DbUser, "username" | "password">) {
-  const createdAt = new Date().toISOString()
+export default async function (data: Pick<DbUser, "username" | "password">) {
+  const createdAt = new Date().toISOString();
 
   const toCreate = {
+    createdAt,
     id: v4(),
-    username: data.username,
+    password: await hashPassword(data.password),
     updatedAt: createdAt,
-    createdAt: createdAt,
-    password: await hashPassword(data.password)
-  }
+    username: data.username,
+  };
 
-  return await UsersRepository.create(toCreate)
+  return await UsersRepository.create(toCreate);
 }

@@ -1,10 +1,27 @@
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-import { notesTable } from "./notes";
-
 import { NOTES_VALUES_TUPLE } from "../../../shared/constants/notesValues.js";
 
+import { notesTable } from "./notes";
+
 export const notesValuesTable = sqliteTable("notesValues", {
+  /**
+   * Can note be complete.
+   * If yes - add complete state.
+   */
+  canBeComplete: integer({
+    mode: "boolean",
+  }).notNull(),
+
+  /**
+   * Is note value completed
+   *
+   * @default `false` if cannot be complete (`canBeComplete === false`)
+   */
+  complete: integer({
+    mode: "boolean",
+  }).notNull(),
+
   /**
    * Note value unique identifier in uuid v4 format
    */
@@ -13,29 +30,20 @@ export const notesValuesTable = sqliteTable("notesValues", {
   /**
    * Relative note
    */
-  noteId: text().references(() => notesTable.id).notNull(),
+  noteId: text()
+    .references(() => notesTable.id)
+    .notNull(),
 
   /**
    * Type of note
    */
-  type: text({ enum: NOTES_VALUES_TUPLE }).notNull(),
+  type: text({
+    enum: NOTES_VALUES_TUPLE,
+  }).notNull(),
 
   /**
    * Value of note. It can be plain string or filename.
    * For definition - use `type` property
    */
   value: text().notNull(),
-
-  /**
-   * Can note be complete. 
-   * If yes - add complete state.
-   */
-  canBeComplete: integer({ mode: "boolean" }).notNull(),
-
-  /**
-   * Is note value completed
-   * 
-   * @default `false` if cannot be complete (`canBeComplete === false`)
-   */
-  complete: integer({ mode: "boolean" }).notNull(),
-})
+});

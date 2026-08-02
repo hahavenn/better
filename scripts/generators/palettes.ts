@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import process from "node:process";
 
 import { generateFilePrefix, generateVariableNamePrefix } from "../index.ts";
 
@@ -12,15 +13,18 @@ async function g1(palettes: string[]) {
     "app",
     "types",
     "color",
-    `${generateFilePrefix}Palettes.ts`
+    `${generateFilePrefix}Palettes.ts`,
   );
 
   const formattedPalettes = palettes.map((p) => `"${p}"`).join("|");
   const colorPalettesTypeContent = `export type ${generateVariableNamePrefix}Palettes = ${formattedPalettes};`;
 
-  await mkdir(dirname(fileToGenerate), { recursive: true });
+  await mkdir(dirname(fileToGenerate), {
+    recursive: true,
+  });
   await writeFile(fileToGenerate, colorPalettesTypeContent, "utf-8");
 
+  // biome-ignore lint/suspicious/noConsole: console allowed in scripts
   console.log("Successful generate palettes types ->", fileToGenerate);
 }
 
@@ -33,14 +37,17 @@ async function g2(palettes: string[]) {
     "app",
     "constants",
     "color",
-    `${generateFilePrefix}PalettesList.ts`
+    `${generateFilePrefix}PalettesList.ts`,
   );
 
-  const toWrite = `export default [${palettes.map(p => `"${p}"`)}] as const;`;
+  const toWrite = `export default [${palettes.map((p) => `"${p}"`)}] as const;`;
 
-  await mkdir(dirname(fileToGenerate), { recursive: true });
+  await mkdir(dirname(fileToGenerate), {
+    recursive: true,
+  });
   await writeFile(fileToGenerate, toWrite, "utf-8");
 
+  // biome-ignore lint/suspicious/noConsole: console allowed in scripts
   console.log("Successful generate palettes list ->", fileToGenerate);
 }
 
@@ -53,36 +60,35 @@ async function g3() {
     "app",
     "constants",
     "color",
-    `${generateFilePrefix}DefaultPalette.ts`
+    `${generateFilePrefix}DefaultPalette.ts`,
   );
 
   const toWrite = `export default "neutral";`;
 
-  await mkdir(dirname(fileToGenerate), { recursive: true });
+  await mkdir(dirname(fileToGenerate), {
+    recursive: true,
+  });
   await writeFile(fileToGenerate, toWrite, "utf-8");
 
+  // biome-ignore lint/suspicious/noConsole: console allowed in scripts
   console.log("Successful generate default palette ->", fileToGenerate);
 }
 
-export default async function() {
+export default async function () {
   const cssContent = await readFile(
-    resolve(
-      process.cwd(), 
-      "app", 
-      "assets", 
-      "colors", 
-      "palettes.css"
-    ),
-    "utf-8"
+    resolve(process.cwd(), "app", "assets", "colors", "palettes.css"),
+    "utf-8",
   );
 
-  const palettes = [...cssContent.matchAll(/\/\*(.*?)\*\//g)]
-    ?.map((m) => m[1]?.trim())
+  const palettes = [
+    ...cssContent.matchAll(/\/\*(.*?)\*\//g),
+  ]
+    .map((m) => m[1]?.trim())
     .filter((p) => p !== undefined);
 
   await Promise.all([
     g1(palettes),
     g2(palettes),
-    g3()
-  ])
+    g3(),
+  ]);
 }

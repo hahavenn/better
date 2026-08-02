@@ -1,12 +1,16 @@
 {
-  "text_small": {
-    "scope": "css,typescript,javascript,html,vue",
-    "prefix": "text_small",
-    "body": ["text_small"]
-  },
   "text_link": {
-    "scope": "css,typescript,javascript,html,vue",
+    "body": [
+      "text_link"
+    ],
     "prefix": "text_link",
-    "body": ["text_link"]
+    "scope": "css,typescript,javascript,html,vue"
+  },
+  "text_small": {
+    "body": [
+      "text_small"
+    ],
+    "prefix": "text_small",
+    "scope": "css,typescript,javascript,html,vue"
   }
 }

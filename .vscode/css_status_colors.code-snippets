@@ -1,17 +1,23 @@
 {
   "--status-error": {
-    "scope": "css,typescript,javascript,html,vue",
+    "body": [
+      "--status-error"
+    ],
     "prefix": "--status-error",
-    "body": ["--status-error"]
-  },
-  "--status-warning": {
-    "scope": "css,typescript,javascript,html,vue",
-    "prefix": "--status-warning",
-    "body": ["--status-warning"]
+    "scope": "css,typescript,javascript,html,vue"
   },
   "--status-success": {
-    "scope": "css,typescript,javascript,html,vue",
+    "body": [
+      "--status-success"
+    ],
     "prefix": "--status-success",
-    "body": ["--status-success"]
+    "scope": "css,typescript,javascript,html,vue"
+  },
+  "--status-warning": {
+    "body": [
+      "--status-warning"
+    ],
+    "prefix": "--status-warning",
+    "scope": "css,typescript,javascript,html,vue"
   }
 }

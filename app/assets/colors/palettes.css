@@ -116,19 +116,19 @@
     --plt-orange-border-active: #ffb74d;
     --plt-orange-border-focus: #ff9100;
     --plt-orange-border-disabled: #331a00;
-    
+
     --plt-orange-bg-default: #3a1f00;
     --plt-orange-bg-hover: #5c3300;
     --plt-orange-bg-active: #7a4400;
     --plt-orange-bg-focus: #7a4400;
     --plt-orange-bg-disabled: #2a1200;
-    
+
     --plt-orange-text-default: #ffa726;
     --plt-orange-text-hover: #ff9800;
     --plt-orange-text-active: #ffb74d;
     --plt-orange-text-focus: #ff9100;
     --plt-orange-text-disabled: #331a00;
-    
+
     --plt-orange-icon-default: var(--plt-orange-text-default);
   }
 }
@@ -386,19 +386,19 @@
     --plt-cyan-border-active: #26c6da;
     --plt-cyan-border-focus: #26c6da;
     --plt-cyan-border-disabled: #003238;
-    
+
     --plt-cyan-bg-default: #002831;
     --plt-cyan-bg-hover: #004d59;
     --plt-cyan-bg-active: #007a8c;
     --plt-cyan-bg-focus: #007a8c;
     --plt-cyan-bg-disabled: #002831;
-    
+
     --plt-cyan-text-default: #80deea;
     --plt-cyan-text-hover: #4dd0e1;
     --plt-cyan-text-active: #26c6da;
     --plt-cyan-text-focus: #26c6da;
     --plt-cyan-text-disabled: #003238;
-    
+
     --plt-cyan-icon-default: var(--plt-cyan-text-default);
   }
 }
