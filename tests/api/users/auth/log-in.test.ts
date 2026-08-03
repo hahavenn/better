@@ -16,8 +16,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   let userId: string;
 
   beforeAll(async () => {
-    const response = await registerUser(userToLogIn);
-    userId = response._data?.id;
+    userId = (await registerUser(userToLogIn)).userId;
   });
 
   it("should log in an existing user", async ({ expect }) => {

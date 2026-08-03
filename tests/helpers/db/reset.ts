@@ -8,6 +8,7 @@ import { ofetch } from "ofetch";
 export default async function resetDb(
   tables: string[] = [
     "users",
+    "workspaces",
   ],
 ) {
   await ofetch("/api/dev/db/reset", {
