@@ -104,6 +104,7 @@ async function registerHandler() {
     return;
   }
 
+  // @todo error handle without catch? Maybe move to someCustomFetch?
   const user = await $fetch<UsersAuthRegisterResponse>(
     USERS_ENDPOINTS.AUTH.REGISTER,
     {
