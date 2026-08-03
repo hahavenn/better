@@ -3,7 +3,7 @@ import { API_PREFIX } from "./endpoints";
 const usersApiPrefix = `/${API_PREFIX}/users`;
 export const USERS_ENDPOINTS = {
   AUTH: {
-    LOG_IN: `${usersApiPrefix}/auth/logIn`,
+    LOG_IN: `${usersApiPrefix}/auth/log-in`,
     REGISTER: `${usersApiPrefix}/auth/register`,
   },
 
