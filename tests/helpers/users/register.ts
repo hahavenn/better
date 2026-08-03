@@ -1,6 +1,6 @@
 import type { UsersAuthRegisterResponse } from "../../../shared/apiResponses/users/auth/register.js";
 
-import { USER_ENDPOINTS } from "../../../shared/constants/users.js";
+import { USERS_ENDPOINTS } from "../../../shared/constants/users.js";
 
 import customFetch from "../api/customFetch.js";
 
@@ -13,7 +13,7 @@ export default async function registerUser(user: {
   password: string;
 }) {
   const response = await customFetch<UsersAuthRegisterResponse>(
-    USER_ENDPOINTS.AUTH.REGISTER,
+    USERS_ENDPOINTS.AUTH.REGISTER,
     {
       body: user,
       method: "POST",

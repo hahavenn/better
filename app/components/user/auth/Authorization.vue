@@ -52,7 +52,7 @@ import type { UsersAuthLogInResponse } from "~~/shared/apiResponses/users/auth/l
 import type { UserCredentials } from "~~/shared/types/users.js";
 
 import PATHS from "~/constants/app/paths";
-import { USER_ENDPOINTS } from "~~/shared/constants/users";
+import { USERS_ENDPOINTS } from "~~/shared/constants/users";
 
 import UsersValidator from "~~/shared/validators/users/index.js";
 
@@ -82,7 +82,7 @@ async function logInHandler() {
   }
 
   const user = await $fetch<UsersAuthLogInResponse>(
-    USER_ENDPOINTS.AUTH.LOG_IN,
+    USERS_ENDPOINTS.AUTH.LOG_IN,
     {
       body: userCredentials,
       method: "POST",

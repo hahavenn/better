@@ -1,6 +1,6 @@
 import type { UsersAuthLogInResponse } from "../../../shared/apiResponses/users/auth/logIn.js";
 
-import { USER_ENDPOINTS } from "../../../shared/constants/users.js";
+import { USERS_ENDPOINTS } from "../../../shared/constants/users.js";
 
 import customFetch from "../api/customFetch.js";
 
@@ -12,8 +12,11 @@ export default async function logInUser(user: {
   username: string;
   password: string;
 }) {
-  return await customFetch<UsersAuthLogInResponse>(USER_ENDPOINTS.AUTH.LOG_IN, {
-    body: user,
-    method: "POST",
-  });
+  return await customFetch<UsersAuthLogInResponse>(
+    USERS_ENDPOINTS.AUTH.LOG_IN,
+    {
+      body: user,
+      method: "POST",
+    },
+  );
 }
