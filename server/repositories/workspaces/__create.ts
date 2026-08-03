@@ -30,20 +30,22 @@ export default async function (
     await db.transaction(async (tx) => {
       await tx.insert(workspacesTable).values(toCreate);
 
-      const createValuesResult = await {
-        [WORKSPACE_TYPES.NOTES]: () =>
-          NotesRepository.runCreateMultipleWithNotesValuesTransaction(
-            tx,
-            NotesService.prepareToCreate(
-              toCreate.values.map((v) => ({
-                ...v,
-                workspaceId: toCreate.id,
-              })),
+      if (toCreate.values.length > 0) {
+        const createValuesResult = await {
+          [WORKSPACE_TYPES.NOTES]: () =>
+            NotesRepository.runCreateMultipleWithNotesValuesTransaction(
+              tx,
+              NotesService.prepareToCreate(
+                toCreate.values.map((v) => ({
+                  ...v,
+                  workspaceId: toCreate.id,
+                })),
+              ),
             ),
-          ),
-      }[toCreate.type]();
-      if (createValuesResult.error) {
-        throw createValuesResult.error;
+        }[toCreate.type]();
+        if (createValuesResult.error) {
+          throw createValuesResult.error;
+        }
       }
     });
     return {
