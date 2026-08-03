@@ -9,8 +9,8 @@ import customFetch from "../../../helpers/api/customFetch.js";
 
 describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
   const userToRegister = {
-    password: "hahavenn",
-    username: "hahavenn_register",
+    password: "auth_register",
+    username: "auth_register",
   } as const;
 
   it("should register a new user", async ({ expect }) => {

@@ -10,8 +10,8 @@ import registerUser from "../../../helpers/users/register.js";
 
 describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   const userToLogIn = {
-    password: "hahavenn",
-    username: "hahavenn_username",
+    password: "auth_login",
+    username: "auth_login",
   } as const;
   let userId: string;
 
