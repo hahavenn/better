@@ -16,36 +16,31 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   let userId: string;
 
   beforeAll(async () => {
-    userId = (await registerUser(userToLogIn)).userId;
+    userId = (await registerUser(userToLogIn)).user.id;
   });
 
   it("should log in an existing user", async ({ expect }) => {
-    const response = await customFetch.raw<UsersAuthLogInResponse>(
-      USERS_ENDPOINTS.AUTH.LOG_IN,
-      {
-        body: userToLogIn,
-        method: "POST",
-      },
-    );
+    const response = await customFetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
+      body: JSON.stringify(userToLogIn),
+      method: "POST",
+    });
 
     expect(checkAuth(response)).toBe(true);
     expect(response.status).toBe(200);
-    expect(response._data?.username).toBe(userToLogIn.username);
-    expect(response._data?.id).toBe(userId);
+
+    const body = (await response.json()) as UsersAuthLogInResponse;
+    expect(body.username).toBe(userToLogIn.username);
+    expect(body.id).toBe(userId);
   });
 
   it("shouldn't log in a non-existing user", async ({ expect }) => {
-    const response = await customFetch.raw<UsersAuthLogInResponse>(
-      USERS_ENDPOINTS.AUTH.LOG_IN,
-      {
-        body: {
-          password: "hardpassword",
-          username: "big_boss",
-        },
-        ignoreResponseError: true,
-        method: "POST",
-      },
-    );
+    const response = await customFetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
+      body: JSON.stringify({
+        password: "hardpassword",
+        username: "big_boss",
+      }),
+      method: "POST",
+    });
 
     expect(checkAuth(response)).toBe(false);
     expect(response.status).toBe(404);
@@ -55,17 +50,13 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with incorrect password", async ({ expect }) => {
-    const response = await customFetch.raw<UsersAuthLogInResponse>(
-      USERS_ENDPOINTS.AUTH.LOG_IN,
-      {
-        body: {
-          password: "invalidpassword",
-          username: userToLogIn.username,
-        },
-        ignoreResponseError: true,
-        method: "POST",
-      },
-    );
+    const response = await customFetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
+      body: JSON.stringify({
+        password: "invalidpassword",
+        username: userToLogIn.username,
+      }),
+      method: "POST",
+    });
 
     expect(checkAuth(response)).toBe(false);
     expect(response.status).toBe(401);
@@ -73,17 +64,13 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with invalid username", async ({ expect }) => {
-    const response = await customFetch.raw<UsersAuthLogInResponse>(
-      USERS_ENDPOINTS.AUTH.LOG_IN,
-      {
-        body: {
-          password: "password",
-          username: "admin**#((@(*@*",
-        },
-        ignoreResponseError: true,
-        method: "POST",
-      },
-    );
+    const response = await customFetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
+      body: JSON.stringify({
+        password: "password",
+        username: "admin**#((@(*@*",
+      }),
+      method: "POST",
+    });
 
     expect(checkAuth(response)).toBe(false);
     expect(response.status).toBe(422);
@@ -93,17 +80,13 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with long username", async ({ expect }) => {
-    const response = await customFetch.raw<UsersAuthLogInResponse>(
-      USERS_ENDPOINTS.AUTH.LOG_IN,
-      {
-        body: {
-          password: "password",
-          username: "hahahahahahahahahahavenn",
-        },
-        ignoreResponseError: true,
-        method: "POST",
-      },
-    );
+    const response = await customFetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
+      body: JSON.stringify({
+        password: "password",
+        username: "hahahahahahahahahahavenn",
+      }),
+      method: "POST",
+    });
 
     expect(checkAuth(response)).toBe(false);
     expect(response.status).toBe(422);
@@ -111,17 +94,13 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with non-string username", async ({ expect }) => {
-    const response = await customFetch.raw<UsersAuthLogInResponse>(
-      USERS_ENDPOINTS.AUTH.LOG_IN,
-      {
-        body: {
-          password: "password",
-          username: 123,
-        },
-        ignoreResponseError: true,
-        method: "POST",
-      },
-    );
+    const response = await customFetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
+      body: JSON.stringify({
+        password: "password",
+        username: 123,
+      }),
+      method: "POST",
+    });
 
     expect(checkAuth(response)).toBe(false);
     expect(response.status).toBe(422);
@@ -129,17 +108,13 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with non-string password", async ({ expect }) => {
-    const response = await customFetch.raw<UsersAuthLogInResponse>(
-      USERS_ENDPOINTS.AUTH.LOG_IN,
-      {
-        body: {
-          password: 123,
-          username: userToLogIn.username,
-        },
-        ignoreResponseError: true,
-        method: "POST",
-      },
-    );
+    const response = await customFetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
+      body: JSON.stringify({
+        password: 123,
+        username: userToLogIn.username,
+      }),
+      method: "POST",
+    });
 
     expect(checkAuth(response)).toBe(false);
     expect(response.status).toBe(422);
@@ -147,18 +122,14 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with long password", async ({ expect }) => {
-    const response = await customFetch.raw<UsersAuthLogInResponse>(
-      USERS_ENDPOINTS.AUTH.LOG_IN,
-      {
-        body: {
-          password:
-            "some very long password above 64 symbols, i don't know how many i need to write, hope it will be enough",
-          username: userToLogIn.username,
-        },
-        ignoreResponseError: true,
-        method: "POST",
-      },
-    );
+    const response = await customFetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
+      body: JSON.stringify({
+        password:
+          "some very long password above 64 symbols, i don't know how many i need to write, hope it will be enough",
+        username: userToLogIn.username,
+      }),
+      method: "POST",
+    });
 
     expect(checkAuth(response)).toBe(false);
     expect(response.status).toBe(422);
@@ -166,14 +137,10 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with incorrect body", async ({ expect }) => {
-    const response = await customFetch.raw<UsersAuthLogInResponse>(
-      USERS_ENDPOINTS.AUTH.LOG_IN,
-      {
-        body: JSON.stringify(123),
-        ignoreResponseError: true,
-        method: "POST",
-      },
-    );
+    const response = await customFetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
+      body: JSON.stringify(123),
+      method: "POST",
+    });
 
     expect(checkAuth(response)).toBe(false);
     expect(response.status).toBe(422);

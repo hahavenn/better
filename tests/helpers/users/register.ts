@@ -19,6 +19,7 @@ export default async function registerUser(user: {
     body: JSON.stringify(user),
     method: "POST",
   });
+  console.log("response", response);
   if (!response.ok) {
     throw new Error(response.statusText);
   }

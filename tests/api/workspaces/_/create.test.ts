@@ -3,11 +3,11 @@ import { describe, it } from "vitest";
 import { WORKSPACES_ENDPOINTS } from "../../../../shared/constants/workspaces.js";
 
 import customFetch from "../../../helpers/api/customFetch.js";
-import logInUser from "../../../helpers/users/log-in.js";
+import registerUser from "../../../helpers/users/register.js";
 
 describe(WORKSPACES_ENDPOINTS._.CREATE, () => {
   it("should create workspace", async ({ expect }) => {
-    const { Cookie, user } = await logInUser({
+    const { Cookie, user } = await registerUser({
       password: "create_workspace_1",
       username: "create_workspace_1",
     });
