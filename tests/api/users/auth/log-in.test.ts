@@ -12,7 +12,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   const userToLogIn = {
     password: "auth_login",
     username: "auth_login",
-  } as const;
+  };
   let userId: string;
 
   beforeAll(async () => {

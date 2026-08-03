@@ -9,40 +9,27 @@ import customFetch from "../api/customFetch.js";
  *
  * @param user to register
  *
- * @returns fetch-function with auth session
+ * @returns data for further fetch
  */
 export default async function registerUser(user: {
   username: string;
   password: string;
 }) {
-  const registerResponse = await customFetch.raw<UsersAuthRegisterResponse>(
-    USERS_ENDPOINTS.AUTH.REGISTER,
-    {
-      body: user,
-      method: "POST",
-    },
-  );
-  if (typeof registerResponse._data?.id !== "string") {
-    throw new Error("Registration failed");
+  const response = await customFetch(USERS_ENDPOINTS.AUTH.REGISTER, {
+    body: JSON.stringify(user),
+    method: "POST",
+  });
+  if (!response.ok) {
+    throw new Error(response.statusText);
   }
-
-  const fetchWithSession = <T>(
-    url: Parameters<typeof customFetch>[0],
-    options: Parameters<typeof customFetch>[1] = {
-      method: "GET",
-    },
-  ) => {
-    // @ts-expect-error: don't want to resolve type conflict, it's just works :)
-    return customFetch.raw<T>(url, {
-      ...options,
-      headers: {
-        Cookie: registerResponse.headers.getSetCookie().join("; "),
-      },
-    });
-  };
+  const Cookie = response.headers.getSetCookie().join("; ");
+  const body = (await response.json()) as UsersAuthRegisterResponse;
 
   return {
-    fetchWithSession,
-    userId: registerResponse._data.id,
+    Cookie,
+    status: response.status,
+    statusText: response.statusText,
+    type: response.type,
+    user: body,
   };
 }

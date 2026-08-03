@@ -11,21 +11,21 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
   const userToRegister = {
     password: "auth_register",
     username: "auth_register",
-  } as const;
+  };
 
   it("should register a new user", async ({ expect }) => {
-    const response = await customFetch.raw<UsersAuthRegisterResponse>(
-      USERS_ENDPOINTS.AUTH.REGISTER,
-      {
-        body: userToRegister,
-        method: "POST",
-      },
-    );
+    const response = await customFetch(USERS_ENDPOINTS.AUTH.REGISTER, {
+      body: JSON.stringify(userToRegister),
+      method: "POST",
+    });
 
     expect(checkAuth(response)).toBe(true);
     expect(response.status).toBe(201);
-    expect(response._data?.username).toBe(userToRegister.username);
-    expect(response._data?.id).toBeTypeOf("string");
+
+    const body = (await response.json()) as UsersAuthRegisterResponse;
+
+    expect(body.username).toBe(userToRegister.username);
+    expect(body.id).toBeTypeOf("string");
   });
 
   it("shouldn't register an existing user", async ({ expect }) => {

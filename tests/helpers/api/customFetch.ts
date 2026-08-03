@@ -1,7 +1,7 @@
 import process from "node:process";
-import { ofetch } from "ofetch";
 
-const customFetch = ofetch.create({
-  baseURL: process.env["SERVER_BASE_URL"] as string,
-});
+const customFetch = (
+  url: Parameters<typeof fetch>[0],
+  init: Parameters<typeof fetch>[1],
+) => fetch(`${process.env["SERVER_BASE_URL"] as string}${url}`, init);
 export default customFetch;
