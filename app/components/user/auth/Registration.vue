@@ -72,7 +72,7 @@ import type { UsersAuthRegisterResponse } from "~~/shared/apiResponses/users/aut
 import type { UserCredentials } from "~~/shared/types/users.js";
 
 import PATHS from "~/constants/app/paths";
-import { USER_ENDPOINTS } from "~~/shared/constants/users";
+import { USERS_ENDPOINTS } from "~~/shared/constants/users";
 
 import UsersValidator from "~~/shared/validators/users/index.js";
 
@@ -105,7 +105,7 @@ async function registerHandler() {
   }
 
   const user = await $fetch<UsersAuthRegisterResponse>(
-    USER_ENDPOINTS.AUTH.REGISTER,
+    USERS_ENDPOINTS.AUTH.REGISTER,
     {
       body: userCredentials,
       method: "POST",

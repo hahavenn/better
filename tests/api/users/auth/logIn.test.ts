@@ -2,13 +2,13 @@ import { beforeAll, describe, it } from "vitest";
 
 import type { UsersAuthLogInResponse } from "../../../../shared/apiResponses/users/auth/logIn.js";
 
-import { USER_ENDPOINTS } from "../../../../shared/constants/users.js";
+import { USERS_ENDPOINTS } from "../../../../shared/constants/users.js";
 
 import customFetch from "../../../helpers/api/customFetch.js";
 import checkUnknownError from "../../../helpers/errors/checkUnknownError.js";
 import registerUser from "../../../helpers/users/register.js";
 
-describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
+describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   const userToLogIn = {
     password: "hahavenn",
     username: "hahavenn_username",
@@ -22,7 +22,7 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
 
   it("should log in an existing user", async ({ expect }) => {
     const response = await customFetch.raw<UsersAuthLogInResponse>(
-      USER_ENDPOINTS.AUTH.LOG_IN,
+      USERS_ENDPOINTS.AUTH.LOG_IN,
       {
         body: userToLogIn,
         method: "POST",
@@ -35,7 +35,7 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in a non-existing user", async ({ expect }) => {
-    await customFetch<UsersAuthLogInResponse>(USER_ENDPOINTS.AUTH.LOG_IN, {
+    await customFetch<UsersAuthLogInResponse>(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: {
         password: "hardpassword",
         username: "big_boss",
@@ -56,7 +56,7 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with incorrect password", async ({ expect }) => {
-    await customFetch<UsersAuthLogInResponse>(USER_ENDPOINTS.AUTH.LOG_IN, {
+    await customFetch<UsersAuthLogInResponse>(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: {
         password: "invalidpassword",
         username: userToLogIn.username,
@@ -75,7 +75,7 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with invalid username", async ({ expect }) => {
-    await customFetch<UsersAuthLogInResponse>(USER_ENDPOINTS.AUTH.LOG_IN, {
+    await customFetch<UsersAuthLogInResponse>(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: {
         password: "password",
         username: "admin**#((@(*@*",
@@ -96,7 +96,7 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with long username", async ({ expect }) => {
-    await customFetch<UsersAuthLogInResponse>(USER_ENDPOINTS.AUTH.LOG_IN, {
+    await customFetch<UsersAuthLogInResponse>(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: {
         password: "password",
         username: "hahahahahahahahahahavenn",
@@ -115,7 +115,7 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with non-string username", async ({ expect }) => {
-    await customFetch<UsersAuthLogInResponse>(USER_ENDPOINTS.AUTH.LOG_IN, {
+    await customFetch<UsersAuthLogInResponse>(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: {
         password: "password",
         username: 123,
@@ -134,7 +134,7 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with non-string password", async ({ expect }) => {
-    await customFetch<UsersAuthLogInResponse>(USER_ENDPOINTS.AUTH.LOG_IN, {
+    await customFetch<UsersAuthLogInResponse>(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: {
         password: 123,
         username: userToLogIn.username,
@@ -153,7 +153,7 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with long password", async ({ expect }) => {
-    await customFetch<UsersAuthLogInResponse>(USER_ENDPOINTS.AUTH.LOG_IN, {
+    await customFetch<UsersAuthLogInResponse>(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: {
         password:
           "some very long password above 64 symbols, i don't know how many i need to write, hope it will be enough",
@@ -173,7 +173,7 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in user with incorrect body", async ({ expect }) => {
-    await customFetch<UsersAuthLogInResponse>(USER_ENDPOINTS.AUTH.LOG_IN, {
+    await customFetch<UsersAuthLogInResponse>(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: JSON.stringify(123),
       method: "POST",
     })
