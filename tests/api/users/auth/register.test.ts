@@ -1,4 +1,3 @@
-import { FetchError } from "ofetch";
 import { describe, it } from "vitest";
 
 import type { UsersAuthRegisterResponse } from "../../../../shared/apiResponses/users/auth/register.js";
@@ -6,6 +5,7 @@ import type { UsersAuthRegisterResponse } from "../../../../shared/apiResponses/
 import { USER_ENDPOINTS } from "../../../../shared/constants/users.js";
 
 import customFetch from "../../../helpers/api/customFetch.js";
+import checkUnknownError from "../../../helpers/errors/checkUnknownError.js";
 
 describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
   const userToRegister = {
@@ -36,11 +36,8 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         throw new Error("Registered an existing user");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(409);
         expect(error.statusText).toBe(
           `User with username "${userToRegister.username}" already exist`,
@@ -62,11 +59,8 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         throw new Error("Registered a new user with invalid username");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(422);
         expect(error.statusText).toBe(
           "Username can contain only: letters, hieroglyphs, numbers, underscore and dash",
@@ -86,11 +80,8 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         throw new Error("Registered a new user with long username");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(422);
         expect(error.statusText).toBe("Max username length is 20");
       });
@@ -110,11 +101,8 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         throw new Error("Registered a new user with non-string username");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(422);
         expect(error.statusText).toBe("Username must be string");
       });
@@ -134,11 +122,8 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         throw new Error("Registered a new user with non-string password");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(422);
         expect(error.statusText).toBe("Password must be string");
       });
@@ -157,11 +142,8 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         throw new Error("Registered a new user with long password");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(422);
         expect(error.statusText).toBe("Max password length is 64");
       });
@@ -178,11 +160,8 @@ describe(USER_ENDPOINTS.AUTH.REGISTER, () => {
         throw new Error("Registered a new user with incorrect body");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(422);
         expect(error.statusText).toBe(
           "Invalid input: expected object, received number",

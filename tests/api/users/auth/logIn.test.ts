@@ -1,4 +1,3 @@
-import { FetchError } from "ofetch";
 import { beforeAll, describe, it } from "vitest";
 
 import type { UsersAuthLogInResponse } from "../../../../shared/apiResponses/users/auth/logIn.js";
@@ -6,6 +5,7 @@ import type { UsersAuthLogInResponse } from "../../../../shared/apiResponses/use
 import { USER_ENDPOINTS } from "../../../../shared/constants/users.js";
 
 import customFetch from "../../../helpers/api/customFetch.js";
+import checkUnknownError from "../../../helpers/errors/checkUnknownError.js";
 import registerUser from "../../../helpers/users/register.js";
 
 describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
@@ -46,11 +46,8 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
         throw new Error("User exist");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(404);
         expect(error.statusText).toBe(
           `User with provided username 'big_boss' doesn't exist`,
@@ -70,11 +67,8 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
         throw new Error("User logged in with incorrect password");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(401);
         expect(error.statusText).toBe("Invalid password");
       });
@@ -92,11 +86,8 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
         throw new Error("User logged in with invalid username");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(422);
         expect(error.statusText).toBe(
           "Username can contain only: letters, hieroglyphs, numbers, underscore and dash",
@@ -116,11 +107,8 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
         throw new Error("User logged in with very long username");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(422);
         expect(error.statusText).toBe("Max username length is 20");
       });
@@ -138,11 +126,8 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
         throw new Error("User logged in with non-string username");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(422);
         expect(error.statusText).toBe("Username must be string");
       });
@@ -160,11 +145,8 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
         throw new Error("User logged in with non-string password");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(422);
         expect(error.statusText).toBe("Password must be string");
       });
@@ -183,11 +165,8 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
         throw new Error("User logged in with very long password");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(422);
         expect(error.statusText).toBe("Max password length is 64");
       });
@@ -202,11 +181,8 @@ describe(USER_ENDPOINTS.AUTH.LOG_IN, () => {
         throw new Error("User logged in with incorrect request body");
       })
       .catch((error) => {
-        if (!(error instanceof FetchError)) {
-          throw new Error("Unknown error", {
-            cause: error,
-          });
-        }
+        checkUnknownError(error);
+
         expect(error.status).toBe(422);
         expect(error.statusText).toBe(
           "Invalid input: expected object, received number",
