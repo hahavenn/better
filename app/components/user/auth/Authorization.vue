@@ -81,6 +81,7 @@ async function logInHandler() {
     return;
   }
 
+  // @todo error handle without catch? Maybe move to someCustomFetch?
   const user = await $fetch<UsersAuthLogInResponse>(
     USERS_ENDPOINTS.AUTH.LOG_IN,
     {
