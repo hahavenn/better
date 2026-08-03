@@ -12,12 +12,11 @@ export default async function registerUser(user: {
   username: string;
   password: string;
 }) {
-  const response = await customFetch<UsersAuthRegisterResponse>(
+  return await customFetch.raw<UsersAuthRegisterResponse>(
     USERS_ENDPOINTS.AUTH.REGISTER,
     {
       body: user,
       method: "POST",
     },
   );
-  return response;
 }

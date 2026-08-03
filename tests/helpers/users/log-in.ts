@@ -12,7 +12,7 @@ export default async function logInUser(user: {
   username: string;
   password: string;
 }) {
-  return await customFetch<UsersAuthLogInResponse>(
+  return await customFetch.raw<UsersAuthLogInResponse>(
     USERS_ENDPOINTS.AUTH.LOG_IN,
     {
       body: user,

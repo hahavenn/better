@@ -4,8 +4,8 @@ import type { UsersAuthRegisterResponse } from "../../../../shared/apiResponses/
 
 import { USERS_ENDPOINTS } from "../../../../shared/constants/users.js";
 
+import checkAuth from "../../../helpers/api/checkAuth.js";
 import customFetch from "../../../helpers/api/customFetch.js";
-import checkUnknownError from "../../../helpers/errors/checkUnknownError.js";
 
 describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
   const userToRegister = {
@@ -22,130 +22,111 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
       },
     );
 
+    expect(checkAuth(response)).toBe(true);
     expect(response.status).toBe(201);
     expect(response._data?.username).toBe(userToRegister.username);
     expect(response._data?.id).toBeTypeOf("string");
   });
 
   it("shouldn't register an existing user", async ({ expect }) => {
-    await customFetch<UsersAuthRegisterResponse>(
+    const response = await customFetch.raw<UsersAuthRegisterResponse>(
       USERS_ENDPOINTS.AUTH.REGISTER,
       {
         body: userToRegister,
+        ignoreResponseError: true,
         method: "POST",
       },
-    )
-      .then(() => {
-        throw new Error("Registered an existing user");
-      })
-      .catch((error) => {
-        checkUnknownError(error);
+    );
 
-        expect(error.status).toBe(409);
-        expect(error.statusText).toBe(
-          `User with username "${userToRegister.username}" already exist`,
-        );
-      });
+    expect(checkAuth(response)).toBe(false);
+    expect(response.status).toBe(409);
+    expect(response.statusText).toBe(
+      `User with username "${userToRegister.username}" already exist`,
+    );
   });
 
   it("shouldn't register a new user with invalid username", async ({
     expect,
   }) => {
-    await customFetch<UsersAuthRegisterResponse>(
+    const response = await customFetch.raw<UsersAuthRegisterResponse>(
       USERS_ENDPOINTS.AUTH.REGISTER,
       {
         body: {
           password: "qwerty",
           username: "*1&@!!!",
         },
+        ignoreResponseError: true,
         method: "POST",
       },
-    )
-      .then(() => {
-        throw new Error("Registered a new user with invalid username");
-      })
-      .catch((error) => {
-        checkUnknownError(error);
+    );
 
-        expect(error.status).toBe(422);
-        expect(error.statusText).toBe(
-          "Username can contain only: letters, hieroglyphs, numbers, underscore and dash",
-        );
-      });
+    expect(checkAuth(response)).toBe(false);
+    expect(response.status).toBe(422);
+    expect(response.statusText).toBe(
+      "Username can contain only: letters, hieroglyphs, numbers, underscore and dash",
+    );
   });
 
   it("shouldn't register a new user with long username", async ({ expect }) => {
-    await customFetch<UsersAuthRegisterResponse>(
+    const response = await customFetch.raw<UsersAuthRegisterResponse>(
       USERS_ENDPOINTS.AUTH.REGISTER,
       {
         body: {
           password: "qwerty",
           username: "hahahahahahahahahahavenn",
         },
+        ignoreResponseError: true,
         method: "POST",
       },
-    )
-      .then(() => {
-        throw new Error("Registered a new user with long username");
-      })
-      .catch((error) => {
-        checkUnknownError(error);
+    );
 
-        expect(error.status).toBe(422);
-        expect(error.statusText).toBe("Max username length is 20");
-      });
+    expect(checkAuth(response)).toBe(false);
+    expect(response.status).toBe(422);
+    expect(response.statusText).toBe("Max username length is 20");
   });
 
   it("shouldn't register a new user with non-string username", async ({
     expect,
   }) => {
-    await customFetch<UsersAuthRegisterResponse>(
+    const response = await customFetch.raw<UsersAuthRegisterResponse>(
       USERS_ENDPOINTS.AUTH.REGISTER,
       {
         body: {
           password: "qwerty",
           username: 123,
         },
+        ignoreResponseError: true,
         method: "POST",
       },
-    )
-      .then(() => {
-        throw new Error("Registered a new user with non-string username");
-      })
-      .catch((error) => {
-        checkUnknownError(error);
+    );
 
-        expect(error.status).toBe(422);
-        expect(error.statusText).toBe("Username must be string");
-      });
+    expect(checkAuth(response)).toBe(false);
+    expect(response.status).toBe(422);
+    expect(response.statusText).toBe("Username must be string");
   });
 
   it("shouldn't register a new user with non-string password", async ({
     expect,
   }) => {
-    await customFetch<UsersAuthRegisterResponse>(
+    const response = await customFetch.raw<UsersAuthRegisterResponse>(
       USERS_ENDPOINTS.AUTH.REGISTER,
       {
         body: {
           password: 123,
           username: "hahavenn",
         },
+        ignoreResponseError: true,
         method: "POST",
       },
-    )
-      .then(() => {
-        throw new Error("Registered a new user with non-string password");
-      })
-      .catch((error) => {
-        checkUnknownError(error);
+    );
 
-        expect(error.status).toBe(422);
-        expect(error.statusText).toBe("Password must be string");
-      });
+    expect(checkAuth(response)).toBe(false);
+    expect(response.status).toBe(422);
+    expect(response.statusText).toBe("Password must be string");
   });
 
   it("shouldn't register a new user with long password", async ({ expect }) => {
-    await customFetch<UsersAuthRegisterResponse>(
+    const response = await customFetch.raw<UsersAuthRegisterResponse>(
       USERS_ENDPOINTS.AUTH.REGISTER,
       {
         body: {
@@ -153,40 +134,32 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
             "some very long password above 64 symbols, i don't know how many i need to write, hope it will be enough",
           username: "hahavenn",
         },
+        ignoreResponseError: true,
         method: "POST",
       },
-    )
-      .then(() => {
-        throw new Error("Registered a new user with long password");
-      })
-      .catch((error) => {
-        checkUnknownError(error);
+    );
 
-        expect(error.status).toBe(422);
-        expect(error.statusText).toBe("Max password length is 64");
-      });
+    expect(checkAuth(response)).toBe(false);
+    expect(response.status).toBe(422);
+    expect(response.statusText).toBe("Max password length is 64");
   });
 
   it("shouldn't register a new user with incorrect body", async ({
     expect,
   }) => {
-    await customFetch<UsersAuthRegisterResponse>(
+    const response = await customFetch.raw<UsersAuthRegisterResponse>(
       USERS_ENDPOINTS.AUTH.REGISTER,
       {
         body: JSON.stringify(123),
+        ignoreResponseError: true,
         method: "POST",
       },
-    )
-      .then(() => {
-        throw new Error("Registered a new user with incorrect body");
-      })
-      .catch((error) => {
-        checkUnknownError(error);
+    );
 
-        expect(error.status).toBe(422);
-        expect(error.statusText).toBe(
-          "Invalid input: expected object, received number",
-        );
-      });
+    expect(checkAuth(response)).toBe(false);
+    expect(response.status).toBe(422);
+    expect(response.statusText).toBe(
+      "Invalid input: expected object, received number",
+    );
   });
 });
