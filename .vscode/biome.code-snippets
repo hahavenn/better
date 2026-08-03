@@ -1,7 +1,7 @@
 {
   "biome_ignore": {
     "body": [
-      "biome-ignore lint: $1"
+      "biome-ignore $1: $2"
     ],
     "description": "Add biome ignore comment",
     "prefix": "biome_ignore",
