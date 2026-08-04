@@ -1,8 +1,8 @@
 import { describe, it } from "vitest";
 
-import type { UsersAuthRegisterResponse } from "../../../../shared/apiResponses/users/auth/register.js";
+import type { UsersAuthRegisterResponse } from "~~/shared/apiResponses/users/auth/register.js";
 
-import { USERS_ENDPOINTS } from "../../../../shared/constants/users.js";
+import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
 import checkAuth from "../../../helpers/api/checkAuth.js";
 import customFetch from "../../../helpers/api/customFetch.js";

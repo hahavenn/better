@@ -34,6 +34,9 @@ export default defineConfig({
       }),
       {
         test: {
+          alias: {
+            "~~/": new URL("./", import.meta.url).pathname,
+          },
           environment: "node",
           globalSetup: [
             "./tests/setup/api",

@@ -1,6 +1,8 @@
 import { describe, it } from "vitest";
 
-import { WORKSPACES_ENDPOINTS } from "../../../../shared/constants/workspaces.js";
+import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
+
+import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
 
 import customFetch from "../../../helpers/api/customFetch.js";
 import registerUser from "../../../helpers/users/register.js";
@@ -34,6 +36,7 @@ describe(WORKSPACES_ENDPOINTS._.CREATE, () => {
     });
 
     expect(response.status).toBe(201);
-    // const body = (await response.json()) as WorkspacesCreateResponse;
+    const body: WorkspacesCreateResponse = await response.json();
+    console.log("body", body)
   });
 });

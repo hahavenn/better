@@ -1,7 +1,12 @@
 {
   "compilerOptions": {
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
+    "module": "preserve",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "~~/*": [
+        "../*"
+      ]
+    },
     "target": "ESNext"
   },
   "extends": "../tsconfig.base.json"
