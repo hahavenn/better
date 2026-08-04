@@ -1,3 +1,5 @@
+import type { WorkspaceBase } from "../types/workspaces.js";
+
 import { API_PREFIX } from "./endpoints.js";
 
 export const MAX_WORKSPACE_DESCRIPTION = 200;
@@ -17,8 +19,9 @@ export const WORKSPACE_TYPES_TUPLE = [
 
 const workspacesApiPrefix = `/${API_PREFIX}/workspaces`;
 export const WORKSPACES_ENDPOINTS = {
-  _: {
-    CREATE: `${workspacesApiPrefix}`,
-    GET: `${workspacesApiPrefix}`,
+  CREATE: `${workspacesApiPrefix}`,
+  GET: `${workspacesApiPrefix}`,
+  GET_FULL(workspaceId: WorkspaceBase["id"]) {
+    return `${workspacesApiPrefix}/${workspaceId}`;
   },
 };

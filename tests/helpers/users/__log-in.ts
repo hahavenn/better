@@ -1,6 +1,7 @@
-import type { UsersAuthLogInResponse } from "../../../shared/apiResponses/users/auth/logIn.js";
+import type { UsersAuthLogInResponse } from "~~/shared/apiResponses/users/auth/logIn.js";
+import type { UserCredentials } from "~~/shared/types/users.js";
 
-import { USERS_ENDPOINTS } from "../../../shared/constants/users.js";
+import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
 import customFetch from "../api/customFetch.js";
 
@@ -11,7 +12,7 @@ import customFetch from "../api/customFetch.js";
  *
  * @returns data for further fetch
  */
-export default async function (user: { username: string; password: string }) {
+export default async function (user: UserCredentials) {
   const response = await customFetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
     body: JSON.stringify(user),
     method: "POST",
@@ -20,7 +21,7 @@ export default async function (user: { username: string; password: string }) {
     throw new Error(response.statusText);
   }
   const Cookie = response.headers.getSetCookie().join("; ");
-  const body = (await response.json()) as UsersAuthLogInResponse;
+  const body: UsersAuthLogInResponse = await response.json();
 
   return {
     Cookie,

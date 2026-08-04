@@ -23,17 +23,19 @@ export default async function (workspaces: WorkspaceDataToCreate[]) {
   for (const w of workspaces) {
     const workspaceId = v4();
 
-    lastWorkspaceId ??= workspaceId;
     // biome-ignore lint/performance/noAwaitInLoops: for DB operations safety
     const createResult = await WorkspacesRepository.create({
       ...w,
-      afterId: lastWorkspaceId ?? null,
+      afterId: w.afterId ?? lastWorkspaceId ?? null,
       id: workspaceId,
       values: w.values.map((v) => ({
         ...v,
         workspaceId,
       })),
     });
+
+    lastWorkspaceId = workspaceId;
+
     if (createResult.error) {
       result.failed.push({
         reason: createResult.error.message,

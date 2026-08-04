@@ -1,33 +1,38 @@
 import { describe, it } from "vitest";
 
 import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
+import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces.js";
 
 import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
 
 import customFetch from "../../../helpers/api/customFetch.js";
-import registerUser from "../../../helpers/users/register.js";
+import UsersHelper from "../../../helpers/users/index.js";
+import WorkspacesHelper from "../../../helpers/workspaces/index.js";
 
-describe(WORKSPACES_ENDPOINTS._.CREATE, () => {
-  it("should create workspace", async ({ expect }) => {
-    const { Cookie, user } = await registerUser({
+describe(WORKSPACES_ENDPOINTS.CREATE, () => {
+  it("should create workspace with tempId", async ({ expect }) => {
+    const { Cookie, user } = await UsersHelper.register({
       password: "create_workspace_1",
       username: "create_workspace_1",
     });
 
-    const response = await customFetch(WORKSPACES_ENDPOINTS._.CREATE, {
+    const toCreate: WorkspaceDataToCreate = {
+      afterId: null,
+      createdAt: "2026-04-26T15:49:30.472Z",
+      description: "Description_1",
+      id: null,
+      name: "Name_1",
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
+      values: [],
+    };
+
+    const createResponse = await customFetch(WORKSPACES_ENDPOINTS.CREATE, {
       body: JSON.stringify([
-        {
-          afterId: null,
-          createdAt: "2026-04-26T15:49:30.472Z",
-          description: "Description_1",
-          id: null,
-          name: "Name_1",
-          progressBar: false,
-          type: "notes",
-          updatedAt: "2026-04-26T15:49:30.472Z",
-          userId: user.id,
-          values: [],
-        },
+        toCreate,
       ]),
       headers: {
         Cookie,
@@ -35,8 +40,39 @@ describe(WORKSPACES_ENDPOINTS._.CREATE, () => {
       method: "POST",
     });
 
-    expect(response.status).toBe(201);
-    const body: WorkspacesCreateResponse = await response.json();
-    console.log("body", body)
+    const body: WorkspacesCreateResponse = await createResponse.json();
+    expect(createResponse.status).toBe(201);
+
+    expect(body.failed.length).toBe(0);
+    expect(body.success.length).toBe(1);
+    expect(typeof body.success[0]?.id).toBe("string");
+    expect(body.success[0]?.tempId).toBe(toCreate.tempId);
+
+    if (!body.success[0]?.id) {
+      return;
+    }
+
+    const { workspace, ...getResponse } = await WorkspacesHelper.getById(
+      Cookie,
+      body.success[0].id,
+    );
+    expect(getResponse.status).toBe(200);
+    expect(workspace.id).toBe(body.success[0].id);
+    for (const [k, value] of Object.entries(workspace)) {
+      const key = k as keyof typeof toCreate;
+
+      if (key === "id") {
+        expect(value).toBe(body.success[0].id);
+        continue;
+      }
+
+      if (key === "values") {
+        expect(Array.isArray(value)).toBeTruthy();
+        expect((value as unknown[]).length).toBe(0);
+        continue;
+      }
+
+      expect(value).toBe(toCreate[key]);
+    }
   });
 });
