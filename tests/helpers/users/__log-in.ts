@@ -11,10 +11,7 @@ import customFetch from "../api/customFetch.js";
  *
  * @returns data for further fetch
  */
-export default async function logInUser(user: {
-  username: string;
-  password: string;
-}) {
+export default async function (user: { username: string; password: string }) {
   const response = await customFetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
     body: JSON.stringify(user),
     method: "POST",

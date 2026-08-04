@@ -6,7 +6,7 @@ import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
 import checkAuth from "../../../helpers/api/checkAuth.js";
 import customFetch from "../../../helpers/api/customFetch.js";
-import registerUser from "../../../helpers/users/register.js";
+import UsersHelper from "../../../helpers/users/index.js";
 
 describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   const userToLogIn = {
@@ -16,7 +16,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   let userId: string;
 
   beforeAll(async () => {
-    userId = (await registerUser(userToLogIn)).user.id;
+    userId = (await UsersHelper.register(userToLogIn)).user.id;
   });
 
   it("should log in an existing user", async ({ expect }) => {

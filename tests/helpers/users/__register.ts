@@ -11,10 +11,7 @@ import customFetch from "../api/customFetch.js";
  *
  * @returns data for further fetch
  */
-export default async function registerUser(user: {
-  username: string;
-  password: string;
-}) {
+export default async function (user: { username: string; password: string }) {
   const response = await customFetch(USERS_ENDPOINTS.AUTH.REGISTER, {
     body: JSON.stringify(user),
     method: "POST",
