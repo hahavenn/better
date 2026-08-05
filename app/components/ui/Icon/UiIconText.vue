@@ -47,7 +47,6 @@ div {
   span {
     color: v-bind(colorDefault);
   }
-  /* biome-ignore lint/correctness/noUnknownPseudoClass: https://github.com/biomejs/biome/issues/11176 */
   & :deep(svg) {
     fill: v-bind(colorDefault);
   }
@@ -57,7 +56,6 @@ div {
       span {
         color: v-bind(colorHover);
       }
-      /* biome-ignore lint/correctness/noUnknownPseudoClass: https://github.com/biomejs/biome/issues/11176 */
       & :deep(svg *) {
         fill: v-bind(colorHover);
       }

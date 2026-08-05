@@ -50,7 +50,6 @@ div {
   display: flex;
 }
 
-/* biome-ignore lint/correctness/noUnknownPseudoClass: https://github.com/biomejs/biome/issues/11176 */
 div :deep(svg) {
   fill: v-bind(fill) !important;
   rotate: v-bind(rotate);
