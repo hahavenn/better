@@ -5,7 +5,7 @@ import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces.js";
 
 import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
 
-import customFetch from "../../../helpers/api/customFetch.js";
+import ApiHelper from "../../../helpers/api/index.js";
 import UsersHelper from "../../../helpers/users/index.js";
 import WorkspacesHelper from "../../../helpers/workspaces/index.js";
 
@@ -38,7 +38,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       values: [],
     };
 
-    const createResponse = await customFetch(WORKSPACES_ENDPOINTS.CREATE, {
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
       body: JSON.stringify([
         toCreate,
       ]),
@@ -96,7 +96,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       values: [],
     };
 
-    const createResponse = await customFetch(WORKSPACES_ENDPOINTS.CREATE, {
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
       body: JSON.stringify([
         toCreate,
       ]),
@@ -156,7 +156,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       values: [],
     };
 
-    const createResponse = await customFetch(WORKSPACES_ENDPOINTS.CREATE, {
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
       body: JSON.stringify([
         toCreate,
       ]),
@@ -222,7 +222,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       values: [],
     };
 
-    const createResponse = await customFetch(WORKSPACES_ENDPOINTS.CREATE, {
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
       body: JSON.stringify([
         toCreate,
       ]),

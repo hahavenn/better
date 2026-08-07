@@ -3,7 +3,7 @@ import type { WorkspaceBase } from "~~/shared/types/workspaces.js";
 
 import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
 
-import customFetch from "../api/customFetch.js";
+import ApiHelper from "../api/index.js";
 
 /**
  * Get full info about workspace
@@ -16,7 +16,7 @@ export default async function (
   Cookie: string,
   workspaceId: WorkspaceBase["id"],
 ) {
-  const response = await customFetch(
+  const response = await ApiHelper.fetch(
     WORKSPACES_ENDPOINTS.GET_FULL(workspaceId),
     {
       headers: {

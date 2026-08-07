@@ -2,7 +2,7 @@ import type { WorkspacesGetResponse } from "~~/shared/apiResponses/workspaces/ge
 
 import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
 
-import customFetch from "../api/customFetch.js";
+import ApiHelper from "../api/index.js";
 
 /**
  * Get user's workspaces
@@ -10,7 +10,7 @@ import customFetch from "../api/customFetch.js";
  * @returns list of user's workspaces
  */
 export default async function (Cookie: string) {
-  const response = await customFetch(WORKSPACES_ENDPOINTS.GET, {
+  const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {
     headers: {
       Cookie,
     },

@@ -1,14 +1,13 @@
 import process from "node:process";
 
-const customFetch = (
+export default (
   url: Parameters<typeof fetch>[0],
   init: Parameters<typeof fetch>[1],
 ) =>
-  fetch(`${process.env["SERVER_BASE_URL"] as string}${url}`, {
+  fetch(`${process.env["SERVER_BASE_URL"] ?? "http://localhost:3000"}${url}`, {
     ...init,
     headers: {
       "Content-type": "application/json",
       ...init?.headers,
     },
   });
-export default customFetch;
