@@ -49,7 +49,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(body.success[0]?.tempId).toBe(toCreate.tempId);
 
     if (!body.success[0]?.id) {
-      return;
+      throw new Error("Id of created workspace is undefined")
     }
 
     const { workspace, ...getResponse } = await WorkspacesHelper.getById(
