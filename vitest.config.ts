@@ -39,12 +39,15 @@ export default defineConfig({
           },
           environment: "node",
           globalSetup: [
-            "./tests/setup/api",
+            "./tests/setup/api.ts",
           ],
           include: [
             "tests/api/**/*.{test,spec}.ts",
           ],
           name: "api",
+          setupFiles: [
+            "./tests/setup/customMatchers.ts",
+          ],
         },
       },
     ],
