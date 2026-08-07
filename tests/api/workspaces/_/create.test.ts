@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { beforeAll, describe, it } from "vitest";
 
 import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
 import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces.js";
@@ -10,12 +10,20 @@ import UsersHelper from "../../../helpers/users/index.js";
 import WorkspacesHelper from "../../../helpers/workspaces/index.js";
 
 describe(WORKSPACES_ENDPOINTS.CREATE, () => {
-  it("should create workspace with tempId", async ({ expect }) => {
-    const { Cookie, user } = await UsersHelper.register({
+  let user: Awaited<ReturnType<typeof UsersHelper.register>>["user"];
+  let Cookie: Awaited<ReturnType<typeof UsersHelper.register>>["Cookie"];
+
+  beforeAll(async () => {
+    const { Cookie: c, user: u } = await UsersHelper.register({
       password: "create_workspace_1",
       username: "create_workspace_1",
     });
 
+    user = u;
+    Cookie = c;
+  });
+
+  it("should create workspace with tempId", async ({ expect }) => {
     const toCreate: WorkspaceDataToCreate = {
       afterId: null,
       createdAt: "2026-04-26T15:49:30.472Z",
@@ -77,11 +85,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
   });
 
   it("should create workspace without tempId", async ({ expect }) => {
-    const { Cookie, user } = await UsersHelper.register({
-      password: "create_workspace_2",
-      username: "create_workspace_2",
-    });
-
     const toCreate: WorkspaceDataToCreate = {
       afterId: null,
       createdAt: "2026-04-26T15:49:30.472Z",
@@ -143,11 +146,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
   it("should create workspace with null optional properties", async ({
     expect,
   }) => {
-    const { Cookie, user } = await UsersHelper.register({
-      password: "create_workspace_3",
-      username: "create_workspace_3",
-    });
-
     const toCreate: WorkspaceDataToCreate = {
       afterId: null,
       createdAt: null,
