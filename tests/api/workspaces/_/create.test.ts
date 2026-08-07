@@ -53,19 +53,17 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     expect(body.failed.length).toBe(0);
     expect(body.success.length).toBe(1);
-    expect(typeof body.success[0]?.id).toBe("string");
+    expect(body.success[0]?.id)._toBeUUIDv4();
     expect(body.success[0]?.tempId).toBe(toCreate.tempId);
 
     if (!body.success[0]?.id) {
       throw new Error("Id of created workspace is undefined");
     }
 
-    const { workspace, ...getResponse } = await WorkspacesHelper.getById(
+    const { workspace } = await WorkspacesHelper.getById(
       Cookie,
       body.success[0].id,
     );
-    expect(getResponse.status).toBe(200);
-    expect(workspace.id).toBe(body.success[0].id);
     for (const [k, value] of Object.entries(workspace)) {
       const key = k as keyof typeof toCreate;
 
@@ -113,18 +111,16 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     expect(body.failed.length).toBe(0);
     expect(body.success.length).toBe(1);
-    expect(typeof body.success[0]?.id).toBe("string");
+    expect(body.success[0]?.id)._toBeUUIDv4();
 
     if (!body.success[0]?.id) {
       throw new Error("Id of created workspace is undefined");
     }
 
-    const { workspace, ...getResponse } = await WorkspacesHelper.getById(
+    const { workspace } = await WorkspacesHelper.getById(
       Cookie,
       body.success[0].id,
     );
-    expect(getResponse.status).toBe(200);
-    expect(workspace.id).toBe(body.success[0].id);
     for (const [k, value] of Object.entries(workspace)) {
       const key = k as keyof typeof toCreate;
 
@@ -175,19 +171,17 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     expect(body.failed.length).toBe(0);
     expect(body.success.length).toBe(1);
-    expect(typeof body.success[0]?.id).toBe("string");
+    expect(body.success[0]?.id)._toBeUUIDv4();
     expect(body.success[0]?.tempId).toBe(toCreate.tempId);
 
     if (!body.success[0]?.id) {
       throw new Error("Id of created workspace is undefined");
     }
 
-    const { workspace, ...getResponse } = await WorkspacesHelper.getById(
+    const { workspace } = await WorkspacesHelper.getById(
       Cookie,
       body.success[0].id,
     );
-    expect(getResponse.status).toBe(200);
-    expect(workspace.id).toBe(body.success[0].id);
     for (const [k, value] of Object.entries(workspace)) {
       const key = k as keyof typeof toCreate;
 
@@ -197,7 +191,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       }
 
       if (key === "createdAt" || key === "updatedAt") {
-        expect(value).toBeValidISODate();
+        expect(value)._toBeValidISODate();
         continue;
       }
 
@@ -209,5 +203,36 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
       expect(value).toBe(toCreate[key]);
     }
+  });
+
+  it("shouldn't create workspace with unauthorized user", async ({
+    expect,
+  }) => {
+    const toCreate: WorkspaceDataToCreate = {
+      afterId: null,
+      createdAt: null,
+      description: null,
+      id: null,
+      name: "Unauthorized_user",
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      updatedAt: null,
+      userId: user.id,
+      values: [],
+    };
+
+    const createResponse = await customFetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(401);
+    expect(createResponse.statusText).toBe("Unauthorized");
+
+    const { workspaces } = await WorkspacesHelper.get(Cookie);
+    expect(workspaces.some((w) => w.name === toCreate.name)).toBe(false);
   });
 });

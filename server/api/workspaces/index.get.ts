@@ -82,8 +82,6 @@ export default defineEventHandler({
     }
 
     setResponseStatus(event, 200);
-    return {
-      workspaces: resultQuerying.data,
-    };
+    return resultQuerying.data;
   },
 });

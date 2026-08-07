@@ -29,7 +29,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
     const body = (await response.json()) as UsersAuthRegisterResponse;
 
     expect(body.username).toBe(userToRegister.username);
-    expect(body.id).toBeTypeOf("string");
+    expect(body.id)._toBeUUIDv4();
   });
 
   it("shouldn't register an existing user", async ({ expect }) => {
