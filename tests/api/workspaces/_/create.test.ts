@@ -191,7 +191,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       }
 
       if (key === "createdAt" || key === "updatedAt") {
-        expect(value)._toBeValidISODate();
+        expect(value)._toBeISODate();
         continue;
       }
 

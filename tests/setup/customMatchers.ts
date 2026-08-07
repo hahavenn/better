@@ -5,7 +5,7 @@ declare module "vitest" {
   // biome-ignore lint/style/useConsistentTypeDefinitions: due to vitest
   interface Assertion {
     _toBeUUIDv4: () => void;
-    _toBeValidISODate: () => void;
+    _toBeISODate: () => void;
   }
 }
 
@@ -30,7 +30,7 @@ expect.extend({
   /**
    * Checks given variable to be valid ISO date string
    */
-  _toBeValidISODate(received: unknown) {
+  _toBeISODate(received: unknown) {
     if (typeof received !== "string") {
       return {
         message: () => `expected ${received} to be a valid ISO date string`,
