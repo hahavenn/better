@@ -14,12 +14,6 @@ expect.extend({
    * Checks given variable to be valid UUID v4 string
    */
   _toBeUUIDv4(received: unknown) {
-    if (typeof received !== "string") {
-      return {
-        message: () => `expected ${received} to be a UUID v4 string`,
-        pass: false,
-      };
-    }
     const pass = validate(received);
     return {
       message: () =>
