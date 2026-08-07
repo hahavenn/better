@@ -2,7 +2,11 @@ import { describe, it } from "vitest";
 
 import type { UsersAuthRegisterResponse } from "~~/shared/apiResponses/users/auth/register.js";
 
-import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
+import {
+  MAX_PASSWORD_LENGTH,
+  MAX_USERNAME_LENGTH,
+  USERS_ENDPOINTS,
+} from "~~/shared/constants/users.js";
 
 import checkAuth from "../../../helpers/api/checkAuth.js";
 import customFetch from "../../../helpers/api/customFetch.js";
@@ -63,7 +67,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
     const response = await customFetch(USERS_ENDPOINTS.AUTH.REGISTER, {
       body: JSON.stringify({
         password: "qwerty",
-        username: "hahahahahahahahahahavenn",
+        username: "a".repeat(MAX_USERNAME_LENGTH + 1),
       }),
       method: "POST",
     });
@@ -108,8 +112,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
   it("shouldn't register a new user with long password", async ({ expect }) => {
     const response = await customFetch(USERS_ENDPOINTS.AUTH.REGISTER, {
       body: JSON.stringify({
-        password:
-          "some very long password above 64 symbols, i don't know how many i need to write, hope it will be enough",
+        password: "a".repeat(MAX_PASSWORD_LENGTH + 1),
         username: "hahavenn",
       }),
       method: "POST",
