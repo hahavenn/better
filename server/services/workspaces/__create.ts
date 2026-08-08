@@ -21,13 +21,26 @@ export default async function (workspaces: WorkspaceDataToCreate[]) {
   };
 
   for (const w of workspaces) {
+    let afterIdWorkspaceNotExist = false;
+    // check for existing workspace with provided afterId in DB
+    if (w.afterId) {
+      // biome-ignore lint/performance/noAwaitInLoops: needed to be checked
+      const isExistResult = await WorkspacesRepository.getById(w.afterId, [
+        "id",
+      ]);
+      if (!isExistResult.data) {
+        afterIdWorkspaceNotExist = true;
+      }
+    }
+
     const workspaceId = v4();
     const createdAt = w.createdAt ?? new Date().toISOString();
 
-    // biome-ignore lint/performance/noAwaitInLoops: for DB operations safety
     const createResult = await WorkspacesRepository.create({
       ...w,
-      afterId: w.afterId ?? lastWorkspaceId ?? null,
+      afterId: afterIdWorkspaceNotExist
+        ? (lastWorkspaceId ?? null)
+        : (w.afterId ?? lastWorkspaceId ?? null),
       createdAt,
       id: workspaceId,
       updatedAt: createdAt,

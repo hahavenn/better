@@ -522,7 +522,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       tempId: "temp_1",
       type: "notes",
       updatedAt: "2026-04-26T15:49:30.472Z",
-      userId: "1",
+      userId: user.id,
       values: [],
     };
 
@@ -604,7 +604,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       tempId: "temp_1",
       type: "notes",
       updatedAt: "123",
-      userId: "1",
+      userId: user.id,
       values: [],
     };
 
@@ -685,8 +685,8 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       progressBar: false,
       tempId: "temp_1",
       type: "notes",
-      updatedAt: "123",
-      userId: "1",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
       values: [],
     };
 
@@ -769,8 +769,8 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       progressBar: false,
       tempId: "temp_1",
       type: "notes",
-      updatedAt: "123",
-      userId: "1",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
       values: [],
     };
 
@@ -803,9 +803,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const toCreate: Omit<WorkspaceDataToCreate, "afterId"> = {
       createdAt: "2026-04-26T15:49:30.472Z",
+      description: "1231",
       id: null,
       name,
-      description: '1231',
       progressBar: false,
       tempId: "temp_1",
       type: "notes",
@@ -843,16 +843,16 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     const name = "create workspace with incorrect afterId";
 
     const toCreate: WorkspaceDataToCreate = {
-      afterId: '1',
+      afterId: "1",
       createdAt: "2026-04-26T15:49:30.472Z",
-      description: '1',
+      description: "1",
       id: null,
       name,
       progressBar: false,
       tempId: "temp_1",
       type: "notes",
-      updatedAt: "123",
-      userId: "1",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
       values: [],
     };
 
@@ -878,6 +878,65 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
 
     expect(isWorkspaceCreated).toBe(false);
+  });
+  it("should create workspace with non-existing afterId and set it to null", async ({
+    expect,
+  }) => {
+    const name =
+      "create workspace with non-existing afterId and set it to null";
+
+    const toCreate: WorkspaceDataToCreate = {
+      afterId: "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
+      createdAt: "2026-04-26T15:49:30.472Z",
+      description: "1",
+      id: null,
+      name,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    const body: WorkspacesCreateResponse = await createResponse.json();
+    expect(createResponse.status).toBe(201);
+
+    expect(body.failed.length).toBe(0);
+    expect(body.success.length).toBe(1);
+    expect(body.success[0]?.id)._toBeUUIDv4();
+    expect(body.success[0]?.tempId).toBe(toCreate.tempId);
+
+    const workspaceId = body.success[0]?.id;
+    if (!workspaceId) {
+      throw new Error("Id of created workspace is undefined");
+    }
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.id, workspaceId));
+    const workspace = workspacesDb[0];
+
+    expect(workspace?.afterId).toBeNull();
+    expect(workspace?.createdAt).toBe(toCreate.createdAt);
+    expect(workspace?.description).toBe(toCreate.description);
+    expect(workspace?.id).toBe(workspaceId);
+    expect(workspace?.name).toBe(toCreate.name);
+    expect(workspace?.progressBar).toBe(toCreate.progressBar);
+    expect(workspace?.type).toBe(toCreate.type);
+    expect(workspace?.updatedAt).toBe(toCreate.updatedAt);
+    expect(workspace?.userId).toBe(toCreate.userId);
   });
 
   it("should create multiple workspaces with set afterId", async ({
