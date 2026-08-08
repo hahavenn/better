@@ -229,4 +229,546 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     expect(isWorkspaceCreated).toBe(false);
   });
+
+  it("shouldn't create workspace without type", async ({ expect }) => {
+    const name = "create workspace without type";
+
+    const toCreate: Omit<WorkspaceDataToCreate, "type"> = {
+      afterId: null,
+      createdAt: "2026-04-26T15:49:30.472Z",
+      description: "Description_1",
+      id: null,
+      name,
+      progressBar: false,
+      tempId: "temp_1",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Incorrect workspace type");
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+  it("shouldn't create workspace with incorrect type", async ({ expect }) => {
+    const name = "create workspace with incorrect type";
+
+    const toCreate: Omit<WorkspaceDataToCreate, "type"> & {
+      type: string;
+    } = {
+      afterId: null,
+      createdAt: "2026-04-26T15:49:30.472Z",
+      description: "Description_1",
+      id: null,
+      name,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "_incorrect_type",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Incorrect workspace type");
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+
+  it("shouldn't create workspace without progressBar", async ({ expect }) => {
+    const name = "create workspace without progressBar";
+
+    const toCreate: Omit<WorkspaceDataToCreate, "progressBar"> = {
+      afterId: null,
+      createdAt: "2026-04-26T15:49:30.472Z",
+      description: "Description_1",
+      id: null,
+      name,
+      tempId: "temp_1",
+      type: "notes",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Workspace progressBar must be boolean",
+    );
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+  it("shouldn't create workspace with incorrect progressBar", async ({
+    expect,
+  }) => {
+    const name = "create workspace with incorrect progressBar";
+
+    const toCreate: Omit<WorkspaceDataToCreate, "progressBar"> & {
+      progressBar: string;
+    } = {
+      afterId: null,
+      createdAt: "2026-04-26T15:49:30.472Z",
+      description: "Description_1",
+      id: null,
+      name,
+      progressBar: "false",
+      tempId: "temp_1",
+      type: "notes",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Workspace progressBar must be boolean",
+    );
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+
+  it("shouldn't create workspace without userId", async ({ expect }) => {
+    const name = "create workspace without userId";
+
+    const toCreate: Omit<WorkspaceDataToCreate, "userId"> = {
+      afterId: null,
+      createdAt: "2026-04-26T15:49:30.472Z",
+      description: "Description_1",
+      id: null,
+      name,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("User's id must be uuid v4 string");
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+  it("shouldn't create workspace with incorrect userId", async ({ expect }) => {
+    const name = "create workspace with incorrect userId";
+
+    const toCreate: WorkspaceDataToCreate = {
+      afterId: null,
+      createdAt: "2026-04-26T15:49:30.472Z",
+      description: "Description_1",
+      id: null,
+      name,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: "1",
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("User's id must be uuid v4 string");
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+
+  it("shouldn't create workspace without createdAt", async ({ expect }) => {
+    const name = "create workspace without createdAt";
+
+    const toCreate: Omit<WorkspaceDataToCreate, "createdAt"> = {
+      afterId: null,
+      userId: user.id,
+      description: "Description_1",
+      id: null,
+      name,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Workspace's createdAt property must be ISO date string");
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+  it("shouldn't create workspace with incorrect createdAt", async ({ expect }) => {
+    const name = "create workspace with incorrect createdAt";
+
+    const toCreate: WorkspaceDataToCreate = {
+      afterId: null,
+      createdAt: "123",
+      description: "Description_1",
+      id: null,
+      name,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: "1",
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Workspace's createdAt property must be ISO date string");
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+
+  it("shouldn't create workspace without updatedAt", async ({ expect }) => {
+    const name = "create workspace without updatedAt";
+
+    const toCreate: Omit<WorkspaceDataToCreate, "updatedAt"> = {
+      afterId: null,
+      userId: user.id,
+      description: "Description_1",
+      id: null,
+      name,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      createdAt: "2026-04-26T15:49:30.472Z",
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Workspace's updatedAt property must be ISO date string");
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+  it("shouldn't create workspace with incorrect updatedAt", async ({ expect }) => {
+    const name = "create workspace with incorrect updatedAt";
+
+    const toCreate: WorkspaceDataToCreate = {
+      afterId: null,
+      updatedAt: "123",
+      description: "Description_1",
+      id: null,
+      name,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      createdAt: "2026-04-26T15:49:30.472Z",
+      userId: "1",
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Workspace's updatedAt property must be ISO date string");
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+
+  it("shouldn't create workspace without name", async ({ expect }) => {
+    const description = "create workspace without name";
+
+    const toCreate: Omit<WorkspaceDataToCreate, "name"> = {
+      afterId: null,
+      userId: user.id,
+      description,
+      id: null,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      createdAt: "2026-04-26T15:49:30.472Z",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Workspace name must be string");
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.description, description));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.description === description);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+  it("shouldn't create workspace with incorrect name", async ({ expect }) => {
+    const description = "create workspace with incorrect name";
+
+    const toCreate: Omit<WorkspaceDataToCreate, "name"> & { name: number } = {
+      afterId: null,
+      updatedAt: "123",
+      description,
+      id: null,
+      name: 1,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      createdAt: "2026-04-26T15:49:30.472Z",
+      userId: "1",
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Workspace name must be string");
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.description, description));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.description === description);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+
+  it("shouldn't create workspace without description", async ({ expect }) => {
+    const name = "create workspace without description";
+
+    const toCreate: Omit<WorkspaceDataToCreate, "description"> = {
+      afterId: null,
+      userId: user.id,
+      name,
+      id: null,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      createdAt: "2026-04-26T15:49:30.472Z",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Workspace description must be string");
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+  it("shouldn't create workspace with incorrect description", async ({ expect }) => {
+    const name = "create workspace with incorrect description";
+
+    const toCreate: Omit<WorkspaceDataToCreate, "description"> & { description: number } = {
+      afterId: null,
+      updatedAt: "123",
+      name,
+      id: null,
+      description: 1,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      createdAt: "2026-04-26T15:49:30.472Z",
+      userId: "1",
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Workspace description must be string");
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
 });
