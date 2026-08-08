@@ -938,7 +938,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(workspace?.updatedAt).toBe(toCreate.updatedAt);
     expect(workspace?.userId).toBe(toCreate.userId);
   });
-  it("should create multiple workspaces with set afterId", async ({
+  it("should create multiple workspaces in one request with set afterId", async ({
     expect,
   }) => {
     const toCreate: WorkspaceDataToCreate[] = [
@@ -1027,5 +1027,76 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(workspace_2.type).toBe(toCreate[1]?.type);
     expect(workspace_2.updatedAt).toBe(toCreate[1]?.updatedAt);
     expect(workspace_2.userId).toBe(toCreate[1]?.userId);
+
+    expect(workspace_1.id).not.toBe(workspace_2.id)
+  });
+  it("should create multiple workspaces in two requests with set afterId", async ({
+    expect,
+  }) => {
+    const toCreate: WorkspaceDataToCreate[] = [
+      {
+        afterId: null,
+        createdAt: "2026-04-26T15:49:30.472Z",
+        description: "Description_1",
+        id: null,
+        name: "Name_1",
+        progressBar: false,
+        tempId: "temp_1",
+        type: "notes",
+        updatedAt: "2026-04-26T15:49:30.472Z",
+        userId: user.id,
+        values: [],
+      },
+      {
+        afterId: null,
+        createdAt: "2026-04-26T15:49:30.472Z",
+        description: "Description_1",
+        id: null,
+        name: "Name_1",
+        progressBar: false,
+        tempId: "temp_2",
+        type: "notes",
+        updatedAt: "2026-04-26T15:49:30.472Z",
+        userId: user.id,
+        values: [],
+      },
+    ];
+
+    const createResponse_1 = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([toCreate[0]]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    const body_1: WorkspacesCreateResponse = await createResponse_1.json();
+    const workspaceId_1 = body_1.success[0]?.id;
+    if (!(workspaceId_1)) {
+      throw new Error("WorkspaceId not defined");
+    }
+
+    const createResponse_2 = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([{...toCreate[1], afterId: workspaceId_1 }]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    const body_2: WorkspacesCreateResponse = await createResponse_2.json();
+    const workspaceId_2 = body_2.success[0]?.id;
+    if (!(workspaceId_2)) {
+      throw new Error("WorkspaceId not defined");
+    }
+
+    const workspacesDb_2 = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.id, workspaceId_2));
+    const workspace_2 = workspacesDb_2[0];
+
+    expect(workspace_2?.afterId).toBe(workspaceId_1)
+    expect(workspaceId_1).not.toBe(workspaceId_2)
   });
 });
