@@ -46,7 +46,13 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
   }
 
   async function expectWorkspaceNotCreated(
-    where: { name: string } | { description: string },
+    where:
+      | {
+          name: string;
+        }
+      | {
+          description: string;
+        },
   ) {
     const workspacesDb = await db
       .select()
@@ -213,7 +219,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(401);
     expect(createResponse.statusText).toBe("Unauthorized");
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
 
   it("shouldn't create workspace without type", async ({ expect }) => {
@@ -236,7 +244,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Incorrect workspace type");
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
   it("shouldn't create workspace with incorrect type", async ({ expect }) => {
     const name = "create workspace with incorrect type";
@@ -261,7 +271,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Incorrect workspace type");
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
 
   it("shouldn't create workspace without progressBar", async ({ expect }) => {
@@ -286,7 +298,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace progressBar must be boolean",
     );
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
   it("shouldn't create workspace with incorrect progressBar", async ({
     expect,
@@ -315,7 +329,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace progressBar must be boolean",
     );
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
 
   it("shouldn't create workspace without userId", async ({ expect }) => {
@@ -338,7 +354,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("User's id must be uuid v4 string");
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
   it("shouldn't create workspace with incorrect userId", async ({ expect }) => {
     const name = "create workspace with incorrect userId";
@@ -361,7 +379,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("User's id must be uuid v4 string");
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
 
   it("shouldn't create workspace without createdAt", async ({ expect }) => {
@@ -386,7 +406,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's createdAt property must be ISO date string",
     );
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
   it("shouldn't create workspace with incorrect createdAt", async ({
     expect,
@@ -413,7 +435,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's createdAt property must be ISO date string",
     );
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
 
   it("shouldn't create workspace without updatedAt", async ({ expect }) => {
@@ -438,7 +462,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's updatedAt property must be ISO date string",
     );
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
   it("shouldn't create workspace with incorrect updatedAt", async ({
     expect,
@@ -465,7 +491,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's updatedAt property must be ISO date string",
     );
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
 
   it("shouldn't create workspace without name", async ({ expect }) => {
@@ -488,7 +516,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Workspace name must be string");
 
-    await expectWorkspaceNotCreated({ description });
+    await expectWorkspaceNotCreated({
+      description,
+    });
   });
   it("shouldn't create workspace with incorrect name", async ({ expect }) => {
     const description = "create workspace with incorrect name";
@@ -513,7 +543,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Workspace name must be string");
 
-    await expectWorkspaceNotCreated({ description });
+    await expectWorkspaceNotCreated({
+      description,
+    });
   });
 
   it("shouldn't create workspace without description", async ({ expect }) => {
@@ -538,7 +570,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace description must be string",
     );
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
   it("shouldn't create workspace with incorrect description", async ({
     expect,
@@ -567,7 +601,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace description must be string",
     );
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
 
   it("shouldn't create workspace without afterId", async ({ expect }) => {
@@ -592,7 +628,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's afterId must be uuid v4 string or null",
     );
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
   it("shouldn't create workspace with incorrect afterId", async ({
     expect,
@@ -619,7 +657,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's afterId must be uuid v4 string or null",
     );
 
-    await expectWorkspaceNotCreated({ name });
+    await expectWorkspaceNotCreated({
+      name,
+    });
   });
   it("should create workspace with non-existing afterId and set it to null", async ({
     expect,
