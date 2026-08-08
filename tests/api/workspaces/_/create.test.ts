@@ -473,7 +473,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const toCreate: Omit<WorkspaceDataToCreate, "createdAt"> = {
       afterId: null,
-      userId: user.id,
       description: "Description_1",
       id: null,
       name,
@@ -481,6 +480,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       tempId: "temp_1",
       type: "notes",
       updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
       values: [],
     };
 
@@ -495,7 +495,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     });
 
     expect(createResponse.status).toBe(400);
-    expect(createResponse.statusText).toBe("Workspace's createdAt property must be ISO date string");
+    expect(createResponse.statusText).toBe(
+      "Workspace's createdAt property must be ISO date string",
+    );
 
     const workspacesDb = await db
       .select()
@@ -505,7 +507,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     expect(isWorkspaceCreated).toBe(false);
   });
-  it("shouldn't create workspace with incorrect createdAt", async ({ expect }) => {
+  it("shouldn't create workspace with incorrect createdAt", async ({
+    expect,
+  }) => {
     const name = "create workspace with incorrect createdAt";
 
     const toCreate: WorkspaceDataToCreate = {
@@ -533,7 +537,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     });
 
     expect(createResponse.status).toBe(400);
-    expect(createResponse.statusText).toBe("Workspace's createdAt property must be ISO date string");
+    expect(createResponse.statusText).toBe(
+      "Workspace's createdAt property must be ISO date string",
+    );
 
     const workspacesDb = await db
       .select()
@@ -549,14 +555,14 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const toCreate: Omit<WorkspaceDataToCreate, "updatedAt"> = {
       afterId: null,
-      userId: user.id,
+      createdAt: "2026-04-26T15:49:30.472Z",
       description: "Description_1",
       id: null,
       name,
       progressBar: false,
       tempId: "temp_1",
       type: "notes",
-      createdAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
       values: [],
     };
 
@@ -571,7 +577,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     });
 
     expect(createResponse.status).toBe(400);
-    expect(createResponse.statusText).toBe("Workspace's updatedAt property must be ISO date string");
+    expect(createResponse.statusText).toBe(
+      "Workspace's updatedAt property must be ISO date string",
+    );
 
     const workspacesDb = await db
       .select()
@@ -581,19 +589,21 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     expect(isWorkspaceCreated).toBe(false);
   });
-  it("shouldn't create workspace with incorrect updatedAt", async ({ expect }) => {
+  it("shouldn't create workspace with incorrect updatedAt", async ({
+    expect,
+  }) => {
     const name = "create workspace with incorrect updatedAt";
 
     const toCreate: WorkspaceDataToCreate = {
       afterId: null,
-      updatedAt: "123",
+      createdAt: "2026-04-26T15:49:30.472Z",
       description: "Description_1",
       id: null,
       name,
       progressBar: false,
       tempId: "temp_1",
       type: "notes",
-      createdAt: "2026-04-26T15:49:30.472Z",
+      updatedAt: "123",
       userId: "1",
       values: [],
     };
@@ -609,7 +619,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     });
 
     expect(createResponse.status).toBe(400);
-    expect(createResponse.statusText).toBe("Workspace's updatedAt property must be ISO date string");
+    expect(createResponse.statusText).toBe(
+      "Workspace's updatedAt property must be ISO date string",
+    );
 
     const workspacesDb = await db
       .select()
@@ -625,14 +637,14 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const toCreate: Omit<WorkspaceDataToCreate, "name"> = {
       afterId: null,
-      userId: user.id,
+      createdAt: "2026-04-26T15:49:30.472Z",
       description,
       id: null,
       progressBar: false,
       tempId: "temp_1",
       type: "notes",
-      createdAt: "2026-04-26T15:49:30.472Z",
       updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
       values: [],
     };
 
@@ -653,23 +665,27 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       .select()
       .from(workspacesTable)
       .where(eq(workspacesTable.description, description));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.description === description);
+    const isWorkspaceCreated = workspacesDb.some(
+      (w) => w.description === description,
+    );
 
     expect(isWorkspaceCreated).toBe(false);
   });
   it("shouldn't create workspace with incorrect name", async ({ expect }) => {
     const description = "create workspace with incorrect name";
 
-    const toCreate: Omit<WorkspaceDataToCreate, "name"> & { name: number } = {
+    const toCreate: Omit<WorkspaceDataToCreate, "name"> & {
+      name: number;
+    } = {
       afterId: null,
-      updatedAt: "123",
+      createdAt: "2026-04-26T15:49:30.472Z",
       description,
       id: null,
       name: 1,
       progressBar: false,
       tempId: "temp_1",
       type: "notes",
-      createdAt: "2026-04-26T15:49:30.472Z",
+      updatedAt: "123",
       userId: "1",
       values: [],
     };
@@ -691,7 +707,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       .select()
       .from(workspacesTable)
       .where(eq(workspacesTable.description, description));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.description === description);
+    const isWorkspaceCreated = workspacesDb.some(
+      (w) => w.description === description,
+    );
 
     expect(isWorkspaceCreated).toBe(false);
   });
@@ -701,14 +719,14 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const toCreate: Omit<WorkspaceDataToCreate, "description"> = {
       afterId: null,
-      userId: user.id,
-      name,
+      createdAt: "2026-04-26T15:49:30.472Z",
       id: null,
+      name,
       progressBar: false,
       tempId: "temp_1",
       type: "notes",
-      createdAt: "2026-04-26T15:49:30.472Z",
       updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
       values: [],
     };
 
@@ -723,7 +741,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     });
 
     expect(createResponse.status).toBe(400);
-    expect(createResponse.statusText).toBe("Workspace description must be string");
+    expect(createResponse.statusText).toBe(
+      "Workspace description must be string",
+    );
 
     const workspacesDb = await db
       .select()
@@ -733,19 +753,23 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     expect(isWorkspaceCreated).toBe(false);
   });
-  it("shouldn't create workspace with incorrect description", async ({ expect }) => {
+  it("shouldn't create workspace with incorrect description", async ({
+    expect,
+  }) => {
     const name = "create workspace with incorrect description";
 
-    const toCreate: Omit<WorkspaceDataToCreate, "description"> & { description: number } = {
+    const toCreate: Omit<WorkspaceDataToCreate, "description"> & {
+      description: number;
+    } = {
       afterId: null,
-      updatedAt: "123",
-      name,
-      id: null,
+      createdAt: "2026-04-26T15:49:30.472Z",
       description: 1,
+      id: null,
+      name,
       progressBar: false,
       tempId: "temp_1",
       type: "notes",
-      createdAt: "2026-04-26T15:49:30.472Z",
+      updatedAt: "123",
       userId: "1",
       values: [],
     };
@@ -761,7 +785,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     });
 
     expect(createResponse.status).toBe(400);
-    expect(createResponse.statusText).toBe("Workspace description must be string");
+    expect(createResponse.statusText).toBe(
+      "Workspace description must be string",
+    );
 
     const workspacesDb = await db
       .select()
