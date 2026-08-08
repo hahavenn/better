@@ -798,6 +798,88 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(isWorkspaceCreated).toBe(false);
   });
 
+  it("shouldn't create workspace without afterId", async ({ expect }) => {
+    const name = "create workspace without afterId";
+
+    const toCreate: Omit<WorkspaceDataToCreate, "afterId"> = {
+      createdAt: "2026-04-26T15:49:30.472Z",
+      id: null,
+      name,
+      description: '1231',
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      userId: user.id,
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Workspace's afterId must be uuid v4 string or null",
+    );
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+  it("shouldn't create workspace with incorrect afterId", async ({
+    expect,
+  }) => {
+    const name = "create workspace with incorrect afterId";
+
+    const toCreate: WorkspaceDataToCreate = {
+      afterId: '1',
+      createdAt: "2026-04-26T15:49:30.472Z",
+      description: '1',
+      id: null,
+      name,
+      progressBar: false,
+      tempId: "temp_1",
+      type: "notes",
+      updatedAt: "123",
+      userId: "1",
+      values: [],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Workspace's afterId must be uuid v4 string or null",
+    );
+
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.name, name));
+    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
+
+    expect(isWorkspaceCreated).toBe(false);
+  });
+
   it("should create multiple workspaces with set afterId", async ({
     expect,
   }) => {
