@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { beforeAll, describe, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
 import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces.js";
@@ -45,6 +45,28 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     };
   }
 
+  async function expectWorkspaceNotCreated(
+    where: { name: string } | { description: string },
+  ) {
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(
+        "name" in where
+          ? eq(workspacesTable.name, where.name)
+          : eq(workspacesTable.description, where.description),
+      );
+    expect(workspacesDb).toHaveLength(0);
+  }
+
+  async function getWorkspaceById(id: string) {
+    const workspacesDb = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.id, id));
+    return workspacesDb[0];
+  }
+
   it("should create workspace with tempId", async ({ expect }) => {
     const toCreate = createWorkspaceData({
       tempId: "temp_1",
@@ -73,11 +95,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("Id of created workspace is undefined");
     }
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.id, workspaceId));
-    const workspace = workspacesDb[0];
+    const workspace = await getWorkspaceById(workspaceId);
 
     expect(workspace?.afterId).toBeNull();
     expect(workspace?.createdAt).toBe(toCreate.createdAt);
@@ -115,11 +133,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("Id of created workspace is undefined");
     }
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.id, workspaceId));
-    const workspace = workspacesDb[0];
+    const workspace = await getWorkspaceById(workspaceId);
 
     expect(workspace?.afterId).toBeNull();
     expect(workspace?.createdAt).toBe(toCreate.createdAt);
@@ -164,11 +178,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("Id of created workspace is undefined");
     }
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.id, workspaceId));
-    const workspace = workspacesDb[0];
+    const workspace = await getWorkspaceById(workspaceId);
 
     expect(workspace?.afterId).toBeNull();
     expect(workspace?.createdAt)._toBeISODate();
@@ -203,13 +213,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(401);
     expect(createResponse.statusText).toBe("Unauthorized");
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
 
   it("shouldn't create workspace without type", async ({ expect }) => {
@@ -232,13 +236,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Incorrect workspace type");
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
   it("shouldn't create workspace with incorrect type", async ({ expect }) => {
     const name = "create workspace with incorrect type";
@@ -263,13 +261,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Incorrect workspace type");
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
 
   it("shouldn't create workspace without progressBar", async ({ expect }) => {
@@ -294,13 +286,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace progressBar must be boolean",
     );
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
   it("shouldn't create workspace with incorrect progressBar", async ({
     expect,
@@ -329,13 +315,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace progressBar must be boolean",
     );
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
 
   it("shouldn't create workspace without userId", async ({ expect }) => {
@@ -358,13 +338,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("User's id must be uuid v4 string");
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
   it("shouldn't create workspace with incorrect userId", async ({ expect }) => {
     const name = "create workspace with incorrect userId";
@@ -387,13 +361,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("User's id must be uuid v4 string");
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
 
   it("shouldn't create workspace without createdAt", async ({ expect }) => {
@@ -418,13 +386,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's createdAt property must be ISO date string",
     );
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
   it("shouldn't create workspace with incorrect createdAt", async ({
     expect,
@@ -451,13 +413,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's createdAt property must be ISO date string",
     );
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
 
   it("shouldn't create workspace without updatedAt", async ({ expect }) => {
@@ -482,13 +438,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's updatedAt property must be ISO date string",
     );
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
   it("shouldn't create workspace with incorrect updatedAt", async ({
     expect,
@@ -515,13 +465,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's updatedAt property must be ISO date string",
     );
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
 
   it("shouldn't create workspace without name", async ({ expect }) => {
@@ -544,15 +488,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Workspace name must be string");
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.description, description));
-    const isWorkspaceCreated = workspacesDb.some(
-      (w) => w.description === description,
-    );
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ description });
   });
   it("shouldn't create workspace with incorrect name", async ({ expect }) => {
     const description = "create workspace with incorrect name";
@@ -577,15 +513,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Workspace name must be string");
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.description, description));
-    const isWorkspaceCreated = workspacesDb.some(
-      (w) => w.description === description,
-    );
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ description });
   });
 
   it("shouldn't create workspace without description", async ({ expect }) => {
@@ -610,13 +538,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace description must be string",
     );
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
   it("shouldn't create workspace with incorrect description", async ({
     expect,
@@ -645,13 +567,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace description must be string",
     );
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
 
   it("shouldn't create workspace without afterId", async ({ expect }) => {
@@ -676,13 +592,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's afterId must be uuid v4 string or null",
     );
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
   it("shouldn't create workspace with incorrect afterId", async ({
     expect,
@@ -709,13 +619,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's afterId must be uuid v4 string or null",
     );
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.name, name));
-    const isWorkspaceCreated = workspacesDb.some((w) => w.name === name);
-
-    expect(isWorkspaceCreated).toBe(false);
+    await expectWorkspaceNotCreated({ name });
   });
   it("should create workspace with non-existing afterId and set it to null", async ({
     expect,
@@ -750,11 +654,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("Id of created workspace is undefined");
     }
 
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.id, workspaceId));
-    const workspace = workspacesDb[0];
+    const workspace = await getWorkspaceById(workspaceId);
 
     expect(workspace?.afterId).toBeNull();
     expect(workspace?.createdAt).toBe(toCreate.createdAt);
@@ -796,16 +696,8 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("WorkspaceId not defined");
     }
 
-    const workspacesDb_1 = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.id, workspaceId_1));
-    const workspace_1 = workspacesDb_1[0];
-    const workspacesDb_2 = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.id, workspaceId_2));
-    const workspace_2 = workspacesDb_2[0];
+    const workspace_1 = await getWorkspaceById(workspaceId_1);
+    const workspace_2 = await getWorkspaceById(workspaceId_2);
     if (!(workspace_1 && workspace_2)) {
       throw new Error("Workspace is undefined");
     }
@@ -881,11 +773,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("WorkspaceId not defined");
     }
 
-    const workspacesDb_2 = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.id, workspaceId_2));
-    const workspace_2 = workspacesDb_2[0];
+    const workspace_2 = await getWorkspaceById(workspaceId_2);
 
     expect(workspace_2?.afterId).toBe(workspaceId_1);
     expect(workspaceId_1).not.toBe(workspaceId_2);
