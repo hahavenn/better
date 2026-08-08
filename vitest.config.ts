@@ -4,10 +4,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     env: {
-      /**
-       * Some jwt secret (similar as in `.env.example`)
-       */
-      JWT_SECRET: "SOME_GENERATED_SECRET",
+      DB_FILE_NAME: "file:dev.db",
       /**
        * Named like this because `process.env` has existing variable for `BASE_URL`
        */
