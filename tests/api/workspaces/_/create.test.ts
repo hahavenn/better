@@ -797,4 +797,95 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     expect(isWorkspaceCreated).toBe(false);
   });
+
+  it("should create multiple workspaces with set afterId", async ({
+    expect,
+  }) => {
+    const toCreate: WorkspaceDataToCreate[] = [
+      {
+        afterId: null,
+        createdAt: "2026-04-26T15:49:30.472Z",
+        description: "Description_1",
+        id: null,
+        name: "Name_1",
+        progressBar: false,
+        tempId: "temp_1",
+        type: "notes",
+        updatedAt: "2026-04-26T15:49:30.472Z",
+        userId: user.id,
+        values: [],
+      },
+      {
+        afterId: null,
+        createdAt: "2026-04-26T15:49:30.472Z",
+        description: "Description_1",
+        id: null,
+        name: "Name_1",
+        progressBar: false,
+        tempId: "temp_2",
+        type: "notes",
+        updatedAt: "2026-04-26T15:49:30.472Z",
+        userId: user.id,
+        values: [],
+      },
+    ];
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify(toCreate),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    const body: WorkspacesCreateResponse = await createResponse.json();
+    expect(createResponse.status).toBe(201);
+
+    expect(body.failed.length).toBe(0);
+    expect(body.success.length).toBe(2);
+    expect(body.success[0]?.id)._toBeUUIDv4();
+    expect(body.success[0]?.tempId).toBe(toCreate[0]?.tempId);
+    expect(body.success[1]?.id)._toBeUUIDv4();
+    expect(body.success[1]?.tempId).toBe(toCreate[1]?.tempId);
+
+    const workspaceId_1 = body.success[0]?.id;
+    const workspaceId_2 = body.success[1]?.id;
+    if (!(workspaceId_1 && workspaceId_2)) {
+      throw new Error("WorkspaceId not defined");
+    }
+
+    const workspacesDb_1 = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.id, workspaceId_1));
+    const workspace_1 = workspacesDb_1[0];
+    const workspacesDb_2 = await db
+      .select()
+      .from(workspacesTable)
+      .where(eq(workspacesTable.id, workspaceId_2));
+    const workspace_2 = workspacesDb_2[0];
+    if (!(workspace_1 && workspace_2)) {
+      throw new Error("Workspace is undefined");
+    }
+
+    expect(workspace_1.afterId).toBeNull();
+    expect(workspace_1.createdAt).toBe(toCreate[0]?.createdAt);
+    expect(workspace_1.description).toBe(toCreate[0]?.description);
+    expect(workspace_1.id).toBe(workspaceId_1);
+    expect(workspace_1.name).toBe(toCreate[0]?.name);
+    expect(workspace_1.progressBar).toBe(toCreate[0]?.progressBar);
+    expect(workspace_1.type).toBe(toCreate[0]?.type);
+    expect(workspace_1.updatedAt).toBe(toCreate[0]?.updatedAt);
+    expect(workspace_1.userId).toBe(toCreate[0]?.userId);
+
+    expect(workspace_2.afterId).toBe(workspace_1?.id);
+    expect(workspace_2.createdAt).toBe(toCreate[1]?.createdAt);
+    expect(workspace_2.description).toBe(toCreate[1]?.description);
+    expect(workspace_2.id).toBe(workspaceId_2);
+    expect(workspace_2.name).toBe(toCreate[1]?.name);
+    expect(workspace_2.progressBar).toBe(toCreate[1]?.progressBar);
+    expect(workspace_2.type).toBe(toCreate[1]?.type);
+    expect(workspace_2.updatedAt).toBe(toCreate[1]?.updatedAt);
+    expect(workspace_2.userId).toBe(toCreate[1]?.userId);
+  });
 });
