@@ -938,7 +938,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(workspace?.updatedAt).toBe(toCreate.updatedAt);
     expect(workspace?.userId).toBe(toCreate.userId);
   });
-
   it("should create multiple workspaces with set afterId", async ({
     expect,
   }) => {
