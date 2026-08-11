@@ -8,7 +8,7 @@ import NoteIdSchema from "./_id";
 /**
  * @see `server/db/schemas/notes/_.ts`
  */
-const NoteBaseSchema = z.object({
+const NoteBaseSchema = z.strictObject({
   afterId: NoteIdSchema.nullable(),
 
   id: NoteIdSchema,

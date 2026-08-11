@@ -3,13 +3,15 @@ import z from "zod";
 import NoteBaseSchema from "./_";
 import NoteValueToCreateSchema from "./values/toCreate";
 
-const NoteToCreateSchema = NoteBaseSchema.extend({
+const NoteToCreateSchema = z.strictObject({
+  ...NoteBaseSchema.shape,
   id: z.null("Id of note to create must be null"),
 
   tempId: z.string().optional(),
 
   values: z.array(
-    NoteValueToCreateSchema.extend({
+    z.strictObject({
+      ...NoteValueToCreateSchema.shape,
       noteId: z.null(),
     }),
     {

@@ -9,7 +9,7 @@ import UserIdSchema from "./_id";
 
 const USERNAME_REGEX = /^[\p{L}\d_-]+$/u;
 
-const UserSchema = z.object({
+const UserSchema = z.strictObject({
   createdAt: z.iso.datetime(
     "User's createdAt property must be ISO date string",
   ),

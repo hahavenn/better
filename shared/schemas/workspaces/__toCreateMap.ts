@@ -6,12 +6,14 @@ import NoteToCreateSchema from "../notes/toCreate.js";
 import WorkspaceToCreateSchema from "./toCreate.js";
 
 const __workspaceToCreateSchemaMap = {
-  [WORKSPACE_TYPES.NOTES]: WorkspaceToCreateSchema.extend({
+  [WORKSPACE_TYPES.NOTES]: z.strictObject({
+    ...WorkspaceToCreateSchema.shape,
     type: z.literal(WORKSPACE_TYPES.NOTES, {
       error: "Invalid workspace type",
     }),
     values: z.array(
-      NoteToCreateSchema.extend({
+      z.strictObject({
+        ...NoteToCreateSchema.shape,
         workspaceId: z.null(),
       }),
       {

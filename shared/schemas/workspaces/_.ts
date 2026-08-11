@@ -12,7 +12,7 @@ import WorkspaceIdSchema from "./_id";
 /**
  * `type` and `values` property must be defined in actual schemas for better schema organization
  */
-const WorkspaceBaseSchema = z.object({
+const WorkspaceBaseSchema = z.strictObject({
   afterId: z
     .uuid({
       error: "Workspace's afterId must be uuid v4 string or null",

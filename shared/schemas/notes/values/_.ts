@@ -7,7 +7,7 @@ import NoteIdSchema from "../_id";
 /**
  * @see `server/db/schemas/notes/values.ts`
  */
-const NoteValueBaseSchema = z.object({
+const NoteValueBaseSchema = z.strictObject({
   canBeComplete: z.boolean("Note value 'canBeComplete' must be boolean"),
 
   complete: z.boolean("Note value 'complete' must be boolean"),
