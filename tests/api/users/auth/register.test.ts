@@ -73,7 +73,9 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
 
     expect(ApiHelper.checkAuth(response)).toBe(false);
     expect(response.status).toBe(422);
-    expect(response.statusText).toBe("Max username length is 20");
+    expect(response.statusText).toBe(
+      `Max username length is ${MAX_USERNAME_LENGTH}`,
+    );
   });
 
   it("shouldn't register a new user with non-string username", async ({
@@ -119,7 +121,9 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
 
     expect(ApiHelper.checkAuth(response)).toBe(false);
     expect(response.status).toBe(422);
-    expect(response.statusText).toBe("Max password length is 64");
+    expect(response.statusText).toBe(
+      `Max password length is ${MAX_PASSWORD_LENGTH}`,
+    );
   });
 
   it("shouldn't register a new user with incorrect body", async ({

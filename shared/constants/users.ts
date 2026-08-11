@@ -10,6 +10,6 @@ export const USERS_ENDPOINTS = {
   ME: `${usersApiPrefix}/me`,
 } as const;
 
-export const MAX_USERNAME_LENGTH = 20;
+export const MAX_USERNAME_LENGTH = 30;
 
 export const MAX_PASSWORD_LENGTH = 64;
