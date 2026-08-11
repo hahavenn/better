@@ -1,6 +1,4 @@
 type SQLiteResultError = {
-  readonly query: string;
-  readonly params: string[];
   readonly cause: {
     readonly code: string;
     readonly rawCode: number;
@@ -10,6 +8,10 @@ type SQLiteResultError = {
 
 /**
  * Checks if provided error is SQLite error
+ *
+ * @description
+ * Works with both `DrizzleQueryError` (where `cause` is `LibsqlError`)
+ * and raw `LibsqlError` (where `cause` is internal `SqliteError`).
  *
  * @param error error to check for SQLite error type
  *
@@ -36,8 +38,6 @@ export default function isSQLiteError(
   const cause = e["cause"] as Record<string, unknown> | undefined;
 
   return [
-    "query" in e && typeof e["query"] === "string",
-    "params" in e && Array.isArray(e["params"]),
     cause !== undefined && typeof cause === "object" && cause !== null,
     cause !== undefined && "code" in cause && typeof cause["code"] === "string",
     cause !== undefined &&

@@ -1,4 +1,4 @@
-import { logger } from "#imports";
+import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbWorkspaceWithUnpreparedValues } from "~~/server/types/workspaces.js";
@@ -27,27 +27,29 @@ export default async function (
   success: true;
 }> {
   try {
-    await db.transaction(async (tx) => {
-      await tx.insert(workspacesTable).values(toCreate);
+    await withDbRetry(() =>
+      db.transaction(async (tx) => {
+        await tx.insert(workspacesTable).values(toCreate);
 
-      if (toCreate.values.length > 0) {
-        const createValuesResult = await {
-          [WORKSPACE_TYPES.NOTES]: () =>
-            NotesRepository.runCreateMultipleWithNotesValuesTransaction(
-              tx,
-              NotesService.prepareToCreate(
-                toCreate.values.map((v) => ({
-                  ...v,
-                  workspaceId: toCreate.id,
-                })),
+        if (toCreate.values.length > 0) {
+          const createValuesResult = await {
+            [WORKSPACE_TYPES.NOTES]: () =>
+              NotesRepository.runCreateMultipleWithNotesValuesTransaction(
+                tx,
+                NotesService.prepareToCreate(
+                  toCreate.values.map((v) => ({
+                    ...v,
+                    workspaceId: toCreate.id,
+                  })),
+                ),
               ),
-            ),
-        }[toCreate.type]();
-        if (createValuesResult.error) {
-          throw createValuesResult.error;
+          }[toCreate.type]();
+          if (createValuesResult.error) {
+            throw createValuesResult.error;
+          }
         }
-      }
-    });
+      }),
+    );
     return {
       data: {
         success: true,
@@ -60,9 +62,31 @@ export default async function (
       };
     }
 
-    logger(error, {
-      type: LOG_TYPES.SQLITE,
-    });
+    if (isSQLiteError(error)) {
+      switch (error.cause.code) {
+        case "SQLITE_BUSY": {
+          return {
+            error: {
+              code: CustomError.codes.RETRY,
+              message: "Try again later",
+            },
+          };
+        }
+        default: {
+          logger(error.cause.code, {
+            type: LOG_TYPES.SQLITE,
+          });
+          return {
+            error: {
+              code: CustomError.codes.FATAL,
+              message: "Fatal",
+            },
+          };
+        }
+      }
+    }
+
+    logger(error);
     return {
       error: {
         code: CustomError.codes.FATAL,

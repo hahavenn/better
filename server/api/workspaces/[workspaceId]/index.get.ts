@@ -7,6 +7,8 @@ import {
 
 import type { WorkspacesGetFullResponse } from "~~/shared/apiResponses/workspaces/getFull.js";
 
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.js";
 import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
@@ -70,7 +72,8 @@ export default defineEventHandler({
     const getWorkspaceResult = await WorkspacesService.getFullById(workspaceId);
     if (getWorkspaceResult.error) {
       throw createError({
-        status: 500,
+        status:
+          getWorkspaceResult.error.code === CustomError.codes.RETRY ? 503 : 500,
         statusText: getWorkspaceResult.error.message,
       });
     }

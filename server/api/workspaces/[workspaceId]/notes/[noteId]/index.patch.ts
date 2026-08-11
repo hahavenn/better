@@ -6,6 +6,8 @@ import {
   setResponseStatus,
 } from "#imports";
 
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import NotesValidator from "~~/shared/validators/notes/index.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
@@ -73,7 +75,7 @@ export default defineEventHandler({
     const updateResult = await NotesService.updateById(noteId, toUpdate);
     if (updateResult.error) {
       throw createError({
-        status: 500,
+        status: updateResult.error.code === CustomError.codes.RETRY ? 503 : 500,
         statusText: updateResult.error.message,
       });
     }

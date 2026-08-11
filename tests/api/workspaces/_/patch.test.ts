@@ -62,7 +62,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.name).toBe(nameAfter);
     expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
     expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
+    expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should return 400 with non-string name", async ({ expect }) => {
@@ -172,7 +172,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.name).toBe(workspaceBefore.name);
     expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
     expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
+    expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should return 400 with non-string description", async ({ expect }) => {
@@ -281,7 +281,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.name).toBe(workspaceBefore.name);
     expect(workspaceAfter.progressBar).toBe(progressBarAfter);
     expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
+    expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should return 400 with non-boolean progressBar", async ({ expect }) => {
@@ -355,7 +355,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.name).toBe(workspaceBefore.name);
     expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
     expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
+    expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should return 400 with invalid afterId", async ({ expect }) => {
@@ -589,7 +589,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.description).toBe(toUpdate.description);
     expect(workspaceAfter.id).toBe(workspaceBefore.id);
     expect(workspaceAfter.name).toBe(toUpdate.name);
-    expect(workspaceAfter.progressBar).toBe(toUpdate.afterId);
+    expect(workspaceAfter.progressBar).toBe(toUpdate.progressBar);
     expect(workspaceAfter.type).toBe(workspaceBefore.type);
     expect(workspaceAfter.updatedAt).toBe(toUpdate.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);

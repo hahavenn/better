@@ -1,4 +1,4 @@
-import { isSQLiteError, logger } from "#imports";
+import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { DbNote } from "~~/server/types/notes.js";
 import type { RepositoryResult } from "~~/server/types/repository.js";
@@ -29,7 +29,7 @@ export default async function (
   const { notes, notesValues } = toCreate;
 
   try {
-    await tx.insert(notesTable).values(notes);
+    await withDbRetry(() => tx.insert(notesTable).values(notes));
     if (notesValues.length > 0) {
       const notesValuesTransaction =
         await NotesValuesRepository.runCreateMultipleTransaction(
@@ -55,6 +55,9 @@ export default async function (
 
     if (isSQLiteError(error)) {
       switch (error.cause.code) {
+        case "SQLITE_BUSY": {
+          throw error;
+        }
         default: {
           logger(error.cause.code, {
             type: LOG_TYPES.SQLITE,

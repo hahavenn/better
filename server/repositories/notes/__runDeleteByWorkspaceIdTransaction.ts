@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { isSQLiteError, logger } from "#imports";
+import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { Transaction } from "~~/server/types/transaction.js";
@@ -23,12 +23,14 @@ export default async function (
   success: true;
 }> {
   try {
-    const deletedIds = await tx
-      .delete(notesTable)
-      .where(eq(notesTable.workspaceId, workspaceId))
-      .returning({
-        id: notesTable.id,
-      });
+    const deletedIds = await withDbRetry(() =>
+      tx
+        .delete(notesTable)
+        .where(eq(notesTable.workspaceId, workspaceId))
+        .returning({
+          id: notesTable.id,
+        }),
+    );
 
     // Remove all relative notesValues
     for (const d of deletedIds) {
@@ -56,6 +58,9 @@ export default async function (
 
     if (isSQLiteError(error)) {
       switch (error.cause.code) {
+        case "SQLITE_BUSY": {
+          throw error;
+        }
         default: {
           logger(error.cause.code, {
             type: LOG_TYPES.SQLITE,

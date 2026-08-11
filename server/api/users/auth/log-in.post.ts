@@ -84,6 +84,12 @@ export default defineEventHandler({
         statusText: findAuthUserFieldsResult.error.message,
       });
     }
+    if (findAuthUserFieldsResult.error?.code === CustomError.codes.RETRY) {
+      throw createError({
+        status: 503,
+        statusText: findAuthUserFieldsResult.error.message,
+      });
+    }
     if (findAuthUserFieldsResult.error?.code === "fatal") {
       throw createError({
         status: 500,

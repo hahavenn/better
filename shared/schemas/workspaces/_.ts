@@ -26,7 +26,6 @@ const WorkspaceBaseSchema = z.strictObject({
 
   description: z
     .string("Workspace description must be string")
-    .max(MAX_WORKSPACE_DESCRIPTION)
     .refine((d) => d.length <= MAX_WORKSPACE_DESCRIPTION, {
       error: `Max workspace description length is ${MAX_WORKSPACE_DESCRIPTION}`,
     })
@@ -36,7 +35,6 @@ const WorkspaceBaseSchema = z.strictObject({
 
   name: z
     .string("Workspace name must be string")
-    .max(MAX_WORKSPACE_NAME)
     .refine((n) => n.length <= MAX_WORKSPACE_NAME, {
       error: `Max workspace name length is ${MAX_WORKSPACE_NAME}`,
     })
