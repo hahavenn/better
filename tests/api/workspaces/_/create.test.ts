@@ -46,9 +46,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(body.success[0]?.tempId).toBe(toCreate.tempId);
 
     const workspaceId = body.success[0]?.id;
-    if (!workspaceId) {
-      throw new Error("Id of created workspace is undefined");
-    }
 
     const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -84,9 +81,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(body.success[0]?.id)._toBeUUIDv4();
 
     const workspaceId = body.success[0]?.id;
-    if (!workspaceId) {
-      throw new Error("Id of created workspace is undefined");
-    }
 
     const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -129,9 +123,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(body.success[0]?.id)._toBeUUIDv4();
 
     const workspaceId = body.success[0]?.id;
-    if (!workspaceId) {
-      throw new Error("Id of created workspace is undefined");
-    }
 
     const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -651,9 +642,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(body.success[0]?.id)._toBeUUIDv4();
 
     const workspaceId = body.success[0]?.id;
-    if (!workspaceId) {
-      throw new Error("Id of created workspace is undefined");
-    }
 
     const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -748,9 +736,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const body_1: WorkspacesCreateResponse = await createResponse_1.json();
     const workspaceId_1 = body_1.success[0]?.id;
-    if (!workspaceId_1) {
-      throw new Error("WorkspaceId not defined");
-    }
 
     const createResponse_2 = await ApiHelper.fetch(
       WORKSPACES_ENDPOINTS.CREATE,
@@ -770,9 +755,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const body_2: WorkspacesCreateResponse = await createResponse_2.json();
     const workspaceId_2 = body_2.success[0]?.id;
-    if (!workspaceId_2) {
-      throw new Error("WorkspaceId not defined");
-    }
 
     const workspace_2 = await WorkspacesHelper.getByIdFromDb(workspaceId_2);
 

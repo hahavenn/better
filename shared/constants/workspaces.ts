@@ -21,7 +21,8 @@ const workspacesApiPrefix = `/${API_PREFIX}/workspaces`;
 export const WORKSPACES_ENDPOINTS = {
   CREATE: `${workspacesApiPrefix}`,
   GET: `${workspacesApiPrefix}`,
-  GET_FULL(workspaceId: WorkspaceBase["id"]) {
-    return `${workspacesApiPrefix}/${workspaceId}`;
-  },
+  GET_FULL: (workspaceId: WorkspaceBase["id"]) =>
+    `${workspacesApiPrefix}/${workspaceId}`,
+  PATCH: (workspaceId: WorkspaceBase["id"]) =>
+    `${workspacesApiPrefix}/${workspaceId}`,
 };
