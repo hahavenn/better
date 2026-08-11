@@ -31,11 +31,11 @@ export default defineConfig({
       }),
       {
         test: {
-          fileParallelism: false,
           alias: {
             "~~/": new URL("./", import.meta.url).pathname,
           },
           environment: "node",
+          fileParallelism: false,
           globalSetup: [
             "./tests/setup/api.ts",
           ],

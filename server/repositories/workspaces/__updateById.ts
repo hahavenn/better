@@ -30,11 +30,7 @@ export default async function (
       db
         .update(workspacesTable)
         .set(toUpdate)
-        .where(eq(workspacesTable.id, id))
-        .returning({
-          id: workspacesTable.id,
-        })
-        .then((r) => r[0]),
+        .where(eq(workspacesTable.id, id)),
     );
 
     return {

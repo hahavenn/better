@@ -24,14 +24,7 @@ export default async function (
 }> {
   try {
     await withDbRetry(() =>
-      db
-        .update(notesTable)
-        .set(toUpdate)
-        .where(eq(notesTable.id, id))
-        .returning({
-          id: notesTable.id,
-        })
-        .then((r) => r[0]),
+      db.update(notesTable).set(toUpdate).where(eq(notesTable.id, id)),
     );
 
     return {

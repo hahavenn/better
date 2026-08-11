@@ -27,11 +27,7 @@ export default async function (
       db
         .update(notesValuesTable)
         .set(toUpdate)
-        .where(eq(notesValuesTable.id, id))
-        .returning({
-          id: notesValuesTable.id,
-        })
-        .then((r) => r[0]),
+        .where(eq(notesValuesTable.id, id)),
     );
 
     return {
