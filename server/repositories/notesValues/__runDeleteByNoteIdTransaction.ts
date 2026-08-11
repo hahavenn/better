@@ -38,7 +38,7 @@ export default async function (
     }
 
     if (isSQLiteError(error)) {
-      switch (error.cause.сode) {
+      switch (error.cause.code) {
         default: {
           logger(error.cause.code, {
             type: LOG_TYPES.SQLITE,
