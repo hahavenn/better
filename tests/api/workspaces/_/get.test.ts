@@ -156,4 +156,26 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
     expect(response.status).toBe(400);
     expect(response.statusText).toBe("Invalid workspace type");
   });
+
+  it("should return 400 with unexpected query parameter", async ({
+    expect,
+  }) => {
+    const { Cookie } = await UsersHelper.register({
+      password: "get_workspace_unexpected",
+      username: "get_workspace_unexpected",
+    });
+
+    const response = await ApiHelper.fetch(
+      `${WORKSPACES_ENDPOINTS.GET}?type=notes&foo=bar`,
+      {
+        headers: {
+          Cookie,
+        },
+        method: "GET",
+      },
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.statusText).toBe('Unrecognized key: "foo"');
+  });
 });

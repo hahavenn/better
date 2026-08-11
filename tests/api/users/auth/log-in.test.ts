@@ -142,6 +142,20 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
     );
   });
 
+  it("shouldn't log in user with unexpected property", async ({ expect }) => {
+    const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
+      body: JSON.stringify({
+        ...userToLogIn,
+        unexpectedProperty: "unexpected",
+      }),
+      method: "POST",
+    });
+
+    expect(ApiHelper.checkAuth(response)).toBe(false);
+    expect(response.status).toBe(422);
+    expect(response.statusText).toBe('Unrecognized key: "unexpectedProperty"');
+  });
+
   it("shouldn't log in user with incorrect body", async ({ expect }) => {
     const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: JSON.stringify(123),

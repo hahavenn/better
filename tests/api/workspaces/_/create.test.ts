@@ -779,4 +779,36 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(workspace_2?.afterId).toBe(workspaceId_1);
     expect(workspaceId_1).not.toBe(workspaceId_2);
   });
+
+  it("shouldn't create workspace with unexpected property", async ({
+    expect,
+  }) => {
+    const name = "create workspace with unexpected property";
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name,
+      }),
+      unexpectedProperty: "unexpected",
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      'Unrecognized key: "unexpectedProperty"',
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name,
+    });
+  });
 });

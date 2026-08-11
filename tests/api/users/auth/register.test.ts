@@ -126,6 +126,23 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
     );
   });
 
+  it("shouldn't register a new user with unexpected property", async ({
+    expect,
+  }) => {
+    const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.REGISTER, {
+      body: JSON.stringify({
+        password: "qwerty",
+        unexpectedProperty: "unexpected",
+        username: "hahavenn_unexpected",
+      }),
+      method: "POST",
+    });
+
+    expect(ApiHelper.checkAuth(response)).toBe(false);
+    expect(response.status).toBe(422);
+    expect(response.statusText).toBe('Unrecognized key: "unexpectedProperty"');
+  });
+
   it("shouldn't register a new user with incorrect body", async ({
     expect,
   }) => {
