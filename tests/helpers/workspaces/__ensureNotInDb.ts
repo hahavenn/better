@@ -1,5 +1,7 @@
 import { eq } from "drizzle-orm";
 
+import type { WorkspaceBase } from "~~/shared/types/workspaces.js";
+
 import { workspacesTable } from "~~/server/db/schemas/workspaces.js";
 
 import db from "~~/server/db/index.js";
@@ -10,10 +12,10 @@ import db from "~~/server/db/index.js";
 export default async function (
   where:
     | {
-        name: string;
+        name: NonNullable<WorkspaceBase["name"]>;
       }
     | {
-        description: string;
+        description: NonNullable<WorkspaceBase["description"]>;
       },
 ) {
   const workspacesDb = await db

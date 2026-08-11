@@ -3,6 +3,7 @@ import __createBaseData from "./__createBaseData.js";
 import __ensureNotInDb from "./__ensureNotInDb.js";
 import __get from "./__get.js";
 import __getById from "./__getById.js";
+import __getByIdFromDb from "./__getByIdFromDb.js";
 
 const WorkspacesHelper = {
   create: __create,
@@ -10,5 +11,6 @@ const WorkspacesHelper = {
   ensureNotInDb: __ensureNotInDb,
   get: __get,
   getById: __getById,
+  getByIdFromDb: __getByIdFromDb,
 };
 export default WorkspacesHelper;

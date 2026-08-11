@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import { beforeAll, describe, it } from "vitest";
 
 import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
@@ -8,10 +7,6 @@ import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
 import ApiHelper from "../../../helpers/api/index.js";
 import UsersHelper from "../../../helpers/users/index.js";
 import WorkspacesHelper from "../../../helpers/workspaces/index.js";
-
-import { workspacesTable } from "~~/server/db/schemas/workspaces.js";
-
-import db from "~~/server/db/index.js";
 
 describe(WORKSPACES_ENDPOINTS.CREATE, () => {
   let user: Awaited<ReturnType<typeof UsersHelper.register>>["user"];
@@ -26,14 +21,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     user = u;
     Cookie = c;
   });
-
-  async function getWorkspaceById(id: string) {
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(eq(workspacesTable.id, id));
-    return workspacesDb[0];
-  }
 
   it("should create workspace with tempId", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(user.id, {
@@ -63,7 +50,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("Id of created workspace is undefined");
     }
 
-    const workspace = await getWorkspaceById(workspaceId);
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
     expect(workspace?.afterId).toBeNull();
     expect(workspace?.createdAt).toBe(toCreate.createdAt);
@@ -101,7 +88,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("Id of created workspace is undefined");
     }
 
-    const workspace = await getWorkspaceById(workspaceId);
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
     expect(workspace?.afterId).toBeNull();
     expect(workspace?.createdAt).toBe(toCreate.createdAt);
@@ -146,7 +133,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("Id of created workspace is undefined");
     }
 
-    const workspace = await getWorkspaceById(workspaceId);
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
     expect(workspace?.afterId).toBeNull();
     expect(workspace?.createdAt)._toBeISODate();
@@ -668,7 +655,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("Id of created workspace is undefined");
     }
 
-    const workspace = await getWorkspaceById(workspaceId);
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
     expect(workspace?.afterId).toBeNull();
     expect(workspace?.createdAt).toBe(toCreate.createdAt);
@@ -710,8 +697,8 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("WorkspaceId not defined");
     }
 
-    const workspace_1 = await getWorkspaceById(workspaceId_1);
-    const workspace_2 = await getWorkspaceById(workspaceId_2);
+    const workspace_1 = await WorkspacesHelper.getByIdFromDb(workspaceId_1);
+    const workspace_2 = await WorkspacesHelper.getByIdFromDb(workspaceId_2);
     if (!(workspace_1 && workspace_2)) {
       throw new Error("Workspace is undefined");
     }
@@ -787,7 +774,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("WorkspaceId not defined");
     }
 
-    const workspace_2 = await getWorkspaceById(workspaceId_2);
+    const workspace_2 = await WorkspacesHelper.getByIdFromDb(workspaceId_2);
 
     expect(workspace_2?.afterId).toBe(workspaceId_1);
     expect(workspaceId_1).not.toBe(workspaceId_2);
