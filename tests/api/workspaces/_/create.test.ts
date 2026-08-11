@@ -27,28 +27,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     Cookie = c;
   });
 
-  async function expectWorkspaceNotCreated(
-    where:
-      | {
-          name: string;
-        }
-      | {
-          description: string;
-        },
-  ) {
-    const workspacesDb = await db
-      .select()
-      .from(workspacesTable)
-      .where(
-        "name" in where
-          ? eq(workspacesTable.name, where.name)
-          : eq(workspacesTable.description, where.description),
-      );
-    if (workspacesDb.length > 0) {
-      throw new Error("Workspace should not be created");
-    }
-  }
-
   async function getWorkspaceById(id: string) {
     const workspacesDb = await db
       .select()
@@ -203,7 +181,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(401);
     expect(createResponse.statusText).toBe("Unauthorized");
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -228,7 +206,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Incorrect workspace type");
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -255,7 +233,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Incorrect workspace type");
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -285,7 +263,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace progressBar must be boolean",
     );
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -316,7 +294,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace progressBar must be boolean",
     );
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -341,7 +319,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("User's id must be uuid v4 string");
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -366,7 +344,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("User's id must be uuid v4 string");
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -396,7 +374,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's createdAt property must be ISO date string",
     );
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -425,7 +403,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's createdAt property must be ISO date string",
     );
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -455,7 +433,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's updatedAt property must be ISO date string",
     );
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -484,7 +462,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's updatedAt property must be ISO date string",
     );
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -509,7 +487,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Workspace name must be string");
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       description,
     });
   });
@@ -536,7 +514,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Workspace name must be string");
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       description,
     });
   });
@@ -566,7 +544,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace description must be string",
     );
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -597,7 +575,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace description must be string",
     );
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -624,7 +602,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's afterId must be uuid v4 string or null",
     );
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
@@ -653,7 +631,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       "Workspace's afterId must be uuid v4 string or null",
     );
 
-    await expectWorkspaceNotCreated({
+    await WorkspacesHelper.ensureNotInDb({
       name,
     });
   });
