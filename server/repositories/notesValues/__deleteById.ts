@@ -34,7 +34,7 @@ export default async function (id: DbNoteValue["id"]): RepositoryResult<{
     }
 
     if (isSQLiteError(error)) {
-      switch (error.cause.rawCode) {
+      switch (error.cause.сode) {
         default: {
           logger(error.cause.code, {
             type: LOG_TYPES.SQLITE,

@@ -40,8 +40,8 @@ export default async function (toCreate: DbUser): RepositoryResult<DbUser> {
     }
 
     if (isSQLiteError(error)) {
-      switch (error.cause.rawCode) {
-        case 2067: {
+      switch (error.cause.code) {
+        case "SQLITE_CONSTRAINT": {
           return {
             error: {
               code: CustomError.codes.DUPLICATE,
