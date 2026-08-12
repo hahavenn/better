@@ -20,6 +20,8 @@ export const WORKSPACE_TYPES_TUPLE = [
 const workspacesApiPrefix = `/${API_PREFIX}/workspaces`;
 export const WORKSPACES_ENDPOINTS = {
   CREATE: `${workspacesApiPrefix}`,
+  DELETE: (workspaceId: WorkspaceBase["id"]) =>
+    `${workspacesApiPrefix}/${workspaceId}`,
   GET: `${workspacesApiPrefix}`,
   GET_FULL: (workspaceId: WorkspaceBase["id"]) =>
     `${workspacesApiPrefix}/${workspaceId}`,

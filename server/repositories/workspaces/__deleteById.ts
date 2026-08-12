@@ -14,6 +14,7 @@ import { workspacesTable } from "~~/server/db/schemas/workspaces.js";
 import db from "~~/server/db/index.js";
 
 import NotesRepository from "../notes/index.js";
+import __getById from "./__getById.js";
 
 /**
  * Delete workspace by provided id and all related data
@@ -27,7 +28,29 @@ export default async function (
   try {
     await withDbRetry(() =>
       db.transaction(async (tx) => {
-        const deletedData = await tx
+        const getWorkspaceToDeleteResult = await __getById(workspaceId);
+        if (getWorkspaceToDeleteResult.error) {
+          throw getWorkspaceToDeleteResult.error;
+        }
+        const workspaceToDelete = getWorkspaceToDeleteResult.data;
+
+        // For existing workspaces - remove 'afterId' reference for deleted 'afterId'
+        await tx
+          .update(workspacesTable)
+          .set({
+            afterId: workspaceToDelete.afterId,
+          })
+          .where(eq(workspacesTable.afterId, workspaceToDelete.id));
+
+        const valuesDeleteTransactionResult = await {
+          [WORKSPACE_TYPES.NOTES]:
+            NotesRepository.runDeleteByWorkspaceIdTransaction,
+        }[workspaceToDelete.type](tx, workspaceToDelete.id);
+        if (valuesDeleteTransactionResult.error) {
+          throw valuesDeleteTransactionResult.error;
+        }
+
+        await tx
           .delete(workspacesTable)
           .where(eq(workspacesTable.id, workspaceId))
           .returning({
@@ -36,27 +59,6 @@ export default async function (
             type: workspacesTable.type,
           })
           .then((r) => r[0]);
-
-        // Workspace was already deleted
-        if (!deletedData) {
-          return;
-        }
-
-        // For existing workspaces - remove 'afterId' reference for deleted 'afterId'
-        await tx
-          .update(workspacesTable)
-          .set({
-            afterId: deletedData.afterId,
-          })
-          .where(eq(workspacesTable.afterId, deletedData.id));
-
-        const valuesDeleteTransactionResult = await {
-          [WORKSPACE_TYPES.NOTES]:
-            NotesRepository.runDeleteByWorkspaceIdTransaction,
-        }[deletedData.type](tx, deletedData.id);
-        if (valuesDeleteTransactionResult.error) {
-          throw valuesDeleteTransactionResult.error;
-        }
       }),
     );
 

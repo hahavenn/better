@@ -57,6 +57,6 @@ export default defineEventHandler({
       });
     }
 
-    setResponseStatus(event, 200);
+    setResponseStatus(event, 204);
   },
 });

@@ -51,6 +51,13 @@ export default async function (
         .then((r) => r[0]),
     );
 
+    if (!workspace) {
+      throw CustomError.create({
+        code: "notFound",
+        message: "Workspace not found",
+      });
+    }
+
     if (toReturn) {
       return {
         data: workspace as DbWorkspace | undefined,
