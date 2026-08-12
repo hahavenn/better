@@ -6,19 +6,17 @@ import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
 import ApiHelper from "../api/index.js";
 
 /**
- * Create workspace with provided data
+ * Create workspaces with provided data
  *
- * @param workspace to create
+ * @param workspaces array of workspaces to create
  * @param Cookie auth cookies for authenticated request
  */
 export default async function (
-  workspace: WorkspaceDataToCreate,
+  workspaces: WorkspaceDataToCreate[],
   Cookie: string,
 ) {
   const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-    body: JSON.stringify([
-      workspace,
-    ]),
+    body: JSON.stringify(workspaces),
     headers: {
       Cookie,
     },

@@ -22,8 +22,18 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
       name: "workspace_all_2",
     });
 
-    await WorkspacesHelper.create(toCreate_1, Cookie);
-    await WorkspacesHelper.create(toCreate_2, Cookie);
+    await WorkspacesHelper.create(
+      [
+        toCreate_1,
+      ],
+      Cookie,
+    );
+    await WorkspacesHelper.create(
+      [
+        toCreate_2,
+      ],
+      Cookie,
+    );
 
     const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {
       headers: {
@@ -70,8 +80,18 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
       name: "workspace_filtered_2",
     });
 
-    await WorkspacesHelper.create(toCreate_1, Cookie);
-    await WorkspacesHelper.create(toCreate_2, Cookie);
+    await WorkspacesHelper.create(
+      [
+        toCreate_1,
+      ],
+      Cookie,
+    );
+    await WorkspacesHelper.create(
+      [
+        toCreate_2,
+      ],
+      Cookie,
+    );
 
     const response = await ApiHelper.fetch(
       `${WORKSPACES_ENDPOINTS.GET}?type=notes`,
