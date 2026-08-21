@@ -14,7 +14,9 @@ const __workspaceToCreateSchemaMap = {
     values: z.array(
       z.strictObject({
         ...NoteToCreateSchema.shape,
-        workspaceId: z.null(),
+        workspaceId: z.null(
+          "Note's workspaceId must be null when creating note inside workspace",
+        ),
       }),
       {
         error: "Note workspace's values must be notes to create",
