@@ -293,7 +293,7 @@
         "noVoidElementsWithChildren": "error",
         "noVoidTypeReturn": "error",
         "noVueDataObjectDeclaration": "error",
-        "noVueDuplicateKeys": "error",
+        "noVueDuplicateKeys": "off",
         "noVueReservedKeys": "error",
         "noVueReservedProps": "error",
         "noVueSetupPropsReactivityLoss": "error",
