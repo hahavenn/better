@@ -2,7 +2,11 @@ import { beforeAll, describe, it } from "vitest";
 
 import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
 
-import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
+import {
+  MAX_WORKSPACE_DESCRIPTION,
+  MAX_WORKSPACE_NAME,
+  WORKSPACES_ENDPOINTS,
+} from "~~/shared/constants/workspaces.js";
 
 import ApiHelper from "../../../helpers/api/index.js";
 import UsersHelper from "../../../helpers/users/index.js";
@@ -385,7 +389,36 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
   });
+  it("shouldn't create workspace with updatedAt but without createdAt", async ({
+    expect,
+  }) => {
+    const name = "create workspace with updatedAt but without createdAt";
 
+    const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      createdAt: null,
+      name,
+      updatedAt: "2026-04-26T15:49:30.472Z",
+    });
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Cannot specify updatedAt without createdAt",
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name,
+    });
+  });
   it("shouldn't create workspace without updatedAt", async ({ expect }) => {
     const name = "create workspace without updatedAt";
 
@@ -496,6 +529,36 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       description,
     });
   });
+  it("should create workspace with max name length", async ({ expect }) => {
+    const name = "n".repeat(MAX_WORKSPACE_NAME);
+
+    const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      name,
+    });
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    const body: WorkspacesCreateResponse = await createResponse.json();
+    expect(createResponse.status).toBe(201);
+
+    expect(body.failed.length).toBe(0);
+    expect(body.success.length).toBe(1);
+    expect(body.success[0]?.id)._toBeUUIDv4();
+
+    const workspaceId = body.success[0]?.id;
+
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+    expect(workspace.name).toBe(toCreate.name);
+  });
 
   it("shouldn't create workspace without description", async ({ expect }) => {
     const name = "create workspace without description";
@@ -556,6 +619,38 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     await WorkspacesHelper.ensureNotInDb({
       name,
     });
+  });
+  it("should create workspace with max description length", async ({
+    expect,
+  }) => {
+    const description = "d".repeat(MAX_WORKSPACE_DESCRIPTION);
+
+    const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      description,
+    });
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    const body: WorkspacesCreateResponse = await createResponse.json();
+    expect(createResponse.status).toBe(201);
+
+    expect(body.failed.length).toBe(0);
+    expect(body.success.length).toBe(1);
+    expect(body.success[0]?.id)._toBeUUIDv4();
+
+    const workspaceId = body.success[0]?.id;
+
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+    expect(workspace.description).toBe(toCreate.description);
   });
 
   it("shouldn't create workspace without afterId", async ({ expect }) => {
@@ -788,6 +883,38 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(createResponse.statusText).toBe(
       'Unrecognized key: "unexpectedProperty"',
     );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name,
+    });
+  });
+
+  it("shouldn't create workspace with another user's userId", async ({
+    expect,
+  }) => {
+    const { user: foreignUser } = await UsersHelper.register({
+      password: "create_workspace_foreign_user",
+      username: "create_workspace_foreign_user",
+    });
+
+    const name = "create workspace with another user's userId";
+
+    const toCreate = WorkspacesHelper.createBaseData(foreignUser.id, {
+      name,
+    });
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(403);
+    expect(createResponse.statusText).toBe("Forbidden to create");
 
     await WorkspacesHelper.ensureNotInDb({
       name,
