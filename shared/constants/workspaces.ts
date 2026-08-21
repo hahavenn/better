@@ -27,4 +27,4 @@ export const WORKSPACES_ENDPOINTS = {
     `${workspacesApiPrefix}/${workspaceId}`,
   PATCH: (workspaceId: WorkspaceBase["id"]) =>
     `${workspacesApiPrefix}/${workspaceId}`,
-};
+} as const;
