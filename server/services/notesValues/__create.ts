@@ -19,6 +19,7 @@ export default async function (toCreate: NoteValueDataToCreate[]) {
   };
 
   for (const n of toCreate) {
+    // for DB operations safety create one-by-one on loop
     // biome-ignore lint/performance/noAwaitInLoops: for DB operations safety
     const repoResult = await NotesValuesRepository.create(
       __prepareToCreate([

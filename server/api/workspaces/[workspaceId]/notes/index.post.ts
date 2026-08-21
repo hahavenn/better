@@ -60,6 +60,14 @@ export default defineEventHandler({
     await ensureUserOwnWorkspace(userId, workspaceId);
 
     const notes = await readBody(event);
+    // Only array of notes is acceptable
+    if (!Array.isArray(notes)) {
+      throw createError({
+        status: 400,
+        statusText: "Expected data - array of notes to create",
+      });
+    }
+
     const validatedNotesResult = notes?.map((n: unknown) => {
       const noteValidation = NotesValidator.toCreate(n);
       if (!noteValidation.data) {

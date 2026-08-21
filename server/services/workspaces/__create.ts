@@ -36,6 +36,7 @@ export default async function (workspaces: WorkspaceDataToCreate[]) {
     const workspaceId = v4();
     const createdAt = w.createdAt ?? new Date().toISOString();
 
+    // for DB operations safety create one-by-one on loop
     const createResult = await WorkspacesRepository.create({
       ...w,
       afterId: afterIdWorkspaceNotExist

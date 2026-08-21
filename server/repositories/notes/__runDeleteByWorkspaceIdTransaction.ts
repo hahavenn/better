@@ -34,6 +34,7 @@ export default async function (
 
     // Remove all relative notesValues
     for (const d of deletedIds) {
+      // for DB operations safety delete one-by-one on loop
       // biome-ignore lint/performance/noAwaitInLoops: for DB operations safety
       const result = await NotesValuesRepository.runDeleteByNoteIdTransaction(
         tx,
