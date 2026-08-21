@@ -30,6 +30,12 @@ export default function (
     };
   }
 
+  if (parsed.data.updatedAt !== null && parsed.data.createdAt === null) {
+    return {
+      error: "Cannot specify updatedAt without createdAt",
+    };
+  }
+
   return {
     data: parsed.data,
   };
