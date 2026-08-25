@@ -13,8 +13,8 @@ import UsersHelper from "../../../helpers/users/index.js";
 
 describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   const userToLogIn = {
-    password: "auth_login",
-    username: "auth_login",
+    password: ApiHelper.generate(),
+    username: ApiHelper.generate(),
   };
   let userId: string;
 
@@ -37,10 +37,11 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   });
 
   it("shouldn't log in a non-existing user", async ({ expect }) => {
+    const username = ApiHelper.generate();
     const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: JSON.stringify({
-        password: "hardpassword",
-        username: "big_boss",
+        password: ApiHelper.generate(),
+        username,
       }),
       method: "POST",
     });
@@ -48,14 +49,14 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
     expect(ApiHelper.checkAuth(response)).toBe(false);
     expect(response.status).toBe(404);
     expect(response.statusText).toBe(
-      `User with provided username 'big_boss' doesn't exist`,
+      `User with provided username '${username}' doesn't exist`,
     );
   });
 
   it("shouldn't log in user with incorrect password", async ({ expect }) => {
     const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: JSON.stringify({
-        password: "invalidpassword",
+        password: ApiHelper.generate(),
         username: userToLogIn.username,
       }),
       method: "POST",
@@ -69,7 +70,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   it("shouldn't log in user with invalid username", async ({ expect }) => {
     const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: JSON.stringify({
-        password: "password",
+        password: ApiHelper.generate(),
         username: "admin**#((@(*@*",
       }),
       method: "POST",
@@ -85,7 +86,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   it("shouldn't log in user with long username", async ({ expect }) => {
     const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: JSON.stringify({
-        password: "password",
+        password: ApiHelper.generate(),
         username: "a".repeat(MAX_USERNAME_LENGTH + 1),
       }),
       method: "POST",
@@ -101,7 +102,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   it("shouldn't log in user with non-string username", async ({ expect }) => {
     const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
       body: JSON.stringify({
-        password: "password",
+        password: ApiHelper.generate(),
         username: 123,
       }),
       method: "POST",

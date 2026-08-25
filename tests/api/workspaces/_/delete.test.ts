@@ -12,8 +12,8 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
 
   beforeAll(async () => {
     const { Cookie: c, user } = await UsersHelper.register({
-      password: "delete_workspace_1",
-      username: "delete_workspace_1",
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
     });
 
     Cookie = c;
@@ -55,10 +55,10 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
     expect,
   }) => {
     const toCreate_1 = WorkspacesHelper.createBaseData(userId, {
-      name: "delete_workspace_linked_1",
+      name: ApiHelper.generate(),
     });
     const toCreate_2 = WorkspacesHelper.createBaseData(userId, {
-      name: "delete_workspace_linked_2",
+      name: ApiHelper.generate(),
     });
 
     const createResult = await WorkspacesHelper.create(
@@ -146,7 +146,7 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
     expect,
   }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId, {
-      name: "delete_workspace_foreign",
+      name: ApiHelper.generate(),
     });
     const createResult = await WorkspacesHelper.create(
       [
@@ -160,8 +160,8 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
     }
 
     const { Cookie: foreignCookie } = await UsersHelper.register({
-      password: "delete_workspace_foreign_user",
-      username: "delete_workspace_foreign_user",
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
     });
 
     const response = await ApiHelper.fetch(

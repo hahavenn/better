@@ -11,15 +11,15 @@ import WorkspacesHelper from "../../../helpers/workspaces/index.js";
 describe(WORKSPACES_ENDPOINTS.GET, () => {
   it("should return all workspaces without filters", async ({ expect }) => {
     const { Cookie, user } = await UsersHelper.register({
-      password: "get_workspace_1",
-      username: "get_workspace_1",
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
     });
 
     const toCreate_1 = WorkspacesHelper.createBaseData(user.id, {
-      name: "workspace_all_1",
+      name: ApiHelper.generate(),
     });
     const toCreate_2 = WorkspacesHelper.createBaseData(user.id, {
-      name: "workspace_all_2",
+      name: ApiHelper.generate(),
     });
 
     await WorkspacesHelper.create(
@@ -69,15 +69,15 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
 
   it("should return filtered workspaces by type", async ({ expect }) => {
     const { Cookie, user } = await UsersHelper.register({
-      password: "get_workspace_2",
-      username: "get_workspace_2",
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
     });
 
     const toCreate_1 = WorkspacesHelper.createBaseData(user.id, {
-      name: "workspace_filtered_1",
+      name: ApiHelper.generate(),
     });
     const toCreate_2 = WorkspacesHelper.createBaseData(user.id, {
-      name: "workspace_filtered_2",
+      name: ApiHelper.generate(),
     });
 
     await WorkspacesHelper.create(
@@ -132,8 +132,8 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
     expect,
   }) => {
     const { Cookie } = await UsersHelper.register({
-      password: "get_workspace_empty",
-      username: "get_workspace_empty",
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
     });
 
     const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {
@@ -159,8 +159,8 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
 
   it("should return 400 with invalid type", async ({ expect }) => {
     const { Cookie } = await UsersHelper.register({
-      password: "get_workspace_invalid",
-      username: "get_workspace_invalid",
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
     });
 
     const response = await ApiHelper.fetch(
@@ -181,8 +181,8 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
     expect,
   }) => {
     const { Cookie } = await UsersHelper.register({
-      password: "get_workspace_unexpected",
-      username: "get_workspace_unexpected",
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
     });
 
     const response = await ApiHelper.fetch(

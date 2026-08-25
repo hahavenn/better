@@ -12,8 +12,8 @@ import ApiHelper from "../../../helpers/api/index.js";
 
 describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
   const userToRegister = {
-    password: "auth_register",
-    username: "auth_register",
+    password: ApiHelper.generate(),
+    username: ApiHelper.generate(),
   };
 
   it("should register a new user", async ({ expect }) => {
@@ -49,7 +49,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
   }) => {
     const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.REGISTER, {
       body: JSON.stringify({
-        password: "qwerty",
+        password: ApiHelper.generate(),
         username: "*1&@!!!",
       }),
       method: "POST",
@@ -65,7 +65,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
   it("shouldn't register a new user with long username", async ({ expect }) => {
     const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.REGISTER, {
       body: JSON.stringify({
-        password: "qwerty",
+        password: ApiHelper.generate(),
         username: "a".repeat(MAX_USERNAME_LENGTH + 1),
       }),
       method: "POST",
@@ -83,7 +83,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
   }) => {
     const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.REGISTER, {
       body: JSON.stringify({
-        password: "qwerty",
+        password: ApiHelper.generate(),
         username: 123,
       }),
       method: "POST",
@@ -100,7 +100,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
     const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.REGISTER, {
       body: JSON.stringify({
         password: 123,
-        username: "hahavenn",
+        username: ApiHelper.generate(),
       }),
       method: "POST",
     });
@@ -114,7 +114,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
     const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.REGISTER, {
       body: JSON.stringify({
         password: "a".repeat(MAX_PASSWORD_LENGTH + 1),
-        username: "hahavenn",
+        username: ApiHelper.generate(),
       }),
       method: "POST",
     });
@@ -131,9 +131,9 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
   }) => {
     const response = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.REGISTER, {
       body: JSON.stringify({
-        password: "qwerty",
+        password: ApiHelper.generate(),
         unexpectedProperty: "unexpected",
-        username: "hahavenn_unexpected",
+        username: ApiHelper.generate(),
       }),
       method: "POST",
     });

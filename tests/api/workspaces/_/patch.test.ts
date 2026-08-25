@@ -21,8 +21,8 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
   beforeAll(async () => {
     const { Cookie: c, user } = await UsersHelper.register({
-      password: "patch_workspace_1",
-      username: "patch_workspace_1",
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
     });
 
     Cookie = c;
@@ -30,7 +30,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should update workspace name", async ({ expect }) => {
-    const nameAfter: WorkspaceBase["name"] = "patch_workspace_name_after";
+    const nameAfter: WorkspaceBase["name"] = ApiHelper.generate();
 
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
@@ -158,7 +158,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
   it("should update workspace description", async ({ expect }) => {
     const descriptionAfter: WorkspaceBase["description"] =
-      "patch_workspace_description_after";
+      ApiHelper.generate();
 
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
@@ -553,8 +553,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should set updatedAt to now when not provided", async ({ expect }) => {
-    const nameAfter: WorkspaceBase["name"] =
-      "patch_workspace_updatedAt_now_after";
+    const nameAfter: WorkspaceBase["name"] = ApiHelper.generate();
 
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
@@ -657,8 +656,8 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const toUpdate: WorkspaceDataToUpdate = {
       afterId: null,
-      description: "patch_workspace_all_after",
-      name: "patch_workspace_all_after_name",
+      description: ApiHelper.generate(),
+      name: ApiHelper.generate(),
       progressBar: true,
       updatedAt: "2026-05-01T10:00:00.000Z",
     };
@@ -696,7 +695,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
       WORKSPACES_ENDPOINTS.PATCH("ec300de8-1cd5-4607-8a7b-6bf598f0fb61"),
       {
         body: JSON.stringify({
-          name: "patch_workspace_no_auth",
+          name: ApiHelper.generate(),
         }),
         method: "PATCH",
       },
@@ -711,7 +710,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
       WORKSPACES_ENDPOINTS.PATCH("ec300de8-1cd5-4607-8a7b-6bf598f0fb61"),
       {
         body: JSON.stringify({
-          name: "patch_workspace_not_found",
+          name: ApiHelper.generate(),
         }),
         headers: {
           Cookie,
@@ -737,8 +736,8 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     ).data.success[0]?.id;
 
     const { Cookie: foreignCookie } = await UsersHelper.register({
-      password: "patch_workspace_foreign_user",
-      username: "patch_workspace_foreign_user",
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
     });
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
@@ -747,7 +746,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
       WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
       {
         body: JSON.stringify({
-          name: "patch_workspace_foreign_user_after",
+          name: ApiHelper.generate(),
         }),
         headers: {
           Cookie: foreignCookie,
@@ -897,7 +896,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
       WORKSPACES_ENDPOINTS.PATCH("invalid_id"),
       {
         body: JSON.stringify({
-          name: "patch_workspace_invalid_id",
+          name: ApiHelper.generate(),
         }),
         headers: {
           Cookie,
