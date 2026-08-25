@@ -569,8 +569,20 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should return 401 without auth", async ({ expect }) => {
+    const toCreate = WorkspacesHelper.createBaseData(userId);
+    const workspaceId = (
+      await WorkspacesHelper.create(
+        [
+          toCreate,
+        ],
+        Cookie,
+      )
+    ).data.success[0]?.id;
+
+    const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
     const response = await ApiHelper.fetch(
-      WORKSPACES_ENDPOINTS.PATCH("ec300de8-1cd5-4607-8a7b-6bf598f0fb61"),
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
       {
         body: JSON.stringify({
           name: ApiHelper.generate(),
@@ -581,6 +593,18 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     expect(response.status).toBe(401);
     expect(response.statusText).toBe("Unauthorized");
+
+    const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
+    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
+    expect(workspaceAfter.description).toBe(workspaceBefore.description);
+    expect(workspaceAfter.id).toBe(workspaceBefore.id);
+    expect(workspaceAfter.name).toBe(workspaceBefore.name);
+    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
+    expect(workspaceAfter.type).toBe(workspaceBefore.type);
+    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
+    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
 
   it("should return 404 when workspace doesn't exist", async ({ expect }) => {
