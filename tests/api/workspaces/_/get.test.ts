@@ -148,7 +148,7 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
     expect(body).toHaveLength(0);
   });
 
-  it("should return 401 without auth", async ({ expect }) => {
+  it("should fail without auth", async ({ expect }) => {
     const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {
       method: "GET",
     });
@@ -157,7 +157,7 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
     expect(response.statusText).toBe("Unauthorized");
   });
 
-  it("should return 400 with invalid type", async ({ expect }) => {
+  it("should fail with invalid type", async ({ expect }) => {
     const { Cookie } = await UsersHelper.register({
       password: ApiHelper.generate(),
       username: ApiHelper.generate(),
@@ -177,7 +177,7 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
     expect(response.statusText).toBe("Invalid workspace type");
   });
 
-  it("should return 400 with unexpected query parameter", async ({
+  it("should fail with unexpected query parameter", async ({
     expect,
   }) => {
     const { Cookie } = await UsersHelper.register({

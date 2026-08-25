@@ -72,7 +72,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with non-string name", async ({ expect }) => {
+  it("should fail with non-string name", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -104,7 +104,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with name longer than max", async ({ expect }) => {
+  it("should fail with name longer than max", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -172,7 +172,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with non-string description", async ({ expect }) => {
+  it("should fail with non-string description", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -204,7 +204,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with description longer than max", async ({
+  it("should fail with description longer than max", async ({
     expect,
   }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
@@ -274,7 +274,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with non-boolean progressBar", async ({ expect }) => {
+  it("should fail with non-boolean progressBar", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -348,7 +348,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with invalid afterId", async ({ expect }) => {
+  it("should fail with invalid afterId", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -382,7 +382,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 when afterId equals workspaceId", async ({
+  it("should fail when afterId equals workspaceId", async ({
     expect,
   }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
@@ -493,7 +493,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     );
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with invalid updatedAt", async ({ expect }) => {
+  it("should fail with invalid updatedAt", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -568,7 +568,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
 
-  it("should return 401 without auth", async ({ expect }) => {
+  it("should fail without auth", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -607,7 +607,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
 
-  it("should return 404 when workspace doesn't exist", async ({ expect }) => {
+  it("should fail when workspace doesn't exist", async ({ expect }) => {
     const response = await patchWorkspace(
       "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
       {
@@ -618,7 +618,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(response.status).toBe(404);
     expect(response.statusText).toBe("Workspace not found");
   });
-  it("should return 404 when workspace belongs to another user", async ({
+  it("should fail when workspace belongs to another user", async ({
     expect,
   }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
@@ -667,7 +667,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
 
-  it("should return 400 without body", async ({ expect }) => {
+  it("should fail without body", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -707,7 +707,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with empty body", async ({ expect }) => {
+  it("should fail with empty body", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -737,7 +737,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with unexpected property", async ({ expect }) => {
+  it("should fail with unexpected property", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -769,7 +769,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with forbidden createdAt property", async ({
+  it("should fail with forbidden createdAt property", async ({
     expect,
   }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
@@ -803,7 +803,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with forbidden id property", async ({ expect }) => {
+  it("should fail with forbidden id property", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -835,7 +835,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with forbidden type property", async ({ expect }) => {
+  it("should fail with forbidden type property", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -867,7 +867,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with forbidden userId property", async ({ expect }) => {
+  it("should fail with forbidden userId property", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -899,7 +899,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should return 400 with invalid workspace id", async ({ expect }) => {
+  it("should fail with invalid workspace id", async ({ expect }) => {
     const response = await patchWorkspace("invalid_id", {
       name: ApiHelper.generate(),
     });

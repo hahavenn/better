@@ -100,7 +100,7 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
     expect(workspace_2After.afterId).toBeNull();
   });
 
-  it("should return 401 without auth", async ({ expect }) => {
+  it("should fail without auth", async ({ expect }) => {
     const response = await ApiHelper.fetch(
       WORKSPACES_ENDPOINTS.DELETE("ec300de8-1cd5-4607-8a7b-6bf598f0fb61"),
       {
@@ -112,7 +112,7 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
     expect(response.statusText).toBe("Unauthorized");
   });
 
-  it("should return 400 with invalid workspace id", async ({ expect }) => {
+  it("should fail with invalid workspace id", async ({ expect }) => {
     const response = await ApiHelper.fetch(
       WORKSPACES_ENDPOINTS.DELETE("invalid_id"),
       {
@@ -127,7 +127,7 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
     expect(response.statusText).toBe("Workspace's id must be uuid v4 string");
   });
 
-  it("should return 404 when workspace doesn't exist", async ({ expect }) => {
+  it("should fail when workspace doesn't exist", async ({ expect }) => {
     const response = await ApiHelper.fetch(
       WORKSPACES_ENDPOINTS.DELETE("ec300de8-1cd5-4607-8a7b-6bf598f0fb61"),
       {
@@ -142,7 +142,7 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
     expect(response.statusText).toBe("Workspace not found");
   });
 
-  it("should return 404 when workspace belongs to another user", async ({
+  it("should fail when workspace belongs to another user", async ({
     expect,
   }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId, {
