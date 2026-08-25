@@ -41,7 +41,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       tempId: "temp_1",
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     const body: WorkspacesCreateResponse = await createResponse.json();
     expect(createResponse.status).toBe(201);
@@ -69,7 +71,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
   it("should create workspace without tempId", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(user.id);
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     const body: WorkspacesCreateResponse = await createResponse.json();
     expect(createResponse.status).toBe(201);
@@ -103,7 +107,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       updatedAt: null,
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     const body: WorkspacesCreateResponse = await createResponse.json();
     expect(createResponse.status).toBe(201);
@@ -161,7 +167,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Incorrect workspace type");
@@ -180,7 +188,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       type: "_incorrect_type",
     };
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Incorrect workspace type");
@@ -200,7 +210,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       },
     );
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -223,7 +235,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       progressBar: "_incorrect_type",
     };
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -242,7 +256,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("User's id must be uuid v4 string");
@@ -259,7 +275,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       userId: "1",
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("User's id must be uuid v4 string");
@@ -279,7 +297,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       },
     );
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -300,7 +320,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -322,7 +344,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       updatedAt: "2026-04-26T15:49:30.472Z",
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -343,7 +367,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       },
     );
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -364,7 +390,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       updatedAt: "123",
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -383,7 +411,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       description,
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Workspace name must be string");
@@ -402,7 +432,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name: 1,
     };
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Workspace name must be string");
@@ -420,7 +452,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -442,7 +476,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       },
     );
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -465,7 +501,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       description: 1,
     };
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -486,7 +524,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -505,7 +545,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -526,7 +568,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -547,7 +591,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     const body: WorkspacesCreateResponse = await createResponse.json();
     expect(createResponse.status).toBe(201);
@@ -630,7 +676,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       WorkspacesHelper.createBaseData(user.id),
     ];
 
-    const createResponse_1 = await createWorkspaces([toCreate[0]]);
+    const createResponse_1 = await createWorkspaces([
+      toCreate[0],
+    ]);
 
     const body_1: WorkspacesCreateResponse = await createResponse_1.json();
     const workspaceId_1 = body_1.success[0]?.id;
@@ -663,7 +711,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       unexpectedProperty: "unexpected",
     };
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -689,7 +739,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(403);
     expect(createResponse.statusText).toBe("Forbidden to create");
@@ -708,9 +760,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     );
   });
 
-  it("shouldn't create workspace with values not array", async ({
-    expect,
-  }) => {
+  it("shouldn't create workspace with values not array", async ({ expect }) => {
     const name = ApiHelper.generate();
 
     const toCreate = {
@@ -720,7 +770,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       values: "not_array",
     };
 
-    const createResponse = await createWorkspaces([toCreate]);
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
