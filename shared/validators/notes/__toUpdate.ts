@@ -22,6 +22,12 @@ export default function (
     };
   }
 
+  if (Object.keys(parsed.data).length === 0) {
+    return {
+      error: "No data to update",
+    };
+  }
+
   if (parsed.data.afterId === noteId) {
     return {
       error: "Note's after id can't be same as noteId itself",
