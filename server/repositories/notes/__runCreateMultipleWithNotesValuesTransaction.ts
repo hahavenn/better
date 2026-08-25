@@ -1,6 +1,6 @@
 import { isSQLiteError, logger, withDbRetry } from "#imports";
 
-import type { DbNote } from "~~/server/types/notes.js";
+import type { DbNoteWithValues } from "~~/server/types/notes.js";
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { Transaction } from "~~/server/types/transaction.js";
 
@@ -17,25 +17,19 @@ import NotesValuesRepository from "../notesValues/index.js";
  */
 export default async function (
   tx: Transaction,
-  toCreate: {
-    notes: DbNote[];
-    notesValues: Parameters<
-      typeof NotesValuesRepository.runCreateMultipleTransaction
-    >[1];
-  },
+  toCreate: DbNoteWithValues[],
 ): RepositoryResult<{
   success: true;
 }> {
-  const { notes, notesValues } = toCreate;
-
   try {
+    const notes = toCreate.map(({ values, ...note }) => note);
+    const allValues = toCreate.flatMap(({ values }) => values);
+
     await withDbRetry(() => tx.insert(notesTable).values(notes));
-    if (notesValues.length > 0) {
+
+    if (allValues.length > 0) {
       const notesValuesTransaction =
-        await NotesValuesRepository.runCreateMultipleTransaction(
-          tx,
-          notesValues,
-        );
+        await NotesValuesRepository.runCreateMultipleTransaction(tx, allValues);
       if (notesValuesTransaction.error) {
         throw notesValuesTransaction.error;
       }

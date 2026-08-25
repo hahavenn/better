@@ -10,14 +10,8 @@ import type { DbNoteValue } from "~~/server/types/notesValues.js";
  * @returns prepared notesValues to create
  */
 export default function (toCreate: Omit<DbNoteValue, "id">[]): DbNoteValue[] {
-  const valuesToInsert: DbNoteValue[] = [];
-
-  for (const nV of toCreate) {
-    valuesToInsert.push({
-      ...nV,
-      id: v4(),
-    });
-  }
-
-  return valuesToInsert;
+  return toCreate.map((n) => ({
+    ...n,
+    id: v4(),
+  }));
 }

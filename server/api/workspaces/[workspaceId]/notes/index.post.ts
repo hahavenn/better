@@ -6,8 +6,6 @@ import {
   setResponseStatus,
 } from "#imports";
 
-import type { NotesCreateResponse } from "~~/shared/apiResponses/notes/create.js";
-
 import NotesValidator from "~~/shared/validators/notes/index.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
@@ -52,7 +50,7 @@ defineRouteMeta({
 });
 
 export default defineEventHandler({
-  async handler(event): Promise<NotesCreateResponse> {
+  async handler(event) {
     const userId = await ensureAuth(event);
 
     const workspaceId = ensureCorrectWorkspaceId(event);
@@ -89,16 +87,13 @@ export default defineEventHandler({
     });
 
     const result = await NotesService.create(validatedNotesResult);
-    switch (true) {
-      case result.failed.length > 0: {
-        setResponseStatus(event, 207);
-        break;
-      }
-      default: {
-        setResponseStatus(event, 201);
-        break;
-      }
+    if (result.error) {
+      throw createError({
+        status: 500,
+        statusText: result.error.message,
+      });
     }
-    return result;
+
+    setResponseStatus(event, 201);
   },
 });

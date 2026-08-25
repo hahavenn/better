@@ -1,7 +1,9 @@
 import { v4 } from "uuid";
 
-import type { DbNote } from "~~/server/types/notes.js";
+import type { DbNote, DbNoteWithValues } from "~~/server/types/notes.js";
 import type { DbNoteValue } from "~~/server/types/notesValues.js";
+
+import NotesRepository from "~~/server/repositories/notes/index.js";
 
 import NotesValuesService from "../notesValues/index.js";
 
@@ -11,42 +13,47 @@ import NotesValuesService from "../notesValues/index.js";
  * @param toCreate - data to prepare
  * @returns prepared notes and notesValues to create
  */
-export default function (
+export default async function (
   toCreate: (Omit<DbNote, "id"> & {
     values: Omit<DbNoteValue, "id" | "noteId">[];
   })[],
-): {
-  notes: DbNote[];
-  notesValues: DbNoteValue[];
-} {
+): Promise<DbNoteWithValues[]> {
   // For 'afterId' notes order
   let lastNoteId: string | undefined;
 
-  const notesToInsert: DbNote[] = [];
-  const notesValuesToInsert: DbNoteValue[] = [];
+  const notesToInsert: DbNoteWithValues[] = [];
 
   for (const n of toCreate) {
+    let afterIdNoteNotExist = false;
+    // check for existing note with provided afterId in DB
+    if (n.afterId) {
+      // biome-ignore lint/performance/noAwaitInLoops: needed to be checked
+      const isExistResult = await NotesRepository.getById(n.afterId, [
+        "id",
+      ]);
+      if (!isExistResult.data) {
+        afterIdNoteNotExist = true;
+      }
+    }
+
     const noteId = v4();
-    lastNoteId ??= noteId;
 
     notesToInsert.push({
       ...n,
-      afterId: n.afterId ?? lastNoteId ?? null,
+      afterId: afterIdNoteNotExist
+        ? (lastNoteId ?? null)
+        : (n.afterId ?? lastNoteId ?? null),
       id: noteId,
-    });
-
-    notesValuesToInsert.push(
-      ...NotesValuesService.prepareToCreate(
+      values: NotesValuesService.prepareToCreate(
         n.values.map((v) => ({
           ...v,
           noteId,
         })),
       ),
-    );
+    });
+
+    lastNoteId ??= noteId;
   }
 
-  return {
-    notes: notesToInsert,
-    notesValues: notesValuesToInsert,
-  };
+  return notesToInsert;
 }

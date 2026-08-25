@@ -7,8 +7,6 @@ const NoteToCreateSchema = z.strictObject({
   ...NoteBaseSchema.shape,
   id: z.null("Id of note to create must be null"),
 
-  tempId: z.string().optional(),
-
   values: z.array(
     z.strictObject({
       ...NoteValueToCreateSchema.shape,
