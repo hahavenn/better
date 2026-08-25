@@ -157,8 +157,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should update workspace description", async ({ expect }) => {
-    const descriptionAfter: WorkspaceBase["description"] =
-      ApiHelper.generate();
+    const descriptionAfter: WorkspaceBase["description"] = ApiHelper.generate();
 
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
