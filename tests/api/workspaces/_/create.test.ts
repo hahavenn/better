@@ -26,20 +26,22 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     Cookie = c;
   });
 
-  it("should create workspace with tempId", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(user.id, {
-      tempId: "temp_1",
-    });
-
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
+  function createWorkspaces(workspaces: unknown) {
+    return ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify(workspaces),
       headers: {
         Cookie,
       },
       method: "POST",
     });
+  }
+
+  it("should create workspace with tempId", async ({ expect }) => {
+    const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      tempId: "temp_1",
+    });
+
+    const createResponse = await createWorkspaces([toCreate]);
 
     const body: WorkspacesCreateResponse = await createResponse.json();
     expect(createResponse.status).toBe(201);
@@ -67,15 +69,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
   it("should create workspace without tempId", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(user.id);
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     const body: WorkspacesCreateResponse = await createResponse.json();
     expect(createResponse.status).toBe(201);
@@ -109,15 +103,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       updatedAt: null,
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     const body: WorkspacesCreateResponse = await createResponse.json();
     expect(createResponse.status).toBe(201);
@@ -175,15 +161,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Incorrect workspace type");
@@ -202,15 +180,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       type: "_incorrect_type",
     };
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Incorrect workspace type");
@@ -230,15 +200,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       },
     );
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -261,15 +223,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       progressBar: "_incorrect_type",
     };
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -288,15 +242,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("User's id must be uuid v4 string");
@@ -313,15 +259,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       userId: "1",
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("User's id must be uuid v4 string");
@@ -341,15 +279,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       },
     );
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -370,15 +300,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -400,15 +322,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       updatedAt: "2026-04-26T15:49:30.472Z",
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -429,15 +343,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       },
     );
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -458,15 +364,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       updatedAt: "123",
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -485,15 +383,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       description,
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Workspace name must be string");
@@ -512,15 +402,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name: 1,
     };
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe("Workspace name must be string");
@@ -538,15 +420,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -568,15 +442,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       },
     );
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -599,15 +465,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       description: 1,
     };
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -628,15 +486,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -655,15 +505,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -684,15 +526,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -713,15 +547,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     const body: WorkspacesCreateResponse = await createResponse.json();
     expect(createResponse.status).toBe(201);
@@ -752,13 +578,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       WorkspacesHelper.createBaseData(user.id),
     ];
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify(toCreate),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces(toCreate);
 
     const body: WorkspacesCreateResponse = await createResponse.json();
     expect(createResponse.status).toBe(201);
@@ -810,37 +630,17 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       WorkspacesHelper.createBaseData(user.id),
     ];
 
-    const createResponse_1 = await ApiHelper.fetch(
-      WORKSPACES_ENDPOINTS.CREATE,
-      {
-        body: JSON.stringify([
-          toCreate[0],
-        ]),
-        headers: {
-          Cookie,
-        },
-        method: "POST",
-      },
-    );
+    const createResponse_1 = await createWorkspaces([toCreate[0]]);
 
     const body_1: WorkspacesCreateResponse = await createResponse_1.json();
     const workspaceId_1 = body_1.success[0]?.id;
 
-    const createResponse_2 = await ApiHelper.fetch(
-      WORKSPACES_ENDPOINTS.CREATE,
+    const createResponse_2 = await createWorkspaces([
       {
-        body: JSON.stringify([
-          {
-            ...toCreate[1],
-            afterId: workspaceId_1,
-          },
-        ]),
-        headers: {
-          Cookie,
-        },
-        method: "POST",
+        ...toCreate[1],
+        afterId: workspaceId_1,
       },
-    );
+    ]);
 
     const body_2: WorkspacesCreateResponse = await createResponse_2.json();
     const workspaceId_2 = body_2.success[0]?.id;
@@ -863,15 +663,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       unexpectedProperty: "unexpected",
     };
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
@@ -897,18 +689,43 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
 
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
+    const createResponse = await createWorkspaces([toCreate]);
 
     expect(createResponse.status).toBe(403);
     expect(createResponse.statusText).toBe("Forbidden to create");
+
+    await WorkspacesHelper.ensureNotInDb({
+      name,
+    });
+  });
+
+  it("shouldn't create workspaces with body not array", async ({ expect }) => {
+    const createResponse = await createWorkspaces({});
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Expected data - array of workspaces to create",
+    );
+  });
+
+  it("shouldn't create workspace with values not array", async ({
+    expect,
+  }) => {
+    const name = ApiHelper.generate();
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name,
+      }),
+      values: "not_array",
+    };
+
+    const createResponse = await createWorkspaces([toCreate]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note workspace's values must be notes to create",
+    );
 
     await WorkspacesHelper.ensureNotInDb({
       name,
