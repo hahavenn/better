@@ -177,9 +177,7 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
     expect(response.statusText).toBe("Invalid workspace type");
   });
 
-  it("should fail with unexpected query parameter", async ({
-    expect,
-  }) => {
+  it("should fail with unexpected query parameter", async ({ expect }) => {
     const { Cookie } = await UsersHelper.register({
       password: ApiHelper.generate(),
       username: ApiHelper.generate(),

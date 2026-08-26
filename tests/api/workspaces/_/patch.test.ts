@@ -204,9 +204,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should fail with description longer than max", async ({
-    expect,
-  }) => {
+  it("should fail with description longer than max", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -382,9 +380,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should fail when afterId equals workspaceId", async ({
-    expect,
-  }) => {
+  it("should fail when afterId equals workspaceId", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
@@ -769,9 +765,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
-  it("should fail with forbidden createdAt property", async ({
-    expect,
-  }) => {
+  it("should fail with forbidden createdAt property", async ({ expect }) => {
     const toCreate = WorkspacesHelper.createBaseData(userId);
     const workspaceId = (
       await WorkspacesHelper.create(
