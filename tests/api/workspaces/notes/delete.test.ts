@@ -1,0 +1,173 @@
+import { beforeAll, describe, it } from "vitest";
+
+import { NOTES_ENDPOINTS } from "~~/shared/constants/notes.js";
+
+import ApiHelper from "../../../helpers/api/index.js";
+import NotesHelper from "../../../helpers/notes/index.js";
+import UsersHelper from "../../../helpers/users/index.js";
+import WorkspacesHelper from "../../../helpers/workspaces/index.js";
+
+describe(NOTES_ENDPOINTS.DELETE.name, () => {
+  let Cookie: Awaited<ReturnType<typeof UsersHelper.register>>["Cookie"];
+  let userId: Awaited<ReturnType<typeof UsersHelper.register>>["user"]["id"];
+
+  beforeAll(async () => {
+    const { Cookie: c, user } = await UsersHelper.register({
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
+    });
+
+    Cookie = c;
+    userId = user.id;
+  });
+
+  async function createWorkspace() {
+    const { data } = await WorkspacesHelper.create(
+      [
+        WorkspacesHelper.createBaseData(userId),
+      ],
+      Cookie,
+    );
+
+    const workspaceId = data.success[0]?.id;
+    if (!workspaceId) {
+      throw new Error("Workspace not created");
+    }
+
+    return workspaceId;
+  }
+
+  async function createWorkspaceWithNote() {
+    const workspaceId = await createWorkspace();
+    const { data } = await NotesHelper.create(
+      workspaceId,
+      {
+        workspaceId,
+      },
+      Cookie,
+    );
+
+    return data;
+  }
+
+  function deleteNote(workspaceId: string, noteId: string, cookie = Cookie) {
+    return ApiHelper.fetch(NOTES_ENDPOINTS.DELETE(workspaceId, noteId), {
+      headers: {
+        Cookie: cookie,
+      },
+      method: "DELETE",
+    });
+  }
+
+  it("should delete note", async ({ expect }) => {
+    const noteBefore = await createWorkspaceWithNote();
+
+    const response = await deleteNote(noteBefore.workspaceId, noteBefore.id);
+
+    expect(response.status).toBe(204);
+
+    await NotesHelper.ensureNotInDb({
+      id: noteBefore.id,
+    });
+  });
+
+  it("should fail without auth", async ({ expect }) => {
+    const noteBefore = await createWorkspaceWithNote();
+
+    const response = await ApiHelper.fetch(
+      NOTES_ENDPOINTS.DELETE(noteBefore.workspaceId, noteBefore.id),
+      {
+        method: "DELETE",
+      },
+    );
+
+    expect(response.status).toBe(401);
+    expect(response.statusText).toBe("Unauthorized");
+
+    const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
+
+    expect(noteAfter.id).toBe(noteBefore.id);
+  });
+
+  it("should fail with invalid workspace id", async ({ expect }) => {
+    const response = await deleteNote(
+      "invalid_id",
+      "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.statusText).toBe("Workspace's id must be uuid v4 string");
+  });
+
+  it("should fail when workspace doesn't exist", async ({ expect }) => {
+    const response = await deleteNote(
+      "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
+      "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.statusText).toBe("Workspace not found");
+  });
+
+  it("should fail when workspace belongs to another user", async ({
+    expect,
+  }) => {
+    const noteBefore = await createWorkspaceWithNote();
+
+    const { Cookie: foreignCookie } = await UsersHelper.register({
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
+    });
+
+    const response = await deleteNote(
+      noteBefore.workspaceId,
+      noteBefore.id,
+      foreignCookie,
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.statusText).toBe("Workspace not found");
+
+    const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
+
+    expect(noteAfter.id).toBe(noteBefore.id);
+  });
+
+  it("should fail with invalid note id", async ({ expect }) => {
+    const workspaceId = await createWorkspace();
+
+    const response = await deleteNote(workspaceId, "invalid_id");
+
+    expect(response.status).toBe(400);
+    expect(response.statusText).toBe("Note's 'id' must be uuid v4 string");
+  });
+
+  it("should fail when note doesn't exist", async ({ expect }) => {
+    const workspaceId = await createWorkspace();
+
+    const response = await deleteNote(
+      workspaceId,
+      "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.statusText).toBe("Note not found");
+  });
+
+  it("should fail when note belongs to another workspace", async ({
+    expect,
+  }) => {
+    const workspaceId_1 = await createWorkspace();
+    const noteBefore = await createWorkspaceWithNote();
+
+    const response = await deleteNote(workspaceId_1, noteBefore.id);
+
+    expect(response.status).toBe(404);
+    expect(response.statusText).toBe("Note not found");
+
+    const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
+
+    expect(noteAfter.id).toBe(noteBefore.id);
+    expect(noteAfter.workspaceId).toBe(noteBefore.workspaceId);
+  });
+});
