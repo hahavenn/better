@@ -66,10 +66,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
     const workspaceId = await createWorkspace();
     const { data } = await createNote(workspaceId, overrides);
 
-    return {
-      data,
-      workspaceId,
-    };
+    return data;
   }
 
   function patchNote(workspaceId: string, noteId: string, data: unknown) {
@@ -85,9 +82,9 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   it("should update note name", async ({ expect }) => {
     const nameAfter: NoteBase["name"] = ApiHelper.generate();
 
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
-    const response = await patchNote(workspaceId, noteBefore.id, {
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {
       name: nameAfter,
     });
 
@@ -102,9 +99,9 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should update note name to null", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
-    const response = await patchNote(workspaceId, noteBefore.id, {
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {
       name: null,
     });
 
@@ -119,10 +116,10 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should update note afterId", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
-    const { data: otherNote } = await createNote(workspaceId);
+    const noteBefore = await createWorkspaceWithNote();
+    const { data: otherNote } = await createNote(noteBefore.workspaceId);
 
-    const response = await patchNote(workspaceId, noteBefore.id, {
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {
       afterId: otherNote.id,
     });
 
@@ -137,12 +134,12 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should update note afterId to null", async ({ expect }) => {
-    const { workspaceId, data: otherNote } = await createWorkspaceWithNote();
-    const { data: noteBefore } = await createNote(workspaceId, {
+    const otherNote = await createWorkspaceWithNote();
+    const { data: noteBefore } = await createNote(otherNote.workspaceId, {
       afterId: otherNote.id,
     });
 
-    const response = await patchNote(workspaceId, noteBefore.id, {
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {
       afterId: null,
     });
 
@@ -157,15 +154,19 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should update note with all allowed properties", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
-    const { data: otherNote } = await createNote(workspaceId);
+    const noteBefore = await createWorkspaceWithNote();
+    const { data: otherNote } = await createNote(noteBefore.workspaceId);
 
     const toUpdate: NoteDataToUpdate = {
       afterId: otherNote.id,
       name: ApiHelper.generate(),
     };
 
-    const response = await patchNote(workspaceId, noteBefore.id, toUpdate);
+    const response = await patchNote(
+      noteBefore.workspaceId,
+      noteBefore.id,
+      toUpdate,
+    );
 
     expect(response.status).toBe(204);
 
@@ -178,10 +179,10 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail without body", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
     const response = await ApiHelper.fetch(
-      NOTES_ENDPOINTS.PATCH(workspaceId, noteBefore.id),
+      NOTES_ENDPOINTS.PATCH(noteBefore.workspaceId, noteBefore.id),
       {
         headers: {
           Cookie,
@@ -204,9 +205,9 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail with non-string name", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
-    const response = await patchNote(workspaceId, noteBefore.id, {
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {
       name: 1,
     });
 
@@ -222,9 +223,9 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail with name longer than max", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
-    const response = await patchNote(workspaceId, noteBefore.id, {
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {
       name: "n".repeat(MAX_NOTE_NAME_LENGTH + 1),
     });
 
@@ -242,9 +243,9 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail with invalid afterId", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
-    const response = await patchNote(workspaceId, noteBefore.id, {
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {
       afterId: "1",
     });
 
@@ -260,9 +261,9 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail when afterId equals noteId", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
-    const response = await patchNote(workspaceId, noteBefore.id, {
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {
       afterId: noteBefore.id,
     });
 
@@ -280,9 +281,9 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail with empty body", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
-    const response = await patchNote(workspaceId, noteBefore.id, {});
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {});
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe("No data to update");
@@ -296,9 +297,9 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail with unexpected property", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
-    const response = await patchNote(workspaceId, noteBefore.id, {
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {
       unknownProperty: "unknown",
     });
 
@@ -314,9 +315,9 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail with forbidden id property", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
-    const response = await patchNote(workspaceId, noteBefore.id, {
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {
       id: "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
     });
 
@@ -332,10 +333,10 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail with forbidden workspaceId property", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
-    const response = await patchNote(workspaceId, noteBefore.id, {
-      workspaceId,
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {
+      workspaceId: noteBefore.workspaceId,
     });
 
     expect(response.status).toBe(400);
@@ -350,9 +351,9 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail with forbidden values property", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
-    const response = await patchNote(workspaceId, noteBefore.id, {
+    const response = await patchNote(noteBefore.workspaceId, noteBefore.id, {
       values: [],
     });
 
@@ -368,10 +369,10 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail without auth", async ({ expect }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
     const response = await ApiHelper.fetch(
-      NOTES_ENDPOINTS.PATCH(workspaceId, noteBefore.id),
+      NOTES_ENDPOINTS.PATCH(noteBefore.workspaceId, noteBefore.id),
       {
         body: JSON.stringify({
           name: ApiHelper.generate(),
@@ -420,7 +421,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   it("should fail when workspace belongs to another user", async ({
     expect,
   }) => {
-    const { workspaceId, data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
     const { Cookie: foreignCookie } = await UsersHelper.register({
       password: ApiHelper.generate(),
@@ -428,7 +429,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
     });
 
     const response = await ApiHelper.fetch(
-      NOTES_ENDPOINTS.PATCH(workspaceId, noteBefore.id),
+      NOTES_ENDPOINTS.PATCH(noteBefore.workspaceId, noteBefore.id),
       {
         body: JSON.stringify({
           name: ApiHelper.generate(),
@@ -481,7 +482,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
     expect,
   }) => {
     const workspaceId_1 = await createWorkspace();
-    const { data: noteBefore } = await createWorkspaceWithNote();
+    const noteBefore = await createWorkspaceWithNote();
 
     const response = await patchNote(workspaceId_1, noteBefore.id, {
       name: ApiHelper.generate(),
