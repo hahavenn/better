@@ -79,16 +79,13 @@ export default defineEventHandler({
     });
 
     const result = await NotesValuesService.create(validatedNotesValuesResult);
-    switch (true) {
-      case result.failed.length > 0: {
-        setResponseStatus(event, 207);
-        break;
-      }
-      default: {
-        setResponseStatus(event, 201);
-        break;
-      }
+    if (result.error) {
+      throw createError({
+        status: 500,
+        statusText: result.error.message,
+      });
     }
-    return result;
+
+    setResponseStatus(event, 201);
   },
 });
