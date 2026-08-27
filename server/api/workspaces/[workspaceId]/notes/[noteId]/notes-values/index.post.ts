@@ -57,6 +57,12 @@ export default defineEventHandler({
 
     // Only array of notes values is acceptable
     const notesValues = await readBody(event);
+    if (!Array.isArray(notesValues)) {
+      throw createError({
+        status: 400,
+        statusText: "Expected data - array of notes values to create",
+      });
+    }
     const validatedNotesValuesResult = notesValues?.map((n: unknown) => {
       const noteValidation = NotesValuesValidator.toCreate(n);
       if (!noteValidation.data) {
