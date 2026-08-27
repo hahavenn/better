@@ -8,9 +8,9 @@ import {
   WORKSPACES_ENDPOINTS,
 } from "~~/shared/constants/workspaces.js";
 
-import ApiHelper from "../../../helpers/api/index.js";
-import UsersHelper from "../../../helpers/users/index.js";
-import WorkspacesHelper from "../../../helpers/workspaces/index.js";
+import ApiHelper from "../../helpers/api/index.js";
+import UsersHelper from "../../helpers/users/index.js";
+import WorkspacesHelper from "../../helpers/workspaces/index.js";
 
 describe(WORKSPACES_ENDPOINTS.CREATE, () => {
   let user: Awaited<ReturnType<typeof UsersHelper.register>>["user"];

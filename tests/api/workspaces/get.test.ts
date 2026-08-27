@@ -4,9 +4,9 @@ import type { WorkspacesGetResponse } from "~~/shared/apiResponses/workspaces/ge
 
 import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
 
-import ApiHelper from "../../../helpers/api/index.js";
-import UsersHelper from "../../../helpers/users/index.js";
-import WorkspacesHelper from "../../../helpers/workspaces/index.js";
+import ApiHelper from "../../helpers/api/index.js";
+import UsersHelper from "../../helpers/users/index.js";
+import WorkspacesHelper from "../../helpers/workspaces/index.js";
 
 describe(WORKSPACES_ENDPOINTS.GET, () => {
   it("should return all workspaces without filters", async ({ expect }) => {

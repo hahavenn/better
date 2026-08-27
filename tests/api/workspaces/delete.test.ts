@@ -2,9 +2,9 @@ import { beforeAll, describe, it } from "vitest";
 
 import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
 
-import ApiHelper from "../../../helpers/api/index.js";
-import UsersHelper from "../../../helpers/users/index.js";
-import WorkspacesHelper from "../../../helpers/workspaces/index.js";
+import ApiHelper from "../../helpers/api/index.js";
+import UsersHelper from "../../helpers/users/index.js";
+import WorkspacesHelper from "../../helpers/workspaces/index.js";
 
 describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
   let Cookie: Awaited<ReturnType<typeof UsersHelper.register>>["Cookie"];
