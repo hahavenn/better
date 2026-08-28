@@ -461,7 +461,7 @@
         "noLabelVar": "error",
         "noMisleadingCharacterClass": "error",
         "noMisleadingInstantiator": "error",
-        "noMisplacedAssertion": "error",
+        "noMisplacedAssertion": "off",
         "noMisrefactoredShorthandAssign": "error",
         "noNestedPromises": "error",
         "noNonNullAssertedOptionalChain": "error",

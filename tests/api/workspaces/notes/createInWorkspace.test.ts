@@ -58,14 +58,23 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("Workspace not created");
     }
 
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+    WorkspacesHelper.expectToMatch(toCreate, workspace);
+
     const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
     expect(notesDb.length).toBe(1);
 
     const note = notesDb[0];
-    expect(note?.workspaceId).toBe(workspaceId);
-    expect(note?.afterId).toBeNull();
-    expect(note?.name).toBe(noteToCreate.name);
-    expect(note?.id)._toBeUUIDv4();
+    if (!note) {
+      throw new Error("Note not found");
+    }
+    NotesHelper.expectToMatch(
+      {
+        ...noteToCreate,
+        workspaceId,
+      },
+      note,
+    );
   });
 
   it("should create workspace with multiple notes in one request", async ({
@@ -111,6 +120,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("Workspace not created");
     }
 
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+    WorkspacesHelper.expectToMatch(toCreate, workspace);
+
     const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
     expect(notesDb.length).toBe(2);
 
@@ -124,12 +136,21 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     expect(note_2.afterId).toBe(note_1.id);
     expect(note_1.id).not.toBe(note_2.id);
 
-    expect(note_1.id)._toBeUUIDv4();
-    expect(note_2.id)._toBeUUIDv4();
-    expect(note_1.workspaceId).toBe(workspaceId);
-    expect(note_2.workspaceId).toBe(workspaceId);
-    expect(note_1.name).toBe(noteToCreate_1.name);
-    expect(note_2.name).toBe(noteToCreate_2.name);
+    NotesHelper.expectToMatch(
+      {
+        ...noteToCreate_1,
+        workspaceId,
+      },
+      note_1,
+    );
+    NotesHelper.expectToMatch(
+      {
+        ...noteToCreate_2,
+        afterId: note_1.id,
+        workspaceId,
+      },
+      note_2,
+    );
   });
 
   it("should create workspace with note with null name", async ({ expect }) => {
@@ -167,9 +188,23 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("Workspace not created");
     }
 
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+    WorkspacesHelper.expectToMatch(toCreate, workspace);
+
     const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
     expect(notesDb.length).toBe(1);
-    expect(notesDb[0]?.name).toBeNull();
+
+    const note = notesDb[0];
+    if (!note) {
+      throw new Error("Note not found");
+    }
+    NotesHelper.expectToMatch(
+      {
+        ...noteToCreate,
+        workspaceId,
+      },
+      note,
+    );
   });
 
   it("shouldn't create workspace with note with name longer than max", async ({
