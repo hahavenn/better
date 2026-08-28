@@ -29,7 +29,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
   it("should create workspace with single note", async ({ expect }) => {
     const noteToCreate = {
-      ...NotesHelper.createBaseData(),
+      ...NotesHelper.createBaseData(null),
       workspaceId: null,
     };
 
@@ -188,14 +188,12 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const workspaceName = ApiHelper.generate();
 
-    const toCreate = {
-      ...WorkspacesHelper.createBaseData(user.id, {
-        name: workspaceName,
-      }),
+    const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      name: workspaceName,
       values: [
         noteToCreate,
       ],
-    };
+    });
 
     const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
       body: JSON.stringify([
@@ -264,10 +262,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
         name,
       }),
       values: [
-        {
-          ...NotesHelper.createBaseData(),
-          workspaceId: "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
-        },
+        NotesHelper.createBaseData("ec300de8-1cd5-4607-8a7b-6bf598f0fb61"),
       ],
     };
 
@@ -302,9 +297,8 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       }),
       values: [
         {
-          ...NotesHelper.createBaseData(),
+          ...NotesHelper.createBaseData(null),
           id: ApiHelper.generate(),
-          workspaceId: null,
         },
       ],
     };
@@ -338,9 +332,8 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       }),
       values: [
         {
-          ...NotesHelper.createBaseData(),
+          ...NotesHelper.createBaseData(null),
           unexpectedProperty: "unexpected",
-          workspaceId: null,
         },
       ],
     };
@@ -524,8 +517,9 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
   it("shouldn't create note with name longer than max", async ({ expect }) => {
     const workspaceId = await createWorkspace();
 
+    const noteName = "n".repeat(MAX_NOTE_NAME_LENGTH + 1);
     const noteToCreate = NotesHelper.createBaseData(workspaceId, {
-      name: "n".repeat(MAX_NOTE_NAME_LENGTH + 1),
+      name: noteName,
     });
 
     const createResponse = await createNotes(workspaceId, [
@@ -537,9 +531,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     );
 
     await NotesHelper.ensureNotInDb({
-      name: noteToCreate.name as Parameters<
-        typeof NotesHelper.ensureNotInDb
-      >[0]["name"],
+      name: noteName,
       workspaceId,
     });
   });
@@ -600,8 +592,9 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
   it("shouldn't create note with name longer than max", async ({ expect }) => {
     const workspaceId = await createWorkspace();
 
+    const noteName = "n".repeat(MAX_NOTE_NAME_LENGTH + 1);
     const noteToCreate = NotesHelper.createBaseData(workspaceId, {
-      name: "n".repeat(MAX_NOTE_NAME_LENGTH + 1),
+      name: noteName,
     });
 
     const createResponse = await createNotes(workspaceId, [
@@ -613,9 +606,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     );
 
     await NotesHelper.ensureNotInDb({
-      name: noteToCreate.name as Parameters<
-        typeof NotesHelper.ensureNotInDb
-      >[0]["name"],
+      name: noteName,
       workspaceId,
     });
   });
@@ -623,9 +614,10 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
   it("shouldn't create note without workspaceId", async ({ expect }) => {
     const workspaceId = await createWorkspace();
 
+    const noteName = ApiHelper.generate();
     const { workspaceId: _workspaceId, ...noteWithoutWorkspaceId } =
       NotesHelper.createBaseData(workspaceId, {
-        name: ApiHelper.generate(),
+        name: noteName,
       });
 
     const createResponse = await createNotes(workspaceId, [
@@ -637,9 +629,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     );
 
     await NotesHelper.ensureNotInDb({
-      name: noteWithoutWorkspaceId.name as Parameters<
-        typeof NotesHelper.ensureNotInDb
-      >[0]["name"],
+      name: noteName,
       workspaceId,
     });
   });
@@ -650,8 +640,9 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     const workspaceId = await createWorkspace();
     const anotherWorkspaceId = "ec300de8-1cd5-4607-8a7b-6bf598f0fb61";
 
+    const noteName = ApiHelper.generate();
     const noteToCreate = NotesHelper.createBaseData(anotherWorkspaceId, {
-      name: ApiHelper.generate(),
+      name: noteName,
     });
 
     const createResponse = await createNotes(workspaceId, [
@@ -663,9 +654,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     );
 
     await NotesHelper.ensureNotInDb({
-      name: noteToCreate.name as Parameters<
-        typeof NotesHelper.ensureNotInDb
-      >[0]["name"],
+      name: noteName,
       workspaceId,
     });
   });
@@ -673,8 +662,11 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
   it("shouldn't create note with incorrect id", async ({ expect }) => {
     const workspaceId = await createWorkspace();
 
+    const noteName = ApiHelper.generate();
     const noteToCreate = {
-      ...NotesHelper.createBaseData(workspaceId),
+      ...NotesHelper.createBaseData(workspaceId, {
+        name: noteName,
+      }),
       id: "incorrect_id",
     };
 
@@ -685,9 +677,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     expect(createResponse.statusText).toBe("Id of note to create must be null");
 
     await NotesHelper.ensureNotInDb({
-      name: noteToCreate.name as Parameters<
-        typeof NotesHelper.ensureNotInDb
-      >[0]["name"],
+      name: noteName,
       workspaceId,
     });
   });
@@ -695,9 +685,10 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
   it("shouldn't create note with incorrect afterId", async ({ expect }) => {
     const workspaceId = await createWorkspace();
 
+    const noteName = ApiHelper.generate();
     const noteToCreate = NotesHelper.createBaseData(workspaceId, {
       afterId: "incorrect_afterId",
-      name: ApiHelper.generate(),
+      name: noteName,
     });
 
     const createResponse = await createNotes(workspaceId, [
@@ -709,9 +700,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     );
 
     await NotesHelper.ensureNotInDb({
-      name: noteToCreate.name as Parameters<
-        typeof NotesHelper.ensureNotInDb
-      >[0]["name"],
+      name: noteName,
       workspaceId,
     });
   });
@@ -719,9 +708,10 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
   it("shouldn't create note without values", async ({ expect }) => {
     const workspaceId = await createWorkspace();
 
+    const noteName = ApiHelper.generate();
     const { values: _values, ...noteWithoutValues } =
       NotesHelper.createBaseData(workspaceId, {
-        name: ApiHelper.generate(),
+        name: noteName,
       });
 
     const createResponse = await createNotes(workspaceId, [
@@ -733,9 +723,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     );
 
     await NotesHelper.ensureNotInDb({
-      name: noteWithoutValues.name as Parameters<
-        typeof NotesHelper.ensureNotInDb
-      >[0]["name"],
+      name: noteName,
       workspaceId,
     });
   });
@@ -743,8 +731,11 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
   it("shouldn't create note with unexpected property", async ({ expect }) => {
     const workspaceId = await createWorkspace();
 
+    const noteName = ApiHelper.generate();
     const noteToCreate = {
-      ...NotesHelper.createBaseData(workspaceId),
+      ...NotesHelper.createBaseData(workspaceId, {
+        name: noteName,
+      }),
       unexpectedProperty: "unexpected",
     };
 
@@ -757,9 +748,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     );
 
     await NotesHelper.ensureNotInDb({
-      name: noteToCreate.name as Parameters<
-        typeof NotesHelper.ensureNotInDb
-      >[0]["name"],
+      name: noteName,
       workspaceId,
     });
   });
@@ -780,8 +769,9 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
   it("shouldn't create note without authorization", async ({ expect }) => {
     const workspaceId = await createWorkspace();
 
+    const noteName = ApiHelper.generate();
     const noteToCreate = NotesHelper.createBaseData(workspaceId, {
-      name: ApiHelper.generate(),
+      name: noteName,
     });
 
     const createResponse = await ApiHelper.fetch(
@@ -797,9 +787,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     expect(createResponse.statusText).toBe("Unauthorized");
 
     await NotesHelper.ensureNotInDb({
-      name: noteToCreate.name as Parameters<
-        typeof NotesHelper.ensureNotInDb
-      >[0]["name"],
+      name: noteName,
       workspaceId,
     });
   });
@@ -824,8 +812,9 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
       throw new Error("Workspace not created");
     }
 
+    const noteName = ApiHelper.generate();
     const noteToCreate = NotesHelper.createBaseData(foreignWorkspaceId, {
-      name: ApiHelper.generate(),
+      name: noteName,
     });
 
     const createResponse = await createNotes(foreignWorkspaceId, [
@@ -835,9 +824,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     expect(createResponse.statusText).toBe("Workspace not found");
 
     await NotesHelper.ensureNotInDb({
-      name: noteToCreate.name as Parameters<
-        typeof NotesHelper.ensureNotInDb
-      >[0]["name"],
+      name: noteName,
       workspaceId: foreignWorkspaceId,
     });
   });
@@ -845,12 +832,11 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
   it("shouldn't create note with incorrect workspaceId in route", async ({
     expect,
   }) => {
-    const noteToCreate = NotesHelper.createBaseData(
-      "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
-      {
-        name: ApiHelper.generate(),
-      },
-    );
+    const noteName = ApiHelper.generate();
+    const workspaceId = "ec300de8-1cd5-4607-8a7b-6bf598f0fb61";
+    const noteToCreate = NotesHelper.createBaseData(workspaceId, {
+      name: noteName,
+    });
 
     const createResponse = await ApiHelper.fetch(
       NOTES_ENDPOINTS.CREATE("incorrect_workspace_id"),
@@ -870,12 +856,8 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     );
 
     await NotesHelper.ensureNotInDb({
-      name: noteToCreate.name as Parameters<
-        typeof NotesHelper.ensureNotInDb
-      >[0]["name"],
-      workspaceId: noteToCreate.workspaceId as Parameters<
-        typeof NotesHelper.ensureNotInDb
-      >[0]["workspaceId"],
+      name: noteName,
+      workspaceId,
     });
   });
 });
