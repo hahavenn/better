@@ -135,11 +135,10 @@ function cancelAddInputHandler() {
   isEnterNewSubStepVisible.value = false;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
 const bgColorDefault = computed(() => `var(--plt-${palette}-bg-default)`);
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
+
 const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
+
 const borderColorDefault = computed(
   () => `var(--plt-${palette}-border-default)`,
 );

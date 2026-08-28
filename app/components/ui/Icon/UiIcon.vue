@@ -38,10 +38,8 @@ const props = withDefaults(
 
 const icon = computed(() => iconMap[props.icon]);
 
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
 const fill = computed(() => `var(--plt-${props.palette}-icon-default)`);
 
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
 const rotate = computed(() => `${props.rotateTurn}turn`);
 </script>
 

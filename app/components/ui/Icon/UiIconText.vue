@@ -31,9 +31,7 @@ const props = withDefaults(
   },
 );
 
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
 const colorDefault = computed(() => `var(--plt-${props.palette}-text-default)`);
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
 const colorHover = computed(() => `var(--plt-${props.palette}-text-hover)`);
 </script>
 
