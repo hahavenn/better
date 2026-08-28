@@ -57,15 +57,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspace?.afterId).toBeNull();
-    expect(workspace?.createdAt).toBe(toCreate.createdAt);
-    expect(workspace?.description).toBe(toCreate.description);
-    expect(workspace?.id).toBe(workspaceId);
-    expect(workspace?.name).toBe(toCreate.name);
-    expect(workspace?.progressBar).toBe(toCreate.progressBar);
-    expect(workspace?.type).toBe(toCreate.type);
-    expect(workspace?.updatedAt).toBe(toCreate.updatedAt);
-    expect(workspace?.userId).toBe(toCreate.userId);
+    WorkspacesHelper.expectToMatch(toCreate, workspace);
   });
 
   it("should create workspace without tempId", async ({ expect }) => {
@@ -86,15 +78,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspace?.afterId).toBeNull();
-    expect(workspace?.createdAt).toBe(toCreate.createdAt);
-    expect(workspace?.description).toBe(toCreate.description);
-    expect(workspace?.id).toBe(workspaceId);
-    expect(workspace?.name).toBe(toCreate.name);
-    expect(workspace?.progressBar).toBe(toCreate.progressBar);
-    expect(workspace?.type).toBe(toCreate.type);
-    expect(workspace?.updatedAt).toBe(toCreate.updatedAt);
-    expect(workspace?.userId).toBe(toCreate.userId);
+    WorkspacesHelper.expectToMatch(toCreate, workspace);
   });
 
   it("should create workspace with null optional properties", async ({
@@ -122,15 +106,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspace?.afterId).toBeNull();
-    expect(workspace?.createdAt)._toBeISODate();
-    expect(workspace?.description).toBe(toCreate.description);
-    expect(workspace?.id).toBe(workspaceId);
-    expect(workspace?.name).toBe(toCreate.name);
-    expect(workspace?.progressBar).toBe(toCreate.progressBar);
-    expect(workspace?.type).toBe(toCreate.type);
-    expect(workspace?.updatedAt)._toBeISODate();
-    expect(workspace?.userId).toBe(toCreate.userId);
+    WorkspacesHelper.expectToMatch(toCreate, workspace);
   });
 
   it("shouldn't create workspace with unauthorized user", async ({
@@ -606,15 +582,14 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspace?.afterId).toBeNull();
-    expect(workspace?.createdAt).toBe(toCreate.createdAt);
-    expect(workspace?.description).toBe(toCreate.description);
-    expect(workspace?.id).toBe(workspaceId);
-    expect(workspace?.name).toBe(toCreate.name);
-    expect(workspace?.progressBar).toBe(toCreate.progressBar);
-    expect(workspace?.type).toBe(toCreate.type);
-    expect(workspace?.updatedAt).toBe(toCreate.updatedAt);
-    expect(workspace?.userId).toBe(toCreate.userId);
+    expect(workspace.afterId).toBeNull();
+    WorkspacesHelper.expectToMatch(
+      {
+        ...toCreate,
+        afterId: null,
+      },
+      workspace,
+    );
   });
   it("should create multiple workspaces in one request with set afterId", async ({
     expect,
@@ -631,11 +606,11 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     expect(body.failed.length).toBe(0);
     expect(body.success.length).toBe(2);
-    expect(body.success[0]?.id)._toBeUUIDv4();
-    expect(body.success[1]?.id)._toBeUUIDv4();
 
     const workspaceId_1 = body.success[0]?.id;
     const workspaceId_2 = body.success[1]?.id;
+    expect(body.success[0]?.id)._toBeUUIDv4();
+    expect(body.success[1]?.id)._toBeUUIDv4();
     if (!(workspaceId_1 && workspaceId_2)) {
       throw new Error("WorkspaceId not defined");
     }
@@ -646,25 +621,16 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       throw new Error("Workspace is undefined");
     }
 
-    expect(workspace_1.afterId).toBeNull();
-    expect(workspace_1.createdAt).toBe(toCreate[0]?.createdAt);
-    expect(workspace_1.description).toBe(toCreate[0]?.description);
-    expect(workspace_1.id).toBe(workspaceId_1);
-    expect(workspace_1.name).toBe(toCreate[0]?.name);
-    expect(workspace_1.progressBar).toBe(toCreate[0]?.progressBar);
-    expect(workspace_1.type).toBe(toCreate[0]?.type);
-    expect(workspace_1.updatedAt).toBe(toCreate[0]?.updatedAt);
-    expect(workspace_1.userId).toBe(toCreate[0]?.userId);
+    const toCreate_1 = toCreate[0];
+    const toCreate_2 = toCreate[1];
+    if (!(toCreate_1 && toCreate_2)) {
+      throw new Error("Workspace to create not defined");
+    }
 
-    expect(workspace_2.afterId).toBe(workspace_1?.id);
-    expect(workspace_2.createdAt).toBe(toCreate[1]?.createdAt);
-    expect(workspace_2.description).toBe(toCreate[1]?.description);
-    expect(workspace_2.id).toBe(workspaceId_2);
-    expect(workspace_2.name).toBe(toCreate[1]?.name);
-    expect(workspace_2.progressBar).toBe(toCreate[1]?.progressBar);
-    expect(workspace_2.type).toBe(toCreate[1]?.type);
-    expect(workspace_2.updatedAt).toBe(toCreate[1]?.updatedAt);
-    expect(workspace_2.userId).toBe(toCreate[1]?.userId);
+    WorkspacesHelper.expectToMatch(toCreate_1, workspace_1);
+
+    expect(workspace_2.afterId).toBe(workspace_1.id);
+    WorkspacesHelper.expectToMatch(toCreate_2, workspace_2);
 
     expect(workspace_1.id).not.toBe(workspace_2.id);
   });
@@ -674,7 +640,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     const toCreate = [
       WorkspacesHelper.createBaseData(user.id),
       WorkspacesHelper.createBaseData(user.id),
-    ];
+    ] as const;
 
     const createResponse_1 = await createWorkspaces([
       toCreate[0],
@@ -682,6 +648,9 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const body_1: WorkspacesCreateResponse = await createResponse_1.json();
     const workspaceId_1 = body_1.success[0]?.id;
+    if (!workspaceId_1) {
+      throw new Error("WorkspaceId not defined");
+    }
 
     const createResponse_2 = await createWorkspaces([
       {
@@ -695,7 +664,8 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     const workspace_2 = await WorkspacesHelper.getByIdFromDb(workspaceId_2);
 
-    expect(workspace_2?.afterId).toBe(workspaceId_1);
+    expect(workspace_2.afterId).toBe(workspaceId_1);
+    WorkspacesHelper.expectToMatch(toCreate[1], workspace_2);
     expect(workspaceId_1).not.toBe(workspaceId_2);
   });
 
