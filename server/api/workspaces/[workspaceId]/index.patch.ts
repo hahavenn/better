@@ -19,15 +19,16 @@ import WorkspacesService from "~~/server/services/workspaces/index.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Update workspace with provided id. See allowed data to update in WorkspaceDataToUpdate",
+      "Update workspace with provided id.<br>All fields are optional - provide only fields to update.<br>Allowed fields: afterId (uuid v4 | null), description (string, max 200 | null), name (string, max 100 | null), progressBar (boolean), updatedAt (ISO date string).<br>Fields createdAt, id, type and userId cannot be updated.",
     parameters: [
       {
         description: "Id of workspace to update",
-        example: "uuid4",
+        example: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
         in: "path",
         name: "workspaceId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
@@ -36,7 +37,11 @@ defineRouteMeta({
       content: {
         "application/json": {
           example: {
+            afterId: null,
+            description: "My new description",
             name: "My new name",
+            progressBar: true,
+            updatedAt: "2026-04-26T15:49:30.472Z",
           },
         },
       },
@@ -57,6 +62,10 @@ defineRouteMeta({
       },
       500: {
         description: "Fatal",
+      },
+      503: {
+        description:
+          "Database is busy, try again later. Occurs when database is locked (SQLITE_BUSY)",
       },
     },
     summary: "Update workspace with provided id",

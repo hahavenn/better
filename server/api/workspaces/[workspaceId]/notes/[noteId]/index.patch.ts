@@ -20,30 +20,65 @@ import NotesService from "~~/server/services/notes/index.js";
 
 defineRouteMeta({
   openAPI: {
-    description: "Update note by provided id and workspaceId",
+    description:
+      "Update note by provided id and workspaceId.<br>All fields are optional - provide only fields to update.<br>Allowed fields: afterId (uuid v4 | null), name (string, max 100 | null).<br>Fields id and workspaceId cannot be updated.",
     parameters: [
       {
         description: "Id of related workspace",
-        example: "uuid4",
+        example: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
         in: "path",
         name: "workspaceId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
       {
         description: "Id of note to update",
-        example: "uuid4",
+        example: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
         in: "path",
         name: "noteId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
     ],
-    responses: {},
+    requestBody: {
+      content: {
+        "application/json": {
+          example: {
+            afterId: null,
+            name: "My new note name",
+          },
+        },
+      },
+      required: true,
+    },
+    responses: {
+      204: {
+        description: "Success updating note",
+      },
+      400: {
+        description: "Invalid workspace id, note id or data to process",
+      },
+      401: {
+        description: "Unauthorized",
+      },
+      404: {
+        description:
+          "Workspace not found, workspace's userId is different from requester's userId or note doesn't belong to provided workspace",
+      },
+      500: {
+        description: "Server error when updating note",
+      },
+      503: {
+        description:
+          "Database is busy, try again later. Occurs when database is locked (SQLITE_BUSY)",
+      },
+    },
     summary: "Update note by provided id",
     tags: [
       "Notes",

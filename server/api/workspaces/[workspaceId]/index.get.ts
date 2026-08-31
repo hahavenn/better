@@ -21,11 +21,12 @@ defineRouteMeta({
     parameters: [
       {
         description: "Id of workspace to get",
-        example: "uuid4",
+        example: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
         in: "path",
         name: "workspaceId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
@@ -35,7 +36,33 @@ defineRouteMeta({
         content: {
           "application/json": {
             example: {
-              example: "Return full workspace data object with values",
+              afterId: null,
+              createdAt: "2026-04-26T15:49:30.472Z",
+              description: "My awesome description",
+              id: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
+              name: "My awesome name",
+              progressBar: false,
+              type: "notes",
+              updatedAt: "2026-04-26T15:49:30.472Z",
+              userId: "ff1135d7-dad2-4e79-a960-c2271b094b0e",
+              values: [
+                {
+                  afterId: null,
+                  id: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
+                  name: "My awesome note",
+                  values: [
+                    {
+                      canBeComplete: false,
+                      complete: false,
+                      id: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",
+                      noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
+                      type: "text",
+                      value: "My note 1",
+                    },
+                  ],
+                  workspaceId: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
+                },
+              ],
             },
           },
         },
@@ -53,6 +80,10 @@ defineRouteMeta({
       },
       500: {
         description: "Server error when finding workspace",
+      },
+      503: {
+        description:
+          "Database is busy, try again later. Occurs when database is locked (SQLITE_BUSY)",
       },
     },
     summary: "Get full info about workspace",

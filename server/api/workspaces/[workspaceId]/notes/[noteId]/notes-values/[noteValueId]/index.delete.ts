@@ -19,41 +19,65 @@ import NotesValuesService from "~~/server/services/notesValues/index.js";
 
 defineRouteMeta({
   openAPI: {
-    description: "Delete noteValue by provided id, noteId, workspaceId",
+    description: "Delete note value by provided id, noteId, workspaceId",
     parameters: [
       {
         description: "Id of related workspace",
-        example: "uuid4",
+        example: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
         in: "path",
         name: "workspaceId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
       {
-        description: "Id of note to delete",
-        example: "uuid4",
+        description: "Id of related note",
+        example: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
         in: "path",
         name: "noteId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
       {
-        description: "Id of noteValue to delete",
-        example: "uuid4",
+        description: "Id of note value to delete",
+        example: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",
         in: "path",
         name: "noteValueId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
     ],
-    responses: {},
-    summary: "Delete note by provided id",
+    responses: {
+      204: {
+        description: "Success deleting note value",
+      },
+      400: {
+        description: "Invalid workspace id, note id or note value id",
+      },
+      401: {
+        description: "Unauthorized",
+      },
+      404: {
+        description:
+          "Workspace not found, workspace's userId is different from requester's userId, note doesn't belong to provided workspace or note value doesn't belong to provided note",
+      },
+      500: {
+        description: "Server error when deleting note value",
+      },
+      503: {
+        description:
+          "Database is busy, try again later. Occurs when database is locked (SQLITE_BUSY)",
+      },
+    },
+    summary: "Delete note value by provided id",
     tags: [
       "Notes",
     ],

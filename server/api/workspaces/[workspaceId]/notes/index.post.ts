@@ -28,7 +28,7 @@ defineRouteMeta({
             {
               afterId: null,
               id: null,
-              name: "",
+              name: "My awesome note",
               tempId: "temp_1",
               values: [
                 {
@@ -40,7 +40,7 @@ defineRouteMeta({
                   value: "My note 1",
                 },
               ],
-              workspaceId: "",
+              workspaceId: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
             },
           ],
         },
@@ -84,7 +84,8 @@ defineRouteMeta({
         description: "Unauthorized",
       },
       404: {
-        description: "Workspace not found",
+        description:
+          "Workspace not found or workspace's userId is different from requester's userId",
       },
       500: {
         description: "Fatal error occurred, see logs for details",

@@ -25,6 +25,7 @@ defineRouteMeta({
         "application/json": {
           example: [
             {
+              // Workspace
               afterId: null,
               createdAt: "2026-04-26T15:49:30.472Z",
               description: "My awesome description",
@@ -34,23 +35,25 @@ defineRouteMeta({
               tempId: "temp_1",
               type: "notes",
               updatedAt: "2026-04-26T15:49:30.472Z",
-              userId: "uuid v4",
+              userId: "ff1135d7-dad2-4e79-a960-c2271b094b0e",
               values: [
                 {
+                  // Note
                   afterId: null,
-                  id: null,
-                  name: "",
+                  id: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
+                  name: "My awesome note",
                   values: [
                     {
+                      // Note value
                       canBeComplete: false,
                       complete: false,
-                      id: null,
-                      noteId: null,
+                      id: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",
+                      noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
                       type: "text",
                       value: "My note 1",
                     },
                   ],
-                  workspaceId: null,
+                  workspaceId: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
                 },
               ],
             },
@@ -82,7 +85,7 @@ defineRouteMeta({
             example: {
               failed: [
                 {
-                  id: "9dde9c41-1ace-4534-925f-e18badd7a5bb",
+                  reason: "Try again later",
                   tempId: "temp_2",
                 },
               ],
@@ -111,6 +114,7 @@ defineRouteMeta({
                 description:
                   "Occurs when workspace's structure doesn't passed validation",
                 value: {
+                  // Workspace
                   afterId: 1,
                   createdAt: "2026-04-26T15:49:30.472Z",
                   description: "My awesome description",
@@ -123,20 +127,22 @@ defineRouteMeta({
                   userId: "ff1135d7-dad2-4e79-a960-c2271b094b0e",
                   values: [
                     {
+                      // Note
                       afterId: null,
-                      id: null,
-                      name: "",
+                      id: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
+                      name: "My awesome note",
                       values: [
                         {
+                          // Note value
                           canBeComplete: false,
                           complete: false,
-                          id: null,
-                          noteId: null,
+                          id: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",
+                          noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
                           type: "text",
                           value: "My note 1",
                         },
                       ],
-                      workspaceId: null,
+                      workspaceId: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
                     },
                   ],
                 },
@@ -159,6 +165,9 @@ defineRouteMeta({
         },
         description:
           "Forbidden to create. Occurs when userId is different from session's userId. Returns tempId of workspaces that causes error",
+      },
+      500: {
+        description: "Server error when creating workspaces",
       },
     },
     summary: "Create workspaces with given data",

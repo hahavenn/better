@@ -20,16 +20,38 @@ defineRouteMeta({
     parameters: [
       {
         description: "Id of workspace to delete",
-        example: "uuid4",
+        example: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
         in: "path",
         name: "workspaceId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
     ],
-    responses: {},
+    responses: {
+      204: {
+        description: "Success deleting workspace",
+      },
+      400: {
+        description: "Invalid workspace id",
+      },
+      401: {
+        description: "Unauthorized",
+      },
+      404: {
+        description:
+          "Workspace not found or workspace's userId is different from requester's userId",
+      },
+      500: {
+        description: "Server error when deleting workspace",
+      },
+      503: {
+        description:
+          "Database is busy, try again later. Occurs when database is locked (SQLITE_BUSY)",
+      },
+    },
     summary: "Delete workspace by provided id",
     tags: [
       "Workspaces",
@@ -37,7 +59,6 @@ defineRouteMeta({
   },
 });
 
-// @todo swagger docs
 export default defineEventHandler({
   async handler(event) {
     const userId = await ensureAuth(event);

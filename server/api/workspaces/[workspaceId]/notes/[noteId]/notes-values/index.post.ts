@@ -31,7 +31,7 @@ defineRouteMeta({
               canBeComplete: false,
               complete: false,
               id: null,
-              noteId: "uuidv4",
+              noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
               tempId: "temp_1",
               type: "text",
               value: "My note 1",
@@ -78,7 +78,8 @@ defineRouteMeta({
         description: "Unauthorized",
       },
       404: {
-        description: "Workspace not found",
+        description:
+          "Workspace not found, workspace's userId is different from requester's userId or note doesn't belong to provided workspace",
       },
       500: {
         description: "Fatal error occurred, see logs for details",

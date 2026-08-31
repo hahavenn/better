@@ -19,14 +19,18 @@ import WorkspacesService from "~~/server/services/workspaces/index.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Get list of user's workspaces with filters.<br>Default & main filter - userId from session.<br>",
+      "Get list of user's workspaces with filters.<br>Main filter - userId from session.",
     parameters: [
       {
         description: "Get workspaces with specified type",
         example: "notes",
         in: "query",
         name: "type",
+        required: false,
         schema: {
+          enum: [
+            "notes",
+          ],
           type: "string",
         },
       },
@@ -35,9 +39,19 @@ defineRouteMeta({
       200: {
         content: {
           "application/json": {
-            example: {
-              workspaces: [],
-            },
+            example: [
+              {
+                afterId: null,
+                createdAt: "2026-04-26T15:49:30.472Z",
+                description: "My awesome description",
+                id: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
+                name: "My awesome name",
+                progressBar: false,
+                type: "notes",
+                updatedAt: "2026-04-26T15:49:30.472Z",
+                userId: "ff1135d7-dad2-4e79-a960-c2271b094b0e",
+              },
+            ],
           },
         },
         description: "Success fetching workspaces",
@@ -50,6 +64,10 @@ defineRouteMeta({
       },
       500: {
         description: "Server error when finding workspaces",
+      },
+      503: {
+        description:
+          "Database is busy, try again later. Occurs when database is locked (SQLITE_BUSY)",
       },
     },
     summary: "Get list of user's workspaces with filters",

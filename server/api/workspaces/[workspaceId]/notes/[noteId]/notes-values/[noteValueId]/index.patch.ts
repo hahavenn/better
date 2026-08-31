@@ -22,41 +22,80 @@ import NotesValuesService from "~~/server/services/notesValues/index.js";
 
 defineRouteMeta({
   openAPI: {
-    description: "Update note by provided id and workspaceId",
+    description:
+      "Update note value by provided id, noteId and workspaceId.<br>All fields are optional - provide only fields to update.<br>Allowed fields: canBeComplete (boolean), complete (boolean), type (string), value (string).<br>'complete' can't be true when 'canBeComplete' is false.<br>Fields id and noteId cannot be updated.",
     parameters: [
       {
         description: "Id of related workspace",
-        example: "uuid4",
+        example: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
         in: "path",
         name: "workspaceId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
       {
         description: "Id of related note",
-        example: "uuid4",
+        example: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
         in: "path",
         name: "noteId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
       {
-        description: "Id of noteValue to update",
-        example: "uuid4",
+        description: "Id of note value to update",
+        example: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",
         in: "path",
         name: "noteValueId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
     ],
-    responses: {},
-    summary: "Update note by provided id",
+    requestBody: {
+      content: {
+        "application/json": {
+          example: {
+            canBeComplete: true,
+            complete: true,
+            type: "text",
+            value: "My updated note value",
+          },
+        },
+      },
+      required: true,
+    },
+    responses: {
+      204: {
+        description: "Success updating note value",
+      },
+      400: {
+        description:
+          "Invalid workspace id, note id, note value id or data to process. Also occurs when 'complete' is true while 'canBeComplete' is false",
+      },
+      401: {
+        description: "Unauthorized",
+      },
+      404: {
+        description:
+          "Workspace not found, workspace's userId is different from requester's userId, note doesn't belong to provided workspace or note value doesn't belong to provided note",
+      },
+      500: {
+        description: "Server error when updating note value",
+      },
+      503: {
+        description:
+          "Database is busy, try again later. Occurs when database is locked (SQLITE_BUSY)",
+      },
+    },
+    summary: "Update note value by provided id",
     tags: [
       "Notes",
     ],

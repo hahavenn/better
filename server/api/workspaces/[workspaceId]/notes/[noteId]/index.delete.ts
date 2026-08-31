@@ -22,26 +22,49 @@ defineRouteMeta({
     parameters: [
       {
         description: "Id of related workspace",
-        example: "uuid4",
+        example: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
         in: "path",
         name: "workspaceId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
       {
         description: "Id of note to delete",
-        example: "uuid4",
+        example: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
         in: "path",
         name: "noteId",
         required: true,
         schema: {
+          format: "uuid",
           type: "string",
         },
       },
     ],
-    responses: {},
+    responses: {
+      204: {
+        description: "Success deleting note",
+      },
+      400: {
+        description: "Invalid workspace id or note id",
+      },
+      401: {
+        description: "Unauthorized",
+      },
+      404: {
+        description:
+          "Workspace not found, workspace's userId is different from requester's userId or note doesn't belong to provided workspace",
+      },
+      500: {
+        description: "Server error when deleting note",
+      },
+      503: {
+        description:
+          "Database is busy, try again later. Occurs when database is locked (SQLITE_BUSY)",
+      },
+    },
     summary: "Delete note by provided id",
     tags: [
       "Notes",
