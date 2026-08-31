@@ -10,7 +10,7 @@ const NoteToCreateSchema = z.strictObject({
   values: z.array(
     z.strictObject({
       ...NoteValueToCreateSchema.shape,
-      noteId: z.null(),
+      noteId: z.null("NoteId of note to create must be null"),
     }),
     {
       error: "Note's values must be NotesValues to create",

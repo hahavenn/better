@@ -1,0 +1,1051 @@
+import { beforeAll, describe, it } from "vitest";
+
+import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
+
+import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
+
+import ApiHelper from "../../../../helpers/api/index.js";
+import NotesHelper from "../../../../helpers/notes/index.js";
+import NotesValuesHelper from "../../../../helpers/notesValues/index.js";
+import UsersHelper from "../../../../helpers/users/index.js";
+import WorkspacesHelper from "../../../../helpers/workspaces/index.js";
+
+describe(WORKSPACES_ENDPOINTS.CREATE, () => {
+  let user: Awaited<ReturnType<typeof UsersHelper.register>>["user"];
+  let Cookie: Awaited<ReturnType<typeof UsersHelper.register>>["Cookie"];
+
+  beforeAll(async () => {
+    const { Cookie: c, user: u } = await UsersHelper.register({
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
+    });
+
+    user = u;
+    Cookie = c;
+  });
+
+  function createWorkspaces(workspaces: unknown) {
+    return ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify(workspaces),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+  }
+
+  it("should create workspace with note with single note-value", async ({
+    expect,
+  }) => {
+    const noteValueToCreate = NotesValuesHelper.createBaseData(null, {
+      value: ApiHelper.generate(),
+    });
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueToCreate,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    const body: WorkspacesCreateResponse = await createResponse.json();
+    expect(createResponse.status).toBe(201);
+
+    expect(body.failed.length).toBe(0);
+    expect(body.success.length).toBe(1);
+
+    const workspaceId = body.success[0]?.id;
+    if (!workspaceId) {
+      throw new Error("Workspace not created");
+    }
+
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+    WorkspacesHelper.expectToMatch(toCreate, workspace);
+
+    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
+    expect(notesDb.length).toBe(1);
+
+    const note = notesDb[0];
+    if (!note) {
+      throw new Error("Note not found");
+    }
+    NotesHelper.expectToMatch(
+      {
+        ...noteToCreate,
+        workspaceId,
+      },
+      note,
+    );
+
+    const notesValuesDb = await NotesValuesHelper.getByNoteId(note.id);
+    expect(notesValuesDb.length).toBe(1);
+
+    const noteValue = notesValuesDb[0];
+    if (!noteValue) {
+      throw new Error("Note value not found");
+    }
+    NotesValuesHelper.expectToMatch(
+      {
+        ...noteValueToCreate,
+        noteId: note.id,
+      },
+      noteValue,
+    );
+  });
+
+  it("should create workspace with note with multiple note-values in one request", async ({
+    expect,
+  }) => {
+    const noteValueToCreate_1 = {
+      ...NotesValuesHelper.createBaseData(null),
+      value: ApiHelper.generate(),
+    };
+    const noteValueToCreate_2 = {
+      ...NotesValuesHelper.createBaseData(null),
+      value: ApiHelper.generate(),
+    };
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueToCreate_1,
+        noteValueToCreate_2,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    const body: WorkspacesCreateResponse = await createResponse.json();
+    expect(createResponse.status).toBe(201);
+
+    expect(body.failed.length).toBe(0);
+    expect(body.success.length).toBe(1);
+
+    const workspaceId = body.success[0]?.id;
+    if (!workspaceId) {
+      throw new Error("Workspace not created");
+    }
+
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+    WorkspacesHelper.expectToMatch(toCreate, workspace);
+
+    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
+    expect(notesDb.length).toBe(1);
+
+    const note = notesDb[0];
+    if (!note) {
+      throw new Error("Note not found");
+    }
+    NotesHelper.expectToMatch(
+      {
+        ...noteToCreate,
+        workspaceId,
+      },
+      note,
+    );
+
+    const notesValuesDb = await NotesValuesHelper.getByNoteId(note.id);
+    expect(notesValuesDb.length).toBe(2);
+
+    const noteValue_1 = notesValuesDb.find(
+      (nv) => nv.value === noteValueToCreate_1.value,
+    );
+    const noteValue_2 = notesValuesDb.find(
+      (nv) => nv.value === noteValueToCreate_2.value,
+    );
+    if (!(noteValue_1 && noteValue_2)) {
+      throw new Error("Note value not found");
+    }
+
+    expect(noteValue_1.id).not.toBe(noteValue_2.id);
+    NotesValuesHelper.expectToMatch(
+      {
+        ...noteValueToCreate_1,
+        noteId: note.id,
+      },
+      noteValue_1,
+    );
+    NotesValuesHelper.expectToMatch(
+      {
+        ...noteValueToCreate_2,
+        noteId: note.id,
+      },
+      noteValue_2,
+    );
+  });
+
+  it("should create workspace with note-value with canBeComplete: true / complete: true", async ({
+    expect,
+  }) => {
+    const noteValueToCreate = {
+      ...NotesValuesHelper.createBaseData(null),
+      canBeComplete: true,
+      complete: true,
+      value: ApiHelper.generate(),
+    };
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueToCreate,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    const body: WorkspacesCreateResponse = await createResponse.json();
+    expect(createResponse.status).toBe(201);
+
+    expect(body.failed.length).toBe(0);
+    expect(body.success.length).toBe(1);
+
+    const workspaceId = body.success[0]?.id;
+    if (!workspaceId) {
+      throw new Error("Workspace not created");
+    }
+
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+    WorkspacesHelper.expectToMatch(toCreate, workspace);
+
+    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
+    expect(notesDb.length).toBe(1);
+
+    const note = notesDb[0];
+    if (!note) {
+      throw new Error("Note not found");
+    }
+    NotesHelper.expectToMatch(
+      {
+        ...noteToCreate,
+        workspaceId,
+      },
+      note,
+    );
+
+    const notesValuesDb = await NotesValuesHelper.getByNoteId(note.id);
+    expect(notesValuesDb.length).toBe(1);
+
+    const noteValue = notesValuesDb[0];
+    if (!noteValue) {
+      throw new Error("Note value not found");
+    }
+    NotesValuesHelper.expectToMatch(
+      {
+        ...noteValueToCreate,
+        noteId: note.id,
+      },
+      noteValue,
+    );
+  });
+
+  it("should create workspace with note-value with canBeComplete: false / complete: false", async ({
+    expect,
+  }) => {
+    const noteValueToCreate = {
+      ...NotesValuesHelper.createBaseData(null),
+      canBeComplete: false,
+      complete: false,
+      value: ApiHelper.generate(),
+    };
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueToCreate,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    const body: WorkspacesCreateResponse = await createResponse.json();
+    expect(createResponse.status).toBe(201);
+
+    expect(body.failed.length).toBe(0);
+    expect(body.success.length).toBe(1);
+
+    const workspaceId = body.success[0]?.id;
+    if (!workspaceId) {
+      throw new Error("Workspace not created");
+    }
+
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+    WorkspacesHelper.expectToMatch(toCreate, workspace);
+
+    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
+    expect(notesDb.length).toBe(1);
+
+    const note = notesDb[0];
+    if (!note) {
+      throw new Error("Note not found");
+    }
+    NotesHelper.expectToMatch(
+      {
+        ...noteToCreate,
+        workspaceId,
+      },
+      note,
+    );
+
+    const notesValuesDb = await NotesValuesHelper.getByNoteId(note.id);
+    expect(notesValuesDb.length).toBe(1);
+
+    const noteValue = notesValuesDb[0];
+    if (!noteValue) {
+      throw new Error("Note value not found");
+    }
+    NotesValuesHelper.expectToMatch(
+      {
+        ...noteValueToCreate,
+        noteId: note.id,
+      },
+      noteValue,
+    );
+  });
+
+  it("should create workspace with multiple notes with note-values", async ({
+    expect,
+  }) => {
+    const noteValueToCreate_1 = {
+      ...NotesValuesHelper.createBaseData(null),
+      value: ApiHelper.generate(),
+    };
+    const noteValueToCreate_2 = {
+      ...NotesValuesHelper.createBaseData(null),
+      value: ApiHelper.generate(),
+    };
+
+    const noteToCreate_1 = {
+      ...NotesHelper.createBaseData(),
+      name: ApiHelper.generate(),
+      values: [
+        {
+          ...noteValueToCreate_1,
+          noteId: null,
+        },
+      ],
+      workspaceId: null,
+    };
+    const noteToCreate_2 = {
+      ...NotesHelper.createBaseData(),
+      name: ApiHelper.generate(),
+      values: [
+        {
+          ...noteValueToCreate_2,
+          noteId: null,
+        },
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      name: ApiHelper.generate(),
+      values: [
+        noteToCreate_1,
+        noteToCreate_2,
+      ],
+    });
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    const body: WorkspacesCreateResponse = await createResponse.json();
+    expect(createResponse.status).toBe(201);
+
+    expect(body.failed.length).toBe(0);
+    expect(body.success.length).toBe(1);
+
+    const workspaceId = body.success[0]?.id;
+    if (!workspaceId) {
+      throw new Error("Workspace not created");
+    }
+
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+    WorkspacesHelper.expectToMatch(toCreate, workspace);
+
+    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
+    expect(notesDb.length).toBe(2);
+
+    const note_1 = notesDb.find((n) => n.name === noteToCreate_1.name);
+    const note_2 = notesDb.find((n) => n.name === noteToCreate_2.name);
+    if (!(note_1 && note_2)) {
+      throw new Error("Note not found");
+    }
+
+    expect(note_1.afterId).toBeNull();
+    expect(note_2.afterId).toBe(note_1.id);
+    expect(note_1.id).not.toBe(note_2.id);
+
+    NotesHelper.expectToMatch(
+      {
+        ...noteToCreate_1,
+        workspaceId,
+      },
+      note_1,
+    );
+    NotesHelper.expectToMatch(
+      {
+        ...noteToCreate_2,
+        afterId: note_1.id,
+        workspaceId,
+      },
+      note_2,
+    );
+
+    const notesValuesDb_1 = await NotesValuesHelper.getByNoteId(note_1.id);
+    const notesValuesDb_2 = await NotesValuesHelper.getByNoteId(note_2.id);
+    expect(notesValuesDb_1.length).toBe(1);
+    expect(notesValuesDb_2.length).toBe(1);
+
+    const noteValue_1 = notesValuesDb_1[0];
+    const noteValue_2 = notesValuesDb_2[0];
+    if (!(noteValue_1 && noteValue_2)) {
+      throw new Error("Note value not found");
+    }
+
+    NotesValuesHelper.expectToMatch(
+      {
+        ...noteValueToCreate_1,
+        noteId: note_1.id,
+      },
+      noteValue_1,
+    );
+    NotesValuesHelper.expectToMatch(
+      {
+        ...noteValueToCreate_2,
+        noteId: note_2.id,
+      },
+      noteValue_2,
+    );
+  });
+
+  it("shouldn't create workspace with note-value without canBeComplete", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const { canBeComplete: _canBeComplete, ...noteValueWithoutCanBeComplete } =
+      NotesValuesHelper.createBaseData(null, {
+        value: ApiHelper.generate(),
+      });
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueWithoutCanBeComplete,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note value 'canBeComplete' must be boolean",
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value with incorrect canBeComplete", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const noteValueToCreate = {
+      ...NotesValuesHelper.createBaseData(null, {
+        value: ApiHelper.generate(),
+      }),
+      canBeComplete: "_incorrect",
+    };
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueToCreate,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note value 'canBeComplete' must be boolean",
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value without complete", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const { complete: _complete, ...noteValueWithoutComplete } =
+      NotesValuesHelper.createBaseData(null, {
+        value: ApiHelper.generate(),
+      });
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueWithoutComplete,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note value 'complete' must be boolean",
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value with incorrect complete", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const noteValueToCreate = {
+      ...NotesValuesHelper.createBaseData(null, {
+        value: ApiHelper.generate(),
+      }),
+      complete: "_incorrect",
+    };
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueToCreate,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note value 'complete' must be boolean",
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value with not null id", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const noteValueToCreate = {
+      ...NotesValuesHelper.createBaseData(null, {
+        value: ApiHelper.generate(),
+      }),
+      id: ApiHelper.generate(),
+    };
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueToCreate,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Id of notes value to create must be null",
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value with not null noteId", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const noteValueToCreate = {
+      ...NotesValuesHelper.createBaseData(null, {
+        value: ApiHelper.generate(),
+      }),
+      noteId: "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
+    };
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueToCreate,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "NoteId of note to create must be null",
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value without id", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const { id: _id, ...noteValueWithoutId } = NotesValuesHelper.createBaseData(
+      null,
+      {
+        value: ApiHelper.generate(),
+      },
+    );
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueWithoutId,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Id of notes value to create must be null",
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value without type", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const { type: _type, ...noteValueWithoutType } =
+      NotesValuesHelper.createBaseData(null, {
+        value: ApiHelper.generate(),
+      });
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueWithoutType,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Invalid note value 'type'");
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value without noteId", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const { noteId: _noteId, ...noteValueWithoutNoteId } =
+      NotesValuesHelper.createBaseData(null, {
+        value: ApiHelper.generate(),
+      });
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueWithoutNoteId,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "NoteId of note to create must be null",
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value with incorrect type", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const noteValueToCreate = {
+      ...NotesValuesHelper.createBaseData(null, {
+        value: ApiHelper.generate(),
+      }),
+      type: "_incorrect_type",
+    };
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueToCreate,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Invalid note value 'type'");
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value without value", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const { value: _value, ...noteValueWithoutValue } =
+      NotesValuesHelper.createBaseData(null, {
+        value: ApiHelper.generate(),
+      });
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueWithoutValue,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Note 'value' must be string");
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value with incorrect value", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const noteValueToCreate = {
+      ...NotesValuesHelper.createBaseData(null),
+      value: 123,
+    };
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueToCreate,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Note 'value' must be string");
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value with unexpected property", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const noteValueToCreate = {
+      ...NotesValuesHelper.createBaseData(null, {
+        value: ApiHelper.generate(),
+      }),
+      unexpectedProperty: "unexpected",
+    };
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueToCreate,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await createWorkspaces([
+      toCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      'Unrecognized key: "unexpectedProperty"',
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+
+  it("shouldn't create workspace with note-value without authorization", async ({
+    expect,
+  }) => {
+    const workspaceName = ApiHelper.generate();
+
+    const noteValueToCreate = NotesValuesHelper.createBaseData(null, {
+      value: ApiHelper.generate(),
+    });
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(),
+      values: [
+        noteValueToCreate,
+      ],
+      workspaceId: null,
+    };
+
+    const toCreate = {
+      ...WorkspacesHelper.createBaseData(user.id, {
+        name: workspaceName,
+      }),
+      values: [
+        noteToCreate,
+      ],
+    };
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(401);
+    expect(createResponse.statusText).toBe("Unauthorized");
+
+    await WorkspacesHelper.ensureNotInDb({
+      name: workspaceName,
+    });
+  });
+});
