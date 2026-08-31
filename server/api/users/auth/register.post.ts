@@ -35,7 +35,7 @@ defineRouteMeta({
         content: {
           "application/json": {
             example: {
-              userId: "efdac001-68e7-4f92-9340-ea462e65c712",
+              id: "efdac001-68e7-4f92-9340-ea462e65c712",
               username: "hahavenn",
             },
           },
@@ -50,6 +50,9 @@ defineRouteMeta({
       },
       500: {
         description: "Fatal error occurred, see logs for details",
+      },
+      503: {
+        description: "Database is busy, try again later",
       },
     },
     summary: "Register user",

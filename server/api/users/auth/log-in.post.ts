@@ -34,7 +34,7 @@ defineRouteMeta({
         content: {
           "application/json": {
             example: {
-              userId: "efdac001-68e7-4f92-9340-ea462e65c712",
+              id: "efdac001-68e7-4f92-9340-ea462e65c712",
               username: "hahavenn",
             },
           },
@@ -42,8 +42,7 @@ defineRouteMeta({
         description: "User authorized, access&refresh jwt's was set",
       },
       401: {
-        description:
-          "Authorization failed. Invalid username or password or non-exist user",
+        description: "Authorization failed. Invalid password",
       },
       404: {
         description: "User with provided username not found",
@@ -53,6 +52,9 @@ defineRouteMeta({
       },
       500: {
         description: "Fatal error occurred, see logs for details",
+      },
+      503: {
+        description: "Database is busy, try again later",
       },
     },
     summary: "Log in user",
