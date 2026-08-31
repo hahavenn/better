@@ -21,18 +21,7 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
   });
 
   it("should delete workspace", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
-    if (!workspaceId) {
-      throw new Error("WorkspaceId not defined");
-    }
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const response = await ApiHelper.fetch(
       WORKSPACES_ENDPOINTS.DELETE(workspaceId),
@@ -145,19 +134,7 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
   it("should fail when workspace belongs to another user", async ({
     expect,
   }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId, {
-      name: ApiHelper.generate(),
-    });
-    const createResult = await WorkspacesHelper.create(
-      [
-        toCreate,
-      ],
-      Cookie,
-    );
-    const workspaceId = createResult.data.success[0]?.id;
-    if (!workspaceId) {
-      throw new Error("WorkspaceId not defined");
-    }
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const { Cookie: foreignCookie } = await UsersHelper.register({
       password: ApiHelper.generate(),

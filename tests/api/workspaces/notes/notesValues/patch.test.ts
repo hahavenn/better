@@ -1,13 +1,10 @@
 import { beforeAll, describe, it } from "vitest";
 
-import type { NotesCreateResponse } from "~~/shared/apiResponses/notes/create.js";
-import type { NotesValuesCreateResponse } from "~~/shared/apiResponses/notesValues/create.js";
 import type {
   NoteValueBase,
   NoteValueDataToUpdate,
 } from "~~/shared/types/notesValues.js";
 
-import { NOTES_ENDPOINTS } from "~~/shared/constants/notes.js";
 import { NOTES_VALUES_ENDPOINTS } from "~~/shared/constants/notesValues.js";
 
 import ApiHelper from "../../../../helpers/api/index.js";
@@ -32,93 +29,17 @@ describe(
       userId = user.id;
     });
 
-    async function createWorkspace() {
-      const { data } = await WorkspacesHelper.create(
-        [
-          WorkspacesHelper.createBaseData(userId),
-        ],
-        Cookie,
-      );
-
-      const workspaceId = data.success[0]?.id;
-      if (!workspaceId) {
-        throw new Error("Workspace not created");
-      }
-
-      return workspaceId;
-    }
-
-    async function createNote(workspaceId: string) {
-      const noteToCreate = NotesHelper.createBaseData(workspaceId, {
-        name: ApiHelper.generate(),
-      });
-
-      const response = await ApiHelper.fetch(
-        NOTES_ENDPOINTS.CREATE(workspaceId),
-        {
-          body: JSON.stringify([
-            noteToCreate,
-          ]),
-          headers: {
-            Cookie,
-          },
-          method: "POST",
-        },
-      );
-      if (!response.ok) {
-        throw new Error(response.statusText);
-      }
-
-      const body: NotesCreateResponse = await response.json();
-      const createdNote = body.success[0];
-      if (!createdNote) {
-        throw new Error("Note not created");
-      }
-
-      return createdNote.id;
-    }
-
-    async function createNoteValue(
-      workspaceId: string,
-      noteId: string,
-      overrides?: Parameters<typeof NotesValuesHelper.createBaseData>[1],
-    ) {
-      const noteValueToCreate = {
-        ...NotesValuesHelper.createBaseData(noteId, overrides),
-        value: ApiHelper.generate(),
-      };
-
-      const response = await ApiHelper.fetch(
-        NOTES_VALUES_ENDPOINTS.CREATE(workspaceId, noteId),
-        {
-          body: JSON.stringify([
-            noteValueToCreate,
-          ]),
-          headers: {
-            Cookie,
-          },
-          method: "POST",
-        },
-      );
-      if (!response.ok) {
-        throw new Error(response.statusText);
-      }
-
-      const body: NotesValuesCreateResponse = await response.json();
-      const createdNoteValue = body.success[0];
-      if (!createdNoteValue) {
-        throw new Error("Note value not created");
-      }
-
-      return createdNoteValue.id;
-    }
-
     async function createWorkspaceWithNoteValue(
       overrides?: Parameters<typeof NotesValuesHelper.createBaseData>[1],
     ) {
-      const workspaceId = await createWorkspace();
-      const noteId = await createNote(workspaceId);
-      const noteValueId = await createNoteValue(workspaceId, noteId, overrides);
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const noteId = await NotesHelper.createOne(workspaceId, Cookie);
+      const noteValueId = await NotesValuesHelper.createOne(
+        workspaceId,
+        noteId,
+        Cookie,
+        overrides,
+      );
 
       return {
         noteId,
@@ -598,7 +519,10 @@ describe(
       expect,
     }) => {
       const { noteId, noteValueId } = await createWorkspaceWithNoteValue();
-      const anotherWorkspaceId = await createWorkspace();
+      const anotherWorkspaceId = await WorkspacesHelper.createOne(
+        Cookie,
+        userId,
+      );
       const noteValueBefore =
         await NotesValuesHelper.getByIdFromDb(noteValueId);
 
@@ -628,7 +552,7 @@ describe(
       expect,
     }) => {
       const { noteValueId, workspaceId } = await createWorkspaceWithNoteValue();
-      const anotherNoteId = await createNote(workspaceId);
+      const anotherNoteId = await NotesHelper.createOne(workspaceId, Cookie);
       const noteValueBefore =
         await NotesValuesHelper.getByIdFromDb(noteValueId);
 

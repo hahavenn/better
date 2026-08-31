@@ -42,15 +42,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   it("should update workspace name", async ({ expect }) => {
     const nameAfter: WorkspaceBase["name"] = ApiHelper.generate();
 
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -73,15 +65,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with non-string name", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -105,15 +89,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with name longer than max", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -142,15 +118,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   it("should update workspace description", async ({ expect }) => {
     const descriptionAfter: WorkspaceBase["description"] = ApiHelper.generate();
 
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -173,15 +141,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with non-string description", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -205,15 +165,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with description longer than max", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -242,15 +194,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   it("should update workspace progressBar", async ({ expect }) => {
     const progressBarAfter: WorkspaceBase["progressBar"] = true;
 
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -273,15 +217,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with non-boolean progressBar", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -306,25 +242,8 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should update workspace afterId", async ({ expect }) => {
-    const toCreate_1 = WorkspacesHelper.createBaseData(userId);
-    const workspaceId_1 = (
-      await WorkspacesHelper.create(
-        [
-          toCreate_1,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
-
-    const toCreate_2 = WorkspacesHelper.createBaseData(userId);
-    const workspaceId_2 = (
-      await WorkspacesHelper.create(
-        [
-          toCreate_2,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId_1 = await WorkspacesHelper.createOne(Cookie, userId);
+    const workspaceId_2 = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId_1);
 
@@ -347,15 +266,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with invalid afterId", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -381,15 +292,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail when afterId equals workspaceId", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -416,15 +319,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should update workspace with provided updatedAt", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -456,15 +351,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   }) => {
     const nameAfter: WorkspaceBase["name"] = ApiHelper.generate();
 
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -490,15 +377,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with invalid updatedAt", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -527,15 +406,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   it("should update workspace with all allowed properties", async ({
     expect,
   }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const toUpdate: WorkspaceDataToUpdate = {
       afterId: null,
@@ -565,15 +436,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail without auth", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -617,15 +480,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   it("should fail when workspace belongs to another user", async ({
     expect,
   }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const { Cookie: foreignCookie } = await UsersHelper.register({
       password: ApiHelper.generate(),
@@ -664,15 +519,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   });
 
   it("should fail without body", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -704,15 +551,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with empty body", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -734,15 +573,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with unexpected property", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -766,15 +597,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with forbidden createdAt property", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -798,15 +621,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with forbidden id property", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -830,15 +645,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with forbidden type property", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -862,15 +669,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with forbidden userId property", async ({ expect }) => {
-    const toCreate = WorkspacesHelper.createBaseData(userId);
-    const workspaceId = (
-      await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      )
-    ).data.success[0]?.id;
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 

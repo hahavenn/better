@@ -1,9 +1,7 @@
 import { beforeAll, describe, it } from "vitest";
 
-import type { NotesCreateResponse } from "~~/shared/apiResponses/notes/create.js";
 import type { NotesValuesCreateResponse } from "~~/shared/apiResponses/notesValues/create.js";
 
-import { NOTES_ENDPOINTS } from "~~/shared/constants/notes.js";
 import { NOTES_VALUES_ENDPOINTS } from "~~/shared/constants/notesValues.js";
 
 import ApiHelper from "../../../../helpers/api/index.js";
@@ -26,52 +24,6 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
     Cookie = c;
   });
 
-  async function createWorkspace() {
-    const { data } = await WorkspacesHelper.create(
-      [
-        WorkspacesHelper.createBaseData(user.id),
-      ],
-      Cookie,
-    );
-
-    const workspaceId = data.success[0]?.id;
-    if (!workspaceId) {
-      throw new Error("Workspace not created");
-    }
-
-    return workspaceId;
-  }
-
-  async function createNote(workspaceId: string) {
-    const noteToCreate = NotesHelper.createBaseData(workspaceId, {
-      name: ApiHelper.generate(),
-    });
-
-    const response = await ApiHelper.fetch(
-      NOTES_ENDPOINTS.CREATE(workspaceId),
-      {
-        body: JSON.stringify([
-          noteToCreate,
-        ]),
-        headers: {
-          Cookie,
-        },
-        method: "POST",
-      },
-    );
-    if (!response.ok) {
-      throw new Error(response.statusText);
-    }
-
-    const body: NotesCreateResponse = await response.json();
-    const createdNote = body.success[0];
-    if (!createdNote) {
-      throw new Error("Note not created");
-    }
-
-    return createdNote.id;
-  }
-
   function createNotesValues(
     workspaceId: string,
     noteId: string,
@@ -87,8 +39,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   }
 
   it("should create single note-value", async ({ expect }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate = NotesValuesHelper.createBaseData(noteId, {
       value: ApiHelper.generate(),
@@ -119,8 +71,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("should create note-values with tempId and map tempIds to created ids", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate_1 = {
       ...NotesValuesHelper.createBaseData(noteId),
@@ -163,8 +115,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("should create multiple note-values in one request", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate_1 = {
       ...NotesValuesHelper.createBaseData(noteId),
@@ -202,8 +154,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("should create note-value with canBeComplete: true / complete: true", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate = {
       ...NotesValuesHelper.createBaseData(noteId),
@@ -234,8 +186,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("should create note-value with canBeComplete: false / complete: false", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate = {
       ...NotesValuesHelper.createBaseData(noteId),
@@ -266,8 +218,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("shouldn't create note-value with canBeComplete: false / complete: true", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate = {
       ...NotesValuesHelper.createBaseData(noteId),
@@ -294,8 +246,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("shouldn't create note-value without canBeComplete", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const { canBeComplete: _canBeComplete, ...noteValueWithoutCanBeComplete } =
       NotesValuesHelper.createBaseData(noteId, {
@@ -320,8 +272,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("shouldn't create note-value with incorrect canBeComplete", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate = {
       ...NotesValuesHelper.createBaseData(noteId, {
@@ -346,8 +298,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   });
 
   it("shouldn't create note-value without complete", async ({ expect }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const { complete: _complete, ...noteValueWithoutComplete } =
       NotesValuesHelper.createBaseData(noteId, {
@@ -372,8 +324,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("shouldn't create note-value with incorrect complete", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate = {
       ...NotesValuesHelper.createBaseData(noteId, {
@@ -398,8 +350,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   });
 
   it("shouldn't create note-value without id", async ({ expect }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const { id: _id, ...noteValueWithoutId } = NotesValuesHelper.createBaseData(
       noteId,
@@ -424,8 +376,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   });
 
   it("shouldn't create note-value without type", async ({ expect }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const { type: _type, ...noteValueWithoutType } =
       NotesValuesHelper.createBaseData(noteId, {
@@ -446,8 +398,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   });
 
   it("shouldn't create note-value without noteId", async ({ expect }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const { noteId: _noteId, ...noteValueWithoutNoteId } =
       NotesValuesHelper.createBaseData(noteId, {
@@ -470,8 +422,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   });
 
   it("shouldn't create note-value with incorrect type", async ({ expect }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate = {
       ...NotesValuesHelper.createBaseData(noteId, {
@@ -494,8 +446,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   });
 
   it("shouldn't create note-value without value", async ({ expect }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const { value: _value, ...noteValueWithoutValue } =
       NotesValuesHelper.createBaseData(noteId, {
@@ -514,8 +466,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   });
 
   it("shouldn't create note-value with incorrect value", async ({ expect }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate = {
       ...NotesValuesHelper.createBaseData(noteId),
@@ -534,8 +486,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   });
 
   it("shouldn't create note-value with not null id", async ({ expect }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate = {
       ...NotesValuesHelper.createBaseData(noteId, {
@@ -562,8 +514,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("shouldn't create note-value with noteId different from given", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const anotherNoteId = "ec300dde-1cd5-4607-8a7b-6bf598f0fb61";
 
@@ -587,8 +539,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("shouldn't create note-value with unexpected property", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate = {
       ...NotesValuesHelper.createBaseData(noteId, {
@@ -613,8 +565,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   });
 
   it("shouldn't create note-values with body not array", async ({ expect }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const createResponse = await createNotesValues(workspaceId, noteId, {});
 
@@ -627,8 +579,8 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("shouldn't create note-value without authorization", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
     const noteValueToCreate = NotesValuesHelper.createBaseData(noteId, {
       value: ApiHelper.generate(),
@@ -656,7 +608,10 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("shouldn't create note-value with incorrect workspaceId in route", async ({
     expect,
   }) => {
-    const noteId = await createNote(await createWorkspace());
+    const noteId = await NotesHelper.createOne(
+      await WorkspacesHelper.createOne(Cookie, user.id),
+      Cookie,
+    );
 
     const noteValueToCreate = NotesValuesHelper.createBaseData(noteId, {
       value: ApiHelper.generate(),
@@ -695,51 +650,23 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
         username: ApiHelper.generate(),
       });
 
-    const { data: foreignData } = await WorkspacesHelper.create(
-      [
-        WorkspacesHelper.createBaseData(foreignUser.id),
-      ],
+    const foreignWorkspaceId = await WorkspacesHelper.createOne(
+      foreignCookie,
+      foreignUser.id,
+    );
+
+    const foreignNoteId = await NotesHelper.createOne(
+      foreignWorkspaceId,
       foreignCookie,
     );
-    const foreignWorkspaceId = foreignData.success[0]?.id;
-    if (!foreignWorkspaceId) {
-      throw new Error("Workspace not created");
-    }
 
-    const foreignNoteToCreate = NotesHelper.createBaseData(foreignWorkspaceId, {
-      name: ApiHelper.generate(),
-    });
-
-    const foreignNoteCreateResponse = await ApiHelper.fetch(
-      NOTES_ENDPOINTS.CREATE(foreignWorkspaceId),
-      {
-        body: JSON.stringify([
-          foreignNoteToCreate,
-        ]),
-        headers: {
-          Cookie: foreignCookie,
-        },
-        method: "POST",
-      },
-    );
-    expect(foreignNoteCreateResponse.status).toBe(201);
-
-    const foreignNotesDb =
-      await NotesHelper.getByWorkspaceId(foreignWorkspaceId);
-    const foreignNote = foreignNotesDb.find(
-      (n) => n.name === foreignNoteToCreate.name,
-    );
-    if (!foreignNote) {
-      throw new Error("Note not found");
-    }
-
-    const noteValueToCreate = NotesValuesHelper.createBaseData(foreignNote.id, {
+    const noteValueToCreate = NotesValuesHelper.createBaseData(foreignNoteId, {
       value: ApiHelper.generate(),
     });
 
     const createResponse = await createNotesValues(
       foreignWorkspaceId,
-      foreignNote.id,
+      foreignNoteId,
       [
         noteValueToCreate,
       ],
@@ -749,7 +676,7 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
     expect(createResponse.statusText).toBe("Workspace not found");
 
     await NotesValuesHelper.ensureNotInDb({
-      noteId: foreignNote.id,
+      noteId: foreignNoteId,
       value: noteValueToCreate.value,
     });
   });
@@ -757,7 +684,7 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("shouldn't create note-value with incorrect noteId in route", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
 
     const noteValueToCreate = NotesValuesHelper.createBaseData(
       "ec300dde-1cd5-4607-8a7b-6bf598f0fb61",
@@ -788,11 +715,17 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
   it("shouldn't create note-value with noteId from another workspace", async ({
     expect,
   }) => {
-    const workspaceId = await createWorkspace();
-    const noteId = await createNote(workspaceId);
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
-    const anotherWorkspaceId = await createWorkspace();
-    const anotherNoteId = await createNote(anotherWorkspaceId);
+    const anotherWorkspaceId = await WorkspacesHelper.createOne(
+      Cookie,
+      user.id,
+    );
+    const anotherNoteId = await NotesHelper.createOne(
+      anotherWorkspaceId,
+      Cookie,
+    );
 
     const noteValueToCreate = NotesValuesHelper.createBaseData(anotherNoteId, {
       value: ApiHelper.generate(),
