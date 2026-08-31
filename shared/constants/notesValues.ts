@@ -20,6 +20,12 @@ const notesValuesApiPrefix = `/${API_PREFIX}/workspaces`;
 export const NOTES_VALUES_ENDPOINTS = {
   CREATE: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
     `${notesValuesApiPrefix}/${workspaceId}/notes/${noteId}/notes-values`,
+  DELETE: (
+    workspaceId: WorkspaceBase["id"],
+    noteId: NoteBase["id"],
+    noteValueId: NoteValueBase["id"],
+  ) =>
+    `${notesValuesApiPrefix}/${workspaceId}/notes/${noteId}/notes-values/${noteValueId}`,
   PATCH: (
     workspaceId: WorkspaceBase["id"],
     noteId: NoteBase["id"],
