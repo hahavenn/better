@@ -9,3 +9,13 @@ export type NoteValueDataToCreate = z.output<typeof NoteValueToCreateSchema>;
 export type NoteValueBase = z.output<typeof NoteValueBaseSchema>;
 
 export type NoteValueDataToUpdate = z.output<typeof NoteValueToUpdateSchema>;
+
+/**
+ * Creation of notes values with results
+ */
+export type NotesValuesCreationResult = {
+  success: {
+    id: z.infer<typeof NoteValueBaseSchema>["id"];
+    tempId: z.infer<typeof NoteValueToCreateSchema>["tempId"];
+  }[];
+};

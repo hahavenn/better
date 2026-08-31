@@ -6,6 +6,10 @@ import {
   setResponseStatus,
 } from "#imports";
 
+import type { NotesValuesCreateResponse } from "~~/shared/apiResponses/notesValues/create.js";
+
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import NotesValuesValidator from "~~/shared/validators/notesValues/index.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
@@ -28,6 +32,7 @@ defineRouteMeta({
               complete: false,
               id: null,
               noteId: "uuidv4",
+              tempId: "temp_1",
               type: "text",
               value: "My note 1",
             },
@@ -35,6 +40,52 @@ defineRouteMeta({
         },
       },
       required: true,
+    },
+    responses: {
+      201: {
+        content: {
+          "application/json": {
+            example: {
+              success: [
+                {
+                  id: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
+                  tempId: "temp_1",
+                },
+              ],
+            },
+          },
+        },
+        description: "All provided notes values were created",
+      },
+      400: {
+        content: {
+          "application/json": {
+            examples: {
+              invalidNoteValue: {
+                description:
+                  "Occurs when note value's structure doesn't passed validation",
+              },
+              invalidRequestBody: {
+                description:
+                  "Occurs when provided data structure is different from expected",
+              },
+            },
+          },
+        },
+        description: "Invalid data for creating notes values",
+      },
+      401: {
+        description: "Unauthorized",
+      },
+      404: {
+        description: "Workspace not found",
+      },
+      500: {
+        description: "Fatal error occurred, see logs for details",
+      },
+      503: {
+        description: "Service unavailable, try again later",
+      },
     },
     summary: "Create notes values with given data",
     tags: [
@@ -44,7 +95,7 @@ defineRouteMeta({
 });
 
 export default defineEventHandler({
-  async handler(event) {
+  async handler(event): Promise<NotesValuesCreateResponse> {
     const userId = await ensureAuth(event);
 
     const workspaceId = ensureCorrectWorkspaceId(event);
@@ -85,13 +136,15 @@ export default defineEventHandler({
     });
 
     const result = await NotesValuesService.create(validatedNotesValuesResult);
-    if (result.error) {
+    if ("error" in result) {
       throw createError({
-        status: 500,
+        status: result.error.code === CustomError.codes.RETRY ? 503 : 500,
         statusText: result.error.message,
       });
     }
 
     setResponseStatus(event, 201);
+
+    return result;
   },
 });

@@ -1,5 +1,7 @@
 import { beforeAll, describe, it } from "vitest";
 
+import type { NotesCreateResponse } from "~~/shared/apiResponses/notes/create.js";
+
 import { NOTES_ENDPOINTS } from "~~/shared/constants/notes.js";
 
 import ApiHelper from "../../../../helpers/api/index.js";
@@ -75,13 +77,17 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
 
     expect(createResponse.status).toBe(201);
 
-    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
-    expect(notesDb.length).toBe(1);
+    const body: NotesCreateResponse = await createResponse.json();
+    expect(body.success.length).toBe(1);
 
-    const note = notesDb[0];
-    if (!note) {
-      throw new Error("Note not found");
+    const createdNote = body.success[0];
+    if (!createdNote) {
+      throw new Error("Note not created");
     }
+    expect(createdNote.tempId).toBeUndefined();
+
+    const note = await NotesHelper.getByIdFromDb(createdNote.id);
+
     NotesHelper.expectToMatch(noteToCreate, note);
 
     const notesValuesDb = await NotesValuesHelper.getByNoteId(note.id);
@@ -98,6 +104,45 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
       },
       noteValue,
     );
+  });
+
+  it("should create notes with tempId and map tempIds to created ids", async ({
+    expect,
+  }) => {
+    const workspaceId = await createWorkspace();
+
+    const noteToCreate_1 = NotesHelper.createBaseData(workspaceId, {
+      name: ApiHelper.generate(),
+      tempId: "temp_note_1",
+      values: [],
+    });
+    const noteToCreate_2 = NotesHelper.createBaseData(workspaceId, {
+      name: ApiHelper.generate(),
+      tempId: "temp_note_2",
+      values: [],
+    });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate_1,
+      noteToCreate_2,
+    ]);
+
+    expect(createResponse.status).toBe(201);
+
+    const body: NotesCreateResponse = await createResponse.json();
+    expect(body.success.length).toBe(2);
+
+    const created_1 = body.success.find((s) => s.tempId === "temp_note_1");
+    const created_2 = body.success.find((s) => s.tempId === "temp_note_2");
+    if (!(created_1 && created_2)) {
+      throw new Error("Notes not created");
+    }
+
+    const note_1 = await NotesHelper.getByIdFromDb(created_1.id);
+    const note_2 = await NotesHelper.getByIdFromDb(created_2.id);
+
+    NotesHelper.expectToMatch(noteToCreate_1, note_1);
+    NotesHelper.expectToMatch(noteToCreate_2, note_2);
   });
 
   it("should create note with multiple note-values in one request", async ({
@@ -132,13 +177,13 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
 
     expect(createResponse.status).toBe(201);
 
-    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
-    expect(notesDb.length).toBe(1);
-
-    const note = notesDb[0];
-    if (!note) {
-      throw new Error("Note not found");
+    const body: NotesCreateResponse = await createResponse.json();
+    const createdNote = body.success[0];
+    if (!createdNote) {
+      throw new Error("Note not created");
     }
+
+    const note = await NotesHelper.getByIdFromDb(createdNote.id);
     NotesHelper.expectToMatch(noteToCreate, note);
 
     const notesValuesDb = await NotesValuesHelper.getByNoteId(note.id);
@@ -209,14 +254,17 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
 
     expect(createResponse.status).toBe(201);
 
-    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
-    expect(notesDb.length).toBe(2);
+    const body: NotesCreateResponse = await createResponse.json();
+    expect(body.success.length).toBe(2);
 
-    const note_1 = notesDb.find((n) => n.name === noteToCreate_1.name);
-    const note_2 = notesDb.find((n) => n.name === noteToCreate_2.name);
-    if (!(note_1 && note_2)) {
-      throw new Error("Note not found");
+    const created_1 = body.success[0];
+    const created_2 = body.success[1];
+    if (!(created_1 && created_2)) {
+      throw new Error("Notes not created");
     }
+
+    const note_1 = await NotesHelper.getByIdFromDb(created_1.id);
+    const note_2 = await NotesHelper.getByIdFromDb(created_2.id);
 
     expect(note_1.afterId).toBeNull();
     expect(note_2.afterId).toBe(note_1.id);
@@ -287,13 +335,13 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
 
     expect(createResponse.status).toBe(201);
 
-    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
-    expect(notesDb.length).toBe(1);
-
-    const note = notesDb[0];
-    if (!note) {
-      throw new Error("Note not found");
+    const body: NotesCreateResponse = await createResponse.json();
+    const createdNote = body.success[0];
+    if (!createdNote) {
+      throw new Error("Note not created");
     }
+
+    const note = await NotesHelper.getByIdFromDb(createdNote.id);
     NotesHelper.expectToMatch(noteToCreate, note);
 
     const notesValuesDb = await NotesValuesHelper.getByNoteId(note.id);
@@ -341,13 +389,13 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
 
     expect(createResponse.status).toBe(201);
 
-    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
-    expect(notesDb.length).toBe(1);
-
-    const note = notesDb[0];
-    if (!note) {
-      throw new Error("Note not found");
+    const body: NotesCreateResponse = await createResponse.json();
+    const createdNote = body.success[0];
+    if (!createdNote) {
+      throw new Error("Note not created");
     }
+
+    const note = await NotesHelper.getByIdFromDb(createdNote.id);
     NotesHelper.expectToMatch(noteToCreate, note);
 
     const notesValuesDb = await NotesValuesHelper.getByNoteId(note.id);

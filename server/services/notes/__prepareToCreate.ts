@@ -8,15 +8,25 @@ import NotesRepository from "~~/server/repositories/notes/index.js";
 import NotesValuesService from "../notesValues/index.js";
 
 /**
+ * Note data to prepare with optional `tempId` (on note and its values)
+ */
+type NoteToPrepare = Omit<DbNote, "id"> & {
+  tempId?: string | undefined;
+  values: (Omit<DbNoteValue, "id" | "noteId"> & {
+    tempId?: string | undefined;
+  })[];
+};
+
+/**
  * Prepare notes and values for creation
  *
+ * `tempId` is stripped here (from notes and their values), so it never reaches the database
+ *
  * @param toCreate - data to prepare
- * @returns prepared notes and notesValues to create
+ * @returns prepared notes and notesValues to create (same order as `toCreate`)
  */
 export default async function (
-  toCreate: (Omit<DbNote, "id"> & {
-    values: Omit<DbNoteValue, "id" | "noteId">[];
-  })[],
+  toCreate: NoteToPrepare[],
 ): Promise<DbNoteWithValues[]> {
   // For 'afterId' notes order
   let lastNoteId: string | undefined;
@@ -24,6 +34,8 @@ export default async function (
   const notesToInsert: DbNoteWithValues[] = [];
 
   for (const n of toCreate) {
+    const { tempId: _tempId, ...noteData } = n;
+
     let afterIdNoteNotExist = false;
     // check for existing note with provided afterId in DB
     if (n.afterId) {
@@ -39,7 +51,7 @@ export default async function (
     const noteId = v4();
 
     notesToInsert.push({
-      ...n,
+      ...noteData,
       afterId: afterIdNoteNotExist
         ? (lastNoteId ?? null)
         : (n.afterId ?? lastNoteId ?? null),

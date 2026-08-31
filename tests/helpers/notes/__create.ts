@@ -1,15 +1,16 @@
+import type { NotesCreateResponse } from "~~/shared/apiResponses/notes/create.js";
 import type { NoteDataToCreate } from "~~/shared/types/notes.js";
 
 import { NOTES_ENDPOINTS } from "~~/shared/constants/notes.js";
 
 import ApiHelper from "../api/index.js";
-import __getByWorkspaceId from "./__getByWorkspaceId.js";
+import __getByIdFromDb from "./__getByIdFromDb.js";
 
 /**
  * Create a single note in the given workspace
  *
  * If `noteData.name` is not provided, a unique name is generated via `ApiHelper.generate()`.
- * After creation, the note is fetched from the database by `name` + `workspaceId`.
+ * After creation, the note is fetched from the database by id from the response.
  *
  * @param workspaceId id of workspace to create note in
  * @param noteData note data to create (name defaults to a generated unique string)
@@ -47,14 +48,15 @@ export default async function (
     throw new Error(response.statusText);
   }
 
-  const notesDb = await __getByWorkspaceId(workspaceId);
-  const noteFromDb = notesDb.find((n) => n.name === data.name);
-  if (!noteFromDb) {
-    throw new Error("Note not found in database after creation");
+  const body: NotesCreateResponse = await response.json();
+
+  const createdNote = body.success[0];
+  if (!createdNote) {
+    throw new Error("Note not created");
   }
 
   return {
-    data: noteFromDb,
+    data: await __getByIdFromDb(createdNote.id),
     status: response.status,
     statusText: response.statusText,
   };
