@@ -87,6 +87,24 @@ export default defineEventHandler({
     }
     const toUpdate = updateNoteValueDataValidation.data;
 
+    if (toUpdate.complete === true) {
+      const canBeComplete =
+        toUpdate.canBeComplete ??
+        (
+          await NotesValuesService.getById(noteValueId, [
+            "canBeComplete",
+          ])
+        ).data?.canBeComplete;
+
+      if (canBeComplete === false) {
+        throw createError({
+          status: 400,
+          statusText:
+            "Note value 'complete' can't be true when 'canBeComplete' is false",
+        });
+      }
+    }
+
     const updateResult = await NotesValuesService.updateById(
       noteValueId,
       toUpdate,

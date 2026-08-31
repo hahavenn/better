@@ -12,6 +12,13 @@ type NoteValueBaseDataToCreate = Omit<NoteValueDataToCreate, "noteId"> & {
 /**
  * Create base note value data with default values
  *
+ * Defaults:
+ * - `canBeComplete` = `false`
+ * - `complete` = `false`
+ * - `id` = `null`
+ * - `type` = `"text"`
+ * - `value` = `"Value_1"`
+ *
  * @param noteId - note id to set in the note value data (null for creation inside note)
  * @param overrides - optional overrides for default values
  */

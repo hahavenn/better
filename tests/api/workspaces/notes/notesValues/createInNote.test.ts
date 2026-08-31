@@ -414,6 +414,43 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     );
   });
 
+  it("shouldn't create note with note-value with canBeComplete: false / complete: true", async ({
+    expect,
+  }) => {
+    const workspaceId = await createWorkspace();
+
+    const noteValueToCreate = {
+      ...NotesValuesHelper.createBaseData(null),
+      canBeComplete: false,
+      complete: true,
+      value: ApiHelper.generate(),
+    };
+
+    const noteName = ApiHelper.generate();
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(workspaceId, {
+        name: noteName,
+      }),
+      values: [
+        noteValueToCreate,
+      ],
+    };
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note value 'complete' can't be true when 'canBeComplete' is false",
+    );
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
   it("shouldn't create note with note-value without canBeComplete", async ({
     expect,
   }) => {

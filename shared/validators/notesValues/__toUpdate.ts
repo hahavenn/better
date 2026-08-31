@@ -19,6 +19,12 @@ export default function (
     };
   }
 
+  if (Object.keys(parsed.data).length === 0) {
+    return {
+      error: "No data to update",
+    };
+  }
+
   return {
     data: parsed.data,
   };
