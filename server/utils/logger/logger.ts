@@ -64,6 +64,12 @@ export default function logger(
 
   options?: LoggerOptions,
 ) {
+  // If dev-mode - log fatal for better development
+  if (import.meta.dev) {
+    // biome-ignore lint/suspicious/noConsole: for better development
+    console.error(toLog);
+  }
+
   switch (options?.type ?? LOG_TYPES.ALL) {
     case LOG_TYPES.SQLITE: {
       sqliteLogger.error({

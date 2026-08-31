@@ -82,6 +82,12 @@ export default defineEventHandler({
             statusText: createUserResult.error.message,
           });
         }
+        case CustomError.codes.RETRY: {
+          throw createError({
+            status: 503,
+            statusText: createUserResult.error.message,
+          });
+        }
         default: {
           throw createError({
             status: 500,

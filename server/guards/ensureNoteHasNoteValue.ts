@@ -16,8 +16,8 @@ export default async function (
   ).data?.noteId;
   if (noteId !== noteIdFromDb) {
     throw createError({
-      message: "NoteValue not found",
       status: 404,
+      statusText: "NoteValue not found",
     });
   }
 }

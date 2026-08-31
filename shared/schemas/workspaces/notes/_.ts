@@ -2,14 +2,15 @@ import z from "zod";
 
 import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces";
 
-import NoteBaseSchema from "../../notes/_";
+import NoteBaseWithValuesSchema from "../../notes/_withValues";
 import WorkspaceBaseSchema from "../_";
 
-const WorkspaceNotesSchema = WorkspaceBaseSchema.extend({
+const WorkspaceNotesSchema = z.strictObject({
+  ...WorkspaceBaseSchema.shape,
   type: z.literal(WORKSPACE_TYPES.NOTES, {
     error: "Invalid workspace type",
   }),
-  values: z.array(NoteBaseSchema, {
+  values: z.array(NoteBaseWithValuesSchema, {
     error: "Note workspace's values must be notes",
   }),
 });

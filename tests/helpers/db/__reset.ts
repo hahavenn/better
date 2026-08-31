@@ -1,20 +1,20 @@
-import { ofetch } from "ofetch";
+import ApiHelper from "../api/index.js";
 
 /**
  * Send request to reset all databases for correct testing process
  *
  * @param tables tables to clear. If not provided - clears all default tables that defined in this helper
  */
-export default async function resetDb(
+export default async function (
   tables: string[] = [
+    "workspaces",
     "users",
   ],
 ) {
-  await ofetch("/api/dev/db/reset", {
-    baseURL: "http://localhost:3000",
-    body: {
+  await ApiHelper.fetch("/api/dev/db/reset", {
+    body: JSON.stringify({
       tables,
-    },
+    }),
     method: "POST",
   });
 }

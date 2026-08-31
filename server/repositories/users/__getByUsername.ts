@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { isSQLiteError, logger } from "#imports";
+import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbUser } from "~~/server/types/user.js";
@@ -42,13 +42,12 @@ export default async function (
         )
       : undefined;
 
-    const user = await (toReturnFields
-      ? db.select(toReturnFields)
-      : db.select()
-    )
-      .from(usersTable)
-      .where(eq(usersTable.username, username))
-      .then((r) => r[0]);
+    const user = await withDbRetry(() =>
+      (toReturnFields ? db.select(toReturnFields) : db.select())
+        .from(usersTable)
+        .where(eq(usersTable.username, username))
+        .then((r) => r[0]),
+    );
 
     if (!user) {
       throw CustomError.create({
@@ -74,7 +73,15 @@ export default async function (
     }
 
     if (isSQLiteError(error)) {
-      switch (error.cause.rawCode) {
+      switch (error.cause.code) {
+        case "SQLITE_BUSY": {
+          return {
+            error: {
+              code: CustomError.codes.RETRY,
+              message: "Try again later",
+            },
+          };
+        }
         default: {
           logger(error.cause.code, {
             type: LOG_TYPES.SQLITE,

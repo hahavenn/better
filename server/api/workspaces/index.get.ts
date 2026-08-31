@@ -8,6 +8,8 @@ import {
 
 import type { WorkspacesGetResponse } from "~~/shared/apiResponses/workspaces/get.js";
 
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import WorkspacesGetQuerySchema from "~~/shared/schemas/workspaces/getQuery.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
@@ -76,14 +78,13 @@ export default defineEventHandler({
     );
     if (resultQuerying.error) {
       throw createError({
-        status: 500,
+        status:
+          resultQuerying.error.code === CustomError.codes.RETRY ? 503 : 500,
         statusText: resultQuerying.error.message,
       });
     }
 
     setResponseStatus(event, 200);
-    return {
-      workspaces: resultQuerying.data,
-    };
+    return resultQuerying.data;
   },
 });

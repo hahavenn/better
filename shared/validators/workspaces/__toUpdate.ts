@@ -26,6 +26,12 @@ export default function (
     };
   }
 
+  if (Object.keys(parsed.data).length === 0) {
+    return {
+      error: "No data to update",
+    };
+  }
+
   if (parsed.data.afterId === workspaceId) {
     return {
       error: "Workspace's after id can't be same as workspaceId itself",

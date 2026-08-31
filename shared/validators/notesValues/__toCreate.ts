@@ -11,12 +11,6 @@ import NoteValueToCreateSchema from "~~/shared/schemas/notes/values/toCreate.js"
 export default function (
   toCreate: unknown,
 ): ValidatorResult<NoteValueDataToCreate> {
-  if (!Array.isArray(toCreate)) {
-    return {
-      error: "Array of notes values expected",
-    };
-  }
-
   const parsed = NoteValueToCreateSchema.safeParse(toCreate);
 
   if (!(parsed.success && parsed.data)) {

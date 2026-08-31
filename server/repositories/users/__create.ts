@@ -1,4 +1,4 @@
-import { isSQLiteError, logger } from "#imports";
+import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbUser } from "~~/server/types/user.js";
@@ -16,11 +16,13 @@ import db from "~~/server/db/index.js";
  */
 export default async function (toCreate: DbUser): RepositoryResult<DbUser> {
   try {
-    const user = await db
-      .insert(usersTable)
-      .values(toCreate)
-      .returning()
-      .then((r) => r[0]);
+    const user = await withDbRetry(() =>
+      db
+        .insert(usersTable)
+        .values(toCreate)
+        .returning()
+        .then((r) => r[0]),
+    );
 
     if (!user) {
       throw CustomError.create({
@@ -40,8 +42,16 @@ export default async function (toCreate: DbUser): RepositoryResult<DbUser> {
     }
 
     if (isSQLiteError(error)) {
-      switch (error.cause.rawCode) {
-        case 2067: {
+      switch (error.cause.code) {
+        case "SQLITE_BUSY": {
+          return {
+            error: {
+              code: CustomError.codes.RETRY,
+              message: "Try again later",
+            },
+          };
+        }
+        case "SQLITE_CONSTRAINT": {
           return {
             error: {
               code: CustomError.codes.DUPLICATE,

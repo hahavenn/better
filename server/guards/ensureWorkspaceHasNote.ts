@@ -19,8 +19,8 @@ export default async function (
   ).data?.workspaceId;
   if (workspaceId !== workspaceIdFromDb) {
     throw createError({
-      message: "Note not found",
       status: 404,
+      statusText: "Note not found",
     });
   }
 }

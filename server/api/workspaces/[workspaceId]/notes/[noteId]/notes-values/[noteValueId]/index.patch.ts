@@ -6,6 +6,8 @@ import {
   setResponseStatus,
 } from "#imports";
 
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import NotesValuesValidator from "~~/shared/validators/notesValues/index.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
@@ -85,13 +87,31 @@ export default defineEventHandler({
     }
     const toUpdate = updateNoteValueDataValidation.data;
 
+    if (toUpdate.complete === true) {
+      const canBeComplete =
+        toUpdate.canBeComplete ??
+        (
+          await NotesValuesService.getById(noteValueId, [
+            "canBeComplete",
+          ])
+        ).data?.canBeComplete;
+
+      if (canBeComplete === false) {
+        throw createError({
+          status: 400,
+          statusText:
+            "Note value 'complete' can't be true when 'canBeComplete' is false",
+        });
+      }
+    }
+
     const updateResult = await NotesValuesService.updateById(
       noteValueId,
       toUpdate,
     );
     if (updateResult.error) {
       throw createError({
-        status: 500,
+        status: updateResult.error.code === CustomError.codes.RETRY ? 503 : 500,
         statusText: updateResult.error.message,
       });
     }

@@ -9,12 +9,6 @@ import NoteToCreateSchema from "~~/shared/schemas/notes/toCreate.js";
  * @param toCreate data to validate
  */
 export default function (toCreate: unknown): ValidatorResult<NoteDataToCreate> {
-  if (!Array.isArray(toCreate)) {
-    return {
-      error: "Array of notes expected",
-    };
-  }
-
   const parsed = NoteToCreateSchema.safeParse(toCreate);
 
   if (!(parsed.success && parsed.data)) {

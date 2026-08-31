@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { isSQLiteError, logger } from "#imports";
+import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbWorkspace } from "~~/server/types/workspaces.js";
@@ -44,13 +44,19 @@ export default async function (
         )
       : undefined;
 
-    const workspace = await (toReturnFields
-      ? db.select(toReturnFields)
-      : db.select()
-    )
-      .from(workspacesTable)
-      .where(eq(workspacesTable.id, id))
-      .then((r) => r[0]);
+    const workspace = await withDbRetry(() =>
+      (toReturnFields ? db.select(toReturnFields) : db.select())
+        .from(workspacesTable)
+        .where(eq(workspacesTable.id, id))
+        .then((r) => r[0]),
+    );
+
+    if (!workspace) {
+      throw CustomError.create({
+        code: "notFound",
+        message: "Workspace not found",
+      });
+    }
 
     if (toReturn) {
       return {
@@ -69,7 +75,15 @@ export default async function (
     }
 
     if (isSQLiteError(error)) {
-      switch (error.cause.rawCode) {
+      switch (error.cause.code) {
+        case "SQLITE_BUSY": {
+          return {
+            error: {
+              code: CustomError.codes.RETRY,
+              message: "Try again later",
+            },
+          };
+        }
         default: {
           logger(error.cause.code, {
             type: LOG_TYPES.SQLITE,

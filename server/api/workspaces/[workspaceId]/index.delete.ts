@@ -5,6 +5,8 @@ import {
   setResponseStatus,
 } from "#imports";
 
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.js";
 import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
@@ -47,11 +49,14 @@ export default defineEventHandler({
       await WorkspacesService.deleteById(workspaceId);
     if (workspaceDeleteResult.error) {
       throw createError({
-        status: 500,
+        status:
+          workspaceDeleteResult.error.code === CustomError.codes.RETRY
+            ? 503
+            : 500,
         statusText: workspaceDeleteResult.error.message,
       });
     }
 
-    setResponseStatus(event, 200);
+    setResponseStatus(event, 204);
   },
 });

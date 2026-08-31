@@ -70,7 +70,6 @@ function checkboxToggleHandler(state: boolean) {
   );
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
 const headerColor = computed(
   () => `var(--plt-${props.palette}-border-default)`,
 );

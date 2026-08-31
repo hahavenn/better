@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { isSQLiteError, logger } from "#imports";
+import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { DbNote } from "~~/server/types/notes.js";
 import type { RepositoryResult } from "~~/server/types/repository.js";
@@ -21,9 +21,9 @@ export default async function (
   success: true;
 }> {
   try {
-    await tx
-      .delete(notesValuesTable)
-      .where(eq(notesValuesTable.noteId, noteId));
+    await withDbRetry(() =>
+      tx.delete(notesValuesTable).where(eq(notesValuesTable.noteId, noteId)),
+    );
 
     return {
       data: {
@@ -38,7 +38,10 @@ export default async function (
     }
 
     if (isSQLiteError(error)) {
-      switch (error.cause.rawCode) {
+      switch (error.cause.code) {
+        case "SQLITE_BUSY": {
+          throw error;
+        }
         default: {
           logger(error.cause.code, {
             type: LOG_TYPES.SQLITE,

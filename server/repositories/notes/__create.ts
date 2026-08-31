@@ -1,6 +1,8 @@
-import { logger } from "#imports";
+import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
+
+import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -19,13 +21,15 @@ export default async function (
   success: true;
 }> {
   try {
-    await db.transaction(async (tx) => {
-      const createTransactionResult =
-        await __runCreateMultipleWithNotesValuesTransaction(tx, toCreate);
-      if (createTransactionResult.error) {
-        throw createTransactionResult.error;
-      }
-    });
+    await withDbRetry(() =>
+      db.transaction(async (tx) => {
+        const createTransactionResult =
+          await __runCreateMultipleWithNotesValuesTransaction(tx, toCreate);
+        if (createTransactionResult.error) {
+          throw createTransactionResult.error;
+        }
+      }),
+    );
 
     return {
       data: {
@@ -37,6 +41,30 @@ export default async function (
       return {
         error,
       };
+    }
+
+    if (isSQLiteError(error)) {
+      switch (error.cause.code) {
+        case "SQLITE_BUSY": {
+          return {
+            error: {
+              code: CustomError.codes.RETRY,
+              message: "Try again later",
+            },
+          };
+        }
+        default: {
+          logger(error.cause.code, {
+            type: LOG_TYPES.SQLITE,
+          });
+          return {
+            error: {
+              code: CustomError.codes.FATAL,
+              message: "Fatal",
+            },
+          };
+        }
+      }
     }
 
     logger(error);

@@ -1,15 +1,15 @@
 import type { TestProject } from "vitest/node";
 
-import resetDb from "../helpers/db/reset.js";
+import DbHelper from "../helpers/db/index.js";
 
 export async function setup(project: TestProject) {
-  await resetDb();
+  await DbHelper.reset();
 
   project.onTestsRerun(async () => {
-    await resetDb();
+    await DbHelper.reset();
   });
 }
 
 export async function teardown() {
-  await resetDb();
+  await DbHelper.reset();
 }

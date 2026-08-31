@@ -8,6 +8,8 @@ import {
 
 import type { NotesCreateResponse } from "~~/shared/apiResponses/notes/create.js";
 
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import NotesValidator from "~~/shared/validators/notes/index.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
@@ -27,6 +29,7 @@ defineRouteMeta({
               afterId: null,
               id: null,
               name: "",
+              tempId: "temp_1",
               values: [
                 {
                   canBeComplete: false,
@@ -44,6 +47,52 @@ defineRouteMeta({
       },
       required: true,
     },
+    responses: {
+      201: {
+        content: {
+          "application/json": {
+            example: {
+              success: [
+                {
+                  id: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
+                  tempId: "temp_1",
+                },
+              ],
+            },
+          },
+        },
+        description: "All provided notes were created",
+      },
+      400: {
+        content: {
+          "application/json": {
+            examples: {
+              invalidNote: {
+                description:
+                  "Occurs when note's structure doesn't passed validation",
+              },
+              invalidRequestBody: {
+                description:
+                  "Occurs when provided data structure is different from expected",
+              },
+            },
+          },
+        },
+        description: "Invalid data for creating notes",
+      },
+      401: {
+        description: "Unauthorized",
+      },
+      404: {
+        description: "Workspace not found",
+      },
+      500: {
+        description: "Fatal error occurred, see logs for details",
+      },
+      503: {
+        description: "Service unavailable, try again later",
+      },
+    },
     summary: "Create notes with given data",
     tags: [
       "Notes",
@@ -60,6 +109,14 @@ export default defineEventHandler({
     await ensureUserOwnWorkspace(userId, workspaceId);
 
     const notes = await readBody(event);
+    // Only array of notes is acceptable
+    if (!Array.isArray(notes)) {
+      throw createError({
+        status: 400,
+        statusText: "Expected data - array of notes to create",
+      });
+    }
+
     const validatedNotesResult = notes?.map((n: unknown) => {
       const noteValidation = NotesValidator.toCreate(n);
       if (!noteValidation.data) {
@@ -81,16 +138,15 @@ export default defineEventHandler({
     });
 
     const result = await NotesService.create(validatedNotesResult);
-    switch (true) {
-      case result.failed.length > 0: {
-        setResponseStatus(event, 207);
-        break;
-      }
-      default: {
-        setResponseStatus(event, 201);
-        break;
-      }
+    if ("error" in result) {
+      throw createError({
+        status: result.error.code === CustomError.codes.RETRY ? 503 : 500,
+        statusText: result.error.message,
+      });
     }
+
+    setResponseStatus(event, 201);
+
     return result;
   },
 });

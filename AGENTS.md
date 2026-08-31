@@ -1,0 +1,101 @@
+# AGENTS.md
+
+Guidelines for AI coding agents working in this repository.
+
+## Project Overview
+
+**Better** — full-stack web app built with:
+
+- **Nuxt 4** (Vue 3) + **Nitro** server
+- **Drizzle ORM** + SQLite (`@libsql/client`)
+- **Pinia**, **@vueuse/core**, **@nuxtjs/i18n**, **nuxt-auth-utils**
+- **Zod** for validation
+- **Biome** for lint/format, **Vitest** for tests, **VitePress** for docs
+
+## Commands
+
+> [!IMPORTANT]
+> Agents have **no terminal access** in this project. The user is solely responsible for running commands (dev, build, tests, lint/format). Do not attempt to execute commands — provide them for the user to run instead.
+
+```bash
+npm run dev                  # start dev server (also runs docs on :3001 and generators)
+npm run build                # production build
+npm run test                 # run all vitest projects
+npm run test:project:api     # run only "api" test project
+npm run test:debug           # run tests without timeout
+npm run biome                # check & fix lint/format (max 5 diagnostics shown)
+npm run biome:staged         # check & fix only staged files
+npm run scripts:dev:db:init  # recreate dev SQLite db (drizzle-kit push)
+```
+
+Project docs (run with `npm run dev`) are available at `http://localhost:3001/docs/`.
+
+## Project Structure
+
+- `app/` — frontend: `components/`, `pages/`, `composables/`, `stores/`, `constants/`, `utils/`, `assets/`
+- `server/` — Nitro backend: `api/`, `guards/`, `services/`, `repositories/`, `db/` (Drizzle schemas in `db/schemas/`), `constants/`, `types/`, `utils/`
+- `shared/` — code shared between client and server: `schemas/` (Zod), `validators/`, `types/`, `constants/`, `helpers/`, `apiResponses/`
+- `tests/` — Vitest tests (see Testing section)
+- `scripts/` — dev/generator scripts
+- `docs/` — VitePress documentation
+- `i18n/` — locale files (`en.json` is the default/fallback locale). New UI strings must be added to **every** locale file in this folder, not just `en`
+
+When adding new shared functionality that requires a new folder, also update this section (and `docs/src/projectStructure/` docs) accordingly.
+
+## Architecture Rules
+
+- API endpoint flow: `server/api/` → validators (from `shared/validators/`) → guards (`server/guards/`) → services (`server/services/`) → repositories (`server/repositories/`) → db. Repositories are the only place touching the database directly.
+- Zod schemas live in `shared/schemas/`, thin wrappers using them live in `shared/validators/`.
+- API response shapes are described in `shared/apiResponses/`.
+- Every endpoint defines OpenAPI metadata via `defineRouteMeta({ openAPI: { ... } })` — description, summary, tags, request/response examples, status codes (see any file in `server/api/` for the pattern).
+- Protected endpoints start with `ensureAuth(event)` from `server/guards/` (returns `userId` or throws 401); ownership checks use guards like `ensureUserOwnWorkspace` (throws 404).
+
+### Where to put types
+
+- `server/types/` — types used **only on the server**: they reference server-side types/values, or describe entities used in server code.
+- `shared/types/` — types usable on **both client and server**: server response bodies, business entities shared across the stack, or types derived from Zod schemas (e.g. an entity from `server/db/schemas/` re-declared as a Zod schema, with the type built via `z.output`).
+
+When a type is needed by the client in any way, it belongs in `shared/types/` — not `server/types/`.
+
+## Imports
+
+- Auto-imports are **disabled** (`imports.autoImport: false`) — always write explicit imports.
+- No barrel files / re-export-all (`noBarrelFile`, `noReExportAll` lint rules).
+- Relative imports use the `.js` extension: `from "./__create.js"` — not `from "./__create"`.
+- Use the `~~/` alias for cross-root imports (e.g. `~~/shared/constants/...`) and `#imports` for Nuxt auto-import helpers (`defineEventHandler`, `readBody`, `createError`, etc.).
+
+## Code Style
+
+Formatting/linting is enforced by **Biome** (`biome.json`) — it is the single source of truth for style rules. The user runs `npm run biome` / `npm run biome:staged` themselves and will provide lint/format errors for agents to fix.
+
+Code comments are written in **English** (regardless of the conversation language).
+
+### Naming
+
+- Files/folders: `camelCase`
+- Module-private helpers (not part of the public module surface) are prefixed with `__` (e.g. `server/repositories/notes/__create.ts`, `tests/helpers/notes/__create.ts`) — follow this pattern
+- A single `_` prefix in entity folders denotes the entity's internal description (e.g. `shared/schemas/workspaces/_.ts` — the base workspace schema, `shared/schemas/workspaces/_id.ts` — its id schema); core/private functionality inside those folders uses the double `__` prefix (e.g. `shared/schemas/workspaces/__fullMap.ts`, `__toCreateMap.ts`)
+- Exported functions are as a rule anonymous and exported via `export default` — their name comes from the file name
+- Constants are named in `SNAKE_UPPER_CASE`
+
+## Testing
+
+- Tests live in `tests/` and are split into Vitest projects (`vitest.config.ts`):
+  - `unit` / `e2e` → `tests/{e2e,unit}/*.test.ts` (node env)
+  - `nuxt` → `tests/nuxt/` (nuxt env)
+  - `api` → `tests/api/**/*.test.ts` (node env, boots the dev server via `tests/setup/api.ts`, `fileParallelism: false`)
+- API tests mirror the `server/api/` structure (e.g. `tests/api/workspaces/notes/create.test.ts`)
+- Each entity has helpers in `tests/helpers/<entity>/` (e.g. `__create.ts`, `__getById.ts`, `__expectToMatch.ts`) — the exact set varies per entity. Reuse existing helpers instead of writing raw queries/fetches; don't assume a helper exists — check the entity's folder first, and don't create new helpers unless actually needed
+- Helpers must not be used for the exact functionality a test verifies. If a test checks entity creation, it must not use `WorkspacesHelper.create` etc. — write the raw fetch (a local wrapper function like `createWorkspaces` in `tests/api/workspaces/create.test.ts` is fine to avoid duplication). Helpers for test data preparation (`createBaseData`) and result verification (`expectToMatch`, `getByIdFromDb`) are still allowed and encouraged
+- DB is reset between tests via `tests/helpers/db/__reset.ts` (`DB_FILE_NAME=file:dev.db`)
+- No test may be skipped or run in isolation (`.skip`, `.only`, `it.skipIf`, `describe.only`, focused tests, etc.) — enforced by lint rules (`noSkippedTests`, `noFocusedTests`)
+
+## Important Restrictions
+
+- **Do not install new dependencies** without explicit user confirmation.
+- Do not modify `.env*`, `dev.db`, or any files ignored by `.gitignore`.
+- Do not run `git commit` / `git push` or other git mutations unless explicitly asked.
+- Make minimal changes; follow existing code style and patterns in neighboring files.
+- Do not disable lint rules or tsconfig strictness to make code pass — fix the code instead.
+- When creating files, do not print their contents in the chat — write them to the file system and summarize what was added and why, not the code itself.
+- When a file needs multiple changes, apply all of them in a single edit instead of several consecutive ones.

@@ -36,18 +36,14 @@ const btnRef = useTemplateRef("btnRef");
 const { focused } = useFocus(btnRef);
 
 const sizeInject = inject(UiButtonSizeKey, props.size);
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
 const size = computed(() => `var(${sizeInject})`);
 
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
 const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
 const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
+
 const borderColorDefault = computed(
   () => `var(--plt-${props.palette}-border-default)`,
 );
-// biome-ignore lint/correctness/noUnusedVariables: https://github.com/biomejs/biome/issues/11157
 const borderColorFocus = computed(
   () => `var(--plt-${props.palette}-border-focus)`,
 );

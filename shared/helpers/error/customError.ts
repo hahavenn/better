@@ -3,6 +3,7 @@ const CUSTOM_ERROR_CODES = {
   FATAL: "fatal",
   INVALID: "invalid",
   NOT_FOUND: "notFound",
+  RETRY: "retry",
 } as const;
 
 export type CustomErrorType = {

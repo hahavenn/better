@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { isSQLiteError, logger } from "#imports";
+import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { DbNote } from "~~/server/types/notes.js";
 import type { RepositoryResult } from "~~/server/types/repository.js";
@@ -42,13 +42,12 @@ export default async function (
         )
       : undefined;
 
-    const note = await (toReturnFields
-      ? db.select(toReturnFields)
-      : db.select()
-    )
-      .from(notesTable)
-      .where(eq(notesTable.id, id))
-      .then((r) => r[0]);
+    const note = await withDbRetry(() =>
+      (toReturnFields ? db.select(toReturnFields) : db.select())
+        .from(notesTable)
+        .where(eq(notesTable.id, id))
+        .then((r) => r[0]),
+    );
 
     if (toReturn) {
       return {
@@ -67,7 +66,15 @@ export default async function (
     }
 
     if (isSQLiteError(error)) {
-      switch (error.cause.rawCode) {
+      switch (error.cause.code) {
+        case "SQLITE_BUSY": {
+          return {
+            error: {
+              code: CustomError.codes.RETRY,
+              message: "Try again later",
+            },
+          };
+        }
         default: {
           logger(error.cause.code, {
             type: LOG_TYPES.SQLITE,

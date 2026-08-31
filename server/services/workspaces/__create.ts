@@ -21,19 +21,38 @@ export default async function (workspaces: WorkspaceDataToCreate[]) {
   };
 
   for (const w of workspaces) {
-    const workspaceId = v4();
+    let afterIdWorkspaceNotExist = false;
+    // check for existing workspace with provided afterId in DB
+    if (w.afterId) {
+      // biome-ignore lint/performance/noAwaitInLoops: needed to be checked
+      const isExistResult = await WorkspacesRepository.getById(w.afterId, [
+        "id",
+      ]);
+      if (!isExistResult.data) {
+        afterIdWorkspaceNotExist = true;
+      }
+    }
 
-    lastWorkspaceId ??= workspaceId;
-    // biome-ignore lint/performance/noAwaitInLoops: for DB operations safety
+    const workspaceId = v4();
+    const createdAt = w.createdAt ?? new Date().toISOString();
+
+    // for DB operations safety create one-by-one on loop
     const createResult = await WorkspacesRepository.create({
       ...w,
-      afterId: lastWorkspaceId ?? null,
+      afterId: afterIdWorkspaceNotExist
+        ? (lastWorkspaceId ?? null)
+        : (w.afterId ?? lastWorkspaceId ?? null),
+      createdAt,
       id: workspaceId,
+      updatedAt: createdAt,
       values: w.values.map((v) => ({
         ...v,
         workspaceId,
       })),
     });
+
+    lastWorkspaceId = workspaceId;
+
     if (createResult.error) {
       result.failed.push({
         reason: createResult.error.message,

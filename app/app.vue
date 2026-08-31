@@ -26,9 +26,9 @@
           >
             <UiIconText :hover-enable="true">
               <template #icon> <UiIcon :icon="userIcon" /> </template>
-              <template #text
-                >{{ user?.username ?? $t("auth.log_in") }}</template
-              >
+              <template #text>{{
+                user?.username ?? $t("auth.log_in")
+              }}</template>
             </UiIconText>
           </NuxtLink>
         </div>

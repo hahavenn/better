@@ -10,33 +10,26 @@ import __prepareToCreate from "./__prepareToCreate.js";
 /**
  * Create notes
  *
- * @param toCreate notes to create
+ * @param toCreate - notes to create
+ *
+ * @returns creation result (success with created ids mapped to tempIds) or repository error
  */
 export default async function (toCreate: NoteDataToCreate[]) {
-  const result: NotesCreationResult = {
-    failed: [],
-    success: [],
-  };
+  const preparedToCreate = await __prepareToCreate(toCreate);
 
-  for (const n of toCreate) {
-    // biome-ignore lint/performance/noAwaitInLoops: for DB operations safety
-    const repoResult = await NotesRepository.create(
-      __prepareToCreate([
-        n,
-      ]),
-    );
-
-    if (repoResult.error) {
-      result.failed.push({
-        reason: repoResult.error.message,
-        tempId: n.tempId,
-      });
-    } else {
-      result.success.push({
-        tempId: n.tempId,
-      });
-    }
+  const createResult = await NotesRepository.create(preparedToCreate);
+  if (createResult.error) {
+    return {
+      error: createResult.error,
+    };
   }
+
+  const result: NotesCreationResult = {
+    success: preparedToCreate.map((n, i) => ({
+      id: n.id,
+      tempId: toCreate[i]?.tempId,
+    })),
+  };
 
   return result;
 }

@@ -1,0 +1,546 @@
+import { beforeAll, describe, it } from "vitest";
+
+import type { NotesCreateResponse } from "~~/shared/apiResponses/notes/create.js";
+
+import {
+  MAX_NOTE_NAME_LENGTH,
+  NOTES_ENDPOINTS,
+} from "~~/shared/constants/notes.js";
+
+import ApiHelper from "../../../helpers/api/index.js";
+import NotesHelper from "../../../helpers/notes/index.js";
+import UsersHelper from "../../../helpers/users/index.js";
+import WorkspacesHelper from "../../../helpers/workspaces/index.js";
+
+describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
+  let user: Awaited<ReturnType<typeof UsersHelper.register>>["user"];
+  let Cookie: Awaited<ReturnType<typeof UsersHelper.register>>["Cookie"];
+
+  beforeAll(async () => {
+    const { Cookie: c, user: u } = await UsersHelper.register({
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
+    });
+
+    user = u;
+    Cookie = c;
+  });
+
+  function createNotes(workspaceId: string, notes: unknown) {
+    return ApiHelper.fetch(NOTES_ENDPOINTS.CREATE(workspaceId), {
+      body: JSON.stringify(notes),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+  }
+
+  it("should create single note", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteToCreate = NotesHelper.createBaseData(workspaceId, {
+      name: ApiHelper.generate(),
+    });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+
+    expect(createResponse.status).toBe(201);
+
+    const body: NotesCreateResponse = await createResponse.json();
+    expect(body.success.length).toBe(1);
+
+    const createdNote = body.success[0];
+    if (!createdNote) {
+      throw new Error("Note not created");
+    }
+    expect(createdNote.tempId).toBeUndefined();
+
+    const note = await NotesHelper.getByIdFromDb(createdNote.id);
+
+    NotesHelper.expectToMatch(noteToCreate, note);
+  });
+
+  it("should create notes with tempId and map tempIds to created ids", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteToCreate_1 = NotesHelper.createBaseData(workspaceId, {
+      name: ApiHelper.generate(),
+      tempId: "temp_note_1",
+    });
+    const noteToCreate_2 = NotesHelper.createBaseData(workspaceId, {
+      name: ApiHelper.generate(),
+      tempId: "temp_note_2",
+    });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate_1,
+      noteToCreate_2,
+    ]);
+
+    expect(createResponse.status).toBe(201);
+
+    const body: NotesCreateResponse = await createResponse.json();
+    expect(body.success.length).toBe(2);
+
+    const created_1 = body.success.find((s) => s.tempId === "temp_note_1");
+    const created_2 = body.success.find((s) => s.tempId === "temp_note_2");
+    if (!(created_1 && created_2)) {
+      throw new Error("Notes not created");
+    }
+
+    const note_1 = await NotesHelper.getByIdFromDb(created_1.id);
+    const note_2 = await NotesHelper.getByIdFromDb(created_2.id);
+
+    NotesHelper.expectToMatch(noteToCreate_1, note_1);
+    NotesHelper.expectToMatch(noteToCreate_2, note_2);
+  });
+
+  it("should create multiple notes in one request", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteToCreate_1 = NotesHelper.createBaseData(workspaceId, {
+      name: ApiHelper.generate(),
+    });
+    const noteToCreate_2 = NotesHelper.createBaseData(workspaceId, {
+      name: ApiHelper.generate(),
+    });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate_1,
+      noteToCreate_2,
+    ]);
+
+    expect(createResponse.status).toBe(201);
+
+    const body: NotesCreateResponse = await createResponse.json();
+    expect(body.success.length).toBe(2);
+
+    const created_1 = body.success[0];
+    const created_2 = body.success[1];
+    if (!(created_1 && created_2)) {
+      throw new Error("Notes not created");
+    }
+
+    const note_1 = await NotesHelper.getByIdFromDb(created_1.id);
+    const note_2 = await NotesHelper.getByIdFromDb(created_2.id);
+
+    expect(note_1.afterId).toBeNull();
+    expect(note_2.afterId).toBe(note_1.id);
+    expect(note_1.id).not.toBe(note_2.id);
+
+    NotesHelper.expectToMatch(noteToCreate_1, note_1);
+    NotesHelper.expectToMatch(noteToCreate_2, note_2);
+  });
+
+  it("should create note with set afterId", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteToCreate_1 = NotesHelper.createBaseData(workspaceId, {
+      name: ApiHelper.generate(),
+    });
+
+    const createResponse_1 = await createNotes(workspaceId, [
+      noteToCreate_1,
+    ]);
+    expect(createResponse_1.status).toBe(201);
+
+    const body_1: NotesCreateResponse = await createResponse_1.json();
+    const noteId_1 = body_1.success[0]?.id;
+    if (!noteId_1) {
+      throw new Error("Note not created");
+    }
+
+    const noteToCreate_2 = NotesHelper.createBaseData(workspaceId, {
+      afterId: noteId_1,
+      name: ApiHelper.generate(),
+    });
+
+    const createResponse_2 = await createNotes(workspaceId, [
+      noteToCreate_2,
+    ]);
+    expect(createResponse_2.status).toBe(201);
+
+    const body_2: NotesCreateResponse = await createResponse_2.json();
+    const noteId_2 = body_2.success[0]?.id;
+    if (!noteId_2) {
+      throw new Error("Note not created");
+    }
+
+    const note_2 = await NotesHelper.getByIdFromDb(noteId_2);
+    expect(note_2.afterId).toBe(noteId_1);
+  });
+
+  it("should create note with null name", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteToCreate = NotesHelper.createBaseData(workspaceId, {
+      name: null,
+    });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+
+    expect(createResponse.status).toBe(201);
+
+    const body: NotesCreateResponse = await createResponse.json();
+    const createdNote = body.success[0];
+    if (!createdNote) {
+      throw new Error("Note not created");
+    }
+
+    const note = await NotesHelper.getByIdFromDb(createdNote.id);
+    expect(note.name).toBeNull();
+  });
+
+  it("shouldn't create note with name longer than max", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteName = "n".repeat(MAX_NOTE_NAME_LENGTH + 1);
+    const noteToCreate = NotesHelper.createBaseData(workspaceId, {
+      name: noteName,
+    });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      `Max note name length is ${MAX_NOTE_NAME_LENGTH}`,
+    );
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
+  it("should create note with null afterId", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteToCreate = NotesHelper.createBaseData(workspaceId, {
+      afterId: null,
+      name: ApiHelper.generate(),
+    });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+    expect(createResponse.status).toBe(201);
+
+    const body: NotesCreateResponse = await createResponse.json();
+    const createdNote = body.success[0];
+    if (!createdNote) {
+      throw new Error("Note not created");
+    }
+
+    const note = await NotesHelper.getByIdFromDb(createdNote.id);
+    NotesHelper.expectToMatch(noteToCreate, note);
+    expect(note.afterId).toBeNull();
+  });
+
+  it("shouldn't create note without name", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const { name: _name, ...noteWithoutName } =
+      NotesHelper.createBaseData(workspaceId);
+
+    const createResponse = await createNotes(workspaceId, [
+      noteWithoutName,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Note name must be string");
+
+    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
+    expect(notesDb.length).toBe(0);
+  });
+
+  it("shouldn't create note with incorrect name", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(workspaceId),
+      name: 1,
+    };
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Note name must be string");
+
+    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
+    expect(notesDb.length).toBe(0);
+  });
+
+  it("shouldn't create note with name longer than max", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteName = "n".repeat(MAX_NOTE_NAME_LENGTH + 1);
+    const noteToCreate = NotesHelper.createBaseData(workspaceId, {
+      name: noteName,
+    });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      `Max note name length is ${MAX_NOTE_NAME_LENGTH}`,
+    );
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
+  it("shouldn't create note without workspaceId", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteName = ApiHelper.generate();
+    const { workspaceId: _workspaceId, ...noteWithoutWorkspaceId } =
+      NotesHelper.createBaseData(workspaceId, {
+        name: noteName,
+      });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteWithoutWorkspaceId,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Workspace's id must be uuid v4 string",
+    );
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
+  it("shouldn't create note with workspaceId different from given", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const anotherWorkspaceId = "ec300de8-1cd5-4607-8a7b-6bf598f0fb61";
+
+    const noteName = ApiHelper.generate();
+    const noteToCreate = NotesHelper.createBaseData(anotherWorkspaceId, {
+      name: noteName,
+    });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      `Note's workspaceId '${anotherWorkspaceId}' is different from given '${workspaceId}'`,
+    );
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
+  it("shouldn't create note with incorrect id", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteName = ApiHelper.generate();
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(workspaceId, {
+        name: noteName,
+      }),
+      id: "incorrect_id",
+    };
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe("Id of note to create must be null");
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
+  it("shouldn't create note with incorrect afterId", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteName = ApiHelper.generate();
+    const noteToCreate = NotesHelper.createBaseData(workspaceId, {
+      afterId: "incorrect_afterId",
+      name: noteName,
+    });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note's 'id' must be uuid v4 string",
+    );
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
+  it("shouldn't create note without values", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteName = ApiHelper.generate();
+    const { values: _values, ...noteWithoutValues } =
+      NotesHelper.createBaseData(workspaceId, {
+        name: noteName,
+      });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteWithoutValues,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note's values must be NotesValues to create",
+    );
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
+  it("shouldn't create note with unexpected property", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteName = ApiHelper.generate();
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(workspaceId, {
+        name: noteName,
+      }),
+      unexpectedProperty: "unexpected",
+    };
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      'Unrecognized key: "unexpectedProperty"',
+    );
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
+  it("shouldn't create notes with body not array", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const createResponse = await createNotes(workspaceId, {});
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Expected data - array of notes to create",
+    );
+
+    const notesDb = await NotesHelper.getByWorkspaceId(workspaceId);
+    expect(notesDb.length).toBe(0);
+  });
+
+  it("shouldn't create note without authorization", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteName = ApiHelper.generate();
+    const noteToCreate = NotesHelper.createBaseData(workspaceId, {
+      name: noteName,
+    });
+
+    const createResponse = await ApiHelper.fetch(
+      NOTES_ENDPOINTS.CREATE(workspaceId),
+      {
+        body: JSON.stringify([
+          noteToCreate,
+        ]),
+        method: "POST",
+      },
+    );
+    expect(createResponse.status).toBe(401);
+    expect(createResponse.statusText).toBe("Unauthorized");
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
+  it("shouldn't create note in another user's workspace", async ({
+    expect,
+  }) => {
+    const { user: foreignUser, Cookie: foreignCookie } =
+      await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+    const foreignWorkspaceId = await WorkspacesHelper.createOne(
+      foreignCookie,
+      foreignUser.id,
+    );
+
+    const noteName = ApiHelper.generate();
+    const noteToCreate = NotesHelper.createBaseData(foreignWorkspaceId, {
+      name: noteName,
+    });
+
+    const createResponse = await createNotes(foreignWorkspaceId, [
+      noteToCreate,
+    ]);
+    expect(createResponse.status).toBe(404);
+    expect(createResponse.statusText).toBe("Workspace not found");
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId: foreignWorkspaceId,
+    });
+  });
+
+  it("shouldn't create note with incorrect workspaceId in route", async ({
+    expect,
+  }) => {
+    const noteName = ApiHelper.generate();
+    const workspaceId = "ec300de8-1cd5-4607-8a7b-6bf598f0fb61";
+    const noteToCreate = NotesHelper.createBaseData(workspaceId, {
+      name: noteName,
+    });
+
+    const createResponse = await ApiHelper.fetch(
+      NOTES_ENDPOINTS.CREATE("incorrect_workspace_id"),
+      {
+        body: JSON.stringify([
+          noteToCreate,
+        ]),
+        headers: {
+          Cookie,
+        },
+        method: "POST",
+      },
+    );
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Workspace's id must be uuid v4 string",
+    );
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+});

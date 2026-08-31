@@ -19,8 +19,8 @@ export default async function (
   ).data?.userId;
   if (userId !== workspaceUserId) {
     throw createError({
-      message: "Workspace not found",
       status: 404,
+      statusText: "Workspace not found",
     });
   }
 }

@@ -5,6 +5,8 @@ import {
   setResponseStatus,
 } from "#imports";
 
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js";
 import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.js";
@@ -60,11 +62,12 @@ export default defineEventHandler({
     const noteDeleteResult = await NotesService.deleteById(noteId);
     if (noteDeleteResult.error) {
       throw createError({
-        status: 500,
+        status:
+          noteDeleteResult.error.code === CustomError.codes.RETRY ? 503 : 500,
         statusText: noteDeleteResult.error.message,
       });
     }
 
-    setResponseStatus(event, 200);
+    setResponseStatus(event, 204);
   },
 });

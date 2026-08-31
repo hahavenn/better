@@ -1,0 +1,199 @@
+import { describe, it } from "vitest";
+
+import type { WorkspacesGetResponse } from "~~/shared/apiResponses/workspaces/get.js";
+
+import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
+
+import ApiHelper from "../../helpers/api/index.js";
+import UsersHelper from "../../helpers/users/index.js";
+import WorkspacesHelper from "../../helpers/workspaces/index.js";
+
+describe(WORKSPACES_ENDPOINTS.GET, () => {
+  it("should return all workspaces without filters", async ({ expect }) => {
+    const { Cookie, user } = await UsersHelper.register({
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
+    });
+
+    const toCreate_1 = WorkspacesHelper.createBaseData(user.id, {
+      name: ApiHelper.generate(),
+    });
+    const toCreate_2 = WorkspacesHelper.createBaseData(user.id, {
+      name: ApiHelper.generate(),
+    });
+
+    await WorkspacesHelper.create(
+      [
+        toCreate_1,
+      ],
+      Cookie,
+    );
+    await WorkspacesHelper.create(
+      [
+        toCreate_2,
+      ],
+      Cookie,
+    );
+
+    const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {
+      headers: {
+        Cookie,
+      },
+      method: "GET",
+    });
+
+    const body: WorkspacesGetResponse = await response.json();
+    expect(response.status).toBe(200);
+    expect(body).toHaveLength(2);
+
+    expect(body[0]?.afterId).toBe(toCreate_1.afterId);
+    expect(body[0]?.createdAt).toBe(toCreate_1.createdAt);
+    expect(body[0]?.description).toBe(toCreate_1.description);
+    expect(body[0]?.id)._toBeUUIDv4();
+    expect(body[0]?.name).toBe(toCreate_1.name);
+    expect(body[0]?.progressBar).toBe(toCreate_1.progressBar);
+    expect(body[0]?.type).toBe(toCreate_1.type);
+    expect(body[0]?.updatedAt).toBe(toCreate_1.updatedAt);
+    expect(body[0]?.userId).toBe(toCreate_1.userId);
+
+    expect(body[1]?.afterId).toBe(toCreate_2.afterId);
+    expect(body[1]?.createdAt).toBe(toCreate_2.createdAt);
+    expect(body[1]?.description).toBe(toCreate_2.description);
+    expect(body[1]?.id)._toBeUUIDv4();
+    expect(body[1]?.name).toBe(toCreate_2.name);
+    expect(body[1]?.progressBar).toBe(toCreate_2.progressBar);
+    expect(body[1]?.type).toBe(toCreate_2.type);
+    expect(body[1]?.updatedAt).toBe(toCreate_2.updatedAt);
+    expect(body[1]?.userId).toBe(toCreate_2.userId);
+  });
+
+  it("should return filtered workspaces by type", async ({ expect }) => {
+    const { Cookie, user } = await UsersHelper.register({
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
+    });
+
+    const toCreate_1 = WorkspacesHelper.createBaseData(user.id, {
+      name: ApiHelper.generate(),
+    });
+    const toCreate_2 = WorkspacesHelper.createBaseData(user.id, {
+      name: ApiHelper.generate(),
+    });
+
+    await WorkspacesHelper.create(
+      [
+        toCreate_1,
+      ],
+      Cookie,
+    );
+    await WorkspacesHelper.create(
+      [
+        toCreate_2,
+      ],
+      Cookie,
+    );
+
+    const response = await ApiHelper.fetch(
+      `${WORKSPACES_ENDPOINTS.GET}?type=notes`,
+      {
+        headers: {
+          Cookie,
+        },
+        method: "GET",
+      },
+    );
+
+    const body: WorkspacesGetResponse = await response.json();
+    expect(response.status).toBe(200);
+    expect(body).toHaveLength(2);
+
+    expect(body[0]?.afterId).toBe(toCreate_1.afterId);
+    expect(body[0]?.createdAt).toBe(toCreate_1.createdAt);
+    expect(body[0]?.description).toBe(toCreate_1.description);
+    expect(body[0]?.id)._toBeUUIDv4();
+    expect(body[0]?.name).toBe(toCreate_1.name);
+    expect(body[0]?.progressBar).toBe(toCreate_1.progressBar);
+    expect(body[0]?.type).toBe(toCreate_1.type);
+    expect(body[0]?.updatedAt).toBe(toCreate_1.updatedAt);
+    expect(body[0]?.userId).toBe(toCreate_1.userId);
+
+    expect(body[1]?.afterId).toBe(toCreate_2.afterId);
+    expect(body[1]?.createdAt).toBe(toCreate_2.createdAt);
+    expect(body[1]?.description).toBe(toCreate_2.description);
+    expect(body[1]?.id)._toBeUUIDv4();
+    expect(body[1]?.name).toBe(toCreate_2.name);
+    expect(body[1]?.progressBar).toBe(toCreate_2.progressBar);
+    expect(body[1]?.type).toBe(toCreate_2.type);
+    expect(body[1]?.updatedAt).toBe(toCreate_2.updatedAt);
+    expect(body[1]?.userId).toBe(toCreate_2.userId);
+  });
+
+  it("should return empty array when user has no workspaces", async ({
+    expect,
+  }) => {
+    const { Cookie } = await UsersHelper.register({
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
+    });
+
+    const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {
+      headers: {
+        Cookie,
+      },
+      method: "GET",
+    });
+
+    const body: WorkspacesGetResponse = await response.json();
+    expect(response.status).toBe(200);
+    expect(body).toHaveLength(0);
+  });
+
+  it("should fail without auth", async ({ expect }) => {
+    const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {
+      method: "GET",
+    });
+
+    expect(response.status).toBe(401);
+    expect(response.statusText).toBe("Unauthorized");
+  });
+
+  it("should fail with invalid type", async ({ expect }) => {
+    const { Cookie } = await UsersHelper.register({
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
+    });
+
+    const response = await ApiHelper.fetch(
+      `${WORKSPACES_ENDPOINTS.GET}?type=invalid`,
+      {
+        headers: {
+          Cookie,
+        },
+        method: "GET",
+      },
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.statusText).toBe("Invalid workspace type");
+  });
+
+  it("should fail with unexpected query parameter", async ({ expect }) => {
+    const { Cookie } = await UsersHelper.register({
+      password: ApiHelper.generate(),
+      username: ApiHelper.generate(),
+    });
+
+    const response = await ApiHelper.fetch(
+      `${WORKSPACES_ENDPOINTS.GET}?type=notes&foo=bar`,
+      {
+        headers: {
+          Cookie,
+        },
+        method: "GET",
+      },
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.statusText).toBe('Unrecognized key: "foo"');
+  });
+});
