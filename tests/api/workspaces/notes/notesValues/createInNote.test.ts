@@ -584,9 +584,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     });
   });
 
-  it("shouldn't create note with note-value without id", async ({
-    expect,
-  }) => {
+  it("shouldn't create note with note-value without id", async ({ expect }) => {
     const workspaceId = await createWorkspace();
 
     const { id: _id, ...noteValueWithoutId } = NotesValuesHelper.createBaseData(
