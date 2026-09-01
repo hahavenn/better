@@ -90,11 +90,19 @@ Code comments are written in **English** (regardless of the conversation languag
 - DB is reset between tests via `tests/helpers/db/__reset.ts` (`DB_FILE_NAME=file:dev.db`)
 - No test may be skipped or run in isolation (`.skip`, `.only`, `it.skipIf`, `describe.only`, focused tests, etc.) — enforced by lint rules (`noSkippedTests`, `noFocusedTests`)
 - Unit tests for repositories live in `tests/unit/<entity>/repository/` and are written **only** for situations that cannot be reproduced through e2e/api tests — e.g. `fatal` and `retry` error mapping (SQLite errors like `SQLITE_BUSY`, non-SQLite failures). Such tests must cover **only** those error cases: do not test the success path (it is already covered by e2e/api tests). Example: `tests/unit/workspaces/repository/create.test.ts`
+- Unit tests for services live in `tests/unit/<entity>/service/` and mirror the `server/services/<entity>/` structure (e.g. `tests/unit/notes/service/prepareToCreate.test.ts` for `server/services/notes/__prepareToCreate.ts`). Every service method must be covered, including pure pass-through delegation to a repository (assert exact call arguments and result/error pass-through)
+- Service unit tests mock repositories and sibling services via `vi.mock("~~/server/...")` with mocks declared in `vi.hoisted` — do **not** import the mocked modules into the test file (mocking works by path, unused imports fail lint). Mocked `#imports` functions (`hashPassword`, `verifyPassword`, etc.) are mocked per test file via `vi.mock("#imports")`; do not import `tests/helpers/repositories/__mockImports.js` in service tests (it mocks the db, which services never touch directly)
+- When a service conditionally passes an argument to a repository (e.g. `getById` with optional `toReturn`) vs always passes it (e.g. `getWithFilters` forwards `filters` even as `undefined`), assert `toHaveBeenCalledWith` accordingly — check the service source before writing the assertion
+- When a task touches a service or repository file, also check that its unit tests (and related e2e/api tests, if affected) stay up to date — update them in the same task if behavior, signature or errors change
 - The `#imports` (Nuxt auto-imports) alias is unavailable in the node test environment. In the `unit` project it is aliased to `tests/helpers/imports/__alias.ts` (empty resolution stub — in unit tests the module is fully replaced via `vi.mock`)
 - Repository unit tests use shared mocks from `tests/helpers/repositories/`:
   - importing `__mockImports.js` registers both `vi.mock("#imports")` (real `isSQLiteError`, mocked `logger` → `loggerMock`, identity `withDbRetry` — otherwise `SQLITE_BUSY` tests would wait ~3s for real retry backoff) and `vi.mock("~~/server/db/index.js")` (`dbMock` with `select` / `update` / `delete` / `transaction`; each test configures only the methods it needs)
   - `__createSQLiteError.js` builds errors shaped like SQLite errors (`cause: { code, rawCode, name }`) as expected by `isSQLiteError`
 - When mocking drizzle query builders, return real `Promise`s from chain methods (e.g. `where: () => Promise.reject(...)`), never hand-written thenable objects with a `then` property — they are forbidden by `noThenProperty` and break call sites like `.then((r) => r[0])`
+
+## Verification
+
+- After every completed task (not only test-related ones), remind the user to run `npm run biome` and `npm run test` — agents have no terminal access, so the user runs these commands and provides their output; fix any reported failures
 
 ## Important Restrictions
 
