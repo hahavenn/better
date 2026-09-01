@@ -37,12 +37,13 @@ export default function isSQLiteError(
   const e = error as Record<string, unknown>;
   const cause = e["cause"] as Record<string, unknown> | undefined;
 
+  if (typeof cause !== "object" || cause === null) {
+    return false;
+  }
+
   return [
-    cause !== undefined && typeof cause === "object" && cause !== null,
-    cause !== undefined && "code" in cause && typeof cause["code"] === "string",
-    cause !== undefined &&
-      "rawCode" in cause &&
-      typeof cause["rawCode"] === "number",
-    cause !== undefined && "name" in cause && typeof cause["name"] === "string",
+    "code" in cause && typeof cause["code"] === "string",
+    "rawCode" in cause && typeof cause["rawCode"] === "number",
+    "name" in cause && typeof cause["name"] === "string",
   ].every((condition) => condition === true);
 }

@@ -22,6 +22,7 @@ npm run dev                  # start dev server (also runs docs on :3001 and gen
 npm run build                # production build
 npm run test                 # run all vitest projects
 npm run test:project:api     # run only "api" test project
+npm run test:project:unit    # run only "unit" test project
 npm run test:debug           # run tests without timeout
 npm run biome                # check & fix lint/format (max 5 diagnostics shown)
 npm run biome:staged         # check & fix only staged files
