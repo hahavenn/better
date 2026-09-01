@@ -36,7 +36,7 @@
     "pino": "^10.3.1",
     "uuid": "^14.0.2",
     "vue": "^3.5.42",
-    "zod": "^4.4.3"
+    "zod": "^4.5.4"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.11",
@@ -44,11 +44,11 @@
     "@types/node": "^26.4.0",
     "@vue/test-utils": "^2.5.0",
     "drizzle-kit": "^0.31.10",
-    "happy-dom": "^20.11.12",
+    "happy-dom": "^20.12.0",
     "mermaid": "^11.17.2",
     "playwright-core": "^1.62.1",
     "ts-node": "^10.9.2",
-    "tsx": "^4.23.12",
+    "tsx": "^4.23.13",
     "typescript": "^6.0.3",
     "vitepress": "^1.6.4",
     "vitepress-plugin-mermaid": "^2.0.17",
