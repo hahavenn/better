@@ -24,8 +24,7 @@ async function g1(palettes: string[]) {
   });
   await writeFile(fileToGenerate, colorPalettesTypeContent, "utf-8");
 
-  // biome-ignore lint/suspicious/noConsole: console allowed in scripts
-  console.log("Successful generate palettes types ->", fileToGenerate);
+  console.info("Successful generate palettes types ->", fileToGenerate);
 }
 
 /**
@@ -47,8 +46,7 @@ async function g2(palettes: string[]) {
   });
   await writeFile(fileToGenerate, toWrite, "utf-8");
 
-  // biome-ignore lint/suspicious/noConsole: console allowed in scripts
-  console.log("Successful generate palettes list ->", fileToGenerate);
+  console.info("Successful generate palettes list ->", fileToGenerate);
 }
 
 /**
@@ -70,8 +68,7 @@ async function g3() {
   });
   await writeFile(fileToGenerate, toWrite, "utf-8");
 
-  // biome-ignore lint/suspicious/noConsole: console allowed in scripts
-  console.log("Successful generate default palette ->", fileToGenerate);
+  console.info("Successful generate default palette ->", fileToGenerate);
 }
 
 export default async function () {

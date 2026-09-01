@@ -66,7 +66,6 @@ export default function logger(
 ) {
   // If dev-mode - log fatal for better development
   if (import.meta.dev) {
-    // biome-ignore lint/suspicious/noConsole: for better development
     console.error(toLog);
   }
 

@@ -16,7 +16,6 @@ import process from "node:process";
  */
 (() => {
   const rmPath = resolve(".", `${process.argv[2]}.db`);
-  // biome-ignore lint/suspicious/noConsole: console allowed in scripts
-  rm(rmPath).catch(() => console.log("no file"));
+  rm(rmPath).catch(() => console.info("no file"));
 })();
 //#endregion rmDB

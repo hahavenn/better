@@ -39,8 +39,7 @@ export default async function () {
     });
     await writeFile(typesFileToGenerate, typesContent, "utf-8");
 
-    // biome-ignore lint/suspicious/noConsole: console allowed in scripts
-    console.log("Successful generate sizes types ->", typesFileToGenerate);
+    console.info("Successful generate sizes types ->", typesFileToGenerate);
   }
 
   // Generate size snippets
@@ -72,8 +71,7 @@ export default async function () {
     });
     await writeFile(snippetsFileToGenerate, toWrite, "utf-8");
 
-    // biome-ignore lint/suspicious/noConsole: console allowed in scripts
-    console.log(
+    console.info(
       "Successful generate sizes snippets ->",
       snippetsFileToGenerate,
     );

@@ -46,6 +46,5 @@ export default async function () {
 
   await writeFile(pathToGenerate, contentToWrite, "utf-8");
 
-  // biome-ignore lint/suspicious/noConsole: console allowed in scripts
-  console.log("Successful generate icon map ->", pathToGenerate);
+  console.info("Successful generate icon map ->", pathToGenerate);
 }

@@ -417,7 +417,15 @@
         "noCompareNegZero": "error",
         "noConfusingLabels": "error",
         "noConfusingVoidType": "error",
-        "noConsole": "error",
+        "noConsole": {
+          "level": "error",
+          "options": {
+            "allow": [
+              "info",
+              "error"
+            ]
+          }
+        },
         "noConstantBinaryExpressions": "error",
         "noConstEnum": "error",
         "noControlCharactersInRegex": "error",
