@@ -39,11 +39,11 @@ const CSS_CONTENT = [
 ].join("\n");
 
 const snippet = (varName: string, rem: string, px: string) =>
-  `	"${rem} <-> ${px}": {\n`
-  + '		"scope": "css,typescript,javascript,html,vue",\n'
-  + `		"prefix": "${varName}",\n`
-  + `		"body": "${varName}",\n`
-  + "	}";
+  `	"${rem} <-> ${px}": {\n` +
+  '		"scope": "css,typescript,javascript,html,vue",\n' +
+  `		"prefix": "${varName}",\n` +
+  `		"body": "${varName}",\n` +
+  "	}";
 
 describe("scripts/generators/sizes", () => {
   beforeEach(() => {
@@ -86,11 +86,11 @@ describe("scripts/generators/sizes", () => {
 
     expect(Array.isArray(toWrite)).toBe(true);
     expect(toWrite.join("")).toBe(
-      "{\n"
-        + snippet("--s-0", "0rem", "0px")
-        + ",\n"
-        + snippet("--s-8", "1rem", "16px")
-        + "\n}",
+      "{\n" +
+        snippet("--s-0", "0rem", "0px") +
+        ",\n" +
+        snippet("--s-8", "1rem", "16px") +
+        "\n}",
     );
   });
 
