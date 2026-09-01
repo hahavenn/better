@@ -54,7 +54,7 @@ Project docs (run with `npm run dev`) are available at `http://localhost:3001/do
 
 Always reuse the existing CSS variables/tokens instead of hardcoding color, size or transition values.
 
-When adding new shared functionality that requires a new folder, also update this section (and `docs/src/projectStructure/` docs) accordingly.
+When adding any new folder that groups related functionality — whether in `app/`, `server/`, `shared/` or elsewhere — update this section (and `docs/src/projectStructure/` docs) accordingly.
 
 ## Architecture Rules
 
