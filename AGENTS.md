@@ -84,6 +84,11 @@ Formatting/linting is enforced by **Biome** (`biome.json`) — it is the single 
 
 Code comments are written in **English** (regardless of the conversation language).
 
+### JSDoc
+
+- JSDoc comments must use proper JSDoc tags (`@description`, `@param`, `@return`, `@template`, etc.) instead of plain unstructured text — e.g. `@description` for the body, `@param <name> - <description>` per parameter, `@return` for the return value, `@template <Name> - <description>` per generic parameter
+- The short summary sentence stays above the tags; everything else goes under the corresponding tag
+
 ### Naming
 
 - Files/folders: `camelCase`

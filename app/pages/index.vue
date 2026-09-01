@@ -1,5 +1,9 @@
 <template>
-  <div class="empty">
+  <div v-if="workspacesStore.workspaces.length > 0">not empty</div>
+  <div
+    class="empty"
+    v-else
+  >
     <p role="status">{{ $t('workspaces.empty') }}</p>
 
     <UiButton>
@@ -12,6 +16,18 @@
   lang="ts"
   setup
 >
+import { onMounted } from "#imports";
+
+import useWorkspacesStore from "~/stores/workspaces.ts";
+
+const workspacesStore = useWorkspacesStore();
+
+onMounted(async () => {
+  const r = await workspacesStore.fetch();
+  if (!r.ok) {
+    console.error(r.error);
+  }
+});
 </script>
 
 <style scoped>

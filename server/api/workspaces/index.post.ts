@@ -40,20 +40,20 @@ defineRouteMeta({
                 {
                   // Note
                   afterId: null,
-                  id: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
+                  id: null,
                   name: "My awesome note",
                   values: [
                     {
                       // Note value
                       canBeComplete: false,
                       complete: false,
-                      id: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",
-                      noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
+                      id: null,
+                      noteId: null,
                       type: "text",
                       value: "My note 1",
                     },
                   ],
-                  workspaceId: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
+                  workspaceId: null,
                 },
               ],
             },

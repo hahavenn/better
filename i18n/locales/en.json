@@ -17,6 +17,10 @@
     "go_to": "Go to main page"
   },
 
+  "errors": {
+    "unknown": "Unknown error. Please contact developers for help"
+  },
+
   "profile": {
     "go_to": "Go to profile page"
   },

@@ -59,7 +59,6 @@
   lang="ts"
   setup
 >
-import { FetchError } from "ofetch";
 import {
   navigateTo,
   shallowRef,
@@ -73,6 +72,8 @@ import type { UserCredentials } from "~~/shared/types/users.js";
 
 import PATHS from "~/constants/app/paths";
 import { USERS_ENDPOINTS } from "~~/shared/constants/users";
+
+import safeFetch from "~/utils/fetch/safeFetch.js";
 
 import UsersValidator from "~~/shared/validators/users/index.js";
 
@@ -104,30 +105,23 @@ async function registerHandler() {
     return;
   }
 
-  // @todo error handle without catch? Maybe move to someCustomFetch?
-  const user = await $fetch<UsersAuthRegisterResponse>(
+  const registerResult = await safeFetch<UsersAuthRegisterResponse>(
     USERS_ENDPOINTS.AUTH.REGISTER,
     {
       body: userCredentials,
       method: "POST",
     },
-  ).catch((error) => {
-    /** @todo check after nuxt fix @todo i18n*/
-    errorMessage.value =
-      error instanceof FetchError && error.statusText
-        ? error.statusText
-        : "Unknown error. Please contact developers for help";
-    return null;
-  });
+  );
 
-  if (!user) {
+  if (!registerResult.ok) {
+    errorMessage.value = registerResult.error.message ?? $t("errors.unknown");
     return;
   }
 
   await fetchUserSession();
   navigateTo(
     localeRoute({
-      path: PATHS.PROFILE,
+      path: PATHS.HOME,
     }),
   );
 }

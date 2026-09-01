@@ -4,6 +4,9 @@
     :class="[
       props.attachedTo,
     ]"
+    :style="{
+      height: props.fullHeight ? '100%':''
+    }"
   >
     <slot></slot>
   </div>
@@ -13,15 +16,17 @@
   lang="ts"
   setup
 >
-const props = withDefaults(
-  defineProps<{
-    /**
-     * Which side of parent component container is attached to
-     */
-    attachedTo?: "left" | "top" | "right" | "bottom";
-  }>(),
-  {},
-);
+const props = defineProps<{
+  /**
+   * Which side of parent component container is attached to
+   */
+  attachedTo?: "left" | "top" | "right" | "bottom";
+
+  /**
+   * Should container be full height of parent
+   */
+  fullHeight?: boolean;
+}>();
 </script>
 
 <style scoped>
