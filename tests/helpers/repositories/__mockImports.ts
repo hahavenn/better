@@ -15,8 +15,8 @@ import { vi } from "vitest";
  *
  * Also registers `vi.mock("~~/server/db/index.js")`, replacing the real db
  * client (libsql/drizzle connection to `dev.db`) with `dbMock` exposing the
- * drizzle entry points used by repositories (`select`, `update`, `delete`,
- * `transaction`). Each test configures only the methods it needs.
+ * drizzle entry points used by repositories (`select`, `insert`, `update`,
+ * `delete`, `transaction`). Each test configures only the methods it needs.
  *
  * Usage in a test file:
  * ```ts
@@ -28,6 +28,7 @@ import { vi } from "vitest";
 const { dbMock, loggerMock } = vi.hoisted(() => ({
   dbMock: {
     delete: vi.fn(),
+    insert: vi.fn(),
     select: vi.fn(),
     transaction: vi.fn(),
     update: vi.fn(),
