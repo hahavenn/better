@@ -81,7 +81,7 @@ Code comments are written in **English** (regardless of the conversation languag
 ## Testing
 
 - Tests live in `tests/` and are split into Vitest projects (`vitest.config.ts`):
-  - `unit` / `e2e` → `tests/{e2e,unit}/*.test.ts` (node env)
+  - `unit` / `e2e` → `tests/{e2e,unit}/*.test.ts` and `tests/unit/**/*.test.ts` (node env; the `unit` project also defines `~~/` and `#imports` aliases)
   - `nuxt` → `tests/nuxt/` (nuxt env)
   - `api` → `tests/api/**/*.test.ts` (node env, boots the dev server via `tests/setup/api.ts`, `fileParallelism: false`)
 - API tests mirror the `server/api/` structure (e.g. `tests/api/workspaces/notes/create.test.ts`)
@@ -89,6 +89,12 @@ Code comments are written in **English** (regardless of the conversation languag
 - Helpers must not be used for the exact functionality a test verifies. If a test checks entity creation, it must not use `WorkspacesHelper.create` etc. — write the raw fetch (a local wrapper function like `createWorkspaces` in `tests/api/workspaces/create.test.ts` is fine to avoid duplication). Helpers for test data preparation (`createBaseData`) and result verification (`expectToMatch`, `getByIdFromDb`) are still allowed and encouraged
 - DB is reset between tests via `tests/helpers/db/__reset.ts` (`DB_FILE_NAME=file:dev.db`)
 - No test may be skipped or run in isolation (`.skip`, `.only`, `it.skipIf`, `describe.only`, focused tests, etc.) — enforced by lint rules (`noSkippedTests`, `noFocusedTests`)
+- Unit tests for repositories live in `tests/unit/<entity>/repository/` and are written **only** for situations that cannot be reproduced through e2e/api tests — e.g. `fatal` and `retry` error mapping (SQLite errors like `SQLITE_BUSY`, non-SQLite failures). Such tests must cover **only** those error cases: do not test the success path (it is already covered by e2e/api tests). Example: `tests/unit/workspaces/repository/create.test.ts`
+- The `#imports` (Nuxt auto-imports) alias is unavailable in the node test environment. In the `unit` project it is aliased to `tests/helpers/imports/__alias.ts` (empty resolution stub — in unit tests the module is fully replaced via `vi.mock`)
+- Repository unit tests use shared mocks from `tests/helpers/repositories/`:
+  - importing `__mockImports.js` registers both `vi.mock("#imports")` (real `isSQLiteError`, mocked `logger` → `loggerMock`, identity `withDbRetry` — otherwise `SQLITE_BUSY` tests would wait ~3s for real retry backoff) and `vi.mock("~~/server/db/index.js")` (`dbMock` with `select` / `update` / `delete` / `transaction`; each test configures only the methods it needs)
+  - `__createSQLiteError.js` builds errors shaped like SQLite errors (`cause: { code, rawCode, name }`) as expected by `isSQLiteError`
+- When mocking drizzle query builders, return real `Promise`s from chain methods (e.g. `where: () => Promise.reject(...)`), never hand-written thenable objects with a `then` property — they are forbidden by `noThenProperty` and break call sites like `.then((r) => r[0])`
 
 ## Important Restrictions
 

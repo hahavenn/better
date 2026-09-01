@@ -3,6 +3,9 @@
     "module": "preserve",
     "moduleResolution": "Bundler",
     "paths": {
+      "#imports": [
+        "./helpers/imports/__alias.ts"
+      ],
       "~~/*": [
         "../*"
       ]

@@ -18,6 +18,7 @@
     "test": "vitest",
     "test:debug": "vitest --testTimeout 0",
     "test:project:api": "vitest --project api",
+    "test:project:unit": "vitest --project unit",
     "biome": "biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=5",
     "biome:staged": "biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=5 --staged"
   },

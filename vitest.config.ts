@@ -13,9 +13,17 @@ export default defineConfig({
     projects: [
       {
         test: {
+          alias: {
+            "#imports": new URL(
+              "./tests/helpers/imports/__alias.ts",
+              import.meta.url,
+            ).pathname,
+            "~~/": new URL("./", import.meta.url).pathname,
+          },
           environment: "node",
           include: [
             "tests/{e2e,unit}/*.{test,spec}.ts",
+            "tests/unit/**/*.{test,spec}.ts",
           ],
           name: "unit",
         },
