@@ -1,4 +1,8 @@
 {
+  "action": {
+    "create": "Create"
+  },
+
   "auth": {
     "action_options": "Authenticate action options",
     "go_to": "Go to authentication page",
@@ -7,13 +11,16 @@
     "register": "Register",
     "registration": "Registration"
   },
+
   "better": {
     "_": "Better",
     "go_to": "Go to main page"
   },
+
   "profile": {
     "go_to": "Go to profile page"
   },
+
   "user": {
     "password": {
       "_": "Password",
@@ -24,5 +31,9 @@
       "show_confirmed": "Show confirmed password"
     },
     "username": "Username"
+  },
+
+  "workspaces": {
+    "empty": "You currently have no active workspaces. You can create a new one"
   }
 }

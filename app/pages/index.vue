@@ -1,10 +1,34 @@
 <template>
-  123
+  <div class="empty">
+    <p role="status">{{ $t('workspaces.empty') }}</p>
+
+    <UiButton>
+      {{ $t("action.create") }}
+    </UiButton>
+  </div>
 </template>
 
 <script
   lang="ts"
   setup
-></script>
+>
+</script>
 
-<style scoped></style>
+<style scoped>
+.empty {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  gap: var(--s-7);
+
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+
+  max-width: 320px;
+
+  p {
+    text-align: center;
+  }
+}
+</style>
