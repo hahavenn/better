@@ -1,0 +1,137 @@
+import { describe, expect, it } from "vitest";
+
+import { NOTES_VALUES_TYPES } from "~~/shared/constants/notesValues.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces.js";
+
+import WorkspacesValidator from "~~/shared/validators/workspaces/index.js";
+
+const USER_ID = "3fa85f64-5717-4562-b3fc-2c963f66afa6";
+const CREATED_AT = "2026-09-01T00:00:00.000Z";
+
+const createWorkspaceToCreate = (
+  overrides: Partial<Record<string, unknown>> = {},
+  noteValueOverrides: Partial<Record<string, unknown>> = {},
+) => ({
+  afterId: null,
+  createdAt: CREATED_AT,
+  description: null,
+  id: null,
+  name: "Workspace",
+  progressBar: false,
+  type: WORKSPACE_TYPES.NOTES,
+  updatedAt: null,
+  userId: USER_ID,
+  values: [
+    {
+      afterId: null,
+      id: null,
+      name: "Note",
+      values: [
+        {
+          canBeComplete: false,
+          complete: false,
+          id: null,
+          noteId: null,
+          type: NOTES_VALUES_TYPES.TEXT,
+          value: "Note value",
+          ...noteValueOverrides,
+        },
+      ],
+      workspaceId: null,
+    },
+  ],
+  ...overrides,
+});
+
+describe("WorkspacesValidator.toCreate", () => {
+  it("returns validated data for correct workspace to create", () => {
+    const workspace = createWorkspaceToCreate();
+
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      data: workspace,
+    });
+  });
+
+  it("returns error for workspace with unknown type", () => {
+    const workspace = createWorkspaceToCreate({
+      type: "unknown",
+    });
+
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      error: "Incorrect workspace type",
+    });
+  });
+
+  it.each([
+    [
+      "null",
+      null,
+    ],
+    [
+      "undefined",
+      undefined,
+    ],
+    [
+      "string",
+      "notes workspace",
+    ],
+    [
+      "number",
+      5,
+    ],
+    [
+      "boolean",
+      true,
+    ],
+  ])("returns error for %s as workspace", (_name, workspace) => {
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      error: "Incorrect workspace type",
+    });
+  });
+
+  it("returns first schema issue message for invalid workspace data", () => {
+    const workspace = createWorkspaceToCreate({
+      progressBar: "yes",
+    });
+
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      error: expect.any(String),
+    });
+  });
+
+  it("returns error when note value 'complete' is true while 'canBeComplete' is false", () => {
+    const workspace = createWorkspaceToCreate(
+      {},
+      {
+        canBeComplete: false,
+        complete: true,
+      },
+    );
+
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      error:
+        "Note value 'complete' can't be true when 'canBeComplete' is false",
+    });
+  });
+
+  it("returns error when updatedAt is provided without createdAt", () => {
+    const workspace = createWorkspaceToCreate({
+      createdAt: null,
+      updatedAt: CREATED_AT,
+    });
+
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      error: "Cannot specify updatedAt without createdAt",
+    });
+  });
+
+  it("allows both createdAt and updatedAt to be provided", () => {
+    const workspace = createWorkspaceToCreate({
+      updatedAt: CREATED_AT,
+    });
+
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      data: workspace,
+    });
+  });
+});
