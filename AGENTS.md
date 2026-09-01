@@ -41,6 +41,19 @@ Project docs (run with `npm run dev`) are available at `http://localhost:3001/do
 - `docs/` — VitePress documentation
 - `i18n/` — locale files (`en.json` is the default/fallback locale). New UI strings must be added to **every** locale file in this folder, not just `en`
 
+### app/assets/ (global CSS & design tokens)
+
+- `app/assets/main.css` — single entry point, registered in `nuxt.config.ts` (`css: ["~/assets/main.css"]`). It `@import`s all token files (`transitions/index.css`, `sizes/index.css`, `colors/_.css`, `text/index.css`) and holds global styles: base typography (font size/line-height driven by `--fs`), root layout for `#__better` (the root id set via `nuxt.config.ts` `app.rootAttrs`), the `.a11y_visible` utility (element visible only in a11y tree), and z-index / header-size variables.
+- `app/assets/colors/` — color tokens, each defined with light values and overridden inside `@media (prefers-color-scheme: dark)` (dark mode relies on `prefers-color-scheme`, not a manual class):
+  - `colors/_.css` — entry point of the folder, imports `palettes.css` and `status.css`
+  - `colors/palettes.css` — palettes named `--plt-<palette>-<role>-<state>`: palettes are `red`, `vermilion`, `orange`, `amber`, `yellow`, `chartreuse`, `green`, `lime`, `cyan`, `azure`, `blue`, `indigo`, `violet`, `magenta`, `neutral`; roles are `border`, `bg`, `text`, `icon`; states are `default`, `hover`, `active`, `focus`, `disabled` (e.g. `--plt-neutral-bg-hover`). `--plt-<palette>-icon-default` references the palette's `text-default`
+  - `colors/status.css` — semantic status colors `--status-error`, `--status-warning`, `--status-success`
+- `app/assets/sizes/` — spacing scale `--s-<n>` (rem values with px equivalents as comments, e.g. `--s-8: 1rem`), plus `outline.css` (`--outline-1`) and `borderRadius.css` (`--br-1`)
+- `app/assets/text/` — typography: heading sizes (h1–h6, `--fs` per level with narrow-screen media queries), `.text_small`, `.text_link`
+- `app/assets/transitions/` — transition tokens (e.g. `--transition__0`)
+
+Always reuse the existing CSS variables/tokens instead of hardcoding color, size or transition values.
+
 When adding new shared functionality that requires a new folder, also update this section (and `docs/src/projectStructure/` docs) accordingly.
 
 ## Architecture Rules
