@@ -55,6 +55,57 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
     });
   });
 
+  it("should set afterId to null for remaining note when deleting linked one", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+    const note_1Id = await NotesHelper.createOne(workspaceId, Cookie);
+    const note_2Id = await NotesHelper.createOne(workspaceId, Cookie, {
+      afterId: note_1Id,
+    });
+
+    const note_2Before = await NotesHelper.getByIdFromDb(note_2Id);
+    expect(note_2Before.afterId).toBe(note_1Id);
+
+    const response = await deleteNote(workspaceId, note_1Id);
+
+    expect(response.status).toBe(204);
+
+    await NotesHelper.ensureNotInDb({
+      id: note_1Id,
+    });
+
+    const note_2After = await NotesHelper.getByIdFromDb(note_2Id);
+    expect(note_2After.afterId).toBeNull();
+  });
+
+  it("should re-link afterId of remaining note to deleted one's afterId", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+    const note_1Id = await NotesHelper.createOne(workspaceId, Cookie);
+    const note_2Id = await NotesHelper.createOne(workspaceId, Cookie, {
+      afterId: note_1Id,
+    });
+    const note_3Id = await NotesHelper.createOne(workspaceId, Cookie, {
+      afterId: note_2Id,
+    });
+
+    const note_3Before = await NotesHelper.getByIdFromDb(note_3Id);
+    expect(note_3Before.afterId).toBe(note_2Id);
+
+    const response = await deleteNote(workspaceId, note_2Id);
+
+    expect(response.status).toBe(204);
+
+    await NotesHelper.ensureNotInDb({
+      id: note_2Id,
+    });
+
+    const note_3After = await NotesHelper.getByIdFromDb(note_3Id);
+    expect(note_3After.afterId).toBe(note_1Id);
+  });
+
   it("should fail without auth", async ({ expect }) => {
     const noteBefore = await createWorkspaceWithNote();
 

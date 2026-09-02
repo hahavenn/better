@@ -23,27 +23,33 @@ export default async function (
   success: true;
 }> {
   try {
-    const deletedIds = await withDbRetry(() =>
+    // Select notes of the workspace first: notesValues reference notes,
+    // so they must be removed before the notes themselves
+    const notesToDelete = await withDbRetry(() =>
       tx
-        .delete(notesTable)
-        .where(eq(notesTable.workspaceId, workspaceId))
-        .returning({
+        .select({
           id: notesTable.id,
-        }),
+        })
+        .from(notesTable)
+        .where(eq(notesTable.workspaceId, workspaceId)),
     );
 
     // Remove all relative notesValues
-    for (const d of deletedIds) {
+    for (const n of notesToDelete) {
       // for DB operations safety delete one-by-one on loop
       // biome-ignore lint/performance/noAwaitInLoops: for DB operations safety
       const result = await NotesValuesRepository.runDeleteByNoteIdTransaction(
         tx,
-        d.id,
+        n.id,
       );
       if (result.error) {
         throw CustomError.create(result.error);
       }
     }
+
+    await withDbRetry(() =>
+      tx.delete(notesTable).where(eq(notesTable.workspaceId, workspaceId)),
+    );
 
     return {
       data: {

@@ -27,13 +27,16 @@ describe("notes repository deleteById", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    // Default "successful" transaction: deletes the note (returning its
-    // `afterId` and `id`), re-links the next note and deletes relative
-    // notesValues. Tests override parts of this to simulate failures
+    // Default "successful" transaction: selects the note (its `afterId` and
+    // `id`), deletes relative notesValues, re-links the next note and deletes
+    // the note. Tests override parts of this to simulate failures
     const tx = {
       delete: vi.fn(() => ({
-        where: () => ({
-          returning: () =>
+        where: () => Promise.resolve(undefined),
+      })),
+      select: vi.fn(() => ({
+        from: () => ({
+          where: () =>
             Promise.resolve([
               {
                 afterId: null,

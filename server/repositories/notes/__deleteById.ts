@@ -25,25 +25,21 @@ export default async function (noteId: DbNote["id"]): RepositoryResult<{
   try {
     await withDbRetry(() =>
       db.transaction(async (tx) => {
-        const deletedData = await tx
-          .delete(notesTable)
-          .where(eq(notesTable.id, noteId))
-          .returning({
+        // Select the note first: its notesValues and 'afterId' references
+        // from other notes must be handled before the note is removed
+        const notesToDelete = await tx
+          .select({
             afterId: notesTable.afterId,
             id: notesTable.id,
           })
-          .then((r) => r[0]);
+          .from(notesTable)
+          .where(eq(notesTable.id, noteId));
+
+        const deletedData = notesToDelete[0];
 
         if (!deletedData) {
           return;
         }
-
-        await tx
-          .update(notesTable)
-          .set({
-            afterId: deletedData.afterId,
-          })
-          .where(eq(notesTable.afterId, deletedData.id));
 
         const valuesDeleteTransactionResult =
           await NotesValuesRepository.runDeleteByNoteIdTransaction(
@@ -53,6 +49,16 @@ export default async function (noteId: DbNote["id"]): RepositoryResult<{
         if (valuesDeleteTransactionResult.error) {
           throw valuesDeleteTransactionResult.error;
         }
+
+        // For remaining notes - remove 'afterId' reference for deleted 'afterId'
+        await tx
+          .update(notesTable)
+          .set({
+            afterId: deletedData.afterId,
+          })
+          .where(eq(notesTable.afterId, deletedData.id));
+
+        await tx.delete(notesTable).where(eq(notesTable.id, noteId));
       }),
     );
 

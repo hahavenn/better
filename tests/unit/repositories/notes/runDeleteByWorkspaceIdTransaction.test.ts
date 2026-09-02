@@ -39,8 +39,11 @@ describe("notes repository runDeleteByWorkspaceIdTransaction", () => {
     });
     const tx = {
       delete: vi.fn(() => ({
-        where: () => ({
-          returning: () =>
+        where: () => Promise.resolve(undefined),
+      })),
+      select: vi.fn(() => ({
+        from: () => ({
+          where: () =>
             Promise.resolve([
               {
                 id: "note-1",
@@ -61,9 +64,9 @@ describe("notes repository runDeleteByWorkspaceIdTransaction", () => {
   it("rethrows SQLITE_BUSY so the outer transaction handles it", async () => {
     const sqliteError = __createSQLiteError("SQLITE_BUSY");
     const tx = {
-      delete: () => ({
-        where: () => ({
-          returning: () => Promise.reject(sqliteError),
+      select: () => ({
+        from: () => ({
+          where: () => Promise.reject(sqliteError),
         }),
       }),
     } as unknown as Transaction;
@@ -76,10 +79,9 @@ describe("notes repository runDeleteByWorkspaceIdTransaction", () => {
 
   it("logs and returns fatal error on other sqlite error codes", async () => {
     const tx = {
-      delete: () => ({
-        where: () => ({
-          returning: () =>
-            Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
+      select: () => ({
+        from: () => ({
+          where: () => Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
         }),
       }),
     } as unknown as Transaction;
@@ -100,9 +102,9 @@ describe("notes repository runDeleteByWorkspaceIdTransaction", () => {
   it("logs and returns fatal error on non-sqlite error", async () => {
     const plainError = new Error("unexpected failure");
     const tx = {
-      delete: () => ({
-        where: () => ({
-          returning: () => Promise.reject(plainError),
+      select: () => ({
+        from: () => ({
+          where: () => Promise.reject(plainError),
         }),
       }),
     } as unknown as Transaction;
