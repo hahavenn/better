@@ -8,9 +8,10 @@ import { FetchError } from "ofetch";
  * On success: `{ ok: true, data }`.
  * On failure: `{ ok: false, error: { message, code } }`.
  *
- * @template Data - Expected type of the successful response body
+ * @template Data - Expected type of the successful response body (`undefined` by default,
+ * for endpoints that return no body, e.g. 204 responses)
  */
-export type SafeFetchResult<Data> =
+type SafeFetchResult<Data> =
   | {
       data: Data;
       ok: true;
@@ -37,7 +38,7 @@ export type SafeFetchResult<Data> =
  * where `code` is a numeric HTTP status (`0` when status is unavailable, e.g. network failure)
  * and `message` is `null` when the error has no meaningful message.
  */
-export default async function <Data>(
+export default async function <Data = undefined>(
   url: string,
   options?: Parameters<typeof $fetch>[1],
 ): Promise<SafeFetchResult<Data>> {

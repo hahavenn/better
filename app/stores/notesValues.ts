@@ -1,6 +1,5 @@
 import { defineStore } from "pinia";
 
-import type { SafeFetchResult } from "~/utils/fetch/safeFetch.js";
 import type { NotesValuesCreateResponse } from "~~/shared/apiResponses/notesValues/create.js";
 import type { NoteBase } from "~~/shared/types/notes.js";
 import type {
@@ -23,7 +22,7 @@ const useNotesValuesStore = defineStore("notesValues", () => {
     workspaceId: WorkspaceBase["id"],
     noteId: NoteBase["id"],
     notesValuesToCreate: NoteValueDataToCreate[],
-  ): Promise<SafeFetchResult<NotesValuesCreateResponse>> {
+  ) {
     return safeFetch<NotesValuesCreateResponse>(
       NOTES_VALUES_ENDPOINTS.CREATE(workspaceId, noteId),
       {
@@ -41,8 +40,8 @@ const useNotesValuesStore = defineStore("notesValues", () => {
     noteId: NoteBase["id"],
     noteValueId: NoteValueBase["id"],
     noteValueToUpdate: NoteValueDataToUpdate,
-  ): Promise<SafeFetchResult<null>> {
-    return safeFetch<null>(
+  ) {
+    return safeFetch(
       NOTES_VALUES_ENDPOINTS.PATCH(workspaceId, noteId, noteValueId),
       {
         body: noteValueToUpdate,
@@ -58,8 +57,8 @@ const useNotesValuesStore = defineStore("notesValues", () => {
     workspaceId: WorkspaceBase["id"],
     noteId: NoteBase["id"],
     noteValueId: NoteValueBase["id"],
-  ): Promise<SafeFetchResult<null>> {
-    return safeFetch<null>(
+  ) {
+    return safeFetch(
       NOTES_VALUES_ENDPOINTS.DELETE(workspaceId, noteId, noteValueId),
       {
         method: "DELETE",

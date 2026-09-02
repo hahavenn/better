@@ -1,7 +1,6 @@
 import { defineStore } from "pinia";
 import { computed, shallowRef } from "#imports";
 
-import type { SafeFetchResult } from "~/utils/fetch/safeFetch.js";
 import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
 import type { WorkspacesGetResponse } from "~~/shared/apiResponses/workspaces/get.js";
 import type { WorkspacesGetFullResponse } from "~~/shared/apiResponses/workspaces/getFull.js";
@@ -28,9 +27,7 @@ const useWorkspacesStore = defineStore("workspaces", () => {
    * Fetch workspaces list and write it to the store state on success.
    * Returns fetch result - use `workspaces` computed to read the list
    */
-  async function fetch(
-    filters?: WorkspacesGetFilters,
-  ): Promise<SafeFetchResult<WorkspacesGetResponse>> {
+  async function fetch(filters?: WorkspacesGetFilters) {
     const fetchResult = await safeFetch<WorkspacesGetResponse>(
       WORKSPACES_ENDPOINTS.GET,
       filters
@@ -51,9 +48,7 @@ const useWorkspacesStore = defineStore("workspaces", () => {
    * Create workspaces with given data.
    * Returns creation result - which workspaces were created successfully and which failed
    */
-  function create(
-    workspacesToCreate: WorkspaceDataToCreate[],
-  ): Promise<SafeFetchResult<WorkspacesCreateResponse>> {
+  function create(workspacesToCreate: WorkspaceDataToCreate[]) {
     return safeFetch<WorkspacesCreateResponse>(WORKSPACES_ENDPOINTS.CREATE, {
       body: workspacesToCreate,
       method: "POST",
@@ -63,9 +58,7 @@ const useWorkspacesStore = defineStore("workspaces", () => {
   /**
    * Get full workspace info (with notes and their values) by workspace id
    */
-  function getFull(
-    workspaceId: WorkspaceBase["id"],
-  ): Promise<SafeFetchResult<WorkspacesGetFullResponse>> {
+  function getFull(workspaceId: WorkspaceBase["id"]) {
     return safeFetch<WorkspacesGetFullResponse>(
       WORKSPACES_ENDPOINTS.GET_FULL(workspaceId),
     );
@@ -77,8 +70,8 @@ const useWorkspacesStore = defineStore("workspaces", () => {
   function update(
     workspaceId: WorkspaceBase["id"],
     workspaceToUpdate: WorkspaceDataToUpdate,
-  ): Promise<SafeFetchResult<null>> {
-    return safeFetch<null>(WORKSPACES_ENDPOINTS.PATCH(workspaceId), {
+  ) {
+    return safeFetch(WORKSPACES_ENDPOINTS.PATCH(workspaceId), {
       body: workspaceToUpdate,
       method: "PATCH",
     });
@@ -87,10 +80,8 @@ const useWorkspacesStore = defineStore("workspaces", () => {
   /**
    * Delete workspace by id with all related workspace's data
    */
-  function remove(
-    workspaceId: WorkspaceBase["id"],
-  ): Promise<SafeFetchResult<null>> {
-    return safeFetch<null>(WORKSPACES_ENDPOINTS.DELETE(workspaceId), {
+  function remove(workspaceId: WorkspaceBase["id"]) {
+    return safeFetch(WORKSPACES_ENDPOINTS.DELETE(workspaceId), {
       method: "DELETE",
     });
   }
@@ -98,7 +89,7 @@ const useWorkspacesStore = defineStore("workspaces", () => {
   /**
    * Reset store state
    */
-  function reset(): void {
+  function reset() {
     _workspaces.value = [];
   }
 
