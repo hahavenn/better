@@ -1,12 +1,25 @@
-import { useUserSession } from "#imports";
+import { navigateTo, useLocaleRoute, useUserSession } from "#imports";
+
+import PATHS from "~/constants/app/paths.js";
+
+import useWorkspacesStore from "~/stores/workspaces.js";
 
 /**
- * Logout function, that clears user session and all other data
+ * Logout function, that clears user session, resets all stores with state
+ * and redirects to the home page
  */
 export default async function logout() {
   const { clear: clearUserSession } = useUserSession();
+  const localeRoute = useLocaleRoute();
 
   await clearUserSession();
 
-  // clear other state
+  // Reset all stores with state - extend this list when adding new ones
+  useWorkspacesStore().reset();
+
+  await navigateTo(
+    localeRoute({
+      path: PATHS.HOME,
+    }),
+  );
 }

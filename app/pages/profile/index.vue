@@ -1,5 +1,5 @@
 <template>
-  <UiButton @click="btnHandler">
+  <UiButton @click="logout">
     {{ $t('auth.log_out') }}
   </UiButton>
 </template>
@@ -8,23 +8,7 @@
   lang="ts"
   setup
 >
-import { useLocaleRoute, useUserSession } from "#imports";
-
-import PATHS from "~/constants/app/paths";
-
-import { navigateTo } from "#app";
-
-const localeRoute = useLocaleRoute();
-const { clear: clearUserSession } = useUserSession();
-
-async function btnHandler() {
-  await clearUserSession();
-  navigateTo(
-    localeRoute({
-      path: PATHS.HOME,
-    }),
-  );
-}
+import logout from "~/utils/user/logout.js";
 </script>
 
 <style scoped></style>

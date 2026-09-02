@@ -95,11 +95,19 @@ const useWorkspacesStore = defineStore("workspaces", () => {
     });
   }
 
+  /**
+   * Reset store state
+   */
+  function reset(): void {
+    _workspaces.value = [];
+  }
+
   return {
     create,
     fetch,
     getFull,
     remove,
+    reset,
     update,
     workspaces,
   };
