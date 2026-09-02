@@ -5,11 +5,6 @@ import { usersTable } from "./users";
 // #region goal
 export const goalsTable = sqliteTable("goals", {
   /**
-   * Description of user goal
-   */
-  description: text(),
-
-  /**
    * Unique uuid identifier of user goal
    */
   id: text().unique().notNull(),
@@ -18,6 +13,11 @@ export const goalsTable = sqliteTable("goals", {
    * Name of user goal
    */
   name: text().notNull(),
+  /**
+   * Description of user goal
+   */
+  description: text(),
+
   /**
    * User identifier, that owns goal
    *
@@ -32,24 +32,6 @@ export const goalsTable = sqliteTable("goals", {
 // #region step
 export const stepsTable = sqliteTable("steps_table", {
   /**
-   * Complete state of step
-   */
-  complete: integer({
-    mode: "boolean",
-  }).notNull(),
-
-  /**
-   * Description of user step
-   */
-  description: text(),
-
-  /**
-   * Foreign identifier of relative goal
-   */
-  goalId: text()
-    .references(() => goalsTable.id)
-    .notNull(),
-  /**
    * Unique uuid identifier of goal's step
    */
   id: text().unique().notNull(),
@@ -58,22 +40,29 @@ export const stepsTable = sqliteTable("steps_table", {
    * Name of user step
    */
   name: text().notNull(),
-});
-// #endregion step
-
-// #region subStep
-export const subStepsTable = sqliteTable("sub_steps_table", {
   /**
-   * Complete state of sub-step
+   * Description of user step
+   */
+  description: text(),
+
+  /**
+   * Complete state of step
    */
   complete: integer({
     mode: "boolean",
   }).notNull(),
 
   /**
-   * Description of user sub-step
+   * Foreign identifier of relative goal
    */
-  description: text(),
+  goalId: text()
+    .references(() => goalsTable.id)
+    .notNull(),
+});
+// #endregion step
+
+// #region subStep
+export const subStepsTable = sqliteTable("sub_steps_table", {
   /**
    * Unique uuid identifier of steps's sub-step
    */
@@ -83,6 +72,17 @@ export const subStepsTable = sqliteTable("sub_steps_table", {
    * Name of user sub-step
    */
   name: text().notNull(),
+  /**
+   * Description of user sub-step
+   */
+  description: text(),
+
+  /**
+   * Complete state of sub-step
+   */
+  complete: integer({
+    mode: "boolean",
+  }).notNull(),
 
   /**
    * Foreign identifier of relative step

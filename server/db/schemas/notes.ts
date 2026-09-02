@@ -10,18 +10,6 @@ import { workspacesTable } from "./workspaces";
 
 export const notesTable = sqliteTable("notes", {
   /**
-   * Before what note current is must be shown.
-   *
-   * @description
-   *
-   * If `null` - goes first
-   *
-   * @default
-   * All new notes are placed before all existing
-   */
-  afterId: text().references((): AnySQLiteColumn => notesTable.id),
-
-  /**
    * Note unique identifier in uuid v4 format
    */
   id: text().primaryKey().unique(),
@@ -39,4 +27,15 @@ export const notesTable = sqliteTable("notes", {
   workspaceId: text()
     .references((): AnySQLiteColumn => workspacesTable.id)
     .notNull(),
+  /**
+   * Before what note current is must be shown.
+   *
+   * @description
+   *
+   * If `null` - goes first
+   *
+   * @default
+   * All new notes are placed before all existing
+   */
+  afterId: text().references((): AnySQLiteColumn => notesTable.id),
 });

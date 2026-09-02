@@ -9,8 +9,6 @@ import NoteIdSchema from "./_id";
  * @see `server/db/schemas/notes/_.ts`
  */
 const NoteBaseSchema = z.strictObject({
-  afterId: NoteIdSchema.nullable(),
-
   id: NoteIdSchema,
 
   name: z
@@ -21,5 +19,6 @@ const NoteBaseSchema = z.strictObject({
     .nullable(),
 
   workspaceId: WorkspaceIdSchema,
+  afterId: NoteIdSchema.nullable(),
 });
 export default NoteBaseSchema;

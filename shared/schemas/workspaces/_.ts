@@ -13,6 +13,25 @@ import WorkspaceIdSchema from "./_id";
  * `type` and `values` property must be defined in actual schemas for better schema organization
  */
 const WorkspaceBaseSchema = z.strictObject({
+  id: WorkspaceIdSchema,
+
+  type: z.enum(WORKSPACE_TYPES_TUPLE),
+  name: z
+    .string("Workspace name must be string")
+    .refine((n) => n.length <= MAX_WORKSPACE_NAME, {
+      error: `Max workspace name length is ${MAX_WORKSPACE_NAME}`,
+    })
+    .nullable(),
+  description: z
+    .string("Workspace description must be string")
+    .refine((d) => d.length <= MAX_WORKSPACE_DESCRIPTION, {
+      error: `Max workspace description length is ${MAX_WORKSPACE_DESCRIPTION}`,
+    })
+    .nullable(),
+
+  progressBar: z.boolean("Workspace progressBar must be boolean"),
+
+  userId: UserIdSchema,
   afterId: z
     .uuid({
       error: "Workspace's afterId must be uuid v4 string or null",
@@ -23,31 +42,8 @@ const WorkspaceBaseSchema = z.strictObject({
   createdAt: z.iso.datetime(
     "Workspace's createdAt property must be ISO date string",
   ),
-
-  description: z
-    .string("Workspace description must be string")
-    .refine((d) => d.length <= MAX_WORKSPACE_DESCRIPTION, {
-      error: `Max workspace description length is ${MAX_WORKSPACE_DESCRIPTION}`,
-    })
-    .nullable(),
-
-  id: WorkspaceIdSchema,
-
-  name: z
-    .string("Workspace name must be string")
-    .refine((n) => n.length <= MAX_WORKSPACE_NAME, {
-      error: `Max workspace name length is ${MAX_WORKSPACE_NAME}`,
-    })
-    .nullable(),
-
-  progressBar: z.boolean("Workspace progressBar must be boolean"),
-
-  type: z.enum(WORKSPACE_TYPES_TUPLE),
-
   updatedAt: z.iso.datetime(
     "Workspace's updatedAt property must be ISO date string",
   ),
-
-  userId: UserIdSchema,
 });
 export default WorkspaceBaseSchema;

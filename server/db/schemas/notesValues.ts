@@ -6,13 +6,29 @@ import { notesTable } from "./notes";
 
 export const notesValuesTable = sqliteTable("notesValues", {
   /**
+   * Note value unique identifier in uuid v4 format
+   */
+  id: text().primaryKey().unique(),
+
+  /**
+   * Type of note
+   */
+  type: text({
+    enum: NOTES_VALUES_TUPLE,
+  }).notNull(),
+  /**
+   * Value of note. It can be plain string or filename.
+   * For definition - use `type` property
+   */
+  value: text().notNull(),
+
+  /**
    * Can note be complete.
    * If yes - add complete state.
    */
   canBeComplete: integer({
     mode: "boolean",
   }).notNull(),
-
   /**
    * Is note value completed
    *
@@ -23,27 +39,9 @@ export const notesValuesTable = sqliteTable("notesValues", {
   }).notNull(),
 
   /**
-   * Note value unique identifier in uuid v4 format
-   */
-  id: text().primaryKey().unique(),
-
-  /**
    * Relative note
    */
   noteId: text()
     .references(() => notesTable.id)
     .notNull(),
-
-  /**
-   * Type of note
-   */
-  type: text({
-    enum: NOTES_VALUES_TUPLE,
-  }).notNull(),
-
-  /**
-   * Value of note. It can be plain string or filename.
-   * For definition - use `type` property
-   */
-  value: text().notNull(),
 });
