@@ -89,6 +89,24 @@ Code comments are written in **English** (regardless of the conversation languag
 - JSDoc comments must use proper JSDoc tags (`@description`, `@param`, `@return`, `@template`, etc.) instead of plain unstructured text — e.g. `@description` for the body, `@param <name> - <description>` per parameter, `@return` for the return value, `@template <Name> - <description>` per generic parameter
 - The short summary sentence stays above the tags; everything else goes under the corresponding tag
 
+### Entity key ordering
+
+Keys of entity objects (Drizzle table columns in `server/db/schemas/`, Zod schemas in `shared/schemas/`, entity maps/types) are grouped by meaning in this order:
+
+1. **Identity** — `id` (and other unique identifiers)
+2. **Content** — `name`, `description`, `value`, `type` (what the entity *is*)
+3. **State / display** — `complete`, `canBeComplete`, `progressBar`, and similar flags
+4. **Relations** — foreign keys (`userId`, `workspaceId`, `noteId`, ...) and ordering references (`afterId`)
+5. **Timestamps** — `createdAt`, `updatedAt` (in this order)
+
+Rules:
+
+- Keys of the same group go consecutively, one under another with no blank lines between them
+- A blank line separates each group from the next
+- Keys inside a group keep alphabetical order
+- JSDoc comments move together with their keys
+- Derived schemas (`toCreate`, `toUpdate`, `pick`/`omit`/spread wrappers) don't need manual sorting — they inherit key order from the base schema
+
 ### Naming
 
 - Files/folders: `camelCase`
