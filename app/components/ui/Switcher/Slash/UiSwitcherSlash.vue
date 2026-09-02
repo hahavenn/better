@@ -61,9 +61,11 @@ button {
   position: relative;
 
   padding: var(--s-3);
+  background-color: transparent;
 
   border: var(--s-1) solid transparent;
   border-radius: var(--br-1);
+
   span {
     font-size: var(--s-9);
     color: var(--plt-neutral-text-default);

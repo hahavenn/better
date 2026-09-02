@@ -1,13 +1,29 @@
 <template>
+  <!-- biome-ignore lint/a11y/useSemanticElements: custom checkbox used -->
   <button
     class="checkbox"
+    role="checkbox"
     type="button"
+    :aria-checked="checked"
+    :aria-label="props.aria?.label"
+    :class="{ checked }"
     @click.stop.prevent="checkHandler"
   >
     <span
+      aria-hidden="true"
+      class="box"
+    >
+      <UiIcon
+        icon="check"
+        v-if="checked"
+        :palette="props.palette"
+      />
+    </span>
+
+    <span
       v-if="(props.label?.length ?? 0) > 0"
       :style="{
-        order: props.labelAlign === 'right' ? '1':'',
+        order: props.labelAlign === 'right' ? '1':'-1',
         textDecorationLine: props.crossOut && checked ? 'line-through' : ''
       }"
     >
@@ -73,6 +89,9 @@ async function checkHandler() {
   emit("toggle", checked.value);
 }
 
+const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
+const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
+
 const borderColorDefault = computed(
   () => `var(--plt-${props.palette}-border-default)`,
 );
@@ -82,29 +101,34 @@ const borderColorHover = computed(
 const borderColorFocus = computed(
   () => `var(--plt-${props.palette}-border-focus)`,
 );
-
-const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
-const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
 </script>
 
 <style scoped>
 .checkbox {
   display: flex;
-  gap: var(--s-5);
-  align-items: flex-start;
+  gap: var(--s-4);
+  align-items: center;
 
   max-width: fit-content;
+  padding: 0;
 
   cursor: pointer;
+  background-color: transparent;
+
+  border: none;
+  border-radius: var(--br-2);
+
+  &:focus-visible {
+    outline: var(--outline-1) solid v-bind(borderColorFocus);
+    outline-offset: var(--s-3);
+  }
 }
 
-label {
-  position: relative;
-
+.box {
   display: flex;
-
   flex-shrink: 0;
   align-items: center;
+  justify-content: center;
 
   width: calc(var(--s-9) + 2 * var(--s-1));
   height: calc(var(--s-9) + 2 * var(--s-1));
@@ -112,21 +136,13 @@ label {
 
   border: var(--s-1) solid v-bind(borderColorDefault);
   border-radius: var(--s-3);
-
-  @media (hover: hover) {
-    .checkbox:hover & {
-      cursor: pointer;
-      background-color: v-bind(bgColorHover);
-      border-color: v-bind(borderColorHover);
-    }
-  }
-
-  &:focus {
-    outline: var(--outline-1) solid v-bind(borderColorFocus);
-  }
 }
 
-input {
-  display: none;
+@media (hover: hover) {
+  .checkbox:hover .box {
+    cursor: pointer;
+    background-color: v-bind(bgColorHover);
+    border-color: v-bind(borderColorHover);
+  }
 }
 </style>

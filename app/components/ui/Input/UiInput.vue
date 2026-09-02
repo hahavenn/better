@@ -1,30 +1,42 @@
 <template>
-  <div
-    class="ui_input"
-    :class="{
+  <div class="ui_input">
+    <label
+      v-if="props.labelVisible"
+      :for="id"
+    >
+      {{ props.label }}
+    </label>
+
+    <div
+      class="input_wrp"
+      :class="{
       highlight: props.highlight
     }"
-  >
-    <input
-      ref="inputRef"
-      v-model="inputModel"
-      :aria-label="props.label"
-      :autocapitalize="props.autocapitalize"
-      :id="id"
-      :placeholder="props.placeholder"
-      :spellcheck="props.spellcheck"
-      :type="props.type"
-      @keydown.enter.prevent="() => { emit('enter') }"
-      @keydown.esc="() => { emit('cancel') }"
     >
-    <button
-      v-if="$slots['icon']"
-      :aria-label="props.button?.ariaLabel"
-      :type="props.button?.type"
-      @click.prevent="() => { emit('btnClick') }"
-    >
-      <slot name="icon"></slot>
-    </button>
+      <input
+        ref="inputRef"
+        v-model="inputModel"
+        :aria-invalid="props.highlight"
+        :aria-label="props.label"
+        :aria-required="props.required"
+        :autocapitalize="props.autocapitalize"
+        :id="id"
+        :placeholder="props.placeholder"
+        :required="props.required"
+        :spellcheck="props.spellcheck"
+        :type="props.type"
+        @keydown.enter.prevent="() => { emit('enter') }"
+        @keydown.esc="() => { emit('cancel') }"
+      >
+      <button
+        v-if="$slots['icon']"
+        :aria-label="props.button?.ariaLabel"
+        :type="props.button?.type"
+        @click.prevent="() => { emit('btnClick') }"
+      >
+        <slot name="icon"></slot>
+      </button>
+    </div>
   </div>
 </template>
 
@@ -88,6 +100,15 @@ defineExpose({
 
 <style scoped>
 .ui_input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  align-items: flex-start;
+
+  width: 100%;
+}
+
+.input_wrp {
   position: relative;
 
   display: flex;
@@ -140,24 +161,24 @@ button {
   }
 }
 
-.ui_input,
+.input_wrp,
 button {
   background: v-bind(bgColorDefault);
   border-color: v-bind(borderColorDefault);
 }
 @media (hover: hover) {
-  .ui_input:has(input:hover),
+  .input_wrp:has(input:hover),
   button:hover {
     background: v-bind(bgColorHover);
   }
 }
-.ui_input:has(input:focus),
-.ui_input:has(input:focus) button {
+.input_wrp:has(input:focus),
+.input_wrp:has(input:focus) button {
   border-color: v-bind(borderColorFocus);
   border-width: var(--outline-1);
 }
-.ui_input.highlight,
-.ui_input.highlight button {
+.input_wrp.highlight,
+.input_wrp.highlight button {
   border-color: var(--status-error);
 }
 </style>

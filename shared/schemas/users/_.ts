@@ -10,22 +10,7 @@ import UserIdSchema from "./_id";
 const USERNAME_REGEX = /^[\p{L}\d_-]+$/u;
 
 const UserSchema = z.strictObject({
-  createdAt: z.iso.datetime(
-    "User's createdAt property must be ISO date string",
-  ),
-
   id: UserIdSchema,
-
-  password: z
-    .string("Password must be string")
-    .nonempty("Password can't be empty")
-    .refine((p) => p.length <= MAX_PASSWORD_LENGTH, {
-      error: `Max password length is ${MAX_PASSWORD_LENGTH}`,
-    }),
-
-  updatedAt: z.iso.datetime(
-    "User's updatedAt property must be ISO date string",
-  ),
 
   username: z
     .string("Username must be string")
@@ -37,5 +22,19 @@ const UserSchema = z.strictObject({
     .refine((l) => l.length <= MAX_USERNAME_LENGTH, {
       error: `Max username length is ${MAX_USERNAME_LENGTH}`,
     }),
+
+  password: z
+    .string("Password must be string")
+    .nonempty("Password can't be empty")
+    .refine((p) => p.length <= MAX_PASSWORD_LENGTH, {
+      error: `Max password length is ${MAX_PASSWORD_LENGTH}`,
+    }),
+
+  updatedAt: z.iso.datetime(
+    "User's updatedAt property must be ISO date string",
+  ),
+  createdAt: z.iso.datetime(
+    "User's createdAt property must be ISO date string",
+  ),
 });
 export default UserSchema;

@@ -38,6 +38,16 @@
   },
 
   "workspaces": {
-    "empty": "You currently have no active workspaces. You can create a new one"
+    "empty_create_info": "You currently have no active workspaces. You can create a new one",
+    
+    "creation_title": "Create your workspace",
+    
+    "name": "Name",
+    "name_example": "My awesome name",
+    
+    "description": "Description",
+    "description_example": "My awesome description",
+    
+    "progress_bar": "Progress bar"
   }
 }
