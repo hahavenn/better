@@ -115,6 +115,10 @@ Rules:
 - Exported functions are as a rule anonymous and exported via `export default` — their name comes from the file name
 - Constants are named in `SNAKE_UPPER_CASE`
 
+### Reactivity
+
+- Use `shallowRef` instead of `ref` whenever deep reactivity tracking of the value's nested properties is not needed (primitives, objects that are replaced wholesale, DOM elements, etc.); use `ref` only when nested reactive mutation tracking is actually required
+
 ## Testing
 
 - Tests live in `tests/` and are split into Vitest projects (`vitest.config.ts`):

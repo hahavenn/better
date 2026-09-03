@@ -2,7 +2,7 @@
   <div class="empty">
     <p role="status">{{ $t('workspaces.empty_create_info') }}</p>
 
-    <UiButton @click="() => { emit('create') }">
+    <UiButton @click="onCreateClick">
       {{ $t("action.create") }}
     </UiButton>
   </div>
@@ -12,9 +12,31 @@
   lang="ts"
   setup
 >
+import { navigateTo, useLocaleRoute, useUserSession } from "#imports";
+
+import PATHS from "~/constants/app/paths.js";
+
 const emit = defineEmits<{
   create: [];
 }>();
+
+async function onCreateClick() {
+  const { user } = useUserSession();
+
+  if (!user.value) {
+    const localeRoute = useLocaleRoute();
+
+    await navigateTo(
+      localeRoute({
+        path: PATHS.AUTH,
+      }),
+    );
+
+    return;
+  }
+
+  emit("create");
+}
 </script>
 
 <style scoped>

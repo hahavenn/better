@@ -20,6 +20,7 @@
         :aria-label="props.label"
         :aria-required="props.required"
         :autocapitalize="props.autocapitalize"
+        :disabled="props.disabled"
         :id="id"
         :placeholder="props.placeholder"
         :required="props.required"
@@ -31,6 +32,7 @@
       <button
         v-if="$slots['icon']"
         :aria-label="props.button?.ariaLabel"
+        :disabled="props.disabled"
         :type="props.button?.type"
         @click.prevent="() => { emit('btnClick') }"
       >
@@ -80,12 +82,22 @@ const size = computed(() => `var(${sizeInject})`);
 const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
 const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
 const bgColorFocus = computed(() => `var(--plt-${props.palette}-bg-focus)`);
+const bgColorDisabled = computed(
+  () => `var(--plt-${props.palette}-bg-disabled)`,
+);
 
 const borderColorDefault = computed(
   () => `var(--plt-${props.palette}-border-default)`,
 );
 const borderColorFocus = computed(
   () => `var(--plt-${props.palette}-border-focus)`,
+);
+const borderColorDisabled = computed(
+  () => `var(--plt-${props.palette}-border-disabled)`,
+);
+
+const textColorDisabled = computed(
+  () => `var(--plt-${props.palette}-text-disabled)`,
 );
 
 defineExpose({
@@ -167,8 +179,8 @@ button {
   border-color: v-bind(borderColorDefault);
 }
 @media (hover: hover) {
-  .input_wrp:has(input:hover),
-  button:hover {
+  .input_wrp:has(input:hover:not(:disabled)),
+  button:hover:not(:disabled) {
     background: v-bind(bgColorHover);
   }
 }
@@ -176,6 +188,13 @@ button {
 .input_wrp:has(input:focus) button {
   border-color: v-bind(borderColorFocus);
   border-width: var(--outline-1);
+}
+.input_wrp:has(input:disabled),
+.input_wrp:has(input:disabled) button {
+  cursor: default;
+  background: v-bind(bgColorDisabled);
+  color: v-bind(textColorDisabled);
+  border-color: v-bind(borderColorDisabled);
 }
 .input_wrp.highlight,
 .input_wrp.highlight button {

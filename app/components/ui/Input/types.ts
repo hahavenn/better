@@ -62,6 +62,16 @@ export type UiInputProps = {
   required?: boolean;
 
   /**
+   * Disabled state for input
+   *
+   * @description
+   * Sets the `disabled` boolean attribute to input
+   * (rendered as `disabled` when `true`, omitted when `false`)
+   * and applies disabled palette styles
+   */
+  disabled?: boolean;
+
+  /**
    * Highlight is with red/error color
    */
   highlight?: boolean;

@@ -42,12 +42,21 @@
 
     "creation_title": "Create your workspace",
 
+    "options_title": "Settings",
+
     "name": "Name",
     "name_example": "My awesome name",
+
+    "type": "Type",
+    "type_placeholder": "Select a type",
 
     "description": "Description",
     "description_example": "My awesome description",
 
-    "progress_bar": "Progress bar"
+    "progress_bar": "Progress bar",
+
+    "types": {
+      "notes": "Notes"
+    }
   }
 }

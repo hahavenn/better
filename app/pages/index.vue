@@ -22,7 +22,7 @@ import EmptyWorkspace from "~/components/workspaces/EmptyWorkspace.vue";
 
 const workspacesStore = useWorkspacesStore();
 
-const createModeEnabled = shallowRef(true);
+const createModeEnabled = shallowRef(false);
 
 onMounted(async () => {
   const r = await workspacesStore.fetch();

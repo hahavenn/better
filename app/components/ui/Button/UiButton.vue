@@ -6,6 +6,7 @@
     :class="{
       preventMultiRounded: props.preventMultiRounded
     }"
+    :disabled="props.disabled"
     :type="props.type"
     @click="() => { focused = false }"
   >
@@ -40,12 +41,25 @@ const size = computed(() => `var(${sizeInject})`);
 
 const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
 const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
+const bgColorDisabled = computed(
+  () => `var(--plt-${props.palette}-bg-disabled)`,
+);
 
 const borderColorDefault = computed(
   () => `var(--plt-${props.palette}-border-default)`,
 );
 const borderColorFocus = computed(
   () => `var(--plt-${props.palette}-border-focus)`,
+);
+const borderColorDisabled = computed(
+  () => `var(--plt-${props.palette}-border-disabled)`,
+);
+
+const textColorDefault = computed(
+  () => `var(--plt-${props.palette}-text-default)`,
+);
+const textColorDisabled = computed(
+  () => `var(--plt-${props.palette}-text-disabled)`,
 );
 
 defineExpose({
@@ -68,6 +82,7 @@ button {
 
   cursor: pointer;
   background-color: v-bind(bgColorDefault);
+  color: v-bind(textColorDefault);
 
   border: var(--s-1) solid v-bind(borderColorDefault);
 
@@ -80,6 +95,13 @@ button {
 
   &:focus {
     outline: var(--outline-1) solid v-bind(borderColorFocus);
+  }
+
+  &:disabled {
+    cursor: default;
+    background-color: v-bind(bgColorDisabled);
+    color: v-bind(textColorDisabled);
+    border-color: v-bind(borderColorDisabled);
   }
 }
 </style>

@@ -18,6 +18,16 @@ export type UiButtonProps = {
    */
   preventMultiRounded?: boolean;
 
+  /**
+   * Disabled state for button
+   *
+   * @description
+   * Sets the `disabled` boolean attribute to button
+   * (rendered as `disabled` when `true`, omitted when `false`)
+   * and applies disabled palette styles
+   */
+  disabled?: boolean;
+
   aria?: {
     label?: string;
   };

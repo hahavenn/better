@@ -42,12 +42,21 @@
 
     "creation_title": "Создайте своё рабочее пространство",
 
+    "options_title": "Настройки",
+
     "name": "Название",
     "name_example": "Моё классное название",
+
+    "type": "Тип",
+    "type_placeholder": "Выберите тип",
 
     "description": "Описание",
     "description_example": "Моё классное описание",
 
-    "progress_bar": "Шкала прогресса"
+    "progress_bar": "Шкала прогресса",
+
+    "types": {
+      "notes": "Заметки"
+    }
   }
 }
