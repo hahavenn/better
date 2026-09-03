@@ -119,6 +119,10 @@ Rules:
 
 - Use `shallowRef` instead of `ref` whenever deep reactivity tracking of the value's nested properties is not needed (primitives, objects that are replaced wholesale, DOM elements, etc.); use `ref` only when nested reactive mutation tracking is actually required
 
+### VueUse in components
+
+- When working on Vue components, prefer VueUse composables (available via `#imports`, e.g. `useFocus`, `useEventListener`, `onClickOutside`) over hand-written logic for common UI tasks — event listeners, focus handling, click outside detection, element size observation, etc. Check if a composable already exists before implementing the behavior manually
+
 ## Testing
 
 - Tests live in `tests/` and are split into Vitest projects (`vitest.config.ts`):

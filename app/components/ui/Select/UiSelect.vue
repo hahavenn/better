@@ -91,7 +91,7 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { useEventListener } from "#imports";
+import { onClickOutside } from "#imports";
 
 import type { UiSelectOption, UiSelectProps } from "./types";
 
@@ -260,10 +260,8 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-useEventListener(document, "pointerdown", (event) => {
-  if (open.value && !rootRef.value?.contains(event.target as Node)) {
-    open.value = false;
-  }
+onClickOutside(rootRef, () => {
+  open.value = false;
 });
 
 watch(activeIndex, async () => {
