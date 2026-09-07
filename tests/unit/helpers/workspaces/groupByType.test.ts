@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces.js";
+import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces/core.js";
 
-import { NOTES_VALUES_TYPES } from "~~/shared/constants/notesValues.js";
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
+import { NOTES_VALUES_TYPES } from "~~/shared/constants/workspaces/values/notes/values/notesValues.js";
 
 import WorkspacesHelper from "~~/shared/helpers/workspaces/index.js";
 
@@ -16,7 +16,9 @@ const createWorkspaceToCreate = (name: string): WorkspaceDataToCreate => ({
   description: null,
   id: null,
   name,
-  progressBar: false,
+  settings: {
+    progressBar: false,
+  },
   type: WORKSPACE_TYPES.NOTES,
   updatedAt: CREATED_AT,
   userId: USER_ID,
