@@ -5,11 +5,11 @@ import {
   text,
 } from "drizzle-orm/sqlite-core";
 
-import { WORKSPACE_TYPES_TUPLE } from "../../../shared/constants/workspaces/types.js";
 import {
   MAX_WORKSPACE_DESCRIPTION,
   MAX_WORKSPACE_NAME,
 } from "../../../shared/constants/workspaces/index.js";
+import { WORKSPACE_TYPES_TUPLE } from "../../../shared/constants/workspaces/types.js";
 
 import { usersTable } from "./users.js";
 
