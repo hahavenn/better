@@ -1,8 +1,8 @@
 import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 
-import WorkspacesNotesToUpdateSchema from "./notes.ts";
+import WorkspacesNotesSettingsToUpdateSchema from "./notes.ts";
 
-const __workspaceToUpdateSchemaMap = {
-  [WORKSPACE_TYPES.NOTES]: WorkspacesNotesToUpdateSchema,
+const __workspaceToUpdateSettingsSchemaMap = {
+  [WORKSPACE_TYPES.NOTES]: WorkspacesNotesSettingsToUpdateSchema,
 };
-export default __workspaceToUpdateSchemaMap;
+export default __workspaceToUpdateSettingsSchemaMap;

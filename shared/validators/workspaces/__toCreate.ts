@@ -1,12 +1,24 @@
+import z from "zod";
+
 import type { ValidatorResult } from "~~/shared/types/validators.js";
 import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces/core.js";
 
 import WorkspacesHelper from "~~/shared/helpers/workspaces/index.js";
 
 import __workspaceToCreateSchemaMap from "~~/shared/schemas/workspaces/__toCreateMap/_.js";
+import WorkspaceToCreateSchema from "~~/shared/schemas/workspaces/toCreate.js";
 
 /**
  * Validate workspace to create
+ *
+ * @description
+ * Two-step validation: base workspace fields are parsed by the shared
+ * `toCreate` schema (with per-type keys passed through as unknown to keep
+ * the strict object cutting unknown keys), then per-type parts (`type`,
+ * `settings`, `values`) — by the per-type schema from the create map.
+ * Unlike update, creation requires a registered per-type schema: per-type
+ * parts are mandatory
+ *
  * @param workspace workspace to create
  */
 export default function (
@@ -19,32 +31,63 @@ export default function (
     };
   }
 
-  const schema = __workspaceToCreateSchemaMap[type];
+  const perTypeSchema = __workspaceToCreateSchemaMap[type];
   // A workspace type may be registered in constants, but its schema map
   // entry may be missing (e.g. a plugin type without a registered schema)
-  if (!schema) {
+  if (!perTypeSchema) {
     return {
       error: "Unsupported workspace type",
     };
   }
 
-  const parsed = schema.safeParse(workspace);
+  const baseParsed = WorkspaceToCreateSchema.extend({
+    settings: z.unknown(),
+    type: z.unknown(),
+    values: z.unknown(),
+  }).safeParse(workspace);
 
-  if (!(parsed.success && parsed.data)) {
+  if (!baseParsed.success) {
     return {
       error:
-        parsed.error?.issues[0]?.message ??
+        baseParsed.error?.issues[0]?.message ??
         "Incorrect workspace data to create",
     };
   }
 
-  if (parsed.data.updatedAt !== null && parsed.data.createdAt === null) {
+  const {
+    type: workspaceType,
+    settings,
+    values,
+    ...workspaceToCreate
+  } = baseParsed.data;
+
+  const perTypeParsed = perTypeSchema.safeParse({
+    type: workspaceType,
+    settings,
+    values,
+  });
+
+  if (!(perTypeParsed.success && perTypeParsed.data)) {
+    return {
+      error:
+        perTypeParsed.error?.issues[0]?.message ??
+        "Incorrect workspace data to create",
+    };
+  }
+
+  if (
+    workspaceToCreate.updatedAt !== null &&
+    workspaceToCreate.createdAt === null
+  ) {
     return {
       error: "Cannot specify updatedAt without createdAt",
     };
   }
 
   return {
-    data: parsed.data,
+    data: {
+      ...workspaceToCreate,
+      ...perTypeParsed.data,
+    },
   };
 }

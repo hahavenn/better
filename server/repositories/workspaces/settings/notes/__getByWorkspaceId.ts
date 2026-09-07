@@ -8,7 +8,7 @@ import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import { NotesSettingsTable } from "~~/server/db/schemas/workspaceNotesSettings.js";
+import { workspaceNotesSettingsTable } from "~~/server/db/schemas/workspaceNotesSettings.js";
 
 import db from "~~/server/db/index.js";
 
@@ -22,8 +22,8 @@ export default async function (
     const settings = await withDbRetry(() =>
       db
         .select()
-        .from(NotesSettingsTable)
-        .where(eq(NotesSettingsTable.workspaceId, workspaceId))
+        .from(workspaceNotesSettingsTable)
+        .where(eq(workspaceNotesSettingsTable.workspaceId, workspaceId))
         .then((r) => r[0]),
     );
 

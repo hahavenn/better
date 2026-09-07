@@ -9,7 +9,7 @@ import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import { NotesSettingsTable } from "~~/server/db/schemas/workspaceNotesSettings.js";
+import { workspaceNotesSettingsTable } from "~~/server/db/schemas/workspaceNotesSettings.js";
 
 /**
  * Run transaction of updating workspace notes settings by `workspaceId`
@@ -28,9 +28,9 @@ export default async function (
   try {
     await withDbRetry(() =>
       tx
-        .update(NotesSettingsTable)
+        .update(workspaceNotesSettingsTable)
         .set(toUpdate)
-        .where(eq(NotesSettingsTable.workspaceId, workspaceId)),
+        .where(eq(workspaceNotesSettingsTable.workspaceId, workspaceId)),
     );
 
     return {

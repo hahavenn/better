@@ -8,7 +8,7 @@ import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import { NotesSettingsTable } from "~~/server/db/schemas/workspaceNotesSettings.js";
+import { workspaceNotesSettingsTable } from "~~/server/db/schemas/workspaceNotesSettings.js";
 
 /**
  * Run transaction of creating workspace notes settings
@@ -20,7 +20,9 @@ export default async function (
   success: true;
 }> {
   try {
-    await withDbRetry(() => tx.insert(NotesSettingsTable).values(toCreate));
+    await withDbRetry(() =>
+      tx.insert(workspaceNotesSettingsTable).values(toCreate),
+    );
 
     return {
       data: {

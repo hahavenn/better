@@ -3,12 +3,17 @@ import z from "zod";
 import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.ts";
 
 import NotesSettingsSchema from "../settings/notes/_.ts";
-import WorkspaceToCreateSchema from "../toCreate.ts";
 import NoteToCreateSchema from "../values/notes/toCreate.ts";
 
+/**
+ * Per-type create parts of `notes` workspaces.
+ *
+ * @description
+ * The map holds per-type parts only (`type`, `settings`, `values`): base
+ * workspace fields are validated by the shared `toCreate` schema
+ */
 const WorkspacesNotesToCreateSchema = z
   .strictObject({
-    ...WorkspaceToCreateSchema.shape,
     type: z.literal(WORKSPACE_TYPES.NOTES, {
       error: "Invalid workspace type",
     }),

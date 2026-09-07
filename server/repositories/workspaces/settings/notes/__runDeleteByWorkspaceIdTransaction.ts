@@ -9,7 +9,7 @@ import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import { NotesSettingsTable } from "~~/server/db/schemas/workspaceNotesSettings.js";
+import { workspaceNotesSettingsTable } from "~~/server/db/schemas/workspaceNotesSettings.js";
 
 /**
  * Run transaction of deleting workspace notes settings by `workspaceId`
@@ -23,8 +23,8 @@ export default async function (
   try {
     await withDbRetry(() =>
       tx
-        .delete(NotesSettingsTable)
-        .where(eq(NotesSettingsTable.workspaceId, workspaceId)),
+        .delete(workspaceNotesSettingsTable)
+        .where(eq(workspaceNotesSettingsTable.workspaceId, workspaceId)),
     );
 
     return {

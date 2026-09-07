@@ -51,7 +51,7 @@ erDiagram
 
 ## Реализованное состояние
 
-Каждый тип workspace владеет **своей таблицей настроек**. Для типа `notes` — `workspace_notes_settings` (`server/db/schemas/workspaceNotesSettings.ts`, экспорт `NotesSettingsTable`): одна строка на workspace (1:1), `progressBar` — `NOT NULL`, без nullable-семантики и CHECK-констрейнтов. Core-таблицы настроек не хранят вовсе. Тип **может не иметь настроек** — тогда он не приносит таблицу и не регистрирует её в map-объектах.
+Каждый тип workspace владеет **своей таблицей настроек**. Для типа `notes` — `workspace_notes_settings` (`server/db/schemas/workspaceNotesSettings.ts`, экспорт `workspaceNotesSettingsTable`): одна строка на workspace (1:1), `progressBar` — `NOT NULL`, без nullable-семантики и CHECK-констрейнтов. Core-таблицы настроек не хранят вовсе. Тип **может не иметь настроек** — тогда он не приносит таблицу и не регистрирует её в map-объектах.
 
 ```mermaid
 erDiagram
@@ -106,7 +106,7 @@ CREATE TABLE workspace_notes_settings (
 Эквивалент на Drizzle:
 
 ```ts
-export const NotesSettingsTable = sqliteTable("workspace_notes_settings", {
+export const workspaceNotesSettingsTable = sqliteTable("workspace_notes_settings", {
     workspaceId: text()
         .primaryKey()
         .references(() => workspacesTable.id, { onDelete: "cascade" }),
@@ -125,21 +125,21 @@ export const NotesSettingsTable = sqliteTable("workspace_notes_settings", {
 - **Репозиторий `workspaces` не знает о настройках.** Все операции с настройками в транзакциях workspace выполняются через колбэки, которые строят сервисы (`server/services/workspaces`): `create(toCreate, runSettingsCreateTransaction?)`, `updateById(id, toUpdate, runSettingsUpdateTransaction?)`, `deleteById(id, runSettingsDeleteTransaction?)`. Сервис выбирает колбэк по типу workspace (дискриминация по `type` / map-объекты); для типа без настроек колбэк не передаётся.
 - **Мерж настроек в API-ответ — универсальный.** Настройки мерджатся в workspace API-ответ **под единым ключом `settings`** (объект всех полей строки настроек, кроме служебной колонки `workspaceId`, — `__extractSettings`), поэтому добавление новой настройки типа (колонка в таблице + поле в схеме) не требует правок сервисов. Тип без настроек получает `settings: null`.
 - **Единый реестр настроек.** Per-type знание о настройках собрано в одном месте — `server/repositories/workspaces/settings/_.ts` (`__settingsRepositoryMap`). Каждый тип с настройками регистрирует там **свой репозиторий настроек** (`server/repositories/workspaces/settings/<type>/`) с контрактным набором методов: `getByWorkspaceId`, `getByWorkspaceIds`, `runCreateTransaction`, `runUpdateByWorkspaceIdTransaction`, `runDeleteByWorkspaceIdTransaction`. Сервисы (`__getFullById`, `__getWithFilters`, `__create`, `__updateById`, `__deleteById`) импортируют только реестр и не знают о конкретных репозиториях настроек; строки настроек приходят из реестра обобщённо (`Record<string, unknown>`), per-type типизация (`DbNotesSettings` и т.п.) живёт внутри самих репозиториев настроек. Тип без настроек просто не имеет записи в реестре.
-- **Создание и обновление настроек — универсальные.** Настройки приходят вложенными под ключом `settings` в данных создания/обновления (валидация — per-type Zod-схемой из `__toCreateMap` / `__toUpdateMap`). Сервисы не разделяют данные на «поля workspace» и «настройки» по спискам ключей: `__create` деструктурирует `settings` из данных создания, `__updateById` — из данных обновления (его типу знает PATCH-эндпоинт), и передают их в метод репозитория из реестра. Списки ключей настроек (бывший `__settingsKeysMap` и сплиттеры) не нужны вовсе.
+- **Создание и обновление настроек — универсальные.** Настройки приходят вложенными под ключом `settings` в данных создания/обновления. При создании базовые поля workspace валидируются общей схемой `toCreate`, а per-type части (`type`, `settings`, `values`) — per-type схемой из `__toCreateMap` (map содержит **только** per-type части, без дублирования базовых полей); при обновлении базовые поля валидируются общей схемой `toUpdate`, а переданный `settings` — per-type схемой настроек из `__toUpdateMap` (экспорт `__workspaceToUpdateSettingsSchemaMap` — map содержит **только** settings-схемы). Сервисы не разделяют данные на «поля workspace» и «настройки» по спискам ключей: `__create` деструктурирует `settings` из данных создания, `__updateById` — из данных обновления (его типу знает PATCH-эндпоинт), и передают их в метод репозитория из реестра. Списки ключей настроек (бывший `__settingsKeysMap` и сплиттеры) не нужны вовсе.
 
 **Чек-лист добавления новой настройки типа** (пример: `color` для `notes`):
-1. Колонка в таблице настроек типа — `server/db/schemas/workspaceNotesSettings.ts` (`NotesSettingsTable`)
-2. Поле в Zod-схеме настроек — `shared/schemas/workspaces/settings/notes/_.ts`, и в per-type схемах: `__fullMap/notes.ts` (ответ), `__toCreateMap/notes.ts` (создание), `__toUpdateMap/notes.ts` (обновление)
+1. Колонка в таблице настроек типа — `server/db/schemas/workspaceNotesSettings.ts` (`workspaceNotesSettingsTable`)
+2. Поле в Zod-схеме настроек — `shared/schemas/workspaces/settings/notes/_.ts`, и в per-type схемах: `__fullMap/notes.ts` (ответ), `__toCreateMap/notes.ts` (создание — per-type-only схема: `type`, `settings`, `values`, базовые поля в неё не входят), `__toUpdateMap/notes.ts` (обновление — settings-only схема, базовые поля в неё не входят)
 
 Сервисы (`__getFullById`, `__getWithFilters`, `__updateById`, `__create`, `__deleteById`), реестр настроек, репозиторий `workspaces` и эндпоинты при этом не меняются.
 
 **Чек-лист добавления типа с настройками** (core или плагин — одинаково):
-1. Тип приносит свой пакет: миграцию таблицы настроек (`<type>_settings`), репозиторий настроек (`server/repositories/workspaces/settings/<type>/`) с методами из контракта реестра, Zod-схему настроек (`shared/schemas/workspaces/settings/<type>/_.ts`), типы (`shared/types/workspaces/settings/<type>.ts`, `server/types/workspaces/settings/<type>.ts`) и per-type схемы в map-объектах `shared/schemas/workspaces/` (`__fullMap/<type>.ts`, `__toCreateMap/<type>.ts`, `__toUpdateMap/<type>.ts`)
+1. Тип приносит свой пакет: миграцию таблицы настроек (`<type>_settings`), репозиторий настроек (`server/repositories/workspaces/settings/<type>/`) с методами из контракта реестра, Zod-схему настроек (`shared/schemas/workspaces/settings/<type>/_.ts`), типы (`shared/types/workspaces/settings/<type>.ts`, `server/types/workspaces/settings/<type>.ts`) и per-type схемы в map-объектах `shared/schemas/workspaces/` (`__fullMap/<type>.ts`, `__toCreateMap/<type>.ts` — per-type-only схема: `type`, `settings`, `values`; `__toUpdateMap/<type>.ts` — settings-only схема обновления). Тип без настроек записей в `__toCreateMap` / `__toUpdateMap` не имеет: создание такого типа тогда требует отдельного решения (per-type toCreate-схема), обновление базовых полей работает без записи в map
 2. Одна запись репозитория настроек в реестре `server/repositories/workspaces/settings/_.ts` (`__settingsRepositoryMap`)
 3. Если тип новый — значение `type` в `WORKSPACE_TYPES` и схема в map-объектах `shared/schemas/workspaces/`
 
 Больше нигде per-type код не нужен: сервисы и репозиторий `workspaces` остаются без изменений. Для плагинного типа шаг 2 в будущем выполняет загрузчик плагинов (сливает адаптеры плагинов в тот же реестр, как и map-объекты схем).
-- **Runtime-guards в валидаторах.** `__toCreate` / `__toUpdate` проверяют, что для типа зарегистрирована схема в map-объекте, и возвращают ошибку `Unsupported workspace type` вместо падения — тип может быть в константах, но без схемы (например, недорегистрированный плагин).
+- **Runtime-guards в валидаторах.** `__toCreate` проверяет, что для типа зарегистрирована схема в `__toCreateMap`, и возвращает ошибку `Unsupported workspace type` вместо падения — тип может быть в константах, но без схемы (например, недорегистрированный плагин); при создании per-type части обязательны, поэтому guard нужен всегда. `__toUpdate` устроен иначе: базовые поля валидируются общей схемой `toUpdate` (с `settings: z.unknown()` внутри для strict-отсечения неизвестных ключей), затем переданный `settings` — per-type схемой из `__workspaceToUpdateSettingsSchemaMap`. Отсутствие записи в этом map — тип без настроек: обновление базовых полей разрешено, а переданный `settings` даёт ошибку `Workspace type has no settings`.
 - **`exactOptionalPropertyTypes: true` в `tsconfig`.** При передаче `settings` (Zod-тип с `.partial().optional()`, генерирующим `| undefined`) в репозиторийные методы (`Partial<Pick<...>>`) TypeScript ругается на несовместимость `undefined`. Фикс — явное добавление `| undefined` в тип параметра через маппед-тип (`{ [K in keyof T]?: T[K] | undefined }`), что семантически верно и сохраняет возможность передавать только переданные поля без рантайм-очистки.
 
 ### Владение настройками по типам
@@ -267,8 +267,45 @@ erDiagram
 
 > Миграция проведена: все пункты ниже реализованы в коде и тестах; сохранены как история.
 
-1. **Схема БД:** ✅ добавлена `workspace_notes_settings` (`server/db/schemas/workspaceNotesSettings.ts`, экспорт `NotesSettingsTable`); `progressBar` убран из `workspaces` (dev-база пересоздаётся через `npm run scripts:dev:db:init`, поэтому миграция данных для dev не нужна).
+1. **Схема БД:** ✅ добавлена `workspace_notes_settings` (`server/db/schemas/workspaceNotesSettings.ts`, экспорт `workspaceNotesSettingsTable`); `progressBar` убран из `workspaces` (dev-база пересоздаётся через `npm run scripts:dev:db:init`, поэтому миграция данных для dev не нужна).
 2. **Shared-схемы:** ✅ `progressBar` убран из `shared/schemas/workspaces/_.ts`; добавлен в per-type схему настроек типа `notes` (`shared/schemas/workspaces/settings/notes/_.ts` — `notes`-схема требует boolean). Дискриминация остаётся в `__fullMap/_.ts` / `__toCreateMap/_.ts` — теперь через неё же подключаются и настройки типа.
 3. **Сервер:** ✅ появился репозиторий настроек `server/repositories/workspaces/settings/notes/` (пакет типа `notes`) и его запись в реестре `server/repositories/workspaces/settings/_.ts` (`__settingsRepositoryMap`). Сервисы `workspaces` диспетчеризируют настройки через этот реестр: для типа с настройками — колбэк создания/удаления/обновления в транзакции workspace и мерж настроек в API-ответ под ключом `settings`; для типа без настроек — пропуск операций. Репозиторий `workspaces` принимает опциональные колбэки настроек и сам о настройках не знает.
 4. **API:** ✅ настройки приходят и уходят вложенными под ключом `settings` объекта workspace (`{ settings: { progressBar: ... } }`) — для типов без настроек ключ равен `null`; меняется и место хранения, и форма API (клиент ещё не потребляет настройки, поэтому ломающихся зависимостей нет). Отдельный эндпоинт — опционально, позже.
 5. **Тесты:** ✅ проверки настроек в `tests/api/workspaces/*` переходят на вложенный `settings`; unit-тесты репозитория настроек (в т.ч. маппинг ошибок SQLite) добавлены в `tests/unit/repositories/workspaces/settings/notes/` (`getByWorkspaceId`, `getByWorkspaceIds`, `runCreateTransaction`, `runUpdateByWorkspaceIdTransaction`, `runDeleteByWorkspaceIdTransaction`), unit-тесты сервисов — в `tests/unit/services/workspaces/` (включая `extractSettings.test.ts`). Структура тестов зеркально повторяет структуру серверного кода: `tests/unit/repositories/workspaces/values/notes/` и `tests/unit/services/workspaces/values/notes/` (включая вложенность `notesValues`), все импорты и `vi.mock` указывают на новые пути.
+
+## Организация тестов настроек — выполнено
+
+> Дополнение к разделу «Заметки о миграции»: описывает итоговую структуру тестов и тест-хелперов после вынесения settings-проверок из общих workspace-тестов.
+
+### Принцип разделения
+
+Тесты workspace (`tests/api/workspaces/*.test.ts`) проверяют **только поля workspace** — без `values` и `settings`. Все проверки настроек живут в отдельной папке `tests/api/workspaces/settings/notes/`, зеркалирующей операции эндпоинтов:
+
+```
+tests/api/workspaces/settings/notes/
+├── create.test.ts   # settings при создании: строка создаётся в БД вместе с workspace; ошибки валидации (null settings → 400, не-boolean progressBar → 400)
+├── patch.test.ts    # settings при изменении: обновление строки в БД; неизменность settings при patch других полей; settings вместе с другими полями; ошибки валидации
+├── get.test.ts      # settings в ответе GET соответствуют строке в БД
+├── getFull.test.ts  # settings в ответе GET_FULL соответствуют строке в БД
+└── delete.test.ts   # каскадное удаление строки настроек; сохранение строки при неудачном удалении (404)
+```
+
+Тесты, проверяющие сам эндпоинт (401 без auth, 400 с невалидным id и т.п.), остаются в общих workspace-тестах — settings-папка покрывает только поведение настроек.
+
+### Тест-хелперы
+
+- **`tests/helpers/workspaces/settings/notes/`** — пакет настроек типа `notes`:
+  - `__createBaseData.ts` — дефолтные настройки (`{ progressBar: false }`), типизированы через `NotesSettings`; общий хелпер `WorkspacesHelper.createBaseData` берёт дефолтные настройки отсюда
+  - `__getByWorkspaceIdFromDb.ts` — строка настроек из БД по workspaceId (`null`, если строки нет)
+  - `__expectToMatch.ts` — сравнение ожидаемых настроек с полученными; принимает и строку из БД, и `settings` из API-ответа
+  - `__ensureNotInDb.ts` — отсутствие строки настроек (для каскадного удаления)
+- **Общие хелперы workspace** (`tests/helpers/workspaces/`) о настройках не знают: `__getByIdFromDb.ts` возвращает чистый `DbWorkspace` (без join с таблицей настроек), `__expectToMatch.ts` не проверяет `settings`.
+
+### Правило «workspace-тесты без settings»
+
+Проверки `settings?.progressBar` удалены из `tests/api/workspaces/create.test.ts`, `patch.test.ts`, `get.test.ts`, `getFull.test.ts` — инварианты настроек проверяются один раз в settings-тестах, а не повторяются в каждом тесте workspace.
+
+### Хелперы и валидные/невалидные кейсы
+
+В settings-тестах (как и в общих тестах) действует правило из AGENTS.md: валидные кейсы идут через хелперы (`WorkspacesHelper.create` / `patch` / `delete` / `get` / `getById`), невалидные — хардкодом против сырого эндпоинта (хелперы принимают только типизированные валидные данные и бросают ошибку при не-2xx).
+
