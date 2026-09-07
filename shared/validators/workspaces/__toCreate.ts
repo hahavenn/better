@@ -41,9 +41,12 @@ export default function (
   }
 
   const baseParsed = WorkspaceToCreateSchema.extend({
-    settings: z.unknown(),
-    type: z.unknown(),
-    values: z.unknown(),
+    // `optional()` is required: in zod v4 `z.unknown()` is not optional-in,
+    // an absent key would fail with a nonoptional issue instead of the
+    // per-type schema error
+    settings: z.unknown().optional(),
+    type: z.unknown().optional(),
+    values: z.unknown().optional(),
   }).safeParse(workspace);
 
   if (!baseParsed.success) {

@@ -31,7 +31,9 @@ export default function (
   type: WorkspaceType,
 ): ValidatorResult<WorkspaceDataToUpdate> {
   const baseParsed = WorkspaceToUpdateSchema.extend({
-    settings: z.unknown(),
+    // `optional()` is required: in zod v4 `z.unknown()` is not optional-in,
+    // an absent key would fail with a nonoptional issue
+    settings: z.unknown().optional(),
   }).safeParse(toUpdate);
 
   if (!baseParsed.success) {
