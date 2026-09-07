@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNote } from "~~/server/types/notes.js";
-import type { DbNoteValue } from "~~/server/types/notesValues.js";
+import type { DbNote } from "~~/server/types/workspaces/values/notes/index.js";
+import type { DbNoteValue } from "~~/server/types/workspaces/values/notes/values/notesValues.js";
 
-import prepareToCreate from "~~/server/services/notes/__prepareToCreate.js";
+import prepareToCreate from "~~/server/services/workspaces/values/notes/__prepareToCreate.js";
 
 const UUID_V4_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -17,13 +17,16 @@ const { notesRepositoryMock, notesValuesServiceMock } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("~~/server/repositories/notes/index.js", () => ({
+vi.mock("~~/server/repositories/workspaces/values/notes/index.js", () => ({
   default: notesRepositoryMock,
 }));
 
-vi.mock("~~/server/services/notesValues/index.js", () => ({
-  default: notesValuesServiceMock,
-}));
+vi.mock(
+  "~~/server/services/workspaces/values/notes/values/notesValues/index.js",
+  () => ({
+    default: notesValuesServiceMock,
+  }),
+);
 
 type NoteValueToPrepare = Omit<DbNoteValue, "id" | "noteId"> & {
   tempId?: string | undefined;

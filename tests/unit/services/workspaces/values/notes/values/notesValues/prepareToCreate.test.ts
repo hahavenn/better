@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { DbNoteValue } from "~~/server/types/notesValues.js";
+import type { DbNoteValue } from "~~/server/types/workspaces/values/notes/values/notesValues.js";
 
-import prepareToCreate from "~~/server/services/notesValues/__prepareToCreate.js";
+import prepareToCreate from "~~/server/services/workspaces/values/notes/values/notesValues/__prepareToCreate.js";
 
 const UUID_V4_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

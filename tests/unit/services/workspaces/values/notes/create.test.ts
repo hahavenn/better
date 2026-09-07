@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { NoteDataToCreate } from "~~/shared/types/notes.js";
+import type { NoteDataToCreate } from "~~/shared/types/workspaces/values/notes/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import create from "~~/server/services/notes/__create.js";
+import create from "~~/server/services/workspaces/values/notes/__create.js";
 
 const UUID_V4_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -15,7 +15,7 @@ const { notesRepositoryMock } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("~~/server/repositories/notes/index.js", () => ({
+vi.mock("~~/server/repositories/workspaces/values/notes/index.js", () => ({
   default: notesRepositoryMock,
 }));
 

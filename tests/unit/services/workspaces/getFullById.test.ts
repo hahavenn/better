@@ -1,13 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbWorkspace } from "~~/server/types/workspaces.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import getFullById from "~~/server/services/workspaces/__getFullById.js";
 
-const { notesRepositoryMock, workspacesRepositoryMock } = vi.hoisted(() => ({
+const {
+  notesRepositoryMock,
+  NotesSettingsRepositoryMock,
+  workspacesRepositoryMock,
+} = vi.hoisted(() => ({
   notesRepositoryMock: {
+    getByWorkspaceId: vi.fn(),
+  },
+  NotesSettingsRepositoryMock: {
     getByWorkspaceId: vi.fn(),
   },
   workspacesRepositoryMock: {
@@ -15,9 +22,32 @@ const { notesRepositoryMock, workspacesRepositoryMock } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("~~/server/repositories/notes/index.js", () => ({
-  default: notesRepositoryMock,
-}));
+vi.mock(
+  "~~/server/repositories/workspaces/values/__getValuesByWorkspaceId.js",
+  async () => {
+    const { WORKSPACE_TYPES } = await import(
+      "~~/shared/constants/workspaces/types.js"
+    );
+
+    return {
+      default: {
+        [WORKSPACE_TYPES.NOTES]: notesRepositoryMock.getByWorkspaceId,
+      },
+    };
+  },
+);
+
+vi.mock("~~/server/repositories/workspaces/settings/_.js", async () => {
+  const { WORKSPACE_TYPES } = await import(
+    "~~/shared/constants/workspaces/types.js"
+  );
+
+  return {
+    default: {
+      [WORKSPACE_TYPES.NOTES]: NotesSettingsRepositoryMock,
+    },
+  };
+});
 
 vi.mock("~~/server/repositories/workspaces/index.js", () => ({
   default: workspacesRepositoryMock,
@@ -32,7 +62,6 @@ const __createBaseWorkspace = (
     description: null,
     id: "workspace-id",
     name: "workspace",
-    progressBar: false,
     type: "notes",
     updatedAt: "2026-09-01T00:00:00.000Z",
     userId: "user-id",
@@ -46,17 +75,41 @@ describe("workspaces service getFullById", () => {
     workspacesRepositoryMock.getById.mockResolvedValue({
       data: __createBaseWorkspace(),
     });
+    NotesSettingsRepositoryMock.getByWorkspaceId.mockResolvedValue({
+      data: {
+        progressBar: false,
+        workspaceId: "workspace-id",
+      },
+    });
     notesRepositoryMock.getByWorkspaceId.mockResolvedValue({
       data: [],
     });
   });
 
-  it("returns workspace error as is without fetching values", async () => {
+  it("returns workspace error as is without fetching settings and values", async () => {
     const error = {
       code: CustomError.codes.NOT_FOUND,
       message: "Workspace not found",
     };
     workspacesRepositoryMock.getById.mockResolvedValue({
+      error,
+    });
+
+    const result = await getFullById("workspace-id");
+
+    expect(result).toEqual({
+      error,
+    });
+    expect(NotesSettingsRepositoryMock.getByWorkspaceId).not.toHaveBeenCalled();
+    expect(notesRepositoryMock.getByWorkspaceId).not.toHaveBeenCalled();
+  });
+
+  it("returns settings error as is without fetching values", async () => {
+    const error = {
+      code: CustomError.codes.FATAL,
+      message: "Fatal",
+    };
+    NotesSettingsRepositoryMock.getByWorkspaceId.mockResolvedValue({
       error,
     });
 
@@ -84,7 +137,7 @@ describe("workspaces service getFullById", () => {
     });
   });
 
-  it("returns workspace with its values on success", async () => {
+  it("returns workspace with its settings and values on success", async () => {
     const notes = [
       {
         afterId: null,
@@ -100,12 +153,18 @@ describe("workspaces service getFullById", () => {
 
     const result = await getFullById("workspace-id");
 
+    expect(NotesSettingsRepositoryMock.getByWorkspaceId).toHaveBeenCalledWith(
+      "workspace-id",
+    );
     expect(notesRepositoryMock.getByWorkspaceId).toHaveBeenCalledWith(
       "workspace-id",
     );
     expect(result).toEqual({
       data: {
         ...__createBaseWorkspace(),
+        settings: {
+          progressBar: false,
+        },
         values: notes,
       },
     });
@@ -121,6 +180,9 @@ describe("workspaces service getFullById", () => {
     expect(result).toEqual({
       data: {
         ...__createBaseWorkspace(),
+        settings: {
+          progressBar: false,
+        },
         values: [],
       },
     });

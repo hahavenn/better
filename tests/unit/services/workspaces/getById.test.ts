@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbWorkspace } from "~~/server/types/workspaces.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -25,7 +25,6 @@ const __createBaseWorkspace = (
     description: null,
     id: "workspace-id",
     name: "workspace",
-    progressBar: false,
     type: "notes",
     updatedAt: "2026-09-01T00:00:00.000Z",
     userId: "user-id",

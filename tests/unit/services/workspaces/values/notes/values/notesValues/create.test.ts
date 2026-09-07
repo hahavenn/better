@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { NoteValueDataToCreate } from "~~/shared/types/notesValues.js";
+import type { NoteValueDataToCreate } from "~~/shared/types/workspaces/values/notes/values/notesValues.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import create from "~~/server/services/notesValues/__create.js";
+import create from "~~/server/services/workspaces/values/notes/values/notesValues/__create.js";
 
 const { notesValuesRepositoryMock } = vi.hoisted(() => ({
   notesValuesRepositoryMock: {
@@ -12,9 +12,12 @@ const { notesValuesRepositoryMock } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("~~/server/repositories/notesValues/index.js", () => ({
-  default: notesValuesRepositoryMock,
-}));
+vi.mock(
+  "~~/server/repositories/workspaces/values/notes/values/notesValues/index.js",
+  () => ({
+    default: notesValuesRepositoryMock,
+  }),
+);
 
 const __createBaseNoteValue = (
   overrides: Partial<NoteValueDataToCreate> = {},

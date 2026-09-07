@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { NoteDataToUpdate } from "~~/shared/types/notes.js";
+import type { NoteDataToUpdate } from "~~/shared/types/workspaces/values/notes/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import updateById from "~~/server/services/notes/__updateById.js";
+import updateById from "~~/server/services/workspaces/values/notes/__updateById.js";
 
 const { notesRepositoryMock } = vi.hoisted(() => ({
   notesRepositoryMock: {
@@ -12,7 +12,7 @@ const { notesRepositoryMock } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("~~/server/repositories/notes/index.js", () => ({
+vi.mock("~~/server/repositories/workspaces/values/notes/index.js", () => ({
   default: notesRepositoryMock,
 }));
 

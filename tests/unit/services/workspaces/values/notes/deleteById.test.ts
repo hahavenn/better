@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import deleteById from "~~/server/services/notes/__deleteById.js";
+import deleteById from "~~/server/services/workspaces/values/notes/__deleteById.js";
 
 const { notesRepositoryMock } = vi.hoisted(() => ({
   notesRepositoryMock: {
@@ -10,7 +10,7 @@ const { notesRepositoryMock } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("~~/server/repositories/notes/index.js", () => ({
+vi.mock("~~/server/repositories/workspaces/values/notes/index.js", () => ({
   default: notesRepositoryMock,
 }));
 

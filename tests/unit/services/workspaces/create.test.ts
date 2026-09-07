@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces.js";
+import type { Transaction } from "~~/server/types/transaction.js";
+import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces/core.js";
 
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -13,10 +14,21 @@ const UUID_V4_REGEX =
 
 const ISO_DATETIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
-const { workspacesRepositoryMock } = vi.hoisted(() => ({
-  workspacesRepositoryMock: {
-    create: vi.fn(),
-    getById: vi.fn(),
+const { NotesSettingsRepositoryMock, workspacesRepositoryMock } = vi.hoisted(
+  () => ({
+    NotesSettingsRepositoryMock: {
+      runCreateTransaction: vi.fn(),
+    },
+    workspacesRepositoryMock: {
+      create: vi.fn(),
+      getById: vi.fn(),
+    },
+  }),
+);
+
+vi.mock("~~/server/repositories/workspaces/settings/_.js", () => ({
+  default: {
+    [WORKSPACE_TYPES.NOTES]: NotesSettingsRepositoryMock,
   },
 }));
 
@@ -33,7 +45,9 @@ const __createBaseWorkspace = (
     description: null,
     id: null,
     name: "workspace",
-    progressBar: false,
+    settings: {
+      progressBar: false,
+    },
     tempId: "temp-workspace",
     type: WORKSPACE_TYPES.NOTES,
     updatedAt: null,
@@ -65,6 +79,8 @@ describe("workspaces service create", () => {
     expect(created?.userId).toBe("user-id");
     expect(created?.createdAt).toMatch(ISO_DATETIME_REGEX);
     expect(created?.updatedAt).toBe(created?.createdAt);
+    // Settings are not passed to the workspaces repository
+    expect(created?.settings).toBeUndefined();
 
     expect(result).toEqual({
       failed: [],
@@ -114,6 +130,44 @@ describe("workspaces service create", () => {
         workspaceId: created?.id,
       },
     ]);
+  });
+
+  it("passes a settings creation callback creating type-specific settings within the workspace transaction", async () => {
+    await create([
+      __createBaseWorkspace(),
+    ]);
+
+    const created = workspacesRepositoryMock.create.mock.calls[0]?.[0];
+    const runSettingsCreate =
+      workspacesRepositoryMock.create.mock.calls[0]?.[1];
+    expect(runSettingsCreate).toBeTypeOf("function");
+
+    const tx = {} as Transaction;
+    await runSettingsCreate?.(tx);
+
+    expect(
+      NotesSettingsRepositoryMock.runCreateTransaction,
+    ).toHaveBeenCalledWith(tx, {
+      workspaceId: created?.id,
+      progressBar: false,
+    });
+  });
+
+  it("creates workspace without a settings callback when settings are null", async () => {
+    // A type without settings (or a not-yet-registered one) sends
+    // `settings: null`; the value is not part of the current notes-only
+    // create schema, so a widening cast is required
+    await create([
+      {
+        ...__createBaseWorkspace(),
+        settings: null,
+      } as unknown as WorkspaceDataToCreate,
+    ]);
+
+    expect(workspacesRepositoryMock.create.mock.calls[0]?.[1]).toBeUndefined();
+    expect(
+      NotesSettingsRepositoryMock.runCreateTransaction,
+    ).not.toHaveBeenCalled();
   });
 
   it("keeps afterId when workspace with afterId exists", async () => {

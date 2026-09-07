@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNote } from "~~/server/types/notes.js";
+import type { DbNote } from "~~/server/types/workspaces/values/notes/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import getById from "~~/server/services/notes/__getById.js";
+import getById from "~~/server/services/workspaces/values/notes/__getById.js";
 
 const { notesRepositoryMock } = vi.hoisted(() => ({
   notesRepositoryMock: {
@@ -12,7 +12,7 @@ const { notesRepositoryMock } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("~~/server/repositories/notes/index.js", () => ({
+vi.mock("~~/server/repositories/workspaces/values/notes/index.js", () => ({
   default: notesRepositoryMock,
 }));
 
