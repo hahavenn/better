@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import NotesValidator from "~~/shared/validators/notes/index.js";
+import NotesValuesValidator from "~~/shared/validators/workspaces/values/notes/values/notesValues/index.js";
 
-const NOTE_ID = "f47ac10b-58cc-4372-a567-0e02b2c3d479";
+const NOTE_VALUE_ID = "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d";
 
-describe("NotesValidator.id", () => {
-  it("returns validated note id", () => {
-    expect(NotesValidator.id(NOTE_ID)).toStrictEqual({
-      data: NOTE_ID,
+describe("NotesValuesValidator.id", () => {
+  it("returns validated note value id", () => {
+    expect(NotesValuesValidator.id(NOTE_VALUE_ID)).toStrictEqual({
+      data: NOTE_VALUE_ID,
     });
   });
 
@@ -37,13 +37,13 @@ describe("NotesValidator.id", () => {
       {},
     ],
   ])("returns error for %s", (_name, value) => {
-    expect(NotesValidator.id(value)).toStrictEqual({
+    expect(NotesValuesValidator.id(value)).toStrictEqual({
       error: expect.any(String),
     });
   });
 
   it("returns schema error message for non-uuid string", () => {
-    expect(NotesValidator.id("not-a-uuid")).toStrictEqual({
+    expect(NotesValuesValidator.id("not-a-uuid")).toStrictEqual({
       error: "Note's 'id' must be uuid v4 string",
     });
   });

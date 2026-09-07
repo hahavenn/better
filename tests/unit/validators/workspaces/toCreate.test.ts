@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { NOTES_VALUES_TYPES } from "~~/shared/constants/notesValues.js";
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
+import { NOTES_VALUES_TYPES } from "~~/shared/constants/workspaces/values/notes/values/notesValues.js";
 
 import WorkspacesValidator from "~~/shared/validators/workspaces/index.js";
 
@@ -17,7 +17,9 @@ const createWorkspaceToCreate = (
   description: null,
   id: null,
   name: "Workspace",
-  progressBar: false,
+  settings: {
+    progressBar: false,
+  },
   type: WORKSPACE_TYPES.NOTES,
   updatedAt: null,
   userId: USER_ID,
@@ -89,9 +91,31 @@ describe("WorkspacesValidator.toCreate", () => {
     });
   });
 
+  it("returns error when settings is null for a type with settings", () => {
+    const workspace = createWorkspaceToCreate({
+      settings: null,
+    });
+
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      error: expect.any(String),
+    });
+  });
+
   it("returns first schema issue message for invalid workspace data", () => {
     const workspace = createWorkspaceToCreate({
-      progressBar: "yes",
+      settings: {
+        progressBar: "yes",
+      },
+    });
+
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      error: expect.any(String),
+    });
+  });
+
+  it("returns error for unknown fields (strict schema)", () => {
+    const workspace = createWorkspaceToCreate({
+      unknown: "field",
     });
 
     expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({

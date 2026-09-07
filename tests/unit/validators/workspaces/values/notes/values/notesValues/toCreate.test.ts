@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { NOTES_VALUES_TYPES } from "~~/shared/constants/notesValues.js";
+import { NOTES_VALUES_TYPES } from "~~/shared/constants/workspaces/values/notes/values/notesValues.js";
 
-import NotesValuesValidator from "~~/shared/validators/notesValues/index.js";
+import NotesValuesValidator from "~~/shared/validators/workspaces/values/notes/values/notesValues/index.js";
 
 const NOTE_ID = "f47ac10b-58cc-4372-a567-0e02b2c3d479";
 

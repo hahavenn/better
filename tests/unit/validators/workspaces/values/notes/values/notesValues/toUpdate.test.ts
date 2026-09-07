@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import NotesValuesValidator from "~~/shared/validators/notesValues/index.js";
+import NotesValuesValidator from "~~/shared/validators/workspaces/values/notes/values/notesValues/index.js";
 
 describe("NotesValuesValidator.toUpdate", () => {
   it("returns validated data for correct note value to update", () => {
