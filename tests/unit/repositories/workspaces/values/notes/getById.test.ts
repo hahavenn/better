@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNote } from "~~/server/types/notes.js";
+import type { DbNote } from "~~/server/types/workspaces/values/notes/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -11,38 +11,33 @@ import {
   loggerMock,
 } from "~~/tests/helpers/repositories/__mockImports.js";
 
-import getNotesByWorkspaceId from "~~/server/repositories/notes/__getByWorkspaceId.js";
+import getNoteById from "~~/server/repositories/workspaces/values/notes/__getById.js";
 
 // Helper defined after tests usage above via hoisting-free order:
 // `beforeEach` closure captures it at call time, so function declaration
 // hoisting makes it available
-function __createBaseNote(overrides: Partial<DbNote> = {}): DbNote {
+function __createBaseNote(): DbNote {
   return {
     afterId: null,
     id: "note-id",
     name: "Note",
     workspaceId: "workspace-id",
-    ...overrides,
   } as DbNote;
 }
 
-describe("notes repository getByWorkspaceId", () => {
+describe("notes repository getById", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    // Default "successful" select: `where()` resolves to a single row.
-    // Tests override this to simulate specific failures
+    // Default "successful" select: `where()` resolves to a single row (the
+    // repository maps it via `.then((r) => r[0])`). Tests override this to
+    // simulate failures
     dbMock.select.mockImplementation(() => ({
       from: () => ({
-        leftJoin: () => ({
-          where: () =>
-            Promise.resolve([
-              {
-                notes: __createBaseNote(),
-                notesValues: null,
-              },
-            ]),
-        }),
+        where: () =>
+          Promise.resolve([
+            __createBaseNote(),
+          ]),
       }),
     }));
   });
@@ -54,13 +49,11 @@ describe("notes repository getByWorkspaceId", () => {
     });
     dbMock.select.mockImplementation(() => ({
       from: () => ({
-        leftJoin: () => ({
-          where: () => Promise.reject(customError),
-        }),
+        where: () => Promise.reject(customError),
       }),
     }));
 
-    const result = await getNotesByWorkspaceId("workspace-id");
+    const result = await getNoteById("note-id");
 
     expect(result).toEqual({
       error: customError,
@@ -71,13 +64,11 @@ describe("notes repository getByWorkspaceId", () => {
   it("returns retry error on SQLITE_BUSY", async () => {
     dbMock.select.mockImplementation(() => ({
       from: () => ({
-        leftJoin: () => ({
-          where: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
-        }),
+        where: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
       }),
     }));
 
-    const result = await getNotesByWorkspaceId("workspace-id");
+    const result = await getNoteById("note-id");
 
     expect(result).toEqual({
       error: {
@@ -91,13 +82,11 @@ describe("notes repository getByWorkspaceId", () => {
   it("logs and returns fatal error on other sqlite error codes", async () => {
     dbMock.select.mockImplementation(() => ({
       from: () => ({
-        leftJoin: () => ({
-          where: () => Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
-        }),
+        where: () => Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
       }),
     }));
 
-    const result = await getNotesByWorkspaceId("workspace-id");
+    const result = await getNoteById("note-id");
 
     expect(result).toEqual({
       error: {
@@ -114,13 +103,11 @@ describe("notes repository getByWorkspaceId", () => {
     const plainError = new Error("unexpected failure");
     dbMock.select.mockImplementation(() => ({
       from: () => ({
-        leftJoin: () => ({
-          where: () => Promise.reject(plainError),
-        }),
+        where: () => Promise.reject(plainError),
       }),
     }));
 
-    const result = await getNotesByWorkspaceId("workspace-id");
+    const result = await getNoteById("note-id");
 
     expect(result).toEqual({
       error: {

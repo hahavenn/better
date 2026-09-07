@@ -9,35 +9,29 @@ import {
   loggerMock,
 } from "~~/tests/helpers/repositories/__mockImports.js";
 
-import updateNoteById from "~~/server/repositories/notes/__updateById.js";
+import deleteNoteValueById from "~~/server/repositories/workspaces/values/notes/values/notesValues/__deleteById.js";
 
-describe("notes repository updateById", () => {
+describe("notesValues repository deleteById", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    // Default "successful" update: `where()` resolves to nothing.
+    // Default "successful" delete: `where()` resolves to nothing.
     // Tests override this to simulate specific failures
-    dbMock.update.mockImplementation(() => ({
-      set: () => ({
-        where: () => Promise.resolve(undefined),
-      }),
+    dbMock.delete.mockImplementation(() => ({
+      where: () => Promise.resolve(undefined),
     }));
   });
 
-  it("returns CustomError as is when thrown inside update chain", async () => {
+  it("returns CustomError as is when thrown inside delete chain", async () => {
     const customError = CustomError.create({
       code: CustomError.codes.RETRY,
       message: "Custom failure",
     });
-    dbMock.update.mockImplementation(() => ({
-      set: () => ({
-        where: () => Promise.reject(customError),
-      }),
+    dbMock.delete.mockImplementation(() => ({
+      where: () => Promise.reject(customError),
     }));
 
-    const result = await updateNoteById("note-id", {
-      name: "Updated name",
-    });
+    const result = await deleteNoteValueById("note-value-id");
 
     expect(result).toEqual({
       error: customError,
@@ -46,15 +40,11 @@ describe("notes repository updateById", () => {
   });
 
   it("returns retry error on SQLITE_BUSY", async () => {
-    dbMock.update.mockImplementation(() => ({
-      set: () => ({
-        where: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
-      }),
+    dbMock.delete.mockImplementation(() => ({
+      where: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
     }));
 
-    const result = await updateNoteById("note-id", {
-      name: "Updated name",
-    });
+    const result = await deleteNoteValueById("note-value-id");
 
     expect(result).toEqual({
       error: {
@@ -66,15 +56,11 @@ describe("notes repository updateById", () => {
   });
 
   it("logs and returns fatal error on other sqlite error codes", async () => {
-    dbMock.update.mockImplementation(() => ({
-      set: () => ({
-        where: () => Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
-      }),
+    dbMock.delete.mockImplementation(() => ({
+      where: () => Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
     }));
 
-    const result = await updateNoteById("note-id", {
-      name: "Updated name",
-    });
+    const result = await deleteNoteValueById("note-value-id");
 
     expect(result).toEqual({
       error: {
@@ -89,15 +75,11 @@ describe("notes repository updateById", () => {
 
   it("logs and returns fatal error on non-sqlite error", async () => {
     const plainError = new Error("unexpected failure");
-    dbMock.update.mockImplementation(() => ({
-      set: () => ({
-        where: () => Promise.reject(plainError),
-      }),
+    dbMock.delete.mockImplementation(() => ({
+      where: () => Promise.reject(plainError),
     }));
 
-    const result = await updateNoteById("note-id", {
-      name: "Updated name",
-    });
+    const result = await deleteNoteValueById("note-value-id");
 
     expect(result).toEqual({
       error: {

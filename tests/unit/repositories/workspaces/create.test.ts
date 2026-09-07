@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbWorkspaceWithUnpreparedValues } from "~~/server/types/workspaces.js";
+import type { DbWorkspaceWithUnpreparedValues } from "~~/server/repositories/workspaces/values/__createValuesTransactionMap.js";
+import type { RepositoryResult } from "~~/server/types/repository.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 import __createSQLiteError from "~~/tests/helpers/repositories/__createSQLiteError.js";
@@ -15,7 +16,7 @@ import {
 import createWorkspace from "~~/server/repositories/workspaces/__create.js";
 
 // Mock notes service so no real note-preparation logic runs inside the transaction
-vi.mock("~~/server/services/notes/index.js", () => ({
+vi.mock("~~/server/services/workspaces/values/notes/index.js", () => ({
   default: {
     prepareToCreate: vi.fn(async (toCreate: unknown[]) => toCreate),
   },
@@ -43,7 +44,6 @@ const __createBaseToCreate = (
     description: null,
     id: "workspace-id",
     name: "Workspace",
-    progressBar: false,
     type: WORKSPACE_TYPES.NOTES,
     updatedAt: "2026-09-01T00:00:00.000Z",
     userId: "user-id",
@@ -78,6 +78,66 @@ describe("workspaces repository create", () => {
       },
     });
     expect(dbMock.transaction).toHaveBeenCalledTimes(1);
+    expect(loggerMock).not.toHaveBeenCalled();
+  });
+
+  it("runs settings creation callback with the transaction when provided", async () => {
+    const tx = {
+      insert: vi.fn(() => ({
+        values: vi.fn(async () => undefined),
+      })),
+    };
+    dbMock.transaction.mockImplementation(
+      (callback: (tx: unknown) => Promise<unknown>) => callback(tx),
+    );
+
+    const runSettingsCreate = vi.fn(
+      (): RepositoryResult<{
+        success: true;
+      }> =>
+        Promise.resolve({
+          data: {
+            success: true,
+          },
+        }),
+    );
+
+    const result = await createWorkspace(
+      __createBaseToCreate(),
+      runSettingsCreate,
+    );
+
+    expect(result).toEqual({
+      data: {
+        success: true,
+      },
+    });
+    expect(runSettingsCreate).toHaveBeenCalledTimes(1);
+    expect(runSettingsCreate).toHaveBeenCalledWith(tx);
+  });
+
+  it("returns CustomError as is when settings creation callback fails inside transaction", async () => {
+    const settingsError = CustomError.create({
+      code: CustomError.codes.RETRY,
+      message: "Settings failure",
+    });
+    const runSettingsCreate = vi.fn(
+      (): RepositoryResult<{
+        success: true;
+      }> =>
+        Promise.resolve({
+          error: settingsError,
+        }),
+    );
+
+    const result = await createWorkspace(
+      __createBaseToCreate(),
+      runSettingsCreate,
+    );
+
+    expect(result).toEqual({
+      error: settingsError,
+    });
     expect(loggerMock).not.toHaveBeenCalled();
   });
 

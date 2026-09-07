@@ -9,9 +9,9 @@ import {
   loggerMock,
 } from "~~/tests/helpers/repositories/__mockImports.js";
 
-import updateNoteValueById from "~~/server/repositories/notesValues/__updateById.js";
+import updateNoteById from "~~/server/repositories/workspaces/values/notes/__updateById.js";
 
-describe("notesValues repository updateById", () => {
+describe("notes repository updateById", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
@@ -35,8 +35,8 @@ describe("notesValues repository updateById", () => {
       }),
     }));
 
-    const result = await updateNoteValueById("note-value-id", {
-      complete: true,
+    const result = await updateNoteById("note-id", {
+      name: "Updated name",
     });
 
     expect(result).toEqual({
@@ -52,8 +52,8 @@ describe("notesValues repository updateById", () => {
       }),
     }));
 
-    const result = await updateNoteValueById("note-value-id", {
-      complete: true,
+    const result = await updateNoteById("note-id", {
+      name: "Updated name",
     });
 
     expect(result).toEqual({
@@ -72,8 +72,8 @@ describe("notesValues repository updateById", () => {
       }),
     }));
 
-    const result = await updateNoteValueById("note-value-id", {
-      complete: true,
+    const result = await updateNoteById("note-id", {
+      name: "Updated name",
     });
 
     expect(result).toEqual({
@@ -95,8 +95,8 @@ describe("notesValues repository updateById", () => {
       }),
     }));
 
-    const result = await updateNoteValueById("note-value-id", {
-      complete: true,
+    const result = await updateNoteById("note-id", {
+      name: "Updated name",
     });
 
     expect(result).toEqual({

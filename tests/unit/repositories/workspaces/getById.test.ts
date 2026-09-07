@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbWorkspace } from "~~/server/types/workspaces.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -116,7 +116,6 @@ function __createBaseWorkspace(): DbWorkspace {
     description: null,
     id: "workspace-id",
     name: "Workspace",
-    progressBar: false,
     type: "notes",
     updatedAt: "2026-09-01T00:00:00.000Z",
     userId: "user-id",

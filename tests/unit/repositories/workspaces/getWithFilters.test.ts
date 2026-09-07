@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { WorkspaceBase } from "~~/shared/types/workspaces.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -90,16 +90,15 @@ describe("workspaces repository getWithFilters", () => {
 // Helper defined after tests usage above via hoisting-free order:
 // `beforeEach` closure captures it at call time, so function declaration
 // hoisting makes it available
-function __createBaseWorkspace(): WorkspaceBase {
+function __createBaseWorkspace(): DbWorkspace {
   return {
     afterId: null,
     createdAt: "2026-09-01T00:00:00.000Z",
     description: null,
     id: "workspace-id",
     name: "Workspace",
-    progressBar: false,
     type: "notes",
     updatedAt: "2026-09-01T00:00:00.000Z",
     userId: "user-id",
-  } as WorkspaceBase;
+  } as DbWorkspace;
 }

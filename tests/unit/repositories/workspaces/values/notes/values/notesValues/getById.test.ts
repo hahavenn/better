@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNoteValue } from "~~/server/types/notesValues.js";
+import type { DbNoteValue } from "~~/server/types/workspaces/values/notes/values/notesValues.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -11,7 +11,7 @@ import {
   loggerMock,
 } from "~~/tests/helpers/repositories/__mockImports.js";
 
-import getNoteValueById from "~~/server/repositories/notesValues/__getById.js";
+import getNoteValueById from "~~/server/repositories/workspaces/values/notes/values/notesValues/__getById.js";
 
 // Helper defined after tests usage above via hoisting-free order:
 // `beforeEach` closure captures it at call time, so function declaration

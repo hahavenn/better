@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNoteWithValues } from "~~/server/types/notes.js";
+import type { DbNoteValue } from "~~/server/types/workspaces/values/notes/values/notesValues.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -11,12 +11,12 @@ import {
   loggerMock,
 } from "~~/tests/helpers/repositories/__mockImports.js";
 
-import createNotes from "~~/server/repositories/notes/__create.js";
-import __runCreateMultipleWithNotesValuesTransaction from "~~/server/repositories/notes/__runCreateMultipleWithNotesValuesTransaction.js";
+import createNotesValues from "~~/server/repositories/workspaces/values/notes/values/notesValues/__create.js";
+import __runCreateMultipleTransaction from "~~/server/repositories/workspaces/values/notes/values/notesValues/__runCreateMultipleTransaction.js";
 
-// Mock create-multiple transaction so no real notes queries run inside the transaction
+// Mock create-multiple transaction so no real notesValues queries run inside the transaction
 vi.mock(
-  "~~/server/repositories/notes/__runCreateMultipleWithNotesValuesTransaction.js",
+  "~~/server/repositories/workspaces/values/notes/values/notesValues/__runCreateMultipleTransaction.js",
   () => ({
     default: vi.fn(async () => ({
       data: {
@@ -26,22 +26,22 @@ vi.mock(
   }),
 );
 
-// Build a minimal valid `DbNoteWithValues` list for tests,
+// Build a minimal valid `DbNoteValue` for tests,
 // with optional overrides per test case
-const __createBaseToCreate = (
-  overrides: Partial<DbNoteWithValues> = {},
-): DbNoteWithValues[] => [
-  {
-    afterId: null,
-    id: "note-id",
-    name: "Note",
-    values: [],
-    workspaceId: "workspace-id",
+const __createBaseNoteValue = (
+  overrides: Partial<DbNoteValue> = {},
+): DbNoteValue =>
+  ({
+    canBeComplete: true,
+    complete: false,
+    id: "note-value-id",
+    noteId: "note-id",
+    type: "text",
+    value: "value",
     ...overrides,
-  } as DbNoteWithValues,
-];
+  }) as DbNoteValue;
 
-describe("notes repository create", () => {
+describe("notesValues repository create", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
@@ -64,13 +64,13 @@ describe("notes repository create", () => {
       code: CustomError.codes.RETRY,
       message: "Custom failure",
     });
-    vi.mocked(
-      __runCreateMultipleWithNotesValuesTransaction,
-    ).mockResolvedValueOnce({
+    vi.mocked(__runCreateMultipleTransaction).mockResolvedValueOnce({
       error: customError,
     });
 
-    const result = await createNotes(__createBaseToCreate());
+    const result = await createNotesValues([
+      __createBaseNoteValue(),
+    ]);
 
     expect(result).toEqual({
       error: customError,
@@ -83,7 +83,9 @@ describe("notes repository create", () => {
       __createSQLiteError("SQLITE_BUSY"),
     );
 
-    const result = await createNotes(__createBaseToCreate());
+    const result = await createNotesValues([
+      __createBaseNoteValue(),
+    ]);
 
     expect(result).toEqual({
       error: {
@@ -99,7 +101,9 @@ describe("notes repository create", () => {
       __createSQLiteError("SQLITE_CONSTRAINT"),
     );
 
-    const result = await createNotes(__createBaseToCreate());
+    const result = await createNotesValues([
+      __createBaseNoteValue(),
+    ]);
 
     expect(result).toEqual({
       error: {
@@ -116,7 +120,9 @@ describe("notes repository create", () => {
     const plainError = new Error("unexpected failure");
     dbMock.transaction.mockRejectedValueOnce(plainError);
 
-    const result = await createNotes(__createBaseToCreate());
+    const result = await createNotesValues([
+      __createBaseNoteValue(),
+    ]);
 
     expect(result).toEqual({
       error: {

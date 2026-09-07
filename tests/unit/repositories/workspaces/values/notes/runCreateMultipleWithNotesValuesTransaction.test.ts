@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNoteWithValues } from "~~/server/types/notes.js";
 import type { Transaction } from "~~/server/types/transaction.js";
+import type { DbNoteWithValues } from "~~/server/types/workspaces/values/notes/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -9,19 +9,22 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 import __createSQLiteError from "~~/tests/helpers/repositories/__createSQLiteError.js";
 import { loggerMock } from "~~/tests/helpers/repositories/__mockImports.js";
 
-import runCreateMultipleWithNotesValuesTransaction from "~~/server/repositories/notes/__runCreateMultipleWithNotesValuesTransaction.js";
-import NotesValuesRepository from "~~/server/repositories/notesValues/index.js";
+import runCreateMultipleWithNotesValuesTransaction from "~~/server/repositories/workspaces/values/notes/__runCreateMultipleWithNotesValuesTransaction.js";
+import NotesValuesRepository from "~~/server/repositories/workspaces/values/notes/values/notesValues/index.js";
 
 // Mock notesValues repository so no real notesValues queries run inside the transaction
-vi.mock("~~/server/repositories/notesValues/index.js", () => ({
-  default: {
-    runCreateMultipleTransaction: vi.fn(async () => ({
-      data: {
-        success: true,
-      },
-    })),
-  },
-}));
+vi.mock(
+  "~~/server/repositories/workspaces/values/notes/values/notesValues/index.js",
+  () => ({
+    default: {
+      runCreateMultipleTransaction: vi.fn(async () => ({
+        data: {
+          success: true,
+        },
+      })),
+    },
+  }),
+);
 
 // Build a minimal valid `DbNoteWithValues` for tests,
 // with optional overrides per test case

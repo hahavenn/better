@@ -15,21 +15,76 @@ describe("workspaces repository updateById", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    // Default "successful" update: chain resolves to nothing.
-    // Tests override this with `mockRejectedValueOnce` to simulate failures
-    dbMock.update.mockImplementation(() => ({
-      set: () => ({
-        where: () => Promise.resolve(),
+    // Default "successful" transaction: runs the callback with a stubbed `tx`
+    // (update builder resolving to nothing). Tests override this with
+    // `mockRejectedValueOnce` to simulate specific failures
+    const tx = {
+      update: vi.fn(() => ({
+        set: () => ({
+          where: () => Promise.resolve(),
+        }),
+      })),
+    };
+
+    dbMock.transaction.mockImplementation(
+      (callback: (tx: unknown) => Promise<unknown>) => callback(tx),
+    );
+  });
+
+  it("returns success when transaction commits (without settings update)", async () => {
+    // Settings callback follows the repository contract: resolves with a
+    // successful RepositoryResult
+    const runSettingsUpdate = vi.fn(() =>
+      Promise.resolve({
+        data: {
+          success: true,
+        } as const,
       }),
-    }));
+    );
+
+    const result = await updateWorkspaceById(
+      "workspace-id",
+      {
+        name: "Updated",
+      },
+      runSettingsUpdate,
+    );
+
+    expect(result).toEqual({
+      data: {
+        success: true,
+      },
+    });
+    expect(runSettingsUpdate).toHaveBeenCalledTimes(1);
+    expect(loggerMock).not.toHaveBeenCalled();
+  });
+
+  it("returns settings update error as is when thrown inside transaction", async () => {
+    const settingsError = {
+      code: CustomError.codes.FATAL,
+      message: "Fatal",
+    };
+    const result = await updateWorkspaceById(
+      "workspace-id",
+      {
+        name: "Updated",
+      },
+      () =>
+        Promise.resolve({
+          error: settingsError,
+        }),
+    );
+
+    expect(result).toEqual({
+      error: settingsError,
+    });
+    expect(loggerMock).not.toHaveBeenCalled();
   });
 
   it("returns retry error on SQLITE_BUSY", async () => {
-    dbMock.update.mockImplementation(() => ({
-      set: () => ({
-        where: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
-      }),
-    }));
+    dbMock.transaction.mockRejectedValueOnce(
+      __createSQLiteError("SQLITE_BUSY"),
+    );
 
     const result = await updateWorkspaceById("workspace-id", {
       name: "Updated",
@@ -45,11 +100,9 @@ describe("workspaces repository updateById", () => {
   });
 
   it("logs and returns fatal error on other sqlite error codes", async () => {
-    dbMock.update.mockImplementation(() => ({
-      set: () => ({
-        where: () => Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
-      }),
-    }));
+    dbMock.transaction.mockRejectedValueOnce(
+      __createSQLiteError("SQLITE_CONSTRAINT"),
+    );
 
     const result = await updateWorkspaceById("workspace-id", {
       name: "Updated",
@@ -68,11 +121,7 @@ describe("workspaces repository updateById", () => {
 
   it("logs and returns fatal error on non-sqlite error", async () => {
     const plainError = new Error("unexpected failure");
-    dbMock.update.mockImplementation(() => ({
-      set: () => ({
-        where: () => Promise.reject(plainError),
-      }),
-    }));
+    dbMock.transaction.mockRejectedValueOnce(plainError);
 
     const result = await updateWorkspaceById("workspace-id", {
       name: "Updated",

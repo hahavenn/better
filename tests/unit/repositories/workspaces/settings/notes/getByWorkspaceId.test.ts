@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNote } from "~~/server/types/notes.js";
+import type { DbNotesSettings } from "~~/server/types/workspaces/settings/notes.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -11,21 +11,9 @@ import {
   loggerMock,
 } from "~~/tests/helpers/repositories/__mockImports.js";
 
-import getNoteById from "~~/server/repositories/notes/__getById.js";
+import __getByWorkspaceId from "~~/server/repositories/workspaces/settings/notes/__getByWorkspaceId.js";
 
-// Helper defined after tests usage above via hoisting-free order:
-// `beforeEach` closure captures it at call time, so function declaration
-// hoisting makes it available
-function __createBaseNote(): DbNote {
-  return {
-    afterId: null,
-    id: "note-id",
-    name: "Note",
-    workspaceId: "workspace-id",
-  } as DbNote;
-}
-
-describe("notes repository getById", () => {
+describe("NotesSettings repository getByWorkspaceId", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
@@ -36,10 +24,37 @@ describe("notes repository getById", () => {
       from: () => ({
         where: () =>
           Promise.resolve([
-            __createBaseNote(),
+            __createBaseSettings(),
           ]),
       }),
     }));
+  });
+
+  it("returns settings on success", async () => {
+    const result = await __getByWorkspaceId("workspace-id");
+
+    expect(result).toEqual({
+      data: __createBaseSettings(),
+    });
+    expect(loggerMock).not.toHaveBeenCalled();
+  });
+
+  it("returns notFound error when settings do not exist", async () => {
+    dbMock.select.mockImplementation(() => ({
+      from: () => ({
+        where: () => Promise.resolve([]),
+      }),
+    }));
+
+    const result = await __getByWorkspaceId("workspace-id");
+
+    expect(result).toEqual({
+      error: {
+        code: CustomError.codes.NOT_FOUND,
+        message: "Workspace notes settings not found",
+      },
+    });
+    expect(loggerMock).not.toHaveBeenCalled();
   });
 
   it("returns CustomError as is when thrown inside select chain", async () => {
@@ -53,7 +68,7 @@ describe("notes repository getById", () => {
       }),
     }));
 
-    const result = await getNoteById("note-id");
+    const result = await __getByWorkspaceId("workspace-id");
 
     expect(result).toEqual({
       error: customError,
@@ -68,7 +83,7 @@ describe("notes repository getById", () => {
       }),
     }));
 
-    const result = await getNoteById("note-id");
+    const result = await __getByWorkspaceId("workspace-id");
 
     expect(result).toEqual({
       error: {
@@ -86,7 +101,7 @@ describe("notes repository getById", () => {
       }),
     }));
 
-    const result = await getNoteById("note-id");
+    const result = await __getByWorkspaceId("workspace-id");
 
     expect(result).toEqual({
       error: {
@@ -107,7 +122,7 @@ describe("notes repository getById", () => {
       }),
     }));
 
-    const result = await getNoteById("note-id");
+    const result = await __getByWorkspaceId("workspace-id");
 
     expect(result).toEqual({
       error: {
@@ -118,3 +133,13 @@ describe("notes repository getById", () => {
     expect(loggerMock.mock.calls[0]?.[0]).toBe(plainError);
   });
 });
+
+// Helper defined after tests usage above via hoisting-free order:
+// `beforeEach` closure captures it at call time, so function declaration
+// hoisting makes it available
+function __createBaseSettings(): DbNotesSettings {
+  return {
+    progressBar: false,
+    workspaceId: "workspace-id",
+  } as DbNotesSettings;
+}

@@ -8,19 +8,22 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 import __createSQLiteError from "~~/tests/helpers/repositories/__createSQLiteError.js";
 import { loggerMock } from "~~/tests/helpers/repositories/__mockImports.js";
 
-import runDeleteByWorkspaceIdTransaction from "~~/server/repositories/notes/__runDeleteByWorkspaceIdTransaction.js";
-import NotesValuesRepository from "~~/server/repositories/notesValues/index.js";
+import runDeleteByWorkspaceIdTransaction from "~~/server/repositories/workspaces/values/notes/__runDeleteByWorkspaceIdTransaction.js";
+import NotesValuesRepository from "~~/server/repositories/workspaces/values/notes/values/notesValues/index.js";
 
 // Mock notesValues repository so no real notesValues queries run inside the transaction
-vi.mock("~~/server/repositories/notesValues/index.js", () => ({
-  default: {
-    runDeleteByNoteIdTransaction: vi.fn(async () => ({
-      data: {
-        success: true,
-      },
-    })),
-  },
-}));
+vi.mock(
+  "~~/server/repositories/workspaces/values/notes/values/notesValues/index.js",
+  () => ({
+    default: {
+      runDeleteByNoteIdTransaction: vi.fn(async () => ({
+        data: {
+          success: true,
+        },
+      })),
+    },
+  }),
+);
 
 describe("notes repository runDeleteByWorkspaceIdTransaction", () => {
   beforeEach(() => {
