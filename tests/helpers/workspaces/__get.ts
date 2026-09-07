@@ -1,6 +1,6 @@
 import type { WorkspacesGetResponse } from "~~/shared/apiResponses/workspaces/get.js";
 
-import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
+import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces/endpoints.js";
 
 import ApiHelper from "../api/index.js";
 

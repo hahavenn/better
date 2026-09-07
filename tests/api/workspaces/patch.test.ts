@@ -3,17 +3,17 @@ import { beforeAll, describe, it } from "vitest";
 import type {
   WorkspaceBase,
   WorkspaceDataToUpdate,
-} from "~~/shared/types/workspaces.js";
+} from "~~/shared/types/workspaces/core.js";
 
+import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces/endpoints.js";
 import {
   MAX_WORKSPACE_DESCRIPTION,
   MAX_WORKSPACE_NAME,
-  WORKSPACES_ENDPOINTS,
-} from "~~/shared/constants/workspaces.js";
+} from "~~/shared/constants/workspaces/index.js";
 
-import ApiHelper from "../../helpers/api/index.js";
-import UsersHelper from "../../helpers/users/index.js";
-import WorkspacesHelper from "../../helpers/workspaces/index.js";
+import ApiHelper from "~~/tests/helpers/api/index.js";
+import UsersHelper from "~~/tests/helpers/users/index.js";
+import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
 
 describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   let Cookie: Awaited<ReturnType<typeof UsersHelper.register>>["Cookie"];
@@ -29,16 +29,6 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     userId = user.id;
   });
 
-  function patchWorkspace(workspaceId: string, data: unknown, cookie = Cookie) {
-    return ApiHelper.fetch(WORKSPACES_ENDPOINTS.PATCH(workspaceId), {
-      body: JSON.stringify(data),
-      headers: {
-        Cookie: cookie,
-      },
-      method: "PATCH",
-    });
-  }
-
   it("should update workspace name", async ({ expect }) => {
     const nameAfter: WorkspaceBase["name"] = ApiHelper.generate();
 
@@ -46,56 +36,71 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      name: nameAfter,
-    });
+    const response = await WorkspacesHelper.patch(
+      workspaceId,
+      {
+        name: nameAfter,
+      },
+      Cookie,
+    );
 
     expect(response.status).toBe(204);
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(nameAfter);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
+    WorkspacesHelper.expectToMatch(
+      {
+        ...workspaceBefore,
+        id: null,
+        name: nameAfter,
+        updatedAt: null,
+      },
+      workspaceAfter,
+    );
     expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with non-string name", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      name: 1,
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          name: 1,
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe("Workspace name must be string");
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
   it("should fail with name longer than max", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      name: "a".repeat(MAX_WORKSPACE_NAME + 1),
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          name: "a".repeat(MAX_WORKSPACE_NAME + 1),
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe(
@@ -104,15 +109,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
 
   it("should update workspace description", async ({ expect }) => {
@@ -122,56 +119,71 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      description: descriptionAfter,
-    });
+    const response = await WorkspacesHelper.patch(
+      workspaceId,
+      {
+        description: descriptionAfter,
+      },
+      Cookie,
+    );
 
     expect(response.status).toBe(204);
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(descriptionAfter);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
+    WorkspacesHelper.expectToMatch(
+      {
+        ...workspaceBefore,
+        id: null,
+        description: descriptionAfter,
+        updatedAt: null,
+      },
+      workspaceAfter,
+    );
     expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with non-string description", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      description: 1,
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          description: 1,
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe("Workspace description must be string");
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
   it("should fail with description longer than max", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      description: "a".repeat(MAX_WORKSPACE_DESCRIPTION + 1),
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          description: "a".repeat(MAX_WORKSPACE_DESCRIPTION + 1),
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe(
@@ -180,65 +192,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
-  });
-
-  it("should update workspace progressBar", async ({ expect }) => {
-    const progressBarAfter: WorkspaceBase["progressBar"] = true;
-
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
-
-    const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
-
-    const response = await patchWorkspace(workspaceBefore.id, {
-      progressBar: progressBarAfter,
-    });
-
-    expect(response.status).toBe(204);
-
-    const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
-
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(progressBarAfter);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
-  });
-  it("should fail with non-boolean progressBar", async ({ expect }) => {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
-
-    const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
-
-    const response = await patchWorkspace(workspaceBefore.id, {
-      progressBar: "1",
-    });
-
-    expect(response.status).toBe(400);
-    expect(response.statusText).toBe("Workspace progressBar must be boolean");
-
-    const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
-
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
 
   it("should update workspace afterId", async ({ expect }) => {
@@ -247,32 +201,46 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId_1);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      afterId: workspaceId_2,
-    });
+    const response = await WorkspacesHelper.patch(
+      workspaceId_1,
+      {
+        afterId: workspaceId_2,
+      },
+      Cookie,
+    );
 
     expect(response.status).toBe(204);
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId_1);
 
-    expect(workspaceAfter.afterId).toBe(workspaceId_2);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
+    WorkspacesHelper.expectToMatch(
+      {
+        ...workspaceBefore,
+        id: null,
+        afterId: workspaceId_2,
+        updatedAt: null,
+      },
+      workspaceAfter,
+    );
     expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with invalid afterId", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      afterId: "1",
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          afterId: "1",
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe(
@@ -281,24 +249,25 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
   it("should fail when afterId equals workspaceId", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      afterId: workspaceId,
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          afterId: workspaceId,
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe(
@@ -307,15 +276,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
 
   it("should update workspace with provided updatedAt", async ({ expect }) => {
@@ -326,25 +287,26 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     const updatedAtAfter: WorkspaceBase["updatedAt"] =
       "2026-05-02T10:00:00.000Z";
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      updatedAt: updatedAtAfter,
-    });
+    const response = await WorkspacesHelper.patch(
+      workspaceId,
+      {
+        updatedAt: updatedAtAfter,
+      },
+      Cookie,
+    );
 
     expect(response.status).toBe(204);
 
-    const workspaceAfter = await WorkspacesHelper.getByIdFromDb(
-      workspaceBefore.id,
-    );
+    const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(updatedAtAfter);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    WorkspacesHelper.expectToMatch(
+      {
+        ...workspaceBefore,
+        id: null,
+        updatedAt: updatedAtAfter,
+      },
+      workspaceAfter,
+    );
   });
   it("should set updatedAt to current time when not provided", async ({
     expect,
@@ -355,35 +317,48 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      name: nameAfter,
-    });
+    const response = await WorkspacesHelper.patch(
+      workspaceId,
+      {
+        name: nameAfter,
+      },
+      Cookie,
+    );
 
     expect(response.status).toBe(204);
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(nameAfter);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt)._toBeISODate();
+    WorkspacesHelper.expectToMatch(
+      {
+        ...workspaceBefore,
+        id: null,
+        name: nameAfter,
+        updatedAt: null,
+      },
+      workspaceAfter,
+    );
     expect(new Date(workspaceAfter.updatedAt ?? "").getTime()).toBeGreaterThan(
       new Date(workspaceBefore.updatedAt ?? "").getTime(),
     );
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
   });
   it("should fail with invalid updatedAt", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      updatedAt: "123",
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          updatedAt: "123",
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe(
@@ -392,15 +367,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
 
   it("should update workspace with all allowed properties", async ({
@@ -408,31 +375,41 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
   }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
-    const toUpdate: WorkspaceDataToUpdate = {
-      afterId: null,
-      description: ApiHelper.generate(),
-      name: ApiHelper.generate(),
-      progressBar: true,
-      updatedAt: "2026-05-01T10:00:00.000Z",
-    };
-
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, toUpdate);
+    const afterId: WorkspaceBase["afterId"] = null;
+    const description: WorkspaceBase["description"] = ApiHelper.generate();
+    const name: WorkspaceBase["name"] = ApiHelper.generate();
+    const updatedAt: WorkspaceBase["updatedAt"] = "2026-05-01T10:00:00.000Z";
+
+    const toUpdate: WorkspaceDataToUpdate = {
+      afterId,
+      description,
+      name,
+      updatedAt,
+    };
+
+    const response = await WorkspacesHelper.patch(
+      workspaceId,
+      toUpdate,
+      Cookie,
+    );
 
     expect(response.status).toBe(204);
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(toUpdate.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(toUpdate.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(toUpdate.name);
-    expect(workspaceAfter.progressBar).toBe(toUpdate.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(toUpdate.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    WorkspacesHelper.expectToMatch(
+      {
+        ...workspaceBefore,
+        id: null,
+        afterId,
+        description,
+        name,
+        updatedAt,
+      },
+      workspaceAfter,
+    );
   });
 
   it("should fail without auth", async ({ expect }) => {
@@ -455,22 +432,20 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
 
   it("should fail when workspace doesn't exist", async ({ expect }) => {
-    const response = await patchWorkspace(
-      "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH("ec300de8-1cd5-4607-8a7b-6bf598f0fb61"),
       {
-        name: ApiHelper.generate(),
+        body: JSON.stringify({
+          name: ApiHelper.generate(),
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
       },
     );
 
@@ -507,15 +482,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
 
   it("should fail without body", async ({ expect }) => {
@@ -540,162 +507,169 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
   it("should fail with empty body", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {});
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({}),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe("No data to update");
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
   it("should fail with unexpected property", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      unknownProperty: "unknown",
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          unknownProperty: "unknown",
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe('Unrecognized key: "unknownProperty"');
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
   it("should fail with forbidden createdAt property", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      createdAt: "2026-04-26T15:49:30.472Z",
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          createdAt: "2026-04-26T15:49:30.472Z",
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe('Unrecognized key: "createdAt"');
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
   it("should fail with forbidden id property", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      id: "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          id: "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe('Unrecognized key: "id"');
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
   it("should fail with forbidden type property", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      type: "notes",
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          type: "notes",
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe('Unrecognized key: "type"');
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
   it("should fail with forbidden userId property", async ({ expect }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    const response = await patchWorkspace(workspaceBefore.id, {
-      userId,
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          userId,
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe('Unrecognized key: "userId"');
 
     const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-    expect(workspaceAfter.afterId).toBe(workspaceBefore.afterId);
-    expect(workspaceAfter.createdAt).toBe(workspaceBefore.createdAt);
-    expect(workspaceAfter.description).toBe(workspaceBefore.description);
-    expect(workspaceAfter.id).toBe(workspaceBefore.id);
-    expect(workspaceAfter.name).toBe(workspaceBefore.name);
-    expect(workspaceAfter.progressBar).toBe(workspaceBefore.progressBar);
-    expect(workspaceAfter.type).toBe(workspaceBefore.type);
-    expect(workspaceAfter.updatedAt).toBe(workspaceBefore.updatedAt);
-    expect(workspaceAfter.userId).toBe(workspaceBefore.userId);
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
   it("should fail with invalid workspace id", async ({ expect }) => {
-    const response = await patchWorkspace("invalid_id", {
-      name: ApiHelper.generate(),
-    });
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH("invalid_id"),
+      {
+        body: JSON.stringify({
+          name: ApiHelper.generate(),
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(response.statusText).toBe("Workspace's id must be uuid v4 string");

@@ -2,11 +2,11 @@ import { describe, it } from "vitest";
 
 import type { WorkspacesGetResponse } from "~~/shared/apiResponses/workspaces/get.js";
 
-import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
+import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces/endpoints.js";
 
-import ApiHelper from "../../helpers/api/index.js";
-import UsersHelper from "../../helpers/users/index.js";
-import WorkspacesHelper from "../../helpers/workspaces/index.js";
+import ApiHelper from "~~/tests/helpers/api/index.js";
+import UsersHelper from "~~/tests/helpers/users/index.js";
+import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
 
 describe(WORKSPACES_ENDPOINTS.GET, () => {
   it("should return all workspaces without filters", async ({ expect }) => {
@@ -35,36 +35,18 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
       Cookie,
     );
 
-    const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {
-      headers: {
-        Cookie,
-      },
-      method: "GET",
-    });
+    const { status, workspaces } = await WorkspacesHelper.get(Cookie);
+    expect(status).toBe(200);
+    expect(workspaces).toHaveLength(2);
 
-    const body: WorkspacesGetResponse = await response.json();
-    expect(response.status).toBe(200);
-    expect(body).toHaveLength(2);
+    const workspace_1 = workspaces[0];
+    const workspace_2 = workspaces[1];
+    if (!(workspace_1 && workspace_2)) {
+      throw new Error("Workspaces not found");
+    }
 
-    expect(body[0]?.afterId).toBe(toCreate_1.afterId);
-    expect(body[0]?.createdAt).toBe(toCreate_1.createdAt);
-    expect(body[0]?.description).toBe(toCreate_1.description);
-    expect(body[0]?.id)._toBeUUIDv4();
-    expect(body[0]?.name).toBe(toCreate_1.name);
-    expect(body[0]?.progressBar).toBe(toCreate_1.progressBar);
-    expect(body[0]?.type).toBe(toCreate_1.type);
-    expect(body[0]?.updatedAt).toBe(toCreate_1.updatedAt);
-    expect(body[0]?.userId).toBe(toCreate_1.userId);
-
-    expect(body[1]?.afterId).toBe(toCreate_2.afterId);
-    expect(body[1]?.createdAt).toBe(toCreate_2.createdAt);
-    expect(body[1]?.description).toBe(toCreate_2.description);
-    expect(body[1]?.id)._toBeUUIDv4();
-    expect(body[1]?.name).toBe(toCreate_2.name);
-    expect(body[1]?.progressBar).toBe(toCreate_2.progressBar);
-    expect(body[1]?.type).toBe(toCreate_2.type);
-    expect(body[1]?.updatedAt).toBe(toCreate_2.updatedAt);
-    expect(body[1]?.userId).toBe(toCreate_2.userId);
+    WorkspacesHelper.expectToMatch(toCreate_1, workspace_1);
+    WorkspacesHelper.expectToMatch(toCreate_2, workspace_2);
   });
 
   it("should return filtered workspaces by type", async ({ expect }) => {
@@ -107,25 +89,14 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
     expect(response.status).toBe(200);
     expect(body).toHaveLength(2);
 
-    expect(body[0]?.afterId).toBe(toCreate_1.afterId);
-    expect(body[0]?.createdAt).toBe(toCreate_1.createdAt);
-    expect(body[0]?.description).toBe(toCreate_1.description);
-    expect(body[0]?.id)._toBeUUIDv4();
-    expect(body[0]?.name).toBe(toCreate_1.name);
-    expect(body[0]?.progressBar).toBe(toCreate_1.progressBar);
-    expect(body[0]?.type).toBe(toCreate_1.type);
-    expect(body[0]?.updatedAt).toBe(toCreate_1.updatedAt);
-    expect(body[0]?.userId).toBe(toCreate_1.userId);
+    const workspace_1 = body[0];
+    const workspace_2 = body[1];
+    if (!(workspace_1 && workspace_2)) {
+      throw new Error("Workspaces not found");
+    }
 
-    expect(body[1]?.afterId).toBe(toCreate_2.afterId);
-    expect(body[1]?.createdAt).toBe(toCreate_2.createdAt);
-    expect(body[1]?.description).toBe(toCreate_2.description);
-    expect(body[1]?.id)._toBeUUIDv4();
-    expect(body[1]?.name).toBe(toCreate_2.name);
-    expect(body[1]?.progressBar).toBe(toCreate_2.progressBar);
-    expect(body[1]?.type).toBe(toCreate_2.type);
-    expect(body[1]?.updatedAt).toBe(toCreate_2.updatedAt);
-    expect(body[1]?.userId).toBe(toCreate_2.userId);
+    WorkspacesHelper.expectToMatch(toCreate_1, workspace_1);
+    WorkspacesHelper.expectToMatch(toCreate_2, workspace_2);
   });
 
   it("should return empty array when user has no workspaces", async ({

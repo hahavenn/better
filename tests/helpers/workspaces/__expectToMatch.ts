@@ -1,15 +1,18 @@
 import { expect } from "vitest";
 
-import type { WorkspaceBase } from "~~/shared/types/workspaces.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
+import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 
 /**
  * Workspace base fields with nullable `createdAt` / `updatedAt`
- * (they are `null` when not provided for creation)
- * and `id` equal to `null`
+ * (they are `null` when not provided for creation) and `id` equal to `null`.
+ *
+ * `settings` / `values` / `tempId` are not checked here —
+ * they are covered by dedicated tests
  */
 type WorkspaceToCreate = Omit<
   WorkspaceBase,
-  "id" | "createdAt" | "updatedAt"
+  "id" | "createdAt" | "settings" | "updatedAt"
 > & {
   createdAt: WorkspaceBase["createdAt"] | null;
   id: null;
@@ -28,7 +31,7 @@ type WorkspaceToCreate = Omit<
  * @param expected - workspace data to create
  * @param received - workspace from database
  */
-export default function (expected: WorkspaceToCreate, received: WorkspaceBase) {
+export default function (expected: WorkspaceToCreate, received: DbWorkspace) {
   if (expected.afterId === null) {
     if (received.afterId !== null) {
       expect(received.afterId)._toBeUUIDv4();
@@ -46,7 +49,6 @@ export default function (expected: WorkspaceToCreate, received: WorkspaceBase) {
   expect(received.description).toBe(expected.description);
   expect(received.id)._toBeUUIDv4();
   expect(received.name).toBe(expected.name);
-  expect(received.progressBar).toBe(expected.progressBar);
   expect(received.type).toBe(expected.type);
 
   if (expected.updatedAt === null) {

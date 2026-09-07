@@ -1,4 +1,7 @@
-import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces.js";
+import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces/core.js";
+
+import ApiHelper from "~~/tests/helpers/api/index.js";
+import WorkspacesNotesSettingsHelper from "~~/tests/helpers/workspaces/settings/notes/index.js";
 
 /**
  * Create base workspace data with default values
@@ -6,10 +9,10 @@ import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces.js";
  * Defaults:
  * - `afterId` = `null`
  * - `createdAt` = `"2026-04-26T15:49:30.472Z"`
- * - `description` = `"Description_1"`
+ * - `description` = generated unique string
  * - `id` = `null`
- * - `name` = `"Name_1"`
- * - `progressBar` = `false`
+ * - `name` = generated unique string
+ * - `settings` = `{ progressBar: false }` (default `notes` workspace settings)
  * - `type` = `"notes"`
  * - `updatedAt` = `"2026-04-26T15:49:30.472Z"`
  * - `values` = `[]`
@@ -24,10 +27,10 @@ export default function (
   return {
     afterId: null,
     createdAt: "2026-04-26T15:49:30.472Z",
-    description: "Description_1",
+    description: ApiHelper.generate(),
     id: null,
-    name: "Name_1",
-    progressBar: false,
+    name: ApiHelper.generate(),
+    settings: WorkspacesNotesSettingsHelper.createBaseData(),
     type: "notes",
     updatedAt: "2026-04-26T15:49:30.472Z",
     userId,

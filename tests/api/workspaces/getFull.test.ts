@@ -1,12 +1,10 @@
 import { beforeAll, describe, it } from "vitest";
 
-import type { WorkspacesGetFullResponse } from "~~/shared/apiResponses/workspaces/getFull.js";
+import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces/endpoints.js";
 
-import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
-
-import ApiHelper from "../../helpers/api/index.js";
-import UsersHelper from "../../helpers/users/index.js";
-import WorkspacesHelper from "../../helpers/workspaces/index.js";
+import ApiHelper from "~~/tests/helpers/api/index.js";
+import UsersHelper from "~~/tests/helpers/users/index.js";
+import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
 
 describe(WORKSPACES_ENDPOINTS.GET_FULL.name, () => {
   let Cookie: Awaited<ReturnType<typeof UsersHelper.register>>["Cookie"];
@@ -23,31 +21,31 @@ describe(WORKSPACES_ENDPOINTS.GET_FULL.name, () => {
   });
 
   it("should return full workspace with empty values", async ({ expect }) => {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+    const toCreate = WorkspacesHelper.createBaseData(userId);
 
-    const response = await ApiHelper.fetch(
-      WORKSPACES_ENDPOINTS.GET_FULL(workspaceId),
-      {
-        headers: {
-          Cookie,
-        },
-        method: "GET",
-      },
+    const { data: createBody, status: createStatus } =
+      await WorkspacesHelper.create(
+        [
+          toCreate,
+        ],
+        Cookie,
+      );
+    expect(createStatus).toBe(201);
+
+    const workspaceId = createBody.success[0]?.id;
+    if (!workspaceId) {
+      throw new Error("Workspace not created");
+    }
+
+    const { status, workspace } = await WorkspacesHelper.getById(
+      Cookie,
+      workspaceId,
     );
+    expect(status).toBe(200);
+    expect(workspace.afterId).toBeNull();
+    WorkspacesHelper.expectToMatch(toCreate, workspace);
 
-    const body: WorkspacesGetFullResponse = await response.json();
-    expect(response.status).toBe(200);
-    expect(body.afterId).toBeNull();
-    expect(body.createdAt)._toBeISODate();
-    expect(body.description).toBe("Description_1");
-    expect(body.id)._toBeUUIDv4();
-    expect(body.name).toBe("Name_1");
-    expect(body.progressBar).toBe(false);
-    expect(body.type).toBe("notes");
-    expect(body.updatedAt)._toBeISODate();
-    expect(body.userId).toBe(userId);
-
-    expect(body.values).toHaveLength(0);
+    expect(workspace.values).toHaveLength(0);
   });
 
   it("should fail without auth", async ({ expect }) => {

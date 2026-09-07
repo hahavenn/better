@@ -1,7 +1,7 @@
 import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
-import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces.js";
+import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces/core.js";
 
-import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
+import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces/endpoints.js";
 
 import ApiHelper from "../api/index.js";
 
