@@ -184,6 +184,10 @@ button {
     background: v-bind(bgColorHover);
   }
 }
+.input_wrp.highlight,
+.input_wrp.highlight button {
+  border-color: var(--status-error);
+}
 .input_wrp:has(input:focus),
 .input_wrp:has(input:focus) button {
   border-color: v-bind(borderColorFocus);
@@ -195,9 +199,5 @@ button {
   background: v-bind(bgColorDisabled);
   color: v-bind(textColorDisabled);
   border-color: v-bind(borderColorDisabled);
-}
-.input_wrp.highlight,
-.input_wrp.highlight button {
-  border-color: var(--status-error);
 }
 </style>
