@@ -25,7 +25,8 @@ npm run test:project:api     # run only "api" test project
 npm run test:project:unit    # run only "unit" test project
 npm run test:debug           # run tests without timeout
 npm run biome                # check & fix lint/format (max 5 diagnostics shown)
-npm run biome:staged         # check & fix only staged files
+npm run biome                # check & fix lint/format (full diagnostics shown)
+npm run biome:staged         # check & fix only staged files (max 5 diagnostics shown)
 npm run scripts:dev:db:init  # recreate dev SQLite db (drizzle-kit push)
 ```
 
@@ -61,6 +62,7 @@ When adding any new folder that groups related functionality — whether in `app
 - API endpoint flow: `server/api/` → validators (from `shared/validators/`) → guards (`server/guards/`) → services (`server/services/`) → repositories (`server/repositories/`) → db. Repositories are the only place touching the database directly.
 - Zod schemas live in `shared/schemas/`, thin wrappers using them live in `shared/validators/`.
 - API response shapes are described in `shared/apiResponses/`.
+- No key flickering: an object property that can be absent for *some* entities of a type but present for others is never optional or conditionally absent — it is always present, `null` when there is nothing to put in it. Declare the property as `z.null()` in the base schema and override it with the real schema in the per-entity/per-type schemas. Example: workspace settings always travel under the `settings` key of workspace objects — an object of the type's settings for types that have them, `null` for types without.
 - Every endpoint defines OpenAPI metadata via `defineRouteMeta({ openAPI: { ... } })` — description, summary, tags, request/response examples, status codes (see any file in `server/api/` for the pattern).
 - Protected endpoints start with `ensureAuth(event)` from `server/guards/` (returns `userId` or throws 401); ownership checks use guards like `ensureUserOwnWorkspace` (throws 404).
 
@@ -75,8 +77,9 @@ When a type is needed by the client in any way, it belongs in `shared/types/` �
 
 - Auto-imports are **disabled** (`imports.autoImport: false`) — always write explicit imports.
 - No barrel files / re-export-all (`noBarrelFile`, `noReExportAll` lint rules).
-- Relative imports use the `.js` extension: `from "./__create.js"` — not `from "./__create"`.
+- Prefer alias paths over relative ones: resolve imports through aliases (`~~/`, `#imports`) whenever possible; fall back to a relative import only when an alias is not applicable (e.g. a sibling file in the same folder). Relative imports use the `.js` extension: `from "./__create.js"` — not `from "./__create"`.
 - Use the `~~/` alias for cross-root imports (e.g. `~~/shared/constants/...`) and `#imports` for Nuxt auto-import helpers (`defineEventHandler`, `readBody`, `createError`, etc.).
+- Files in `server/db/schemas/` use **only relative paths** for all non-library imports — including references between schema files themselves (e.g. `./users.js`, not `~~/server/db/schemas/users.js`). The file extension is **always required** there (e.g. `../../../shared/constants/.../index.js`, `./workspaces.js`) — not just for relative imports, but for every non-library import in schema files.
 
 ## Code Style
 

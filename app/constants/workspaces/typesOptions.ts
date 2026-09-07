@@ -1,6 +1,6 @@
-import type { WorkspaceType } from "~~/shared/types/workspaces.js";
+import type { WorkspaceType } from "~~/shared/types/workspaces/core.js";
 
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.ts";
 
 export type WorkspaceTypeOption = {
   /**

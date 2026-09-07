@@ -8,7 +8,7 @@ import {
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import NotesValuesValidator from "~~/shared/validators/notesValues/index.js";
+import NotesValuesValidator from "~~/shared/validators/workspaces/values/notes/values/notesValues/index.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js";
@@ -18,7 +18,7 @@ import ensureNoteHasNoteValue from "~~/server/guards/ensureNoteHasNoteValue.js";
 import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
 import ensureWorkspaceHasNote from "~~/server/guards/ensureWorkspaceHasNote.js";
 
-import NotesValuesService from "~~/server/services/notesValues/index.js";
+import NotesValuesService from "~~/server/services/workspaces/values/notes/values/notesValues/index.js";
 
 defineRouteMeta({
   openAPI: {

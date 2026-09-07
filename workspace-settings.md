@@ -1,0 +1,274 @@
+# Workspace Settings — дизайн настроек workspace
+
+> Рабочий документ. Не является частью документацией проекта (VitePress).
+> Описывает вынос настроек, зависящих от типа workspace, из таблицы `workspaces`.
+>
+> ✅ **Реализовано — вариант C** («таблица настроек на каждый тип workspace»): каждый тип владеет своей таблицей настроек и приносит её сам (миграцией), как это будет происходить и с плагинными типами в будущем. Раздел «Реализованное состояние» описывает текущий код; миграция проведена (см. «Заметки о миграции»).
+>
+> ✅ **Настройки опциональны per-type**: тип workspace может не иметь настроек вовсе — он просто не регистрирует свои настройки в map-объектах, и все операции с настройками для него пропускаются. Отсутствие записи в map — валидное состояние, а не ошибка.
+
+## Состояние до миграции (история)
+
+Настройки хранятся прямо в таблице `workspaces`. Сейчас настройка одна — `progressBar`, и она имеет смысл только для workspace типа `notes`.
+
+```mermaid
+erDiagram
+    users ||--o{ workspaces : "userId"
+    workspaces ||--o{ notes : "workspaceId"
+    notes ||--o{ notesValues : "noteId"
+
+    users {
+        text id PK
+    }
+    workspaces {
+        text id PK
+        text type "enum: notes"
+        text name "nullable"
+        text description "nullable"
+        integer progressBar "boolean, NOT NULL — имеет смысл только для type: notes"
+        text userId FK
+        text afterId FK "nullable, self-reference"
+        text createdAt
+        text updatedAt
+    }
+    notes {
+        text id PK
+        text name "nullable"
+        text workspaceId FK
+        text afterId FK "nullable, self-reference"
+    }
+    notesValues {
+        text id PK
+        text type "enum"
+        text value
+        integer canBeComplete "boolean"
+        integer complete "boolean"
+        text noteId FK
+    }
+```
+
+Проблема: с каждым новым типом workspace в `workspaces` добавляются свои колонки настроек, большинство из которых для любой конкретной строки — `NULL`. Таблица становится широкой и теряет связность.
+
+## Реализованное состояние
+
+Каждый тип workspace владеет **своей таблицей настроек**. Для типа `notes` — `workspace_notes_settings` (`server/db/schemas/workspaceNotesSettings.ts`, экспорт `NotesSettingsTable`): одна строка на workspace (1:1), `progressBar` — `NOT NULL`, без nullable-семантики и CHECK-констрейнтов. Core-таблицы настроек не хранят вовсе. Тип **может не иметь настроек** — тогда он не приносит таблицу и не регистрирует её в map-объектах.
+
+```mermaid
+erDiagram
+    users ||--o{ workspaces : "userId"
+    workspaces ||--o| workspace_notes_settings : "workspaceId"
+    workspaces ||--o{ notes : "workspaceId"
+    notes ||--o{ notesValues : "noteId"
+
+    users {
+        text id PK
+    }
+    workspaces {
+        text id PK
+        text type "enum: notes"
+        text name "nullable"
+        text description "nullable"
+        text userId FK
+        text afterId FK "nullable, self-reference"
+        text createdAt
+        text updatedAt "обновляется и при изменении настроек"
+    }
+    workspace_notes_settings {
+        text workspaceId PK "FK -> workspaces.id, ON DELETE CASCADE"
+        integer progressBar "boolean, NOT NULL"
+    }
+    notes {
+        text id PK
+        text name "nullable"
+        text workspaceId FK
+        text afterId FK "nullable, self-reference"
+    }
+    notesValues {
+        text id PK
+        text type "enum"
+        text value
+        integer canBeComplete "boolean"
+        integer complete "boolean"
+        text noteId FK
+    }
+```
+
+### Определение таблицы (SQLite / Drizzle)
+
+```sql
+CREATE TABLE workspace_notes_settings (
+    workspaceId TEXT PRIMARY KEY
+        REFERENCES workspaces(id) ON DELETE CASCADE,
+    progressBar INTEGER NOT NULL  -- boolean
+);
+```
+
+Эквивалент на Drizzle:
+
+```ts
+export const NotesSettingsTable = sqliteTable("workspace_notes_settings", {
+    workspaceId: text()
+        .primaryKey()
+        .references(() => workspacesTable.id, { onDelete: "cascade" }),
+    progressBar: integer({ mode: "boolean" }).notNull(),
+});
+```
+
+### Проектные решения
+
+- **Таблица настроек принадлежит типу, а не core.** `workspace_notes_settings` — часть пакета типа `notes` (как его миграция, репозиторий и сервис). Будущий плагинный тип устроен так же: принес свою миграцию, репозиторий, сервис и таблицу настроек. Единый контракт вместо отдельного core-механизма.
+- **1:1 через `workspaceId` как PK + FK.** Гарантирует ровно одну строку настроек на workspace, без дублей. `ON DELETE CASCADE` привязывает жизненный цикл настроек к workspace — нет строк-сирот и ручной очистки.
+- **`progressBar` — `NOT NULL`.** Таблица обслуживает только тип `notes`, поэтому nullable-семантика («настройка неприменима к типу») не нужна: настройка обязательна всегда, целостность гарантирует сама колонка, без CHECK.
+- **Без `createdAt` / `updatedAt`.** Настройки создаются вместе с workspace (значит, `createdAt` всегда совпал бы с `workspaces.createdAt`) и логически являются частью сущности workspace, а не самостоятельной сущностью. При изменении настроек тот же поток `PATCH /workspaces/:workspaceId` (или будущий отдельный эндпоинт, в той же транзакции) обновляет `workspaces.updatedAt` — вторая временная метка только создавала бы риск рассинхронизации.
+- **Контракт типа.** Тип через свои зарегистрированные сервис/репозиторий (map-объекты: `shared/schemas/workspaces/__fullMap/_.ts` и др.) отдаёт свои настройки в workspace API-ответов (`getFull`, `get` под ключом `settings`) и принимает их на создание/изменение. Core ничего не знает о наборе настроек конкретного типа.
+- **Настройки опциональны, ключ `settings` — всегда присутствует.** Реестр настроек (`__settingsRepositoryMap`) — обычный map-объект «тип → репозиторий настроек»: при индексации по типу без настроек возвращается `undefined`, что означает «у типа нет настроек» — операции с настройками для него пропускаются (не запрашиваются, не создаются, не удаляются), а в API-ответе такой тип получает `settings: null`. Ключ `settings` никогда не отсутствует и не делается optional — нет «мелькания» ключей: базовая схема workspace объявляет `settings: z.null()`, типы с настройками переопределяют её своей схемой настроек. Для типов **с** настройками отсутствие строки в БД — рассинхрон данных (`FATAL`), т.к. строка создаётся в одной транзакции с workspace.
+- **Репозиторий `workspaces` не знает о настройках.** Все операции с настройками в транзакциях workspace выполняются через колбэки, которые строят сервисы (`server/services/workspaces`): `create(toCreate, runSettingsCreateTransaction?)`, `updateById(id, toUpdate, runSettingsUpdateTransaction?)`, `deleteById(id, runSettingsDeleteTransaction?)`. Сервис выбирает колбэк по типу workspace (дискриминация по `type` / map-объекты); для типа без настроек колбэк не передаётся.
+- **Мерж настроек в API-ответ — универсальный.** Настройки мерджатся в workspace API-ответ **под единым ключом `settings`** (объект всех полей строки настроек, кроме служебной колонки `workspaceId`, — `__extractSettings`), поэтому добавление новой настройки типа (колонка в таблице + поле в схеме) не требует правок сервисов. Тип без настроек получает `settings: null`.
+- **Единый реестр настроек.** Per-type знание о настройках собрано в одном месте — `server/repositories/workspaces/settings/_.ts` (`__settingsRepositoryMap`). Каждый тип с настройками регистрирует там **свой репозиторий настроек** (`server/repositories/workspaces/settings/<type>/`) с контрактным набором методов: `getByWorkspaceId`, `getByWorkspaceIds`, `runCreateTransaction`, `runUpdateByWorkspaceIdTransaction`, `runDeleteByWorkspaceIdTransaction`. Сервисы (`__getFullById`, `__getWithFilters`, `__create`, `__updateById`, `__deleteById`) импортируют только реестр и не знают о конкретных репозиториях настроек; строки настроек приходят из реестра обобщённо (`Record<string, unknown>`), per-type типизация (`DbNotesSettings` и т.п.) живёт внутри самих репозиториев настроек. Тип без настроек просто не имеет записи в реестре.
+- **Создание и обновление настроек — универсальные.** Настройки приходят вложенными под ключом `settings` в данных создания/обновления (валидация — per-type Zod-схемой из `__toCreateMap` / `__toUpdateMap`). Сервисы не разделяют данные на «поля workspace» и «настройки» по спискам ключей: `__create` деструктурирует `settings` из данных создания, `__updateById` — из данных обновления (его типу знает PATCH-эндпоинт), и передают их в метод репозитория из реестра. Списки ключей настроек (бывший `__settingsKeysMap` и сплиттеры) не нужны вовсе.
+
+**Чек-лист добавления новой настройки типа** (пример: `color` для `notes`):
+1. Колонка в таблице настроек типа — `server/db/schemas/workspaceNotesSettings.ts` (`NotesSettingsTable`)
+2. Поле в Zod-схеме настроек — `shared/schemas/workspaces/settings/notes/_.ts`, и в per-type схемах: `__fullMap/notes.ts` (ответ), `__toCreateMap/notes.ts` (создание), `__toUpdateMap/notes.ts` (обновление)
+
+Сервисы (`__getFullById`, `__getWithFilters`, `__updateById`, `__create`, `__deleteById`), реестр настроек, репозиторий `workspaces` и эндпоинты при этом не меняются.
+
+**Чек-лист добавления типа с настройками** (core или плагин — одинаково):
+1. Тип приносит свой пакет: миграцию таблицы настроек (`<type>_settings`), репозиторий настроек (`server/repositories/workspaces/settings/<type>/`) с методами из контракта реестра, Zod-схему настроек (`shared/schemas/workspaces/settings/<type>/_.ts`), типы (`shared/types/workspaces/settings/<type>.ts`, `server/types/workspaces/settings/<type>.ts`) и per-type схемы в map-объектах `shared/schemas/workspaces/` (`__fullMap/<type>.ts`, `__toCreateMap/<type>.ts`, `__toUpdateMap/<type>.ts`)
+2. Одна запись репозитория настроек в реестре `server/repositories/workspaces/settings/_.ts` (`__settingsRepositoryMap`)
+3. Если тип новый — значение `type` в `WORKSPACE_TYPES` и схема в map-объектах `shared/schemas/workspaces/`
+
+Больше нигде per-type код не нужен: сервисы и репозиторий `workspaces` остаются без изменений. Для плагинного типа шаг 2 в будущем выполняет загрузчик плагинов (сливает адаптеры плагинов в тот же реестр, как и map-объекты схем).
+- **Runtime-guards в валидаторах.** `__toCreate` / `__toUpdate` проверяют, что для типа зарегистрирована схема в map-объекте, и возвращают ошибку `Unsupported workspace type` вместо падения — тип может быть в константах, но без схемы (например, недорегистрированный плагин).
+- **`exactOptionalPropertyTypes: true` в `tsconfig`.** При передаче `settings` (Zod-тип с `.partial().optional()`, генерирующим `| undefined`) в репозиторийные методы (`Partial<Pick<...>>`) TypeScript ругается на несовместимость `undefined`. Фикс — явное добавление `| undefined` в тип параметра через маппед-тип (`{ [K in keyof T]?: T[K] | undefined }`), что семантически верно и сохраняет возможность передавать только переданные поля без рантайм-очистки.
+
+### Владение настройками по типам
+
+| Тип | Таблица настроек | Настройки |
+| --- | --- | --- |
+| `notes` | `workspace_notes_settings` | `progressBar` (boolean, NOT NULL) |
+| тип без настроек | — | не регистрирует настройки: адаптера в реестре нет, операции пропускаются, в API-ответе — `settings: null` |
+| будущие официальные/плагинные типы | `<type>_settings` (приносит сам тип) | определяет сам тип |
+
+Когда у будущего типа появится настройка, совпадающая по смыслу с настройкой другого типа (например, свой `progressBar`), каждая таблица хранит свою колонку независимо — дублирование на уровне схемы осознанное, оно и есть цена самостоятельности типов.
+
+## Будущая плагинная архитектура
+
+Планы по развитию проекта:
+
+- Пользователи-разработчики создают **собственные типы workspace** по определённым правилам: миграция, сервис, репозиторий, эндпоинты; подключение новых `type`/`values` — через map-объекты (паттерн уже заложен в `shared/schemas/workspaces/__fullMap/_.ts` и др.).
+- Автор выкладывает архив с перечнем файлов; другой пользователь скачивает его из каталога и загружает через админку — сервер сам распаковывает файлы, добавляет их и перезагружается.
+- Набор настроек для типа **придумывает разработчик типа** — их может не быть вовсе: тип без настроек просто не регистрирует их в map-объектах. Поддержка пользовательских типов — отдельной фичей; сначала делается набор «официальных» типов.
+
+Влияние на дизайн настроек:
+
+- **Вариант A несовместим с плагинами.** Колонки core-таблицы `workspace_settings` известны только на этапе разработки core; разработчик типа не должен (и не может безопасно) добавлять колонки в core-таблицу своей миграцией — конфликт имён, деградация общей таблицы, непредсказуемые CHECK-констрейнты.
+- **Вариант B (EAV в core) технически принял бы любые настройки**, но ценой нетипизированности и усложнения Drizzle/Zod для всех, включая официальные типы.
+- **Вариант C ложится на плагинную модель идеально**: каждый тип **владеет своей таблицей настроек**, которую приносит сам (официальный `notes` — не исключение). Core не хранит настройки вовсе; контракт типа — отдать свои настройки в workspace API-ответов (`getFull`, `get` под ключом `settings`) через зарегистрированные сервисы/репозитории. Официальный тип тогда устроен ровно так же, как будущий плагин, — единый механизм вместо двух.
+
+Дополнительный аргумент: сейчас общих настроек (нужных всем типам) нет — `progressBar` уникален для `notes`. Если позже появятся реально общие настройки, можно будет добавить отдельный core-механизм, не трогая тип-специфичные таблицы.
+
+### Неймспейсинг плагинных типов
+
+Чтобы два плагина (или плагин и core) не конфликтовали именами, принято правило: **core — без префикса, плагины — с префиксом автора/пакета**.
+
+| Слой | Core | Плагин (пример автора `hahavenn`) |
+| --- | --- | --- |
+| Идентификатор типа (`workspaces.type`) | `notes` | `hahavenn-kanban` (префикс в значении) |
+| Таблицы БД | `workspaces`, `notes`, `notesValues`, `workspace_notes_settings` | `hahavenn_kanban_settings`, `hahavenn_kanban_items`, ... |
+| Файлы/модули | `server/repositories/workspaces/values/notes/` | `server/repositories/workspaces/values/<type>/` |
+| Эндпоинты | `/api/workspaces`, `/api/workspaces/:id` | `/api/workspaces/hahavenn-kanban/...` |
+
+Правила:
+
+1. **Префикс плагина обязателен** во всех слоях. Формат префикса валидируется Zod-схемой (например, `[a-z0-9]+(-|_)`) — чтобы значение `type` и имена таблиц оставались парсируемыми.
+2. **Зарезервированные имена.** Все core-таблицы и префикс `core_` — запрещены для плагинов. Валидатор при загрузке архива отклоняет миграции, создающие/изменяющие таблицы с зарезервированными именами или без префикса автора. Это закрывает коллизии (например, плагин с таблицей `notes`) одной проверкой вместо переименования core-таблиц.
+3. **SQLite не имеет схем** (в смысле PostgreSQL `schema`) — префикс в имени таблицы является единственным механизмом неймспейсинга на уровне БД.
+4. **Официальные типы — часть core** и живут без префикса по тем же правилам, что и сейчас. Если когда-нибудь официальные типы станут загружаемыми пакетами, им добавится префикс — механизм от этого не меняется.
+
+## Рассмотренные альтернативы
+
+Для наглядного сравнения — ER-схема каждого варианта (показаны только `workspaces` и таблицы настроек, остальные сущности опущены).
+
+### A. Единая таблица с nullable-колонками
+
+Проще всего для текущего набора фиксированных типов, но несовместима с планами плагинной архитектуры (см. выше).
+
+```mermaid
+erDiagram
+    workspaces ||--o| workspace_settings : "workspaceId"
+
+    workspaces {
+        text id PK
+        text type "enum: notes"
+    }
+    workspace_settings {
+        text workspaceId PK "FK, ON DELETE CASCADE"
+        text type "enum: notes, NOT NULL"
+        integer progressBar "boolean, nullable — NULL для чужих типов"
+    }
+```
+
+- **Плюсы:** простые запросы и join'ы; строгая типизация по колонкам; одна строка на workspace; общие настройки переиспользуют одну колонку для разных типов; тривиальное маппирование в Drizzle; CHECK держит применимость по типам честной.
+- **Минусы:** широкая таблица при росте числа типов/настроек (много `NULL`-колонок); каждая новая настройка — миграция схемы; CHECK нужно обновлять при изменении применимости настройки.
+
+### B. EAV (`workspace_settings(workspaceId, key, value)`)
+
+```mermaid
+erDiagram
+    workspaces ||--o{ workspace_settings : "workspaceId"
+
+    workspaces {
+        text id PK
+        text type "enum: notes"
+    }
+    workspace_settings {
+        text workspaceId FK "FK, ON DELETE CASCADE"
+        text key "имя настройки: progressBar, ..."
+        text value "всегда TEXT — тип теряется"
+        text valueType "enum: boolean | number | string (опционально)"
+    }
+```
+
+Несколько строк на workspace — по одной на каждую настройку (связь 1:N).
+
+- **Плюсы:** нет миграций схемы при добавлении настроек; единообразная обработка.
+- **Минусы:** значения нетипизированы (`TEXT` — для boolean/чисел нужны приведения типов или колонка `valueType`); применимость по типам не проверить на уровне БД; «получить настройки workspace» превращается в pivot/агрегатный запрос; маппирование в Drizzle и Zod-валидация сильно усложняются без реальной выгоды при текущем масштабе.
+
+### C. Таблица на каждый тип (`workspace_notes_settings`, ...) ✅ (выбранный вариант)
+
+Core-типы — без префикса, плагинные типы — со своим префиксом (см. «Неймспейсинг плагинных типов»).
+
+```mermaid
+erDiagram
+    workspaces ||--o| workspace_notes_settings : "workspaceId"
+    workspaces ||--o| hahavenn_kanban_settings : "workspaceId"
+
+    workspaces {
+        text id PK
+        text type "enum: notes | hahavenn-kanban"
+    }
+    workspace_notes_settings {
+        text workspaceId PK "FK, ON DELETE CASCADE"
+        integer progressBar "boolean, NOT NULL — строгая типизация"
+    }
+    hahavenn_kanban_settings {
+        text workspaceId PK "FK, ON DELETE CASCADE — таблица плагина"
+        integer futureSetting "пример настройки плагинного типа"
+    }
+```
+
+По одной таблице на каждый тип workspace; связь 1:1 в пределах своей таблицы.
+
+- **Плюсы:** самая строгая типизация — `progressBar` может быть `NOT NULL`, семантика NULL не нужна; CHECK'и не требуются.
+- **Минусы:** общие настройки дублируются в каждую таблицу (настройка, используемая N типами, хранится/читается N способами); на каждый тип — ещё одна таблица + репозиторий + сервис + схема; join «workspace + его настройки» всё равно требует диспетчеризации по типу на клиенте или в сервисах. При плагинной архитектуре эти «минусы» превращаются в плюсы: тип и так приносит свою миграцию, репозиторий и сервис — его таблица настроек вписывается в тот же пакет без дополнительных механизмов в core.
+
+## Заметки о миграции (перенос `progressBar` из `workspaces`) — выполнено
+
+> Миграция проведена: все пункты ниже реализованы в коде и тестах; сохранены как история.
+
+1. **Схема БД:** ✅ добавлена `workspace_notes_settings` (`server/db/schemas/workspaceNotesSettings.ts`, экспорт `NotesSettingsTable`); `progressBar` убран из `workspaces` (dev-база пересоздаётся через `npm run scripts:dev:db:init`, поэтому миграция данных для dev не нужна).
+2. **Shared-схемы:** ✅ `progressBar` убран из `shared/schemas/workspaces/_.ts`; добавлен в per-type схему настроек типа `notes` (`shared/schemas/workspaces/settings/notes/_.ts` — `notes`-схема требует boolean). Дискриминация остаётся в `__fullMap/_.ts` / `__toCreateMap/_.ts` — теперь через неё же подключаются и настройки типа.
+3. **Сервер:** ✅ появился репозиторий настроек `server/repositories/workspaces/settings/notes/` (пакет типа `notes`) и его запись в реестре `server/repositories/workspaces/settings/_.ts` (`__settingsRepositoryMap`). Сервисы `workspaces` диспетчеризируют настройки через этот реестр: для типа с настройками — колбэк создания/удаления/обновления в транзакции workspace и мерж настроек в API-ответ под ключом `settings`; для типа без настроек — пропуск операций. Репозиторий `workspaces` принимает опциональные колбэки настроек и сам о настройках не знает.
+4. **API:** ✅ настройки приходят и уходят вложенными под ключом `settings` объекта workspace (`{ settings: { progressBar: ... } }`) — для типов без настроек ключ равен `null`; меняется и место хранения, и форма API (клиент ещё не потребляет настройки, поэтому ломающихся зависимостей нет). Отдельный эндпоинт — опционально, позже.
+5. **Тесты:** ✅ проверки настроек в `tests/api/workspaces/*` переходят на вложенный `settings`; unit-тесты репозитория настроек (в т.ч. маппинг ошибок SQLite) добавлены в `tests/unit/repositories/workspaces/settings/notes/` (`getByWorkspaceId`, `getByWorkspaceIds`, `runCreateTransaction`, `runUpdateByWorkspaceIdTransaction`, `runDeleteByWorkspaceIdTransaction`), unit-тесты сервисов — в `tests/unit/services/workspaces/` (включая `extractSettings.test.ts`). Структура тестов зеркально повторяет структуру серверного кода: `tests/unit/repositories/workspaces/values/notes/` и `tests/unit/services/workspaces/values/notes/` (включая вложенность `notesValues`), все импорты и `vi.mock` указывают на новые пути.

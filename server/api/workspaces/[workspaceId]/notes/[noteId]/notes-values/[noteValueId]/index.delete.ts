@@ -15,7 +15,7 @@ import ensureNoteHasNoteValue from "~~/server/guards/ensureNoteHasNoteValue.js";
 import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
 import ensureWorkspaceHasNote from "~~/server/guards/ensureWorkspaceHasNote.js";
 
-import NotesValuesService from "~~/server/services/notesValues/index.js";
+import NotesValuesService from "~~/server/services/workspaces/values/notes/values/notesValues/index.js";
 
 defineRouteMeta({
   openAPI: {

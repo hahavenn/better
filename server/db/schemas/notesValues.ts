@@ -1,8 +1,8 @@
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-import { NOTES_VALUES_TUPLE } from "../../../shared/constants/notesValues.js";
+import { NOTES_VALUES_TUPLE } from "../../../shared/constants/workspaces/values/notes/values/notesValues.js";
 
-import { notesTable } from "./notes";
+import { notesTable } from "./notes.js";
 
 export const notesValuesTable = sqliteTable("notesValues", {
   /**

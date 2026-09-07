@@ -1,18 +1,17 @@
 import {
   type AnySQLiteColumn,
   index,
-  integer,
   sqliteTable,
   text,
 } from "drizzle-orm/sqlite-core";
 
+import { WORKSPACE_TYPES_TUPLE } from "../../../shared/constants/workspaces/types.js";
 import {
   MAX_WORKSPACE_DESCRIPTION,
   MAX_WORKSPACE_NAME,
-  WORKSPACE_TYPES_TUPLE,
-} from "../../../shared/constants/workspaces";
+} from "../../../shared/constants/workspaces/index.js";
 
-import { usersTable } from "./users";
+import { usersTable } from "./users.js";
 
 export const workspacesTable = sqliteTable(
   "workspaces",
@@ -44,16 +43,6 @@ export const workspacesTable = sqliteTable(
     description: text({
       length: MAX_WORKSPACE_DESCRIPTION,
     }),
-
-    /**
-     * Does workspace have visible progressbar.
-     *
-     * @description
-     * Progressbar for workspace is calculated by children items' complete state
-     */
-    progressBar: integer({
-      mode: "boolean",
-    }).notNull(),
 
     /**
      * User that owns workspace

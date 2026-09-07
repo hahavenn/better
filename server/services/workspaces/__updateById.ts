@@ -1,17 +1,56 @@
-import type { DbWorkspace } from "~~/server/types/workspaces.js";
-import type { WorkspaceDataToUpdate } from "~~/shared/types/workspaces.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
+import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
+import type { WorkspaceDataToUpdate } from "~~/shared/types/workspaces/core.js";
 
 import WorkspacesRepository from "~~/server/repositories/workspaces/index.js";
+import __settingsRepositoryMap from "../../repositories/workspaces/settings/_.js";
 
 /**
  * Update workspace by id
+ *
+ * @description
+ * Type-specific settings (e.g. `progressBar` for `notes`) arrive nested under
+ * the `settings` key of the update data and are updated within the same
+ * transaction as the workspace. Workspace types without settings (or without
+ * a registered adapter) are updated without a settings repository method
+ *
+ * @param workspaceId - id of workspace to update
+ * @param toUpdate - workspace data to update
+ * @param type - type of workspace to update
  */
 export default async function (
   workspaceId: DbWorkspace["id"],
   toUpdate: WorkspaceDataToUpdate,
-) {
-  return await WorkspacesRepository.updateById(workspaceId, {
-    ...toUpdate,
-    updatedAt: toUpdate.updatedAt ?? new Date().toISOString(),
-  });
+  type: DbWorkspace["type"],
+): Promise<
+  | {
+      data?: never;
+      error: CustomErrorType;
+    }
+  | {
+      data: {
+        success: true;
+      };
+      error?: never;
+    }
+> {
+  // Settings must not leak into the `workspaces` table update
+  const { settings, ...workspaceToUpdate } = toUpdate;
+  const settingsRepository = __settingsRepositoryMap[type];
+
+  return await WorkspacesRepository.updateById(
+    workspaceId,
+    {
+      ...workspaceToUpdate,
+      updatedAt: workspaceToUpdate.updatedAt ?? new Date().toISOString(),
+    },
+    settingsRepository && settings && Object.keys(settings).length > 0
+      ? (tx) =>
+          settingsRepository.runUpdateByWorkspaceIdTransaction(
+            tx,
+            workspaceId,
+            settings,
+          )
+      : undefined,
+  );
 }

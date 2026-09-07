@@ -1,3 +1,3 @@
-import type { WorkspacesCreationResult } from "~~/shared/types/workspaces.js";
+import type { WorkspacesCreationResult } from "~~/shared/types/workspaces/core.js";
 
 export type WorkspacesCreateResponse = WorkspacesCreationResult;

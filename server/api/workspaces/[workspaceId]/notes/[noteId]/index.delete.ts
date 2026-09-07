@@ -13,7 +13,7 @@ import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.
 import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
 import ensureWorkspaceHasNote from "~~/server/guards/ensureWorkspaceHasNote.js";
 
-import NotesService from "~~/server/services/notes/index.js";
+import NotesService from "~~/server/services/workspaces/values/notes/index.js";
 
 defineRouteMeta({
   openAPI: {

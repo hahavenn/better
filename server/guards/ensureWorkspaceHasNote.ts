@@ -1,9 +1,9 @@
 import { createError } from "#imports";
 
-import type { DbNote } from "../types/notes.js";
-import type { DbWorkspace } from "../types/workspaces.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.ts";
+import type { DbNote } from "~~/server/types/workspaces/values/notes/index.ts";
 
-import NotesService from "../services/notes/index.js";
+import NotesService from "~~/server/services/workspaces/values/notes/index.ts";
 
 /**
  * Ensure noteId exist in workspace with provided workspaceId. Otherwise throw 404

@@ -2,10 +2,10 @@ import { eq } from "drizzle-orm";
 import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
-import type { DbWorkspace } from "~~/server/types/workspaces.js";
+import type { Transaction } from "~~/server/types/transaction.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -13,15 +13,21 @@ import { workspacesTable } from "~~/server/db/schemas/workspaces.js";
 
 import db from "~~/server/db/index.js";
 
-import NotesRepository from "../notes/index.js";
 import __getById from "./__getById.js";
+import __deleteValuesTransactionMap from "./values/__deleteValuesTransactionMap.js";
 
 /**
  * Delete workspace by provided id and all related data
+ *
  * @param workspaceId - id of workspace to delete
+ * @param runSettingsDeleteTransaction - optional transaction to delete type-specific
+ * workspace settings within the same transaction
  */
 export default async function (
   workspaceId: DbWorkspace["id"],
+  runSettingsDeleteTransaction?: (tx: Transaction) => RepositoryResult<{
+    success: true;
+  }>,
 ): RepositoryResult<{
   success: true;
 }> {
@@ -42,10 +48,19 @@ export default async function (
           })
           .where(eq(workspacesTable.afterId, workspaceToDelete.id));
 
-        const valuesDeleteTransactionResult = await {
-          [WORKSPACE_TYPES.NOTES]:
-            NotesRepository.runDeleteByWorkspaceIdTransaction,
-        }[workspaceToDelete.type](tx, workspaceToDelete.id);
+        if (runSettingsDeleteTransaction) {
+          const settingsDeleteTransactionResult =
+            await runSettingsDeleteTransaction(tx);
+          if (settingsDeleteTransactionResult.error) {
+            throw settingsDeleteTransactionResult.error;
+          }
+        }
+
+        const valuesDeleteTransactionResult =
+          await __deleteValuesTransactionMap[workspaceToDelete.type](
+            tx,
+            workspaceToDelete.id,
+          );
         if (valuesDeleteTransactionResult.error) {
           throw valuesDeleteTransactionResult.error;
         }

@@ -2,11 +2,8 @@ import { and, eq } from "drizzle-orm";
 import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
-import type { DbWorkspace } from "~~/server/types/workspaces.js";
-import type {
-  WorkspaceBase,
-  WorkspacesGetFilters,
-} from "~~/shared/types/workspaces.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
+import type { WorkspacesGetFilters } from "~~/shared/types/workspaces/core.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -27,7 +24,7 @@ import db from "~~/server/db/index.js";
 export default async function (
   userId: DbWorkspace["userId"],
   filters?: WorkspacesGetFilters,
-): RepositoryResult<WorkspaceBase[]> {
+): RepositoryResult<DbWorkspace[]> {
   try {
     const workspaces = await withDbRetry(() =>
       db

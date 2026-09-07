@@ -9,9 +9,9 @@ import type {
   WorkspaceDataToCreate,
   WorkspaceDataToUpdate,
   WorkspacesGetFilters,
-} from "~~/shared/types/workspaces.js";
+} from "~~/shared/types/workspaces/core.js";
 
-import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces.js";
+import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces/endpoints.ts";
 
 import safeFetch from "~/utils/fetch/safeFetch.js";
 

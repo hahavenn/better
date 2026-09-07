@@ -7,7 +7,7 @@ import {
 } from "#imports";
 
 import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
-import type { WorkspacesCreationResult } from "~~/shared/types/workspaces.js";
+import type { WorkspacesCreationResult } from "~~/shared/types/workspaces/core.js";
 
 import WorkspacesHelper from "~~/shared/helpers/workspaces/index.js";
 
@@ -31,7 +31,9 @@ defineRouteMeta({
               description: "My awesome description",
               id: null,
               name: "My awesome name",
-              progressBar: false,
+              settings: {
+                progressBar: false,
+              },
               tempId: "temp_1",
               type: "notes",
               updatedAt: "2026-04-26T15:49:30.472Z",
@@ -120,7 +122,9 @@ defineRouteMeta({
                   description: "My awesome description",
                   id: null,
                   name: "My awesome name",
-                  progressBar: false,
+                  settings: {
+                    progressBar: false,
+                  },
                   tempId: "temp_1",
                   type: "notes",
                   updatedAt: "2026-04-26T15:49:30.472Z",

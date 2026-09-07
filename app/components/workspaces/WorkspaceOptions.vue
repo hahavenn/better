@@ -16,7 +16,7 @@
 >
 import { shallowRef } from "vue";
 
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.ts";
 
 const props = defineProps<{
   /**

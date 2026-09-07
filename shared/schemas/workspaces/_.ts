@@ -3,8 +3,8 @@ import z from "zod";
 import {
   MAX_WORKSPACE_DESCRIPTION,
   MAX_WORKSPACE_NAME,
-  WORKSPACE_TYPES_TUPLE,
-} from "~~/shared/constants/workspaces";
+} from "~~/shared/constants/workspaces/index.ts";
+import { WORKSPACE_TYPES_TUPLE } from "~~/shared/constants/workspaces/types.ts";
 
 import UserIdSchema from "../users/_id";
 import WorkspaceIdSchema from "./_id";
@@ -29,7 +29,15 @@ const WorkspaceBaseSchema = z.strictObject({
     })
     .nullable(),
 
-  progressBar: z.boolean("Workspace progressBar must be boolean"),
+  /**
+   * Type-specific workspace settings.
+   *
+   * @description
+   * The key is always present: `null` for workspace types without settings,
+   * an object of the type's settings otherwise. Workspace types with settings
+   * override this property in their per-type schemas
+   */
+  settings: z.null(),
 
   userId: UserIdSchema,
   afterId: z

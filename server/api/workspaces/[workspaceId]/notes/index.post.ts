@@ -6,17 +6,17 @@ import {
   setResponseStatus,
 } from "#imports";
 
-import type { NotesCreateResponse } from "~~/shared/apiResponses/notes/create.js";
+import type { NotesCreateResponse } from "~~/shared/apiResponses/workspaces/values/notes/create.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import NotesValidator from "~~/shared/validators/notes/index.js";
+import NotesValidator from "~~/shared/validators/workspaces/values/notes/index.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.js";
 import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
 
-import NotesService from "~~/server/services/notes/index.js";
+import NotesService from "~~/server/services/workspaces/values/notes/index.js";
 
 defineRouteMeta({
   openAPI: {

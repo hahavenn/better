@@ -2,8 +2,9 @@ import { eq } from "drizzle-orm";
 import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
-import type { DbWorkspace } from "~~/server/types/workspaces.js";
-import type { WorkspaceDataToUpdate } from "~~/shared/types/workspaces.js";
+import type { Transaction } from "~~/server/types/transaction.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
+import type { WorkspaceDataToUpdate } from "~~/shared/types/workspaces/core.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -18,19 +19,36 @@ import db from "~~/server/db/index.js";
  *
  * @description
  * If `updatedAt` doesn't provided - manually set it to current time
+ *
+ * @param id - id of workspace to update
+ * @param toUpdate - workspace data to update
+ * @param runSettingsUpdateTransaction - optional callback to update type-specific
+ * workspace settings within the same transaction
  */
 export default async function (
   id: DbWorkspace["id"],
   toUpdate: WorkspaceDataToUpdate,
+  runSettingsUpdateTransaction?: (tx: Transaction) => RepositoryResult<{
+    success: true;
+  }>,
 ): RepositoryResult<{
   success: true;
 }> {
   try {
     await withDbRetry(() =>
-      db
-        .update(workspacesTable)
-        .set(toUpdate)
-        .where(eq(workspacesTable.id, id)),
+      db.transaction(async (tx) => {
+        await tx
+          .update(workspacesTable)
+          .set(toUpdate)
+          .where(eq(workspacesTable.id, id));
+
+        if (runSettingsUpdateTransaction) {
+          const settingsUpdateResult = await runSettingsUpdateTransaction(tx);
+          if (settingsUpdateResult.error) {
+            throw settingsUpdateResult.error;
+          }
+        }
+      }),
     );
 
     return {

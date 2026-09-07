@@ -4,9 +4,9 @@ import {
   text,
 } from "drizzle-orm/sqlite-core";
 
-import { MAX_NOTE_NAME_LENGTH } from "../../../shared/constants/notes";
+import { MAX_NOTE_NAME_LENGTH } from "../../../shared/constants/workspaces/values/notes/index.js";
 
-import { workspacesTable } from "./workspaces";
+import { workspacesTable } from "./workspaces.js";
 
 export const notesTable = sqliteTable("notes", {
   /**

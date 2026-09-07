@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
-import type { DbWorkspace } from "~~/server/types/workspaces.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 

@@ -1,0 +1,15 @@
+import type { WorkspaceBase } from "~~/shared/types/workspaces/core.ts";
+import type { NoteBase } from "~~/shared/types/workspaces/values/notes/index.js";
+
+import { API_PREFIX } from "~~/shared/constants/endpoints.ts";
+
+const notesApiPrefix = `/${API_PREFIX}/workspaces`;
+
+export const NOTES_ENDPOINTS = {
+  CREATE: (workspaceId: WorkspaceBase["id"]) =>
+    `${notesApiPrefix}/${workspaceId}/notes`,
+  DELETE: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
+    `${notesApiPrefix}/${workspaceId}/notes/${noteId}`,
+  PATCH: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
+    `${notesApiPrefix}/${workspaceId}/notes/${noteId}`,
+} as const;

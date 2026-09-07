@@ -1,9 +1,9 @@
 import { createError } from "#imports";
 
-import type { DbUser } from "../types/user.js";
-import type { DbWorkspace } from "../types/workspaces.js";
+import type { DbUser } from "~~/server/types/user.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.ts";
 
-import WorkspacesService from "../services/workspaces/index.js";
+import WorkspacesService from "~~/server/services/workspaces/index.js";
 
 /**
  * Ensure user own workspace. Otherwise throw 404

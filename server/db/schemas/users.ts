@@ -1,6 +1,6 @@
 import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-import { MAX_USERNAME_LENGTH } from "../../../shared/constants/users";
+import { MAX_USERNAME_LENGTH } from "../../../shared/constants/users.js";
 
 export const usersTable = sqliteTable("users", {
   /**

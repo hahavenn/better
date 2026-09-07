@@ -1,5 +1,5 @@
 import type { ValidatorResult } from "~~/shared/types/validators.js";
-import type { WorkspaceBase } from "~~/shared/types/workspaces.js";
+import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 
 import WorkspaceIdSchema from "~~/shared/schemas/workspaces/_id.js";
 

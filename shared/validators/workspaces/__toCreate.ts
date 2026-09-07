@@ -1,9 +1,9 @@
 import type { ValidatorResult } from "~~/shared/types/validators.js";
-import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces";
+import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces/core.js";
 
 import WorkspacesHelper from "~~/shared/helpers/workspaces/index.js";
 
-import __workspaceToCreateSchemaMap from "~~/shared/schemas/workspaces/__toCreateMap.js";
+import __workspaceToCreateSchemaMap from "~~/shared/schemas/workspaces/__toCreateMap/_.js";
 
 /**
  * Validate workspace to create
@@ -20,6 +20,14 @@ export default function (
   }
 
   const schema = __workspaceToCreateSchemaMap[type];
+  // A workspace type may be registered in constants, but its schema map
+  // entry may be missing (e.g. a plugin type without a registered schema)
+  if (!schema) {
+    return {
+      error: "Unsupported workspace type",
+    };
+  }
+
   const parsed = schema.safeParse(workspace);
 
   if (!(parsed.success && parsed.data)) {

@@ -1,3 +1,3 @@
-import type { WorkspaceBase } from "../../types/workspaces.js";
+import type { WorkspaceWithSettings } from "~~/shared/types/workspaces/core.js";
 
-export type WorkspacesGetResponse = WorkspaceBase[];
+export type WorkspacesGetResponse = WorkspaceWithSettings[];

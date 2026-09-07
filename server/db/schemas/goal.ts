@@ -1,6 +1,6 @@
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-import { usersTable } from "./users";
+import { usersTable } from "./users.js";
 
 // #region goal
 export const goalsTable = sqliteTable("goals", {
