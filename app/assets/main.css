@@ -24,7 +24,7 @@ li {
 a {
   text-decoration: none;
 
-  &:focus {
+  &:focus-visible {
     outline: var(--outline-1) solid var(--plt-neutral-border-focus);
     border-radius: var(--s-2);
   }
