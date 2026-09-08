@@ -150,7 +150,7 @@ async function handler() {
 
   align-items: flex-start;
 
-  @media (width < 1280px) {
+  @media (width < 80rem) {
     justify-content: flex-start;
   }
 
