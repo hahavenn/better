@@ -39,14 +39,12 @@
         :rotate-turn="open ? 0.5 : 0"
       />
 
-      <UiCustomScroll
-        v-show="open"
-        :palette="props.palette"
-      >
+      <UiCustomScroll :palette="props.palette">
         <div
           class="listbox_wrp"
           role="listbox"
           tabindex="-1"
+          v-show="open"
           :aria-label="props.labelVisible ? undefined : props.label"
           :aria-labelledby="props.labelVisible ? labelId : undefined"
           :id="listboxId"

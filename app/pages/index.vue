@@ -6,9 +6,11 @@
     >
       <WorkspacesTabList />
 
-      <UiDivider :orientation="'vertical'" />
+      <div class="wrp_2">
+        <UiDivider :orientation="'vertical'" />
 
-      <WorkspacesActions />
+        <WorkspacesActions />
+      </div>
     </div>
 
     <UiContainer>
@@ -63,5 +65,13 @@ onMounted(workspacesStore.fetch);
   margin-bottom: var(--s-6);
 
   max-width: 100%;
+
+  .wrp_2 {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    gap: var(--s-2);
+  }
 }
 </style>
