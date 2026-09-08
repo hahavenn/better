@@ -60,7 +60,7 @@ import type {
 
 import workspaceTypesOptions from "~/constants/workspaces/typesOptions";
 
-import useWorkspacesStore from "~/stores/workspaces.ts";
+import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import WorkspaceOptions from "./WorkspaceOptions.vue";
 

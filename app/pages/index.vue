@@ -15,7 +15,7 @@
 >
 import { onMounted, shallowRef } from "vue";
 
-import useWorkspacesStore from "~/stores/workspaces.ts";
+import useWorkspacesStore from "~/stores/workspaces";
 
 import CreateWorkspace from "~/components/workspaces/CreateWorkspace.vue";
 import EmptyWorkspace from "~/components/workspaces/EmptyWorkspace.vue";
