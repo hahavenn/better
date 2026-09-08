@@ -1,30 +1,32 @@
 <template>
-  <div class="wrp">
-    <form
-      :aria-label="formName"
-      @submit.prevent="() => null"
-    >
-      <h1>{{ formName }}</h1>
-      <component
-        :is="currFormComponent"
-        v-model="formError"
-      />
-
-      <span
-        class="error"
-        role="alert"
-        v-show="formError"
+  <UiContainer>
+    <div class="wrp">
+      <form
+        :aria-label="formName"
+        @submit.prevent="() => null"
       >
-        {{ formError }}
-      </span>
-    </form>
+        <h1>{{ formName }}</h1>
+        <component
+          :is="currFormComponent"
+          v-model="formError"
+        />
 
-    <UiSwitcherSlash
-      v-model="currAuthOption"
-      :options="authOptions"
-      :title="$t('auth.action_options')"
-    />
-  </div>
+        <span
+          class="error"
+          role="alert"
+          v-show="formError"
+        >
+          {{ formError }}
+        </span>
+      </form>
+
+      <UiSwitcherSlash
+        v-model="currAuthOption"
+        :options="authOptions"
+        :title="$t('auth.action_options')"
+      />
+    </div>
+  </UiContainer>
 </template>
 
 <script

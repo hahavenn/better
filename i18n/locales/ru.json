@@ -44,8 +44,11 @@
 
     "options_title": "Настройки",
 
+    "tablist_label": "Рабочие пространства",
+
     "name": "Название",
     "name_example": "Моё классное название",
+    "untitled": "Без названия",
 
     "type": "Тип",
     "type_placeholder": "Выберите тип",

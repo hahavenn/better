@@ -95,12 +95,7 @@ watch(workspaceTypeModel, () => {
   workspaceSettingsModel.value = null;
 });
 
-const isFormFilled = computed(
-  () =>
-    workspaceNameModel.value.trim().length > 0 &&
-    workspaceDescriptionModel.value.trim().length > 0 &&
-    workspaceTypeModel.value !== null,
-);
+const isFormFilled = computed(() => workspaceTypeModel.value !== null);
 
 async function handler() {
   if (
@@ -120,8 +115,12 @@ async function handler() {
       afterId: null,
       createdAt: null,
       updatedAt: null,
-      name: workspaceNameModel.value,
-      description: workspaceDescriptionModel.value,
+      name:
+        workspaceNameModel.value.length > 0 ? workspaceNameModel.value : null,
+      description:
+        workspaceDescriptionModel.value.length > 0
+          ? workspaceDescriptionModel.value
+          : null,
       type: workspaceTypeModel.value.id as WorkspaceType,
       userId: user.value.id,
       values: [],

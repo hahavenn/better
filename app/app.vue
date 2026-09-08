@@ -38,9 +38,7 @@
   </header>
 
   <main aria-label="Main content">
-    <UiContainer>
-      <NuxtPage />
-    </UiContainer>
+    <NuxtPage />
   </main>
 </template>
 

@@ -1,37 +1,41 @@
 <template>
-  <div
+  <component
     class="ui_container"
+    :is="props.as"
     :class="[
       props.attachedTo,
+      {
+        transparent_border: props.transparentBorder,
+        transparent_background: props.transparentBackground,
+        hover_styling: props.hoverStyling
+      },
     ]"
     :style="{
-      height: props.fullHeight ? '100%':''
+      height: props.fullHeight ? '100%':'',
+      padding: props.padding
     }"
   >
     <slot></slot>
-  </div>
+  </component>
 </template>
 
 <script
   lang="ts"
   setup
 >
-const props = defineProps<{
-  /**
-   * Which side of parent component container is attached to
-   */
-  attachedTo?: "left" | "top" | "right" | "bottom";
+import type { UiContainerProps } from "./types.js";
 
-  /**
-   * Should container be full height of parent
-   */
-  fullHeight?: boolean;
-}>();
+const props = withDefaults(defineProps<UiContainerProps>(), {
+  as: "div",
+});
 </script>
 
 <style scoped>
 .ui_container {
-  --bg-color: #f6f6f6;
+  --bg-color-light: #f6f6f6;
+  --bg-color-dark: #272727;
+
+  --bg-color: var(--bg-color-light);
 
   display: flex;
   flex-direction: column;
@@ -42,8 +46,9 @@ const props = defineProps<{
 
   border: var(--s-1) solid var(--plt-neutral-border-default);
   border-radius: var(--s-7);
+
   @media (prefers-color-scheme: dark) {
-    --bg-color: #272727;
+    --bg-color: var(--bg-color-dark);
   }
 
   &.left {
@@ -61,6 +66,27 @@ const props = defineProps<{
   &.bottom {
     border-bottom-width: var(--s-0);
     border-radius: var(--s-7) var(--s-7) var(--s-0) var(--s-0);
+  }
+
+  &.transparent_border {
+    border-color: transparent;
+  }
+
+  &.transparent_background {
+    --bg-color: transparent;
+  }
+
+  &.hover_styling {
+    @media (hover: hover) {
+      &:hover {
+        --bg-color: var(--bg-color-light);
+        border-color: var(--plt-neutral-border-default);
+
+        @media (prefers-color-scheme: dark) {
+          --bg-color: var(--bg-color-dark);
+        }
+      }
+    }
   }
 }
 </style>

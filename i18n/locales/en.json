@@ -44,8 +44,11 @@
 
     "options_title": "Settings",
 
+    "tablist_label": "Workspaces",
+
     "name": "Name",
     "name_example": "My awesome name",
+    "untitled": "Untitled",
 
     "type": "Type",
     "type_placeholder": "Select a type",
