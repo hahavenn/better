@@ -122,6 +122,12 @@ Rules:
 
 - Use `shallowRef` instead of `ref` whenever deep reactivity tracking of the value's nested properties is not needed (primitives, objects that are replaced wholesale, DOM elements, etc.); use `ref` only when nested reactive mutation tracking is actually required
 
+### State management (Pinia vs composables)
+
+- Shared app state lives in Pinia stores (`app/stores/<domain>/`) — never in module-level variables of composables (such state leaks between SSR requests and is invisible to devtools)
+- Composables (`app/composables/`) must be stateless selectors/helpers: they may compute derived values from stores (e.g. `useActiveWorkspace` joins the active id from `useActiveWorkspaceStore` with the workspaces list from the workspaces store) but must not own state
+- Stores within one domain folder must not import each other in a way that creates cycles: a sub-store (e.g. `active.ts`) holds only its own state; cross-store composition happens in the parent store (`index.ts`) or in a composable — `noImportCycles` enforces this
+
 ### VueUse in components
 
 - When working on Vue components, prefer VueUse composables (available via `#imports`, e.g. `useFocus`, `useEventListener`, `onClickOutside`) over hand-written logic for common UI tasks — event listeners, focus handling, click outside detection, element size observation, etc. Check if a composable already exists before implementing the behavior manually
