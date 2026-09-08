@@ -5,6 +5,7 @@
       style="width: auto;"
       :aria="{ label: $t('workspaces.actions') }"
       :aria-expanded="false"
+      :no-border="true"
     >
       {{ $t("workspaces.actions") }}
     </UiButton>
