@@ -62,6 +62,11 @@ export type UiSelectProps = {
   disabled?: boolean;
 
   /**
+   * Side of the trigger the listbox sticks to
+   */
+  listboxAlign?: "left" | "right";
+
+  /**
    * Highlight is with red/error color
    */
   highlight?: boolean;
