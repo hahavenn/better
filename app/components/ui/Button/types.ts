@@ -28,6 +28,16 @@ export type UiButtonProps = {
    */
   disabled?: boolean;
 
+  /**
+   * If current button active - apply active color
+   */
+  isActive?: boolean;
+
+  /**
+   * If set - border is transparent
+   */
+  noBorder?: boolean;
+
   aria?: {
     label?: string;
   };

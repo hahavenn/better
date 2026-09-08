@@ -56,6 +56,8 @@
     "description": "Description",
     "description_example": "My awesome description",
 
+    "actions": "Actions",
+
     "progress_bar": "Progress bar",
 
     "types": {

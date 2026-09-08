@@ -15,22 +15,7 @@ export type UiContainerProps = {
   padding?: string;
 
   /**
-   * Should container border be transparent
-   */
-  transparentBorder?: boolean;
-
-  /**
-   * Should container background be transparent
-   */
-  transparentBackground?: boolean;
-
-  /**
    * Element to render as, e.g. `"div"` or `"span"` inside buttons
    */
   as?: "div" | "span";
-
-  /**
-   * Enable hover-styling on element
-   */
-  hoverStyling?: boolean;
 };

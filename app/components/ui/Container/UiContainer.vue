@@ -3,12 +3,7 @@
     class="ui_container"
     :is="props.as"
     :class="[
-      props.attachedTo,
-      {
-        transparent_border: props.transparentBorder,
-        transparent_background: props.transparentBackground,
-        hover_styling: props.hoverStyling
-      },
+      props.attachedTo
     ]"
     :style="{
       height: props.fullHeight ? '100%':'',
@@ -32,7 +27,7 @@ const props = withDefaults(defineProps<UiContainerProps>(), {
 
 <style scoped>
 .ui_container {
-  --bg-color-light: #f6f6f6;
+  --bg-color-light: #f0f0f0;
   --bg-color-dark: #272727;
 
   --bg-color: var(--bg-color-light);
@@ -44,7 +39,7 @@ const props = withDefaults(defineProps<UiContainerProps>(), {
   padding: var(--s-7);
   background-color: var(--bg-color);
 
-  border: var(--s-1) solid var(--plt-neutral-border-default);
+  border: none;
   border-radius: var(--s-7);
 
   @media (prefers-color-scheme: dark) {
@@ -52,41 +47,16 @@ const props = withDefaults(defineProps<UiContainerProps>(), {
   }
 
   &.left {
-    border-left-width: var(--s-0);
     border-radius: var(--s-0) var(--s-7) var(--s-7) var(--s-0);
   }
   &.right {
-    border-right-width: var(--s-0);
     border-radius: var(--s-7) var(--s-0) var(--s-0) var(--s-7);
   }
   &.top {
-    border-top-width: var(--s-0);
     border-radius: var(--s-0) var(--s-0) var(--s-7) var(--s-7);
   }
   &.bottom {
-    border-bottom-width: var(--s-0);
     border-radius: var(--s-7) var(--s-7) var(--s-0) var(--s-0);
-  }
-
-  &.transparent_border {
-    border-color: transparent;
-  }
-
-  &.transparent_background {
-    --bg-color: transparent;
-  }
-
-  &.hover_styling {
-    @media (hover: hover) {
-      &:hover {
-        --bg-color: var(--bg-color-light);
-        border-color: var(--plt-neutral-border-default);
-
-        @media (prefers-color-scheme: dark) {
-          --bg-color: var(--bg-color-dark);
-        }
-      }
-    }
   }
 }
 </style>

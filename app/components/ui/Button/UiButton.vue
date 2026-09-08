@@ -4,11 +4,13 @@
     ref="btnRef"
     :aria-label="props.aria?.label"
     :class="{
-      preventMultiRounded: props.preventMultiRounded
+      preventMultiRounded: props.preventMultiRounded,
+      active: props.isActive,
+      noBorder: props.noBorder
     }"
     :disabled="props.disabled"
     :type="props.type"
-    @click="() => { focused = false }"
+    @click="blur"
   >
     <slot></slot>
   </button>
@@ -44,6 +46,7 @@ const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
 const bgColorDisabled = computed(
   () => `var(--plt-${props.palette}-bg-disabled)`,
 );
+const bgColorActive = computed(() => `var(--plt-${props.palette}-bg-active)`);
 
 const borderColorDefault = computed(
   () => `var(--plt-${props.palette}-border-default)`,
@@ -54,6 +57,9 @@ const borderColorFocus = computed(
 const borderColorDisabled = computed(
   () => `var(--plt-${props.palette}-border-disabled)`,
 );
+const borderColorActive = computed(
+  () => `var(--plt-${props.palette}-border-active)`,
+);
 
 const textColorDefault = computed(
   () => `var(--plt-${props.palette}-text-default)`,
@@ -62,13 +68,16 @@ const textColorDisabled = computed(
   () => `var(--plt-${props.palette}-text-disabled)`,
 );
 
+function blur() {
+  focused.value = false;
+}
+function focus() {
+  focused.value = true;
+}
+
 defineExpose({
-  blur: () => {
-    focused.value = false;
-  },
-  focus: () => {
-    focused.value = true;
-  },
+  blur,
+  focus,
 });
 </script>
 
@@ -77,23 +86,33 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
+
   width: 100%;
   height: v-bind(size);
 
+  padding: 0px var(--s-4);
+
   cursor: pointer;
+
   background-color: v-bind(bgColorDefault);
   color: v-bind(textColorDefault);
-
   border: var(--s-1) solid v-bind(borderColorDefault);
-
   border-radius: var(--br-1);
+
+  white-space: nowrap;
+
   @media (hover: hover) {
     &:hover {
       background-color: v-bind(bgColorHover);
     }
   }
 
-  &:focus {
+  &.active {
+    background-color: v-bind(bgColorActive);
+    border-color: v-bind(borderColorActive);
+  }
+
+  &:focus-visible {
     outline: var(--outline-1) solid v-bind(borderColorFocus);
   }
 
@@ -102,6 +121,10 @@ button {
     background-color: v-bind(bgColorDisabled);
     color: v-bind(textColorDisabled);
     border-color: v-bind(borderColorDisabled);
+  }
+
+  &.noBorder {
+    border-color: transparent;
   }
 }
 </style>

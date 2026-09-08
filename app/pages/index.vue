@@ -1,9 +1,13 @@
 <template>
   <div
-    v-show="workspaces.length > 0"
     class="wrp"
+    v-show="workspaces.length > 0"
   >
     <WorkspacesTabList />
+
+    <UiDivider :orientation="'vertical'"/>
+
+    <WorkspacesActions />
   </div>
 
   <UiContainer>
@@ -45,3 +49,15 @@ function onCreate() {
 
 onMounted(workspacesStore.fetch);
 </script>
+
+<style scoped>
+.wrp {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+
+  margin-bottom: var(--s-6);
+}
+</style>

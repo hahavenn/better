@@ -38,6 +38,7 @@
       style="margin-top: var(--s-5)"
       :aria-label="$t('action.create')"
       :disabled="!isFormFilled"
+      :no-border="true"
       @click="handler"
     >
       {{ $t("action.create") }}
