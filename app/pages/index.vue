@@ -1,25 +1,27 @@
 <template>
-  <div
-    class="wrp"
-    v-show="workspaces.length > 0"
-  >
-    <WorkspacesTabList />
+  <ClientOnly>
+    <div
+      class="wrp"
+      v-show="workspaces.length > 0"
+    >
+      <WorkspacesTabList />
 
-    <UiDivider :orientation="'vertical'"/>
+      <UiDivider :orientation="'vertical'" />
 
-    <WorkspacesActions />
-  </div>
+      <WorkspacesActions />
+    </div>
 
-  <UiContainer>
-    <ActiveWorkspace v-if="activeWorkspace" />
+    <UiContainer>
+      <ActiveWorkspace v-if="activeWorkspace" />
 
-    <CreateWorkspace v-else-if="createModeEnabled" />
+      <CreateWorkspace v-else-if="createModeEnabled" />
 
-    <EmptyWorkspace
-      v-else
-      @create="onCreate"
-    />
-  </UiContainer>
+      <EmptyWorkspace
+        v-else
+        @create="onCreate"
+      />
+    </UiContainer>
+  </ClientOnly>
 </template>
 
 <script
@@ -59,5 +61,7 @@ onMounted(workspacesStore.fetch);
   gap: var(--s-2);
 
   margin-bottom: var(--s-6);
+
+  max-width: 100%;
 }
 </style>

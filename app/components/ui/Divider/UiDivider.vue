@@ -24,9 +24,7 @@ const props = withDefaults(defineProps<UiDividerProps>(), {
 
 const thickness = computed(() => `var(${props.thickness})`);
 
-const bgColor = computed(
-  () => `var(--plt-${props.palette}-border-default)`,
-);
+const bgColor = computed(() => `var(--plt-${props.palette}-border-default)`);
 </script>
 
 <style scoped>
