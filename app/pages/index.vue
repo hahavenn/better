@@ -1,5 +1,5 @@
 <template>
-  <div v-if="workspacesStore.workspaces.length > 0">not empty</div>
+  <ActiveWorkspace v-if="activeWorkspace" />
 
   <CreateWorkspace v-else-if="createModeEnabled" />
 
@@ -17,17 +17,16 @@ import { onMounted, shallowRef } from "vue";
 
 import useWorkspacesStore from "~/stores/workspaces";
 
+import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
+
+import ActiveWorkspace from "~/components/workspaces/ActiveWorkspace.vue";
 import CreateWorkspace from "~/components/workspaces/CreateWorkspace.vue";
 import EmptyWorkspace from "~/components/workspaces/EmptyWorkspace.vue";
 
 const workspacesStore = useWorkspacesStore();
+const activeWorkspace = useActiveWorkspace();
 
 const createModeEnabled = shallowRef(false);
 
-onMounted(async () => {
-  const r = await workspacesStore.fetch();
-  if (!r.ok) {
-    console.error(r.error);
-  }
-});
+onMounted(workspacesStore.fetch);
 </script>

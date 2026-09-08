@@ -15,7 +15,11 @@ import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces/endpoints.t
 
 import safeFetch from "~/utils/fetch/safeFetch.js";
 
+import useActiveWorkspaceStore from "./active.ts";
+
 const useWorkspacesStore = defineStore("workspaces", () => {
+  const activeWorkspaceStore = useActiveWorkspaceStore();
+
   const _workspaces = shallowRef<WorkspacesGetResponse>([]);
 
   /**
@@ -39,6 +43,14 @@ const useWorkspacesStore = defineStore("workspaces", () => {
 
     if (fetchResult.ok) {
       _workspaces.value = fetchResult.data;
+
+      // Set the last updated workspace as active
+      const [lastUpdatedWorkspace] = workspaces.value.toSorted((a, b) =>
+        b.updatedAt.localeCompare(a.updatedAt),
+      );
+      if (lastUpdatedWorkspace) {
+        activeWorkspaceStore.setActive(lastUpdatedWorkspace.id);
+      }
     }
 
     return fetchResult;

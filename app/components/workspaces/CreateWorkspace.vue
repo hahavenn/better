@@ -60,12 +60,14 @@ import type {
 
 import workspaceTypesOptions from "~/constants/workspaces/typesOptions";
 
+import useActiveWorkspaceStore from "~/stores/workspaces/active.ts";
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import WorkspaceOptions from "./WorkspaceOptions.vue";
 
 const { t } = useI18n();
 const workspaceStore = useWorkspacesStore();
+const activeWorkspaceStore = useActiveWorkspaceStore();
 const { user } = useUserSession();
 
 const workspaceNameModel = shallowRef("");
@@ -112,7 +114,7 @@ async function handler() {
     return;
   }
 
-  await workspaceStore.create([
+  const createResponse = await workspaceStore.create([
     {
       id: null,
       afterId: null,
@@ -126,6 +128,11 @@ async function handler() {
       settings: workspaceSettingsModel.value,
     },
   ]);
+  const fetchResponse = await workspaceStore.fetch();
+
+  if (createResponse.ok && createResponse.data.success[0] && fetchResponse.ok) {
+    activeWorkspaceStore.setActive(createResponse.data.success[0].id);
+  }
 }
 </script>
 
