@@ -2,10 +2,10 @@
   <div class="options">
     <h2>{{ $t("workspaces.options_title") }}</h2>
 
-    <UiCheckbox
-      v-if="props.type === WORKSPACE_TYPES.NOTES"
-      v-model="workspaceNotesProgressBar"
-      :label="$t('workspaces.progress_bar')"
+    <component
+      :is="settingsComponent"
+      v-if="settingsComponent"
+      v-model="settingsModel"
     />
   </div>
 </template>
@@ -20,15 +20,16 @@ import type {
   WorkspaceType,
   WorkspaceWithSettings,
 } from "~~/shared/types/workspaces/core.ts";
-import type { NotesSettings } from "~~/shared/types/workspaces/settings/notes.ts";
 
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.ts";
+import WorkspacesHelper from "~~/shared/helpers/workspaces/index.ts";
+
+import __workspaceSettingsComponentMap from "./settings/_.ts";
 
 const props = defineProps<{
   /**
    * Selected workspace type, defines which additional options are shown
    */
-  type: string;
+  type: WorkspaceType;
 }>();
 
 /**
@@ -42,28 +43,12 @@ const settingsModel = defineModel<WorkspaceWithSettings["settings"] | null>({
   required: true,
 });
 
-const DEFAULT_WORKSPACE_NOTES_SETTINGS: NotesSettings = {
-  progressBar: false,
-};
-const workspaceNotesProgressBar = computed<boolean>({
-  get: () => settingsModel.value?.progressBar ?? false,
-  set: (value) => {
-    settingsModel.value = {
-      progressBar: value,
-    };
-  },
-});
+const settingsComponent = computed(
+  () => __workspaceSettingsComponentMap[props.type],
+);
 
 onMounted(() => {
-  switch (props.type as WorkspaceType) {
-    case WORKSPACE_TYPES.NOTES: {
-      settingsModel.value = DEFAULT_WORKSPACE_NOTES_SETTINGS;
-      break;
-    }
-    default: {
-      break;
-    }
-  }
+  settingsModel.value = WorkspacesHelper.getDefaultSettings(props.type);
 });
 </script>
 

@@ -31,7 +31,7 @@
     <WorkspaceOptions
       v-if="workspaceTypeModel"
       v-model="workspaceSettingsModel"
-      :type="workspaceTypeModel.id"
+      :type="workspaceTypeModel.id as WorkspaceType"
     />
 
     <UiButton
@@ -70,7 +70,7 @@ const emit = defineEmits<{
   created: [];
 }>();
 
-const { t } = useI18n();
+const { locale } = useI18n();
 const workspaceStore = useWorkspacesStore();
 const activeWorkspaceStore = useActiveWorkspaceStore();
 const { user } = useUserSession();
@@ -89,7 +89,7 @@ const workspaceSettingsModel = shallowRef<
   WorkspaceWithSettings["settings"] | null
 >(null);
 const workspaceTypeOptions = computed<UiSelectOption[]>(() =>
-  workspaceTypesOptions(t).map((option) => ({
+  workspaceTypesOptions(locale.value).map((option) => ({
     id: option.type,
     name: option.name,
   })),

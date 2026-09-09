@@ -2,6 +2,8 @@ import type { WorkspaceType } from "~~/shared/types/workspaces/core.js";
 
 import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.ts";
 
+import __workspaceTypeNameMap from "./typeNames/_.ts";
+
 export type WorkspaceTypeOption = {
   /**
    * Workspace type from `WORKSPACE_TYPES`
@@ -9,22 +11,27 @@ export type WorkspaceTypeOption = {
   type: WorkspaceType;
 
   /**
-   * Translated workspace type name to display to user
+   * Workspace type name in the requested locale to display to user
    */
   name: string;
 };
 
 /**
- * Builds the list of workspace types with translated names
+ * Builds the list of workspace types with names in the requested locale
  *
  * @description
- * A function instead of a plain constant because names are translated
- * with i18n, which is only available in an app context
+ * Names come from the per-type names registry instead of the global i18n
+ * json files — each type's package owns its name. Unknown locales fall back
+ * to `en`
  *
- * @param t - Translate function, e.g. the one returned by `useI18n()`
+ * @param locale - current locale code, e.g. from `useI18n().locale.value`
  */
-export default (t: (key: string) => string): WorkspaceTypeOption[] =>
-  Object.values(WORKSPACE_TYPES).map((type) => ({
-    type,
-    name: t(`workspaces.types.${type}`),
-  }));
+export default (locale: string): WorkspaceTypeOption[] =>
+  Object.values(WORKSPACE_TYPES).map((type) => {
+    const typeNames = __workspaceTypeNameMap[type];
+
+    return {
+      type,
+      name: typeNames[locale] ?? typeNames.en,
+    };
+  });

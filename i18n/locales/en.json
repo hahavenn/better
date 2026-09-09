@@ -64,12 +64,6 @@
 
     "actions": {
       "_": "Actions"
-    },
-
-    "progress_bar": "Progress bar",
-
-    "types": {
-      "notes": "Notes"
     }
   }
 }

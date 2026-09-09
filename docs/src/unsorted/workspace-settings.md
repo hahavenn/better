@@ -130,15 +130,17 @@ export const workspaceNotesSettingsTable = sqliteTable("workspace_notes_settings
 **Чек-лист добавления новой настройки типа** (пример: `color` для `notes`):
 1. Колонка в таблице настроек типа — `server/db/schemas/workspaceNotesSettings.ts` (`workspaceNotesSettingsTable`)
 2. Поле в Zod-схеме настроек — `shared/schemas/workspaces/settings/notes/_.ts`, и в per-type схемах: `__fullMap/notes.ts` (ответ), `__toCreateMap/notes.ts` (создание — per-type-only схема: `type`, `settings`, `values`, базовые поля в неё не входят), `__toUpdateMap/notes.ts` (обновление — settings-only схема, базовые поля в неё не входят)
+3. Клиент: поле в дефолте — `shared/constants/workspaces/settings/notes.ts` (`DEFAULT_NOTES_SETTINGS`), контрол в UI настроек — `app/components/workspaces/settings/notes.vue`
 
-Сервисы (`__getFullById`, `__getWithFilters`, `__updateById`, `__create`, `__deleteById`), реестр настроек, репозиторий `workspaces` и эндпоинты при этом не меняются.
+Сервисы (`__getFullById`, `__getWithFilters`, `__updateById`, `__create`, `__deleteById`), реестры настроек (серверный и клиентские), репозиторий `workspaces`, эндпоинты и `WorkspaceOptions.vue` при этом не меняются.
 
 **Чек-лист добавления типа с настройками** (core или плагин — одинаково):
 1. Тип приносит свой пакет: миграцию таблицы настроек (`<type>_settings`), репозиторий настроек (`server/repositories/workspaces/settings/<type>/`) с методами из контракта реестра, Zod-схему настроек (`shared/schemas/workspaces/settings/<type>/_.ts`), типы (`shared/types/workspaces/settings/<type>.ts`, `server/types/workspaces/settings/<type>.ts`) и per-type схемы в map-объектах `shared/schemas/workspaces/` (`__fullMap/<type>.ts`, `__toCreateMap/<type>.ts` — per-type-only схема: `type`, `settings`, `values`; `__toUpdateMap/<type>.ts` — settings-only схема обновления). Тип без настроек записей в `__toCreateMap` / `__toUpdateMap` не имеет: создание такого типа тогда требует отдельного решения (per-type toCreate-схема), обновление базовых полей работает без записи в map
 2. Одна запись репозитория настроек в реестре `server/repositories/workspaces/settings/_.ts` (`__settingsRepositoryMap`)
-3. Если тип новый — значение `type` в `WORKSPACE_TYPES` и схема в map-объектах `shared/schemas/workspaces/`
+3. Клиентский пакет типа: дефолт настроек (`shared/constants/workspaces/settings/<type>.ts`) с записью в реестре `shared/constants/workspaces/settings/_.ts` (`__workspaceDefaultSettingsMap`), компонент UI настроек (`app/components/workspaces/settings/<type>.vue`) с записью в реестре `app/components/workspaces/settings/_.ts` (`__workspaceSettingsComponentMap`) и имя типа (`app/constants/workspaces/typeNames/<type>.ts`) с записью в реестре `app/constants/workspaces/typeNames/_.ts` (`__workspaceTypeNameMap`)
+4. Если тип новый — значение `type` в `WORKSPACE_TYPES` и схема в map-объектах `shared/schemas/workspaces/`
 
-Больше нигде per-type код не нужен: сервисы и репозиторий `workspaces` остаются без изменений. Для плагинного типа шаг 2 в будущем выполняет загрузчик плагинов (сливает адаптеры плагинов в тот же реестр, как и map-объекты схем).
+Больше нигде per-type код не нужен: сервисы, репозиторий `workspaces`, `WorkspaceOptions.vue` и существующие компоненты настроек остаются без изменений. Для плагинного типа шаги 2–3 в будущем выполняет загрузчик плагинов (сливает адаптеры плагинов в те же реестры, как и map-объекты схем).
 - **Runtime-guards в валидаторах.** `__toCreate` проверяет, что для типа зарегистрирована схема в `__toCreateMap`, и возвращает ошибку `Unsupported workspace type` вместо падения — тип может быть в константах, но без схемы (например, недорегистрированный плагин); при создании per-type части обязательны, поэтому guard нужен всегда. `__toUpdate` устроен иначе: базовые поля валидируются общей схемой `toUpdate` (с `settings: z.unknown()` внутри для strict-отсечения неизвестных ключей), затем переданный `settings` — per-type схемой из `__workspaceToUpdateSettingsSchemaMap`. Отсутствие записи в этом map — тип без настроек: обновление базовых полей разрешено, а переданный `settings` даёт ошибку `Workspace type has no settings`.
 - **`exactOptionalPropertyTypes: true` в `tsconfig`.** При передаче `settings` (Zod-тип с `.partial().optional()`, генерирующим `| undefined`) в репозиторийные методы (`Partial<Pick<...>>`) TypeScript ругается на несовместимость `undefined`. Фикс — явное добавление `| undefined` в тип параметра через маппед-тип (`{ [K in keyof T]?: T[K] | undefined }`), что семантически верно и сохраняет возможность передавать только переданные поля без рантайм-очистки.
 
@@ -151,6 +153,21 @@ export const workspaceNotesSettingsTable = sqliteTable("workspace_notes_settings
 | будущие официальные/плагинные типы | `<type>_settings` (приносит сам тип) | определяет сам тип |
 
 Когда у будущего типа появится настройка, совпадающая по смыслу с настройкой другого типа (например, свой `progressBar`), каждая таблица хранит свою колонку независимо — дублирование на уровне схемы осознанное, оно и есть цена самостоятельности типов.
+
+### Клиент: дефолты и UI настроек
+
+Клиентская часть устроена тем же паттерном map-объектов, что и серверная. Оба клиентских реестра живут по правилу «тип без настроек не имеет записи в map — отсутствие записи валидно».
+
+- **Дефолтные настройки — shared-реестр.** Per-type дефолт живёт в `shared/constants/workspaces/settings/<type>.ts` (для `notes` — `DEFAULT_NOTES_SETTINGS`, типизирована через `NotesSettings`), а собирается в реестр `shared/constants/workspaces/settings/_.ts` (`__workspaceDefaultSettingsMap`) — map «тип → дефолтные настройки». Селектор — `WorkspacesHelper.getDefaultSettings(type)` (`shared/helpers/workspaces/__getDefaultSettings.ts`): принимает `type: string`, возвращает дефолт настроек типа или `null` (тип без настроек или неизвестная строка). Реестр в `shared/`, а не в `app/`, потому что дефолт нужен и тест-хелперам: `tests/helpers/workspaces/settings/notes/__createBaseData.ts` берёт дефолт из той же константы — единственный источник правды, без дублей.
+- **UI настроек — реестр компонентов.** `app/components/workspaces/settings/_.ts` (`__workspaceSettingsComponentMap`) — map «тип → компонент настроек» (`app/components/workspaces/settings/<type>.vue`). Компонент настроек сам владеет своим UI и своим `defineModel` settings-типа типа (nullable-обработка внутри компонента: `get` с фолбэком, `set` собирает объект настроек) — родитель о наборе контролов конкретного типа ничего не знает. Сейчас `notes.vue` — `UiCheckbox` прогрессбара; подпись контрола объявлена локально в самом компоненте (блок `<i18n lang="json">` с per-component сообщениями, ключи не попадают в общие json-локали) — UI типа полностью изолирован в его пакете.
+- **`WorkspaceOptions.vue` не знает о типах.** Рендерит `<component :is>` по записи из `__workspaceSettingsComponentMap` (нет записи — не рендерит ничего) и в `onMounted` инициализирует модель через `WorkspacesHelper.getDefaultSettings(props.type)`. Компонент не меняется при добавлении типов и настроек.
+
+### Клиент: имена типов
+
+Имена типов workspace тоже вынесены из глобальных json-локалей в per-type пакет — по тому же принципу, что и настройки (имя принадлежит пакету типа, а не общим локалям).
+
+- **Per-type имена — обязательный реестр.** Имя типа живёт в `app/constants/workspaces/typeNames/<type>.ts` (для `notes` — `WORKSPACE_NOTES_TYPE_NAMES`: `{ en, ru }`), а собирается в реестр `app/constants/workspaces/typeNames/_.ts` (`__workspaceTypeNameMap`) — map «тип → имена по локалям». В отличие от settings-реестров, запись **обязательна для каждого типа**: реестр типизирован как `Record<WorkspaceType, WorkspaceTypeNames>`, тип без имени нельзя показать пользователю — компилятор не даст добавить тип без записи. Тип `WorkspaceTypeNames` требует `en` и `ru` — добавление новой локали форсит перевод всех типов; неизвестные локали фолбэкаются на `en`.
+- **Потребитель — `typesOptions`.** `app/constants/workspaces/typesOptions.ts` принимает `locale: string` (например, `useI18n().locale.value`) и строит список `{ type, name }` для селекта создания workspace, беря имена из `__workspaceTypeNameMap`. Блок `<i18n>` в SFC здесь не подходит: имя потребляется генериком (список типов), а не компонентом конкретного типа.
 
 ## Будущая плагинная архитектура
 
@@ -295,7 +312,7 @@ tests/api/workspaces/settings/notes/
 ### Тест-хелперы
 
 - **`tests/helpers/workspaces/settings/notes/`** — пакет настроек типа `notes`:
-  - `__createBaseData.ts` — дефолтные настройки (`{ progressBar: false }`), типизированы через `NotesSettings`; общий хелпер `WorkspacesHelper.createBaseData` берёт дефолтные настройки отсюда
+  - `__createBaseData.ts` — дефолтные настройки, типизированы через `NotesSettings`; дефолт берёт из shared-константы `DEFAULT_NOTES_SETTINGS` (`shared/constants/workspaces/settings/notes.ts`) — единственный источник дефолтов; общий хелпер `WorkspacesHelper.createBaseData` берёт дефолтные настройки отсюда
   - `__getByWorkspaceIdFromDb.ts` — строка настроек из БД по workspaceId (`null`, если строки нет)
   - `__expectToMatch.ts` — сравнение ожидаемых настроек с полученными; принимает и строку из БД, и `settings` из API-ответа
   - `__ensureNotInDb.ts` — отсутствие строки настроек (для каскадного удаления)
