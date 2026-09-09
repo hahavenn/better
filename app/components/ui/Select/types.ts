@@ -70,4 +70,9 @@ export type UiSelectProps = {
    * Highlight is with red/error color
    */
   highlight?: boolean;
+
+  /**
+   * If `true` - select list used as action list
+   */
+  withoutVModel?: boolean;
 };

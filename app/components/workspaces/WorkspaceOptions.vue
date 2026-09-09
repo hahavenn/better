@@ -14,15 +14,19 @@
   lang="ts"
   setup
 >
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
 
-import type { WorkspaceWithSettings } from "~~/shared/types/workspaces/core.ts";
+import type {
+  WorkspaceType,
+  WorkspaceWithSettings,
+} from "~~/shared/types/workspaces/core.ts";
+import type { NotesSettings } from "~~/shared/types/workspaces/settings/notes.ts";
 
 import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.ts";
 
 const props = defineProps<{
   /**
-   * Selected workspace type id, defines which additional options are shown
+   * Selected workspace type, defines which additional options are shown
    */
   type: string;
 }>();
@@ -38,6 +42,9 @@ const settingsModel = defineModel<WorkspaceWithSettings["settings"] | null>({
   required: true,
 });
 
+const DEFAULT_WORKSPACE_NOTES_SETTINGS: NotesSettings = {
+  progressBar: false,
+};
 const workspaceNotesProgressBar = computed<boolean>({
   get: () => settingsModel.value?.progressBar ?? false,
   set: (value) => {
@@ -45,6 +52,18 @@ const workspaceNotesProgressBar = computed<boolean>({
       progressBar: value,
     };
   },
+});
+
+onMounted(() => {
+  switch (props.type as WorkspaceType) {
+    case WORKSPACE_TYPES.NOTES: {
+      settingsModel.value = DEFAULT_WORKSPACE_NOTES_SETTINGS;
+      break;
+    }
+    default: {
+      break;
+    }
+  }
 });
 </script>
 

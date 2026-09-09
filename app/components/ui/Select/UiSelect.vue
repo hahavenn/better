@@ -106,9 +106,13 @@ const props = withDefaults(defineProps<UiSelectProps>(), {
   listboxAlign: "left",
 });
 
-const modelValue = defineModel<UiSelectOption | null>({
-  required: true,
-});
+const emit = defineEmits<{
+  selected: [
+    UiSelectOption,
+  ];
+}>();
+
+const modelValue = defineModel<UiSelectOption | null>();
 
 const rootRef = useTemplateRef("rootRef");
 const triggerRef = useTemplateRef("triggerRef");
@@ -178,11 +182,15 @@ function toggle() {
 }
 
 function select(option: UiSelectOption) {
-  modelValue.value = option;
+  if (!props.withoutVModel) {
+    modelValue.value = option;
+  }
 
   open.value = false;
 
   triggerRef.value?.focus();
+
+  emit("selected", option);
 }
 
 function onKeydown(event: KeyboardEvent) {

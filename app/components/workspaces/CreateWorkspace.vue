@@ -66,6 +66,10 @@ import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import WorkspaceOptions from "./WorkspaceOptions.vue";
 
+const emit = defineEmits<{
+  created: [];
+}>();
+
 const { t } = useI18n();
 const workspaceStore = useWorkspacesStore();
 const activeWorkspaceStore = useActiveWorkspaceStore();
@@ -132,6 +136,7 @@ async function handler() {
 
   if (createResponse.ok && createResponse.data.success[0] && fetchResponse.ok) {
     activeWorkspaceStore.setActive(createResponse.data.success[0].id);
+    emit("created");
   }
 }
 </script>

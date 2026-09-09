@@ -1,6 +1,12 @@
 {
   "action": {
-    "create": "Create"
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+
+  "common": {
+    "not_selected": "Not selected"
   },
 
   "auth": {
@@ -56,7 +62,9 @@
     "description": "Description",
     "description_example": "My awesome description",
 
-    "actions": "Actions",
+    "actions": {
+      "_": "Actions"
+    },
 
     "progress_bar": "Progress bar",
 

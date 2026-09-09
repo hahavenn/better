@@ -23,9 +23,9 @@ export default function () {
     }
   });
 
-  const isDesktop = computed(() => active.value === "desktop")
-  const isTablet = computed(() => active.value === "tablet")
-  const isMobile = computed(() => active.value === "mobile")
+  const isDesktop = computed(() => active.value === "desktop");
+  const isTablet = computed(() => active.value === "tablet");
+  const isMobile = computed(() => active.value === "mobile");
 
   return {
     /**
@@ -35,6 +35,6 @@ export default function () {
 
     isDesktop,
     isTablet,
-    isMobile
+    isMobile,
   };
 }

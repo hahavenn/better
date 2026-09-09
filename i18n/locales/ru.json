@@ -1,6 +1,12 @@
 {
   "action": {
-    "create": "Создать"
+    "create": "Создать",
+    "edit": "Редактировать",
+    "delete": "Удалить"
+  },
+
+  "common": {
+    "not_selected": "Не выбрано"
   },
 
   "auth": {
@@ -56,7 +62,9 @@
     "description": "Описание",
     "description_example": "Моё классное описание",
 
-    "actions": "Действия",
+    "actions": {
+      "_": "Действия"
+    },
 
     "progress_bar": "Шкала прогресса",
 

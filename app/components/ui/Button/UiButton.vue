@@ -4,7 +4,7 @@
     ref="btnRef"
     :aria-label="props.aria?.label"
     :class="{
-      preventMultiRounded: props.preventMultiRounded,
+      enableMultiRounded: props.enableMultiRounded,
       active: props.isActive,
       noBorder: props.noBorder
     }"
@@ -101,6 +101,7 @@ button {
   border-radius: var(--br-1);
 
   white-space: nowrap;
+  flex-shrink: 0;
 
   @media (hover: hover) {
     &:hover {
@@ -108,7 +109,8 @@ button {
     }
   }
 
-  &.active {
+  &.active,
+  &:active {
     background-color: v-bind(bgColorActive);
     border-color: v-bind(borderColorActive);
   }
@@ -131,7 +133,7 @@ button {
 </style>
 
 <style>
-.ui_button:not(.preventMultiRounded) {
+.ui_button.enableMultiRounded {
   &:has(+ .ui_button):nth-of-type(1) {
     border-radius: var(--br-1) var(--s-0) var(--s-0) var(--br-1);
   }
