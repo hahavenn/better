@@ -1,7 +1,7 @@
 <template>
   <UiSelect
     style="padding: var(--s-2) var(--s-4);"
-    v-if="activeBreakpoint  === 'mobile'"
+    v-if="isMobile"
     v-model="activeWorkspaceModel"
     :options="workspacesOptions"
   />
@@ -68,7 +68,7 @@ const workspacesStore = useWorkspacesStore();
 const { workspaces } = storeToRefs(workspacesStore);
 const activeWorkspaceStore = useActiveWorkspaceStore();
 const activeWorkspace = useActiveWorkspace();
-const { active: activeBreakpoint } = useBreakpoints();
+const { isMobile } = useBreakpoints();
 const { t } = useI18n();
 
 const tablistRef = useTemplateRef<HTMLElement>("tablistRef");
