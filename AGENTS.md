@@ -25,7 +25,7 @@ npm run test:project:api     # run only "api" test project
 npm run test:project:unit    # run only "unit" test project
 npm run test:debug           # run tests without timeout
 npm run biome                # check & fix lint/format (max 5 diagnostics shown)
-npm run biome                # check & fix lint/format (full diagnostics shown)
+npm run biome:full           # check & fix lint/format (full diagnostics shown)
 npm run biome:staged         # check & fix only staged files (max 5 diagnostics shown)
 npm run scripts:dev:db:init  # recreate dev SQLite db (drizzle-kit push)
 ```
@@ -131,6 +131,13 @@ Rules:
 ### VueUse in components
 
 - When working on Vue components, prefer VueUse composables (available via `#imports`, e.g. `useFocus`, `useEventListener`, `onClickOutside`) over hand-written logic for common UI tasks — event listeners, focus handling, click outside detection, element size observation, etc. Check if a composable already exists before implementing the behavior manually
+
+### Dialogs (user interaction)
+
+- To interact with the user through a modal (confirmations, destructive actions, alerts, forms in a modal), use the existing ui components instead of hand-written overlays or `window.confirm`:
+  - `app/components/ui/Dialog/UiDialog.vue` — modal primitive: `v-model`, `Teleport` to `body`, `role` (`dialog` / `alertdialog`), `Esc` and overlay click to close, focus trap, focus restore on close. The content is provided via the default slot; `aria-labelledby` / `aria-describedby` are wired through the ids provided by the component (`UiDialogTitleIdKey` / `UiDialogDescriptionIdKey` from `app/components/ui/Dialog/provideInject.ts`)
+  - `app/components/ui/ConfirmDialog/UiConfirmDialog.vue` — wrapper over `UiDialog` for confirmations: `title`, `description`, `confirmLabel`, `cancelLabel`, `danger` (red palette for destructive actions). Emits `confirm` (the dialog stays open — close it via the model after the action finishes) and `cancel`
+- Use `UiConfirmDialog` for destructive / irreversible actions so the user explicitly confirms them
 
 ## Testing
 
