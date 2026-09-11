@@ -87,6 +87,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: var(--s-2);
 
   width: 100%;
   height: v-bind(size);
