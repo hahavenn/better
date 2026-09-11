@@ -40,23 +40,23 @@ const props = withDefaults(defineProps<UiContainerProps>(), {
   background-color: var(--bg-color);
 
   border: none;
-  border-radius: var(--s-7);
+  border-radius: var(--br-3);
 
   @media (prefers-color-scheme: dark) {
     --bg-color: var(--bg-color-dark);
   }
 
   &.left {
-    border-radius: var(--s-0) var(--s-7) var(--s-7) var(--s-0);
+    border-radius: var(--s-0) var(--br-3) var(--br-3) var(--s-0);
   }
   &.right {
-    border-radius: var(--s-7) var(--s-0) var(--s-0) var(--s-7);
+    border-radius: var(--br-3) var(--s-0) var(--s-0) var(--br-3);
   }
   &.top {
-    border-radius: var(--s-0) var(--s-0) var(--s-7) var(--s-7);
+    border-radius: var(--s-0) var(--s-0) var(--br-3) var(--br-3);
   }
   &.bottom {
-    border-radius: var(--s-7) var(--s-7) var(--s-0) var(--s-0);
+    border-radius: var(--br-3) var(--br-3) var(--s-0) var(--s-0);
   }
 }
 </style>
