@@ -33,8 +33,7 @@
       <span class="value">{{ selectedOption?.name ?? props.placeholder }}</span>
 
       <UiIcon
-        class="expand_icon"
-        icon="expand"
+        :icon="'expand'"
         :palette="props.palette"
         :rotate-turn="open ? 0.5 : 0"
       />
@@ -63,7 +62,6 @@
             @click.stop="select(option)"
           >
             <UiIcon
-              class="check_icon"
               icon="check"
               v-if="isSelected(option)"
               :palette="props.palette"
@@ -307,99 +305,103 @@ defineExpose({
   align-items: flex-start;
 
   width: 100%;
-}
 
-.select_wrp {
-  position: relative;
+  .select_wrp {
+    position: relative;
 
-  display: flex;
-  gap: var(--s-3);
-  align-items: center;
-  justify-content: space-between;
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    justify-content: space-between;
 
-  width: 100%;
-  height: v-bind(size);
-  padding-inline: var(--s-6);
-  cursor: pointer;
-  border-style: solid;
-  border-width: var(--s-1);
-  border-radius: var(--br-1);
-}
+    width: 100%;
+    height: v-bind(size);
+    padding-inline: var(--s-6);
+    cursor: pointer;
+    border-style: solid;
+    border-width: var(--s-1);
+    border-radius: var(--br-1);
 
-.value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+    & {
+      background: v-bind(bgColorDefault);
+      border-color: v-bind(borderColorDefault);
+    }
 
-.expand_icon {
-  flex-shrink: 0;
-}
+    &:focus-visible {
+      outline: none;
+      background: v-bind(bgColorFocus);
+      border-color: v-bind(borderColorFocus);
+    }
 
-.listbox_wrp {
-  position: absolute;
-  top: calc(100% + var(--s-2));
-  z-index: 1;
+    @media (hover: hover) {
+      &:not(.disabled):hover {
+        background: v-bind(bgColorHover);
+      }
+    }
 
-  min-width: calc(100% + var(--s-1) * 2);
-  max-width: var(--s-18);
-  max-height: calc(v-bind(size) * 6);
-  overflow-y: auto;
-  border-style: solid;
-  border-width: var(--s-1);
-  border-radius: var(--br-1);
-}
+    &.disabled {
+      cursor: default;
+      background: v-bind(bgColorDisabled);
+      color: v-bind(textColorDisabled);
+      border-color: v-bind(borderColorDisabled);
+    }
 
-.listbox_wrp.left {
-  left: calc(-1 * var(--s-1));
-}
+    &.highlight {
+      border-color: var(--status-error);
+    }
 
-.listbox_wrp.right {
-  right: calc(-1 * var(--s-1));
-}
+    .value {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-.option {
-  display: flex;
-  gap: var(--s-3);
-  align-items: center;
+    .listbox_wrp {
+      --border-width: var(--s-1);
 
-  min-height: v-bind(size);
-  padding-inline: var(--s-6);
-  cursor: pointer;
-}
+      position: absolute;
+      top: calc(100% + var(--s-2));
+      z-index: 1;
 
-.check_icon {
-  flex-shrink: 0;
-}
+      min-width: calc(100% + var(--s-1) * 2);
+      max-width: var(--s-18);
+      max-height: calc(v-bind(size) * 6);
+      overflow-y: auto;
+      border-style: solid;
+      border-width: var(--border-width);
+      border-radius: var(--br-1);
 
-.select_wrp,
-.listbox_wrp {
-  background: v-bind(bgColorDefault);
-  border-color: v-bind(borderColorDefault);
-}
+      background: v-bind(bgColorDefault);
+      border-color: v-bind(borderColorDefault);
 
-.select_wrp:focus-visible {
-  outline: none;
-  background: v-bind(bgColorFocus);
-  border-color: v-bind(borderColorFocus);
-}
+      &.left {
+        left: calc(-1 * var(--s-1));
+      }
 
-@media (hover: hover) {
-  .select_wrp:not(.disabled):hover,
-  .option:hover,
-  .option.active {
-    background: v-bind(bgColorHover);
+      &.right {
+        right: calc(-1 * var(--s-1));
+      }
+
+      .option {
+        display: flex;
+        gap: var(--s-3);
+        align-items: center;
+
+        min-height: calc(v-bind(size) - 2 * var(--border-width));
+        padding-inline: var(--s-6);
+        cursor: pointer;
+
+        &.active {
+          background: v-bind(bgColorHover);
+        }
+
+        @media (hover: hover) {
+          &:hover {
+            background: v-bind(bgColorHover);
+          }
+        }
+      }
+    }
   }
-}
-
-.select_wrp.disabled {
-  cursor: default;
-  background: v-bind(bgColorDisabled);
-  color: v-bind(textColorDisabled);
-  border-color: v-bind(borderColorDisabled);
-}
-
-.select_wrp.highlight {
-  border-color: var(--status-error);
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
   <!-- biome-ignore lint/a11y/useSemanticElements: custom checkbox used -->
   <button
-    class="checkbox"
+    class="ui_checkbox"
     role="checkbox"
     type="button"
     :aria-checked="checked"
@@ -122,7 +122,7 @@ const textColorDisabled = computed(
 </script>
 
 <style scoped>
-.checkbox {
+.ui_checkbox {
   display: flex;
   gap: var(--s-4);
   align-items: center;
@@ -140,37 +140,37 @@ const textColorDisabled = computed(
     outline: var(--outline-1) solid v-bind(borderColorFocus);
     outline-offset: var(--s-3);
   }
-}
 
-.box {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-
-  width: calc(var(--s-9) + 2 * var(--s-1));
-  height: calc(var(--s-9) + 2 * var(--s-1));
-  background-color: v-bind(bgColorDefault);
-
-  border: var(--s-1) solid v-bind(borderColorDefault);
-  border-radius: var(--s-3);
-}
-
-@media (hover: hover) {
-  .checkbox:hover:not(:disabled) .box {
-    cursor: pointer;
-    background-color: v-bind(bgColorHover);
-    border-color: v-bind(borderColorHover);
+  &:disabled {
+    cursor: default;
+    color: v-bind(textColorDisabled);
   }
-}
 
-.checkbox:disabled {
-  cursor: default;
-  color: v-bind(textColorDisabled);
-}
+  .box {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
 
-.checkbox:disabled .box {
-  background-color: v-bind(bgColorDisabled);
-  border-color: v-bind(borderColorDisabled);
+    width: calc(var(--s-9) + 2 * var(--s-1));
+    height: calc(var(--s-9) + 2 * var(--s-1));
+    background-color: v-bind(bgColorDefault);
+
+    border: var(--s-1) solid v-bind(borderColorDefault);
+    border-radius: var(--s-3);
+
+    @media (hover: hover) {
+      .ui_checkbox:hover:not(:disabled) & {
+        cursor: pointer;
+        background-color: v-bind(bgColorHover);
+        border-color: v-bind(borderColorHover);
+      }
+    }
+
+    .ui_checkbox:disabled & {
+      background-color: v-bind(bgColorDisabled);
+      border-color: v-bind(borderColorDisabled);
+    }
+  }
 }
 </style>

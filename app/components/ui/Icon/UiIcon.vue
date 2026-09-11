@@ -1,5 +1,8 @@
 <template>
-  <div aria-hidden="true">
+  <div
+    aria-hidden="true"
+    class="ui_icon"
+  >
     <component :is="icon" />
   </div>
 </template>
@@ -44,12 +47,14 @@ const rotate = computed(() => `${props.rotateTurn}turn`);
 </script>
 
 <style scoped>
-div {
+.ui_icon {
   display: flex;
-}
 
-div :deep(svg) {
-  fill: v-bind(fill) !important;
-  rotate: v-bind(rotate);
+  flex-shrink: 0;
+
+  & :deep(svg) {
+    fill: v-bind(fill) !important;
+    rotate: v-bind(rotate);
+  }
 }
 </style>

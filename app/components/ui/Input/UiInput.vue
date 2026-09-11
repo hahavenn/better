@@ -119,86 +119,86 @@ defineExpose({
   align-items: flex-start;
 
   width: 100%;
-}
 
-.input_wrp {
-  position: relative;
+  .input_wrp {
+    position: relative;
 
-  display: flex;
+    display: flex;
 
-  width: 100%;
-  height: v-bind(size);
-  overflow: hidden;
-  border-style: solid;
-  border-width: var(--s-1);
-
-  border-radius: var(--br-1);
-}
-
-input {
-  width: 100%;
-
-  height: 100%;
-  padding-block: var(--s-0);
-
-  padding-inline: var(--s-6);
-  outline: none;
-
-  background-color: transparent;
-  border: none;
-}
-
-button {
-  position: absolute;
-  top: var(--s-0);
-  right: var(--s-0);
-
-  display: grid;
-  place-items: center;
-
-  width: var(--s-12);
-  height: 100%;
-  cursor: pointer;
-
-  border-style: none none none solid;
-  border-width: var(--s-0) var(--s-0) var(--s-0) var(--s-1);
-  border-radius: var(--s-0) calc(var(--br-1) - var(--s-1))
-    calc(var(--br-1) - var(--s-1)) var(--s-0);
-
-  &:focus {
-    outline: none;
-    background-color: v-bind(bgColorFocus);
-    border-color: v-bind(borderColorFocus);
+    width: 100%;
+    height: v-bind(size);
+    overflow: hidden;
     border-style: solid;
+    border-width: var(--s-1);
+
+    border-radius: var(--br-1);
+  }
+
+  input {
+    width: 100%;
+
+    height: 100%;
+    padding-block: var(--s-0);
+
+    padding-inline: var(--s-6);
+    outline: none;
+
+    background-color: transparent;
+    border: none;
+  }
+
+  button {
+    position: absolute;
+    top: var(--s-0);
+    right: var(--s-0);
+
+    display: grid;
+    place-items: center;
+
+    width: var(--s-12);
+    height: 100%;
+    cursor: pointer;
+
+    border-style: none none none solid;
+    border-width: var(--s-0) var(--s-0) var(--s-0) var(--s-1);
+    border-radius: var(--s-0) calc(var(--br-1) - var(--s-1))
+      calc(var(--br-1) - var(--s-1)) var(--s-0);
+
+    &:focus {
+      outline: none;
+      background-color: v-bind(bgColorFocus);
+      border-color: v-bind(borderColorFocus);
+      border-style: solid;
+      border-width: var(--outline-1);
+    }
+  }
+
+  .input_wrp,
+  button {
+    background: v-bind(bgColorDefault);
+    border-color: v-bind(borderColorDefault);
+  }
+  @media (hover: hover) {
+    .input_wrp:has(input:hover:not(:disabled)),
+    button:hover:not(:disabled) {
+      background: v-bind(bgColorHover);
+    }
+  }
+  .input_wrp.highlight,
+  .input_wrp.highlight button {
+    border-color: var(--status-error);
+  }
+  .input_wrp:has(input:focus),
+  .input_wrp:has(input:focus) button {
+    border-color: v-bind(borderColorFocus);
     border-width: var(--outline-1);
   }
-}
-
-.input_wrp,
-button {
-  background: v-bind(bgColorDefault);
-  border-color: v-bind(borderColorDefault);
-}
-@media (hover: hover) {
-  .input_wrp:has(input:hover:not(:disabled)),
-  button:hover:not(:disabled) {
-    background: v-bind(bgColorHover);
+  .input_wrp:has(input:disabled),
+  .input_wrp:has(input:disabled) button {
+    cursor: default;
+    background: v-bind(bgColorDisabled);
+    color: v-bind(textColorDisabled);
+    border-color: v-bind(borderColorDisabled);
   }
-}
-.input_wrp.highlight,
-.input_wrp.highlight button {
-  border-color: var(--status-error);
-}
-.input_wrp:has(input:focus),
-.input_wrp:has(input:focus) button {
-  border-color: v-bind(borderColorFocus);
-  border-width: var(--outline-1);
-}
-.input_wrp:has(input:disabled),
-.input_wrp:has(input:disabled) button {
-  cursor: default;
-  background: v-bind(bgColorDisabled);
-  color: v-bind(textColorDisabled);
-  border-color: v-bind(borderColorDisabled);
 }
 </style>

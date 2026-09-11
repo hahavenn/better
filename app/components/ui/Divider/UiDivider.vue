@@ -32,15 +32,15 @@ const bgColor = computed(() => `var(--plt-${props.palette}-border-default)`);
   flex-shrink: 0;
 
   background-color: v-bind(bgColor);
-}
 
-.ui_divider.horizontal {
-  width: 100%;
-  height: v-bind(thickness);
-}
+  &.horizontal {
+    width: 100%;
+    height: v-bind(thickness);
+  }
 
-.ui_divider.vertical {
-  width: v-bind(thickness);
-  align-self: stretch;
+  &.vertical {
+    width: v-bind(thickness);
+    align-self: stretch;
+  }
 }
 </style>
