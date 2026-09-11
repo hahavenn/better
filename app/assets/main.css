@@ -68,6 +68,7 @@ a {
 /* Order of elements to be visible with z-index */
 :root {
   --z-header: 1;
+  --z-dialog: 2;
 }
 
 :root {

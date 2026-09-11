@@ -37,4 +37,17 @@ export type UiButtonProps = {
    * If set - border is transparent
    */
   noBorder?: boolean;
+
+  /**
+   * If set - background is transparent
+   */
+  noBackground?: boolean;
+
+  /**
+   * Make the button width equal to its height (square)
+   *
+   * @description
+   * Use for icon-only buttons
+   */
+  square?: boolean;
 };

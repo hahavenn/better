@@ -5,7 +5,9 @@
     :class="{
       enableMultiRounded: props.enableMultiRounded,
       active: props.isActive,
-      noBorder: props.noBorder
+      noBorder: props.noBorder,
+      noBackground: props.noBackground,
+      square: props.square
     }"
     :disabled="props.disabled"
     :type="props.type"
@@ -91,7 +93,7 @@ button {
   width: 100%;
   height: v-bind(size);
 
-  padding: 0px var(--s-4);
+  padding: 0px var(--s-6);
 
   cursor: pointer;
 
@@ -102,6 +104,10 @@ button {
 
   white-space: nowrap;
   flex-shrink: 0;
+
+  &.noBackground {
+    background: transparent;
+  }
 
   @media (hover: hover) {
     &:hover {
@@ -128,6 +134,11 @@ button {
 
   &.noBorder {
     border-color: transparent;
+  }
+
+  &.square {
+    width: v-bind(size);
+    padding: 0px;
   }
 }
 </style>
