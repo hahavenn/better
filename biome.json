@@ -44,7 +44,10 @@
               ":BLANK_LINE:",
               "**/composables/**/*",
               ":BLANK_LINE:",
-              "**/*.js",
+              [
+                "**/*.js",
+                "**/*.ts"
+              ],
               ":BLANK_LINE:",
               ":STYLE:",
               ":BLANK_LINE:",
