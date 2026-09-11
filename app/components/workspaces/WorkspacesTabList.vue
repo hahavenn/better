@@ -26,7 +26,7 @@
         :aria-selected="w.id === activeWorkspace?.id"
         :id="workspaceTabId(w.id)"
         :is-active="w.id === activeWorkspace?.id"
-        :no-border="true"
+        :no-border="w.id !== activeWorkspace?.id"
         @click="onSelect(w.id)"
       >
         {{ w.name ?? $t("workspaces.untitled") }}
