@@ -57,7 +57,7 @@
             v-for="(option, index) in props.options"
             :key="option.id"
             :aria-selected="isSelected(option)"
-            :class="{ active: index === activeIndex }"
+            :class="{ active: !props.withoutVModel && index === activeIndex }"
             :id="`${listboxId}-option-${index}`"
             @click.stop="select(option)"
           >
