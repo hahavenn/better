@@ -1,7 +1,7 @@
 <template>
   <UiCheckbox
     v-model="workspaceProgressBar"
-    :label="$t('progress_bar')"
+    :label="t('progress_bar')"
   />
 </template>
 
@@ -21,8 +21,13 @@
   setup
 >
 import { computed } from "vue";
+import { useI18n } from "#imports";
 
 import type { NotesSettings } from "~~/shared/types/workspaces/settings/notes.ts";
+
+const { t } = useI18n({
+  useScope: "local",
+});
 
 /**
  * `notes` workspace settings
