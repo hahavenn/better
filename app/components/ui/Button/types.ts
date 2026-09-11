@@ -37,8 +37,4 @@ export type UiButtonProps = {
    * If set - border is transparent
    */
   noBorder?: boolean;
-
-  aria?: {
-    label?: string;
-  };
 };

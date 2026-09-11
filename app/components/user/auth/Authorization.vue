@@ -26,7 +26,7 @@
   </UiInput>
   <UiButton
     ref="logInBtnRef"
-    :aria="{ label: $t('auth.log_in') }"
+    :aria-label="$t('auth.log_in')"
     :palette="'neutral'"
     :type="'submit'"
     @click="logInHandler"

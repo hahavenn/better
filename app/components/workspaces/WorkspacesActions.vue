@@ -2,7 +2,7 @@
   <div class="actions_list">
     <UiButton
       style="width: auto; "
-      :aria="{ label: $t('action.create') }"
+      :aria-label="$t('workspaces.actions.create')"
       :aria-expanded="false"
       @click="emit('create')"
     >

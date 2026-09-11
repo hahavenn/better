@@ -46,7 +46,7 @@
   </UiInput>
   <UiButton
     ref="registerBtnRef"
-    :aria="{ label: $t('auth.register') }"
+    :aria-label="$t('auth.register')"
     :palette="'neutral'"
     :type="'submit'"
     @click="registerHandler"

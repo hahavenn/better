@@ -2,7 +2,6 @@
   <button
     class="ui_button"
     ref="btnRef"
-    :aria-label="props.aria?.label"
     :class="{
       enableMultiRounded: props.enableMultiRounded,
       active: props.isActive,

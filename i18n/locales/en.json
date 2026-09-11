@@ -63,7 +63,8 @@
     "description_example": "My awesome description",
 
     "actions": {
-      "_": "Actions"
+      "_": "Actions",
+      "create": "Create workspace"
     }
   }
 }
