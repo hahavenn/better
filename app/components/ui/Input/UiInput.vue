@@ -111,7 +111,15 @@ defineExpose({
   blur: () => {
     focused.value = false;
   },
-  focus: () => {
+  /**
+   * Focus the input
+   *
+   * @param options - Native `FocusOptions`; pass `{ preventScroll: true }`
+   * when the scroll is handled manually (e.g. via `scrollIntoView`), so the
+   * browser doesn't fight the smooth scrolling with an instant jump
+   */
+  focus: (options?: FocusOptions) => {
+    inputRef.value?.focus(options);
     focused.value = true;
   },
 });

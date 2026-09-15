@@ -35,7 +35,7 @@ type AccordionElementParams = {
  *
  * @example
  * ```typescript
- * const { expanded, scrollToBottom, y } = useAccordionElement({
+ * const { expanded, recalculateHeight, scrollToBottom, y } = useAccordionElement({
  *   accordionEl: accordionElRef,
  *   accordionId: `subSteps_${props.step.id}`,
  *   ariaLabel: "sub steps",
@@ -109,6 +109,21 @@ export default function (params: AccordionElementParams) {
     y.value = el.scrollHeight;
   }
 
+  /**
+   * Recalculate the expanded accordion's max height from its content
+   *
+   * @description
+   * Re-applies the height based on the current `scrollHeight` — call it
+   * after the accordion's content changes (e.g. a form is shown or list
+   * items are added) so the height stays content-based without an inner
+   * scrollbar. Does nothing while the accordion is collapsed
+   */
+  function recalculateHeight() {
+    if (expanded.value) {
+      setAccordionEl(true);
+    }
+  }
+
   const expanded = shallowRef(Boolean(params.expanded));
   watch(
     [
@@ -138,6 +153,12 @@ export default function (params: AccordionElementParams) {
      * Can be used to manually set set needed state
      */
     expanded,
+
+    /**
+     * Recalculate the expanded accordion's max height from its content.
+     * See the internal `recalculateHeight` function
+     */
+    recalculateHeight,
 
     /**
      * Scroll the accordion content to its very bottom.
