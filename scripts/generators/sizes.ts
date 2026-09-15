@@ -15,12 +15,12 @@ export default async function () {
    */
   const sizes = [
     ...cssContent.matchAll(
-      /(--s-(0|[1-9]\d*))\s*:\s*([0-9.]+rem)\s*;\s*\/\*\s*([0-9.]+px)\s*\*\//g,
+      /\/\*\s*([0-9.]+px)\s*\*\/\s*(--s-(0|[1-9]\d*))\s*:\s*([0-9.]+rem)\s*;/g,
     ),
   ].map((m) => [
-    m[1],
-    m[3],
+    m[2],
     m[4],
+    m[1],
   ]);
 
   // Generate type for sizes
