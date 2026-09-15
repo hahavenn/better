@@ -7,7 +7,6 @@
       }"
       :label="'Search'"
       :placeholder="'Search'"
-      :size="'--s-13'"
     >
       <template #icon>
         <UiIcon :icon="'search'" />

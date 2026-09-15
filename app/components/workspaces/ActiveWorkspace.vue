@@ -5,7 +5,11 @@
     :aria-labelledby="workspaceTabId(activeWorkspace?.id ?? '')"
     :id="WORKSPACE_PANEL_ID"
   >
-    <header class="header">
+    <header>
+      <h1 v-if="activeWorkspace?.name">
+        {{ activeWorkspace.name }}
+      </h1>
+
       <UiButton
         square
         v-if="activeWorkspace"
@@ -20,12 +24,17 @@
         <UiIcon
           :icon="'delete'"
           :palette="'red'"
-          :scale="1.25"
+          :scale=" isMobile ? 1 : 1.25"
         />
       </UiButton>
     </header>
 
-    {{ activeWorkspace?.id }}
+    <p
+      class="description"
+      v-if="activeWorkspace?.description"
+    >
+      {{ activeWorkspace.description }}
+    </p>
 
     <UiConfirmDialog
       danger
@@ -57,6 +66,7 @@ import {
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
+import useBreakpoints from "~/composables/useBreakpoints.ts";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
@@ -64,6 +74,7 @@ import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
+const { isMobile } = useBreakpoints();
 
 const isDeleteDialogOpen = shallowRef(false);
 
@@ -92,11 +103,17 @@ async function onDeleteConfirm() {
   display: flex;
   flex-direction: column;
   gap: var(--s-6);
-}
 
-.header {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-end;
+  header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--s-4);
+  }
+
+  .description {
+    color: var(--plt-neutral-text-default);
+  }
 }
 </style>
