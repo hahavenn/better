@@ -64,26 +64,27 @@ const progressValue = computed(() =>
   border: var(--s-1) solid var(--plt-neutral-border-default);
 
   border-radius: var(--s-3);
-}
 
-.progress {
-  position: absolute;
-  height: 100%;
-  background-color: var(--status-success);
-}
+  .progress {
+    position: absolute;
+    height: 100%;
+    background-color: var(--status-success);
+  }
 
-.cell {
-  position: absolute;
+  .cell {
+    position: absolute;
 
-  display: flex;
+    display: flex;
 
-  height: 100%;
+    height: 100%;
 
-  padding-inline: var(--s-3);
-}
-.separator {
-  width: var(--s-1);
-  height: 100%;
-  background-color: var(--plt-neutral-border-default);
+    padding-inline: var(--s-3);
+
+    .separator {
+      width: var(--s-1);
+      height: 100%;
+      background-color: var(--plt-neutral-border-default);
+    }
+  }
 }
 </style>

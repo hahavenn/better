@@ -4,10 +4,6 @@ const WORKSPACES_PREFIX = "workspaces";
 
 const docsEntities: DefaultTheme.SidebarItem[] = [
   {
-    link: "/goal.md",
-    text: "Goal",
-  },
-  {
     link: "/user.md",
     text: "User",
   },

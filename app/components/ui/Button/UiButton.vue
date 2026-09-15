@@ -151,6 +151,11 @@ button {
 
 <style>
 .ui_button.enableMultiRounded {
+  /* Equal share of the container: `flex-basis: 0` overrides `width: 100%`,
+     so sibling buttons never exceed the container width */
+  flex: 1 1 0;
+  min-width: 0;
+
   &:has(+ .ui_button):nth-of-type(1) {
     border-radius: var(--br-1) var(--s-0) var(--s-0) var(--br-1);
   }

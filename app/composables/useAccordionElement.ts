@@ -35,7 +35,7 @@ type AccordionElementParams = {
  *
  * @example
  * ```typescript
- * const { expanded, y } = useAccordionElement({
+ * const { expanded, scrollToBottom, y } = useAccordionElement({
  *   accordionEl: accordionElRef,
  *   accordionId: `subSteps_${props.step.id}`,
  *   ariaLabel: "sub steps",
@@ -67,6 +67,10 @@ export default function (params: AccordionElementParams) {
     } else {
       el.setAttribute("aria-hidden", String(expandState));
 
+      // Collapsed content stays in the DOM (max-height: 0), so it must be
+      // excluded from tab order and a11y tree until expanded
+      el.inert = !expandState;
+
       const maxHeightValue =
         active.value === "mobile"
           ? pxToRem(el.scrollHeight)
@@ -76,19 +80,33 @@ export default function (params: AccordionElementParams) {
     }
   }
   function setExpandToggleEl(expandState?: boolean) {
-    /** @todo doesn't work, check */
-
     const el = unrefElement(expandToggleEl);
 
     if (el === null || el === undefined) {
       return;
     }
 
-    if (expandState) {
-      el.setAttribute("aria-expanded", String(expandState));
-    } else {
-      el.setAttribute("aria-controls", accordionId);
+    // `aria-controls` is set once and never changes;
+    // `aria-expanded` always reflects the actual expand state
+    el.setAttribute("aria-controls", accordionId);
+    el.setAttribute("aria-expanded", String(expandState ?? expanded.value));
+  }
+
+  /**
+   * Scroll the accordion content to its very bottom
+   *
+   * @description
+   * Useful when the accordion's end holds an element that must become
+   * fully visible, e.g. an input form rendered after the list
+   */
+  function scrollToBottom() {
+    const el = unrefElement(accordionEl);
+
+    if (el === null || el === undefined) {
+      return;
     }
+
+    y.value = el.scrollHeight;
   }
 
   const expanded = shallowRef(Boolean(params.expanded));
@@ -120,6 +138,12 @@ export default function (params: AccordionElementParams) {
      * Can be used to manually set set needed state
      */
     expanded,
+
+    /**
+     * Scroll the accordion content to its very bottom.
+     * See the internal `scrollToBottom` function
+     */
+    scrollToBottom,
 
     /** Y-scroll position */
     y,

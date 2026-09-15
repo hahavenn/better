@@ -36,6 +36,12 @@
       {{ activeWorkspace.description }}
     </p>
 
+    <component
+      :is="contentComponent"
+      v-if="activeWorkspace && contentComponent"
+      :workspace="activeWorkspace"
+    />
+
     <UiConfirmDialog
       danger
       v-model="isDeleteDialogOpen"
@@ -56,7 +62,7 @@
   lang="ts"
   setup
 >
-import { shallowRef } from "#imports";
+import { computed, shallowRef } from "#imports";
 
 import {
   WORKSPACE_PANEL_ID,
@@ -68,6 +74,8 @@ import useWorkspacesStore from "~/stores/workspaces/index.ts";
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 
+import __workspaceContentComponentMap from "./content/_.ts";
+
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
@@ -75,6 +83,12 @@ import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
 const { isMobile } = useBreakpoints();
+
+const contentComponent = computed(() =>
+  activeWorkspace.value
+    ? __workspaceContentComponentMap[activeWorkspace.value.type]
+    : undefined,
+);
 
 const isDeleteDialogOpen = shallowRef(false);
 
