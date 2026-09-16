@@ -78,6 +78,15 @@ When adding any new folder that groups related functionality — whether in `app
 
 When a type is needed by the client in any way, it belongs in `shared/types/` — not `server/types/`.
 
+## Frontend API requests
+
+- On the frontend, all requests to the API use `safeFetch` (`app/utils/fetch/safeFetch.js`, imported as `~/utils/fetch/safeFetch.js`) — never `$fetch` directly.
+- `safeFetch` is a wrapper around `$fetch` that **never throws** on error responses and automatically retries the request (up to 3 times) when the server responds with 503.
+- It returns a result object instead of throwing:
+  - success — `{ ok: true, data }` where `data` is the response body (`undefined` by default for endpoints that return no body, e.g. 204 — pass the expected type explicitly via `safeFetch<SomeResponse>(...)`)
+  - failure — `{ ok: false, error: { code, message } }` where `code` is a numeric HTTP status (`0` when unavailable, e.g. network failure) and `message` is `null` when the error has no meaningful message
+- Handle both branches explicitly (`if (result.ok) { ... } else { ... }`) instead of wrapping calls in `try`/`catch`.
+
 ## Imports
 
 - Auto-imports are **disabled** (`imports.autoImport: false`) — always write explicit imports.
