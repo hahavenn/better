@@ -42,6 +42,7 @@ defineRouteMeta({
                 {
                   // Note
                   afterId: null,
+                  canBeComplete: false,
                   createdAt: null,
                   id: null,
                   name: "My awesome note",
@@ -49,7 +50,6 @@ defineRouteMeta({
                   values: [
                     {
                       // Note value
-                      canBeComplete: false,
                       complete: false,
                       createdAt: null,
                       id: null,
@@ -137,6 +137,7 @@ defineRouteMeta({
                     {
                       // Note
                       afterId: null,
+                      canBeComplete: false,
                       createdAt: null,
                       id: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
                       name: "My awesome note",
@@ -144,7 +145,6 @@ defineRouteMeta({
                       values: [
                         {
                           // Note value
-                          canBeComplete: false,
                           complete: false,
                           createdAt: null,
                           id: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",

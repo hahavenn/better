@@ -98,14 +98,15 @@ const notes = computed<NoteBaseWithValues[]>(() => {
 
 const completableValuesCount = computed(() =>
   notes.value.reduce(
-    (acc, note) => acc + note.values.filter((v) => v.canBeComplete).length,
+    (acc, note) => acc + (note.canBeComplete ? note.values.length : 0),
     0,
   ),
 );
 const completedValuesCount = computed(() =>
   notes.value.reduce(
     (acc, note) =>
-      acc + note.values.filter((v) => v.canBeComplete && v.complete).length,
+      acc +
+      (note.canBeComplete ? note.values.filter((v) => v.complete).length : 0),
     0,
   ),
 );

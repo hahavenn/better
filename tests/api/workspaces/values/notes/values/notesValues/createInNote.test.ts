@@ -145,11 +145,11 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
           {
             ...noteValueToCreate_1,
             noteId: null,
-          } satisfies NoteDataToCreate["values"][number],
+          },
           {
             ...noteValueToCreate_2,
             noteId: null,
-          } satisfies NoteDataToCreate["values"][number],
+          },
         ],
       },
       Cookie,
@@ -206,7 +206,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
         {
           ...noteValueToCreate_1,
           noteId: null,
-        } satisfies NoteDataToCreate["values"][number],
+        },
       ],
     };
     const noteToCreate_2: NoteDataToCreate = {
@@ -218,7 +218,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
         {
           ...noteValueToCreate_2,
           noteId: null,
-        } satisfies NoteDataToCreate["values"][number],
+        },
       ],
     };
 
@@ -290,18 +290,15 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     );
   });
 
-  it("should create note-value with canBeComplete: true / complete: true", async ({
+  it("should create note with note-value with complete: true when note's canBeComplete is true", async ({
     expect,
   }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
 
-    const noteValueToCreate = {
-      ...NotesValuesHelper.createBaseData(null, {
-        value: ApiHelper.generate(),
-      }),
-      canBeComplete: true,
+    const noteValueToCreate = NotesValuesHelper.createBaseData(null, {
       complete: true,
-    };
+      value: ApiHelper.generate(),
+    });
 
     const noteName = ApiHelper.generate();
 
@@ -309,12 +306,13 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
       workspaceId,
       {
         workspaceId,
+        canBeComplete: true,
         name: noteName,
         values: [
           {
             ...noteValueToCreate,
             noteId: null,
-          } satisfies NoteDataToCreate["values"][number],
+          },
         ],
       },
       Cookie,
@@ -323,6 +321,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     NotesHelper.expectToMatch(
       {
         ...NotesHelper.createBaseData(workspaceId, {
+          canBeComplete: true,
           name: noteName,
         }),
       },
@@ -345,18 +344,14 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     );
   });
 
-  it("should create note-value with canBeComplete: false / complete: false", async ({
+  it("should create note with note-value with complete: false when note's canBeComplete is false", async ({
     expect,
   }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
 
-    const noteValueToCreate = {
-      ...NotesValuesHelper.createBaseData(null, {
-        canBeComplete: false,
-        complete: false,
-        value: ApiHelper.generate(),
-      }),
-    };
+    const noteValueToCreate = NotesValuesHelper.createBaseData(null, {
+      value: ApiHelper.generate(),
+    });
 
     const noteName = ApiHelper.generate();
 
@@ -369,7 +364,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
           {
             ...noteValueToCreate,
             noteId: null,
-          } satisfies NoteDataToCreate["values"][number],
+          },
         ],
       },
       Cookie,
@@ -400,14 +395,13 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     );
   });
 
-  it("shouldn't create note with note-value with canBeComplete: false / complete: true", async ({
+  it("shouldn't create note with note-value with complete: true when note's canBeComplete is false", async ({
     expect,
   }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
 
     const noteValueToCreate = {
       ...NotesValuesHelper.createBaseData(null),
-      canBeComplete: false,
       complete: true,
       value: ApiHelper.generate(),
     };
@@ -437,51 +431,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
-      "Note value 'complete' can't be true when 'canBeComplete' is false",
-    );
-
-    await NotesHelper.ensureNotInDb({
-      name: noteName,
-      workspaceId,
-    });
-  });
-
-  it("shouldn't create note with note-value without canBeComplete", async ({
-    expect,
-  }) => {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
-
-    const { canBeComplete: _canBeComplete, ...noteValueWithoutCanBeComplete } =
-      NotesValuesHelper.createBaseData(null, {
-        value: ApiHelper.generate(),
-      });
-
-    const noteName = ApiHelper.generate();
-    const noteToCreate = {
-      ...NotesHelper.createBaseData(workspaceId, {
-        name: noteName,
-      }),
-      values: [
-        noteValueWithoutCanBeComplete,
-      ],
-    };
-
-    const createResponse = await ApiHelper.fetch(
-      NOTES_ENDPOINTS.CREATE(workspaceId),
-      {
-        body: JSON.stringify([
-          noteToCreate,
-        ]),
-        headers: {
-          Cookie,
-        },
-        method: "POST",
-      },
-    );
-
-    expect(createResponse.status).toBe(400);
-    expect(createResponse.statusText).toBe(
-      "Note value 'canBeComplete' must be boolean",
+      "Note value 'complete' can't be true when note's 'canBeComplete' is false",
     );
 
     await NotesHelper.ensureNotInDb({

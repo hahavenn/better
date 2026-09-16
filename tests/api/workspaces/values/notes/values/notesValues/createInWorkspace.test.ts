@@ -197,19 +197,20 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     );
   });
 
-  it("should create workspace with note-value with canBeComplete: true / complete: true", async ({
+  it("should create workspace with note-value with complete: true when note's canBeComplete is true", async ({
     expect,
   }) => {
     const noteValueToCreate = {
       ...NotesValuesHelper.createBaseData(null),
-      canBeComplete: true,
       complete: true,
       noteId: null,
       value: ApiHelper.generate(),
     };
 
     const noteToCreate = {
-      ...NotesHelper.createBaseData(),
+      ...NotesHelper.createBaseData(null, {
+        canBeComplete: true,
+      }),
       values: [
         noteValueToCreate,
       ],
@@ -276,12 +277,11 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     );
   });
 
-  it("should create workspace with note-value with canBeComplete: false / complete: false", async ({
+  it("should create workspace with note-value with complete: false when note's canBeComplete is false", async ({
     expect,
   }) => {
     const noteValueToCreate = {
       ...NotesValuesHelper.createBaseData(null),
-      canBeComplete: false,
       complete: false,
       noteId: null,
       value: ApiHelper.generate(),
@@ -474,7 +474,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     );
   });
 
-  it("shouldn't create workspace with note-value with canBeComplete: false / complete: true", async ({
+  it("shouldn't create workspace with note-value with complete: true when note's canBeComplete is false", async ({
     expect,
   }) => {
     const name = ApiHelper.generate();
@@ -488,7 +488,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               complete: true,
               createdAt: null,
               id: null,
@@ -514,98 +513,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
-      "Note value 'complete' can't be true when 'canBeComplete' is false",
-    );
-
-    await WorkspacesHelper.ensureNotInDb({
-      name,
-    });
-  });
-
-  it("shouldn't create workspace with note-value without canBeComplete", async ({
-    expect,
-  }) => {
-    const name = ApiHelper.generate();
-
-    const toCreate = {
-      ...WorkspacesHelper.createBaseData(user.id, {
-        name,
-      }),
-      values: [
-        {
-          ...NotesHelper.createBaseData(),
-          values: [
-            {
-              complete: false,
-              id: null,
-              noteId: null,
-              type: "text",
-              value: "Value_1",
-            },
-          ],
-        },
-      ],
-    };
-
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
-
-    expect(createResponse.status).toBe(400);
-    expect(createResponse.statusText).toBe(
-      "Note value 'canBeComplete' must be boolean",
-    );
-
-    await WorkspacesHelper.ensureNotInDb({
-      name,
-    });
-  });
-
-  it("shouldn't create workspace with note-value with incorrect canBeComplete", async ({
-    expect,
-  }) => {
-    const name = ApiHelper.generate();
-
-    const toCreate = {
-      ...WorkspacesHelper.createBaseData(user.id, {
-        name,
-      }),
-      values: [
-        {
-          ...NotesHelper.createBaseData(),
-          values: [
-            {
-              canBeComplete: "_incorrect",
-              complete: false,
-              id: null,
-              noteId: null,
-              type: "text",
-              value: "Value_1",
-            },
-          ],
-        },
-      ],
-    };
-
-    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
-
-    expect(createResponse.status).toBe(400);
-    expect(createResponse.statusText).toBe(
-      "Note value 'canBeComplete' must be boolean",
+      "Note value 'complete' can't be true when note's 'canBeComplete' is false",
     );
 
     await WorkspacesHelper.ensureNotInDb({
@@ -627,7 +535,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               id: null,
               noteId: null,
               type: "text",
@@ -672,7 +579,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               complete: "_incorrect",
               id: null,
               noteId: null,
@@ -718,7 +624,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               complete: false,
               id: "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
               noteId: null,
@@ -764,7 +669,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               complete: false,
               id: null,
               noteId: "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
@@ -810,7 +714,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               complete: false,
               noteId: null,
               type: "text",
@@ -855,7 +758,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               complete: false,
               id: null,
               noteId: null,
@@ -898,7 +800,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               complete: false,
               id: null,
               type: "text",
@@ -943,7 +844,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               complete: false,
               id: null,
               noteId: null,
@@ -987,7 +887,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               complete: false,
               id: null,
               noteId: null,
@@ -1030,7 +929,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               complete: false,
               id: null,
               noteId: null,
@@ -1074,7 +972,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               complete: false,
               createdAt: null,
               id: null,
@@ -1123,7 +1020,6 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
           ...NotesHelper.createBaseData(),
           values: [
             {
-              canBeComplete: false,
               complete: false,
               id: null,
               noteId: null,

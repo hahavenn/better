@@ -18,6 +18,7 @@ import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.
 import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
 import ensureWorkspaceHasNote from "~~/server/guards/ensureWorkspaceHasNote.js";
 
+import NotesService from "~~/server/services/workspaces/values/notes/index.js";
 import NotesValuesService from "~~/server/services/workspaces/values/notes/values/notesValues/index.js";
 
 defineRouteMeta({
@@ -28,7 +29,6 @@ defineRouteMeta({
         "application/json": {
           example: [
             {
-              canBeComplete: false,
               complete: false,
               createdAt: null,
               id: null,
@@ -70,6 +70,10 @@ defineRouteMeta({
               invalidRequestBody: {
                 description:
                   "Occurs when provided data structure is different from expected",
+              },
+              noteCannotBeComplete: {
+                description:
+                  "Occurs when note value's 'complete' is true while the related note's 'canBeComplete' is false",
               },
             },
           },
@@ -137,6 +141,24 @@ export default defineEventHandler({
 
       return noteValidation.data;
     });
+
+    // Note value's 'complete' can only be true when the related note's
+    // 'canBeComplete' is true — check it against the parent note
+    if (validatedNotesValuesResult.some((v) => v.complete === true)) {
+      const noteCanBeComplete = (
+        await NotesService.getById(noteId, [
+          "canBeComplete",
+        ])
+      ).data?.canBeComplete;
+
+      if (noteCanBeComplete === false) {
+        throw createError({
+          status: 400,
+          statusText:
+            "Note value 'complete' can't be true when note's 'canBeComplete' is false",
+        });
+      }
+    }
 
     const result = await NotesValuesService.create(
       validatedNotesValuesResult,

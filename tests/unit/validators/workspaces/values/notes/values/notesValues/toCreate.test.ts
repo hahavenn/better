@@ -9,7 +9,6 @@ const NOTE_ID = "f47ac10b-58cc-4372-a567-0e02b2c3d479";
 const createNoteValueToCreate = (
   overrides: Partial<Record<string, unknown>> = {},
 ) => ({
-  canBeComplete: false,
   complete: false,
   createdAt: null,
   id: null,
@@ -68,23 +67,8 @@ describe("NotesValuesValidator.toCreate", () => {
     });
   });
 
-  it("returns error when 'complete' is true while 'canBeComplete' is false", () => {
-    expect(
-      NotesValuesValidator.toCreate(
-        createNoteValueToCreate({
-          canBeComplete: false,
-          complete: true,
-        }),
-      ),
-    ).toStrictEqual({
-      error:
-        "Note value 'complete' can't be true when 'canBeComplete' is false",
-    });
-  });
-
-  it("allows 'complete' true when 'canBeComplete' is true", () => {
+  it("allows 'complete' true", () => {
     const noteValue = createNoteValueToCreate({
-      canBeComplete: true,
       complete: true,
     });
 

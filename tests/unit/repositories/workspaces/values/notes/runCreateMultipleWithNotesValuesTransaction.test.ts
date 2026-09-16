@@ -33,6 +33,7 @@ const __createBaseToCreate = (
 ): DbNoteWithValues[] => [
   {
     afterId: null,
+    canBeComplete: true,
     createdAt: "2026-09-01T00:00:00.000Z",
     id: "note-id",
     name: "Note",
@@ -46,7 +47,6 @@ const __createBaseToCreate = (
 // Minimal valid `DbNoteValue` for tests
 const __createBaseNoteValue = () =>
   ({
-    canBeComplete: true,
     complete: false,
     createdAt: "2026-09-01T00:00:00.000Z",
     id: "note-value-id",
@@ -80,6 +80,7 @@ describe("notes repository runCreateMultipleWithNotesValuesTransaction", () => {
     const result = await runCreateMultipleWithNotesValuesTransaction(tx, [
       {
         afterId: null,
+        canBeComplete: true,
         createdAt: "2026-09-01T00:00:00.000Z",
         id: "note-id",
         name: "Note",

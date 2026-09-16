@@ -32,12 +32,14 @@ const WorkspacesNotesToCreateSchema = z
   })
   .refine(
     (data) =>
-      !data.values.some((n) =>
-        n.values.some((v) => v.canBeComplete === false && v.complete === true),
+      !data.values.some(
+        (n) =>
+          n.canBeComplete === false &&
+          n.values.some((v) => v.complete === true),
       ),
     {
       error:
-        "Note value 'complete' can't be true when 'canBeComplete' is false",
+        "Note value 'complete' can't be true when note's 'canBeComplete' is false",
     },
   );
 export default WorkspacesNotesToCreateSchema;

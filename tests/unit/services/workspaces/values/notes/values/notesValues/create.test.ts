@@ -43,7 +43,6 @@ const __createBaseNoteValue = (
   overrides: Partial<NoteValueDataToCreate> = {},
 ): NoteValueDataToCreate =>
   ({
-    canBeComplete: true,
     complete: false,
     createdAt: null,
     id: null,

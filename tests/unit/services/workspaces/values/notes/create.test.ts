@@ -33,6 +33,7 @@ const __createBaseNote = (
 ): NoteDataToCreate =>
   ({
     afterId: null,
+    canBeComplete: true,
     createdAt: null,
     id: null,
     name: "note",
@@ -40,7 +41,6 @@ const __createBaseNote = (
     updatedAt: null,
     values: [
       {
-        canBeComplete: true,
         complete: false,
         createdAt: null,
         id: null,

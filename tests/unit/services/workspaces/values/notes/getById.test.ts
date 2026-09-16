@@ -19,6 +19,7 @@ vi.mock("~~/server/repositories/workspaces/values/notes/index.js", () => ({
 const __createBaseNote = (overrides: Partial<DbNote> = {}): DbNote =>
   ({
     afterId: null,
+    canBeComplete: true,
     id: "note-id",
     name: "note",
     workspaceId: "workspace-id",

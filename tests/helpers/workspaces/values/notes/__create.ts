@@ -28,6 +28,7 @@ export default async function (
 ) {
   const data: NoteDataToCreate = {
     afterId: null,
+    canBeComplete: false,
     createdAt: null,
     id: null,
     name: ApiHelper.generate(),

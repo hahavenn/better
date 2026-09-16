@@ -1,5 +1,6 @@
 import {
   type AnySQLiteColumn,
+  integer,
   sqliteTable,
   text,
 } from "drizzle-orm/sqlite-core";
@@ -15,11 +16,19 @@ export const notesTable = sqliteTable("notes", {
   id: text().primaryKey().unique(),
 
   /**
-   * Name of note. Can be null - unnamed note
+   * Note name. Can be null - unnamed note
    */
   name: text({
     length: MAX_NOTE_NAME_LENGTH,
   }),
+
+  /**
+   * Can note values be complete.
+   * If yes - add complete state to note's values.
+   */
+  canBeComplete: integer({
+    mode: "boolean",
+  }).notNull(),
 
   /**
    * Relative workspace identifier

@@ -13,6 +13,7 @@ import ApiHelper from "~~/tests/helpers/api/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
 import NotesHelper from "~~/tests/helpers/workspaces/values/notes/index.js";
+import NotesValuesHelper from "~~/tests/helpers/workspaces/values/notes/values/notesValues/index.js";
 
 describe(NOTES_ENDPOINTS.PATCH.name, () => {
   let Cookie: Awaited<ReturnType<typeof UsersHelper.register>>["Cookie"];
@@ -181,6 +182,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
 
     const toUpdate = {
       afterId: otherNote.id,
+      canBeComplete: true,
       name: ApiHelper.generate(),
       updatedAt: "2026-04-26T15:49:30.472Z",
     } satisfies NoteDataToUpdate;
@@ -206,6 +208,101 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       noteBefore.workspaceId,
     );
     expect(workspaceAfter.updatedAt).toBe(toUpdate.updatedAt);
+  });
+
+  it("should update note canBeComplete", async ({ expect }) => {
+    const name = ApiHelper.generate();
+    const noteBefore = await createWorkspaceWithNote({
+      name,
+    });
+
+    const response = await NotesHelper.patch(
+      noteBefore.workspaceId,
+      noteBefore.id,
+      Cookie,
+      {
+        canBeComplete: true,
+      },
+    );
+
+    expect(response.status).toBe(204);
+
+    const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
+
+    NotesHelper.expectToMatch(
+      NotesHelper.createBaseData(noteBefore.workspaceId, {
+        canBeComplete: true,
+        name,
+      }),
+      noteAfter,
+    );
+  });
+
+  it("should reset complete of note's values when canBeComplete is updated to false", async ({
+    expect,
+  }) => {
+    const noteBefore = await createWorkspaceWithNote({
+      canBeComplete: true,
+      values: [
+        {
+          ...NotesValuesHelper.createBaseData(null, {
+            complete: true,
+          }),
+          noteId: null,
+        },
+        {
+          ...NotesValuesHelper.createBaseData(null, {
+            complete: false,
+          }),
+          noteId: null,
+        },
+      ],
+    });
+
+    const valuesBefore = await NotesValuesHelper.getByNoteId(noteBefore.id);
+    expect(valuesBefore.length).toBe(2);
+
+    const response = await NotesHelper.patch(
+      noteBefore.workspaceId,
+      noteBefore.id,
+      Cookie,
+      {
+        canBeComplete: false,
+      },
+    );
+
+    expect(response.status).toBe(204);
+
+    const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
+    expect(noteAfter.canBeComplete).toBe(false);
+
+    // All the note's values lose their complete state within the same
+    // operation (their updatedAt is set to the note's new timestamp)
+    const valuesAfter = await NotesValuesHelper.getByNoteId(noteBefore.id);
+    for (const value of valuesAfter) {
+      expect(value.complete).toBe(false);
+      expect(value.updatedAt).toBe(noteAfter.updatedAt);
+    }
+  });
+
+  it("should fail with non-boolean canBeComplete", async ({ expect }) => {
+    const noteBefore = await createWorkspaceWithNote();
+
+    const response = await NotesHelper.patch(
+      noteBefore.workspaceId,
+      noteBefore.id,
+      Cookie,
+      {
+        canBeComplete: "_incorrect",
+      },
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.statusText).toBe("Note 'canBeComplete' must be boolean");
+
+    const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
+
+    expect(noteAfter).toStrictEqual(noteBefore);
   });
 
   it("should set note updatedAt to current time when not provided and cascade it to workspace", async ({

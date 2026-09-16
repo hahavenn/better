@@ -9,6 +9,7 @@ import ApiHelper from "~~/tests/helpers/api/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
 import NotesHelper from "~~/tests/helpers/workspaces/values/notes/index.js";
+import NotesValuesHelper from "~~/tests/helpers/workspaces/values/notes/values/notesValues/index.js";
 
 describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
   let user: Awaited<ReturnType<typeof UsersHelper.register>>["user"];
@@ -407,6 +408,122 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":workspaceId")}`, () => {
     expect(createResponse.status).toBe(400);
     expect(createResponse.statusText).toBe(
       "Note's values must be NotesValues to create",
+    );
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
+  it("should create note with canBeComplete: true and completed values", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteToCreate = NotesHelper.createBaseData(workspaceId, {
+      canBeComplete: true,
+      name: ApiHelper.generate(),
+      values: [
+        {
+          ...NotesValuesHelper.createBaseData(null, {
+            complete: true,
+          }),
+          noteId: null,
+        },
+      ],
+    });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+    expect(createResponse.status).toBe(201);
+
+    const body: NotesCreateResponse = await createResponse.json();
+    const createdNote = body.success[0];
+    if (!createdNote) {
+      throw new Error("Note not created");
+    }
+
+    const note = await NotesHelper.getByIdFromDb(createdNote.id);
+    NotesHelper.expectToMatch(noteToCreate, note);
+  });
+
+  it("shouldn't create note without canBeComplete", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteName = ApiHelper.generate();
+    const { canBeComplete: _canBeComplete, ...noteWithoutCanBeComplete } =
+      NotesHelper.createBaseData(workspaceId, {
+        name: noteName,
+      });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteWithoutCanBeComplete,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note 'canBeComplete' must be boolean",
+    );
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
+  it("shouldn't create note with incorrect canBeComplete", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteName = ApiHelper.generate();
+    const noteToCreate = {
+      ...NotesHelper.createBaseData(workspaceId, {
+        name: noteName,
+      }),
+      canBeComplete: "_incorrect",
+    };
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note 'canBeComplete' must be boolean",
+    );
+
+    await NotesHelper.ensureNotInDb({
+      name: noteName,
+      workspaceId,
+    });
+  });
+
+  it("shouldn't create note with completed value when note's canBeComplete is false", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+
+    const noteName = ApiHelper.generate();
+    const noteToCreate = NotesHelper.createBaseData(workspaceId, {
+      canBeComplete: false,
+      name: noteName,
+      values: [
+        {
+          ...NotesValuesHelper.createBaseData(null, {
+            complete: true,
+          }),
+          noteId: null,
+        },
+      ],
+    });
+
+    const createResponse = await createNotes(workspaceId, [
+      noteToCreate,
+    ]);
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note value 'complete' can't be true when note's 'canBeComplete' is false",
     );
 
     await NotesHelper.ensureNotInDb({

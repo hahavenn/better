@@ -25,13 +25,13 @@ const createWorkspaceToCreate = (name: string): WorkspaceDataToCreate => ({
   values: [
     {
       afterId: null,
+      canBeComplete: false,
       createdAt: null,
       id: null,
       name: "Note",
       updatedAt: null,
       values: [
         {
-          canBeComplete: false,
           complete: false,
           createdAt: null,
           id: null,

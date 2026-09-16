@@ -23,16 +23,9 @@ export const notesValuesTable = sqliteTable("notesValues", {
   value: text().notNull(),
 
   /**
-   * Can note be complete.
-   * If yes - add complete state.
-   */
-  canBeComplete: integer({
-    mode: "boolean",
-  }).notNull(),
-  /**
    * Is note value completed
    *
-   * @default `false` if cannot be complete (`canBeComplete === false`)
+   * @default `false` if cannot be complete (`canBeComplete === false` on the related note)
    */
   complete: integer({
     mode: "boolean",

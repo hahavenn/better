@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
-import type { DbNotesSettings } from "~~/server/types/workspaces/settings/notes.js";
 
 import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 
@@ -64,7 +63,7 @@ describe("workspaces service getWithFilters", () => {
           progressBar: false,
           workspaceId: "workspace-id",
         },
-      ] satisfies DbNotesSettings[],
+      ],
     });
   });
 

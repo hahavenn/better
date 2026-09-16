@@ -23,7 +23,6 @@ const __createBaseNoteValue = (
   overrides: Partial<DbNoteValue> = {},
 ): DbNoteValue =>
   ({
-    canBeComplete: true,
     complete: false,
     createdAt: "2026-09-01T00:00:00.000Z",
     id: "note-value-id",

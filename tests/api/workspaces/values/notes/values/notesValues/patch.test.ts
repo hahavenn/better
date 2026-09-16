@@ -31,9 +31,14 @@ describe(
 
     async function createWorkspaceWithNoteValue(
       overrides?: Parameters<typeof NotesValuesHelper.createBaseData>[1],
+      noteOverrides?: Parameters<typeof NotesHelper.createOne>[2],
     ) {
       const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
-      const noteId = await NotesHelper.createOne(workspaceId, Cookie);
+      const noteId = await NotesHelper.createOne(
+        workspaceId,
+        Cookie,
+        noteOverrides,
+      );
       const noteValueId = await NotesValuesHelper.createOne(
         workspaceId,
         noteId,
@@ -76,45 +81,18 @@ describe(
       );
     });
 
-    it("should update note value canBeComplete", async ({ expect }) => {
-      const value = ApiHelper.generate();
-
-      const { noteId, noteValueId, workspaceId } =
-        await createWorkspaceWithNoteValue({
-          value,
-        });
-
-      const response = await NotesValuesHelper.patch(
-        workspaceId,
-        noteId,
-        noteValueId,
-        Cookie,
-        {
-          canBeComplete: true,
-        },
-      );
-
-      expect(response.status).toBe(204);
-
-      const noteValueAfter = await NotesValuesHelper.getByIdFromDb(noteValueId);
-
-      NotesValuesHelper.expectToMatch(
-        NotesValuesHelper.createBaseData(noteId, {
-          canBeComplete: true,
-          value,
-        }),
-        noteValueAfter,
-      );
-    });
-
     it("should update note value complete", async ({ expect }) => {
       const value = ApiHelper.generate();
 
       const { noteId, noteValueId, workspaceId } =
-        await createWorkspaceWithNoteValue({
-          canBeComplete: true,
-          value,
-        });
+        await createWorkspaceWithNoteValue(
+          {
+            value,
+          },
+          {
+            canBeComplete: true,
+          },
+        );
 
       const response = await NotesValuesHelper.patch(
         workspaceId,
@@ -132,7 +110,6 @@ describe(
 
       NotesValuesHelper.expectToMatch(
         NotesValuesHelper.createBaseData(noteId, {
-          canBeComplete: true,
           complete: true,
           value,
         }),
@@ -144,10 +121,11 @@ describe(
       expect,
     }) => {
       const { noteId, noteValueId, workspaceId } =
-        await createWorkspaceWithNoteValue();
+        await createWorkspaceWithNoteValue(undefined, {
+          canBeComplete: true,
+        });
 
       const toUpdate = {
-        canBeComplete: true,
         complete: true,
         value: ApiHelper.generate(),
       } satisfies NoteValueDataToUpdate;
@@ -170,7 +148,7 @@ describe(
       );
     });
 
-    it("should fail with complete: true when canBeComplete: false", async ({
+    it("should fail with complete: true when note's canBeComplete is false", async ({
       expect,
     }) => {
       const { noteId, noteValueId, workspaceId } =
@@ -190,7 +168,7 @@ describe(
 
       expect(response.status).toBe(400);
       expect(response.statusText).toBe(
-        "Note value 'complete' can't be true when 'canBeComplete' is false",
+        "Note value 'complete' can't be true when note's 'canBeComplete' is false",
       );
 
       const noteValueAfter = await NotesValuesHelper.getByIdFromDb(noteValueId);
@@ -239,32 +217,6 @@ describe(
       expect(response.status).toBe(400);
       expect(response.statusText).toBe(
         "Invalid input: expected object, received undefined",
-      );
-
-      const noteValueAfter = await NotesValuesHelper.getByIdFromDb(noteValueId);
-
-      expect(noteValueAfter).toStrictEqual(noteValueBefore);
-    });
-
-    it("should fail with non-boolean canBeComplete", async ({ expect }) => {
-      const { noteId, noteValueId, workspaceId } =
-        await createWorkspaceWithNoteValue();
-      const noteValueBefore =
-        await NotesValuesHelper.getByIdFromDb(noteValueId);
-
-      const response = await NotesValuesHelper.patch(
-        workspaceId,
-        noteId,
-        noteValueId,
-        Cookie,
-        {
-          canBeComplete: "_incorrect",
-        },
-      );
-
-      expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
-        "Note value 'canBeComplete' must be boolean",
       );
 
       const noteValueAfter = await NotesValuesHelper.getByIdFromDb(noteValueId);

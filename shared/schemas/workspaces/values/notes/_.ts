@@ -19,6 +19,8 @@ const NoteBaseSchema = z.strictObject({
     })
     .nullable(),
 
+  canBeComplete: z.boolean("Note 'canBeComplete' must be boolean"),
+
   workspaceId: WorkspaceIdSchema,
   afterId: NoteIdSchema.nullable(),
 

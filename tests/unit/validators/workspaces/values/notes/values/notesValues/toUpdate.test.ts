@@ -15,7 +15,6 @@ describe("NotesValuesValidator.toUpdate", () => {
 
   it("allows updating all updatable fields", () => {
     const toUpdate = {
-      canBeComplete: true,
       complete: false,
       type: "text",
       updatedAt: "2026-04-26T15:49:30.472Z",
@@ -70,18 +69,6 @@ describe("NotesValuesValidator.toUpdate", () => {
   it("returns error for empty update data", () => {
     expect(NotesValuesValidator.toUpdate({})).toStrictEqual({
       error: "No data to update",
-    });
-  });
-
-  it("returns error when 'complete' is true while 'canBeComplete' is false", () => {
-    expect(
-      NotesValuesValidator.toUpdate({
-        canBeComplete: false,
-        complete: true,
-      }),
-    ).toStrictEqual({
-      error:
-        "Note value 'complete' can't be true when 'canBeComplete' is false",
     });
   });
 });

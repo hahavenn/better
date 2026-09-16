@@ -18,7 +18,6 @@ const NoteValueBaseSchema = z.strictObject({
   }),
   value: z.string("Note 'value' must be string"),
 
-  canBeComplete: z.boolean("Note value 'canBeComplete' must be boolean"),
   complete: z.boolean("Note value 'complete' must be boolean"),
 
   noteId: NoteIdSchema,

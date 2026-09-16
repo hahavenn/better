@@ -24,12 +24,13 @@ const NoteToCreateSchema = z
   })
   .refine(
     (data) =>
-      !data.values.some(
-        (v) => v.canBeComplete === false && v.complete === true,
+      !(
+        data.canBeComplete === false &&
+        data.values.some((v) => v.complete === true)
       ),
     {
       error:
-        "Note value 'complete' can't be true when 'canBeComplete' is false",
+        "Note value 'complete' can't be true when note's 'canBeComplete' is false",
     },
   );
 export default NoteToCreateSchema;

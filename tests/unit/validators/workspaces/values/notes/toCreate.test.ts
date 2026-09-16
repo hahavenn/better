@@ -11,13 +11,13 @@ const createNoteToCreate = (
   noteValueOverrides: Partial<Record<string, unknown>> = {},
 ) => ({
   afterId: null,
+  canBeComplete: false,
   createdAt: null,
   id: null,
   name: "Note",
   updatedAt: null,
   values: [
     {
-      canBeComplete: false,
       complete: false,
       createdAt: null,
       id: null,
@@ -80,18 +80,53 @@ describe("NotesValidator.toCreate", () => {
     });
   });
 
-  it("returns error when note value 'complete' is true while 'canBeComplete' is false", () => {
+  it("returns error when note value 'complete' is true while note's 'canBeComplete' is false", () => {
     const note = createNoteToCreate(
       {},
       {
-        canBeComplete: false,
         complete: true,
       },
     );
 
     expect(NotesValidator.toCreate(note)).toStrictEqual({
       error:
-        "Note value 'complete' can't be true when 'canBeComplete' is false",
+        "Note value 'complete' can't be true when note's 'canBeComplete' is false",
+    });
+  });
+
+  it("allows note value 'complete' true when note's 'canBeComplete' is true", () => {
+    const note = createNoteToCreate(
+      {
+        canBeComplete: true,
+      },
+      {
+        complete: true,
+      },
+    );
+
+    expect(NotesValidator.toCreate(note)).toStrictEqual({
+      data: note,
+    });
+  });
+
+  it("returns error when note 'canBeComplete' is non-boolean", () => {
+    expect(
+      NotesValidator.toCreate(
+        createNoteToCreate({
+          canBeComplete: "_incorrect",
+        }),
+      ),
+    ).toStrictEqual({
+      error: "Note 'canBeComplete' must be boolean",
+    });
+  });
+
+  it("returns error when note is created without 'canBeComplete'", () => {
+    const { canBeComplete: _canBeComplete, ...noteWithoutCanBeComplete } =
+      createNoteToCreate();
+
+    expect(NotesValidator.toCreate(noteWithoutCanBeComplete)).toStrictEqual({
+      error: expect.any(String),
     });
   });
 

@@ -32,8 +32,6 @@ type NoteValueToCreate = Omit<
  * @param received - note value from database
  */
 export default function (expected: NoteValueToCreate, received: NoteValueBase) {
-  expect(received.canBeComplete).toBe(expected.canBeComplete);
-
   if (expected.createdAt === null) {
     expect(received.createdAt)._toBeISODate();
   } else {

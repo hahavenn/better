@@ -50,7 +50,6 @@ const __createBaseNoteValue = (
   overrides: Partial<NoteValueToPrepare> = {},
 ): NoteValueToPrepare =>
   ({
-    canBeComplete: true,
     complete: false,
     tempId: "temp-value",
     type: "text",
@@ -63,6 +62,7 @@ const __createBaseNote = (
 ): NoteToPrepare =>
   ({
     afterId: null,
+    canBeComplete: true,
     name: "note",
     tempId: "temp-note",
     values: [
@@ -104,7 +104,6 @@ describe("notes service prepareToCreate", () => {
 
     expect(notesValuesServiceMock.prepareToCreate).toHaveBeenCalledWith([
       {
-        canBeComplete: true,
         complete: false,
         noteId: note?.id,
         tempId: "temp-value",
@@ -114,7 +113,6 @@ describe("notes service prepareToCreate", () => {
     ]);
     expect(note?.values).toEqual([
       {
-        canBeComplete: true,
         complete: false,
         id: "value-id-0",
         noteId: note?.id,

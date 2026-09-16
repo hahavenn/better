@@ -8,9 +8,16 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import updateById from "~~/server/services/workspaces/values/notes/__updateById.js";
 
-const { notesRepositoryMock, workspacesRepositoryMock } = vi.hoisted(() => ({
+const {
+  notesRepositoryMock,
+  notesValuesRepositoryMock,
+  workspacesRepositoryMock,
+} = vi.hoisted(() => ({
   notesRepositoryMock: {
     updateById: vi.fn(),
+  },
+  notesValuesRepositoryMock: {
+    runResetCompleteByNoteIdTransaction: vi.fn(),
   },
   workspacesRepositoryMock: {
     runTouchByIdTransaction: vi.fn(),
@@ -20,6 +27,13 @@ const { notesRepositoryMock, workspacesRepositoryMock } = vi.hoisted(() => ({
 vi.mock("~~/server/repositories/workspaces/values/notes/index.js", () => ({
   default: notesRepositoryMock,
 }));
+
+vi.mock(
+  "~~/server/repositories/workspaces/values/notes/values/notesValues/index.js",
+  () => ({
+    default: notesValuesRepositoryMock,
+  }),
+);
 
 vi.mock("~~/server/repositories/workspaces/index.js", () => ({
   default: workspacesRepositoryMock,
@@ -123,5 +137,110 @@ describe("notes service updateById", () => {
     expect(result).toEqual({
       error,
     });
+  });
+
+  it("resets complete of all note's values when canBeComplete is updated to false", async () => {
+    notesRepositoryMock.updateById.mockResolvedValue({
+      data: {
+        success: true,
+      },
+    });
+    notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction.mockResolvedValue(
+      {
+        data: {
+          success: true,
+        },
+      },
+    );
+
+    const result = await updateById(
+      "note-id",
+      {
+        canBeComplete: false,
+      },
+      "workspace-id",
+    );
+
+    const call = notesRepositoryMock.updateById.mock.calls[0];
+    const passedToUpdate = call?.[1];
+    expect(passedToUpdate?.updatedAt).toMatch(ISO_DATETIME_REGEX);
+
+    const cascade = call?.[2];
+    expect(typeof cascade).toBe("function");
+
+    const tx = {} as Parameters<
+      typeof notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction
+    >[0];
+    await cascade?.(tx);
+
+    expect(
+      notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction,
+    ).toHaveBeenCalledTimes(1);
+    expect(
+      notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction,
+    ).toHaveBeenCalledWith(tx, "note-id", passedToUpdate?.updatedAt);
+
+    expect(result).toEqual({
+      data: {
+        success: true,
+      },
+    });
+  });
+
+  it("doesn't reset note's values when canBeComplete is not updated to false", async () => {
+    notesRepositoryMock.updateById.mockResolvedValue({
+      data: {
+        success: true,
+      },
+    });
+
+    await updateById(
+      "note-id",
+      {
+        name: "new name",
+      },
+      "workspace-id",
+    );
+
+    const cascade = notesRepositoryMock.updateById.mock.calls[0]?.[2];
+    const tx = {} as Parameters<
+      typeof notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction
+    >[0];
+    await cascade?.(tx);
+
+    expect(
+      notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("throws the reset error from the cascade when the reset transaction fails", async () => {
+    notesRepositoryMock.updateById.mockResolvedValue({
+      data: {
+        success: true,
+      },
+    });
+    const error = {
+      code: CustomError.codes.FATAL,
+      message: "Fatal",
+    };
+    notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction.mockResolvedValue(
+      {
+        error,
+      },
+    );
+
+    await updateById(
+      "note-id",
+      {
+        canBeComplete: false,
+      },
+      "workspace-id",
+    );
+
+    const cascade = notesRepositoryMock.updateById.mock.calls[0]?.[2];
+    const tx = {} as Parameters<
+      typeof notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction
+    >[0];
+    await expect(cascade?.(tx)).rejects.toEqual(error);
   });
 });

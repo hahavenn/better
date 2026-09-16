@@ -22,7 +22,6 @@ const __createBaseNoteValue = (
   overrides: Partial<NoteValueToPrepare> = {},
 ): NoteValueToPrepare =>
   ({
-    canBeComplete: true,
     complete: false,
     noteId: "note-id",
     tempId: "temp-value",
@@ -69,10 +68,6 @@ describe("notesValues service prepareToCreate", () => {
     expect(result.map((v) => v.noteId)).toEqual([
       "note-1",
       "note-2",
-    ]);
-    expect(result.map((v) => v.canBeComplete)).toEqual([
-      true,
-      true,
     ]);
     expect(result.map((v) => v.complete)).toEqual([
       false,

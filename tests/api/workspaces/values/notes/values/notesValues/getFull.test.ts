@@ -30,6 +30,7 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes values)`, () => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
     const noteId_1 = await NotesHelper.createOne(workspaceId, Cookie, {
+      canBeComplete: true,
       name: "Note_1",
     });
     const noteId_2 = await NotesHelper.createOne(workspaceId, Cookie, {
@@ -37,7 +38,6 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes values)`, () => {
     });
 
     const noteValueToCreate_1_1 = NotesValuesHelper.createBaseData(noteId_1, {
-      canBeComplete: true,
       complete: true,
       value: "Value_1_1",
     });

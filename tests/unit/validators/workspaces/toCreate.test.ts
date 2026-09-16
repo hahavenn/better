@@ -10,6 +10,7 @@ const CREATED_AT = "2026-09-01T00:00:00.000Z";
 
 const createWorkspaceToCreate = (
   overrides: Partial<Record<string, unknown>> = {},
+  noteOverrides: Partial<Record<string, unknown>> = {},
   noteValueOverrides: Partial<Record<string, unknown>> = {},
 ) => ({
   afterId: null,
@@ -26,13 +27,13 @@ const createWorkspaceToCreate = (
   values: [
     {
       afterId: null,
+      canBeComplete: false,
       createdAt: null,
       id: null,
       name: "Note",
       updatedAt: null,
       values: [
         {
-          canBeComplete: false,
           complete: false,
           createdAt: null,
           id: null,
@@ -44,6 +45,7 @@ const createWorkspaceToCreate = (
         },
       ],
       workspaceId: null,
+      ...noteOverrides,
     },
   ],
   ...overrides,
@@ -127,18 +129,34 @@ describe("WorkspacesValidator.toCreate", () => {
     });
   });
 
-  it("returns error when note value 'complete' is true while 'canBeComplete' is false", () => {
+  it("returns error when note value 'complete' is true while note's 'canBeComplete' is false", () => {
     const workspace = createWorkspaceToCreate(
       {},
+      {},
       {
-        canBeComplete: false,
         complete: true,
       },
     );
 
     expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
       error:
-        "Note value 'complete' can't be true when 'canBeComplete' is false",
+        "Note value 'complete' can't be true when note's 'canBeComplete' is false",
+    });
+  });
+
+  it("allows note value 'complete' true when note's 'canBeComplete' is true", () => {
+    const workspace = createWorkspaceToCreate(
+      {},
+      {
+        canBeComplete: true,
+      },
+      {
+        complete: true,
+      },
+    );
+
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      data: workspace,
     });
   });
 

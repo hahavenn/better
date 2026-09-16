@@ -19,12 +19,23 @@ describe("NotesValidator.toUpdate", () => {
   it("allows updating all updatable fields", () => {
     const toUpdate = {
       afterId: null,
+      canBeComplete: true,
       name: "Updated note",
       updatedAt: "2026-04-26T15:49:30.472Z",
     };
 
     expect(NotesValidator.toUpdate(NOTE_ID, toUpdate)).toStrictEqual({
       data: toUpdate,
+    });
+  });
+
+  it("returns error for non-boolean canBeComplete", () => {
+    expect(
+      NotesValidator.toUpdate(NOTE_ID, {
+        canBeComplete: "_incorrect",
+      }),
+    ).toStrictEqual({
+      error: "Note 'canBeComplete' must be boolean",
     });
   });
 

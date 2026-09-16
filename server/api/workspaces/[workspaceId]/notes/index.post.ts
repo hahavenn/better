@@ -27,6 +27,7 @@ defineRouteMeta({
           example: [
             {
               afterId: null,
+              canBeComplete: false,
               createdAt: null,
               id: null,
               name: "My awesome note",
@@ -34,7 +35,6 @@ defineRouteMeta({
               updatedAt: null,
               values: [
                 {
-                  canBeComplete: false,
                   complete: false,
                   createdAt: null,
                   id: null,

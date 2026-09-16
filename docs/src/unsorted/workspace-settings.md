@@ -34,6 +34,7 @@ erDiagram
     notes {
         text id PK
         text name "nullable"
+        integer canBeComplete "boolean"
         text workspaceId FK
         text afterId FK "nullable, self-reference"
     }
@@ -41,7 +42,6 @@ erDiagram
         text id PK
         text type "enum"
         text value
-        integer canBeComplete "boolean"
         integer complete "boolean"
         text noteId FK
     }
@@ -80,6 +80,7 @@ erDiagram
     notes {
         text id PK
         text name "nullable"
+        integer canBeComplete "boolean"
         text workspaceId FK
         text afterId FK "nullable, self-reference"
     }
@@ -87,7 +88,6 @@ erDiagram
         text id PK
         text type "enum"
         text value
-        integer canBeComplete "boolean"
         integer complete "boolean"
         text noteId FK
     }
