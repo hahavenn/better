@@ -572,5 +572,122 @@ describe(
 
       expect(noteValueAfter).toStrictEqual(noteValueBefore);
     });
+
+    it("should update note value with provided updatedAt and cascade it to the parent note and workspace", async ({
+      expect,
+    }) => {
+      const { noteId, noteValueId, workspaceId } =
+        await createWorkspaceWithNoteValue();
+
+      const updatedAt = "2026-04-26T15:49:30.472Z";
+      const response = await NotesValuesHelper.patch(
+        workspaceId,
+        noteId,
+        noteValueId,
+        Cookie,
+        {
+          updatedAt,
+          value: ApiHelper.generate(),
+        },
+      );
+
+      expect(response.status).toBe(204);
+
+      const noteValueAfter = await NotesValuesHelper.getByIdFromDb(noteValueId);
+      expect(noteValueAfter.updatedAt).toBe(updatedAt);
+
+      // One timestamp per operation cascades up the hierarchy
+      const note = await NotesHelper.getByIdFromDb(noteId);
+      const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+      expect(note.updatedAt).toBe(updatedAt);
+      expect(workspace.updatedAt).toBe(updatedAt);
+    });
+
+    it("should set updatedAt to current time when not provided and cascade it to the parent note and workspace", async ({
+      expect,
+    }) => {
+      const { noteId, noteValueId, workspaceId } =
+        await createWorkspaceWithNoteValue();
+
+      const noteValueBefore =
+        await NotesValuesHelper.getByIdFromDb(noteValueId);
+      const noteBefore = await NotesHelper.getByIdFromDb(noteId);
+
+      const response = await NotesValuesHelper.patch(
+        workspaceId,
+        noteId,
+        noteValueId,
+        Cookie,
+        {
+          value: ApiHelper.generate(),
+        },
+      );
+
+      expect(response.status).toBe(204);
+
+      const noteValueAfter = await NotesValuesHelper.getByIdFromDb(noteValueId);
+      expect(new Date(noteValueAfter.updatedAt).getTime()).toBeGreaterThan(
+        new Date(noteValueBefore.updatedAt).getTime(),
+      );
+
+      // The note, workspace and value share one timestamp per operation
+      const note = await NotesHelper.getByIdFromDb(noteId);
+      const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+      expect(note.updatedAt).toBe(noteValueAfter.updatedAt);
+      expect(workspace.updatedAt).toBe(noteValueAfter.updatedAt);
+      expect(note.updatedAt).not.toBe(noteBefore.updatedAt);
+    });
+
+    it("should fail with invalid updatedAt", async ({ expect }) => {
+      const { noteId, noteValueId, workspaceId } =
+        await createWorkspaceWithNoteValue();
+
+      const noteValueBefore =
+        await NotesValuesHelper.getByIdFromDb(noteValueId);
+
+      const response = await NotesValuesHelper.patch(
+        workspaceId,
+        noteId,
+        noteValueId,
+        Cookie,
+        {
+          updatedAt: "123",
+        },
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe(
+        "Note value's updatedAt property must be ISO date string",
+      );
+
+      const noteValueAfter = await NotesValuesHelper.getByIdFromDb(noteValueId);
+
+      expect(noteValueAfter).toStrictEqual(noteValueBefore);
+    });
+
+    it("should fail with forbidden createdAt property", async ({ expect }) => {
+      const { noteId, noteValueId, workspaceId } =
+        await createWorkspaceWithNoteValue();
+
+      const noteValueBefore =
+        await NotesValuesHelper.getByIdFromDb(noteValueId);
+
+      const response = await NotesValuesHelper.patch(
+        workspaceId,
+        noteId,
+        noteValueId,
+        Cookie,
+        {
+          createdAt: "2026-04-26T15:49:30.472Z",
+        },
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe('Unrecognized key: "createdAt"');
+
+      const noteValueAfter = await NotesValuesHelper.getByIdFromDb(noteValueId);
+
+      expect(noteValueAfter).toStrictEqual(noteValueBefore);
+    });
   },
 );

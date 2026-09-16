@@ -28,7 +28,9 @@ export default async function (
         .select()
         .from(notesTable)
         .leftJoin(notesValuesTable, eq(notesTable.id, notesValuesTable.noteId))
-        .where(eq(notesTable.workspaceId, workspaceId)),
+        .where(eq(notesTable.workspaceId, workspaceId))
+        // Values are displayed in creation order (new ones go last)
+        .orderBy(notesValuesTable.createdAt),
     );
 
     const notes: DbNoteWithValues[] = [];

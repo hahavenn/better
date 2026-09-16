@@ -22,5 +22,14 @@ const NoteValueBaseSchema = z.strictObject({
   complete: z.boolean("Note value 'complete' must be boolean"),
 
   noteId: NoteIdSchema,
+
+  createdAt: z.iso.datetime({
+    precision: 3,
+    error: "Note value's createdAt property must be ISO date string",
+  }),
+  updatedAt: z.iso.datetime({
+    precision: 3,
+    error: "Note value's updatedAt property must be ISO date string",
+  }),
 });
 export default NoteValueBaseSchema;

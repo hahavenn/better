@@ -97,8 +97,11 @@ export default defineEventHandler({
     const noteValueId = ensureCorrectNoteValueId(event);
     await ensureNoteHasNoteValue(noteValueId, noteId);
 
-    const noteValueDeleteResult =
-      await NotesValuesService.deleteById(noteValueId);
+    const noteValueDeleteResult = await NotesValuesService.deleteById(
+      noteValueId,
+      noteId,
+      workspaceId,
+    );
     if (noteValueDeleteResult.error) {
       throw createError({
         status:

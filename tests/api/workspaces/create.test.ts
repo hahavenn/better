@@ -287,6 +287,35 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       name,
     });
   });
+  it("shouldn't create workspace with createdAt without milliseconds", async ({
+    expect,
+  }) => {
+    const name = ApiHelper.generate();
+
+    const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      createdAt: "2026-04-26T15:49:30Z",
+      name,
+    });
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Workspace's createdAt property must be ISO date string",
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name,
+    });
+  });
   it("shouldn't create workspace with updatedAt but without createdAt", async ({
     expect,
   }) => {
@@ -354,6 +383,36 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     const toCreate = WorkspacesHelper.createBaseData(user.id, {
       name,
       updatedAt: "123",
+    });
+
+    const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+      body: JSON.stringify([
+        toCreate,
+      ]),
+      headers: {
+        Cookie,
+      },
+      method: "POST",
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Workspace's updatedAt property must be ISO date string",
+    );
+
+    await WorkspacesHelper.ensureNotInDb({
+      name,
+    });
+  });
+
+  it("shouldn't create workspace with updatedAt without milliseconds", async ({
+    expect,
+  }) => {
+    const name = ApiHelper.generate();
+
+    const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      name,
+      updatedAt: "2026-04-26T15:49:30Z",
     });
 
     const createResponse = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {

@@ -369,6 +369,33 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
     expect(workspaceAfter).toStrictEqual(workspaceBefore);
   });
+  it("should fail with updatedAt without milliseconds", async ({ expect }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+    const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+      {
+        body: JSON.stringify({
+          updatedAt: "2026-05-02T10:00:00Z",
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      },
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.statusText).toBe(
+      "Workspace's updatedAt property must be ISO date string",
+    );
+
+    const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+    expect(workspaceAfter).toStrictEqual(workspaceBefore);
+  });
 
   it("should update workspace with all allowed properties", async ({
     expect,

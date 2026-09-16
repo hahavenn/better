@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DbUser } from "~~/server/types/user.js";
 
+import {
+  ISO_DATETIME_REGEX,
+  UUID_V4_REGEX,
+} from "~~/shared/constants/regexes.js";
+
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import createUser from "~~/server/services/users/__createUser.js";
-
-const UUID_V4_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-
-const ISO_DATETIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 const { hashPasswordMock, usersRepositoryMock } = vi.hoisted(() => ({
   hashPasswordMock: vi.fn(),

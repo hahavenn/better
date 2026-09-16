@@ -6,10 +6,12 @@ import NoteValueToCreateSchema from "./values/toCreate";
 const NoteToCreateSchema = z
   .strictObject({
     ...NoteBaseSchema.shape,
+    createdAt: NoteBaseSchema.shape.createdAt.nullable(),
     id: z.null("Id of note to create must be null"),
 
     tempId: z.string().optional(),
 
+    updatedAt: NoteBaseSchema.shape.updatedAt.nullable(),
     values: z.array(
       z.strictObject({
         ...NoteValueToCreateSchema.shape,

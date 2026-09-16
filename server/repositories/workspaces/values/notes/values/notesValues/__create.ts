@@ -1,6 +1,7 @@
 import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
+import type { Transaction } from "~~/server/types/transaction.js";
 import type { DbNoteValue } from "~~/server/types/workspaces/values/notes/values/notesValues.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
@@ -15,8 +16,14 @@ import __runCreateMultipleTransaction from "./__runCreateMultipleTransaction.js"
  * Create notesValues
  *
  * @param toCreate - list of notesValues to create
+ * @param runCascadeUpdateTransaction - optional callback to cascade `updatedAt`
+ * up the hierarchy (e.g. touch the parent note and workspace) within the same
+ * transaction
  */
-export default async function (toCreate: DbNoteValue[]): RepositoryResult<{
+export default async function (
+  toCreate: DbNoteValue[],
+  runCascadeUpdateTransaction?: (tx: Transaction) => Promise<void>,
+): RepositoryResult<{
   success: true;
 }> {
   try {
@@ -28,6 +35,10 @@ export default async function (toCreate: DbNoteValue[]): RepositoryResult<{
         );
         if (createTransaction.error) {
           throw createTransaction.error;
+        }
+
+        if (runCascadeUpdateTransaction) {
+          await runCascadeUpdateTransaction(tx);
         }
       }),
     );

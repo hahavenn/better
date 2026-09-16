@@ -23,7 +23,7 @@ import NotesValuesService from "~~/server/services/workspaces/values/notes/value
 defineRouteMeta({
   openAPI: {
     description:
-      "Update note value by provided id, noteId and workspaceId.<br>All fields are optional - provide only fields to update.<br>Allowed fields: canBeComplete (boolean), complete (boolean), type (string), value (string).<br>'complete' can't be true when 'canBeComplete' is false.<br>Fields id and noteId cannot be updated.",
+      "Update note value by provided id, noteId and workspaceId.<br>All fields are optional - provide only fields to update.<br>Allowed fields: canBeComplete (boolean), complete (boolean), type (string), value (string), updatedAt (ISO date string).<br>'complete' can't be true when 'canBeComplete' is false.<br>Fields createdAt, id and noteId cannot be updated.",
     parameters: [
       {
         description: "Id of related workspace",
@@ -66,6 +66,7 @@ defineRouteMeta({
             canBeComplete: true,
             complete: true,
             type: "text",
+            updatedAt: "2026-04-26T15:49:30.472Z",
             value: "My updated note value",
           },
         },
@@ -147,6 +148,8 @@ export default defineEventHandler({
     const updateResult = await NotesValuesService.updateById(
       noteValueId,
       toUpdate,
+      noteId,
+      workspaceId,
     );
     if (updateResult.error) {
       throw createError({

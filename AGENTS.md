@@ -97,6 +97,12 @@ Code comments are written in **English** (regardless of the conversation languag
 - JSDoc comments must use proper JSDoc tags (`@description`, `@param`, `@return`, `@template`, etc.) instead of plain unstructured text — e.g. `@description` for the body, `@param <name> - <description>` per parameter, `@return` for the return value, `@template <Name> - <description>` per generic parameter
 - The short summary sentence stays above the tags; everything else goes under the corresponding tag
 
+### Timestamps
+
+- Entity timestamps (`createdAt` / `updatedAt`) are always ISO strings in the exact `new Date().toISOString()` format — `YYYY-MM-DDTHH:mm:ss.SSSZ`, always with milliseconds, always UTC (`Z`). No offset forms, no second-precision strings
+- Zod schemas must declare them via `z.iso.datetime({ precision: 3 }, ...)` — never without `precision: 3`
+- For format checks in tests use the shared constants from `shared/constants/regexes.ts` (`ISO_DATETIME_REGEX`, `UUID_V4_REGEX`) — do not declare local regex literals for these formats
+
 ### Entity key ordering
 
 Keys of entity objects (Drizzle table columns in `server/db/schemas/`, Zod schemas in `shared/schemas/`, entity maps/types) are grouped by meaning in this order:

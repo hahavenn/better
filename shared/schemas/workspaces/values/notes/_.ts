@@ -21,5 +21,14 @@ const NoteBaseSchema = z.strictObject({
 
   workspaceId: WorkspaceIdSchema,
   afterId: NoteIdSchema.nullable(),
+
+  createdAt: z.iso.datetime({
+    precision: 3,
+    error: "Note's createdAt property must be ISO date string",
+  }),
+  updatedAt: z.iso.datetime({
+    precision: 3,
+    error: "Note's updatedAt property must be ISO date string",
+  }),
 });
 export default NoteBaseSchema;

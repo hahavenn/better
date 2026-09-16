@@ -26,15 +26,19 @@ const createWorkspaceToCreate = (
   values: [
     {
       afterId: null,
+      createdAt: null,
       id: null,
       name: "Note",
+      updatedAt: null,
       values: [
         {
           canBeComplete: false,
           complete: false,
+          createdAt: null,
           id: null,
           noteId: null,
           type: NOTES_VALUES_TYPES.TEXT,
+          updatedAt: null,
           value: "Note value",
           ...noteValueOverrides,
         },

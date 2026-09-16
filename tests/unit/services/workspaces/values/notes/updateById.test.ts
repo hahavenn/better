@@ -2,13 +2,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { NoteDataToUpdate } from "~~/shared/types/workspaces/values/notes/index.js";
 
+import { ISO_DATETIME_REGEX } from "~~/shared/constants/regexes.js";
+
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import updateById from "~~/server/services/workspaces/values/notes/__updateById.js";
 
-const { notesRepositoryMock } = vi.hoisted(() => ({
+const { notesRepositoryMock, workspacesRepositoryMock } = vi.hoisted(() => ({
   notesRepositoryMock: {
     updateById: vi.fn(),
+  },
+  workspacesRepositoryMock: {
+    runTouchByIdTransaction: vi.fn(),
   },
 }));
 
@@ -16,12 +21,16 @@ vi.mock("~~/server/repositories/workspaces/values/notes/index.js", () => ({
   default: notesRepositoryMock,
 }));
 
+vi.mock("~~/server/repositories/workspaces/index.js", () => ({
+  default: workspacesRepositoryMock,
+}));
+
 describe("notes service updateById", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("delegates noteId and toUpdate to repository as is and passes data through", async () => {
+  it("sets updatedAt to current time when not provided and cascades it to the parent workspace", async () => {
     const data = {
       success: true,
     };
@@ -34,15 +43,63 @@ describe("notes service updateById", () => {
       name: "new name",
     };
 
-    const result = await updateById("note-id", toUpdate);
+    const result = await updateById("note-id", toUpdate, "workspace-id");
 
-    expect(notesRepositoryMock.updateById).toHaveBeenCalledWith(
-      "note-id",
-      toUpdate,
-    );
+    const call = notesRepositoryMock.updateById.mock.calls[0];
+    const passedToUpdate = call?.[1];
+    expect(passedToUpdate?.updatedAt).toMatch(ISO_DATETIME_REGEX);
+
+    // The cascade callback touches the workspace with the same timestamp
+    const cascade = call?.[2];
+    expect(typeof cascade).toBe("function");
+
+    const tx = {} as Parameters<
+      typeof workspacesRepositoryMock.runTouchByIdTransaction
+    >[0];
+    await cascade?.(tx);
+
+    expect(
+      workspacesRepositoryMock.runTouchByIdTransaction,
+    ).toHaveBeenCalledTimes(1);
+    expect(
+      workspacesRepositoryMock.runTouchByIdTransaction,
+    ).toHaveBeenCalledWith(tx, "workspace-id", passedToUpdate?.updatedAt);
+
     expect(notesRepositoryMock.updateById).toHaveBeenCalledTimes(1);
     expect(result).toEqual({
       data,
+    });
+  });
+
+  it("keeps provided updatedAt and cascades it to the parent workspace", async () => {
+    notesRepositoryMock.updateById.mockResolvedValue({
+      data: {
+        success: true,
+      },
+    });
+
+    const updatedAt = "2026-01-01T00:00:00.000Z";
+    const result = await updateById(
+      "note-id",
+      {
+        name: "new name",
+        updatedAt,
+      },
+      "workspace-id",
+    );
+
+    expect(notesRepositoryMock.updateById).toHaveBeenCalledWith(
+      "note-id",
+      {
+        name: "new name",
+        updatedAt,
+      },
+      expect.any(Function),
+    );
+    expect(result).toEqual({
+      data: {
+        success: true,
+      },
     });
   });
 
@@ -55,9 +112,13 @@ describe("notes service updateById", () => {
       error,
     });
 
-    const result = await updateById("note-id", {
-      name: "new name",
-    });
+    const result = await updateById(
+      "note-id",
+      {
+        name: "new name",
+      },
+      "workspace-id",
+    );
 
     expect(result).toEqual({
       error,

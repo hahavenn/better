@@ -19,8 +19,10 @@ import getNotesByWorkspaceId from "~~/server/repositories/workspaces/values/note
 function __createBaseNote(overrides: Partial<DbNote> = {}): DbNote {
   return {
     afterId: null,
+    createdAt: "2026-09-01T00:00:00.000Z",
     id: "note-id",
     name: "Note",
+    updatedAt: "2026-09-01T00:00:00.000Z",
     workspaceId: "workspace-id",
     ...overrides,
   } as DbNote;
@@ -35,13 +37,16 @@ describe("notes repository getByWorkspaceId", () => {
     dbMock.select.mockImplementation(() => ({
       from: () => ({
         leftJoin: () => ({
-          where: () =>
-            Promise.resolve([
-              {
-                notes: __createBaseNote(),
-                notesValues: null,
-              },
-            ]),
+          where: () => ({
+            // Values are ordered by createdAt (ascending)
+            orderBy: () =>
+              Promise.resolve([
+                {
+                  notes: __createBaseNote(),
+                  notesValues: null,
+                },
+              ]),
+          }),
         }),
       }),
     }));
@@ -55,7 +60,9 @@ describe("notes repository getByWorkspaceId", () => {
     dbMock.select.mockImplementation(() => ({
       from: () => ({
         leftJoin: () => ({
-          where: () => Promise.reject(customError),
+          where: () => ({
+            orderBy: () => Promise.reject(customError),
+          }),
         }),
       }),
     }));
@@ -72,7 +79,9 @@ describe("notes repository getByWorkspaceId", () => {
     dbMock.select.mockImplementation(() => ({
       from: () => ({
         leftJoin: () => ({
-          where: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
+          where: () => ({
+            orderBy: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
+          }),
         }),
       }),
     }));
@@ -92,7 +101,10 @@ describe("notes repository getByWorkspaceId", () => {
     dbMock.select.mockImplementation(() => ({
       from: () => ({
         leftJoin: () => ({
-          where: () => Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
+          where: () => ({
+            orderBy: () =>
+              Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
+          }),
         }),
       }),
     }));
@@ -115,7 +127,9 @@ describe("notes repository getByWorkspaceId", () => {
     dbMock.select.mockImplementation(() => ({
       from: () => ({
         leftJoin: () => ({
-          where: () => Promise.reject(plainError),
+          where: () => ({
+            orderBy: () => Promise.reject(plainError),
+          }),
         }),
       }),
     }));

@@ -30,11 +30,13 @@ const UserSchema = z.strictObject({
       error: `Max password length is ${MAX_PASSWORD_LENGTH}`,
     }),
 
-  createdAt: z.iso.datetime(
-    "User's createdAt property must be ISO date string",
-  ),
-  updatedAt: z.iso.datetime(
-    "User's updatedAt property must be ISO date string",
-  ),
+  createdAt: z.iso.datetime({
+    precision: 3,
+    error: "User's createdAt property must be ISO date string",
+  }),
+  updatedAt: z.iso.datetime({
+    precision: 3,
+    error: "User's updatedAt property must be ISO date string",
+  }),
 });
 export default UserSchema;

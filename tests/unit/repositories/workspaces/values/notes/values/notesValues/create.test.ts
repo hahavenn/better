@@ -34,9 +34,11 @@ const __createBaseNoteValue = (
   ({
     canBeComplete: true,
     complete: false,
+    createdAt: "2026-09-01T00:00:00.000Z",
     id: "note-value-id",
     noteId: "note-id",
     type: "text",
+    updatedAt: "2026-09-01T00:00:00.000Z",
     value: "value",
     ...overrides,
   }) as DbNoteValue;

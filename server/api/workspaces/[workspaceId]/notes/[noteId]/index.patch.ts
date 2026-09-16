@@ -21,7 +21,7 @@ import NotesService from "~~/server/services/workspaces/values/notes/index.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Update note by provided id and workspaceId.<br>All fields are optional - provide only fields to update.<br>Allowed fields: afterId (uuid v4 | null), name (string, max 100 | null).<br>Fields id and workspaceId cannot be updated.",
+      "Update note by provided id and workspaceId.<br>All fields are optional - provide only fields to update.<br>Allowed fields: afterId (uuid v4 | null), name (string, max 100 | null), updatedAt (ISO date string).<br>Fields createdAt, id and workspaceId cannot be updated.",
     parameters: [
       {
         description: "Id of related workspace",
@@ -52,6 +52,7 @@ defineRouteMeta({
           example: {
             afterId: null,
             name: "My new note name",
+            updatedAt: "2026-04-26T15:49:30.472Z",
           },
         },
       },
@@ -107,7 +108,11 @@ export default defineEventHandler({
     }
     const toUpdate = updateNoteDataValidation.data;
 
-    const updateResult = await NotesService.updateById(noteId, toUpdate);
+    const updateResult = await NotesService.updateById(
+      noteId,
+      toUpdate,
+      workspaceId,
+    );
     if (updateResult.error) {
       throw createError({
         status: updateResult.error.code === CustomError.codes.RETRY ? 503 : 500,

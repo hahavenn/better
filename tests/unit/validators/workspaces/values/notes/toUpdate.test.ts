@@ -20,6 +20,7 @@ describe("NotesValidator.toUpdate", () => {
     const toUpdate = {
       afterId: null,
       name: "Updated note",
+      updatedAt: "2026-04-26T15:49:30.472Z",
     };
 
     expect(NotesValidator.toUpdate(NOTE_ID, toUpdate)).toStrictEqual({
@@ -34,6 +35,26 @@ describe("NotesValidator.toUpdate", () => {
       }),
     ).toStrictEqual({
       error: expect.any(String),
+    });
+  });
+
+  it("returns error for invalid updatedAt", () => {
+    expect(
+      NotesValidator.toUpdate(NOTE_ID, {
+        updatedAt: "123",
+      }),
+    ).toStrictEqual({
+      error: "Note's updatedAt property must be ISO date string",
+    });
+  });
+
+  it("returns error for forbidden createdAt property", () => {
+    expect(
+      NotesValidator.toUpdate(NOTE_ID, {
+        createdAt: "2026-04-26T15:49:30.472Z",
+      }),
+    ).toStrictEqual({
+      error: 'Unrecognized key: "createdAt"',
     });
   });
 

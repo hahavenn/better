@@ -19,8 +19,10 @@ import getNoteById from "~~/server/repositories/workspaces/values/notes/__getByI
 function __createBaseNote(): DbNote {
   return {
     afterId: null,
+    createdAt: "2026-09-01T00:00:00.000Z",
     id: "note-id",
     name: "Note",
+    updatedAt: "2026-09-01T00:00:00.000Z",
     workspaceId: "workspace-id",
   } as DbNote;
 }

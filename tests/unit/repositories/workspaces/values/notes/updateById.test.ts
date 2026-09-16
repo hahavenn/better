@@ -11,17 +11,29 @@ import {
 
 import updateNoteById from "~~/server/repositories/workspaces/values/notes/__updateById.js";
 
+// Mock of the `tx.update` builder inside the transaction: tests override
+// its implementation to simulate specific failures
+const updateMock = vi.fn();
+
 describe("notes repository updateById", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
     // Default "successful" update: `where()` resolves to nothing.
     // Tests override this to simulate specific failures
-    dbMock.update.mockImplementation(() => ({
+    updateMock.mockImplementation(() => ({
       set: () => ({
         where: () => Promise.resolve(undefined),
       }),
     }));
+
+    const tx = {
+      update: updateMock,
+    };
+
+    dbMock.transaction.mockImplementation(
+      (callback: (tx: unknown) => Promise<unknown>) => callback(tx),
+    );
   });
 
   it("returns CustomError as is when thrown inside update chain", async () => {
@@ -29,7 +41,7 @@ describe("notes repository updateById", () => {
       code: CustomError.codes.RETRY,
       message: "Custom failure",
     });
-    dbMock.update.mockImplementation(() => ({
+    updateMock.mockImplementation(() => ({
       set: () => ({
         where: () => Promise.reject(customError),
       }),
@@ -46,7 +58,7 @@ describe("notes repository updateById", () => {
   });
 
   it("returns retry error on SQLITE_BUSY", async () => {
-    dbMock.update.mockImplementation(() => ({
+    updateMock.mockImplementation(() => ({
       set: () => ({
         where: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
       }),
@@ -66,7 +78,7 @@ describe("notes repository updateById", () => {
   });
 
   it("logs and returns fatal error on other sqlite error codes", async () => {
-    dbMock.update.mockImplementation(() => ({
+    updateMock.mockImplementation(() => ({
       set: () => ({
         where: () => Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
       }),
@@ -89,7 +101,7 @@ describe("notes repository updateById", () => {
 
   it("logs and returns fatal error on non-sqlite error", async () => {
     const plainError = new Error("unexpected failure");
-    dbMock.update.mockImplementation(() => ({
+    updateMock.mockImplementation(() => ({
       set: () => ({
         where: () => Promise.reject(plainError),
       }),

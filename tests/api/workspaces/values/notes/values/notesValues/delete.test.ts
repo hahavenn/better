@@ -228,5 +228,34 @@ describe(
 
       expect(noteValueAfter).toStrictEqual(noteValueBefore);
     });
+
+    it("should cascade updatedAt to the parent note and workspace", async ({
+      expect,
+    }) => {
+      const { noteId, noteValueId, workspaceId } =
+        await createWorkspaceWithNoteValue();
+
+      const noteBefore = await NotesHelper.getByIdFromDb(noteId);
+      const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+      const response = await NotesValuesHelper.delete(
+        workspaceId,
+        noteId,
+        noteValueId,
+        Cookie,
+      );
+
+      expect(response.status).toBe(204);
+
+      // No request body on delete: the cascade timestamp is the current time.
+      // The note and workspace share one timestamp per operation
+      const noteAfter = await NotesHelper.getByIdFromDb(noteId);
+      const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
+      expect(new Date(noteAfter.updatedAt).getTime()).toBeGreaterThan(
+        new Date(noteBefore.updatedAt).getTime(),
+      );
+      expect(workspaceAfter.updatedAt).toBe(noteAfter.updatedAt);
+      expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
+    });
   },
 );

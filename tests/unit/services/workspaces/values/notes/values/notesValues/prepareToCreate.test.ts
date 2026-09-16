@@ -2,13 +2,20 @@ import { describe, expect, it } from "vitest";
 
 import type { DbNoteValue } from "~~/server/types/workspaces/values/notes/values/notesValues.js";
 
+import {
+  ISO_DATETIME_REGEX,
+  UUID_V4_REGEX,
+} from "~~/shared/constants/regexes.js";
+
 import prepareToCreate from "~~/server/services/workspaces/values/notes/values/notesValues/__prepareToCreate.js";
 
-const UUID_V4_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-
-type NoteValueToPrepare = Omit<DbNoteValue, "id"> & {
+type NoteValueToPrepare = Omit<
+  DbNoteValue,
+  "id" | "createdAt" | "updatedAt"
+> & {
   tempId?: string | undefined;
+  createdAt?: string | null;
+  updatedAt?: string | null;
 };
 
 const __createBaseNoteValue = (
@@ -85,5 +92,67 @@ describe("notesValues service prepareToCreate", () => {
     ]);
 
     expect(new Set(result.map((v) => v.id)).size).toBe(3);
+  });
+
+  it("generates ISO timestamps and sets updatedAt to createdAt when not provided", () => {
+    const result = prepareToCreate([
+      __createBaseNoteValue(),
+    ]);
+
+    expect(result[0]?.createdAt).toMatch(ISO_DATETIME_REGEX);
+    expect(result[0]?.updatedAt).toBe(result[0]?.createdAt);
+  });
+
+  it("generates monotonic (strictly ascending) timestamps within one call", () => {
+    const result = prepareToCreate([
+      __createBaseNoteValue(),
+      __createBaseNoteValue(),
+      __createBaseNoteValue(),
+    ]);
+
+    const timestamps = result.map((v) => Date.parse(v.createdAt));
+    expect(
+      timestamps[0] !== undefined &&
+        timestamps[1] !== undefined &&
+        timestamps[2] !== undefined &&
+        timestamps[0] < timestamps[1] &&
+        timestamps[1] < timestamps[2],
+    ).toBe(true);
+  });
+
+  it("keeps client-provided timestamps as is without adjusting them", () => {
+    const createdAt = "2026-01-01T00:00:00.000Z";
+    const updatedAt = "2026-01-02T00:00:00.000Z";
+
+    const result = prepareToCreate([
+      __createBaseNoteValue({
+        createdAt,
+        updatedAt,
+      }),
+      __createBaseNoteValue({
+        // Equal to the previous one: the client is responsible for
+        // uniqueness of its timestamps (they are not adjusted)
+        createdAt,
+        updatedAt,
+      }),
+    ]);
+
+    expect(result[0]?.createdAt).toBe(createdAt);
+    expect(result[0]?.updatedAt).toBe(updatedAt);
+    expect(result[1]?.createdAt).toBe(createdAt);
+    expect(result[1]?.updatedAt).toBe(updatedAt);
+  });
+
+  it("sets updatedAt to createdAt when only createdAt is provided", () => {
+    const createdAt = "2026-01-01T00:00:00.000Z";
+
+    const result = prepareToCreate([
+      __createBaseNoteValue({
+        createdAt,
+      }),
+    ]);
+
+    expect(result[0]?.createdAt).toBe(createdAt);
+    expect(result[0]?.updatedAt).toBe(createdAt);
   });
 });

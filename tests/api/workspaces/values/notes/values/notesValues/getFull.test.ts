@@ -155,4 +155,91 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes values)`, () => {
     }
     NotesValuesHelper.expectToMatch(noteValueToCreate, noteValue);
   });
+
+  it("should return note-values ordered by createdAt (new ones last)", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
+
+    // Deterministic ascending client-provided timestamps (server-generated
+    // ones are covered by prepareToCreate unit tests)
+    await NotesValuesHelper.createOne(workspaceId, noteId, Cookie, {
+      createdAt: "2026-04-26T15:49:30.472Z",
+      value: "Value_1",
+    });
+    await NotesValuesHelper.createOne(workspaceId, noteId, Cookie, {
+      createdAt: "2026-04-26T15:49:30.500Z",
+      value: "Value_2",
+    });
+    await NotesValuesHelper.createOne(workspaceId, noteId, Cookie, {
+      createdAt: "2026-04-26T15:49:30.900Z",
+      value: "Value_3",
+    });
+
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.GET_FULL(workspaceId),
+      {
+        headers: {
+          Cookie,
+        },
+        method: "GET",
+      },
+    );
+
+    const body: WorkspacesGetFullResponse = await response.json();
+    expect(response.status).toBe(200);
+
+    const note = body.values.find((n) => n.id === noteId);
+    if (!note) {
+      throw new Error("Note not found in workspace values");
+    }
+
+    // Values come in creation order: new ones go last
+    expect(note.values.map((nv) => nv.value)).toEqual([
+      "Value_1",
+      "Value_2",
+      "Value_3",
+    ]);
+  });
+
+  it("should place a value with server-generated createdAt after values with older client-provided ones", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
+
+    // An old client-provided timestamp goes first, the server-generated one
+    // (current time) goes last
+    await NotesValuesHelper.createOne(workspaceId, noteId, Cookie, {
+      createdAt: "2020-01-01T00:00:00.000Z",
+      value: "Value_old",
+    });
+    await NotesValuesHelper.createOne(workspaceId, noteId, Cookie, {
+      value: "Value_new",
+    });
+
+    const response = await ApiHelper.fetch(
+      WORKSPACES_ENDPOINTS.GET_FULL(workspaceId),
+      {
+        headers: {
+          Cookie,
+        },
+        method: "GET",
+      },
+    );
+
+    const body: WorkspacesGetFullResponse = await response.json();
+    expect(response.status).toBe(200);
+
+    const note = body.values.find((n) => n.id === noteId);
+    if (!note) {
+      throw new Error("Note not found in workspace values");
+    }
+
+    expect(note.values.map((nv) => nv.value)).toEqual([
+      "Value_old",
+      "Value_new",
+    ]);
+  });
 });

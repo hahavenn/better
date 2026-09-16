@@ -47,11 +47,13 @@ const WorkspaceBaseSchema = z.strictObject({
     })
     .nullable(),
 
-  createdAt: z.iso.datetime(
-    "Workspace's createdAt property must be ISO date string",
-  ),
-  updatedAt: z.iso.datetime(
-    "Workspace's updatedAt property must be ISO date string",
-  ),
+  createdAt: z.iso.datetime({
+    precision: 3,
+    error: "Workspace's createdAt property must be ISO date string",
+  }),
+  updatedAt: z.iso.datetime({
+    precision: 3,
+    error: "Workspace's updatedAt property must be ISO date string",
+  }),
 });
 export default WorkspaceBaseSchema;

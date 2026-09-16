@@ -18,6 +18,12 @@ export default function (toCreate: unknown): ValidatorResult<NoteDataToCreate> {
     };
   }
 
+  if (parsed.data.updatedAt !== null && parsed.data.createdAt === null) {
+    return {
+      error: "Cannot specify updatedAt without createdAt",
+    };
+  }
+
   return {
     data: parsed.data,
   };

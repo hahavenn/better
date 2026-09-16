@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
 import type { WorkspaceDataToUpdate } from "~~/shared/types/workspaces/core.js";
 
+import { ISO_DATETIME_REGEX } from "~~/shared/constants/regexes.js";
+
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import updateById from "~~/server/services/workspaces/__updateById.js";
-
-const ISO_DATETIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 // A workspace type without registered settings. The type value is not part
 // of the current WORKSPACE_TYPES enum, so a widening cast is required

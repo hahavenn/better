@@ -18,6 +18,7 @@ describe("NotesValuesValidator.toUpdate", () => {
       canBeComplete: true,
       complete: false,
       type: "text",
+      updatedAt: "2026-04-26T15:49:30.472Z",
       value: "Updated value",
     };
 
@@ -33,6 +34,26 @@ describe("NotesValuesValidator.toUpdate", () => {
       }),
     ).toStrictEqual({
       error: expect.any(String),
+    });
+  });
+
+  it("returns error for invalid updatedAt", () => {
+    expect(
+      NotesValuesValidator.toUpdate({
+        updatedAt: "123",
+      }),
+    ).toStrictEqual({
+      error: "Note value's updatedAt property must be ISO date string",
+    });
+  });
+
+  it("returns error for forbidden createdAt property", () => {
+    expect(
+      NotesValuesValidator.toUpdate({
+        createdAt: "2026-04-26T15:49:30.472Z",
+      }),
+    ).toStrictEqual({
+      error: 'Unrecognized key: "createdAt"',
     });
   });
 

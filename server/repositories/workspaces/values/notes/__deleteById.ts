@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
+import type { Transaction } from "~~/server/types/transaction.js";
 import type { DbNote } from "~~/server/types/workspaces/values/notes/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
@@ -18,8 +19,13 @@ import NotesValuesRepository from "./values/notesValues/index.js";
  * Delete note and all relative data by provided `noteId`
  *
  * @param noteId id of note to delete
+ * @param runCascadeUpdateTransaction - optional callback to cascade `updatedAt`
+ * up the hierarchy (e.g. touch the parent workspace) within the same transaction
  */
-export default async function (noteId: DbNote["id"]): RepositoryResult<{
+export default async function (
+  noteId: DbNote["id"],
+  runCascadeUpdateTransaction?: (tx: Transaction) => Promise<void>,
+): RepositoryResult<{
   success: true;
 }> {
   try {
@@ -59,6 +65,10 @@ export default async function (noteId: DbNote["id"]): RepositoryResult<{
           .where(eq(notesTable.afterId, deletedData.id));
 
         await tx.delete(notesTable).where(eq(notesTable.id, noteId));
+
+        if (runCascadeUpdateTransaction) {
+          await runCascadeUpdateTransaction(tx);
+        }
       }),
     );
 

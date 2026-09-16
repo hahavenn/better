@@ -210,4 +210,28 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
 
     expect(noteAfter).toStrictEqual(noteBefore);
   });
+
+  it("should cascade updatedAt to workspace", async ({ expect }) => {
+    const noteBefore = await createWorkspaceWithNote();
+
+    const workspaceBefore = await WorkspacesHelper.getByIdFromDb(
+      noteBefore.workspaceId,
+    );
+
+    const response = await NotesHelper.delete(
+      noteBefore.workspaceId,
+      noteBefore.id,
+      Cookie,
+    );
+
+    expect(response.status).toBe(204);
+
+    // No request body on delete: the cascade timestamp is the current time
+    const workspaceAfter = await WorkspacesHelper.getByIdFromDb(
+      noteBefore.workspaceId,
+    );
+    expect(new Date(workspaceAfter.updatedAt).getTime()).toBeGreaterThan(
+      new Date(workspaceBefore.updatedAt).getTime(),
+    );
+  });
 });

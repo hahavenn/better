@@ -905,4 +905,300 @@ describe(`POST ${NOTES_VALUES_ENDPOINTS.CREATE(":workspaceId", ":noteId")}`, () 
       value: noteValueToCreate.value,
     });
   });
+
+  it("should create note-value with client-provided createdAt and updatedAt", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
+
+    const createdAt = "2026-04-26T15:49:30.472Z";
+    const updatedAt = "2026-04-26T15:49:31.000Z";
+    const noteValueToCreate = NotesValuesHelper.createBaseData(noteId, {
+      createdAt,
+      updatedAt,
+      value: ApiHelper.generate(),
+    });
+
+    const createResponse = await NotesValuesHelper.create(
+      workspaceId,
+      noteId,
+      Cookie,
+      [
+        noteValueToCreate,
+      ],
+    );
+
+    expect(createResponse.status).toBe(201);
+
+    const body: NotesValuesCreateResponse = await createResponse.json();
+    const createdNoteValue = body.success[0];
+    if (!createdNoteValue) {
+      throw new Error("Note value not created");
+    }
+
+    const noteValue = await NotesValuesHelper.getByIdFromDb(
+      createdNoteValue.id,
+    );
+    expect(noteValue.createdAt).toBe(createdAt);
+    expect(noteValue.updatedAt).toBe(updatedAt);
+  });
+
+  it("should set updatedAt to createdAt when only createdAt provided", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
+
+    const createdAt = "2026-04-26T15:49:30.472Z";
+    const noteValueToCreate = NotesValuesHelper.createBaseData(noteId, {
+      createdAt,
+      value: ApiHelper.generate(),
+    });
+
+    const createResponse = await NotesValuesHelper.create(
+      workspaceId,
+      noteId,
+      Cookie,
+      [
+        noteValueToCreate,
+      ],
+    );
+
+    expect(createResponse.status).toBe(201);
+
+    const body: NotesValuesCreateResponse = await createResponse.json();
+    const createdNoteValue = body.success[0];
+    if (!createdNoteValue) {
+      throw new Error("Note value not created");
+    }
+
+    const noteValue = await NotesValuesHelper.getByIdFromDb(
+      createdNoteValue.id,
+    );
+    expect(noteValue.createdAt).toBe(createdAt);
+    expect(noteValue.updatedAt).toBe(createdAt);
+  });
+
+  it("shouldn't create note-value with invalid createdAt", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
+
+    const value = ApiHelper.generate();
+    const noteValueToCreate = NotesValuesHelper.createBaseData(noteId, {
+      createdAt: "123",
+      value,
+    });
+
+    const createResponse = await ApiHelper.fetch(
+      NOTES_VALUES_ENDPOINTS.CREATE(workspaceId, noteId),
+      {
+        body: JSON.stringify([
+          noteValueToCreate,
+        ]),
+        headers: {
+          Cookie,
+        },
+        method: "POST",
+      },
+    );
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note value's createdAt property must be ISO date string",
+    );
+
+    await NotesValuesHelper.ensureNotInDb({
+      noteId,
+      value,
+    });
+  });
+
+  it("shouldn't create note-value with createdAt without milliseconds", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
+
+    const value = ApiHelper.generate();
+    const noteValueToCreate = NotesValuesHelper.createBaseData(noteId, {
+      createdAt: "2026-04-26T15:49:30Z",
+      value,
+    });
+
+    const createResponse = await ApiHelper.fetch(
+      NOTES_VALUES_ENDPOINTS.CREATE(workspaceId, noteId),
+      {
+        body: JSON.stringify([
+          noteValueToCreate,
+        ]),
+        headers: {
+          Cookie,
+        },
+        method: "POST",
+      },
+    );
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note value's createdAt property must be ISO date string",
+    );
+
+    await NotesValuesHelper.ensureNotInDb({
+      noteId,
+      value,
+    });
+  });
+
+  it("shouldn't create note-value with invalid updatedAt", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
+
+    const value = ApiHelper.generate();
+    const noteValueToCreate = NotesValuesHelper.createBaseData(noteId, {
+      createdAt: "2026-04-26T15:49:30.472Z",
+      updatedAt: "123",
+      value,
+    });
+
+    const createResponse = await ApiHelper.fetch(
+      NOTES_VALUES_ENDPOINTS.CREATE(workspaceId, noteId),
+      {
+        body: JSON.stringify([
+          noteValueToCreate,
+        ]),
+        headers: {
+          Cookie,
+        },
+        method: "POST",
+      },
+    );
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note value's updatedAt property must be ISO date string",
+    );
+
+    await NotesValuesHelper.ensureNotInDb({
+      noteId,
+      value,
+    });
+  });
+
+  it("shouldn't create note-value with updatedAt without milliseconds", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
+
+    const value = ApiHelper.generate();
+    const noteValueToCreate = NotesValuesHelper.createBaseData(noteId, {
+      createdAt: "2026-04-26T15:49:30.472Z",
+      updatedAt: "2026-04-26T15:49:30Z",
+      value,
+    });
+
+    const createResponse = await ApiHelper.fetch(
+      NOTES_VALUES_ENDPOINTS.CREATE(workspaceId, noteId),
+      {
+        body: JSON.stringify([
+          noteValueToCreate,
+        ]),
+        headers: {
+          Cookie,
+        },
+        method: "POST",
+      },
+    );
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Note value's updatedAt property must be ISO date string",
+    );
+
+    await NotesValuesHelper.ensureNotInDb({
+      noteId,
+      value,
+    });
+  });
+
+  it("shouldn't create note-value with updatedAt but without createdAt", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
+
+    const value = ApiHelper.generate();
+    const noteValueToCreate = NotesValuesHelper.createBaseData(noteId, {
+      createdAt: null,
+      updatedAt: "2026-04-26T15:49:30.472Z",
+      value,
+    });
+
+    const createResponse = await ApiHelper.fetch(
+      NOTES_VALUES_ENDPOINTS.CREATE(workspaceId, noteId),
+      {
+        body: JSON.stringify([
+          noteValueToCreate,
+        ]),
+        headers: {
+          Cookie,
+        },
+        method: "POST",
+      },
+    );
+
+    expect(createResponse.status).toBe(400);
+    expect(createResponse.statusText).toBe(
+      "Cannot specify updatedAt without createdAt",
+    );
+
+    await NotesValuesHelper.ensureNotInDb({
+      noteId,
+      value,
+    });
+  });
+
+  it("should cascade updatedAt to the parent note and workspace", async ({
+    expect,
+  }) => {
+    const workspaceId = await WorkspacesHelper.createOne(Cookie, user.id);
+    const noteId = await NotesHelper.createOne(workspaceId, Cookie);
+
+    const noteValueToCreate = NotesValuesHelper.createBaseData(noteId, {
+      value: ApiHelper.generate(),
+    });
+
+    const createResponse = await NotesValuesHelper.create(
+      workspaceId,
+      noteId,
+      Cookie,
+      [
+        noteValueToCreate,
+      ],
+    );
+
+    expect(createResponse.status).toBe(201);
+
+    const body: NotesValuesCreateResponse = await createResponse.json();
+    const createdNoteValue = body.success[0];
+    if (!createdNoteValue) {
+      throw new Error("Note value not created");
+    }
+
+    const noteValue = await NotesValuesHelper.getByIdFromDb(
+      createdNoteValue.id,
+    );
+    const note = await NotesHelper.getByIdFromDb(noteId);
+    const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+    // One timestamp per operation: the note and workspace get the last
+    // created value's timestamp
+    expect(note.updatedAt).toBe(noteValue.updatedAt);
+    expect(workspace.updatedAt).toBe(noteValue.updatedAt);
+  });
 });

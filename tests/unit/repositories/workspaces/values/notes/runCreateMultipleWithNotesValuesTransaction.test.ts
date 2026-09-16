@@ -33,8 +33,10 @@ const __createBaseToCreate = (
 ): DbNoteWithValues[] => [
   {
     afterId: null,
+    createdAt: "2026-09-01T00:00:00.000Z",
     id: "note-id",
     name: "Note",
+    updatedAt: "2026-09-01T00:00:00.000Z",
     values: [],
     workspaceId: "workspace-id",
     ...overrides,
@@ -46,9 +48,11 @@ const __createBaseNoteValue = () =>
   ({
     canBeComplete: true,
     complete: false,
+    createdAt: "2026-09-01T00:00:00.000Z",
     id: "note-value-id",
     noteId: "note-id",
     type: "text",
+    updatedAt: "2026-09-01T00:00:00.000Z",
     value: "value",
   }) as DbNoteWithValues["values"][number];
 
@@ -76,8 +80,10 @@ describe("notes repository runCreateMultipleWithNotesValuesTransaction", () => {
     const result = await runCreateMultipleWithNotesValuesTransaction(tx, [
       {
         afterId: null,
+        createdAt: "2026-09-01T00:00:00.000Z",
         id: "note-id",
         name: "Note",
+        updatedAt: "2026-09-01T00:00:00.000Z",
         values: [
           __createBaseNoteValue(),
         ],

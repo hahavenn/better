@@ -11,9 +11,11 @@ const createNoteValueToCreate = (
 ) => ({
   canBeComplete: false,
   complete: false,
+  createdAt: null,
   id: null,
   noteId: NOTE_ID,
   type: NOTES_VALUES_TYPES.TEXT,
+  updatedAt: null,
   value: "Note value",
   ...overrides,
 });
@@ -100,6 +102,55 @@ describe("NotesValuesValidator.toCreate", () => {
       ),
     ).toStrictEqual({
       error: expect.any(String),
+    });
+  });
+
+  it("returns error when updatedAt is provided without createdAt", () => {
+    expect(
+      NotesValuesValidator.toCreate(
+        createNoteValueToCreate({
+          createdAt: null,
+          updatedAt: "2026-04-26T15:49:30.472Z",
+        }),
+      ),
+    ).toStrictEqual({
+      error: "Cannot specify updatedAt without createdAt",
+    });
+  });
+
+  it("returns validated data with client-provided timestamps", () => {
+    const noteValue = createNoteValueToCreate({
+      createdAt: "2026-04-26T15:49:30.472Z",
+      updatedAt: "2026-04-26T15:49:31.000Z",
+    });
+
+    expect(NotesValuesValidator.toCreate(noteValue)).toStrictEqual({
+      data: noteValue,
+    });
+  });
+
+  it("returns error for invalid createdAt", () => {
+    expect(
+      NotesValuesValidator.toCreate(
+        createNoteValueToCreate({
+          createdAt: "123",
+        }),
+      ),
+    ).toStrictEqual({
+      error: "Note value's createdAt property must be ISO date string",
+    });
+  });
+
+  it("returns error for invalid updatedAt", () => {
+    expect(
+      NotesValuesValidator.toCreate(
+        createNoteValueToCreate({
+          createdAt: "2026-04-26T15:49:30.472Z",
+          updatedAt: "123",
+        }),
+      ),
+    ).toStrictEqual({
+      error: "Note value's updatedAt property must be ISO date string",
     });
   });
 });

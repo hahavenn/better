@@ -11,15 +11,27 @@ import {
 
 import deleteNoteValueById from "~~/server/repositories/workspaces/values/notes/values/notesValues/__deleteById.js";
 
+// Mock of the `tx.delete` builder inside the transaction: tests override
+// its implementation to simulate specific failures
+const deleteMock = vi.fn();
+
 describe("notesValues repository deleteById", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
     // Default "successful" delete: `where()` resolves to nothing.
     // Tests override this to simulate specific failures
-    dbMock.delete.mockImplementation(() => ({
+    deleteMock.mockImplementation(() => ({
       where: () => Promise.resolve(undefined),
     }));
+
+    const tx = {
+      delete: deleteMock,
+    };
+
+    dbMock.transaction.mockImplementation(
+      (callback: (tx: unknown) => Promise<unknown>) => callback(tx),
+    );
   });
 
   it("returns CustomError as is when thrown inside delete chain", async () => {
@@ -27,7 +39,7 @@ describe("notesValues repository deleteById", () => {
       code: CustomError.codes.RETRY,
       message: "Custom failure",
     });
-    dbMock.delete.mockImplementation(() => ({
+    deleteMock.mockImplementation(() => ({
       where: () => Promise.reject(customError),
     }));
 
@@ -40,7 +52,7 @@ describe("notesValues repository deleteById", () => {
   });
 
   it("returns retry error on SQLITE_BUSY", async () => {
-    dbMock.delete.mockImplementation(() => ({
+    deleteMock.mockImplementation(() => ({
       where: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
     }));
 
@@ -56,7 +68,7 @@ describe("notesValues repository deleteById", () => {
   });
 
   it("logs and returns fatal error on other sqlite error codes", async () => {
-    dbMock.delete.mockImplementation(() => ({
+    deleteMock.mockImplementation(() => ({
       where: () => Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
     }));
 
@@ -75,7 +87,7 @@ describe("notesValues repository deleteById", () => {
 
   it("logs and returns fatal error on non-sqlite error", async () => {
     const plainError = new Error("unexpected failure");
-    dbMock.delete.mockImplementation(() => ({
+    deleteMock.mockImplementation(() => ({
       where: () => Promise.reject(plainError),
     }));
 

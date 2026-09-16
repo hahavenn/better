@@ -30,10 +30,12 @@ defineRouteMeta({
             {
               canBeComplete: false,
               complete: false,
+              createdAt: null,
               id: null,
               noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
               tempId: "temp_1",
               type: "text",
+              updatedAt: null,
               value: "My note 1",
             },
           ],
@@ -136,7 +138,10 @@ export default defineEventHandler({
       return noteValidation.data;
     });
 
-    const result = await NotesValuesService.create(validatedNotesValuesResult);
+    const result = await NotesValuesService.create(
+      validatedNotesValuesResult,
+      workspaceId,
+    );
     if ("error" in result) {
       throw createError({
         status: result.error.code === CustomError.codes.RETRY ? 503 : 500,
