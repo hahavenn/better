@@ -154,8 +154,8 @@ const textColorDisabled = computed(
     align-items: center;
     justify-content: center;
 
-    width: calc(var(--s-9) + 2 * var(--s-1));
-    height: calc(var(--s-9) + 2 * var(--s-1));
+    width: calc(var(--s-10));
+    height: calc(var(--s-10));
     background-color: v-bind(bgColorDefault);
 
     border: var(--s-1) solid v-bind(borderColorDefault);
