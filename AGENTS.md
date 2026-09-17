@@ -41,6 +41,7 @@ Project docs (run with `npm run dev`) are available at `http://localhost:3001/do
 - `scripts/` — dev/generator scripts
 - `docs/` — VitePress documentation
 - `i18n/` — locale files (`en.json` is the default/fallback locale). New UI strings must be added to **every** locale file in this folder, not just `en`
+- The list of supported locales is defined by `i18n.locales` in `nuxt.config.ts` — it is the single source of truth. Every locale from that list must be covered everywhere: a messages file in `i18n/locales/` per locale, and every per-type local `<i18n lang="json">` block must declare strings for every locale from the list. When adding a new locale, update `nuxt.config.ts` and translate the strings in all of these places in the same task
 - Per-type workspace UI strings (content of a specific workspace type, its settings UI, type names in per-type components, etc.) live in the per-type components themselves via local `<i18n lang="json">` blocks — not in the global `i18n/` locale files. The workspace type owns its UI, including its localization; global files hold only strings shared across workspace types or unrelated to types (e.g. `notes/index.vue` declares `list_title` locally)
 
 ### app/assets/ (global CSS & design tokens)
