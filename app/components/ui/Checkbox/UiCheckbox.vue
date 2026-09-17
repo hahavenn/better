@@ -126,7 +126,7 @@ const textColorDisabled = computed(
   display: flex;
   gap: var(--s-4);
   align-items: flex-start;
-  
+
   text-align: left;
 
   max-width: fit-content;

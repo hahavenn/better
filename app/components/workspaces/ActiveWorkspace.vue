@@ -24,7 +24,6 @@
         <UiIcon
           :icon="'delete'"
           :palette="'red'"
-          :scale=" isMobile ? 1 : 1.25"
         />
       </UiButton>
     </header>
@@ -71,7 +70,6 @@ import {
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
-import useBreakpoints from "~/composables/useBreakpoints.ts";
 
 import __workspaceContentComponentMap from "./content/_.ts";
 
@@ -81,7 +79,6 @@ import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
-const { isMobile } = useBreakpoints();
 
 const contentComponent = computed(() =>
   activeWorkspace.value
