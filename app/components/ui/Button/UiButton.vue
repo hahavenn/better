@@ -43,7 +43,7 @@ const props = withDefaults(defineProps<UiButtonProps>(), {
 const btnRef = useTemplateRef("btnRef");
 const { focused } = useFocus(btnRef);
 
-const sizeInject = inject(UiButtonSizeKey);
+const sizeInject = inject(UiButtonSizeKey, undefined);
 const size = computed(
   () =>
     `var(${sizeInject ?? props.size ?? (isMobile.value ? DEFAULT_SIZE_MOBILE : DEFAULT_SIZE)})`,

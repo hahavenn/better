@@ -80,7 +80,7 @@ const { focused } = useFocus(inputRef);
 
 const id = useId();
 
-const sizeInject = inject(UiInputSizeKey, props.size);
+const sizeInject = inject(UiInputSizeKey, undefined);
 const size = computed(
   () =>
     `var(${sizeInject ?? props.size ?? (isMobile.value ? DEFAULT_SIZE_MOBILE : DEFAULT_SIZE)})`,

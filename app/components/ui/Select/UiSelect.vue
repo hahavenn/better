@@ -125,7 +125,7 @@ const listboxId = `${id}-listbox`;
 const open = shallowRef(false);
 const activeIndex = shallowRef(0);
 
-const sizeInject = inject(UiSelectSizeKey, props.size);
+const sizeInject = inject(UiSelectSizeKey, undefined);
 const size = computed(
   () =>
     `var(${sizeInject ?? props.size ?? (isMobile.value ? DEFAULT_SIZE_MOBILE : DEFAULT_SIZE)})`,
