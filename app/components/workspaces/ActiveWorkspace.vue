@@ -6,8 +6,8 @@
     :id="WORKSPACE_PANEL_ID"
   >
     <header>
-      <h1 v-if="activeWorkspace?.name">
-        {{ activeWorkspace.name }}
+      <h1>
+        {{ activeWorkspace?.name ?? $t('workspaces.untitled') }}
       </h1>
 
       <UiButton
