@@ -1,5 +1,7 @@
 <template>
-  <li>
+  <li :class="{
+    noComplete: !props.canBeComplete
+  }">
     <UiCheckbox
       v-if="props.canBeComplete"
       v-model="completeState"
@@ -75,4 +77,11 @@ watch(
 );
 </script>
 
-<style scoped></style>
+<style scoped>
+li {
+  &.noComplete {
+    list-style: inside;
+    padding-left: var(--s-3);
+  }
+}
+</style>

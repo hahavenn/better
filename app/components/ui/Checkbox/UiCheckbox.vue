@@ -125,7 +125,9 @@ const textColorDisabled = computed(
 .ui_checkbox {
   display: flex;
   gap: var(--s-4);
-  align-items: center;
+  align-items: flex-start;
+  
+  text-align: left;
 
   max-width: fit-content;
   padding: 0;
