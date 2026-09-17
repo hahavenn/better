@@ -40,7 +40,14 @@
             @btnClick="addValueSubmitHandler"
             @cancel="cancelAddInputHandler"
             @enter="addValueSubmitHandler"
-          />
+          >
+            <template #icon>
+              <UiIcon
+                :icon="'check'"
+                :palette="palette"
+              />
+            </template>
+          </UiInput>
         </form>
       </ul>
     </UiCustomScroll>

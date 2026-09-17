@@ -169,7 +169,7 @@ defineExpose({
     display: grid;
     place-items: center;
 
-    width: var(--s-12);
+    width: var(--s-13);
     height: 100%;
     cursor: pointer;
 
