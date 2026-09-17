@@ -1,6 +1,6 @@
 import { type ComputedRef, computed } from "#imports";
 
-import type { WorkspaceWithSettings } from "~~/shared/types/workspaces/core.ts";
+import type { WorkspaceBase } from "~~/shared/types/workspaces/core.ts";
 
 import useActiveWorkspaceStore from "~/stores/workspaces/active.ts";
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
@@ -15,11 +15,11 @@ import useWorkspacesStore from "~/stores/workspaces/index.ts";
  * @return `activeWorkspace` - Active workspace or `null` when there is no
  * active id or the workspace is missing from the list
  */
-export default function (): ComputedRef<WorkspaceWithSettings | null> {
+export default function (): ComputedRef<WorkspaceBase | null> {
   const workspacesStore = useWorkspacesStore();
   const activeWorkspaceStore = useActiveWorkspaceStore();
 
-  const activeWorkspace = computed<WorkspaceWithSettings | null>(
+  const activeWorkspace = computed<WorkspaceBase | null>(
     () =>
       workspacesStore.workspaces.find(
         (workspace) => workspace.id === activeWorkspaceStore.activeId,

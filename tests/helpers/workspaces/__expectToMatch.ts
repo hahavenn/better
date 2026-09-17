@@ -12,7 +12,7 @@ import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
  */
 type WorkspaceToCreate = Omit<
   WorkspaceBase,
-  "id" | "createdAt" | "settings" | "updatedAt"
+  "id" | "createdAt" | "updatedAt"
 > & {
   createdAt: WorkspaceBase["createdAt"] | null;
   id: null;

@@ -54,8 +54,8 @@ import { useI18n, useUserSession } from "#imports";
 
 import type { UiSelectOption } from "~/components/ui/Select/types";
 import type {
+  WorkspaceFull,
   WorkspaceType,
-  WorkspaceWithSettings,
 } from "~~/shared/types/workspaces/core.ts";
 
 import workspaceTypesOptions from "~/constants/workspaces/typesOptions";
@@ -84,9 +84,9 @@ const workspaceTypeModel = shallowRef<UiSelectOption | null>(null);
  * `null` when no type is selected, the selected type has no settings, or
  * they are not initialized yet; an object of the type's settings otherwise
  */
-const workspaceSettingsModel = shallowRef<
-  WorkspaceWithSettings["settings"] | null
->(null);
+const workspaceSettingsModel = shallowRef<WorkspaceFull["settings"] | null>(
+  null,
+);
 const workspaceTypeOptions = computed<UiSelectOption[]>(() =>
   workspaceTypesOptions(locale.value).map((option) => ({
     id: option.type,

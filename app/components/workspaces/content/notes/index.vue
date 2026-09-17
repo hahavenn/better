@@ -43,12 +43,13 @@ import { computed, onMounted, provide, shallowRef, watch } from "vue";
 import { useI18n } from "#imports";
 
 import type { WorkspacesGetFullResponse } from "~~/shared/apiResponses/workspaces/getFull.js";
-import type { WorkspaceWithSettings } from "~~/shared/types/workspaces/core.js";
 import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
 
 import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
+
+import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 
 import { notesRefreshKey } from "./provideInject.js";
 
@@ -59,13 +60,10 @@ const { t } = useI18n({
   useScope: "local",
 });
 
-const props = defineProps<{
-  workspace: WorkspaceWithSettings;
-}>();
-
 const workspacesStore = useWorkspacesStore();
+const activeWorkspace = useActiveWorkspace();
 
-const notesHeadingId = `notes_${props.workspace.id}`;
+const notesHeadingId = computed(() => `notes_${activeWorkspace.value?.id}`);
 
 /**
  * Full workspace data (notes with their values), re-fetched via `refresh`
@@ -76,14 +74,20 @@ const fullWorkspace = shallowRef<WorkspacesGetFullResponse | null>(null);
  * Re-fetch the full workspace data (notes with their values)
  */
 async function refresh() {
-  const result = await workspacesStore.getFull(props.workspace.id);
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId) {
+    fullWorkspace.value = null;
+    return;
+  }
+
+  const result = await workspacesStore.getFull(workspaceId);
 
   fullWorkspace.value = result.ok ? result.data : null;
 }
 
 onMounted(refresh);
 watch(
-  () => props.workspace.id,
+  () => activeWorkspace.value?.id,
   () => {
     refresh();
   },
@@ -111,9 +115,16 @@ const completedValuesCount = computed(() =>
   ),
 );
 
-const isProgressBarVisible = computed(
-  () => props.workspace.settings.progressBar === true,
-);
+/**
+ * Progress bar visibility comes from the full workspace settings (the list
+ * response carries no type-specific settings)
+ */
+const isProgressBarVisible = computed(() => {
+  const full = fullWorkspace.value;
+  return (
+    full?.type === WORKSPACE_TYPES.NOTES && full.settings.progressBar === true
+  );
+});
 </script>
 
 <style scoped>

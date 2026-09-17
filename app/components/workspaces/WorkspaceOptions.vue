@@ -17,8 +17,8 @@
 import { computed, onMounted } from "vue";
 
 import type {
+  WorkspaceFull,
   WorkspaceType,
-  WorkspaceWithSettings,
 } from "~~/shared/types/workspaces/core.ts";
 
 import WorkspacesHelper from "~~/shared/helpers/workspaces/index.ts";
@@ -39,7 +39,7 @@ const props = defineProps<{
  * `null` when the selected type has no settings or they are not initialized
  * yet; an object of the type's settings otherwise
  */
-const settingsModel = defineModel<WorkspaceWithSettings["settings"] | null>({
+const settingsModel = defineModel<WorkspaceFull["settings"] | null>({
   required: true,
 });
 

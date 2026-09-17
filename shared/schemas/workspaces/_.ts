@@ -10,7 +10,8 @@ import UserIdSchema from "../users/_id";
 import WorkspaceIdSchema from "./_id";
 
 /**
- * `type` and `values` property must be defined in actual schemas for better schema organization
+ * `type`, `settings` and `values` properties must be defined in actual
+ * schemas for better schema organization
  */
 const WorkspaceBaseSchema = z.strictObject({
   id: WorkspaceIdSchema,
@@ -28,16 +29,6 @@ const WorkspaceBaseSchema = z.strictObject({
       error: `Max workspace description length is ${MAX_WORKSPACE_DESCRIPTION}`,
     })
     .nullable(),
-
-  /**
-   * Type-specific workspace settings.
-   *
-   * @description
-   * The key is always present: `null` for workspace types without settings,
-   * an object of the type's settings otherwise. Workspace types with settings
-   * override this property in their per-type schemas
-   */
-  settings: z.null(),
 
   userId: UserIdSchema,
   afterId: z

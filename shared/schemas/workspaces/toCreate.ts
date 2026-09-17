@@ -11,7 +11,6 @@ import WorkspaceBaseSchema from "./_";
  */
 const WorkspaceToCreateSchema = z.strictObject({
   ...WorkspaceBaseSchema.omit({
-    settings: true,
     type: true,
   }).shape,
   createdAt: WorkspaceBaseSchema.shape.createdAt.nullable(),

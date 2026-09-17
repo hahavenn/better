@@ -69,16 +69,6 @@ export type WorkspaceFull = z.output<
 >;
 
 /**
- * Workspace with its type-specific settings (without `values`)
- */
-export type WorkspaceWithSettings = {
-  [K in WorkspaceType]: Omit<
-    z.output<(typeof __workspaceFullSchemaMap)[K]>,
-    "values"
-  >;
-}[WorkspaceType];
-
-/**
  * Filters to get workspaces list
  */
 export type WorkspacesGetFilters = z.output<typeof WorkspacesGetQuerySchema>;

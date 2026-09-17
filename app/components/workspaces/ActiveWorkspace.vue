@@ -39,7 +39,6 @@
     <component
       :is="contentComponent"
       v-if="activeWorkspace && contentComponent"
-      :workspace="activeWorkspace"
     />
 
     <UiConfirmDialog

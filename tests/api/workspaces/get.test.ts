@@ -133,6 +133,37 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
       WorkspacesHelper.expectToMatch(toCreate_2, workspace_2);
     });
 
+    it("should not return workspaces with settings key", async ({ expect }) => {
+      const { Cookie, user } = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+      });
+
+      await WorkspacesHelper.create(
+        [
+          toCreate,
+        ],
+        Cookie,
+      );
+
+      const { status, workspaces } = await WorkspacesHelper.get(Cookie);
+      expect(status).toBe(200);
+      expect(workspaces).toHaveLength(1);
+
+      const workspace = workspaces[0];
+      if (!workspace) {
+        throw new Error("Workspace not found");
+      }
+
+      // Type-specific settings come only with the full workspace - the list
+      // response carries no `settings` key at all
+      expect("settings" in workspace).toBe(false);
+    });
+
     it("should return empty array when user has no workspaces", async ({
       expect,
     }) => {
