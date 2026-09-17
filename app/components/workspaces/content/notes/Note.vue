@@ -66,9 +66,9 @@
         @click="expandBtnClickHandler"
       >
         <UiIcon
-          :icon="'expand'"
+          :icon="isValuesExpanded ? 'collapse' : 'expand'"
           :palette="palette"
-          :rotate-turn="isValuesExpanded ? -0.5 : 0"
+          :scale="0.8"
         />
       </UiButton>
       <UiButton

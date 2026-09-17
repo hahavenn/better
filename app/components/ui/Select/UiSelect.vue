@@ -33,9 +33,9 @@
       <span class="value">{{ selectedOption?.name ?? props.placeholder }}</span>
 
       <UiIcon
-        :icon="'expand'"
+        :icon="open ? 'collapse' : 'expand'"
         :palette="props.palette"
-        :rotate-turn="open ? 0.5 : 0"
+        :scale="0.75"
       />
 
       <UiCustomScroll :palette="props.palette">
