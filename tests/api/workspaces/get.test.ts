@@ -9,162 +9,168 @@ import UsersHelper from "~~/tests/helpers/users/index.js";
 import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
 
 describe(WORKSPACES_ENDPOINTS.GET, () => {
-  it("should return all workspaces without filters", async ({ expect }) => {
-    const { Cookie, user } = await UsersHelper.register({
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
-    });
+  describe("type", () => {
+    it("should return filtered workspaces by type", async ({ expect }) => {
+      const { Cookie, user } = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
 
-    const toCreate_1 = WorkspacesHelper.createBaseData(user.id, {
-      name: ApiHelper.generate(),
-    });
-    const toCreate_2 = WorkspacesHelper.createBaseData(user.id, {
-      name: ApiHelper.generate(),
-    });
+      const toCreate_1 = WorkspacesHelper.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+      });
+      const toCreate_2 = WorkspacesHelper.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+      });
 
-    await WorkspacesHelper.create(
-      [
-        toCreate_1,
-      ],
-      Cookie,
-    );
-    await WorkspacesHelper.create(
-      [
-        toCreate_2,
-      ],
-      Cookie,
-    );
-
-    const { status, workspaces } = await WorkspacesHelper.get(Cookie);
-    expect(status).toBe(200);
-    expect(workspaces).toHaveLength(2);
-
-    const workspace_1 = workspaces[0];
-    const workspace_2 = workspaces[1];
-    if (!(workspace_1 && workspace_2)) {
-      throw new Error("Workspaces not found");
-    }
-
-    WorkspacesHelper.expectToMatch(toCreate_1, workspace_1);
-    WorkspacesHelper.expectToMatch(toCreate_2, workspace_2);
-  });
-
-  it("should return filtered workspaces by type", async ({ expect }) => {
-    const { Cookie, user } = await UsersHelper.register({
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
-    });
-
-    const toCreate_1 = WorkspacesHelper.createBaseData(user.id, {
-      name: ApiHelper.generate(),
-    });
-    const toCreate_2 = WorkspacesHelper.createBaseData(user.id, {
-      name: ApiHelper.generate(),
-    });
-
-    await WorkspacesHelper.create(
-      [
-        toCreate_1,
-      ],
-      Cookie,
-    );
-    await WorkspacesHelper.create(
-      [
-        toCreate_2,
-      ],
-      Cookie,
-    );
-
-    const response = await ApiHelper.fetch(
-      `${WORKSPACES_ENDPOINTS.GET}?type=notes`,
-      {
-        headers: {
-          Cookie,
-        },
-        method: "GET",
-      },
-    );
-
-    const body: WorkspacesGetResponse = await response.json();
-    expect(response.status).toBe(200);
-    expect(body).toHaveLength(2);
-
-    const workspace_1 = body[0];
-    const workspace_2 = body[1];
-    if (!(workspace_1 && workspace_2)) {
-      throw new Error("Workspaces not found");
-    }
-
-    WorkspacesHelper.expectToMatch(toCreate_1, workspace_1);
-    WorkspacesHelper.expectToMatch(toCreate_2, workspace_2);
-  });
-
-  it("should return empty array when user has no workspaces", async ({
-    expect,
-  }) => {
-    const { Cookie } = await UsersHelper.register({
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
-    });
-
-    const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {
-      headers: {
+      await WorkspacesHelper.create(
+        [
+          toCreate_1,
+        ],
         Cookie,
-      },
-      method: "GET",
+      );
+      await WorkspacesHelper.create(
+        [
+          toCreate_2,
+        ],
+        Cookie,
+      );
+
+      const response = await ApiHelper.fetch(
+        `${WORKSPACES_ENDPOINTS.GET}?type=notes`,
+        {
+          headers: {
+            Cookie,
+          },
+          method: "GET",
+        },
+      );
+
+      const body: WorkspacesGetResponse = await response.json();
+      expect(response.status).toBe(200);
+      expect(body).toHaveLength(2);
+
+      const workspace_1 = body[0];
+      const workspace_2 = body[1];
+      if (!(workspace_1 && workspace_2)) {
+        throw new Error("Workspaces not found");
+      }
+
+      WorkspacesHelper.expectToMatch(toCreate_1, workspace_1);
+      WorkspacesHelper.expectToMatch(toCreate_2, workspace_2);
     });
 
-    const body: WorkspacesGetResponse = await response.json();
-    expect(response.status).toBe(200);
-    expect(body).toHaveLength(0);
+    it("should fail with invalid type", async ({ expect }) => {
+      const { Cookie } = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      const response = await ApiHelper.fetch(
+        `${WORKSPACES_ENDPOINTS.GET}?type=invalid`,
+        {
+          headers: {
+            Cookie,
+          },
+          method: "GET",
+        },
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe("Invalid workspace type");
+    });
   });
 
-  it("should fail without auth", async ({ expect }) => {
-    const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {
-      method: "GET",
-    });
+  describe("auth", () => {
+    it("should fail without auth", async ({ expect }) => {
+      const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {
+        method: "GET",
+      });
 
-    expect(response.status).toBe(401);
-    expect(response.statusText).toBe("Unauthorized");
+      expect(response.status).toBe(401);
+      expect(response.statusText).toBe("Unauthorized");
+    });
   });
 
-  it("should fail with invalid type", async ({ expect }) => {
-    const { Cookie } = await UsersHelper.register({
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
+  describe("other", () => {
+    it("should return all workspaces without filters", async ({ expect }) => {
+      const { Cookie, user } = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      const toCreate_1 = WorkspacesHelper.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+      });
+      const toCreate_2 = WorkspacesHelper.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+      });
+
+      await WorkspacesHelper.create(
+        [
+          toCreate_1,
+        ],
+        Cookie,
+      );
+      await WorkspacesHelper.create(
+        [
+          toCreate_2,
+        ],
+        Cookie,
+      );
+
+      const { status, workspaces } = await WorkspacesHelper.get(Cookie);
+      expect(status).toBe(200);
+      expect(workspaces).toHaveLength(2);
+
+      const workspace_1 = workspaces[0];
+      const workspace_2 = workspaces[1];
+      if (!(workspace_1 && workspace_2)) {
+        throw new Error("Workspaces not found");
+      }
+
+      WorkspacesHelper.expectToMatch(toCreate_1, workspace_1);
+      WorkspacesHelper.expectToMatch(toCreate_2, workspace_2);
     });
 
-    const response = await ApiHelper.fetch(
-      `${WORKSPACES_ENDPOINTS.GET}?type=invalid`,
-      {
+    it("should return empty array when user has no workspaces", async ({
+      expect,
+    }) => {
+      const { Cookie } = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {
         headers: {
           Cookie,
         },
         method: "GET",
-      },
-    );
+      });
 
-    expect(response.status).toBe(400);
-    expect(response.statusText).toBe("Invalid workspace type");
-  });
-
-  it("should fail with unexpected query parameter", async ({ expect }) => {
-    const { Cookie } = await UsersHelper.register({
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
+      const body: WorkspacesGetResponse = await response.json();
+      expect(response.status).toBe(200);
+      expect(body).toHaveLength(0);
     });
 
-    const response = await ApiHelper.fetch(
-      `${WORKSPACES_ENDPOINTS.GET}?type=notes&foo=bar`,
-      {
-        headers: {
-          Cookie,
-        },
-        method: "GET",
-      },
-    );
+    it("should fail with unexpected query parameter", async ({ expect }) => {
+      const { Cookie } = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
 
-    expect(response.status).toBe(400);
-    expect(response.statusText).toBe('Unrecognized key: "foo"');
+      const response = await ApiHelper.fetch(
+        `${WORKSPACES_ENDPOINTS.GET}?type=notes&foo=bar`,
+        {
+          headers: {
+            Cookie,
+          },
+          method: "GET",
+        },
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe('Unrecognized key: "foo"');
+    });
   });
 });

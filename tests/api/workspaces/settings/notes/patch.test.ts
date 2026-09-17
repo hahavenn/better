@@ -23,111 +23,118 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     userId = user.id;
   });
 
-  it("should update notes settings row in db", async ({ expect }) => {
-    const progressBarAfter: NotesSettings["progressBar"] = true;
+  describe("progressBar", () => {
+    it("should update notes settings row in db", async ({ expect }) => {
+      const progressBarAfter: NotesSettings["progressBar"] = true;
 
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
-    const settingsBefore =
-      await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
-    expect(settingsBefore?.progressBar).toBe(false);
+      const settingsBefore =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+      expect(settingsBefore?.progressBar).toBe(false);
 
-    await WorkspacesHelper.patch(
-      workspaceId,
-      {
-        settings: {
-          progressBar: progressBarAfter,
-        },
-      },
-      Cookie,
-    );
-
-    const settingsAfter =
-      await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
-
-    WorkspacesNotesSettingsHelper.expectToMatch(
-      WorkspacesNotesSettingsHelper.createBaseData({
-        progressBar: progressBarAfter,
-      }),
-      settingsAfter,
-    );
-  });
-  it("should fail with non-boolean progressBar", async ({ expect }) => {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
-
-    const settingsBefore =
-      await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
-
-    const response = await ApiHelper.fetch(
-      WORKSPACES_ENDPOINTS.PATCH(workspaceId),
-      {
-        body: JSON.stringify({
+      await WorkspacesHelper.patch(
+        workspaceId,
+        {
           settings: {
-            progressBar: "1",
+            progressBar: progressBarAfter,
           },
-        }),
-        headers: {
-          Cookie,
         },
-        method: "PATCH",
-      },
-    );
+        Cookie,
+      );
 
-    expect(response.status).toBe(400);
-    expect(response.statusText).toBe("Workspace progressBar must be boolean");
+      const settingsAfter =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
 
-    const settingsAfter =
-      await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
-
-    expect(settingsAfter).toStrictEqual(settingsBefore);
-  });
-  it("shouldn't update notes settings when patching other workspace properties", async ({
-    expect,
-  }) => {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
-
-    const settingsBefore =
-      await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
-
-    await WorkspacesHelper.patch(
-      workspaceId,
-      {
-        description: ApiHelper.generate(),
-        name: ApiHelper.generate(),
-      },
-      Cookie,
-    );
-
-    const settingsAfter =
-      await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
-
-    expect(settingsAfter).toStrictEqual(settingsBefore);
-  });
-  it("should update notes settings together with other workspace properties", async () => {
-    const progressBarAfter: NotesSettings["progressBar"] = true;
-
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
-
-    await WorkspacesHelper.patch(
-      workspaceId,
-      {
-        description: ApiHelper.generate(),
-        name: ApiHelper.generate(),
-        settings: {
+      WorkspacesNotesSettingsHelper.expectToMatch(
+        WorkspacesNotesSettingsHelper.createBaseData({
           progressBar: progressBarAfter,
+        }),
+        settingsAfter,
+      );
+    });
+
+    it("should fail with non-boolean progressBar", async ({ expect }) => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      const settingsBefore =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      const response = await ApiHelper.fetch(
+        WORKSPACES_ENDPOINTS.PATCH(workspaceId),
+        {
+          body: JSON.stringify({
+            settings: {
+              progressBar: "1",
+            },
+          }),
+          headers: {
+            Cookie,
+          },
+          method: "PATCH",
         },
-      },
-      Cookie,
-    );
+      );
 
-    const settingsAfter =
-      await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe("Workspace progressBar must be boolean");
 
-    WorkspacesNotesSettingsHelper.expectToMatch(
-      WorkspacesNotesSettingsHelper.createBaseData({
-        progressBar: progressBarAfter,
-      }),
-      settingsAfter,
-    );
+      const settingsAfter =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      expect(settingsAfter).toStrictEqual(settingsBefore);
+    });
+  });
+
+  describe("combined", () => {
+    it("shouldn't update notes settings when patching other workspace properties", async ({
+      expect,
+    }) => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      const settingsBefore =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      await WorkspacesHelper.patch(
+        workspaceId,
+        {
+          description: ApiHelper.generate(),
+          name: ApiHelper.generate(),
+        },
+        Cookie,
+      );
+
+      const settingsAfter =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      expect(settingsAfter).toStrictEqual(settingsBefore);
+    });
+
+    it("should update notes settings together with other workspace properties", async () => {
+      const progressBarAfter: NotesSettings["progressBar"] = true;
+
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      await WorkspacesHelper.patch(
+        workspaceId,
+        {
+          description: ApiHelper.generate(),
+          name: ApiHelper.generate(),
+          settings: {
+            progressBar: progressBarAfter,
+          },
+        },
+        Cookie,
+      );
+
+      const settingsAfter =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      WorkspacesNotesSettingsHelper.expectToMatch(
+        WorkspacesNotesSettingsHelper.createBaseData({
+          progressBar: progressBarAfter,
+        }),
+        settingsAfter,
+      );
+    });
   });
 });

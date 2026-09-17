@@ -21,95 +21,100 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
     Cookie = c;
   });
 
-  it("should create notes settings row with provided progressBar", async ({
-    expect,
-  }) => {
-    const settingsToCreate = WorkspacesNotesSettingsHelper.createBaseData({
-      progressBar: true,
+  describe("progressBar", () => {
+    it("should create notes settings row with provided progressBar", async ({
+      expect,
+    }) => {
+      const settingsToCreate = WorkspacesNotesSettingsHelper.createBaseData({
+        progressBar: true,
+      });
+
+      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+        settings: settingsToCreate,
+      });
+
+      const { data } = await WorkspacesHelper.create(
+        [
+          toCreate,
+        ],
+        Cookie,
+      );
+
+      expect(data.failed.length).toBe(0);
+
+      const workspaceId = data.success[0]?.id;
+      if (!workspaceId) {
+        throw new Error("WorkspaceId not defined");
+      }
+
+      const settings =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      WorkspacesNotesSettingsHelper.expectToMatch(settingsToCreate, settings);
     });
 
-    const toCreate = WorkspacesHelper.createBaseData(user.id, {
-      name: ApiHelper.generate(),
-      settings: settingsToCreate,
+    it("shouldn't create workspace with incorrect progressBar", async ({
+      expect,
+    }) => {
+      const name = ApiHelper.generate();
+
+      const toCreate = {
+        ...WorkspacesHelper.createBaseData(user.id, {
+          name,
+        }),
+        settings: {
+          progressBar: "_incorrect_type",
+        },
+      };
+
+      const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+        body: JSON.stringify([
+          toCreate,
+        ]),
+        headers: {
+          Cookie,
+        },
+        method: "POST",
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe("Workspace progressBar must be boolean");
+
+      await WorkspacesHelper.ensureNotInDb({
+        name,
+      });
     });
-
-    const { data } = await WorkspacesHelper.create(
-      [
-        toCreate,
-      ],
-      Cookie,
-    );
-
-    expect(data.failed.length).toBe(0);
-
-    const workspaceId = data.success[0]?.id;
-    if (!workspaceId) {
-      throw new Error("WorkspaceId not defined");
-    }
-
-    const settings =
-      await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
-
-    WorkspacesNotesSettingsHelper.expectToMatch(settingsToCreate, settings);
   });
 
-  it("shouldn't create notes workspace with null settings", async ({
-    expect,
-  }) => {
-    const name = ApiHelper.generate();
+  describe("other", () => {
+    it("shouldn't create notes workspace with null settings", async ({
+      expect,
+    }) => {
+      const name = ApiHelper.generate();
 
-    const toCreate = {
-      ...WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = {
+        ...WorkspacesHelper.createBaseData(user.id, {
+          name,
+        }),
+        settings: null,
+      };
+
+      const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+        body: JSON.stringify([
+          toCreate,
+        ]),
+        headers: {
+          Cookie,
+        },
+        method: "POST",
+      });
+
+      expect(response.status).toBe(400);
+
+      await WorkspacesHelper.ensureNotInDb({
         name,
-      }),
-      settings: null,
-    };
-
-    const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
-
-    expect(response.status).toBe(400);
-
-    await WorkspacesHelper.ensureNotInDb({
-      name,
-    });
-  });
-  it("shouldn't create workspace with incorrect progressBar", async ({
-    expect,
-  }) => {
-    const name = ApiHelper.generate();
-
-    const toCreate = {
-      ...WorkspacesHelper.createBaseData(user.id, {
-        name,
-      }),
-      settings: {
-        progressBar: "_incorrect_type",
-      },
-    };
-
-    const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-      body: JSON.stringify([
-        toCreate,
-      ]),
-      headers: {
-        Cookie,
-      },
-      method: "POST",
-    });
-
-    expect(response.status).toBe(400);
-    expect(response.statusText).toBe("Workspace progressBar must be boolean");
-
-    await WorkspacesHelper.ensureNotInDb({
-      name,
+      });
     });
   });
 });

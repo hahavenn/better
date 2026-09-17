@@ -166,6 +166,14 @@ Rules:
   - `nuxt` → `tests/nuxt/` (nuxt env)
   - `api` → `tests/api/**/*.test.ts` (node env, boots the dev server via `tests/setup/api.ts`, `fileParallelism: false`)
 - API tests mirror the `server/api/` structure (e.g. `tests/api/workspaces/notes/create.test.ts`)
+- Inside an API test file, tests are grouped into nested `describe` blocks by test type within the top-level endpoint `describe` (files with a single test are not grouped):
+  - `<field>` — one group per entity field the file's tests focus on (e.g. `name`, `description`, `type`, `afterId`, `complete`, `values`, `settings`-specific fields like `progressBar`), with tests placed consecutively inside their group
+  - `createdAt & updatedAt` — both timestamps together (they share tests: `updatedAt` without `createdAt`, `set updatedAt to createdAt`, timestamp cascades, forbidden `createdAt` in patch, ordering by `createdAt`)
+  - `auth` — 401 without authorization, 403, access to another user's entity (another user's workspace / note from another workspace)
+  - `combined` — tests verifying an interaction of several fields at once (except timestamps), e.g. "update with all allowed properties", "with null optional properties"
+  - `other` — everything else: happy paths without a field focus, body shape (not array, no body, empty body), unexpected property, route param validation, not found
+  - Group order: field groups in the entity's key order (identity → content → state → relations, `createdAt & updatedAt` last among field groups), then `auth`, `combined`, `other`. Only groups that have tests are created — no empty `describe` blocks
+  - `beforeAll` hooks and shared variables stay at the top-level `describe`; tests are independent (the db is reset between tests), so moving them between groups is safe
 - Each entity has helpers in `tests/helpers/<entity>/` (e.g. `__create.ts`, `__getById.ts`, `__expectToMatch.ts`) — the exact set varies per entity. Reuse existing helpers instead of writing raw queries/fetches; don't assume a helper exists — check the entity's folder first, and don't create new helpers unless actually needed
 - Helpers may be used for the functionality a test verifies with **valid data** (e.g. a creation test may use `WorkspacesHelper.create`). Invalid / error cases must be hardcoded against the raw endpoint instead — helpers accept only valid typed data and throw on non-2xx responses, so they cannot express them. Helpers for test data preparation (`createBaseData`) and result verification (`expectToMatch`, `getByIdFromDb`) are always allowed and encouraged
 - DB is reset between tests via `tests/helpers/db/__reset.ts` (`DB_FILE_NAME=file:dev.db`)

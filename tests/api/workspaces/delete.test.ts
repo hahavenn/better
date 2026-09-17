@@ -20,152 +20,161 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
     userId = user.id;
   });
 
-  it("should delete workspace", async ({ expect }) => {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+  describe("afterId", () => {
+    it("should set afterId to null for remaining workspace when deleting linked one", async ({
+      expect,
+    }) => {
+      const toCreate_1 = WorkspacesHelper.createBaseData(userId, {
+        name: ApiHelper.generate(),
+      });
+      const toCreate_2 = WorkspacesHelper.createBaseData(userId, {
+        name: ApiHelper.generate(),
+      });
 
-    const response = await WorkspacesHelper.delete(workspaceId, Cookie);
+      const createResult = await WorkspacesHelper.create(
+        [
+          toCreate_1,
+          toCreate_2,
+        ],
+        Cookie,
+      );
 
-    expect(response.status).toBe(204);
+      const workspaceId_1 = createResult.data.success[0]?.id;
+      const workspaceId_2 = createResult.data.success[1]?.id;
+      if (!(workspaceId_1 && workspaceId_2)) {
+        throw new Error("WorkspaceId not defined");
+      }
 
-    await WorkspacesHelper.ensureNotInDb({
-      id: workspaceId,
+      const workspace_2Before =
+        await WorkspacesHelper.getByIdFromDb(workspaceId_2);
+      expect(workspace_2Before.afterId).toBe(workspaceId_1);
+
+      const response = await WorkspacesHelper.delete(workspaceId_1, Cookie);
+
+      expect(response.status).toBe(204);
+
+      await WorkspacesHelper.ensureNotInDb({
+        id: workspaceId_1,
+      });
+
+      const workspace_2After =
+        await WorkspacesHelper.getByIdFromDb(workspaceId_2);
+      expect(workspace_2After.afterId).toBeNull();
+    });
+
+    it("should re-link afterId of remaining workspace to deleted one's afterId", async ({
+      expect,
+    }) => {
+      const toCreate_1 = WorkspacesHelper.createBaseData(userId, {
+        name: ApiHelper.generate(),
+      });
+      const toCreate_2 = WorkspacesHelper.createBaseData(userId, {
+        name: ApiHelper.generate(),
+      });
+      const toCreate_3 = WorkspacesHelper.createBaseData(userId, {
+        name: ApiHelper.generate(),
+      });
+
+      const createResult = await WorkspacesHelper.create(
+        [
+          toCreate_1,
+          toCreate_2,
+          toCreate_3,
+        ],
+        Cookie,
+      );
+
+      const workspaceId_1 = createResult.data.success[0]?.id;
+      const workspaceId_2 = createResult.data.success[1]?.id;
+      const workspaceId_3 = createResult.data.success[2]?.id;
+      if (!(workspaceId_1 && workspaceId_2 && workspaceId_3)) {
+        throw new Error("WorkspaceId not defined");
+      }
+
+      const workspace_3Before =
+        await WorkspacesHelper.getByIdFromDb(workspaceId_3);
+      expect(workspace_3Before.afterId).toBe(workspaceId_2);
+
+      const response = await WorkspacesHelper.delete(workspaceId_2, Cookie);
+
+      expect(response.status).toBe(204);
+
+      await WorkspacesHelper.ensureNotInDb({
+        id: workspaceId_2,
+      });
+
+      const workspace_3After =
+        await WorkspacesHelper.getByIdFromDb(workspaceId_3);
+      expect(workspace_3After.afterId).toBe(workspaceId_1);
     });
   });
 
-  it("should set afterId to null for remaining workspace when deleting linked one", async ({
-    expect,
-  }) => {
-    const toCreate_1 = WorkspacesHelper.createBaseData(userId, {
-      name: ApiHelper.generate(),
-    });
-    const toCreate_2 = WorkspacesHelper.createBaseData(userId, {
-      name: ApiHelper.generate(),
-    });
+  describe("auth", () => {
+    it("should fail without auth", async ({ expect }) => {
+      const response = await ApiHelper.fetch(
+        WORKSPACES_ENDPOINTS.DELETE("ec300de8-1cd5-4607-8a7b-6bf598f0fb61"),
+        {
+          method: "DELETE",
+        },
+      );
 
-    const createResult = await WorkspacesHelper.create(
-      [
-        toCreate_1,
-        toCreate_2,
-      ],
-      Cookie,
-    );
-
-    const workspaceId_1 = createResult.data.success[0]?.id;
-    const workspaceId_2 = createResult.data.success[1]?.id;
-    if (!(workspaceId_1 && workspaceId_2)) {
-      throw new Error("WorkspaceId not defined");
-    }
-
-    const workspace_2Before =
-      await WorkspacesHelper.getByIdFromDb(workspaceId_2);
-    expect(workspace_2Before.afterId).toBe(workspaceId_1);
-
-    const response = await WorkspacesHelper.delete(workspaceId_1, Cookie);
-
-    expect(response.status).toBe(204);
-
-    await WorkspacesHelper.ensureNotInDb({
-      id: workspaceId_1,
+      expect(response.status).toBe(401);
+      expect(response.statusText).toBe("Unauthorized");
     });
 
-    const workspace_2After =
-      await WorkspacesHelper.getByIdFromDb(workspaceId_2);
-    expect(workspace_2After.afterId).toBeNull();
+    it("should fail when workspace belongs to another user", async ({
+      expect,
+    }) => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+      const { Cookie: foreignCookie } = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      const response = await WorkspacesHelper.delete(
+        workspaceId,
+        foreignCookie,
+      );
+
+      expect(response.status).toBe(404);
+      expect(response.statusText).toBe("Workspace not found");
+
+      const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+      expect(workspaceAfter).toStrictEqual(workspaceBefore);
+    });
   });
 
-  it("should re-link afterId of remaining workspace to deleted one's afterId", async ({
-    expect,
-  }) => {
-    const toCreate_1 = WorkspacesHelper.createBaseData(userId, {
-      name: ApiHelper.generate(),
-    });
-    const toCreate_2 = WorkspacesHelper.createBaseData(userId, {
-      name: ApiHelper.generate(),
-    });
-    const toCreate_3 = WorkspacesHelper.createBaseData(userId, {
-      name: ApiHelper.generate(),
-    });
+  describe("other", () => {
+    it("should delete workspace", async ({ expect }) => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
-    const createResult = await WorkspacesHelper.create(
-      [
-        toCreate_1,
-        toCreate_2,
-        toCreate_3,
-      ],
-      Cookie,
-    );
+      const response = await WorkspacesHelper.delete(workspaceId, Cookie);
 
-    const workspaceId_1 = createResult.data.success[0]?.id;
-    const workspaceId_2 = createResult.data.success[1]?.id;
-    const workspaceId_3 = createResult.data.success[2]?.id;
-    if (!(workspaceId_1 && workspaceId_2 && workspaceId_3)) {
-      throw new Error("WorkspaceId not defined");
-    }
+      expect(response.status).toBe(204);
 
-    const workspace_3Before =
-      await WorkspacesHelper.getByIdFromDb(workspaceId_3);
-    expect(workspace_3Before.afterId).toBe(workspaceId_2);
-
-    const response = await WorkspacesHelper.delete(workspaceId_2, Cookie);
-
-    expect(response.status).toBe(204);
-
-    await WorkspacesHelper.ensureNotInDb({
-      id: workspaceId_2,
+      await WorkspacesHelper.ensureNotInDb({
+        id: workspaceId,
+      });
     });
 
-    const workspace_3After =
-      await WorkspacesHelper.getByIdFromDb(workspaceId_3);
-    expect(workspace_3After.afterId).toBe(workspaceId_1);
-  });
+    it("should fail with invalid workspace id", async ({ expect }) => {
+      const response = await WorkspacesHelper.delete("invalid_id", Cookie);
 
-  it("should fail without auth", async ({ expect }) => {
-    const response = await ApiHelper.fetch(
-      WORKSPACES_ENDPOINTS.DELETE("ec300de8-1cd5-4607-8a7b-6bf598f0fb61"),
-      {
-        method: "DELETE",
-      },
-    );
-
-    expect(response.status).toBe(401);
-    expect(response.statusText).toBe("Unauthorized");
-  });
-
-  it("should fail with invalid workspace id", async ({ expect }) => {
-    const response = await WorkspacesHelper.delete("invalid_id", Cookie);
-
-    expect(response.status).toBe(400);
-    expect(response.statusText).toBe("Workspace's id must be uuid v4 string");
-  });
-
-  it("should fail when workspace doesn't exist", async ({ expect }) => {
-    const response = await WorkspacesHelper.delete(
-      "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
-      Cookie,
-    );
-
-    expect(response.status).toBe(404);
-    expect(response.statusText).toBe("Workspace not found");
-  });
-
-  it("should fail when workspace belongs to another user", async ({
-    expect,
-  }) => {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
-    const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
-
-    const { Cookie: foreignCookie } = await UsersHelper.register({
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe("Workspace's id must be uuid v4 string");
     });
 
-    const response = await WorkspacesHelper.delete(workspaceId, foreignCookie);
+    it("should fail when workspace doesn't exist", async ({ expect }) => {
+      const response = await WorkspacesHelper.delete(
+        "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
+        Cookie,
+      );
 
-    expect(response.status).toBe(404);
-    expect(response.statusText).toBe("Workspace not found");
-
-    const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
-
-    expect(workspaceAfter).toStrictEqual(workspaceBefore);
+      expect(response.status).toBe(404);
+      expect(response.statusText).toBe("Workspace not found");
+    });
   });
 });

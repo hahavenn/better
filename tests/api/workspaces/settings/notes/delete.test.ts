@@ -21,44 +21,51 @@ describe(`${WORKSPACES_ENDPOINTS.DELETE.name} (notes settings)`, () => {
     userId = user.id;
   });
 
-  it("should delete notes settings row when deleting workspace", async ({
-    expect,
-  }) => {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+  describe("auth", () => {
+    it("should keep notes settings row when deletion fails", async ({
+      expect,
+    }) => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
-    const settingsBefore =
-      await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
-    expect(settingsBefore).not.toBeNull();
+      const { Cookie: foreignCookie } = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
 
-    const response = await WorkspacesHelper.delete(workspaceId, Cookie);
+      const settingsBefore =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+      expect(settingsBefore).not.toBeNull();
 
-    expect(response.status).toBe(204);
+      const response = await WorkspacesHelper.delete(
+        workspaceId,
+        foreignCookie,
+      );
 
-    await WorkspacesNotesSettingsHelper.ensureNotInDb(workspaceId);
+      expect(response.status).toBe(404);
+      expect(response.statusText).toBe("Workspace not found");
+
+      const settingsAfter =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      expect(settingsAfter).toStrictEqual(settingsBefore);
+    });
   });
 
-  it("should keep notes settings row when deletion fails", async ({
-    expect,
-  }) => {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+  describe("other", () => {
+    it("should delete notes settings row when deleting workspace", async ({
+      expect,
+    }) => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
-    const { Cookie: foreignCookie } = await UsersHelper.register({
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
+      const settingsBefore =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+      expect(settingsBefore).not.toBeNull();
+
+      const response = await WorkspacesHelper.delete(workspaceId, Cookie);
+
+      expect(response.status).toBe(204);
+
+      await WorkspacesNotesSettingsHelper.ensureNotInDb(workspaceId);
     });
-
-    const settingsBefore =
-      await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
-    expect(settingsBefore).not.toBeNull();
-
-    const response = await WorkspacesHelper.delete(workspaceId, foreignCookie);
-
-    expect(response.status).toBe(404);
-    expect(response.statusText).toBe("Workspace not found");
-
-    const settingsAfter =
-      await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
-
-    expect(settingsAfter).toStrictEqual(settingsBefore);
   });
 });
