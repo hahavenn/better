@@ -41,6 +41,7 @@ Project docs (run with `npm run dev`) are available at `http://localhost:3001/do
 - `scripts/` — dev/generator scripts
 - `docs/` — VitePress documentation
 - `i18n/` — locale files (`en.json` is the default/fallback locale). New UI strings must be added to **every** locale file in this folder, not just `en`
+- Per-type workspace UI strings (content of a specific workspace type, its settings UI, type names in per-type components, etc.) live in the per-type components themselves via local `<i18n lang="json">` blocks — not in the global `i18n/` locale files. The workspace type owns its UI, including its localization; global files hold only strings shared across workspace types or unrelated to types (e.g. `notes/index.vue` declares `list_title` locally)
 
 ### app/assets/ (global CSS & design tokens)
 
