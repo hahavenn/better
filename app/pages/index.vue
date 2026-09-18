@@ -3,10 +3,17 @@
     <div
       class="wrp"
       v-show="workspaces.length > 0"
+      ref="wrpRef"
     >
-      <WorkspacesTabList @select="onSelect" />
+      <WorkspacesTabList
+        :mobile-max-width="tabListMaxWidth"
+        @select="onSelect"
+      />
 
-      <div class="wrp_2">
+      <div
+        class="wrp_2"
+        ref="wrp2Ref"
+      >
         <UiDivider :orientation="'vertical'" />
 
         <WorkspacesActions @create="onCreate" />
@@ -34,12 +41,14 @@
   setup
 >
 import { storeToRefs } from "pinia";
-import { onMounted, shallowRef } from "vue";
+import { computed, onMounted, shallowRef, useTemplateRef } from "vue";
+import { useElementSize } from "#imports";
 
 import useWorkspacesStore from "~/stores/workspaces";
 import useActiveWorkspaceStore from "~/stores/workspaces/active.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
+import useBreakpoints from "~/composables/useBreakpoints.ts";
 
 import ActiveWorkspace from "~/components/workspaces/ActiveWorkspace.vue";
 import CreateWorkspace from "~/components/workspaces/CreateWorkspace.vue";
@@ -49,8 +58,41 @@ const workspacesStore = useWorkspacesStore();
 const { workspaces } = storeToRefs(workspacesStore);
 const activeWorkspaceStore = useActiveWorkspaceStore();
 const activeWorkspace = useActiveWorkspace();
+const { isMobile } = useBreakpoints();
 
 const createModeEnabled = shallowRef(false);
+
+const wrpRef = useTemplateRef<HTMLElement>("wrpRef");
+const wrp2Ref = useTemplateRef<HTMLElement>("wrp2Ref");
+const { width: wrpWidth } = useElementSize(wrpRef);
+const { width: wrp2Width } = useElementSize(wrp2Ref);
+/**
+ * Remaining width (px) of the header row available for WorkspacesTabList
+ *
+ * @description
+ * Computed only on mobile: the width of `.wrp_2` (divider + actions) plus
+ * the parent flex `gap` is subtracted from the row width. `undefined` on
+ * other breakpoints (the tablist keeps its default max-width)
+ */
+const tabListMaxWidth = computed<number | undefined>(() => {
+  // If not client - return undefined, doesn't calc computed for avoiding errors
+  if (!import.meta.client) {
+    return;
+  }
+
+  if (!isMobile.value) {
+    return;
+  }
+
+  const wrp = wrpRef.value;
+  if (wrp === null) {
+    return;
+  }
+
+  const gap = Number.parseFloat(globalThis.getComputedStyle(wrp).columnGap) || 0;
+
+  return wrpWidth.value - wrp2Width.value - gap;
+});
 
 function onCreate() {
   createModeEnabled.value = true;

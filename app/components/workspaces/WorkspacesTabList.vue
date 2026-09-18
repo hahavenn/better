@@ -1,10 +1,13 @@
 <template>
   <UiSelect
-    style="padding: var(--s-2) var(--s-4);"
+    style="padding: var(--s-2) var(--s-4); width: 100%;"
     v-if="isMobile"
     v-model="activeWorkspaceModel"
     :options="workspacesOptions"
     :placeholder="$t('common.not_selected')"
+    :style="{
+      maxWidth: props.mobileMaxWidth ? `${props.mobileMaxWidth}px` : ''
+    }"
     @selected="emit('select')"
   />
   <UiCustomScroll
@@ -68,6 +71,9 @@ import UiButton from "~/components/ui/Button/UiButton.vue";
 
 const emit = defineEmits<{
   select: [];
+}>();
+const props = defineProps<{
+  mobileMaxWidth: number | undefined;
 }>();
 
 const workspacesStore = useWorkspacesStore();
