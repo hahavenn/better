@@ -54,9 +54,8 @@ const useWorkspacesStore = defineStore("workspaces", () => {
       const [lastUpdatedWorkspace] = workspaces.value.toSorted((a, b) =>
         b.updatedAt.localeCompare(a.updatedAt),
       );
-      if (lastUpdatedWorkspace) {
-        activeWorkspaceStore.setActive(lastUpdatedWorkspace.id);
-      }
+
+      activeWorkspaceStore.setActive(lastUpdatedWorkspace?.id ?? null);
     }
 
     return fetchResult;
