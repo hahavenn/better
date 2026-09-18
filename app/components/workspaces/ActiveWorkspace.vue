@@ -67,7 +67,7 @@
   lang="ts"
   setup
 >
-import { computed, shallowRef } from "#imports";
+import { computed, shallowRef, useEventListener } from "#imports";
 
 import type { WorkspaceDataToUpdate } from "~~/shared/types/workspaces/core.js";
 
@@ -104,6 +104,34 @@ const controlsComponent = computed(() =>
 );
 
 const isDeleteDialogOpen = shallowRef(false);
+
+/**
+ * Open the delete dialog on the Delete key press
+ *
+ * @description
+ * Ignored while the dialog is already open, when a modifier key is held or
+ * when the key is pressed inside an editable field (typing must not trigger
+ * the dialog)
+ *
+ * @param event - Keydown event on the document
+ */
+function onKeydown(event: KeyboardEvent) {
+  if (
+    event.key !== "Delete" ||
+    isDeleteDialogOpen.value ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey ||
+    !(event.target instanceof HTMLElement) ||
+    event.target.isContentEditable ||
+    event.target.closest("input, textarea") !== null
+  ) {
+    return;
+  }
+
+  isDeleteDialogOpen.value = true;
+}
+useEventListener(document, "keydown", onKeydown);
 
 /**
  * Update the workspace name / description and refresh the workspaces data
