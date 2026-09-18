@@ -89,7 +89,8 @@ const tabListMaxWidth = computed<number | undefined>(() => {
     return;
   }
 
-  const gap = Number.parseFloat(globalThis.getComputedStyle(wrp).columnGap) || 0;
+  const gap =
+    Number.parseFloat(globalThis.getComputedStyle(wrp).columnGap) || 0;
 
   return wrpWidth.value - wrp2Width.value - gap;
 });
