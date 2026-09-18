@@ -4,15 +4,13 @@
 @import url("./text/index.css");
 
 * {
-  --fs: var(--s-8);
-
   box-sizing: border-box;
   padding: 0;
   margin: 0;
 
   font-family: system-ui, Arial, Helvetica, sans-serif;
-  font-size: var(--fs);
-  line-height: calc(1.5 * var(--fs));
+  font-size: var(--s-8);
+  line-height: var(--s-10);
   color: var(--plt-neutral-text-default);
   transition: var(--transition__0);
 }
