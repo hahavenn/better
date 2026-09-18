@@ -44,10 +44,9 @@
   lang="ts"
   setup
 >
-import { computed, onMounted, provide, shallowRef, watch } from "vue";
+import { computed, onMounted, provide, watch } from "vue";
 import { useI18n } from "#imports";
 
-import type { WorkspacesGetFullResponse } from "~~/shared/apiResponses/workspaces/getFull.js";
 import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
 
 import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
@@ -79,9 +78,20 @@ const { isNoteAdding } = useNotesContentState();
 const notesHeadingId = computed(() => `notes_${activeWorkspace.value?.id}`);
 
 /**
- * Full workspace data (notes with their values), re-fetched via `refresh`
+ * Full workspace data (notes with their values), resolved from the active
+ * workspace
+ *
+ * @description
+ * The full workspace (with `values` and `settings`) is provided by the
+ * workspaces store via `useActiveWorkspace()`; until it is loaded, the
+ * composable returns the base workspace, which has no `values`
  */
-const fullWorkspace = shallowRef<WorkspacesGetFullResponse | null>(null);
+const notesFullWorkspace = computed(() => {
+  const workspace = activeWorkspace.value;
+  return workspace?.type === WORKSPACE_TYPES.NOTES && "values" in workspace
+    ? workspace
+    : null;
+});
 
 /**
  * Re-fetch the full workspace data (notes with their values) and normalize
@@ -90,13 +100,10 @@ const fullWorkspace = shallowRef<WorkspacesGetFullResponse | null>(null);
 async function refresh() {
   const workspaceId = activeWorkspace.value?.id;
   if (!workspaceId) {
-    fullWorkspace.value = null;
     return;
   }
 
-  const result = await workspacesStore.getFull(workspaceId);
-
-  fullWorkspace.value = result.ok ? result.data : null;
+  await workspacesStore.fetchFull(workspaceId);
 
   await normalizeNotesOrder();
 }
@@ -139,10 +146,9 @@ watch(
 
 provide(notesRefreshKey, refresh);
 
-const notes = computed<NoteBaseWithValues[]>(() => {
-  const full = fullWorkspace.value;
-  return full?.type === WORKSPACE_TYPES.NOTES ? full.values : [];
-});
+const notes = computed<NoteBaseWithValues[]>(
+  () => notesFullWorkspace.value?.values ?? [],
+);
 
 /**
  * Notes in display order: without `afterId` first (in arrival order),
@@ -171,12 +177,9 @@ const completedValuesCount = computed(() =>
  * Progress bar visibility comes from the full workspace settings (the list
  * response carries no type-specific settings)
  */
-const isProgressBarVisible = computed(() => {
-  const full = fullWorkspace.value;
-  return (
-    full?.type === WORKSPACE_TYPES.NOTES && full.settings.progressBar === true
-  );
-});
+const isProgressBarVisible = computed(
+  () => notesFullWorkspace.value?.settings.progressBar === true,
+);
 
 /**
  * Create a new note and refresh the full workspace

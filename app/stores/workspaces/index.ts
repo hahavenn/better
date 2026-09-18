@@ -21,11 +21,17 @@ const useWorkspacesStore = defineStore("workspaces", () => {
   const activeWorkspaceStore = useActiveWorkspaceStore();
 
   const _workspaces = shallowRef<WorkspacesGetResponse>([]);
+  const _fullWorkspace = shallowRef<WorkspacesGetFullResponse | null>(null);
 
   /**
    * Read-only workspaces list, fetched via `fetch`
    */
   const workspaces = computed(() => _workspaces.value);
+
+  /**
+   * Read-only full workspace data, fetched via `fetchFull`
+   */
+  const fullWorkspace = computed(() => _fullWorkspace.value);
 
   /**
    * Fetch workspaces list and write it to the store state on success.
@@ -77,6 +83,21 @@ const useWorkspacesStore = defineStore("workspaces", () => {
   }
 
   /**
+   * Fetch full workspace info (with notes and their values) and write it to
+   * the store state on success (`null` on failure).
+   * Returns fetch result - use `fullWorkspace` computed to read the data
+   *
+   * @param workspaceId - id of the workspace to fetch
+   */
+  async function fetchFull(workspaceId: WorkspaceBase["id"]) {
+    const fetchResult = await getFull(workspaceId);
+
+    _fullWorkspace.value = fetchResult.ok ? fetchResult.data : null;
+
+    return fetchResult;
+  }
+
+  /**
    * Update workspace by id with given data
    */
   function update(
@@ -103,11 +124,14 @@ const useWorkspacesStore = defineStore("workspaces", () => {
    */
   function reset() {
     _workspaces.value = [];
+    _fullWorkspace.value = null;
   }
 
   return {
     create,
     fetch,
+    fetchFull,
+    fullWorkspace,
     getFull,
     remove,
     reset,
