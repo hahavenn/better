@@ -108,7 +108,7 @@ defineExpose({
   cursor: pointer;
 
   background-color: v-bind(bgColorDefault);
-  
+
   border: var(--s-1) solid v-bind(borderColorDefault);
   border-radius: var(--br-1);
 
