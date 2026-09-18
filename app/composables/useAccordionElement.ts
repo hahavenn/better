@@ -65,8 +65,6 @@ export default function (params: AccordionElementParams) {
       el.setAttribute("aria-label", ariaLabel);
       el.setAttribute("id", accordionId);
     } else {
-      el.setAttribute("aria-hidden", String(expandState));
-
       // Collapsed content stays in the DOM (max-height: 0), so it must be
       // excluded from tab order and a11y tree until expanded
       el.inert = !expandState;

@@ -10,22 +10,25 @@
         {{ activeWorkspace?.name ?? $t('workspaces.untitled') }}
       </h1>
 
-      <UiButton
-        square
-        v-if="activeWorkspace"
-        :aria-label="
-          $t('workspaces.actions.delete', {
-            name: activeWorkspace.name ?? $t('workspaces.untitled'),
-          })
-        "
-        :no-background="true"
-        @click="isDeleteDialogOpen = true"
-      >
-        <UiIcon
-          :icon="'delete'"
-          :palette="'red'"
-        />
-      </UiButton>
+      <div class="controls">
+        <component :is="controlsComponent" />
+
+        <UiButton
+          square
+          :aria-label="
+            $t('workspaces.actions.delete', {
+              name: activeWorkspace?.name ?? $t('workspaces.untitled'),
+            })
+          "
+          :no-background="true"
+          @click="isDeleteDialogOpen = true"
+        >
+          <UiIcon
+            :icon="'delete'"
+            :palette="'red'"
+          />
+        </UiButton>
+      </div>
     </header>
 
     <p
@@ -35,10 +38,7 @@
       {{ activeWorkspace.description }}
     </p>
 
-    <component
-      :is="contentComponent"
-      v-if="activeWorkspace && contentComponent"
-    />
+    <component :is="contentComponent" />
 
     <UiConfirmDialog
       danger
@@ -72,6 +72,7 @@ import useWorkspacesStore from "~/stores/workspaces/index.ts";
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
 
 import __workspaceContentComponentMap from "./content/_.ts";
+import __workspaceControlsComponentMap from "./controls/_.ts";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
@@ -83,6 +84,12 @@ const activeWorkspace = useActiveWorkspace();
 const contentComponent = computed(() =>
   activeWorkspace.value
     ? __workspaceContentComponentMap[activeWorkspace.value.type]
+    : undefined,
+);
+
+const controlsComponent = computed(() =>
+  activeWorkspace.value
+    ? __workspaceControlsComponentMap[activeWorkspace.value.type]
     : undefined,
 );
 
@@ -120,6 +127,15 @@ async function onDeleteConfirm() {
     justify-content: space-between;
     align-items: flex-start;
     gap: var(--s-4);
+
+    .controls {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--s-3);
+
+      width: fit-content;
+    }
   }
 
   .description {

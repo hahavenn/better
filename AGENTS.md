@@ -60,7 +60,12 @@ Always reuse the existing CSS variables/tokens instead of hardcoding color, size
 ### app/components/workspaces/content/ (type-specific workspace content)
 
 - `content/_.ts` — registry mapping workspace type to its content component (the same pattern as `app/components/workspaces/settings/_.ts` for settings UI). `ActiveWorkspace.vue` renders the mapped component via `<component :is>` after the base fields (name, description, delete button); a type without an entry renders nothing
-- `content/<type>/` — per-type content: `index.vue` is the content component for a workspace type (e.g. `notes/index.vue`). It loads the full workspace via `workspacesStore.getFull` on mount and on active workspace id change, computes type-specific derived values (e.g. progress over completable note values) and provides a `refresh` function to its children via injection keys from `provideInject.ts`; siblings are the per-type building blocks (e.g. `notes/Note.vue` — note card with a values accordion and a value-adding form, `notes/NoteValue.vue` — a single note value rendered as a checkbox or plain text depending on `canBeComplete`)
+- `content/<type>/` — per-type content: `index.vue` is the content component for a workspace type (e.g. `notes/index.vue`). It loads the full workspace via `workspacesStore.getFull` on mount and on active workspace id change, computes type-specific derived values (e.g. progress over completable note values) and provides a `refresh` function to its children via injection keys from `provideInject.ts`; siblings are the per-type building blocks (e.g. `notes/Note.vue` — note card with a values accordion and a value-adding form, `notes/NoteValue.vue` — a single note value rendered as a checkbox or plain text depending on `canBeComplete`) and state composables shared with the type's other components (e.g. `notes/state.ts` — `useNotesContentState`, the "add note" mode shared between the content list and the type's controls button)
+
+### app/components/workspaces/controls/ (type-specific workspace controls)
+
+- `controls/_.ts` — registry mapping workspace type to its controls component (rendered in the workspace header next to the delete button; the same registry pattern as `content/_.ts` and `settings/_.ts`). A type without controls has no entry — `ActiveWorkspace.vue` renders nothing via `<component :is>`
+- `controls/<type>.vue` — per-type controls component (e.g. `notes.vue` — the "Add note" button toggling the shared content state from `content/<type>/state.ts`)
 
 When adding any new folder that groups related functionality — whether in `app/`, `server/`, `shared/` or elsewhere — update this section (and `docs/src/projectStructure/` docs) accordingly.
 

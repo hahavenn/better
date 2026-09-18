@@ -90,12 +90,13 @@ defineExpose({
 </script>
 
 <style scoped>
-button {
+.ui_button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
 
+  min-width: fit-content;
   width: 100%;
   height: v-bind(size);
 
@@ -109,7 +110,7 @@ button {
   border-radius: var(--br-1);
 
   white-space: nowrap;
-  flex-shrink: 0;
+  flex: 0 0 0;
 
   &.noBackground {
     background: transparent;
@@ -143,7 +144,8 @@ button {
   }
 
   &.square {
-    width: v-bind(size);
+    min-width: v-bind(size);
+    max-width: v-bind(size);
     padding: 0px;
   }
 }
@@ -153,7 +155,7 @@ button {
 .ui_button.enableMultiRounded {
   /* Equal share of the container: `flex-basis: 0` overrides `width: 100%`,
      so sibling buttons never exceed the container width */
-  flex: 1 1 0;
+  flex: 1 0 0;
   min-width: 0;
 
   &:has(+ .ui_button):nth-of-type(1) {
