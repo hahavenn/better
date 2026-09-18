@@ -108,6 +108,10 @@ Formatting/linting is enforced by **Biome** (`biome.json`) — it is the single 
 
 Code comments are written in **English** (regardless of the conversation language).
 
+### Components
+
+- Vue components (`.vue` files) must not export anything — no exported types, constants or functions. Types needed by a component (e.g. unions for props) are declared inline directly in its `defineProps<{ ... }>` / `defineEmits<{ ... }>`; types shared across components belong in `app/types/` (frontend) or `shared/types/` (both client and server), not in component files.
+
 ### JSDoc
 
 - JSDoc comments must use proper JSDoc tags (`@description`, `@param`, `@return`, `@template`, etc.) instead of plain unstructured text — e.g. `@description` for the body, `@param <name> - <description>` per parameter, `@return` for the return value, `@template <Name> - <description>` per generic parameter
