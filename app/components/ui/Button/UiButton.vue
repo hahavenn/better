@@ -98,6 +98,7 @@ defineExpose({
 
   min-width: fit-content;
   width: 100%;
+  min-height: v-bind(size);
   height: v-bind(size);
 
   padding: 0px var(--s-6);
