@@ -50,4 +50,13 @@ export type UiButtonProps = {
    * Use for icon-only buttons
    */
   square?: boolean;
+
+  /**
+   * Maximum width of the button
+   *
+   * @description
+   * Any CSS width value (e.g. `10rem`). When the content exceeds it,
+   * the button text is truncated with an ellipsis on a single line
+   */
+  maxWidth?: string;
 };

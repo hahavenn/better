@@ -7,13 +7,16 @@
       active: props.isActive,
       noBorder: props.noBorder,
       noBackground: props.noBackground,
-      square: props.square
+      square: props.square,
+      maxWidth: props.maxWidth
     }"
     :disabled="props.disabled"
     :type="props.type"
     @click="blur"
   >
-    <slot></slot>
+    <span class="content">
+      <slot></slot>
+    </span>
   </button>
 </template>
 
@@ -94,7 +97,6 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--s-2);
 
   min-width: fit-content;
   width: 100%;
@@ -148,6 +150,21 @@ defineExpose({
     min-width: v-bind(size);
     max-width: v-bind(size);
     padding: 0px;
+  }
+
+  .content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+
+    .maxWidth & {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+      max-width: v-bind("props.maxWidth");
+    }
   }
 }
 </style>

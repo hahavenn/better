@@ -188,13 +188,11 @@ function focusoutHandler(event: FocusEvent) {
 
 <style scoped>
 .editable_field {
-  display: block;
-
   min-width: 0;
   width: 100%;
 
   .view_text {
-    white-space: pre-line;
+    overflow-wrap: break-word;
     cursor: text;
   }
 

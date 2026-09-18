@@ -19,13 +19,13 @@
     >
       <UiButton
         role="tab"
-        style="width: auto"
         v-for="w in workspaces"
         :key="w.id"
         :aria-controls="activeWorkspace ? WORKSPACE_PANEL_ID : undefined"
         :aria-selected="w.id === activeWorkspace?.id"
         :id="workspaceTabId(w.id)"
         :is-active="w.id === activeWorkspace?.id"
+        :max-width="'10rem'"
         :no-border="true"
         @click="onSelect(w.id)"
       >

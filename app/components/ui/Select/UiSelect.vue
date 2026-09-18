@@ -406,6 +406,12 @@ defineExpose({
             background: v-bind(bgColorHover);
           }
         }
+
+        span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
       }
     }
   }
