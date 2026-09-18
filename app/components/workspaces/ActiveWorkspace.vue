@@ -6,12 +6,14 @@
     :id="WORKSPACE_PANEL_ID"
   >
     <header>
-      <EditableField
-        :entity="'name'"
-        :tag="'h1'"
-        :value="activeWorkspace?.name ?? ''"
+      <UiEditableField
+        v-if="activeWorkspace?.name"
+        :entity-label="$t('workspaces.entities.name')"
+        :value="activeWorkspace.name"
         @save="(value) => onFieldSave('name', value)"
-      />
+      >
+        <h1 class="name">{{ activeWorkspace.name }}</h1>
+      </UiEditableField>
 
       <div class="controls">
         <component :is="controlsComponent" />
@@ -34,12 +36,14 @@
       </div>
     </header>
 
-    <EditableField
-      class="description"
-      :entity="'description'"
-      :value="activeWorkspace?.description ?? ''"
+    <UiEditableField
+      v-if="activeWorkspace?.description"
+      :entity-label="$t('workspaces.entities.description')"
+      :value="activeWorkspace.description"
       @save="(value) => onFieldSave('description', value)"
-    />
+    >
+      <p class="description">{{ activeWorkspace.description }}</p>
+    </UiEditableField>
 
     <component :is="contentComponent" />
 
@@ -81,8 +85,8 @@ import __workspaceControlsComponentMap from "./controls/_.ts";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
+import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
-import EditableField from "./EditableField.vue";
 
 const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
@@ -174,8 +178,15 @@ async function onDeleteConfirm() {
     }
   }
 
+  .name {
+    overflow-wrap: break-word;
+    cursor: text;
+  }
+
   .description {
     color: var(--plt-neutral-text-default);
+    overflow-wrap: break-word;
+    cursor: text;
   }
 }
 </style>

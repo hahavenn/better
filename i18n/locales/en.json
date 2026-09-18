@@ -29,6 +29,11 @@
     "unknown": "Unknown error. Please contact developers for help"
   },
 
+  "editableField": {
+    "save_confirm_title": "Save changes",
+    "save_confirm_description": "Do you want to save the changes to the {entity}?"
+  },
+
   "profile": {
     "go_to": "Go to profile page"
   },
@@ -72,9 +77,6 @@
 
     "delete_confirm_title": "Delete workspace",
     "delete_confirm_description": "Are you sure you want to delete \"{name}\"? This action cannot be undone",
-
-    "save_confirm_title": "Save changes",
-    "save_confirm_description": "Do you want to save the changes to the {entity}?",
 
     "entities": {
       "name": "name",

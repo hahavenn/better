@@ -1,19 +1,13 @@
 <template>
+  <!-- biome-ignore lint/a11y/noStaticElementInteractions: dblclick is an auxiliary way to enter the edit mode, the slotted element stays a semantic heading/paragraph -->
+  <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: dblclick is an auxiliary way to enter the edit mode, the slotted element stays a semantic heading/paragraph -->
   <div
-    class="editable_field"
+    class="ui_editable_field"
     ref="rootRef"
+    @dblclick="startEditing"
     @focusout="focusoutHandler"
   >
-    <!-- biome-ignore lint/a11y/noStaticElementInteractions: dblclick is an auxiliary way to enter the edit mode, the element itself stays a semantic heading/paragraph -->
-    <component
-      class="view_text"
-      :is="props.tag"
-      v-if="!isEditing"
-      ref="viewRef"
-      @dblclick="startEditing"
-    >
-      {{ props.value }}
-    </component>
+    <slot v-if="!isEditing" />
 
     <UiTextArea
       v-else
@@ -27,15 +21,16 @@
 
     <UiConfirmDialog
       type="confirm"
+      v-if="props.confirmSave"
       v-model="isSaveDialogOpen"
       :cancel-label="$t('action.cancel')"
       :confirm-label="$t('action.save')"
       :description="
-        $t('workspaces.save_confirm_description', {
-          entity: $t(`workspaces.entities.${props.entity}`),
+        $t('editableField.save_confirm_description', {
+          entity: props.entityLabel,
         })
       "
-      :title="$t('workspaces.save_confirm_title')"
+      :title="$t('editableField.save_confirm_title')"
       @cancel="onSaveDialogCancel"
       @confirm="onSaveDialogConfirm"
     />
@@ -55,22 +50,32 @@ import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
 const props = withDefaults(
   defineProps<{
     /**
-     * Current field value; `null` renders as empty text
+     * Current field value
+     *
+     * @description
+     * Not rendered by the component (the view mode is fully owned by the
+     * slot) — used to initialize the textarea when entering the edit mode
+     * and to detect unchanged edits (no `save` emit, no confirmation dialog)
      */
     value: string | null;
 
     /**
-     * Entity the field edits, used for the save confirmation texts
+     * Localized label of the entity the field edits, used for the save
+     * confirmation texts
      */
-    entity: "name" | "description";
+    entityLabel: string;
 
     /**
-     * Tag the field is rendered with in the view mode
+     * Whether saving asks for confirmation via a dialog
+     *
+     * @description
+     * When `false`, changes are saved immediately (Enter key, focusout with
+     * a changed value) and the confirmation dialog is not rendered
      */
-    tag?: "h1" | "p";
+    confirmSave?: boolean;
   }>(),
   {
-    tag: "p",
+    confirmSave: true,
   },
 );
 
@@ -84,7 +89,6 @@ const emit = defineEmits<{
 }>();
 
 const rootRef = useTemplateRef<HTMLElement>("rootRef");
-const viewRef = useTemplateRef<HTMLElement>("viewRef");
 const textAreaRef =
   useTemplateRef<InstanceType<typeof UiTextArea>>("textAreaRef");
 
@@ -106,11 +110,24 @@ const isSaveDialogOpen = shallowRef(false);
 
 /**
  * Enter the edit mode with the current value and focus the textarea
+ *
+ * @description
+ * Typography is captured from the slotted element (the first child of the
+ * root, e.g. the heading passed by the caller) when there is one, otherwise
+ * from the root element itself (no slot content — the plain text fallback)
  */
 async function startEditing() {
-  const viewEl = viewRef.value;
-  if (viewEl) {
-    const computed = getComputedStyle(viewEl);
+  if (isEditing.value) {
+    return;
+  }
+
+  const rootEl = rootRef.value;
+  const textEl =
+    rootEl?.firstElementChild instanceof HTMLElement
+      ? rootEl.firstElementChild
+      : rootEl;
+  if (textEl) {
+    const computed = getComputedStyle(textEl);
     capturedStyles.value = {
       fontFamily: computed.fontFamily,
       fontWeight: computed.fontWeight,
@@ -185,7 +202,8 @@ function onSaveDialogConfirm() {
  * Focus moving between the field's own elements (textarea, dialog buttons)
  * is ignored via `relatedTarget`. Leaving with unchanged text silently
  * leaves the edit mode; leaving with changed text opens the save dialog
- * (the field stays in the edit mode until the dialog is resolved)
+ * (the field stays in the edit mode until the dialog is resolved), or saves
+ * immediately when the confirmation is disabled via `confirmSave`
  *
  * @param event - Focusout event of the field root
  */
@@ -209,18 +227,19 @@ function focusoutHandler(event: FocusEvent) {
     return;
   }
 
+  if (!props.confirmSave) {
+    saveEditing();
+
+    return;
+  }
+
   isSaveDialogOpen.value = true;
 }
 </script>
 
 <style scoped>
-.editable_field {
+.ui_editable_field {
   min-width: 0;
   width: 100%;
-
-  .view_text {
-    overflow-wrap: break-word;
-    cursor: text;
-  }
 }
 </style>

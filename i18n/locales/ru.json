@@ -29,6 +29,11 @@
     "unknown": "Неизвестная ошибка. Пожалуйста, обратитесь к разработчикам за помощью"
   },
 
+  "editableField": {
+    "save_confirm_title": "Сохранить изменения",
+    "save_confirm_description": "Вы хотите сохранить редактирование {entity}?"
+  },
+
   "profile": {
     "go_to": "Перейти на страницу профиля"
   },
@@ -72,9 +77,6 @@
 
     "delete_confirm_title": "Удаление рабочего пространства",
     "delete_confirm_description": "Вы уверены, что хотите удалить \"{name}\"? Это действие нельзя отменить",
-
-    "save_confirm_title": "Сохранить изменения",
-    "save_confirm_description": "Вы хотите сохранить редактирование {entity}?",
 
     "entities": {
       "name": "названия",
