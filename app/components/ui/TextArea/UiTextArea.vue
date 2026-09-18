@@ -25,6 +25,7 @@
         :id="id"
         :placeholder="props.placeholder"
         :spellcheck="props.spellcheck"
+        :style="props.typography"
         @blur="() => { emit('blur') }"
         @focusin="() => { emit('focusin') }"
         @focusout="() => { emit('focusout') }"
@@ -268,6 +269,9 @@ defineExpose({
     resize: vertical;
     overflow-y: auto;
     outline: none;
+
+    font: inherit;
+    white-space: pre-line;
 
     background-color: transparent;
     border: none;

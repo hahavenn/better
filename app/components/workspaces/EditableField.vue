@@ -9,6 +9,7 @@
       class="view_text"
       :is="props.tag"
       v-if="!isEditing"
+      ref="viewRef"
       @dblclick="startEditing"
     >
       {{ props.value }}
@@ -18,8 +19,8 @@
       v-else
       ref="textAreaRef"
       v-model="editedValue"
-      :class="props.tag"
       :dynamic="true"
+      :typography="capturedStyles"
       @cancel="cancelEditing"
       @save="saveEditing"
     />
@@ -45,6 +46,7 @@
   lang="ts"
   setup
 >
+import type { CSSProperties } from "vue";
 import { nextTick, shallowRef, useTemplateRef } from "vue";
 
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
@@ -82,11 +84,23 @@ const emit = defineEmits<{
 }>();
 
 const rootRef = useTemplateRef<HTMLElement>("rootRef");
+const viewRef = useTemplateRef<HTMLElement>("viewRef");
 const textAreaRef =
   useTemplateRef<InstanceType<typeof UiTextArea>>("textAreaRef");
 
 const isEditing = shallowRef(false);
 const editedValue = shallowRef("");
+
+/**
+ * View-mode typography captured when entering the edit mode
+ *
+ * @description
+ * Computed values (`fontSize`, `lineHeight`, ...) are frozen in px for the
+ * edit session and passed to the textarea via the `typography` prop, so the
+ * textarea keeps the exact typography of the view-mode element regardless
+ * of the tag — no per-tag CSS duplication needed
+ */
+const capturedStyles = shallowRef<CSSProperties>({});
 
 const isSaveDialogOpen = shallowRef(false);
 
@@ -94,6 +108,18 @@ const isSaveDialogOpen = shallowRef(false);
  * Enter the edit mode with the current value and focus the textarea
  */
 async function startEditing() {
+  const viewEl = viewRef.value;
+  if (viewEl) {
+    const computed = getComputedStyle(viewEl);
+    capturedStyles.value = {
+      fontFamily: computed.fontFamily,
+      fontWeight: computed.fontWeight,
+      fontSize: computed.fontSize,
+      lineHeight: computed.lineHeight,
+      letterSpacing: computed.letterSpacing,
+    };
+  }
+
   editedValue.value = props.value ?? "";
   isEditing.value = true;
 
@@ -109,6 +135,7 @@ async function startEditing() {
 function stopEditing() {
   isEditing.value = false;
   isSaveDialogOpen.value = false;
+  capturedStyles.value = {};
 }
 
 /**
@@ -194,23 +221,6 @@ function focusoutHandler(event: FocusEvent) {
   .view_text {
     overflow-wrap: break-word;
     cursor: text;
-  }
-
-  :deep(textarea) {
-    font: inherit;
-    white-space: pre-line;
-  }
-
-  /* Keep the view-mode typography (h1) in the edit mode */
-  .h1 :deep(textarea) {
-    font-weight: 700;
-    font-size: var(--s-13);
-    line-height: var(--s-19);
-
-    @media (width < 48rem) {
-      font-size: var(--s-11);
-      line-height: var(--s-12);
-    }
   }
 }
 </style>
