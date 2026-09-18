@@ -16,16 +16,20 @@
     <div class="actions">
       <!-- Cancel button goes first: it receives focus when the dialog opens -->
       <UiButton
+        ref="cancelBtnRef"
         style="width: auto"
         @click="onCancel"
+        @keydown="onButtonKeydown($event, 'cancel')"
       >
         {{ props.cancelLabel }}
       </UiButton>
 
       <UiButton
+        ref="confirmBtnRef"
         style="width: auto"
         :palette="props.type === 'danger' ? 'red' : 'green'"
         @click="emit('confirm')"
+        @keydown="onButtonKeydown($event, 'confirm')"
       >
         {{ props.confirmLabel }}
       </UiButton>
@@ -37,7 +41,7 @@
   lang="ts"
   setup
 >
-import { inject } from "vue";
+import { inject, useTemplateRef } from "vue";
 
 import type { UiConfirmDialogProps } from "./types";
 
@@ -66,6 +70,40 @@ const model = defineModel<boolean>({
 const titleId = inject(UiDialogTitleIdKey, "");
 
 const descriptionId = inject(UiDialogDescriptionIdKey, "");
+
+const cancelBtnRef = useTemplateRef<InstanceType<typeof UiButton>>(
+  "cancelBtnRef",
+);
+
+const confirmBtnRef = useTemplateRef<InstanceType<typeof UiButton>>(
+  "confirmBtnRef",
+);
+
+/**
+ * Move focus between the action buttons with arrow keys
+ *
+ * @description
+ * ArrowRight on the cancel button focuses the confirm button and vice versa.
+ * Pressing an arrow at the edge (ArrowLeft on cancel, ArrowRight on confirm)
+ * does nothing — focus stays where it is, no wrapping
+ *
+ * @param event - Keydown event on one of the action buttons
+ * @param button - The button the event was fired on
+ */
+function onButtonKeydown(event: KeyboardEvent, button: "cancel" | "confirm") {
+  if (
+    (button === "cancel" && event.key !== "ArrowRight") ||
+    (button === "confirm" && event.key !== "ArrowLeft")
+  ) {
+    return;
+  }
+
+  event.preventDefault();
+
+  const target =
+    button === "cancel" ? confirmBtnRef.value : cancelBtnRef.value;
+  target?.focus();
+}
 
 function onCancel() {
   model.value = false;
