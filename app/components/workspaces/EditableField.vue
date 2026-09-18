@@ -1,0 +1,218 @@
+<template>
+  <div
+    class="editable_field"
+    ref="rootRef"
+    @focusout="focusoutHandler"
+  >
+    <!-- biome-ignore lint/a11y/noStaticElementInteractions: dblclick is an auxiliary way to enter the edit mode, the element itself stays a semantic heading/paragraph -->
+    <component
+      class="view_text"
+      :is="props.tag"
+      v-if="!isEditing"
+      @dblclick="startEditing"
+    >
+      {{ props.value }}
+    </component>
+
+    <UiTextArea
+      v-else
+      ref="textAreaRef"
+      v-model="editedValue"
+      :class="props.tag"
+      :dynamic="true"
+      @cancel="cancelEditing"
+      @save="saveEditing"
+    />
+
+    <UiConfirmDialog
+      type="confirm"
+      v-model="isSaveDialogOpen"
+      :cancel-label="$t('action.cancel')"
+      :confirm-label="$t('action.save')"
+      :description="
+        $t('workspaces.save_confirm_description', {
+          entity: $t(`workspaces.entities.${props.entity}`),
+        })
+      "
+      :title="$t('workspaces.save_confirm_title')"
+      @cancel="onSaveDialogCancel"
+      @confirm="onSaveDialogConfirm"
+    />
+  </div>
+</template>
+
+<script
+  lang="ts"
+  setup
+>
+import { nextTick, shallowRef, useTemplateRef } from "vue";
+
+import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
+import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
+
+const props = withDefaults(
+  defineProps<{
+    /**
+     * Current field value; `null` renders as empty text
+     */
+    value: string | null;
+
+    /**
+     * Entity the field edits, used for the save confirmation texts
+     */
+    entity: "name" | "description";
+
+    /**
+     * Tag the field is rendered with in the view mode
+     */
+    tag?: "h1" | "p";
+  }>(),
+  {
+    tag: "p",
+  },
+);
+
+const emit = defineEmits<{
+  /**
+   * Emitted on save with the edited (trimmed) value
+   */
+  save: [
+    value: string,
+  ];
+}>();
+
+const rootRef = useTemplateRef<HTMLElement>("rootRef");
+const textAreaRef =
+  useTemplateRef<InstanceType<typeof UiTextArea>>("textAreaRef");
+
+const isEditing = shallowRef(false);
+const editedValue = shallowRef("");
+
+const isSaveDialogOpen = shallowRef(false);
+
+/**
+ * Enter the edit mode with the current value and focus the textarea
+ */
+async function startEditing() {
+  editedValue.value = props.value ?? "";
+  isEditing.value = true;
+
+  await nextTick();
+  textAreaRef.value?.focus({
+    preventScroll: true,
+  });
+}
+
+/**
+ * Leave the edit mode without saving
+ */
+function stopEditing() {
+  isEditing.value = false;
+  isSaveDialogOpen.value = false;
+}
+
+/**
+ * Cancel editing (Esc key) — no confirmation dialog
+ */
+function cancelEditing() {
+  stopEditing();
+}
+
+/**
+ * Save editing (Enter key)
+ *
+ * @description
+ * Saving with an unchanged value just leaves the edit mode without emitting
+ */
+function saveEditing() {
+  const trimmedValue = editedValue.value.trim();
+
+  if (trimmedValue === (props.value ?? "").trim()) {
+    stopEditing();
+
+    return;
+  }
+
+  stopEditing();
+  emit("save", trimmedValue);
+}
+
+/**
+ * Discard the edits when the user cancels the save dialog
+ */
+function onSaveDialogCancel() {
+  stopEditing();
+}
+
+/**
+ * Save the edits when the user confirms the save dialog
+ */
+function onSaveDialogConfirm() {
+  saveEditing();
+}
+
+/**
+ * Handle the focus leaving the field
+ *
+ * @description
+ * Focus moving between the field's own elements (textarea, dialog buttons)
+ * is ignored via `relatedTarget`. Leaving with unchanged text silently
+ * leaves the edit mode; leaving with changed text opens the save dialog
+ * (the field stays in the edit mode until the dialog is resolved)
+ *
+ * @param event - Focusout event of the field root
+ */
+function focusoutHandler(event: FocusEvent) {
+  if (!isEditing.value) {
+    return;
+  }
+
+  const rootEl = rootRef.value;
+  if (
+    rootEl &&
+    event.relatedTarget instanceof Node &&
+    rootEl.contains(event.relatedTarget)
+  ) {
+    return;
+  }
+
+  if (editedValue.value === (props.value ?? "")) {
+    stopEditing();
+
+    return;
+  }
+
+  isSaveDialogOpen.value = true;
+}
+</script>
+
+<style scoped>
+.editable_field {
+  display: block;
+
+  min-width: 0;
+  width: 100%;
+
+  .view_text {
+    white-space: pre-line;
+    cursor: text;
+  }
+
+  :deep(textarea) {
+    font: inherit;
+    white-space: pre-line;
+  }
+
+  /* Keep the view-mode typography (h1) in the edit mode */
+  .h1 :deep(textarea) {
+    font-weight: 700;
+    font-size: var(--s-13);
+    line-height: var(--s-19);
+
+    @media (width < 48rem) {
+      font-size: var(--s-11);
+      line-height: var(--s-12);
+    }
+  }
+}
+</style>

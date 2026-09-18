@@ -3,7 +3,8 @@
     "create": "Создать",
     "edit": "Редактировать",
     "delete": "Удалить",
-    "cancel": "Отмена"
+    "cancel": "Отмена",
+    "save": "Сохранить"
   },
 
   "common": {
@@ -70,6 +71,14 @@
     },
 
     "delete_confirm_title": "Удаление рабочего пространства",
-    "delete_confirm_description": "Вы уверены, что хотите удалить \"{name}\"? Это действие нельзя отменить"
+    "delete_confirm_description": "Вы уверены, что хотите удалить \"{name}\"? Это действие нельзя отменить",
+
+    "save_confirm_title": "Сохранить изменения",
+    "save_confirm_description": "Вы хотите сохранить редактирование {entity}?",
+
+    "entities": {
+      "name": "названия",
+      "description": "описания"
+    }
   }
 }

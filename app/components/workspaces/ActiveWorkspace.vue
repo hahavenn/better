@@ -6,9 +6,12 @@
     :id="WORKSPACE_PANEL_ID"
   >
     <header>
-      <h1>
-        {{ activeWorkspace?.name ?? $t('workspaces.untitled') }}
-      </h1>
+      <EditableField
+        :entity="'name'"
+        :tag="'h1'"
+        :value="activeWorkspace?.name ?? ''"
+        @save="(value) => onFieldSave('name', value)"
+      />
 
       <div class="controls">
         <component :is="controlsComponent" />
@@ -31,17 +34,17 @@
       </div>
     </header>
 
-    <p
+    <EditableField
       class="description"
-      v-if="activeWorkspace?.description"
-    >
-      {{ activeWorkspace.description }}
-    </p>
+      :entity="'description'"
+      :value="activeWorkspace?.description ?? ''"
+      @save="(value) => onFieldSave('description', value)"
+    />
 
     <component :is="contentComponent" />
 
     <UiConfirmDialog
-      danger
+      type="danger"
       v-model="isDeleteDialogOpen"
       :cancel-label="$t('action.cancel')"
       :confirm-label="$t('action.delete')"
@@ -62,6 +65,8 @@
 >
 import { computed, shallowRef } from "#imports";
 
+import type { WorkspaceDataToUpdate } from "~~/shared/types/workspaces/core.js";
+
 import {
   WORKSPACE_PANEL_ID,
   workspaceTabId,
@@ -77,6 +82,7 @@ import __workspaceControlsComponentMap from "./controls/_.ts";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
+import EditableField from "./EditableField.vue";
 
 const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
@@ -94,6 +100,36 @@ const controlsComponent = computed(() =>
 );
 
 const isDeleteDialogOpen = shallowRef(false);
+
+/**
+ * Update the workspace name / description and refresh the workspaces data
+ *
+ * @description
+ * An empty value clears the field (`null`). `fetch` also updates the active
+ * workspace, so no manual focus / activation handling is needed here
+ *
+ * @param entity - Field of the workspace to update
+ * @param value - New (already trimmed) field value
+ */
+async function onFieldSave(entity: "name" | "description", value: string) {
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId) {
+    return;
+  }
+
+  const toUpdate: WorkspaceDataToUpdate =
+    entity === "name"
+      ? {
+          name: value.length > 0 ? value : null,
+        }
+      : {
+          description: value.length > 0 ? value : null,
+        };
+
+  await workspacesStore.update(workspaceId, toUpdate);
+  await workspacesStore.fetch();
+  await workspacesStore.fetchFull(workspaceId);
+}
 
 /**
  * Delete the active workspace and refresh the workspaces list

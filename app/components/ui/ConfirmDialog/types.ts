@@ -1,5 +1,11 @@
 import type { UiDialogRole } from "~/components/ui/Dialog/types";
 
+/**
+ * Confirm button palette: `danger` - red (destructive actions, e.g. deletion),
+ * `confirm` - green (positive confirmations, e.g. saving)
+ */
+type UiConfirmDialogType = "danger" | "confirm";
+
 export type UiConfirmDialogProps = {
   cancelLabel: string;
 
@@ -11,12 +17,9 @@ export type UiConfirmDialogProps = {
   description?: string;
 
   /**
-   * Apply the `red` palette to the confirm button
-   *
-   * @description
-   * Use for destructive confirm actions (e.g. deletion)
+   * Palette of the confirm button
    */
-  danger?: boolean;
+  type?: UiConfirmDialogType;
 
   role?: UiDialogRole;
 

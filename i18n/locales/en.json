@@ -3,7 +3,8 @@
     "create": "Create",
     "edit": "Edit",
     "delete": "Delete",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "save": "Save"
   },
 
   "common": {
@@ -70,6 +71,14 @@
     },
 
     "delete_confirm_title": "Delete workspace",
-    "delete_confirm_description": "Are you sure you want to delete \"{name}\"? This action cannot be undone"
+    "delete_confirm_description": "Are you sure you want to delete \"{name}\"? This action cannot be undone",
+
+    "save_confirm_title": "Save changes",
+    "save_confirm_description": "Do you want to save the changes to the {entity}?",
+
+    "entities": {
+      "name": "name",
+      "description": "description"
+    }
   }
 }
