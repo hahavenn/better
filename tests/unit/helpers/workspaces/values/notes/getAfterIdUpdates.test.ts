@@ -74,10 +74,16 @@ describe("NotesHelper.getAfterIdUpdates", () => {
   it("returns update for the first note when it has non-null afterId", () => {
     // note_1 points to note_2 (broken for the first position), note_2
     // already points to note_1 (correct for the second position)
-    const sortedNotes = [note("note_1", "note_2"), note("note_2", "note_1")];
+    const sortedNotes = [
+      note("note_1", "note_2"),
+      note("note_2", "note_1"),
+    ];
 
     expect(NotesHelper.getAfterIdUpdates(sortedNotes)).toEqual([
-      { noteId: "note_1", afterId: null },
+      {
+        noteId: "note_1",
+        afterId: null,
+      },
     ]);
   });
 });

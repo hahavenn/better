@@ -58,7 +58,11 @@ describe("NotesHelper.sortByAfterId", () => {
 
   it("puts heads in arrival order, then their followers", () => {
     // Two heads arrive (note_2 first, note_1 second), note_3 follows note_1
-    const notes = [note("note_3", "note_1"), note("note_2", null), note("note_1", null)];
+    const notes = [
+      note("note_3", "note_1"),
+      note("note_2", null),
+      note("note_1", null),
+    ];
 
     expect(NotesHelper.sortByAfterId(notes)).toEqual([
       note("note_2", null),
