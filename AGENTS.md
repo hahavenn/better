@@ -163,6 +163,18 @@ Rules:
 
 - When working on Vue components, prefer VueUse composables (available via `#imports`, e.g. `useFocus`, `useEventListener`, `onClickOutside`) over hand-written logic for common UI tasks — event listeners, focus handling, click outside detection, element size observation, etc. Check if a composable already exists before implementing the behavior manually
 
+### Accessibility (a11y)
+
+All components and HTML markup must be built with accessibility in mind:
+
+- **Semantic markup first** — use semantic HTML elements (`button` for actions, `a href` for navigation, `label` for inputs, native headings, lists, etc.) instead of generic `div`/`span` with click handlers. Never use clickable non-interactive elements without an explicit interactive role and keyboard support
+- **Keyboard support** — every interactive element must be operable with the keyboard alone: focusable, reachable via `Tab`, activatable via `Enter`/`Space` (native semantics give this for free when the right element is used). Custom widgets (accordions, menus, tabs) must implement the corresponding ARIA keyboard patterns
+- **Focus visibility & management** — never remove focus outlines without a replacement; use `--outline-1` for custom focus styles. When moving or removing focusable elements (modals, dynamically rendered lists), manage focus explicitly (focus trap in dialogs, focus restore on close — already provided by `UiDialog`)
+- **ARIA attributes** — add `aria-*` / `role` only where native semantics are insufficient; prefer fixing the markup over adding ARIA. Dynamic regions reflecting state (e.g. validation errors, loading) must announce it via appropriate attributes (`aria-invalid`, `aria-describedby`, `aria-live`, etc.)
+- **Accessible names** — every interactive element must have an accessible name: visible text, `aria-label`, or `aria-labelledby`. Icon-only controls must always carry a label. When the label must be invisible, use the `.a11y_visible` utility (element visible only in the a11y tree) from `app/assets/main.css`
+- **Forms** — every input is associated with a `label`; errors are linked to their inputs via `aria-describedby` and marked with `aria-invalid`
+- **Contrast & reduced motion** — never hardcode colors; use the existing palette tokens (`--plt-*`, `--status-*`), which already account for light/dark schemes. Respect `prefers-reduced-motion` when adding non-token animations/transitions
+
 ### Dialogs (user interaction)
 
 - To interact with the user through a modal (confirmations, destructive actions, alerts, forms in a modal), use the existing ui components instead of hand-written overlays or `window.confirm`:
