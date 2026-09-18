@@ -108,7 +108,7 @@ defineExpose({
   cursor: pointer;
 
   background-color: v-bind(bgColorDefault);
-  color: v-bind(textColorDefault);
+  
   border: var(--s-1) solid v-bind(borderColorDefault);
   border-radius: var(--br-1);
 
@@ -157,6 +157,8 @@ defineExpose({
     align-items: center;
     justify-content: center;
     gap: var(--s-2);
+
+    color: v-bind(textColorDefault);
 
     .maxWidth & {
       overflow: hidden;
