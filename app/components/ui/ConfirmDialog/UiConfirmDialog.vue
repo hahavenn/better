@@ -16,8 +16,8 @@
     <div class="actions">
       <!-- Cancel button goes first: it receives focus when the dialog opens -->
       <UiButton
-        ref="cancelBtnRef"
         style="width: auto"
+        ref="cancelBtnRef"
         @click="onCancel"
         @keydown="onButtonKeydown($event, 'cancel')"
       >
@@ -25,8 +25,8 @@
       </UiButton>
 
       <UiButton
-        ref="confirmBtnRef"
         style="width: auto"
+        ref="confirmBtnRef"
         :palette="props.type === 'danger' ? 'red' : 'green'"
         @click="emit('confirm')"
         @keydown="onButtonKeydown($event, 'confirm')"
@@ -71,13 +71,11 @@ const titleId = inject(UiDialogTitleIdKey, "");
 
 const descriptionId = inject(UiDialogDescriptionIdKey, "");
 
-const cancelBtnRef = useTemplateRef<InstanceType<typeof UiButton>>(
-  "cancelBtnRef",
-);
+const cancelBtnRef =
+  useTemplateRef<InstanceType<typeof UiButton>>("cancelBtnRef");
 
-const confirmBtnRef = useTemplateRef<InstanceType<typeof UiButton>>(
-  "confirmBtnRef",
-);
+const confirmBtnRef =
+  useTemplateRef<InstanceType<typeof UiButton>>("confirmBtnRef");
 
 /**
  * Move focus between the action buttons with arrow keys
@@ -100,8 +98,7 @@ function onButtonKeydown(event: KeyboardEvent, button: "cancel" | "confirm") {
 
   event.preventDefault();
 
-  const target =
-    button === "cancel" ? confirmBtnRef.value : cancelBtnRef.value;
+  const target = button === "cancel" ? confirmBtnRef.value : cancelBtnRef.value;
   target?.focus();
 }
 
