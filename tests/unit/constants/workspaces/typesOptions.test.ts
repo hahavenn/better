@@ -32,6 +32,16 @@ describe("workspaceTypesOptions", () => {
     });
   });
 
+  it("returns icons for types that have one", () => {
+    const options = workspaceTypesOptions("en");
+
+    expect(
+      options.find((option) => option.type === WORKSPACE_TYPES.NOTES),
+    ).toMatchObject({
+      icon: "notes",
+    });
+  });
+
   it("falls back to en for unknown locale", () => {
     const options = workspaceTypesOptions("fr");
 

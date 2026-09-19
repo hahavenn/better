@@ -91,6 +91,7 @@ const workspaceTypeOptions = computed<UiSelectOption[]>(() =>
   workspaceTypesOptions(locale.value).map((option) => ({
     id: option.type,
     name: option.name,
+    icon: option.icon,
   })),
 );
 

@@ -30,7 +30,17 @@
       @click="toggle"
       @keydown="onKeydown"
     >
-      <span class="value">{{ selectedOption?.name ?? props.placeholder }}</span>
+      <span class="selected">
+        <UiIcon
+          v-if="selectedOption?.icon"
+          :icon="selectedOption.icon"
+          :palette="props.palette"
+        />
+
+        <span class="value">{{
+          selectedOption?.name ?? props.placeholder
+        }}</span>
+      </span>
 
       <UiIcon
         :icon="open ? 'collapse' : 'expand'"
@@ -62,12 +72,19 @@
             @click.stop="select(option)"
           >
             <UiIcon
-              icon="check"
-              v-if="isSelected(option)"
+              v-if="option.icon"
+              :icon="option.icon"
               :palette="props.palette"
             />
 
             <span>{{ option.name }}</span>
+
+            <UiIcon
+              class="check"
+              icon="check"
+              v-if="isSelected(option)"
+              :palette="props.palette"
+            />
           </div>
         </div>
       </UiCustomScroll>
@@ -356,6 +373,14 @@ defineExpose({
       border-color: var(--status-error);
     }
 
+    .selected {
+      display: flex;
+      gap: var(--s-3);
+      align-items: center;
+
+      min-width: 0;
+    }
+
     .value {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -411,6 +436,10 @@ defineExpose({
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
+        }
+
+        .check {
+          margin-left: auto;
         }
       }
     }
