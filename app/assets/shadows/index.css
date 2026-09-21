@@ -1,0 +1,4 @@
+:root {
+  /* Elevated overlays (dropdowns, popovers) */
+  --shadow-1: 0 var(--s-2) var(--s-6) rgb(0 0 0 / 15%);
+}

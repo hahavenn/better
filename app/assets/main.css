@@ -1,6 +1,7 @@
 @import url("./transitions/index.css");
 @import url("./sizes/index.css");
 @import url("./colors/_.css");
+@import url("./shadows/index.css");
 @import url("./text/index.css");
 
 * {

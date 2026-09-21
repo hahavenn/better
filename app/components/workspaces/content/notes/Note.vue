@@ -3,12 +3,61 @@
     <header>
       <h3>{{ props.note.name ?? t("untitled") }}</h3>
 
-      <span
-        class="text_small"
-        v-if="completableValuesCount > 0"
-      >
-        {{ `(${completedValuesCount}/${completableValuesCount})` }}
-      </span>
+      <div class="header_controls">
+        <span
+          class="text_small"
+          v-if="completableValuesCount > 0"
+        >
+          {{ `(${completedValuesCount}/${completableValuesCount})` }}
+        </span>
+
+        <UiDropdown
+          :align="'right'"
+          :outside-close="true"
+        >
+          <!-- biome-ignore lint/correctness/noUndeclaredVariables: destructured slot props are valid Vue template syntax — Biome false positive, https://github.com/biomejs/biome/issues/11867 -->
+          <template #trigger="{ open, toggle }">
+            <!-- biome-ignore lint/correctness/noUndeclaredVariables: destructured slot props are valid Vue template syntax — Biome false positive, https://github.com/biomejs/biome/issues/11867 -->
+            <UiButton
+              :aria-expanded="open"
+              :aria-label="t('actions.menu')"
+              :no-background="true"
+              :no-border="true"
+              :square="true"
+              @click="toggle"
+            >
+              <UiIcon
+                :icon="'more'"
+                :palette="palette"
+              />
+            </UiButton>
+          </template>
+
+          <div class="options">
+            <UiButton
+              :aria-label="t('actions.delete_note')"
+              :no-background="true"
+              @click="openDeleteDialog"
+            >
+              <UiIcon
+                :icon="'delete'"
+                :palette="'red'"
+              />
+              <span>{{ t("actions.delete_note") }}</span>
+            </UiButton>
+
+            <UiDivider :palette="palette" />
+
+            <div class="option">
+              <UiCheckbox
+                v-model="noteCanBeComplete"
+                :label="t('actions.can_be_complete')"
+                :palette="palette"
+              />
+            </div>
+          </div>
+        </UiDropdown>
+      </div>
     </header>
 
     <UiCustomScroll :palette>
@@ -84,6 +133,20 @@
         />
       </UiButton>
     </div>
+
+    <UiConfirmDialog
+      type="danger"
+      v-model="isDeleteDialogOpen"
+      :cancel-label="$t('action.cancel')"
+      :confirm-label="$t('action.delete')"
+      :description="
+        t('delete_confirm_description', {
+          name: props.note.name ?? t('untitled'),
+        })
+      "
+      :title="t('delete_confirm_title')"
+      @confirm="deleteNoteConfirmHandler"
+    />
   </li>
 </template>
 
@@ -97,8 +160,14 @@
     "actions": {
       "add_value": "Add note value",
       "collapse": "Collapse note values",
-      "expand": "Expand note values"
-    }
+      "expand": "Expand note values",
+      "menu": "Note actions",
+      "can_be_complete": "Completable",
+      "delete_note": "Delete note"
+    },
+
+    "delete_confirm_title": "Delete note",
+    "delete_confirm_description": "Are you sure you want to delete the note \"{name}\"? This action cannot be undone"
   },
   "ru": {
     "new_value_label": "Введите новое значение заметки",
@@ -108,8 +177,14 @@
     "actions": {
       "add_value": "Добавить значение заметки",
       "collapse": "Свернуть значения заметки",
-      "expand": "Развернуть значения заметки"
-    }
+      "expand": "Развернуть значения заметки",
+      "menu": "Действия с заметкой",
+      "can_be_complete": "Выполняемость",
+      "delete_note": "Удалить заметку"
+    },
+
+    "delete_confirm_title": "Удалить заметку",
+    "delete_confirm_description": "Вы уверены, что хотите удалить заметку «{name}»? Это действие нельзя отменить"
   }
 }
 </i18n>
@@ -133,6 +208,7 @@ import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes
 
 import { NOTES_VALUES_TYPES } from "~~/shared/constants/workspaces/values/notes/values/notesValues.js";
 
+import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
 import useNotesValuesStore from "~/stores/workspaces/values/notes/values/notesValues.js";
 
 import useAccordionElement from "~/composables/useAccordionElement.js";
@@ -142,7 +218,11 @@ import useBreakpoints from "~/composables/useBreakpoints.ts";
 import { notesRefreshKey } from "./provideInject.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
+import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
+import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 import NoteValue from "./NoteValue.vue";
@@ -152,6 +232,7 @@ const { t } = useI18n({
 });
 const { isMobile } = useBreakpoints();
 const activeWorkspace = useActiveWorkspace();
+const notesStore = useNotesStore();
 const notesValuesStore = useNotesValuesStore();
 
 const props = defineProps<{
@@ -318,6 +399,62 @@ async function addValueSubmitHandler() {
   }
 }
 
+/**
+ * Note 'canBeComplete' toggle
+ *
+ * @description
+ * The setter is invoked by the dropdown checkbox; every toggle is saved
+ * right away via the notes PATCH endpoint, then the full workspace is
+ * re-fetched to sync the value counts and the values' checkboxes
+ */
+const noteCanBeComplete = computed<boolean>({
+  get: () => props.note.canBeComplete,
+  set: async (value) => {
+    const workspaceId = activeWorkspace.value?.id;
+    if (!workspaceId) {
+      return;
+    }
+
+    const result = await notesStore.update(workspaceId, props.note.id, {
+      canBeComplete: value,
+    });
+
+    if (!result.ok) {
+      return;
+    }
+
+    await refreshInject?.();
+  },
+});
+
+const isDeleteDialogOpen = shallowRef(false);
+
+/**
+ * Open the note deletion confirmation dialog
+ */
+function openDeleteDialog() {
+  isDeleteDialogOpen.value = true;
+}
+
+/**
+ * Delete the note and re-fetch the full workspace
+ *
+ * @description
+ * The dialog stays open until the deletion finishes (see UiConfirmDialog),
+ * then closes via the model
+ */
+async function deleteNoteConfirmHandler() {
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId) {
+    return;
+  }
+
+  await notesStore.remove(workspaceId, props.note.id);
+  await refreshInject?.();
+
+  isDeleteDialogOpen.value = false;
+}
+
 const bgColorDefault = computed(() => `var(--plt-${palette}-bg-default)`);
 
 const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
@@ -347,16 +484,12 @@ const borderColorDefault = computed(
   header {
     display: flex;
     gap: var(--s-5);
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
   }
 
   h3 {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
+    overflow-wrap: anywhere;
 
     color: v-bind(textColorDefault);
   }
@@ -378,6 +511,24 @@ const borderColorDefault = computed(
     align-items: center;
 
     width: 100%;
+  }
+
+  .header_controls {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--s-3);
+    align-items: center;
+    flex-direction: column-reverse;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .option {
+    white-space: nowrap;
   }
 }
 </style>

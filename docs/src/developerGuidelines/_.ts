@@ -24,6 +24,10 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
         text: "Transitions",
       },
       {
+        link: "/shadows.md",
+        text: "Shadows",
+      },
+      {
         link: "/palettes.md",
         text: "Palettes",
       },

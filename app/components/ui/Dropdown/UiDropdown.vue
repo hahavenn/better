@@ -79,11 +79,12 @@ onClickOutside(rootRef, () => {
 
   width: max-content;
   min-width: var(--s-19);
-  padding: var(--s-7);
+  padding: var(--s-5);
   background-color: var(--plt-neutral-bg-default);
 
   border: var(--s-1) solid var(--plt-neutral-border-default);
   border-radius: var(--br-1);
+  box-shadow: var(--shadow-1);
 
   &.left {
     left: var(--s-0);

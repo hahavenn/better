@@ -630,7 +630,7 @@
 
 /* neutral */
 :root {
-  --plt-neutral-border-default: #888888;
+  --plt-neutral-border-default: #818181;
   --plt-neutral-border-hover: #666666;
   --plt-neutral-border-active: #444444;
   --plt-neutral-border-focus: #444444;
