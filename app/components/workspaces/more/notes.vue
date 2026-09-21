@@ -1,10 +1,10 @@
 <template>
-  <div class="setting">
-    <UiCheckbox
-      v-model="workspaceProgressBar"
-      :label="t('progress_bar')"
-    />
-  </div>
+  <UiCheckbox
+    style="padding: var(--s-3);"
+    v-model="workspaceProgressBar"
+    :full-width="true"
+    :label="t('progress_bar')"
+  />
 </template>
 
 <i18n lang="json">
@@ -85,9 +85,3 @@ const workspaceProgressBar = computed<boolean>({
   },
 });
 </script>
-
-<style scoped>
-.setting {
-  padding: var(--s-3);
-}
-</style>

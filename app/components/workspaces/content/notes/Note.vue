@@ -92,13 +92,13 @@
             :thickness="'--s-1'"
           />
 
-          <div class="option">
-            <UiCheckbox
-              v-model="noteCanBeComplete"
-              :label="t('actions.can_be_complete')"
-              :palette="palette"
-            />
-          </div>
+          <UiCheckbox
+            style="padding: var(--s-3);"
+            v-model="noteCanBeComplete"
+            :full-width="true"
+            :label="t('actions.can_be_complete')"
+            :palette="palette"
+          />
         </UiDropdown>
       </div>
     </header>
@@ -604,10 +604,6 @@ const borderColorDefault = computed(
     gap: var(--s-3);
     align-items: center;
     flex-direction: column-reverse;
-  }
-
-  .option {
-    padding: var(--s-3);
   }
 }
 </style>
