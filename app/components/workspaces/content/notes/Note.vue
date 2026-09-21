@@ -2,11 +2,12 @@
   <li class="note">
     <header>
       <UiEditableField
+        ref="nameFieldRef"
         :entity-label="t('name_entity')"
         :value="props.note.name"
         @save="onNameSave"
       >
-        <h3>{{ props.note.name ?? t("untitled") }}</h3>
+        <h3>{{ props.note.name ?? "" }}</h3>
       </UiEditableField>
 
       <div class="header_controls">
@@ -18,6 +19,7 @@
         </span>
 
         <UiDropdown
+          ref="noteDropdownRef"
           :align="'right'"
           :outside-close="true"
         >
@@ -40,6 +42,32 @@
           </template>
 
           <div class="options">
+            <UiButton
+              :no-background="true"
+              @click="editName(); noteDropdownRef?.toggle();"
+            >
+              <UiIcon
+                :icon=" props.note.name ?'edit' : 'add'"
+                :palette="palette"
+              />
+              <span>
+                {{
+                  props.note.name ? t("actions.edit_name") : t("actions.add_name")
+                }}
+              </span>
+            </UiButton>
+
+            <UiButton
+              :no-background="true"
+              @click="addBtnClickHandler(); noteDropdownRef?.toggle();"
+            >
+              <UiIcon
+                :icon="'add'"
+                :palette="palette"
+              />
+              <span>{{ t("actions.add_value_short") }}</span>
+            </UiButton>
+
             <UiButton
               :aria-label="t('actions.delete_note')"
               :no-background="true"
@@ -166,6 +194,9 @@
 
     "actions": {
       "add_value": "Add note value",
+      "add_value_short": "Add value",
+      "edit_name": "Edit name",
+      "add_name": "Add name",
       "collapse": "Collapse note values",
       "expand": "Expand note values",
       "menu": "Note actions",
@@ -184,6 +215,9 @@
 
     "actions": {
       "add_value": "Добавить значение заметки",
+      "add_value_short": "Добавить значение",
+      "edit_name": "Изменить название",
+      "add_name": "Добавить название",
       "collapse": "Свернуть значения заметки",
       "expand": "Развернуть значения заметки",
       "menu": "Действия с заметкой",
@@ -279,6 +313,10 @@ const {
 
 const addValueFormRef = useTemplateRef("addValueFormRef");
 const enterNewValueRef = useTemplateRef("enterNewValueRef");
+const nameFieldRef =
+  useTemplateRef<InstanceType<typeof UiEditableField>>("nameFieldRef");
+const noteDropdownRef =
+  useTemplateRef<InstanceType<typeof UiDropdown>>("noteDropdownRef");
 const newValueValue = shallowRef("");
 const isEnterNewValueVisible = shallowRef(false);
 watch(isEnterNewValueVisible, (v) => {
@@ -455,6 +493,13 @@ async function onNameSave(value: string) {
     name: value.length > 0 ? value : null,
   });
   await refreshInject?.();
+}
+
+/**
+ * Start the note name edit mode via the dropdown option
+ */
+function editName() {
+  nameFieldRef.value?.startEditing();
 }
 
 const isDeleteDialogOpen = shallowRef(false);
