@@ -210,7 +210,7 @@
       "collapse": "Collapse note values",
       "expand": "Expand note values",
       "menu": "Note actions",
-      "can_be_complete": "Completable",
+      "can_be_complete": "Checklist",
       "delete_note": "Delete note"
     },
 
@@ -231,7 +231,7 @@
       "collapse": "Свернуть значения заметки",
       "expand": "Развернуть значения заметки",
       "menu": "Действия с заметкой",
-      "can_be_complete": "Выполняемость",
+      "can_be_complete": "Чек-лист",
       "delete_note": "Удалить заметку"
     },
 
