@@ -1,7 +1,13 @@
 <template>
   <li class="note">
     <header>
-      <h3>{{ props.note.name ?? t("untitled") }}</h3>
+      <UiEditableField
+        :entity-label="t('name_entity')"
+        :value="props.note.name"
+        @save="onNameSave"
+      >
+        <h3>{{ props.note.name ?? t("untitled") }}</h3>
+      </UiEditableField>
 
       <div class="header_controls">
         <span
@@ -154,6 +160,7 @@
 {
   "en": {
     "new_value_label": "Enter new note value",
+    "name_entity": "note name",
     "untitled": "Untitled note",
     "values_list_label": "Note values",
 
@@ -171,6 +178,7 @@
   },
   "ru": {
     "new_value_label": "Введите новое значение заметки",
+    "name_entity": "название заметки",
     "untitled": "Заметка без названия",
     "values_list_label": "Значения заметки",
 
@@ -223,6 +231,7 @@ import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
+import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 import NoteValue from "./NoteValue.vue";
@@ -427,6 +436,27 @@ const noteCanBeComplete = computed<boolean>({
   },
 });
 
+/**
+ * Update the note name and re-fetch the full workspace
+ *
+ * @description
+ * An empty value clears the name (`null` — the note becomes untitled),
+ * following the workspace fields behavior
+ *
+ * @param value - New (already trimmed) name value
+ */
+async function onNameSave(value: string) {
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId) {
+    return;
+  }
+
+  await notesStore.update(workspaceId, props.note.id, {
+    name: value.length > 0 ? value : null,
+  });
+  await refreshInject?.();
+}
+
 const isDeleteDialogOpen = shallowRef(false);
 
 /**
@@ -490,6 +520,7 @@ const borderColorDefault = computed(
 
   h3 {
     overflow-wrap: anywhere;
+    cursor: text;
 
     color: v-bind(textColorDefault);
   }
