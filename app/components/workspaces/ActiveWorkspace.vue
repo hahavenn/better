@@ -24,7 +24,6 @@
         <UiDropdown
           ref="moreDropdownRef"
           :align="'right'"
-          :outside-close="true"
         >
           <!-- biome-ignore lint/correctness/noUndeclaredVariables: destructured slot props are valid Vue template syntax — Biome false positive, https://github.com/biomejs/biome/issues/11867 -->
           <template #trigger="{ open, toggle }">
