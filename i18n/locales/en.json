@@ -72,7 +72,8 @@
     "actions": {
       "_": "Actions",
       "create": "Create workspace",
-      "delete": "Delete workspace {name}"
+      "delete": "Delete workspace {name}",
+      "menu": "Workspace actions"
     },
 
     "delete_confirm_title": "Delete workspace",

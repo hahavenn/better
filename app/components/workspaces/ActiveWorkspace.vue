@@ -18,6 +18,27 @@
       <div class="controls">
         <component :is="controlsComponent" />
 
+        <UiDropdown
+          :align="'right'"
+          :outside-close="true"
+        >
+          <!-- biome-ignore lint/correctness/noUndeclaredVariables: destructured slot props are valid Vue template syntax — Biome false positive, https://github.com/biomejs/biome/issues/11867 -->
+          <template #trigger="{ open, toggle }">
+            <!-- biome-ignore lint/correctness/noUndeclaredVariables: destructured slot props are valid Vue template syntax — Biome false positive, https://github.com/biomejs/biome/issues/11867 -->
+            <UiButton
+              :aria-expanded="open"
+              :aria-label="$t('workspaces.actions.menu')"
+              :no-background="true"
+              :square="true"
+              @click="toggle"
+            >
+              <UiIcon :icon="'more'" />
+            </UiButton>
+          </template>
+
+          <component :is="moreComponent" />
+        </UiDropdown>
+
         <UiButton
           square
           :aria-label="
@@ -82,9 +103,11 @@ import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
 
 import __workspaceContentComponentMap from "./content/_.ts";
 import __workspaceControlsComponentMap from "./controls/_.ts";
+import __workspaceMoreComponentMap from "./more/_.ts";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
+import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
@@ -100,6 +123,12 @@ const contentComponent = computed(() =>
 const controlsComponent = computed(() =>
   activeWorkspace.value
     ? __workspaceControlsComponentMap[activeWorkspace.value.type]
+    : undefined,
+);
+
+const moreComponent = computed(() =>
+  activeWorkspace.value
+    ? __workspaceMoreComponentMap[activeWorkspace.value.type]
     : undefined,
 );
 
