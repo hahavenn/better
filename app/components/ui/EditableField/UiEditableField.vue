@@ -235,6 +235,10 @@ function focusoutHandler(event: FocusEvent) {
 
   isSaveDialogOpen.value = true;
 }
+
+defineExpose({
+  startEditing,
+});
 </script>
 
 <style scoped>

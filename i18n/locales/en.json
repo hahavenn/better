@@ -73,7 +73,11 @@
       "_": "Actions",
       "create": "Create workspace",
       "delete": "Delete workspace {name}",
-      "menu": "Workspace actions"
+      "menu": "Workspace actions",
+      "edit_name": "Edit name",
+      "edit_description": "Edit description",
+      "add_name": "Add name",
+      "add_description": "Add description"
     },
 
     "delete_confirm_title": "Delete workspace",

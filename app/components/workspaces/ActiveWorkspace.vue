@@ -7,18 +7,22 @@
   >
     <header>
       <UiEditableField
-        v-if="activeWorkspace?.name"
+        v-if="activeWorkspace?.name || isNameEditing"
+        ref="nameFieldRef"
         :entity-label="$t('workspaces.entities.name')"
-        :value="activeWorkspace.name"
+        :value="activeWorkspace?.name ?? null"
         @save="(value) => onFieldSave('name', value)"
       >
-        <h1 class="name">{{ activeWorkspace.name }}</h1>
+        <h1 class="name">
+          {{ activeWorkspace?.name ?? '' }}
+        </h1>
       </UiEditableField>
 
       <div class="controls">
         <component :is="controlsComponent" />
 
         <UiDropdown
+          ref="moreDropdownRef"
           :align="'right'"
           :outside-close="true"
         >
@@ -36,7 +40,49 @@
             </UiButton>
           </template>
 
-          <component :is="moreComponent" />
+          <div class="options">
+            <UiButton
+              :aria-label="
+                activeWorkspace?.name
+                  ? $t('workspaces.actions.edit_name')
+                  : $t('workspaces.actions.add_name')
+              "
+              :no-background="true"
+              @click="editName(); moreDropdownRef?.toggle();"
+            >
+              <UiIcon :icon="'edit'" />
+              <span>
+                {{
+                  activeWorkspace?.name
+                    ? $t("workspaces.actions.edit_name")
+                    : $t("workspaces.actions.add_name")
+                }}
+              </span>
+            </UiButton>
+
+            <UiButton
+              :aria-label="
+                activeWorkspace?.description
+                  ? $t('workspaces.actions.edit_description')
+                  : $t('workspaces.actions.add_description')
+              "
+              :no-background="true"
+              @click="editDescription(); moreDropdownRef?.toggle();"
+            >
+              <UiIcon :icon="'edit'" />
+              <span>
+                {{
+                  activeWorkspace?.description
+                    ? $t("workspaces.actions.edit_description")
+                    : $t("workspaces.actions.add_description")
+                }}
+              </span>
+            </UiButton>
+
+            <UiDivider />
+
+            <component :is="moreComponent" />
+          </div>
         </UiDropdown>
 
         <UiButton
@@ -58,12 +104,13 @@
     </header>
 
     <UiEditableField
-      v-if="activeWorkspace?.description"
+      v-if="activeWorkspace?.description || isDescriptionEditing"
+      ref="descriptionFieldRef"
       :entity-label="$t('workspaces.entities.description')"
-      :value="activeWorkspace.description"
+      :value="activeWorkspace?.description ?? null"
       @save="(value) => onFieldSave('description', value)"
     >
-      <p class="description">{{ activeWorkspace.description }}</p>
+      <p class="description">{{ activeWorkspace?.description }}</p>
     </UiEditableField>
 
     <component :is="contentComponent" />
@@ -88,7 +135,14 @@
   lang="ts"
   setup
 >
-import { computed, shallowRef, useEventListener } from "#imports";
+import {
+  computed,
+  nextTick,
+  shallowRef,
+  useEventListener,
+  useTemplateRef,
+  watch,
+} from "#imports";
 
 import type { WorkspaceDataToUpdate } from "~~/shared/types/workspaces/core.js";
 
@@ -107,6 +161,7 @@ import __workspaceMoreComponentMap from "./more/_.ts";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
@@ -130,6 +185,60 @@ const moreComponent = computed(() =>
   activeWorkspace.value
     ? __workspaceMoreComponentMap[activeWorkspace.value.type]
     : undefined,
+);
+
+const nameFieldRef =
+  useTemplateRef<InstanceType<typeof UiEditableField>>("nameFieldRef");
+const descriptionFieldRef = useTemplateRef<
+  InstanceType<typeof UiEditableField>
+>("descriptionFieldRef");
+
+const moreDropdownRef =
+  useTemplateRef<InstanceType<typeof UiDropdown>>("moreDropdownRef");
+
+/**
+ * Keep the fields rendered while their edit mode is requested from the
+ * "more" dropdown, even before they have a value
+ */
+const isNameEditing = shallowRef(false);
+const isDescriptionEditing = shallowRef(false);
+
+/**
+ * Render the name field (if not rendered yet) and start its edit mode
+ *
+ * @description
+ * The flag makes the field render even without a name; `nextTick` waits for
+ * the render, so the exposed `startEditing` is callable on the field
+ */
+async function editName() {
+  isNameEditing.value = true;
+
+  await nextTick();
+  nameFieldRef.value?.startEditing();
+}
+
+/**
+ * Render the description field (if not rendered yet) and start its edit mode
+ *
+ * @description
+ * The flag makes the field render even without a description; `nextTick`
+ * waits for the render, so the exposed `startEditing` is callable on the
+ * field
+ */
+async function editDescription() {
+  isDescriptionEditing.value = true;
+
+  await nextTick();
+  descriptionFieldRef.value?.startEditing();
+}
+
+watch(
+  () => activeWorkspace.value?.id,
+  () => {
+    // The edit flags belong to the previous workspace — reset them
+    isNameEditing.value = false;
+    isDescriptionEditing.value = false;
+  },
 );
 
 const isDeleteDialogOpen = shallowRef(false);
@@ -190,6 +299,13 @@ async function onFieldSave(entity: "name" | "description", value: string) {
   await workspacesStore.update(workspaceId, toUpdate);
   await workspacesStore.fetch();
   await workspacesStore.fetchFull(workspaceId);
+
+  // The edit mode is resolved — the field no longer needs the edit flag
+  if (entity === "name") {
+    isNameEditing.value = false;
+  } else {
+    isDescriptionEditing.value = false;
+  }
 }
 
 /**
@@ -231,6 +347,8 @@ async function onDeleteConfirm() {
       align-items: center;
       gap: var(--s-3);
 
+      margin-left: auto;
+
       width: fit-content;
     }
   }
@@ -244,6 +362,12 @@ async function onDeleteConfirm() {
     color: var(--plt-neutral-text-default);
     overflow-wrap: break-word;
     cursor: text;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
   }
 }
 </style>

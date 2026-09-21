@@ -61,6 +61,10 @@ onClickOutside(rootRef, () => {
     open.value = false;
   }
 });
+
+defineExpose({
+  toggle,
+});
 </script>
 
 <style scoped>
