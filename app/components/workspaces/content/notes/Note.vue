@@ -41,63 +41,64 @@
             </UiButton>
           </template>
 
-          <div class="options">
-            <UiButton
-              :no-background="true"
-              :no-border="true"
-              :content-align="'left'"
-              :size="'--s-13'"
-              @click="editName(); noteDropdownRef?.toggle();"
-            >
-              <UiIcon
-                :icon=" props.note.name ?'edit' : 'add'"
-                :palette="palette"
-              />
-              <span>
-                {{
-                  props.note.name ? t("actions.edit_name") : t("actions.add_name")
-                }}
-              </span>
-            </UiButton>
+          <UiButton
+            :content-align="'left'"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="editName(); noteDropdownRef?.toggle();"
+          >
+            <UiIcon
+              :icon=" props.note.name ?'edit' : 'add'"
+              :palette="palette"
+            />
+            <span>
+              {{
+                props.note.name ? t("actions.edit_name") : t("actions.add_name")
+              }}
+            </span>
+          </UiButton>
 
-            <UiButton
-              :no-background="true"
-              :no-border="true"
-              :content-align="'left'"
-              :size="'--s-13'"
-              @click="addBtnClickHandler(); noteDropdownRef?.toggle();"
-            >
-              <UiIcon
-                :icon="'add'"
-                :palette="palette"
-              />
-              <span>{{ t("actions.add_value_short") }}</span>
-            </UiButton>
+          <UiButton
+            :content-align="'left'"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="addBtnClickHandler(); noteDropdownRef?.toggle();"
+          >
+            <UiIcon
+              :icon="'add'"
+              :palette="palette"
+            />
+            <span>{{ t("actions.add_value_short") }}</span>
+          </UiButton>
 
-            <UiButton
-              :aria-label="t('actions.delete_note')"
-              :no-background="true"
-              :no-border="true"
-              :content-align="'left'"
-              :size="'--s-13'"
-              @click="openDeleteDialog"
-            >
-              <UiIcon
-                :icon="'delete'"
-                :palette="'red'"
-              />
-              <span>{{ t("actions.delete_note") }}</span>
-            </UiButton>
+          <UiButton
+            :aria-label="t('actions.delete_note')"
+            :content-align="'left'"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="openDeleteDialog"
+          >
+            <UiIcon
+              :icon="'delete'"
+              :palette="'red'"
+            />
+            <span>{{ t("actions.delete_note") }}</span>
+          </UiButton>
 
-            <UiDivider :palette="palette" :thickness="'--s-1'" />
+          <UiDivider
+            :palette="palette"
+            :thickness="'--s-1'"
+          />
 
-            <div class="option">
-              <UiCheckbox
-                v-model="noteCanBeComplete"
-                :label="t('actions.can_be_complete')"
-                :palette="palette"
-              />
-            </div>
+          <div class="option">
+            <UiCheckbox
+              v-model="noteCanBeComplete"
+              :label="t('actions.can_be_complete')"
+              :palette="palette"
+            />
           </div>
         </UiDropdown>
       </div>
@@ -604,12 +605,6 @@ const borderColorDefault = computed(
     gap: var(--s-3);
     align-items: center;
     flex-direction: column-reverse;
-  }
-
-  .options {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
   }
 
   .option {

@@ -90,6 +90,10 @@ defineExpose({
   border-radius: var(--br-1);
   box-shadow: var(--shadow-1);
 
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+
   &.left {
     left: var(--s-0);
   }

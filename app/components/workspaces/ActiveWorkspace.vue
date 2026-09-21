@@ -40,55 +40,53 @@
             </UiButton>
           </template>
 
-          <div class="options">
-            <UiButton
-              :aria-label="
+          <UiButton
+            :aria-label="
                 activeWorkspace?.name
                   ? $t('workspaces.actions.edit_name')
                   : $t('workspaces.actions.add_name')
               "
-              :no-background="true"
-              :no-border="true"
-              :content-align="'left'"
-              :size="'--s-13'"
-              @click="editName(); moreDropdownRef?.toggle();"
-            >
-              <UiIcon :icon="activeWorkspace?.name ? 'edit' : 'add'" />
-              <span>
-                {{
-                  activeWorkspace?.name
+            :content-align="'left'"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="editName(); moreDropdownRef?.toggle();"
+          >
+            <UiIcon :icon="activeWorkspace?.name ? 'edit' : 'add'" />
+            <span>
+              {{
+                activeWorkspace?.name
                     ? $t("workspaces.actions.edit_name")
                     : $t("workspaces.actions.add_name")
-                }}
-              </span>
-            </UiButton>
+              }}
+            </span>
+          </UiButton>
 
-            <UiButton
-              :aria-label="
+          <UiButton
+            :aria-label="
                 activeWorkspace?.description
                   ? $t('workspaces.actions.edit_description')
                   : $t('workspaces.actions.add_description')
               "
-              :no-background="true"
-              :no-border="true"
-              :content-align="'left'"
-              :size="'--s-13'"
-              @click="editDescription(); moreDropdownRef?.toggle();"
-            >
-              <UiIcon :icon="activeWorkspace?.description ?'edit' :'add'" />
-              <span>
-                {{
-                  activeWorkspace?.description
+            :content-align="'left'"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="editDescription(); moreDropdownRef?.toggle();"
+          >
+            <UiIcon :icon="activeWorkspace?.description ?'edit' :'add'" />
+            <span>
+              {{
+                activeWorkspace?.description
                     ? $t("workspaces.actions.edit_description")
                     : $t("workspaces.actions.add_description")
-                }}
-              </span>
-            </UiButton>
+              }}
+            </span>
+          </UiButton>
 
-            <UiDivider :thickness="'--s-1'"/>
+          <UiDivider :thickness="'--s-1'" />
 
-            <component :is="moreComponent" />
-          </div>
+          <component :is="moreComponent" />
         </UiDropdown>
 
         <UiButton
@@ -368,12 +366,6 @@ async function onDeleteConfirm() {
     color: var(--plt-neutral-text-default);
     overflow-wrap: break-word;
     cursor: text;
-  }
-
-  .options {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
   }
 }
 </style>
