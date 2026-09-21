@@ -14,7 +14,7 @@
         @save="(value) => onFieldSave('name', value)"
       >
         <h1 class="name">
-          {{ activeWorkspace?.name ?? '' }}
+          {{ activeWorkspace?.name ?? "" }}
         </h1>
       </UiEditableField>
 
@@ -50,7 +50,7 @@
               :no-background="true"
               @click="editName(); moreDropdownRef?.toggle();"
             >
-              <UiIcon :icon="'edit'" />
+              <UiIcon :icon="activeWorkspace?.name ? 'edit' : 'add'" />
               <span>
                 {{
                   activeWorkspace?.name
@@ -69,7 +69,7 @@
               :no-background="true"
               @click="editDescription(); moreDropdownRef?.toggle();"
             >
-              <UiIcon :icon="'edit'" />
+              <UiIcon :icon="activeWorkspace?.description ?'edit' :'add'" />
               <span>
                 {{
                   activeWorkspace?.description
