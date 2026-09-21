@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
-    "dev": "npm run docs:dev & npm run scripts:generators && nuxt dev --dotenv .env.example",
+    "dev": "npm run docs:dev & npm run scripts:generators && nuxt dev --dotenv .env.example --host",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
