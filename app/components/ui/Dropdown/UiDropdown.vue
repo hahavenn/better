@@ -83,6 +83,7 @@ defineExpose({
 
   width: max-content;
   min-width: var(--s-19);
+  max-width: var(--s-18);
   padding: var(--s-3);
   background-color: var(--plt-neutral-bg-default);
 

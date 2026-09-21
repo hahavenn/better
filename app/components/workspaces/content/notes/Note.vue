@@ -607,7 +607,6 @@ const borderColorDefault = computed(
   }
 
   .option {
-    white-space: nowrap;
     padding: var(--s-3);
   }
 }

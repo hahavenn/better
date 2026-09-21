@@ -55,8 +55,8 @@
             <span>
               {{
                 activeWorkspace?.name
-                    ? $t("workspaces.actions.edit_name")
-                    : $t("workspaces.actions.add_name")
+                  ? $t("workspaces.actions.edit_name")
+                  : $t("workspaces.actions.add_name")
               }}
             </span>
           </UiButton>
@@ -77,8 +77,8 @@
             <span>
               {{
                 activeWorkspace?.description
-                    ? $t("workspaces.actions.edit_description")
-                    : $t("workspaces.actions.add_description")
+                  ? $t("workspaces.actions.edit_description")
+                  : $t("workspaces.actions.add_description")
               }}
             </span>
           </UiButton>

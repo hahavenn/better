@@ -88,7 +88,6 @@ const workspaceProgressBar = computed<boolean>({
 
 <style scoped>
 .setting {
-  white-space: nowrap;
   padding: var(--s-3);
 }
 </style>
