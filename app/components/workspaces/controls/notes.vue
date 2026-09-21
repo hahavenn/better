@@ -20,15 +20,12 @@
       <!-- biome-ignore lint/correctness/noUndeclaredVariables: destructured slot props are valid Vue template syntax — Biome false positive, https://github.com/biomejs/biome/issues/11867 -->
       <UiButton
         :aria-expanded="open"
-        :aria-label="isMobile ? t('settings') : undefined"
+        :aria-label="t('menu')"
         :no-background="true"
-        :square="isMobile"
+        :square="true"
         @click="toggle"
       >
-        <UiIcon :icon="'settings'" />
-        <span v-if="!isMobile">
-          {{ t("settings") }}
-        </span>
+        <UiIcon :icon="'more'" />
       </UiButton>
     </template>
 
@@ -45,12 +42,12 @@
 {
   "en": {
     "add_note": "Add note",
-    "settings": "Settings",
+    "menu": "Workspace actions",
     "progress_bar": "Progress bar"
   },
   "ru": {
     "add_note": "Добавить заметку",
-    "settings": "Настройки",
+    "menu": "Действия с рабочим пространством",
     "progress_bar": "Шкала прогресса"
   }
 }
