@@ -51,7 +51,7 @@
     :type="'submit'"
     @click="registerHandler"
   >
-    <span aria-hidden="true">{{ $t('auth.register') }}</span>
+    <span aria-hidden="true">{{ $t("auth.register") }}</span>
   </UiButton>
 </template>
 

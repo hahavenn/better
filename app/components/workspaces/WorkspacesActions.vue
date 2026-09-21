@@ -8,7 +8,7 @@
     >
       <UiIcon :icon="'add'" />
 
-      {{ $t('action.create') }}
+      {{ $t("action.create") }}
     </UiButton>
   </div>
 </template>

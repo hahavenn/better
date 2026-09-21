@@ -1,6 +1,6 @@
 <template>
   <UiButton @click="logout">
-    {{ $t('auth.log_out') }}
+    {{ $t("auth.log_out") }}
   </UiButton>
 </template>
 

@@ -31,7 +31,7 @@
     :type="'submit'"
     @click="logInHandler"
   >
-    <span aria-hidden="true">{{ $t('auth.log_in') }}</span>
+    <span aria-hidden="true">{{ $t("auth.log_in") }}</span>
   </UiButton>
 </template>
 
