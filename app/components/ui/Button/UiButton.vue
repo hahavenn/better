@@ -8,7 +8,8 @@
       noBorder: props.noBorder,
       noBackground: props.noBackground,
       square: props.square,
-      maxWidth: props.maxWidth
+      maxWidth: props.maxWidth,
+      alignLeft: props.contentAlign === 'left'
     }"
     :disabled="props.disabled"
     :type="props.type"
@@ -114,6 +115,11 @@ defineExpose({
 
   white-space: nowrap;
   flex: 0 0 0;
+
+  &.alignLeft {
+    justify-content: flex-start;
+    padding-inline: var(--s-3);
+  }
 
   &.noBackground {
     background: transparent;

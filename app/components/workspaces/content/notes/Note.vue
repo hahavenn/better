@@ -44,6 +44,9 @@
           <div class="options">
             <UiButton
               :no-background="true"
+              :no-border="true"
+              :content-align="'left'"
+              :size="'--s-13'"
               @click="editName(); noteDropdownRef?.toggle();"
             >
               <UiIcon
@@ -59,6 +62,9 @@
 
             <UiButton
               :no-background="true"
+              :no-border="true"
+              :content-align="'left'"
+              :size="'--s-13'"
               @click="addBtnClickHandler(); noteDropdownRef?.toggle();"
             >
               <UiIcon
@@ -71,6 +77,9 @@
             <UiButton
               :aria-label="t('actions.delete_note')"
               :no-background="true"
+              :no-border="true"
+              :content-align="'left'"
+              :size="'--s-13'"
               @click="openDeleteDialog"
             >
               <UiIcon
@@ -80,7 +89,7 @@
               <span>{{ t("actions.delete_note") }}</span>
             </UiButton>
 
-            <UiDivider :palette="palette" />
+            <UiDivider :palette="palette" :thickness="'--s-1'" />
 
             <div class="option">
               <UiCheckbox
@@ -605,6 +614,7 @@ const borderColorDefault = computed(
 
   .option {
     white-space: nowrap;
+    padding: var(--s-3);
   }
 }
 </style>

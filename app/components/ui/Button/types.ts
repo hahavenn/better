@@ -59,4 +59,11 @@ export type UiButtonProps = {
    * the button text is truncated with an ellipsis on a single line
    */
   maxWidth?: string;
+
+  /**
+   * Horizontal alignment of the button content
+   *
+   * @default "center"
+   */
+  contentAlign?: "left" | "center";
 };

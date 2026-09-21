@@ -48,6 +48,9 @@
                   : $t('workspaces.actions.add_name')
               "
               :no-background="true"
+              :no-border="true"
+              :content-align="'left'"
+              :size="'--s-13'"
               @click="editName(); moreDropdownRef?.toggle();"
             >
               <UiIcon :icon="activeWorkspace?.name ? 'edit' : 'add'" />
@@ -67,6 +70,9 @@
                   : $t('workspaces.actions.add_description')
               "
               :no-background="true"
+              :no-border="true"
+              :content-align="'left'"
+              :size="'--s-13'"
               @click="editDescription(); moreDropdownRef?.toggle();"
             >
               <UiIcon :icon="activeWorkspace?.description ?'edit' :'add'" />
@@ -79,7 +85,7 @@
               </span>
             </UiButton>
 
-            <UiDivider />
+            <UiDivider :thickness="'--s-1'"/>
 
             <component :is="moreComponent" />
           </div>
