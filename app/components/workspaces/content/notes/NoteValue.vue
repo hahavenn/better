@@ -14,7 +14,7 @@
       @toggle="checkboxToggleHandler"
     />
 
-    <span v-else>{{ props.noteValue.value }}</span>
+    <span v-else>• {{ props.noteValue.value }}</span>
   </li>
 </template>
 
@@ -82,7 +82,6 @@ watch(
 <style scoped>
 li {
   &.noComplete {
-    list-style: inside;
     padding-left: var(--s-3);
   }
 }
