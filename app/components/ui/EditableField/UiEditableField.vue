@@ -81,6 +81,16 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   /**
+   * Emitted when the edit mode starts (after the textarea is mounted,
+   * focused and fitted to its content)
+   *
+   * @description
+   * Lets the parent react to the layout change the textarea causes (e.g.
+   * recalculate an accordion height around the field)
+   */
+  editStart: [];
+
+  /**
    * Emitted on save with the edited (trimmed) value
    */
   save: [
@@ -144,6 +154,8 @@ async function startEditing() {
   textAreaRef.value?.focus({
     preventScroll: true,
   });
+
+  emit("editStart");
 }
 
 /**

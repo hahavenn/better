@@ -112,6 +112,7 @@
           :note-id="props.note.id"
           :note-value="noteValue"
           :palette="palette"
+          @edit-start="recalculateAccordionHeight"
         />
 
         <form
