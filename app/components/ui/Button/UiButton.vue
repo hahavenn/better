@@ -162,7 +162,7 @@ defineExpose({
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--s-2);
+    gap: var(--s-3);
 
     color: v-bind(textColorDefault);
 
