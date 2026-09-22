@@ -1,6 +1,10 @@
 <template>
   <li class="note">
-    <header>
+    <header
+      :style="{
+        marginBottom: props.note.values.length > 0 ? '' :  'var(--s-5)'
+      }"
+    >
       <UiEditableField
         ref="nameFieldRef"
         :entity-label="t('name_entity')"
@@ -590,6 +594,9 @@ const borderColorDefault = computed(
 
   form {
     flex-shrink: 0;
+
+    margin-inline: var(--s-6);
+    margin-bottom: var(--s-5);
   }
 
   .controls {
