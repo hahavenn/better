@@ -325,7 +325,7 @@ onClickOutside(rootRef, () => {
 });
 
 // Recalculate only while the listbox is open — no calculations when closed
-useEventListener(window, "resize", () => {
+useEventListener(globalThis, "resize", () => {
   if (open.value) {
     updateListboxMaxWidth();
   }

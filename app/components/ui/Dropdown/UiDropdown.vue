@@ -88,7 +88,7 @@ function onKeydown(event: KeyboardEvent) {
 useEventListener(document, "keydown", onKeydown);
 
 // Recalculate only while the panel is open — no calculations when closed
-useEventListener(window, "resize", () => {
+useEventListener(globalThis, "resize", () => {
   if (open.value) {
     updatePanelMaxWidth();
   }
