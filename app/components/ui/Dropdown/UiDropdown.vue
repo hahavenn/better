@@ -37,10 +37,41 @@ const rootRef = useTemplateRef<HTMLElement>("rootRef");
 
 const open = shallowRef(false);
 
+const panelMaxWidth = shallowRef("var(--s-18)");
+
+/**
+ * Recalculate the dropdown panel max width so it never overflows the viewport
+ *
+ * @description
+ * Caps it at `var(--s-18)` — the panel can only shrink below it,
+ * never grow above. For `left` alignment the available space is measured
+ * from the root left edge to the viewport right border, for `right`
+ * alignment — from the viewport left border to the root right edge.
+ * A `var(--s-2)` gap is kept between the panel and the viewport border
+ */
+function updatePanelMaxWidth() {
+  const rootRect = rootRef.value?.getBoundingClientRect();
+
+  if (!rootRect) {
+    return;
+  }
+
+  const available =
+    props.align === "right"
+      ? rootRect.right
+      : window.innerWidth - rootRect.left;
+
+  panelMaxWidth.value = `min(var(--s-18), calc(${available}px - var(--s-2)))`;
+}
+
 /**
  * Toggle the dropdown panel visibility
  */
 function toggle() {
+  if (!open.value) {
+    updatePanelMaxWidth();
+  }
+
   open.value = !open.value;
 }
 
@@ -55,6 +86,13 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 useEventListener(document, "keydown", onKeydown);
+
+// Recalculate only while the panel is open — no calculations when closed
+useEventListener(window, "resize", () => {
+  if (open.value) {
+    updatePanelMaxWidth();
+  }
+});
 
 onClickOutside(rootRef, () => {
   if (props.outsideClose) {
@@ -83,7 +121,7 @@ defineExpose({
 
   width: max-content;
   min-width: var(--s-19);
-  max-width: var(--s-18);
+  max-width: v-bind(panelMaxWidth);
   padding: var(--s-3);
   background-color: var(--plt-neutral-bg-default);
 

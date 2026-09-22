@@ -105,7 +105,7 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { onClickOutside } from "#imports";
+import { onClickOutside, useEventListener } from "#imports";
 
 import type { UiSelectOption, UiSelectProps } from "./types";
 
@@ -141,6 +141,33 @@ const listboxId = `${id}-listbox`;
 
 const open = shallowRef(false);
 const activeIndex = shallowRef(0);
+
+const listboxMaxWidth = shallowRef("var(--s-18)");
+
+/**
+ * Recalculate the listbox max width so it never overflows the viewport
+ *
+ * @description
+ * Caps it at `var(--s-18)` — the listbox can only shrink below it,
+ * never grow above. For `left` alignment the available space is measured
+ * from the trigger left edge to the viewport right border, for `right`
+ * alignment — from the viewport left border to the trigger right edge.
+ * A `var(--s-2)` gap is kept between the listbox and the viewport border
+ */
+function updateListboxMaxWidth() {
+  const triggerRect = triggerRef.value?.getBoundingClientRect();
+
+  if (!triggerRect) {
+    return;
+  }
+
+  const available =
+    props.listboxAlign === "right"
+      ? triggerRect.right
+      : window.innerWidth - triggerRect.left;
+
+  listboxMaxWidth.value = `min(var(--s-18), calc(${available}px - var(--s-2)))`;
+}
 
 const sizeInject = inject(UiSelectSizeKey, undefined);
 const size = computed(
@@ -185,6 +212,9 @@ function openListbox() {
   const selected = props.options.findIndex((option) => isSelected(option));
 
   activeIndex.value = selected === -1 ? 0 : selected;
+
+  updateListboxMaxWidth();
+
   open.value = true;
 }
 
@@ -294,6 +324,13 @@ onClickOutside(rootRef, () => {
   open.value = false;
 });
 
+// Recalculate only while the listbox is open — no calculations when closed
+useEventListener(window, "resize", () => {
+  if (open.value) {
+    updateListboxMaxWidth();
+  }
+});
+
 watch(activeIndex, async () => {
   if (!open.value) {
     return;
@@ -395,7 +432,7 @@ defineExpose({
       z-index: 1;
 
       min-width: calc(100% + var(--s-1) * 2);
-      max-width: var(--s-18);
+      max-width: v-bind(listboxMaxWidth);
       max-height: calc(v-bind(size) * 6);
       overflow-y: auto;
       border-style: solid;
