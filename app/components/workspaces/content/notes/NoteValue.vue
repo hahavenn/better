@@ -182,6 +182,15 @@ li {
   gap: var(--s-4);
   align-items: flex-start;
 
+  margin-inline: var(--s-6);
+
+  &:first-of-type {
+    margin-top: var(--s-5);
+  }
+  &:last-of-type {
+    margin-bottom: var(--s-5);
+  }
+
   &.noComplete {
     padding-left: var(--s-3);
   }
@@ -207,7 +216,8 @@ li {
 
   &:focus-visible {
     outline: var(--outline-1) solid v-bind(borderColorFocus);
-    outline-offset: var(--s-1);
+    outline-offset: var(--s-2);
+    border-radius: var(--br-1);
   }
 
   &.completed {

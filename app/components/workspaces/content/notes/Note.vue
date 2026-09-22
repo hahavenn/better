@@ -553,10 +553,9 @@ const borderColorDefault = computed(
 .note {
   display: flex;
   flex-direction: column;
-  gap: var(--s-5);
 
   height: fit-content;
-  padding: var(--s-6);
+  padding: var(--s-6) 0;
 
   color: v-bind(textColorDefault);
   background: v-bind(bgColorDefault);
@@ -571,6 +570,8 @@ const borderColorDefault = computed(
     gap: var(--s-5);
     align-items: flex-start;
     justify-content: space-between;
+
+    padding-inline: var(--s-6);
   }
 
   h3 {
@@ -597,6 +598,8 @@ const borderColorDefault = computed(
     align-items: center;
 
     width: 100%;
+
+    padding-inline: var(--s-6);
   }
 
   .header_controls {
