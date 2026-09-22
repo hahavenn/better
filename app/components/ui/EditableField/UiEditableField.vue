@@ -205,10 +205,20 @@ function onSaveDialogConfirm() {
  * (the field stays in the edit mode until the dialog is resolved), or saves
  * immediately when the confirmation is disabled via `confirmSave`
  *
+ * Only the focusout of the textarea itself is processed: the view-mode
+ * element is unmounted right when the edit mode starts, and if it held
+ * focus (e.g. a focusable slotted text), its focusout (the element is
+ * already being detached, focus falls to the body) must not close the
+ * just-started edit mode
+ *
  * @param event - Focusout event of the field root
  */
 function focusoutHandler(event: FocusEvent) {
   if (!isEditing.value) {
+    return;
+  }
+
+  if (!(event.target instanceof HTMLTextAreaElement)) {
     return;
   }
 
