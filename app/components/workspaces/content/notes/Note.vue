@@ -604,7 +604,6 @@ const borderColorDefault = computed(
     flex-shrink: 0;
     gap: var(--s-3);
     align-items: center;
-    flex-direction: column-reverse;
   }
 }
 </style>
