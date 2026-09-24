@@ -26,6 +26,7 @@
         :required="props.required"
         :spellcheck="props.spellcheck"
         :type="props.type"
+        @keydown.backspace="() => { if (inputModel.length === 0) { emit('emptyBackspace') } }"
         @keydown.enter.prevent="() => { emit('enter') }"
         @keydown.esc="() => { emit('cancel') }"
       >
@@ -68,8 +69,9 @@ const props = withDefaults(defineProps<UiInputProps>(), {
 });
 const emit = defineEmits<{
   btnClick: [];
-  enter: [];
   cancel: [];
+  emptyBackspace: [];
+  enter: [];
 }>();
 
 const inputModel = defineModel<string>({

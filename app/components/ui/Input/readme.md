@@ -61,11 +61,13 @@ You can listen for different events on UiInput component
 <UiInput
   @submit=""
   @cancel=""
+  @emptyBackspace=""
 />
 ```
 
 - `submit` - when user click 'enter' key or button
 - `cancel` - when user click 'esc' button
+- `emptyBackspace` - when user click 'backspace' key while the input is empty
 
 ## Todo
 

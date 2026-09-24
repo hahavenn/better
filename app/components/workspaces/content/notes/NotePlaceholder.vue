@@ -17,6 +17,7 @@
         :placeholder="t('name_placeholder')"
         @btnClick="submitHandler"
         @cancel="hide"
+        @emptyBackspace="hide"
         @enter="submitHandler"
       >
         <template #icon>

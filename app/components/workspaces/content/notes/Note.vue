@@ -137,6 +137,7 @@
             :palette="palette"
             @btnClick="addValueSubmitHandler"
             @cancel="cancelAddInputHandler"
+            @emptyBackspace="cancelAddInputHandler"
             @enter="addValueSubmitHandler"
           >
             <template #icon>
