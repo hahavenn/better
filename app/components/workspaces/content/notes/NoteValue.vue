@@ -57,6 +57,7 @@
           :no-border="true"
           :size="'--s-10'"
           :square="true"
+          :is-active="open"
           @click="toggle"
         >
           <UiIcon
