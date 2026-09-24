@@ -117,6 +117,7 @@
           :note-value="noteValue"
           :palette="palette"
           @edit-start="recalculateAccordionHeight"
+          @removed="recalculateAccordionHeight"
         />
 
         <form

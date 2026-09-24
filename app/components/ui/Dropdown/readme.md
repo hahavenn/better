@@ -2,6 +2,15 @@
 
 This component is used to show additional content below a trigger element.
 
+The panel is `position: fixed` with coordinates computed from the trigger on
+open — it is never clipped by ancestors' `overflow` (e.g. a scrolling list the
+trigger lives in). When there is no room below the trigger, the panel flips
+above it (clamped to the viewport top when it doesn't fit there either).
+
+The panel position is fixed on open: any `scroll` (of any scrolling ancestor —
+scroll events are caught in capture phase) and `resize` **closes** the panel
+instead of dragging it along with the trigger.
+
 The component provides two slots:
 
 - `trigger` — the element that toggles the dropdown on click. It receives slot props: `open` (current dropdown state, useful for `aria-expanded`) and `toggle` (function to toggle the dropdown)
@@ -20,6 +29,15 @@ The component provides two slots:
 ```
 
 The dropdown can always be closed with `Esc`; closing on click outside is controlled by the `outside-close` prop.
+
+## Caveats
+
+No ancestor of the trigger may have `transform`, `filter`, `backdrop-filter`,
+`will-change` (with `transform`/`perspective`/`filter`), `contain`, `container-type`
+or `content-visibility` — any of these turns the ancestor into a containing
+block for fixed descendants, so the panel starts positioning against that
+ancestor instead of the viewport and may be clipped again. In dev every open
+checks the ancestors and logs a `console.warn` when it finds one.
 
 ## Props
 

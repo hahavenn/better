@@ -22,6 +22,7 @@
     </span>
 
     <UiEditableField
+      class="value_field"
       ref="valueFieldRef"
       :confirm-save="false"
       :entity-label="t('value_entity')"
@@ -38,16 +39,86 @@
         {{ props.noteValue.value }}
       </button>
     </UiEditableField>
+
+    <UiDropdown
+      class="value_actions"
+      ref="noteDropdownRef"
+      :align="'right'"
+    >
+      <!-- biome-ignore lint/correctness/noUndeclaredVariables: destructured slot props are valid Vue template syntax — Biome false positive, https://github.com/biomejs/biome/issues/11867 -->
+      <template #trigger="{ open, toggle }">
+        <!-- biome-ignore lint/correctness/noUndeclaredVariables: destructured slot props are valid Vue template syntax — Biome false positive, https://github.com/biomejs/biome/issues/11867 -->
+        <UiButton
+          :aria-expanded="open"
+          :aria-label="t('actions.menu')"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-10'"
+          :square="true"
+          @click="toggle"
+        >
+          <UiIcon
+            :icon="'more'"
+            :palette="props.palette"
+          />
+        </UiButton>
+      </template>
+
+      <UiButton
+        :aria-label="t('actions.delete_value')"
+        :content-align="'left'"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="openDeleteDialog"
+      >
+        <UiIcon
+          :icon="'delete'"
+          :palette="'red'"
+        />
+        <span>{{ t("actions.delete_value") }}</span>
+      </UiButton>
+    </UiDropdown>
+
+    <UiConfirmDialog
+      type="danger"
+      v-model="isDeleteDialogOpen"
+      :cancel-label="$t('action.cancel')"
+      :confirm-label="$t('action.delete')"
+      :description="
+        t('delete_confirm_description', {
+          value: props.noteValue.value,
+        })
+      "
+      :title="t('delete_confirm_title')"
+      @confirm="deleteNoteValueConfirmHandler"
+    />
   </li>
 </template>
 
 <i18n lang="json">
 {
   "en": {
-    "value_entity": "note value"
+    "value_entity": "note value",
+
+    "actions": {
+      "menu": "Note value actions",
+      "delete_value": "Delete"
+    },
+
+    "delete_confirm_title": "Delete note value",
+    "delete_confirm_description": "Are you sure you want to delete the note value \"{value}\"? This action cannot be undone"
   },
   "ru": {
-    "value_entity": "значение заметки"
+    "value_entity": "значение заметки",
+
+    "actions": {
+      "menu": "Действия со значением заметки",
+      "delete_value": "Удалить"
+    },
+
+    "delete_confirm_title": "Удалить значение заметки",
+    "delete_confirm_description": "Вы уверены, что хотите удалить значение заметки «{value}»? Это действие нельзя отменить"
   }
 }
 </i18n>
@@ -69,8 +140,12 @@ import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 
 import { notesRefreshKey } from "./provideInject.js";
 
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
+import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
+import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const { t } = useI18n({
   useScope: "local",
@@ -89,6 +164,12 @@ const emit = defineEmits<{
    * accordion content, so the parent has to recalculate its height
    */
   editStart: [];
+
+  /**
+   * The note value was deleted — the values list shrank, so the parent
+   * has to recalculate the note's accordion height
+   */
+  removed: [];
 }>();
 
 const refreshInject = inject(notesRefreshKey);
@@ -166,6 +247,43 @@ function startEditing() {
   valueFieldRef.value?.startEditing();
 }
 
+const noteDropdownRef =
+  useTemplateRef<InstanceType<typeof UiDropdown>>("noteDropdownRef");
+
+const isDeleteDialogOpen = shallowRef(false);
+
+/**
+ * Open the note value deletion confirmation dialog
+ *
+ * @description
+ * The dropdown is closed right away — otherwise it would remain open
+ * behind the dialog after the latter is dismissed
+ */
+function openDeleteDialog() {
+  noteDropdownRef.value?.toggle();
+  isDeleteDialogOpen.value = true;
+}
+
+/**
+ * Delete the note value and re-fetch the full workspace
+ *
+ * @description
+ * The dialog stays open until the deletion finishes (see UiConfirmDialog),
+ * then closes via the model
+ */
+async function deleteNoteValueConfirmHandler() {
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId) {
+    return;
+  }
+
+  await notesValuesStore.remove(workspaceId, props.noteId, props.noteValue.id);
+  await refreshInject?.();
+
+  isDeleteDialogOpen.value = false;
+  emit("removed");
+}
+
 watch(
   () => props.noteValue.complete,
   (v, o) => {
@@ -197,6 +315,15 @@ li {
 }
 
 .bullet {
+  flex-shrink: 0;
+}
+
+.value_field {
+  flex: 1;
+  min-width: 0;
+}
+
+.value_actions {
   flex-shrink: 0;
 }
 

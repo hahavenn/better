@@ -12,7 +12,8 @@
     <div
       class="dropdown_panel"
       v-if="open"
-      :class="[props.align]"
+      ref="panelRef"
+      :style="panelStyle"
     >
       <slot></slot>
     </div>
@@ -23,7 +24,7 @@
   lang="ts"
   setup
 >
-import { shallowRef, useTemplateRef } from "vue";
+import { nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { onClickOutside, useEventListener } from "#imports";
 
 import type { UiDropdownProps } from "./types.js";
@@ -34,10 +35,109 @@ const props = withDefaults(defineProps<UiDropdownProps>(), {
 });
 
 const rootRef = useTemplateRef<HTMLElement>("rootRef");
+const panelRef = useTemplateRef<HTMLElement>("panelRef");
 
 const open = shallowRef(false);
 
 const panelMaxWidth = shallowRef("var(--s-18)");
+
+const panelStyle = shallowRef<Record<string, string>>({});
+
+/**
+ * CSS properties whose non-default values turn an element into a
+ * containing block for fixed-position descendants
+ */
+const CONTAINING_BLOCK_PROPERTIES = [
+  "transform",
+  "translate",
+  "rotate",
+  "scale",
+  "perspective",
+  "filter",
+  "backdrop-filter",
+  "will-change",
+  "contain",
+  "container-type",
+  "content-visibility",
+] as const;
+
+const WILL_CHANGE_CONTAINING_BLOCK_REGEX = /transform|perspective|filter/;
+
+const CONTAIN_CONTAINING_BLOCK_REGEX = /paint|layout|strict|content/;
+
+/**
+ * Check if a computed style value turns the element into a containing
+ * block for fixed-position descendants
+ *
+ * @param property - CSS property name
+ * @param value - Computed value of the property
+ * @return True when the value creates a containing block
+ */
+function isContainingBlockValue(property: string, value: string): boolean {
+  if (value === "" || value === "normal") {
+    return false;
+  }
+
+  switch (property) {
+    case "will-change":
+      return WILL_CHANGE_CONTAINING_BLOCK_REGEX.test(value);
+    case "contain":
+      return CONTAIN_CONTAINING_BLOCK_REGEX.test(value);
+    case "content-visibility":
+      return value === "auto" || value === "hidden";
+    default:
+      return value !== "none";
+  }
+}
+
+/**
+ * Resolve a size token (e.g. `--s-2`) to pixels
+ *
+ * @description
+ * Size tokens are rem values — resolved against the root font size
+ *
+ * @param token - Size token name
+ * @return Pixel value of the token
+ */
+function sizeTokenToPx(token: string): number {
+  const rootStyles = getComputedStyle(document.documentElement);
+
+  return (
+    Number.parseFloat(rootStyles.getPropertyValue(token)) *
+    Number.parseFloat(rootStyles.fontSize)
+  );
+}
+
+/**
+ * Warn about ancestors that break the fixed panel position (dev only)
+ *
+ * @description
+ * An ancestor with `transform`/`filter`/`contain` and similar properties
+ * becomes a containing block for fixed descendants — the panel starts
+ * positioning against that ancestor instead of the viewport and may be
+ * clipped again. Checked on every open, only in dev
+ */
+function warnOnFixedContainingBlock() {
+  if (!import.meta.dev) {
+    return;
+  }
+
+  let el: HTMLElement | null = rootRef.value?.parentElement ?? null;
+  while (el !== null) {
+    const styles = getComputedStyle(el);
+
+    for (const property of CONTAINING_BLOCK_PROPERTIES) {
+      const value = styles.getPropertyValue(property);
+      if (isContainingBlockValue(property, value)) {
+        console.warn(
+          `[UiDropdown] ancestor <${el.tagName.toLowerCase()}> has \`${property}: ${value}\` — it becomes a containing block for the fixed panel and may break its position/clipping`,
+        );
+      }
+    }
+
+    el = el.parentElement;
+  }
+}
 
 /**
  * Recalculate the dropdown panel max width so it never overflows the viewport
@@ -65,11 +165,85 @@ function updatePanelMaxWidth() {
 }
 
 /**
+ * Position the fixed panel against the trigger root
+ *
+ * @description
+ * The panel is `position: fixed` — it is not clipped by ancestors'
+ * `overflow` (e.g. a scrolling list the trigger lives in). The position is
+ * computed once on open: horizontally by the `align` prop, vertically right
+ * below the trigger root. Scroll and resize close the panel instead of
+ * moving it
+ */
+function updatePanelPosition() {
+  const rootRect = rootRef.value?.getBoundingClientRect();
+
+  if (!rootRect) {
+    return;
+  }
+
+  const gap = sizeTokenToPx("--s-2");
+
+  panelStyle.value = {
+    top: `${rootRect.bottom + gap}px`,
+    ...(props.align === "right"
+      ? {
+          right: `${window.innerWidth - rootRect.right}px`,
+        }
+      : {
+          left: `${rootRect.left}px`,
+        }),
+  };
+}
+
+/**
+ * Flip the panel above the trigger root when it doesn't fit below it
+ *
+ * @description
+ * Runs after the panel is rendered (its height is measurable only then):
+ * when the panel overflows the viewport bottom, it is placed above the
+ * trigger root; when it doesn't fit there either, it is clamped to the
+ * viewport top
+ */
+function flipPanelIfOverflows() {
+  const rootRect = rootRef.value?.getBoundingClientRect();
+  const panelRect = panelRef.value?.getBoundingClientRect();
+
+  if (!(rootRect && panelRect)) {
+    return;
+  }
+
+  const gap = sizeTokenToPx("--s-2");
+  if (panelRect.bottom <= window.innerHeight - gap) {
+    return;
+  }
+
+  const flippedTop = rootRect.top - panelRect.height - gap;
+
+  panelStyle.value = {
+    ...panelStyle.value,
+    top: `${Math.max(flippedTop, gap)}px`,
+  };
+}
+
+watch(open, async (isOpen) => {
+  if (!isOpen) {
+    return;
+  }
+
+  // The panel is rendered only while open — measure it after render to
+  // flip it above the trigger when it doesn't fit below
+  await nextTick();
+  flipPanelIfOverflows();
+});
+
+/**
  * Toggle the dropdown panel visibility
  */
 function toggle() {
   if (!open.value) {
     updatePanelMaxWidth();
+    updatePanelPosition();
+    warnOnFixedContainingBlock();
   }
 
   open.value = !open.value;
@@ -87,10 +261,27 @@ function onKeydown(event: KeyboardEvent) {
 }
 useEventListener(document, "keydown", onKeydown);
 
-// Recalculate only while the panel is open — no calculations when closed
+// Scroll events don't bubble — a capture listener on the document catches
+// scrolls of any scrolling ancestor (the accordion list, the page itself).
+// The panel is closed instead of being dragged along with the trigger
+useEventListener(
+  document,
+  "scroll",
+  () => {
+    if (open.value) {
+      open.value = false;
+    }
+  },
+  {
+    capture: true,
+    passive: true,
+  },
+);
+
+// The fixed panel position becomes stale on resize — close it
 useEventListener(globalThis, "resize", () => {
   if (open.value) {
-    updatePanelMaxWidth();
+    open.value = false;
   }
 });
 
@@ -115,8 +306,7 @@ defineExpose({
 }
 
 .dropdown_panel {
-  position: absolute;
-  top: calc(100% + var(--s-2));
+  position: fixed;
   z-index: var(--z-header);
 
   width: max-content;
@@ -132,13 +322,5 @@ defineExpose({
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
-
-  &.left {
-    left: var(--s-0);
-  }
-
-  &.right {
-    right: var(--s-0);
-  }
 }
 </style>

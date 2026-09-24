@@ -425,7 +425,8 @@
           "options": {
             "allow": [
               "info",
-              "error"
+              "error",
+              "warn"
             ]
           }
         },
