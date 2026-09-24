@@ -4,6 +4,7 @@ import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces/endpoints.j
 
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
+import WorkspacesBaseSettingsHelper from "~~/tests/helpers/workspaces/baseSettings/index.js";
 import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
 
 describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
@@ -20,92 +21,44 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
     userId = user.id;
   });
 
-  describe("afterId", () => {
-    it("should set afterId to null for remaining workspace when deleting linked one", async ({
+  describe("baseSettings", () => {
+    it("should delete workspace base settings with the workspace (cascade)", async ({
       expect,
     }) => {
-      const toCreate_1 = WorkspacesHelper.createBaseData(userId, {
-        name: ApiHelper.generate(),
-      });
-      const toCreate_2 = WorkspacesHelper.createBaseData(userId, {
-        name: ApiHelper.generate(),
-      });
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
 
-      const createResult = await WorkspacesHelper.create(
-        [
-          toCreate_1,
-          toCreate_2,
-        ],
-        Cookie,
-      );
-
-      const workspaceId_1 = createResult.data.success[0]?.id;
-      const workspaceId_2 = createResult.data.success[1]?.id;
-      if (!(workspaceId_1 && workspaceId_2)) {
-        throw new Error("WorkspaceId not defined");
-      }
-
-      const workspace_2Before =
-        await WorkspacesHelper.getByIdFromDb(workspaceId_2);
-      expect(workspace_2Before.afterId).toBe(workspaceId_1);
-
-      const response = await WorkspacesHelper.delete(workspaceId_1, Cookie);
+      const response = await WorkspacesHelper.delete(workspaceId, Cookie);
 
       expect(response.status).toBe(204);
 
       await WorkspacesHelper.ensureNotInDb({
-        id: workspaceId_1,
+        id: workspaceId,
       });
-
-      const workspace_2After =
-        await WorkspacesHelper.getByIdFromDb(workspaceId_2);
-      expect(workspace_2After.afterId).toBeNull();
+      await WorkspacesBaseSettingsHelper.ensureNotInDb(workspaceId);
     });
 
-    it("should re-link afterId of remaining workspace to deleted one's afterId", async ({
+    it("should keep workspace base settings when deletion fails", async ({
       expect,
     }) => {
-      const toCreate_1 = WorkspacesHelper.createBaseData(userId, {
-        name: ApiHelper.generate(),
-      });
-      const toCreate_2 = WorkspacesHelper.createBaseData(userId, {
-        name: ApiHelper.generate(),
-      });
-      const toCreate_3 = WorkspacesHelper.createBaseData(userId, {
-        name: ApiHelper.generate(),
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      const { Cookie: foreignCookie } = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
       });
 
-      const createResult = await WorkspacesHelper.create(
-        [
-          toCreate_1,
-          toCreate_2,
-          toCreate_3,
-        ],
-        Cookie,
+      const response = await WorkspacesHelper.delete(
+        workspaceId,
+        foreignCookie,
       );
 
-      const workspaceId_1 = createResult.data.success[0]?.id;
-      const workspaceId_2 = createResult.data.success[1]?.id;
-      const workspaceId_3 = createResult.data.success[2]?.id;
-      if (!(workspaceId_1 && workspaceId_2 && workspaceId_3)) {
-        throw new Error("WorkspaceId not defined");
-      }
+      expect(response.status).toBe(404);
+      expect(response.statusText).toBe("Workspace not found");
 
-      const workspace_3Before =
-        await WorkspacesHelper.getByIdFromDb(workspaceId_3);
-      expect(workspace_3Before.afterId).toBe(workspaceId_2);
-
-      const response = await WorkspacesHelper.delete(workspaceId_2, Cookie);
-
-      expect(response.status).toBe(204);
-
-      await WorkspacesHelper.ensureNotInDb({
-        id: workspaceId_2,
-      });
-
-      const workspace_3After =
-        await WorkspacesHelper.getByIdFromDb(workspaceId_3);
-      expect(workspace_3After.afterId).toBe(workspaceId_1);
+      // The failed deletion leaves both the workspace and its base settings
+      // in place
+      const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
+      expect(workspace.baseSettings.pinned).toBe(false);
     });
   });
 

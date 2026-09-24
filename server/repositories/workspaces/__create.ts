@@ -21,10 +21,15 @@ import __createValuesTransactionMap, {
  * @param toCreate - workspace to create
  * @param runSettingsCreateTransaction - optional transaction to create type-specific
  * workspace settings within the same transaction
+ * @param runBaseSettingsCreateTransaction - optional transaction to create
+ * base workspace settings within the same transaction
  */
 export default async function (
   toCreate: DbWorkspaceWithUnpreparedValues,
   runSettingsCreateTransaction?: (tx: Transaction) => RepositoryResult<{
+    success: true;
+  }>,
+  runBaseSettingsCreateTransaction?: (tx: Transaction) => RepositoryResult<{
     success: true;
   }>,
 ): RepositoryResult<{
@@ -34,6 +39,14 @@ export default async function (
     await withDbRetry(() =>
       db.transaction(async (tx) => {
         await tx.insert(workspacesTable).values(toCreate);
+
+        if (runBaseSettingsCreateTransaction) {
+          const createBaseSettingsResult =
+            await runBaseSettingsCreateTransaction(tx);
+          if (createBaseSettingsResult.error) {
+            throw createBaseSettingsResult.error;
+          }
+        }
 
         if (runSettingsCreateTransaction) {
           const createSettingsResult = await runSettingsCreateTransaction(tx);

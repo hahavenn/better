@@ -30,18 +30,11 @@ describe("workspaces repository deleteById", () => {
     vi.clearAllMocks();
 
     // Default "successful" transaction: runs the callback with a stubbed `tx`
-    // (update/delete builders resolving to nothing). Tests override this with
+    // (delete builder resolving to nothing). Tests override this with
     // `mockRejectedValueOnce` to simulate specific failures
     const tx = {
       delete: vi.fn(() => ({
-        where: () => ({
-          returning: () => Promise.resolve([]),
-        }),
-      })),
-      update: vi.fn(() => ({
-        set: () => ({
-          where: () => Promise.resolve(),
-        }),
+        where: () => Promise.resolve(),
       })),
     };
 
@@ -73,7 +66,6 @@ describe("workspaces repository deleteById", () => {
         where: () =>
           Promise.resolve([
             {
-              afterId: null,
               id: "workspace-id",
               type: WORKSPACE_TYPES.NOTES,
             },

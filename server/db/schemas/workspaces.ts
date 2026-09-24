@@ -1,9 +1,4 @@
-import {
-  type AnySQLiteColumn,
-  index,
-  sqliteTable,
-  text,
-} from "drizzle-orm/sqlite-core";
+import { index, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 import {
   MAX_WORKSPACE_DESCRIPTION,
@@ -50,15 +45,6 @@ export const workspacesTable = sqliteTable(
     userId: text()
       .references(() => usersTable.id)
       .notNull(),
-    /**
-     * Before what workspace current is must be shown.
-     *
-     * If `null` - going first
-     *
-     * @default
-     * All new workspaces are placed before all existing
-     */
-    afterId: text().references((): AnySQLiteColumn => workspacesTable.id),
 
     /**
      * When workspace was created.

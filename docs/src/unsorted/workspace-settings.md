@@ -53,9 +53,20 @@ erDiagram
 
 Каждый тип workspace владеет **своей таблицей настроек**. Для типа `notes` — `workspace_notes_settings` (`server/db/schemas/workspaceNotesSettings.ts`, экспорт `workspaceNotesSettingsTable`): одна строка на workspace (1:1), `progressBar` — `NOT NULL`, без nullable-семантики и CHECK-констрейнтов. Core-таблицы настроек не хранят вовсе. Тип **может не иметь настроек** — тогда он не приносит таблицу и не регистрирует её в map-объектах.
 
+### Базовые настройки (`baseSettings`) — общий core-механизм
+
+Помимо per-type настроек существует **общая для всех типов** таблица `workspace_base_settings` (`server/db/schemas/workspaceBaseSettings.ts`, экспорт `workspaceBaseSettingsTable`): одна строка на workspace (1:1, `workspaceId` PK + FK `ON DELETE CASCADE`), сейчас — `pinned` (boolean, `NOT NULL`, закрепление workspace в начале списка). Ключ `baseSettings` **всегда присутствует** в entity (базовая схема `WorkspaceBaseSchema`, объект, не optional — нет «мелькания» ключей), в отличие от типоспецифичного `settings` (объект или `null`). Механика:
+
+- **Схемы:** `shared/schemas/workspaces/baseSettings/_.ts` (`WorkspaceBaseSettingsSchema`), дефолт — `DEFAULT_BASE_SETTINGS` (`shared/constants/workspaces/baseSettings.ts`), тип — `WorkspaceBaseSettings` (`shared/types/workspaces/baseSettings.ts`). При создании `baseSettings` обязателен (валидируется базовой `toCreate`-схемой), при обновлении валидируется отдельной partial-схемой в `__toUpdate` (как `settings`).
+- **Репозиторий:** `server/repositories/workspaces/baseSettings/` (контракт тот же, что у per-type репозиториев настроек: `getByWorkspaceId`, `getByWorkspaceIds`, `runCreateTransaction`, `runUpdateByWorkspaceIdTransaction`, `runDeleteByWorkspaceIdTransaction`).
+- **Сервисы:** строка создаётся/удаляется в той же транзакции, что и workspace (колбэки `runBaseSettings*Transaction` репозитория `workspaces`); `__getFullById` мержит её под ключом `baseSettings`; списочный `__getWithFilters` left-join'ит таблицу — список тоже несёт `baseSettings` (нужно для сортировки табов).
+- **Клиент:** `app/components/workspaces/WorkspaceBaseOptions.vue` — UI общих настроек (чекбокс «Закрепить в списке»), используется в `CreateWorkspace.vue`; переключение закрепления активного workspace — в dropdown `ActiveWorkspace.vue` (PATCH `{ baseSettings: { pinned } }`); `WorkspacesTabList.vue` сортирует список: закреплённые первыми (по `updatedAt` по убыванию), затем остальные.
+- **Порядок workspace:** механика `afterId` у workspace удалена (закрепление + сортировка по `updatedAt` полностью её заменяют); `afterId` остаётся только у notes внутри workspace.
+
 ```mermaid
 erDiagram
     users ||--o{ workspaces : "userId"
+    workspaces ||--o| workspace_base_settings : "workspaceId"
     workspaces ||--o| workspace_notes_settings : "workspaceId"
     workspaces ||--o{ notes : "workspaceId"
     notes ||--o{ notesValues : "noteId"
@@ -69,9 +80,12 @@ erDiagram
         text name "nullable"
         text description "nullable"
         text userId FK
-        text afterId FK "nullable, self-reference"
         text createdAt
         text updatedAt "обновляется и при изменении настроек"
+    }
+    workspace_base_settings {
+        text workspaceId PK "FK -> workspaces.id, ON DELETE CASCADE"
+        integer pinned "boolean, NOT NULL — закрепление в списке"
     }
     workspace_notes_settings {
         text workspaceId PK "FK -> workspaces.id, ON DELETE CASCADE"
@@ -183,7 +197,7 @@ export const workspaceNotesSettingsTable = sqliteTable("workspace_notes_settings
 - **Вариант B (EAV в core) технически принял бы любые настройки**, но ценой нетипизированности и усложнения Drizzle/Zod для всех, включая официальные типы.
 - **Вариант C ложится на плагинную модель идеально**: каждый тип **владеет своей таблицей настроек**, которую приносит сам (официальный `notes` — не исключение). Core не хранит настройки вовсе; контракт типа — отдать свои настройки в полный workspace API-ответ (`getFull` под ключом `settings`) через зарегистрированные сервисы/репозитории. Официальный тип тогда устроен ровно так же, как будущий плагин, — единый механизм вместо двух.
 
-Дополнительный аргумент: сейчас общих настроек (нужных всем типам) нет — `progressBar` уникален для `notes`. Если позже появятся реально общие настройки, можно будет добавить отдельный core-механизм, не трогая тип-специфичные таблицы.
+Дополнительный аргумент: общие настройки (нужные всем типам) живут в отдельном core-механизме `baseSettings` (см. выше) — не трогая тип-специфичные таблицы.
 
 ### Неймспейсинг плагинных типов
 
@@ -325,7 +339,7 @@ tests/api/workspaces/settings/notes/
   - `__getByWorkspaceIdFromDb.ts` — строка настроек из БД по workspaceId (`null`, если строки нет)
   - `__expectToMatch.ts` — сравнение ожидаемых настроек с полученными; принимает и строку из БД, и `settings` из API-ответа
   - `__ensureNotInDb.ts` — отсутствие строки настроек (для каскадного удаления)
-- **Общие хелперы workspace** (`tests/helpers/workspaces/`) о настройках не знают: `__getByIdFromDb.ts` возвращает чистый `DbWorkspace` (без join с таблицей настроек), `__expectToMatch.ts` не проверяет `settings`.
+- **Общие хелперы workspace** (`tests/helpers/workspaces/`) о per-type настройках не знают: `__getByIdFromDb.ts` возвращает workspace с join'ом его базовых настроек (`DbWorkspaceWithBaseSettings`), `__expectToMatch.ts` не проверяет `settings` (но проверяет `baseSettings.pinned`).
 
 ### Правило «workspace-тесты без settings»
 

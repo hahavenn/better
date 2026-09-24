@@ -6,6 +6,7 @@ import type {
   WorkspacesCreationResult,
 } from "~~/shared/types/workspaces/core.js";
 
+import BaseSettingsRepository from "~~/server/repositories/workspaces/baseSettings/index.js";
 import WorkspacesRepository from "~~/server/repositories/workspaces/index.js";
 import __settingsRepositoryMap from "../../repositories/workspaces/settings/_.js";
 
@@ -13,41 +14,29 @@ import __settingsRepositoryMap from "../../repositories/workspaces/settings/_.js
  * Create `workspaces` with specified type
  *
  * @description
- * Type-specific workspace settings (e.g. `progressBar` for `notes`) arrive
- * nested under the `settings` key of the create data and are created within
- * the same transaction as the workspace. Workspace types without settings
- * (or without a registered adapter) are created without a settings callback
+ * Base workspace settings arrive nested under the `baseSettings` key of the
+ * create data and are always created within the same transaction as the
+ * workspace. Type-specific workspace settings (e.g. `progressBar` for
+ * `notes`) arrive nested under the `settings` key and are created within the
+ * same transaction as well. Workspace types without settings (or without a
+ * registered adapter) are created without a settings callback
  *
  * @param workspaces - list of workspaces to create
  */
 export default async function (
   workspaces: WorkspaceDataToCreate[],
 ): Promise<WorkspacesCreationResult> {
-  // For 'afterId' workspaces order
-  let lastWorkspaceId: string | undefined;
   const result: WorkspacesCreationResult = {
     failed: [],
     success: [],
   };
 
   for (const w of workspaces) {
-    let afterIdWorkspaceNotExist = false;
-    // check for existing workspace with provided afterId in DB
-    if (w.afterId) {
-      // biome-ignore lint/performance/noAwaitInLoops: needed to be checked
-      const isExistResult = await WorkspacesRepository.getById(w.afterId, [
-        "id",
-      ]);
-      if (!isExistResult.data) {
-        afterIdWorkspaceNotExist = true;
-      }
-    }
-
     const workspaceId = v4();
     const createdAt = w.createdAt ?? new Date().toISOString();
 
     // Settings must not leak into the `workspaces` table insert
-    const { settings, ...workspaceData } = w;
+    const { baseSettings, settings, ...workspaceData } = w;
     const settingsRepository = __settingsRepositoryMap[w.type];
     const runSettingsCreateTransaction =
       settingsRepository && settings
@@ -57,14 +46,17 @@ export default async function (
               ...settings,
             })
         : undefined;
+    const runBaseSettingsCreateTransaction = (tx: Transaction) =>
+      BaseSettingsRepository.runCreateTransaction(tx, {
+        workspaceId,
+        ...baseSettings,
+      });
 
     // for DB operations safety create one-by-one on loop
+    // biome-ignore lint/performance/noAwaitInLoops: workspaces are created one-by-one for DB operations safety
     const createResult = await WorkspacesRepository.create(
       {
         ...workspaceData,
-        afterId: afterIdWorkspaceNotExist
-          ? (lastWorkspaceId ?? null)
-          : (w.afterId ?? lastWorkspaceId ?? null),
         createdAt,
         id: workspaceId,
         updatedAt: createdAt,
@@ -74,9 +66,8 @@ export default async function (
         })),
       },
       runSettingsCreateTransaction,
+      runBaseSettingsCreateTransaction,
     );
-
-    lastWorkspaceId = workspaceId;
 
     if (createResult.error) {
       result.failed.push({

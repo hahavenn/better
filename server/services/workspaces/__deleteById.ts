@@ -2,6 +2,7 @@ import type { Transaction } from "~~/server/types/transaction.js";
 import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
 
+import BaseSettingsRepository from "~~/server/repositories/workspaces/baseSettings/index.js";
 import WorkspacesRepository from "~~/server/repositories/workspaces/index.js";
 import __settingsRepositoryMap from "../../repositories/workspaces/settings/_.js";
 
@@ -9,9 +10,10 @@ import __settingsRepositoryMap from "../../repositories/workspaces/settings/_.js
  * Delete workspace and all related data by workspaceId
  *
  * @description
- * Type-specific workspace settings are deleted within the same transaction
- * as the workspace. Workspace types without settings are deleted without
- * a settings callback
+ * Base workspace settings are always deleted within the same transaction as
+ * the workspace. Type-specific workspace settings are deleted within the
+ * same transaction as well. Workspace types without settings are deleted
+ * without a settings callback
  */
 export default async function (workspaceId: DbWorkspace["id"]): Promise<
   | {
@@ -42,9 +44,12 @@ export default async function (workspaceId: DbWorkspace["id"]): Promise<
     ? (tx: Transaction) =>
         settingsRepository.runDeleteByWorkspaceIdTransaction(tx, workspaceId)
     : undefined;
+  const runBaseSettingsDeleteTransaction = (tx: Transaction) =>
+    BaseSettingsRepository.runDeleteByWorkspaceIdTransaction(tx, workspaceId);
 
   return await WorkspacesRepository.deleteById(
     workspaceId,
     runSettingsDeleteTransaction,
+    runBaseSettingsDeleteTransaction,
   );
 }

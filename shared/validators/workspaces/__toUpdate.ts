@@ -2,12 +2,12 @@ import z from "zod";
 
 import type { ValidatorResult } from "~~/shared/types/validators.js";
 import type {
-  WorkspaceBase,
   WorkspaceDataToUpdate,
   WorkspaceType,
 } from "~~/shared/types/workspaces/core.js";
 
 import __workspaceToUpdateSettingsSchemaMap from "~~/shared/schemas/workspaces/__toUpdateMap/_.js";
+import WorkspaceBaseSettingsSchema from "~~/shared/schemas/workspaces/baseSettings/_.js";
 import WorkspaceToUpdateSchema from "~~/shared/schemas/workspaces/toUpdate.js";
 
 /**
@@ -15,24 +15,24 @@ import WorkspaceToUpdateSchema from "~~/shared/schemas/workspaces/toUpdate.js";
  *
  * @description
  * Two-step validation: base workspace fields are parsed by the shared
- * `toUpdate` schema (with `settings` passed through as unknown to keep the
- * strict object cutting unknown keys), then `settings` — if present — is
- * validated by the per-type settings schema from the update settings map.
- * A type without a map entry has no settings: base fields are still
- * updatable, but a passed `settings` is an error
+ * `toUpdate` schema (with `settings` and `baseSettings` passed through as
+ * unknown to keep the strict object cutting unknown keys), then `settings` —
+ * if present — is validated by the per-type settings schema from the update
+ * settings map, and `baseSettings` — if present — by the base settings
+ * partial schema. A type without a map entry has no settings: base fields are
+ * still updatable, but a passed `settings` is an error
  *
- * @param workspaceId id of workspace to update
  * @param toUpdate workspace to update
  * @param type type of workspace to update
  */
 export default function (
-  workspaceId: WorkspaceBase["id"],
   toUpdate: unknown,
   type: WorkspaceType,
 ): ValidatorResult<WorkspaceDataToUpdate> {
   const baseParsed = WorkspaceToUpdateSchema.extend({
     // `optional()` is required: in zod v4 `z.unknown()` is not optional-in,
     // an absent key would fail with a nonoptional issue
+    baseSettings: z.unknown().optional(),
     settings: z.unknown().optional(),
   }).safeParse(toUpdate);
 
@@ -44,7 +44,20 @@ export default function (
     };
   }
 
-  const { settings, ...workspaceToUpdate } = baseParsed.data;
+  const { baseSettings, settings, ...workspaceToUpdate } = baseParsed.data;
+
+  const baseSettingsParsed =
+    baseSettings === undefined
+      ? undefined
+      : WorkspaceBaseSettingsSchema.partial().safeParse(baseSettings);
+  if (baseSettingsParsed && !baseSettingsParsed.success) {
+    return {
+      error:
+        baseSettingsParsed.error?.issues[0]?.message ??
+        "Incorrect workspace base settings to update",
+    };
+  }
+  const validatedBaseSettings = baseSettingsParsed?.data;
 
   let validatedSettings: WorkspaceDataToUpdate["settings"];
   if (settings !== undefined) {
@@ -70,22 +83,22 @@ export default function (
 
   if (
     Object.keys(workspaceToUpdate).length === 0 &&
-    validatedSettings === undefined
+    validatedSettings === undefined &&
+    validatedBaseSettings === undefined
   ) {
     return {
       error: "No data to update",
     };
   }
 
-  if (workspaceToUpdate.afterId === workspaceId) {
-    return {
-      error: "Workspace's after id can't be same as workspaceId itself",
-    };
-  }
-
   return {
     data: {
       ...workspaceToUpdate,
+      ...(validatedBaseSettings === undefined
+        ? {}
+        : {
+            baseSettings: validatedBaseSettings,
+          }),
       ...(validatedSettings === undefined
         ? {}
         : {

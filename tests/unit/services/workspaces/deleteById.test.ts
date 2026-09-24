@@ -8,17 +8,26 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import deleteById from "~~/server/services/workspaces/__deleteById.js";
 
-const { NotesSettingsRepositoryMock, workspacesRepositoryMock } = vi.hoisted(
-  () => ({
-    NotesSettingsRepositoryMock: {
-      runDeleteByWorkspaceIdTransaction: vi.fn(),
-    },
-    workspacesRepositoryMock: {
-      deleteById: vi.fn(),
-      getById: vi.fn(),
-    },
-  }),
-);
+const {
+  BaseSettingsRepositoryMock,
+  NotesSettingsRepositoryMock,
+  workspacesRepositoryMock,
+} = vi.hoisted(() => ({
+  BaseSettingsRepositoryMock: {
+    runDeleteByWorkspaceIdTransaction: vi.fn(),
+  },
+  NotesSettingsRepositoryMock: {
+    runDeleteByWorkspaceIdTransaction: vi.fn(),
+  },
+  workspacesRepositoryMock: {
+    deleteById: vi.fn(),
+    getById: vi.fn(),
+  },
+}));
+
+vi.mock("~~/server/repositories/workspaces/baseSettings/index.js", () => ({
+  default: BaseSettingsRepositoryMock,
+}));
 
 vi.mock("~~/server/repositories/workspaces/settings/_.js", () => ({
   default: {
@@ -74,6 +83,16 @@ describe("workspaces service deleteById", () => {
       NotesSettingsRepositoryMock.runDeleteByWorkspaceIdTransaction,
     ).toHaveBeenCalledWith(tx, "workspace-id");
 
+    // Base settings deletion callback is always passed
+    const runBaseSettingsDelete =
+      workspacesRepositoryMock.deleteById.mock.calls[0]?.[2];
+    expect(runBaseSettingsDelete).toBeTypeOf("function");
+
+    await runBaseSettingsDelete?.(tx);
+    expect(
+      BaseSettingsRepositoryMock.runDeleteByWorkspaceIdTransaction,
+    ).toHaveBeenCalledWith(tx, "workspace-id");
+
     expect(result).toEqual({
       data,
     });
@@ -91,6 +110,7 @@ describe("workspaces service deleteById", () => {
     expect(workspacesRepositoryMock.deleteById).toHaveBeenCalledWith(
       "workspace-id",
       undefined,
+      expect.any(Function),
     );
     expect(
       NotesSettingsRepositoryMock.runDeleteByWorkspaceIdTransaction,

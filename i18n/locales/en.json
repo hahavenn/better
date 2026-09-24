@@ -57,9 +57,13 @@
 
     "creation_title": "Create your workspace",
 
+    "base_options_title": "Base settings",
+
     "options_title": "Settings",
 
     "tablist_label": "Workspaces",
+
+    "pin_to_list": "Pin to list",
 
     "name": "Name",
     "name_example": "My awesome name",
@@ -79,7 +83,9 @@
       "edit_name": "Edit name",
       "edit_description": "Edit description",
       "add_name": "Add name",
-      "add_description": "Add description"
+      "add_description": "Add description",
+      "pin": "Pin to list",
+      "unpin": "Unpin from list"
     },
 
     "delete_confirm_title": "Delete workspace",

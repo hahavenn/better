@@ -377,11 +377,13 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     });
   });
 
-  describe("afterId", () => {
-    it("shouldn't create workspace without afterId", async ({ expect }) => {
+  describe("baseSettings", () => {
+    it("shouldn't create workspace without baseSettings", async ({
+      expect,
+    }) => {
       const name = ApiHelper.generate();
 
-      const { afterId, ...toCreate } = WorkspacesHelper.createBaseData(
+      const { baseSettings, ...toCreate } = WorkspacesHelper.createBaseData(
         user.id,
         {
           name,
@@ -403,7 +405,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
       expect(createResponse.status).toBe(400);
       expect(createResponse.statusText).toBe(
-        "Workspace's afterId must be uuid v4 string or null",
+        "Workspace baseSettings must be an object with pinned boolean",
       );
 
       await WorkspacesHelper.ensureNotInDb({
@@ -411,15 +413,17 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       });
     });
 
-    it("shouldn't create workspace with incorrect afterId", async ({
+    it("shouldn't create workspace with incorrect baseSettings", async ({
       expect,
     }) => {
       const name = ApiHelper.generate();
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
-        afterId: "1",
-        name,
-      });
+      const toCreate = {
+        ...WorkspacesHelper.createBaseData(user.id, {
+          name,
+        }),
+        baseSettings: 1,
+      };
 
       const createResponse = await ApiHelper.fetch(
         WORKSPACES_ENDPOINTS.CREATE,
@@ -436,7 +440,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
       expect(createResponse.status).toBe(400);
       expect(createResponse.statusText).toBe(
-        "Workspace's afterId must be uuid v4 string or null",
+        "Workspace baseSettings must be an object with pinned boolean",
       );
 
       await WorkspacesHelper.ensureNotInDb({
@@ -444,14 +448,50 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       });
     });
 
-    it("should create workspace with non-existing afterId and set it to null", async ({
+    it("shouldn't create workspace with incorrect pinned", async ({
       expect,
     }) => {
       const name = ApiHelper.generate();
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
-        afterId: "ec300de8-1cd5-4607-8a7b-6bf598f0fb61",
+      const toCreate = {
+        ...WorkspacesHelper.createBaseData(user.id, {
+          name,
+        }),
+        baseSettings: {
+          pinned: 1,
+        },
+      };
+
+      const createResponse = await ApiHelper.fetch(
+        WORKSPACES_ENDPOINTS.CREATE,
+        {
+          body: JSON.stringify([
+            toCreate,
+          ]),
+          headers: {
+            Cookie,
+          },
+          method: "POST",
+        },
+      );
+
+      expect(createResponse.status).toBe(400);
+      expect(createResponse.statusText).toBe(
+        "Workspace pinned must be boolean",
+      );
+
+      await WorkspacesHelper.ensureNotInDb({
         name,
+      });
+    });
+
+    it("should create workspace with pinned baseSettings", async ({
+      expect,
+    }) => {
+      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+        baseSettings: {
+          pinned: true,
+        },
       });
 
       const { data: body, status } = await WorkspacesHelper.create(
@@ -470,105 +510,29 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
       const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-      expect(workspace.afterId).toBeNull();
-      WorkspacesHelper.expectToMatch(
-        {
-          ...toCreate,
-          afterId: null,
-        },
-        workspace,
-      );
+      expect(workspace.baseSettings.pinned).toBe(true);
+      WorkspacesHelper.expectToMatch(toCreate, workspace);
     });
 
-    it("should create multiple workspaces in one request with set afterId", async ({
+    it("should create workspace with default baseSettings", async ({
       expect,
     }) => {
-      const toCreate = [
-        WorkspacesHelper.createBaseData(user.id),
-        WorkspacesHelper.createBaseData(user.id),
-      ];
+      const toCreate = WorkspacesHelper.createBaseData(user.id);
 
       const { data: body, status } = await WorkspacesHelper.create(
-        toCreate,
+        [
+          toCreate,
+        ],
         Cookie,
       );
       expect(status).toBe(201);
 
-      expect(body.failed.length).toBe(0);
-      expect(body.success.length).toBe(2);
+      const workspaceId = body.success[0]?.id;
 
-      const workspaceId_1 = body.success[0]?.id;
-      const workspaceId_2 = body.success[1]?.id;
-      expect(body.success[0]?.id)._toBeUUIDv4();
-      expect(body.success[1]?.id)._toBeUUIDv4();
-      if (!(workspaceId_1 && workspaceId_2)) {
-        throw new Error("WorkspaceId not defined");
-      }
+      const workspace = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-      const workspace_1 = await WorkspacesHelper.getByIdFromDb(workspaceId_1);
-      const workspace_2 = await WorkspacesHelper.getByIdFromDb(workspaceId_2);
-      if (!(workspace_1 && workspace_2)) {
-        throw new Error("Workspace is undefined");
-      }
-
-      const toCreate_1 = toCreate[0];
-      const toCreate_2 = toCreate[1];
-      if (!(toCreate_1 && toCreate_2)) {
-        throw new Error("Workspace to create not defined");
-      }
-
-      WorkspacesHelper.expectToMatch(toCreate_1, workspace_1);
-
-      expect(workspace_2.afterId).toBe(workspace_1.id);
-      WorkspacesHelper.expectToMatch(toCreate_2, workspace_2);
-
-      expect(workspace_1.id).not.toBe(workspace_2.id);
-    });
-
-    it("should create multiple workspaces in two requests with set afterId", async ({
-      expect,
-    }) => {
-      const toCreate = [
-        WorkspacesHelper.createBaseData(user.id),
-        WorkspacesHelper.createBaseData(user.id),
-      ] as const;
-
-      const { data: body_1, status: status_1 } = await WorkspacesHelper.create(
-        [
-          toCreate[0],
-        ],
-        Cookie,
-      );
-      expect(status_1).toBe(201);
-
-      const workspaceId_1 = body_1.success[0]?.id;
-      if (!workspaceId_1) {
-        throw new Error("WorkspaceId not defined");
-      }
-
-      const { data: body_2 } = await WorkspacesHelper.create(
-        [
-          {
-            ...toCreate[1],
-            afterId: workspaceId_1,
-          },
-        ],
-        Cookie,
-      );
-
-      const workspaceId_2 = body_2.success[0]?.id;
-
-      const workspace_2 = await WorkspacesHelper.getByIdFromDb(workspaceId_2);
-
-      expect(workspace_2.afterId).toBe(workspaceId_1);
-      WorkspacesHelper.expectToMatch(
-        {
-          ...toCreate[1],
-          afterId: workspaceId_1,
-        },
-        workspace_2,
-      );
-      expect(workspaceId_1).not.toBe(workspaceId_2);
+      expect(workspace.baseSettings.pinned).toBe(false);
+      WorkspacesHelper.expectToMatch(toCreate, workspace);
     });
   });
 

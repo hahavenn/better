@@ -8,6 +8,7 @@ import type __workspaceToUpdateSettingsSchemaMap from "../../schemas/workspaces/
 import type WorkspacesGetQuerySchema from "../../schemas/workspaces/getQuery.js";
 import type WorkspaceToCreateSchema from "../../schemas/workspaces/toCreate.js";
 import type WorkspaceToUpdateSchema from "../../schemas/workspaces/toUpdate.js";
+import type { WorkspaceBaseSettings } from "./baseSettings.js";
 
 export type WorkspaceType =
   (typeof WORKSPACE_TYPES)[keyof typeof WORKSPACE_TYPES];
@@ -33,11 +34,23 @@ export type WorkspaceDataToCreate = z.output<typeof WorkspaceToCreateSchema> &
  * Allowed data for updating workspaces
  *
  * @description
- * Base workspace fields come from the shared `toUpdate` schema; `settings`
- * is a union of per-type settings schemas from the update settings map
- * (types without a map entry have no settings, so the key stays optional)
+ * Base workspace fields come from the shared `toUpdate` schema; `baseSettings`
+ * is validated by the base settings partial schema (like `settings`, it is
+ * validated separately from the base fields); `settings` is a union of
+ * per-type settings schemas from the update settings map (types without a map
+ * entry have no settings, so the key stays optional)
  */
 export type WorkspaceDataToUpdate = z.output<typeof WorkspaceToUpdateSchema> & {
+  // The mapped type adds `| undefined` to optional values explicitly: the
+  // zod `.partial()` output carries it, and `exactOptionalPropertyTypes`
+  // makes plain `Partial` incompatible with it
+  baseSettings?:
+    | {
+        [K in keyof WorkspaceBaseSettings]?:
+          | WorkspaceBaseSettings[K]
+          | undefined;
+      }
+    | undefined;
   settings?:
     | {
         [K in keyof typeof __workspaceToUpdateSettingsSchemaMap]: z.output<

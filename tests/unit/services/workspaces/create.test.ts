@@ -13,17 +13,26 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import create from "~~/server/services/workspaces/__create.js";
 
-const { NotesSettingsRepositoryMock, workspacesRepositoryMock } = vi.hoisted(
-  () => ({
-    NotesSettingsRepositoryMock: {
-      runCreateTransaction: vi.fn(),
-    },
-    workspacesRepositoryMock: {
-      create: vi.fn(),
-      getById: vi.fn(),
-    },
-  }),
-);
+const {
+  BaseSettingsRepositoryMock,
+  NotesSettingsRepositoryMock,
+  workspacesRepositoryMock,
+} = vi.hoisted(() => ({
+  BaseSettingsRepositoryMock: {
+    runCreateTransaction: vi.fn(),
+  },
+  NotesSettingsRepositoryMock: {
+    runCreateTransaction: vi.fn(),
+  },
+  workspacesRepositoryMock: {
+    create: vi.fn(),
+    getById: vi.fn(),
+  },
+}));
+
+vi.mock("~~/server/repositories/workspaces/baseSettings/index.js", () => ({
+  default: BaseSettingsRepositoryMock,
+}));
 
 vi.mock("~~/server/repositories/workspaces/settings/_.js", () => ({
   default: {
@@ -39,7 +48,9 @@ const __createBaseWorkspace = (
   overrides: Partial<WorkspaceDataToCreate> = {},
 ): WorkspaceDataToCreate =>
   ({
-    afterId: null,
+    baseSettings: {
+      pinned: false,
+    },
     createdAt: null,
     description: null,
     id: null,
@@ -73,13 +84,14 @@ describe("workspaces service create", () => {
 
     const created = workspacesRepositoryMock.create.mock.calls[0]?.[0];
     expect(created?.id).toMatch(UUID_V4_REGEX);
-    expect(created?.afterId).toBeNull();
     expect(created?.name).toBe("workspace");
     expect(created?.userId).toBe("user-id");
     expect(created?.createdAt).toMatch(ISO_DATETIME_REGEX);
     expect(created?.updatedAt).toBe(created?.createdAt);
     // Settings are not passed to the workspaces repository
     expect(created?.settings).toBeUndefined();
+    // Base settings are not passed to the workspaces repository
+    expect(created?.baseSettings).toBeUndefined();
 
     expect(result).toEqual({
       failed: [],
@@ -110,6 +122,7 @@ describe("workspaces service create", () => {
         values: [
           {
             afterId: null,
+            canBeComplete: false,
             createdAt: null,
             id: null,
             name: null,
@@ -125,6 +138,7 @@ describe("workspaces service create", () => {
     expect(created?.values).toEqual([
       {
         afterId: null,
+        canBeComplete: false,
         createdAt: null,
         id: null,
         name: null,
@@ -156,6 +170,31 @@ describe("workspaces service create", () => {
     });
   });
 
+  it("passes a base settings creation callback creating base settings within the workspace transaction", async () => {
+    await create([
+      __createBaseWorkspace({
+        baseSettings: {
+          pinned: true,
+        },
+      }),
+    ]);
+
+    const created = workspacesRepositoryMock.create.mock.calls[0]?.[0];
+    const runBaseSettingsCreate =
+      workspacesRepositoryMock.create.mock.calls[0]?.[2];
+    expect(runBaseSettingsCreate).toBeTypeOf("function");
+
+    const tx = {} as Transaction;
+    await runBaseSettingsCreate?.(tx);
+
+    expect(
+      BaseSettingsRepositoryMock.runCreateTransaction,
+    ).toHaveBeenCalledWith(tx, {
+      workspaceId: created?.id,
+      pinned: true,
+    });
+  });
+
   it("creates workspace without a settings callback when settings are null", async () => {
     // A type without settings (or a not-yet-registered one) sends
     // `settings: null`; the value is not part of the current notes-only
@@ -171,66 +210,11 @@ describe("workspaces service create", () => {
     expect(
       NotesSettingsRepositoryMock.runCreateTransaction,
     ).not.toHaveBeenCalled();
-  });
 
-  it("keeps afterId when workspace with afterId exists", async () => {
-    workspacesRepositoryMock.getById.mockResolvedValue({
-      data: {
-        id: "existing-id",
-      },
-    });
-
-    await create([
-      __createBaseWorkspace({
-        afterId: "existing-id",
-      }),
-    ]);
-
-    expect(workspacesRepositoryMock.getById).toHaveBeenCalledWith(
-      "existing-id",
-      [
-        "id",
-      ],
+    // Base settings are created for every workspace type regardless
+    expect(workspacesRepositoryMock.create.mock.calls[0]?.[2]).toBeTypeOf(
+      "function",
     );
-
-    const created = workspacesRepositoryMock.create.mock.calls[0]?.[0];
-    expect(created?.afterId).toBe("existing-id");
-  });
-
-  it("falls back to null for the first workspace and to the previous created workspace id for subsequent ones when afterId doesn't exist", async () => {
-    workspacesRepositoryMock.getById.mockResolvedValue({
-      data: undefined,
-    });
-
-    const result = await create([
-      __createBaseWorkspace({
-        afterId: "missing-1",
-        tempId: "temp-1",
-      }),
-      __createBaseWorkspace({
-        afterId: "missing-2",
-        tempId: "temp-2",
-      }),
-    ]);
-
-    expect(workspacesRepositoryMock.getById).toHaveBeenCalledTimes(2);
-
-    const firstCreated = workspacesRepositoryMock.create.mock.calls[0]?.[0];
-    const secondCreated = workspacesRepositoryMock.create.mock.calls[1]?.[0];
-    expect(firstCreated?.afterId).toBeNull();
-    expect(secondCreated?.afterId).toBe(firstCreated?.id);
-
-    expect(result.success).toEqual([
-      {
-        id: firstCreated?.id,
-        tempId: "temp-1",
-      },
-      {
-        id: secondCreated?.id,
-        tempId: "temp-2",
-      },
-    ]);
-    expect(result.failed).toEqual([]);
   });
 
   it("collects failed workspaces and continues creating the rest", async () => {

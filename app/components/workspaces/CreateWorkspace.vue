@@ -20,6 +20,8 @@
       :required="true"
     />
 
+    <WorkspaceBaseOptions v-model="workspaceBaseSettingsModel" />
+
     <UiSelect
       v-model="workspaceTypeModel"
       :label="$t('workspaces.type')"
@@ -53,16 +55,19 @@ import { computed, shallowRef, watch } from "vue";
 import { useI18n, useUserSession } from "#imports";
 
 import type { UiSelectOption } from "~/components/ui/Select/types";
+import type { WorkspaceBaseSettings } from "~~/shared/types/workspaces/baseSettings.js";
 import type {
   WorkspaceFull,
   WorkspaceType,
 } from "~~/shared/types/workspaces/core.ts";
 
-import workspaceTypesOptions from "~/constants/workspaces/typesOptions";
+import typesOptions from "~/constants/workspaces/typesOptions.ts";
+import { DEFAULT_BASE_SETTINGS } from "~~/shared/constants/workspaces/baseSettings.js";
 
 import useActiveWorkspaceStore from "~/stores/workspaces/active.ts";
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
+import WorkspaceBaseOptions from "./WorkspaceBaseOptions.vue";
 import WorkspaceOptions from "./WorkspaceOptions.vue";
 
 const emit = defineEmits<{
@@ -87,8 +92,15 @@ const workspaceTypeModel = shallowRef<UiSelectOption | null>(null);
 const workspaceSettingsModel = shallowRef<WorkspaceFull["settings"] | null>(
   null,
 );
+/**
+ * Base workspace settings, shared by all workspace types, filled by
+ * `WorkspaceBaseOptions`
+ */
+const workspaceBaseSettingsModel = shallowRef<WorkspaceBaseSettings>({
+  ...DEFAULT_BASE_SETTINGS,
+});
 const workspaceTypeOptions = computed<UiSelectOption[]>(() =>
-  workspaceTypesOptions(locale.value).map((option) => ({
+  typesOptions(locale.value).map((option) => ({
     id: option.type,
     name: option.name,
     icon: option.icon,
@@ -117,7 +129,7 @@ async function handler() {
   const createResponse = await workspaceStore.create([
     {
       id: null,
-      afterId: null,
+      baseSettings: workspaceBaseSettingsModel.value,
       createdAt: null,
       updatedAt: null,
       name:

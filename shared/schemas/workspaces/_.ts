@@ -6,6 +6,8 @@ import {
 } from "~~/shared/constants/workspaces/index.ts";
 import { WORKSPACE_TYPES_TUPLE } from "~~/shared/constants/workspaces/types.ts";
 
+import WorkspaceBaseSettingsSchema from "./baseSettings/_.js";
+
 import UserIdSchema from "../users/_id";
 import WorkspaceIdSchema from "./_id";
 
@@ -30,13 +32,13 @@ const WorkspaceBaseSchema = z.strictObject({
     })
     .nullable(),
 
+  /**
+   * Base workspace settings, shared by all workspace types.
+   * Always present as an object - no key flickering
+   */
+  baseSettings: WorkspaceBaseSettingsSchema,
+
   userId: UserIdSchema,
-  afterId: z
-    .uuid({
-      error: "Workspace's afterId must be uuid v4 string or null",
-      version: "v4",
-    })
-    .nullable(),
 
   createdAt: z.iso.datetime({
     precision: 3,

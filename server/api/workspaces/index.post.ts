@@ -26,7 +26,9 @@ defineRouteMeta({
           example: [
             {
               // Workspace
-              afterId: null,
+              baseSettings: {
+                pinned: false,
+              },
               createdAt: "2026-04-26T15:49:30.472Z",
               description: "My awesome description",
               id: null,
@@ -121,7 +123,7 @@ defineRouteMeta({
                   "Occurs when workspace's structure doesn't passed validation",
                 value: {
                   // Workspace
-                  afterId: 1,
+                  baseSettings: 1,
                   createdAt: "2026-04-26T15:49:30.472Z",
                   description: "My awesome description",
                   id: null,

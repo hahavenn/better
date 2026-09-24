@@ -1,11 +1,11 @@
 class Workspaces {
 id
 userId
-afterId
 type
 name
 description
-progressBar
+baseSettings
+settings
 createdAt
 updatedAt
 values

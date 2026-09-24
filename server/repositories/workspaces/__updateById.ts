@@ -24,11 +24,16 @@ import db from "~~/server/db/index.js";
  * @param toUpdate - workspace data to update
  * @param runSettingsUpdateTransaction - optional callback to update type-specific
  * workspace settings within the same transaction
+ * @param runBaseSettingsUpdateTransaction - optional callback to update base
+ * workspace settings within the same transaction
  */
 export default async function (
   id: DbWorkspace["id"],
   toUpdate: WorkspaceDataToUpdate,
   runSettingsUpdateTransaction?: (tx: Transaction) => RepositoryResult<{
+    success: true;
+  }>,
+  runBaseSettingsUpdateTransaction?: (tx: Transaction) => RepositoryResult<{
     success: true;
   }>,
 ): RepositoryResult<{
@@ -41,6 +46,14 @@ export default async function (
           .update(workspacesTable)
           .set(toUpdate)
           .where(eq(workspacesTable.id, id));
+
+        if (runBaseSettingsUpdateTransaction) {
+          const baseSettingsUpdateResult =
+            await runBaseSettingsUpdateTransaction(tx);
+          if (baseSettingsUpdateResult.error) {
+            throw baseSettingsUpdateResult.error;
+          }
+        }
 
         if (runSettingsUpdateTransaction) {
           const settingsUpdateResult = await runSettingsUpdateTransaction(tx);

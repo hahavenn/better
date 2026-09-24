@@ -36,7 +36,9 @@ defineRouteMeta({
         content: {
           "application/json": {
             example: {
-              afterId: null,
+              baseSettings: {
+                pinned: false,
+              },
               createdAt: "2026-04-26T15:49:30.472Z",
               description: "My awesome description",
               id: "9dde9c41-1ace-4534-925f-e18badd7a5ce",

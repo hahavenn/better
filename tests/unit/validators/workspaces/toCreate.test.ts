@@ -13,7 +13,9 @@ const createWorkspaceToCreate = (
   noteOverrides: Partial<Record<string, unknown>> = {},
   noteValueOverrides: Partial<Record<string, unknown>> = {},
 ) => ({
-  afterId: null,
+  baseSettings: {
+    pinned: false,
+  },
   createdAt: CREATED_AT,
   description: null,
   id: null,

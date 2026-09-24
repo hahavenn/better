@@ -81,7 +81,9 @@ describe(WORKSPACES_ENDPOINTS.GET_FULL.name, () => {
         workspaceId,
       );
       expect(status).toBe(200);
-      expect(workspace.afterId).toBeNull();
+      expect(workspace.baseSettings).toStrictEqual({
+        pinned: false,
+      });
       WorkspacesHelper.expectToMatch(toCreate, workspace);
 
       expect(workspace.values).toHaveLength(0);

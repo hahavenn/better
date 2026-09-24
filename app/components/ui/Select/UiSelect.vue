@@ -35,6 +35,7 @@
           v-if="selectedOption?.icon"
           :icon="selectedOption.icon"
           :palette="props.palette"
+          :scale="0.8"
         />
 
         <span class="value">{{
@@ -75,6 +76,7 @@
               v-if="option.icon"
               :icon="option.icon"
               :palette="props.palette"
+              :scale="0.8"
             />
 
             <span>{{ option.name }}</span>

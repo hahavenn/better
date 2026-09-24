@@ -85,6 +85,13 @@
 
           <UiDivider :thickness="'--s-1'" />
 
+          <UiCheckbox
+            style="padding: var(--s-3);"
+            v-model="isPinnedModel"
+            :label="$t('workspaces.pin_to_list')"
+            @toggle="onPinnedToggle($event); moreDropdownRef?.toggle();"
+          />
+
           <component :is="moreComponent" />
         </UiDropdown>
 
@@ -163,6 +170,7 @@ import __workspaceControlsComponentMap from "./controls/_.ts";
 import __workspaceMoreComponentMap from "./more/_.ts";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
@@ -245,6 +253,56 @@ watch(
 );
 
 const isDeleteDialogOpen = shallowRef(false);
+
+/**
+ * Is the active workspace pinned to the top of the workspaces list
+ */
+const isPinned = computed(
+  () => activeWorkspace.value?.baseSettings.pinned ?? false,
+);
+
+/**
+ * Checkbox model mirroring the active workspace pinning
+ *
+ * @description
+ * The checkbox toggles the value itself, so the model only needs to follow
+ * the store data (successful updates refresh it via `fetch` / `fetchFull`)
+ */
+const isPinnedModel = shallowRef(isPinned.value);
+watch(isPinned, (pinned) => {
+  isPinnedModel.value = pinned;
+});
+
+/**
+ * Save the pinning toggled by the checkbox and refresh the workspaces data
+ *
+ * @description
+ * The checkbox has already flipped its model; the new value is saved via
+ * the workspaces PATCH endpoint. `fetch` also updates the active workspace
+ * (the list carries the base settings), `fetchFull` refreshes the full
+ * workspace data. On failure the model is restored to the stored state
+ *
+ * @param pinned - pinning value selected by the user
+ */
+async function onPinnedToggle(pinned: boolean) {
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId) {
+    return;
+  }
+
+  const result = await workspacesStore.update(workspaceId, {
+    baseSettings: {
+      pinned,
+    },
+  });
+  if (!result.ok) {
+    isPinnedModel.value = isPinned.value;
+    return;
+  }
+
+  await workspacesStore.fetch();
+  await workspacesStore.fetchFull(workspaceId);
+}
 
 /**
  * Open the delete dialog on the Delete key press

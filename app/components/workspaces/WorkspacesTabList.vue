@@ -22,17 +22,23 @@
     >
       <UiButton
         role="tab"
-        v-for="w in workspaces"
+        v-for="w in sortedWorkspaces"
         :key="w.id"
         :aria-controls="activeWorkspace ? WORKSPACE_PANEL_ID : undefined"
         :aria-selected="w.id === activeWorkspace?.id"
         :id="workspaceTabId(w.id)"
         :is-active="w.id === activeWorkspace?.id"
-        :max-width="'10rem'"
         :no-border="true"
         @click="onSelect(w.id)"
       >
-        {{ w.name ?? $t("workspaces.untitled") }}
+        <UiIcon
+          v-if="w.baseSettings.pinned"
+          :icon="'keep'"
+          :scale="0.7"
+        />
+        <span class="name">
+          {{ w.name ?? $t("workspaces.untitled") }}
+        </span>
       </UiButton>
     </div>
   </UiCustomScroll>
@@ -68,6 +74,7 @@ import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const emit = defineEmits<{
   select: [];
@@ -84,6 +91,25 @@ const { isMobile } = useBreakpoints();
 const { t } = useI18n();
 
 const tablistRef = useTemplateRef<HTMLElement>("tablistRef");
+
+/**
+ * Workspaces in display order
+ *
+ * @description
+ * Pinned workspaces go first, sorted by `updatedAt` (most recently updated
+ * first); the rest follow in the current order
+ */
+const sortedWorkspaces = computed(() => {
+  const pinned = workspaces.value
+    .filter((w) => w.baseSettings.pinned)
+    .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const rest = workspaces.value.filter((w) => !w.baseSettings.pinned);
+
+  return [
+    ...pinned,
+    ...rest,
+  ];
+});
 
 /**
  * Activate the workspace whose tab is selected with arrow keys / Home / End
@@ -108,7 +134,7 @@ function onKeydown(event: KeyboardEvent) {
   }
   event.preventDefault();
 
-  const workspaceList = workspaces.value;
+  const workspaceList = sortedWorkspaces.value;
   if (workspaceList.length === 0) {
     return;
   }
@@ -148,8 +174,9 @@ useEventListener(tablistRef, "keydown", onKeydown);
 
 const activeWorkspaceModel = shallowRef<UiSelectOption | null>(null);
 const workspacesOptions = computed<UiSelectOption[]>(() =>
-  workspaces.value.map((w) => ({
+  sortedWorkspaces.value.map((w) => ({
     id: w.id,
+    icon: w.baseSettings.pinned ? "keep" : undefined,
     name: w.name ?? t("workspaces.untitled"),
   })),
 );
@@ -165,6 +192,7 @@ watch(activeWorkspace, (a) => {
 
   activeWorkspaceModel.value = {
     id: a.id,
+    icon: a.baseSettings.pinned ? "keep" : undefined,
     name: a.name ?? t("workspaces.untitled"),
   };
 });
@@ -192,5 +220,13 @@ function onSelect(id: WorkspaceBase["id"]) {
   overflow-y: visible;
 
   padding: var(--s-2) var(--s-4);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  max-width: 10rem;
 }
 </style>

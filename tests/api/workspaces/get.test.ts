@@ -81,6 +81,42 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
     });
   });
 
+  describe("baseSettings", () => {
+    it("should return workspaces with baseSettings", async ({ expect }) => {
+      const { Cookie, user } = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+        baseSettings: {
+          pinned: true,
+        },
+        name: ApiHelper.generate(),
+      });
+
+      await WorkspacesHelper.create(
+        [
+          toCreate,
+        ],
+        Cookie,
+      );
+
+      const { status, workspaces } = await WorkspacesHelper.get(Cookie);
+      expect(status).toBe(200);
+      expect(workspaces).toHaveLength(1);
+
+      const workspace = workspaces[0];
+      if (!workspace) {
+        throw new Error("Workspace not found");
+      }
+
+      expect(workspace.baseSettings).toStrictEqual({
+        pinned: true,
+      });
+    });
+  });
+
   describe("auth", () => {
     it("should fail without auth", async ({ expect }) => {
       const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.GET, {

@@ -111,7 +111,6 @@ describe("workspaces repository getById", () => {
 // hoisting makes it available
 function __createBaseWorkspace(): DbWorkspace {
   return {
-    afterId: null,
     createdAt: "2026-09-01T00:00:00.000Z",
     description: null,
     id: "workspace-id",

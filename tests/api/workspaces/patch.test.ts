@@ -260,6 +260,97 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     });
   });
 
+  describe("baseSettings", () => {
+    it("should update workspace pinned", async ({ expect }) => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+      const response = await WorkspacesHelper.patch(
+        workspaceId,
+        {
+          baseSettings: {
+            pinned: true,
+          },
+        },
+        Cookie,
+      );
+
+      expect(response.status).toBe(204);
+
+      const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+      WorkspacesHelper.expectToMatch(
+        {
+          ...workspaceBefore,
+          id: null,
+          baseSettings: {
+            pinned: true,
+          },
+          updatedAt: null,
+        },
+        workspaceAfter,
+      );
+      expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
+    });
+
+    it("should fail with invalid baseSettings", async ({ expect }) => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+      const response = await ApiHelper.fetch(
+        WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+        {
+          body: JSON.stringify({
+            baseSettings: 1,
+          }),
+          headers: {
+            Cookie,
+          },
+          method: "PATCH",
+        },
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe(
+        "Workspace baseSettings must be an object with pinned boolean",
+      );
+
+      const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+      expect(workspaceAfter).toStrictEqual(workspaceBefore);
+    });
+
+    it("should fail with invalid pinned", async ({ expect }) => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+      const response = await ApiHelper.fetch(
+        WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
+        {
+          body: JSON.stringify({
+            baseSettings: {
+              pinned: 1,
+            },
+          }),
+          headers: {
+            Cookie,
+          },
+          method: "PATCH",
+        },
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe("Workspace pinned must be boolean");
+
+      const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
+
+      expect(workspaceAfter).toStrictEqual(workspaceBefore);
+    });
+  });
+
   describe("userId", () => {
     it("should fail with forbidden userId property", async ({ expect }) => {
       const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
@@ -281,96 +372,6 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
       expect(response.status).toBe(400);
       expect(response.statusText).toBe('Unrecognized key: "userId"');
-
-      const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
-
-      expect(workspaceAfter).toStrictEqual(workspaceBefore);
-    });
-  });
-
-  describe("afterId", () => {
-    it("should update workspace afterId", async ({ expect }) => {
-      const workspaceId_1 = await WorkspacesHelper.createOne(Cookie, userId);
-      const workspaceId_2 = await WorkspacesHelper.createOne(Cookie, userId);
-
-      const workspaceBefore =
-        await WorkspacesHelper.getByIdFromDb(workspaceId_1);
-
-      const response = await WorkspacesHelper.patch(
-        workspaceId_1,
-        {
-          afterId: workspaceId_2,
-        },
-        Cookie,
-      );
-
-      expect(response.status).toBe(204);
-
-      const workspaceAfter =
-        await WorkspacesHelper.getByIdFromDb(workspaceId_1);
-
-      WorkspacesHelper.expectToMatch(
-        {
-          ...workspaceBefore,
-          id: null,
-          afterId: workspaceId_2,
-          updatedAt: null,
-        },
-        workspaceAfter,
-      );
-      expect(workspaceAfter.updatedAt).not.toBe(workspaceBefore.updatedAt);
-    });
-
-    it("should fail with invalid afterId", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
-
-      const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
-
-      const response = await ApiHelper.fetch(
-        WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
-        {
-          body: JSON.stringify({
-            afterId: "1",
-          }),
-          headers: {
-            Cookie,
-          },
-          method: "PATCH",
-        },
-      );
-
-      expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
-        "Workspace's afterId must be uuid v4 string or null",
-      );
-
-      const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
-
-      expect(workspaceAfter).toStrictEqual(workspaceBefore);
-    });
-
-    it("should fail when afterId equals workspaceId", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
-
-      const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
-
-      const response = await ApiHelper.fetch(
-        WORKSPACES_ENDPOINTS.PATCH(workspaceBefore.id),
-        {
-          body: JSON.stringify({
-            afterId: workspaceId,
-          }),
-          headers: {
-            Cookie,
-          },
-          method: "PATCH",
-        },
-      );
-
-      expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
-        "Workspace's after id can't be same as workspaceId itself",
-      );
 
       const workspaceAfter = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -597,13 +598,15 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
-      const afterId: WorkspaceBase["afterId"] = null;
+      const baseSettings: WorkspaceBase["baseSettings"] = {
+        pinned: true,
+      };
       const description: WorkspaceBase["description"] = ApiHelper.generate();
       const name: WorkspaceBase["name"] = ApiHelper.generate();
       const updatedAt: WorkspaceBase["updatedAt"] = "2026-05-01T10:00:00.000Z";
 
       const toUpdate: WorkspaceDataToUpdate = {
-        afterId,
+        baseSettings,
         description,
         name,
         updatedAt,
@@ -623,7 +626,7 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
         {
           ...workspaceBefore,
           id: null,
-          afterId,
+          baseSettings,
           description,
           name,
           updatedAt,

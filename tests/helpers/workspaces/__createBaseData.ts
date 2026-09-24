@@ -1,5 +1,7 @@
 import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces/core.js";
 
+import { DEFAULT_BASE_SETTINGS } from "~~/shared/constants/workspaces/baseSettings.js";
+
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import WorkspacesNotesSettingsHelper from "~~/tests/helpers/workspaces/settings/notes/index.js";
 
@@ -7,7 +9,7 @@ import WorkspacesNotesSettingsHelper from "~~/tests/helpers/workspaces/settings/
  * Create base workspace data with default values
  *
  * Defaults:
- * - `afterId` = `null`
+ * - `baseSettings` = `{ pinned: false }` (default base workspace settings)
  * - `createdAt` = `"2026-04-26T15:49:30.472Z"`
  * - `description` = generated unique string
  * - `id` = `null`
@@ -25,7 +27,9 @@ export default function (
   overrides?: Partial<WorkspaceDataToCreate>,
 ): WorkspaceDataToCreate {
   return {
-    afterId: null,
+    baseSettings: {
+      ...DEFAULT_BASE_SETTINGS,
+    },
     createdAt: "2026-04-26T15:49:30.472Z",
     description: ApiHelper.generate(),
     id: null,

@@ -13,16 +13,25 @@ import updateById from "~~/server/services/workspaces/__updateById.js";
 // of the current WORKSPACE_TYPES enum, so a widening cast is required
 const TYPE_WITHOUT_SETTINGS = "type-without-settings" as DbWorkspace["type"];
 
-const { NotesSettingsRepositoryMock, workspacesRepositoryMock } = vi.hoisted(
-  () => ({
-    NotesSettingsRepositoryMock: {
-      runUpdateByWorkspaceIdTransaction: vi.fn(),
-    },
-    workspacesRepositoryMock: {
-      updateById: vi.fn(),
-    },
-  }),
-);
+const {
+  BaseSettingsRepositoryMock,
+  NotesSettingsRepositoryMock,
+  workspacesRepositoryMock,
+} = vi.hoisted(() => ({
+  BaseSettingsRepositoryMock: {
+    runUpdateByWorkspaceIdTransaction: vi.fn(),
+  },
+  NotesSettingsRepositoryMock: {
+    runUpdateByWorkspaceIdTransaction: vi.fn(),
+  },
+  workspacesRepositoryMock: {
+    updateById: vi.fn(),
+  },
+}));
+
+vi.mock("~~/server/repositories/workspaces/baseSettings/index.js", () => ({
+  default: BaseSettingsRepositoryMock,
+}));
 
 vi.mock("~~/server/repositories/workspaces/settings/_.js", async () => {
   const { WORKSPACE_TYPES } = await import(
@@ -76,8 +85,16 @@ describe("workspaces service updateById", () => {
     expect(
       workspacesRepositoryMock.updateById.mock.calls[0]?.[2],
     ).toBeUndefined();
+    // No base settings update callback when no base settings fields are
+    // provided
+    expect(
+      workspacesRepositoryMock.updateById.mock.calls[0]?.[3],
+    ).toBeUndefined();
     expect(
       NotesSettingsRepositoryMock.runUpdateByWorkspaceIdTransaction,
+    ).not.toHaveBeenCalled();
+    expect(
+      BaseSettingsRepositoryMock.runUpdateByWorkspaceIdTransaction,
     ).not.toHaveBeenCalled();
 
     expect(result).toEqual({
@@ -146,6 +163,52 @@ describe("workspaces service updateById", () => {
       NotesSettingsRepositoryMock.runUpdateByWorkspaceIdTransaction,
     ).toHaveBeenCalledWith(tx, "workspace-id", {
       progressBar: true,
+    });
+
+    expect(result).toEqual({
+      data: {
+        success: true,
+      },
+    });
+  });
+
+  it("updates baseSettings via base settings repository within the same transaction", async () => {
+    workspacesRepositoryMock.updateById.mockResolvedValue({
+      data: {
+        success: true,
+      },
+    });
+    const tx = {
+      tx: true,
+    };
+
+    const result = await updateById(
+      "workspace-id",
+      {
+        baseSettings: {
+          pinned: true,
+        },
+      },
+      "notes",
+    );
+
+    // Base settings are not passed to the workspaces repository
+    const toUpdate = workspacesRepositoryMock.updateById.mock.calls[0]?.[1] as
+      | WorkspaceDataToUpdate
+      | undefined;
+    expect(toUpdate?.baseSettings).toBeUndefined();
+    expect(toUpdate?.updatedAt).toMatch(ISO_DATETIME_REGEX);
+
+    // Base settings update callback is passed and calls the base settings
+    // repository with the transaction
+    const runBaseSettingsUpdate =
+      workspacesRepositoryMock.updateById.mock.calls[0]?.[3];
+    expect(runBaseSettingsUpdate).toBeTypeOf("function");
+    await (runBaseSettingsUpdate as (tx: unknown) => Promise<unknown>)(tx);
+    expect(
+      BaseSettingsRepositoryMock.runUpdateByWorkspaceIdTransaction,
+    ).toHaveBeenCalledWith(tx, "workspace-id", {
+      pinned: true,
     });
 
     expect(result).toEqual({

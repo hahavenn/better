@@ -21,10 +21,12 @@ describe("workspaces repository getWithFilters", () => {
     // Tests override this to simulate failures
     dbMock.select.mockImplementation(() => ({
       from: () => ({
-        where: () =>
-          Promise.resolve([
-            __createBaseWorkspace(),
-          ]),
+        innerJoin: () => ({
+          where: () =>
+            Promise.resolve([
+              __createBaseWorkspace(),
+            ]),
+        }),
       }),
     }));
   });
@@ -32,7 +34,9 @@ describe("workspaces repository getWithFilters", () => {
   it("returns retry error on SQLITE_BUSY", async () => {
     dbMock.select.mockImplementation(() => ({
       from: () => ({
-        where: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
+        innerJoin: () => ({
+          where: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
+        }),
       }),
     }));
 
@@ -50,7 +54,9 @@ describe("workspaces repository getWithFilters", () => {
   it("logs and returns fatal error on other sqlite error codes", async () => {
     dbMock.select.mockImplementation(() => ({
       from: () => ({
-        where: () => Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
+        innerJoin: () => ({
+          where: () => Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
+        }),
       }),
     }));
 
@@ -71,7 +77,9 @@ describe("workspaces repository getWithFilters", () => {
     const plainError = new Error("unexpected failure");
     dbMock.select.mockImplementation(() => ({
       from: () => ({
-        where: () => Promise.reject(plainError),
+        innerJoin: () => ({
+          where: () => Promise.reject(plainError),
+        }),
       }),
     }));
 
@@ -92,7 +100,6 @@ describe("workspaces repository getWithFilters", () => {
 // hoisting makes it available
 function __createBaseWorkspace(): DbWorkspace {
   return {
-    afterId: null,
     createdAt: "2026-09-01T00:00:00.000Z",
     description: null,
     id: "workspace-id",

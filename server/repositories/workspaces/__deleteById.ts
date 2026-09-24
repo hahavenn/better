@@ -22,10 +22,15 @@ import __deleteValuesTransactionMap from "./values/__deleteValuesTransactionMap.
  * @param workspaceId - id of workspace to delete
  * @param runSettingsDeleteTransaction - optional transaction to delete type-specific
  * workspace settings within the same transaction
+ * @param runBaseSettingsDeleteTransaction - optional transaction to delete base
+ * workspace settings within the same transaction
  */
 export default async function (
   workspaceId: DbWorkspace["id"],
   runSettingsDeleteTransaction?: (tx: Transaction) => RepositoryResult<{
+    success: true;
+  }>,
+  runBaseSettingsDeleteTransaction?: (tx: Transaction) => RepositoryResult<{
     success: true;
   }>,
 ): RepositoryResult<{
@@ -40,13 +45,13 @@ export default async function (
         }
         const workspaceToDelete = getWorkspaceToDeleteResult.data;
 
-        // For existing workspaces - remove 'afterId' reference for deleted 'afterId'
-        await tx
-          .update(workspacesTable)
-          .set({
-            afterId: workspaceToDelete.afterId,
-          })
-          .where(eq(workspacesTable.afterId, workspaceToDelete.id));
+        if (runBaseSettingsDeleteTransaction) {
+          const baseSettingsDeleteTransactionResult =
+            await runBaseSettingsDeleteTransaction(tx);
+          if (baseSettingsDeleteTransactionResult.error) {
+            throw baseSettingsDeleteTransactionResult.error;
+          }
+        }
 
         if (runSettingsDeleteTransaction) {
           const settingsDeleteTransactionResult =
@@ -67,13 +72,7 @@ export default async function (
 
         await tx
           .delete(workspacesTable)
-          .where(eq(workspacesTable.id, workspaceId))
-          .returning({
-            afterId: workspacesTable.afterId,
-            id: workspacesTable.id,
-            type: workspacesTable.type,
-          })
-          .then((r) => r[0]);
+          .where(eq(workspacesTable.id, workspaceId));
       }),
     );
 
