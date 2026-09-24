@@ -2,7 +2,7 @@
   <li class="note">
     <header
       :style="{
-        marginBottom: props.note.values.length > 0 ? '' :  'var(--s-5)'
+        marginBottom: props.note.values.length > 0 && isValuesExpanded ? '' :  'var(--s-5)'
       }"
     >
       <UiEditableField
