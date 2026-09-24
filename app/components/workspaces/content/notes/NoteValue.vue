@@ -65,6 +65,21 @@
       </template>
 
       <UiButton
+        :aria-label="t('actions.edit_value')"
+        :content-align="'left'"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="editValue()"
+      >
+        <UiIcon
+          :icon="'edit'"
+          :palette="props.palette"
+        />
+        <span>{{ t("actions.edit_value") }}</span>
+      </UiButton>
+
+      <UiButton
         :aria-label="t('actions.delete_value')"
         :content-align="'left'"
         :no-background="true"
@@ -103,6 +118,7 @@
 
     "actions": {
       "menu": "Note value actions",
+      "edit_value": "Edit",
       "delete_value": "Delete"
     },
 
@@ -114,6 +130,7 @@
 
     "actions": {
       "menu": "Действия со значением заметки",
+      "edit_value": "Изменить",
       "delete_value": "Удалить"
     },
 
@@ -245,6 +262,18 @@ function onEditStart() {
  */
 function startEditing() {
   valueFieldRef.value?.startEditing();
+}
+
+/**
+ * Enter the value text edit mode via the dropdown option
+ *
+ * @description
+ * The dropdown is closed before entering the edit mode — the textarea
+ * replaces the text and grows the accordion, the menu is no longer needed
+ */
+function editValue() {
+  noteDropdownRef.value?.toggle();
+  startEditing();
 }
 
 const noteDropdownRef =
