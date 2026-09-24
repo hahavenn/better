@@ -16,6 +16,7 @@
       :dynamic="true"
       :typography="capturedStyles"
       @cancel="cancelEditing"
+      @delete-request="onDeleteRequest"
       @save="saveEditing"
     />
 
@@ -33,6 +34,21 @@
       :title="$t('editableField.save_confirm_title')"
       @cancel="onSaveDialogCancel"
       @confirm="onSaveDialogConfirm"
+    />
+
+    <UiConfirmDialog
+      type="danger"
+      v-if="props.offerDeleteOnEmpty"
+      v-model="isDeleteDialogOpen"
+      :cancel-label="$t('action.cancel')"
+      :confirm-label="$t('action.delete')"
+      :description="
+        $t('editableField.delete_confirm_description', {
+          entity: props.entityLabel,
+        })
+      "
+      :title="$t('editableField.delete_confirm_title')"
+      @confirm="onDeleteDialogConfirm"
     />
   </div>
 </template>
@@ -73,9 +89,22 @@ const props = withDefaults(
      * a changed value) and the confirmation dialog is not rendered
      */
     confirmSave?: boolean;
+
+    /**
+     * Whether an empty field offers deleting the edited entity via Backspace
+     *
+     * @description
+     * When `true` and the user presses Backspace on an empty textarea, a
+     * confirmation dialog offers deleting the entity behind the field.
+     * Confirming emits `delete` — the parent performs the actual deletion
+     * (the field itself doesn't know about the entity). Declining keeps the
+     * field in the edit mode with its (empty) content
+     */
+    offerDeleteOnEmpty?: boolean;
   }>(),
   {
     confirmSave: true,
+    offerDeleteOnEmpty: false,
   },
 );
 
@@ -96,6 +125,13 @@ const emit = defineEmits<{
   save: [
     value: string,
   ];
+
+  /**
+   * Emitted when the user confirms deleting the entity in the delete
+   * dialog (opened via Backspace on an empty textarea, see
+   * `offerDeleteOnEmpty`) — the parent performs the actual deletion
+   */
+  delete: [];
 }>();
 
 const rootRef = useTemplateRef<HTMLElement>("rootRef");
@@ -117,6 +153,8 @@ const editedValue = shallowRef("");
 const capturedStyles = shallowRef<CSSProperties>({});
 
 const isSaveDialogOpen = shallowRef(false);
+
+const isDeleteDialogOpen = shallowRef(false);
 
 /**
  * Enter the edit mode with the current value and focus the textarea
@@ -164,6 +202,7 @@ async function startEditing() {
 function stopEditing() {
   isEditing.value = false;
   isSaveDialogOpen.value = false;
+  isDeleteDialogOpen.value = false;
   capturedStyles.value = {};
 }
 
@@ -208,6 +247,30 @@ function onSaveDialogConfirm() {
 }
 
 /**
+ * Open the delete dialog when Backspace is pressed on an empty textarea
+ *
+ * @description
+ * Opt-in via `offerDeleteOnEmpty` — without the prop the event is ignored
+ */
+function onDeleteRequest() {
+  if (props.offerDeleteOnEmpty) {
+    isDeleteDialogOpen.value = true;
+  }
+}
+
+/**
+ * Perform the entity deletion confirmed in the delete dialog
+ *
+ * @description
+ * The dialog is closed first (the field stays in the edit mode with its
+ * empty content until the parent removes the entity and unmounts it)
+ */
+function onDeleteDialogConfirm() {
+  isDeleteDialogOpen.value = false;
+  emit("delete");
+}
+
+/**
  * Handle the focus leaving the field
  *
  * @description
@@ -246,6 +309,13 @@ function focusoutHandler(event: FocusEvent) {
   if (editedValue.value === (props.value ?? "")) {
     stopEditing();
 
+    return;
+  }
+
+  // The delete dialog holds the focus while it is open — autosaving (or
+  // dropping) the edit here would leave the edit mode behind the user's
+  // back, while a declined deletion must keep the empty editable field
+  if (isDeleteDialogOpen.value) {
     return;
   }
 

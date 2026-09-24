@@ -31,7 +31,9 @@
 
   "editableField": {
     "save_confirm_title": "Save changes",
-    "save_confirm_description": "Do you want to save the changes to the {entity}?"
+    "save_confirm_description": "Do you want to save the changes to the {entity}?",
+    "delete_confirm_title": "Delete",
+    "delete_confirm_description": "Are you sure you want to delete the {entity}? This action cannot be undone"
   },
 
   "profile": {

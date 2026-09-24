@@ -31,7 +31,9 @@
 
   "editableField": {
     "save_confirm_title": "Сохранить изменения",
-    "save_confirm_description": "Вы хотите сохранить редактирование {entity}?"
+    "save_confirm_description": "Вы хотите сохранить редактирование {entity}?",
+    "delete_confirm_title": "Удалить",
+    "delete_confirm_description": "Вы уверены, что хотите удалить {entity}? Это действие нельзя отменить"
   },
 
   "profile": {

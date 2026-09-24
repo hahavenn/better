@@ -29,6 +29,7 @@
         @blur="() => { emit('blur') }"
         @focusin="() => { emit('focusin') }"
         @focusout="() => { emit('focusout') }"
+        @keydown.backspace="backspaceKeydownHandler"
         @keydown.enter="enterKeydownHandler"
         @keydown.esc="() => { emit('cancel') }"
         @resize="resizeHandler"
@@ -62,6 +63,11 @@ const props = withDefaults(defineProps<UiTextAreaProps>(), {
 const emit = defineEmits<{
   blur: [];
   cancel: [];
+  /**
+   * Backspace pressed while the textarea holds no text — lets the parent
+   * offer deleting the underlying entity (e.g. an empty editable field)
+   */
+  deleteRequest: [];
   focusin: [];
   focusout: [];
   save: [];
@@ -169,6 +175,20 @@ function resizeHandler() {
   ) {
     userResized.value = true;
     lastAutoHeight = textareaEl.offsetHeight;
+  }
+}
+
+/**
+ * Request deletion when Backspace is pressed on an empty textarea
+ *
+ * @description
+ * An empty textarea has nothing to erase, so Backspace is a no-op for the
+ * text itself — the parent may use it to offer deleting the entity behind
+ * the field (opt-in on the `UiEditableField` level)
+ */
+function backspaceKeydownHandler() {
+  if (textareaModel.value.length === 0) {
+    emit("deleteRequest");
   }
 }
 

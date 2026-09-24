@@ -26,7 +26,9 @@
       ref="valueFieldRef"
       :confirm-save="false"
       :entity-label="t('value_entity')"
+      :offer-delete-on-empty="true"
       :value="props.noteValue.value"
+      @delete="deleteNoteValueConfirmHandler"
       @edit-start="onEditStart"
       @save="onValueSave"
     >
