@@ -31,11 +31,24 @@
         :no-border="true"
         @click="onSelect(w.id)"
       >
-        <UiIcon
+        <!-- biome-ignore lint/a11y/useSemanticElements: a native button cannot be nested inside the tab button (invalid HTML), so the unpin control is a span with the button role -->
+        <span
+          class="unpin"
+          role="button"
+          tabindex="0"
           v-if="w.baseSettings.pinned"
-          :icon="'keep'"
-          :scale="0.7"
-        />
+          :aria-label="t('workspaces.actions.unpin')"
+          @click.stop="onUnpin(w.id)"
+          @keydown.enter.stop.prevent="onUnpin(w.id)"
+          @keydown.space.stop.prevent="onUnpin(w.id)"
+          @mouseenter="hoveredUnpinWorkspaceId = w.id"
+          @mouseleave="hoveredUnpinWorkspaceId = null"
+        >
+          <UiIcon
+            :icon="hoveredUnpinWorkspaceId === w.id ? 'keep_off' : 'keep'"
+            :scale="0.7"
+          />
+        </span>
         <span class="name">
           {{ w.name ?? $t("workspaces.untitled") }}
         </span>
@@ -172,6 +185,45 @@ function onKeydown(event: KeyboardEvent) {
 }
 useEventListener(tablistRef, "keydown", onKeydown);
 
+/**
+ * Id of the workspace whose unpin control is currently hovered
+ *
+ * @description
+ * Swaps the control icon to `keep_off` while hovered (only one tab can be
+ * hovered at a time, so a single id is enough)
+ */
+const hoveredUnpinWorkspaceId = shallowRef<WorkspaceBase["id"] | null>(null);
+
+/**
+ * Unpin the workspace and refresh the workspaces data
+ *
+ * @description
+ * The new value is saved via the workspaces PATCH endpoint; `fetch` also
+ * updates the active workspace and re-sorts the list (pinned first). When the
+ * unpinned workspace is the active one, `fetchFull` refreshes its full data
+ * too (it also carries the base settings)
+ *
+ * @param workspaceId - id of the workspace to unpin
+ */
+async function onUnpin(workspaceId: WorkspaceBase["id"]) {
+  // The control is about to disappear from the list — drop the hover state
+  hoveredUnpinWorkspaceId.value = null;
+
+  const result = await workspacesStore.update(workspaceId, {
+    baseSettings: {
+      pinned: false,
+    },
+  });
+  if (!result.ok) {
+    return;
+  }
+
+  await workspacesStore.fetch();
+  if (activeWorkspaceStore.activeId === workspaceId) {
+    await workspacesStore.fetchFull(workspaceId);
+  }
+}
+
 const activeWorkspaceModel = shallowRef<UiSelectOption | null>(null);
 const workspacesOptions = computed<UiSelectOption[]>(() =>
   sortedWorkspaces.value.map((w) => ({
@@ -228,5 +280,14 @@ function onSelect(id: WorkspaceBase["id"]) {
   white-space: nowrap;
   display: inline-block;
   max-width: 10rem;
+}
+
+.unpin {
+  display: flex;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--outline-1) solid var(--plt-neutral-border-focus);
+  }
 }
 </style>
