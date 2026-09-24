@@ -30,6 +30,7 @@
         :is-active="w.id === activeWorkspace?.id"
         :no-border="true"
         @click="onSelect(w.id)"
+        @dblclick="onTogglePin(w.id)"
       >
         <!-- biome-ignore lint/a11y/useSemanticElements: a native button cannot be nested inside the tab button (invalid HTML), so the unpin control is a span with the button role -->
         <span
@@ -195,23 +196,27 @@ useEventListener(tablistRef, "keydown", onKeydown);
 const hoveredUnpinWorkspaceId = shallowRef<WorkspaceBase["id"] | null>(null);
 
 /**
- * Unpin the workspace and refresh the workspaces data
+ * Set the workspace pinning and refresh the workspaces data
  *
  * @description
  * The new value is saved via the workspaces PATCH endpoint; `fetch` also
  * updates the active workspace and re-sorts the list (pinned first). When the
- * unpinned workspace is the active one, `fetchFull` refreshes its full data
+ * changed workspace is the active one, `fetchFull` refreshes its full data
  * too (it also carries the base settings)
  *
- * @param workspaceId - id of the workspace to unpin
+ * @param workspaceId - id of the workspace to change the pinning of
+ * @param pinned - new pinning value
  */
-async function onUnpin(workspaceId: WorkspaceBase["id"]) {
-  // The control is about to disappear from the list — drop the hover state
+async function __setPinned(
+  workspaceId: WorkspaceBase["id"],
+  pinned: boolean,
+) {
+  // The unpin control is about to disappear from the list — drop the hover state
   hoveredUnpinWorkspaceId.value = null;
 
   const result = await workspacesStore.update(workspaceId, {
     baseSettings: {
-      pinned: false,
+      pinned,
     },
   });
   if (!result.ok) {
@@ -222,6 +227,29 @@ async function onUnpin(workspaceId: WorkspaceBase["id"]) {
   if (activeWorkspaceStore.activeId === workspaceId) {
     await workspacesStore.fetchFull(workspaceId);
   }
+}
+
+/**
+ * Unpin the workspace
+ *
+ * @param workspaceId - id of the workspace to unpin
+ */
+function onUnpin(workspaceId: WorkspaceBase["id"]) {
+  __setPinned(workspaceId, false);
+}
+
+/**
+ * Toggle the pinning of the workspace double-clicked in the tablist
+ *
+ * @description
+ * The tab is also activated by the single clicks preceding the double click,
+ * so the toggle always runs on the freshly selected workspace
+ *
+ * @param workspaceId - id of the double-clicked workspace
+ */
+function onTogglePin(workspaceId: WorkspaceBase["id"]) {
+  const workspace = workspaces.value.find((w) => w.id === workspaceId);
+  __setPinned(workspaceId, !workspace?.baseSettings.pinned);
 }
 
 const activeWorkspaceModel = shallowRef<UiSelectOption | null>(null);
