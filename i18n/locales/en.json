@@ -63,6 +63,8 @@
 
     "tablist_label": "Workspaces",
 
+    "reorder_hint": "Alt + arrow keys move the active tab; dragging a tab across the divider pins or unpins it",
+
     "pin_to_list": "Pin to list",
 
     "name": "Name",
