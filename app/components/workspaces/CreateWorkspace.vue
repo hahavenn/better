@@ -26,6 +26,7 @@
 
     <UiSelect
       v-model="workspaceTypeModel"
+      :highlight="isCreateAttempted && workspaceTypeModel === null"
       :label="$t('workspaces.type')"
       :label-visible="true"
       :options="workspaceTypeOptions"
@@ -39,10 +40,13 @@
       :type="workspaceTypeModel.id as WorkspaceType"
     />
 
+    <!-- Disabled only on overflow (its error is already shown by `UiInput`):
+         a disabled button receives no clicks, so while the type is not
+         selected the button stays clickable and highlights the select -->
     <UiButton
       style="margin-top: var(--s-5)"
       :aria-label="$t('action.create')"
-      :disabled="!isFormCorrect"
+      :disabled="!(isNameValid && isDescriptionValid)"
       @click="handler"
     >
       {{ $t("action.create") }}
@@ -126,12 +130,24 @@ watch(workspaceTypeModel, () => {
 });
 
 const isFormCorrect = computed(
-  () => workspaceTypeModel.value !== null && isNameValid.value && isDescriptionValid.value,
+  () =>
+    workspaceTypeModel.value !== null &&
+    isNameValid.value &&
+    isDescriptionValid.value,
 );
+/**
+ * Whether the user has already tried to create the workspace with an
+ * incorrect form
+ *
+ * @description
+ * After the first failed attempt, fields that must be filled in (the type
+ * select) stay highlighted until they become correct
+ */
+const isCreateAttempted = shallowRef(false);
 
 async function handler() {
-  // The overflow error is already shown under the invalid input by `UiInput`
-  if (!(isNameValid.value && isDescriptionValid.value)) {
+  if (!isFormCorrect.value) {
+    isCreateAttempted.value = true;
     return;
   }
 
