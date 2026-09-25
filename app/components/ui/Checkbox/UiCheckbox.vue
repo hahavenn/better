@@ -151,7 +151,7 @@ const textColorDisabled = computed(
   }
 
   &:disabled {
-    cursor: default;
+    cursor: not-allowed;
     color: v-bind(textColorDisabled);
   }
 

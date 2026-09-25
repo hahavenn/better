@@ -318,7 +318,7 @@ defineExpose({
     border-width: var(--outline-1);
   }
   .textarea_wrp:has(textarea:disabled) {
-    cursor: default;
+    cursor: not-allowed;
     background: v-bind(bgColorDisabled);
     color: v-bind(textColorDisabled);
     border-color: v-bind(borderColorDisabled);

@@ -9,6 +9,12 @@
       :id="labelId"
     >
       {{ props.label }}
+      <!-- The requirement itself is already exposed via `aria-required` -->
+      <span
+        v-if="props.required"
+        aria-hidden="true"
+        class="required_mark"
+      >*</span>
     </label>
 
     <div
@@ -368,6 +374,10 @@ defineExpose({
 
   width: 100%;
 
+  .required_mark {
+    color: var(--status-error);
+  }
+
   .select_wrp {
     position: relative;
 
@@ -402,7 +412,7 @@ defineExpose({
     }
 
     &.disabled {
-      cursor: default;
+      cursor: not-allowed;
       background: v-bind(bgColorDisabled);
       color: v-bind(textColorDisabled);
       border-color: v-bind(borderColorDisabled);

@@ -6,18 +6,20 @@
 
     <UiInput
       v-model="workspaceNameModel"
+      v-model:is-valid="isNameValid"
       :label="$t('workspaces.name')"
       :label-visible="true"
+      :max-length="MAX_WORKSPACE_NAME"
       :placeholder="$t('workspaces.name_example')"
-      :required="true"
     />
 
     <UiInput
       v-model="workspaceDescriptionModel"
+      v-model:is-valid="isDescriptionValid"
       :label="$t('workspaces.description')"
       :label-visible="true"
+      :max-length="MAX_WORKSPACE_DESCRIPTION"
       :placeholder="$t('workspaces.description_example')"
-      :required="true"
     />
 
     <WorkspaceBaseOptions v-model="workspaceBaseSettingsModel" />
@@ -28,6 +30,7 @@
       :label-visible="true"
       :options="workspaceTypeOptions"
       :placeholder="$t('workspaces.type_placeholder')"
+      :required="true"
     />
 
     <WorkspaceOptions
@@ -39,7 +42,7 @@
     <UiButton
       style="margin-top: var(--s-5)"
       :aria-label="$t('action.create')"
-      :disabled="!isFormFilled"
+      :disabled="!isFormCorrect"
       @click="handler"
     >
       {{ $t("action.create") }}
@@ -63,6 +66,10 @@ import type {
 
 import typesOptions from "~/constants/workspaces/typesOptions.ts";
 import { DEFAULT_BASE_SETTINGS } from "~~/shared/constants/workspaces/baseSettings.js";
+import {
+  MAX_WORKSPACE_DESCRIPTION,
+  MAX_WORKSPACE_NAME,
+} from "~~/shared/constants/workspaces/index.js";
 
 import useActiveWorkspaceStore from "~/stores/workspaces/active.ts";
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
@@ -81,6 +88,12 @@ const { user } = useUserSession();
 
 const workspaceNameModel = shallowRef("");
 const workspaceDescriptionModel = shallowRef("");
+/**
+ * Whether the name and description inputs are valid (filled within their
+ * max length), reported by `UiInput` via the `isValid` model
+ */
+const isNameValid = shallowRef(true);
+const isDescriptionValid = shallowRef(true);
 const workspaceTypeModel = shallowRef<UiSelectOption | null>(null);
 /**
  * Workspace type-specific settings, filled by `WorkspaceOptions`
@@ -112,15 +125,22 @@ watch(workspaceTypeModel, () => {
   workspaceSettingsModel.value = null;
 });
 
-const isFormFilled = computed(() => workspaceTypeModel.value !== null);
+const isFormCorrect = computed(
+  () => workspaceTypeModel.value !== null && isNameValid.value && isDescriptionValid.value,
+);
 
 async function handler() {
+  // The overflow error is already shown under the invalid input by `UiInput`
+  if (!(isNameValid.value && isDescriptionValid.value)) {
+    return;
+  }
+
   if (
     !(
       workspaceTypeModel.value?.id &&
       user.value?.id &&
       workspaceSettingsModel.value &&
-      isFormFilled.value
+      isFormCorrect.value
     )
   ) {
     return;

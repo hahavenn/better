@@ -10,13 +10,14 @@
     <div
       class="input_wrp"
       :class="{
-      highlight: props.highlight
+      highlight: props.highlight || effectiveError !== null
     }"
     >
       <input
         ref="inputRef"
         v-model="inputModel"
-        :aria-invalid="props.highlight"
+        :aria-describedby="effectiveError === null ? undefined : errorId"
+        :aria-invalid="props.highlight || effectiveError !== null"
         :aria-label="props.label"
         :aria-required="props.required"
         :autocapitalize="props.autocapitalize"
@@ -40,6 +41,14 @@
         <slot name="icon"></slot>
       </button>
     </div>
+
+    <p
+      class="text_small error"
+      v-if="effectiveError !== null"
+      :id="errorId"
+    >
+      {{ effectiveError }}
+    </p>
   </div>
 </template>
 
@@ -47,8 +56,8 @@
   lang="ts"
   setup
 >
-import { computed, inject, useId, useTemplateRef } from "vue";
-import { useFocus } from "#imports";
+import { computed, inject, useId, useTemplateRef, watch } from "vue";
+import { useFocus, useI18n } from "#imports";
 
 import type { UiInputProps } from "./types";
 
@@ -77,10 +86,49 @@ const emit = defineEmits<{
 const inputModel = defineModel<string>({
   required: true,
 });
+/**
+ * Whether the input value is valid: no external `error` and no `maxLength`
+ * overflow
+ */
+const isValid = defineModel<boolean>("isValid");
 const inputRef = useTemplateRef("inputRef");
 const { focused } = useFocus(inputRef);
 
+const { t } = useI18n();
+
 const id = useId();
+const errorId = useId();
+
+/**
+ * Error message currently shown under the input, `null` when there is none.
+ * The external `error` prop takes priority over the `maxLength` message
+ */
+const effectiveError = computed<string | null>(() => {
+  if (props.error) {
+    return props.error;
+  }
+
+  if (
+    props.maxLength !== undefined &&
+    inputModel.value.length > props.maxLength
+  ) {
+    return t("input.max_length", {
+      maxLength: props.maxLength,
+    });
+  }
+
+  return null;
+});
+
+watch(
+  effectiveError,
+  () => {
+    isValid.value = effectiveError.value === null;
+  },
+  {
+    immediate: true,
+  },
+);
 
 const sizeInject = inject(UiInputSizeKey, undefined);
 const size = computed(
@@ -204,6 +252,10 @@ defineExpose({
   .input_wrp.highlight button {
     border-color: var(--status-error);
   }
+
+  .error {
+    color: var(--status-error);
+  }
   .input_wrp:has(input:focus),
   .input_wrp:has(input:focus) button {
     border-color: v-bind(borderColorFocus);
@@ -211,7 +263,7 @@ defineExpose({
   }
   .input_wrp:has(input:disabled),
   .input_wrp:has(input:disabled) button {
-    cursor: default;
+    cursor: not-allowed;
     background: v-bind(bgColorDisabled);
     color: v-bind(textColorDisabled);
     border-color: v-bind(borderColorDisabled);

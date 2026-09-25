@@ -4,7 +4,7 @@
   --status-success: #2fb344;
 
   @media (prefers-color-scheme: dark) {
-    --status-error: #b91c21;
+    --status-error: #ff0000;
     --status-warning: #ffad23;
     --status-success: #33b900;
   }

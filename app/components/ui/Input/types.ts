@@ -75,4 +75,24 @@ export type UiInputProps = {
    * Highlight is with red/error color
    */
   highlight?: boolean;
+
+  /**
+   * Max allowed length of the input value
+   *
+   * @description
+   * When the value exceeds the limit, an error message is shown under the
+   * input (with the `highlight` styles), the input is marked `aria-invalid`
+   * and the named `isValid` model reports `false`
+   */
+  maxLength?: number;
+
+  /**
+   * External error message shown under the input
+   *
+   * @description
+   * `null` (or omitted) when there is no error. Takes priority over the
+   * `maxLength` error message: shown as-is, marks the input `aria-invalid`
+   * and reports `false` through the named `isValid` model
+   */
+  error?: string | null;
 };

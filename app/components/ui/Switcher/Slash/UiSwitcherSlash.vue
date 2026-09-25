@@ -98,7 +98,7 @@ button {
   }
 
   &:disabled {
-    cursor: default;
+    cursor: not-allowed;
     color: var(--plt-neutral-text-disabled);
   }
 

@@ -29,6 +29,10 @@
     "unknown": "Unknown error. Please contact developers for help"
   },
 
+  "input": {
+    "max_length": "Maximum length is {maxLength} characters"
+  },
+
   "editableField": {
     "save_confirm_title": "Save changes",
     "save_confirm_description": "Do you want to save the changes to the {entity}?",

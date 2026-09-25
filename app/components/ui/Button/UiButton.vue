@@ -142,7 +142,7 @@ defineExpose({
   }
 
   &:disabled {
-    cursor: default;
+    cursor: not-allowed;
     background-color: v-bind(bgColorDisabled);
     color: v-bind(textColorDisabled);
     border-color: v-bind(borderColorDisabled);

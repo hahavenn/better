@@ -29,6 +29,10 @@
     "unknown": "Неизвестная ошибка. Пожалуйста, обратитесь к разработчикам за помощью"
   },
 
+  "input": {
+    "max_length": "Максимальная длина — {maxLength} символов"
+  },
+
   "editableField": {
     "save_confirm_title": "Сохранить изменения",
     "save_confirm_description": "Вы хотите сохранить редактирование {entity}?",
