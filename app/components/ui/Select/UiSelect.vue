@@ -11,10 +11,11 @@
       {{ props.label }}
       <!-- The requirement itself is already exposed via `aria-required` -->
       <span
-        v-if="props.required"
         aria-hidden="true"
         class="required_mark"
-      >*</span>
+        v-if="props.required"
+        >*</span
+      >
     </label>
 
     <div

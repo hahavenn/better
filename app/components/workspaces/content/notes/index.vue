@@ -14,14 +14,19 @@
       :total="completableValuesCount"
     />
 
-    <ul :aria-labelledby="notesHeadingId">
+    <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: native HTML5 drag-and-drop requires dragover/drop on the container element; the keyboard alternative is the drag handle button (Alt + arrows) -->
+    <ul
+      :aria-labelledby="notesHeadingId"
+      @dragover="onListDragover"
+      @drop="onListDrop"
+    >
       <NotePlaceholder
         v-if="isNoteAdding"
         @create="createNote"
       />
 
       <Note
-        v-for="note in sortedNotes"
+        v-for="note in displayNotes"
         :key="note.id"
         :note="note"
       />
@@ -51,8 +56,9 @@ import useWorkspacesStore from "~/stores/workspaces/index.ts";
 import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
+import useNotesDragAndDrop from "~/composables/useNotesDragAndDrop.js";
 
-import { notesRefreshKey } from "./provideInject.js";
+import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
 import useNotesContentState from "./state.js";
 
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
@@ -151,6 +157,18 @@ const notes = computed<NoteBaseWithValues[]>(
 const sortedNotes = computed<NoteBaseWithValues[]>(() =>
   NotesHelper.sortByAfterId(notes.value),
 );
+
+/**
+ * Notes drag & drop: during a drag the notes are rendered in the live
+ * preview order (`displayNotes`), persisted as `afterId` links on drop
+ */
+const notesDragAndDrop = useNotesDragAndDrop({
+  notes: sortedNotes,
+  refresh,
+});
+const { displayNotes, onListDragover, onListDrop } = notesDragAndDrop;
+
+provide(notesDragAndDropKey, notesDragAndDrop);
 
 const completableValuesCount = computed(() =>
   notes.value.reduce(

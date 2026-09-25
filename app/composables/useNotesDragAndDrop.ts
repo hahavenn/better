@@ -1,0 +1,366 @@
+import { type ComputedRef, computed, shallowRef, watch } from "#imports";
+
+import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
+
+import NotesHelper from "~~/shared/helpers/workspaces/values/notes/index.js";
+
+import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
+
+import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
+
+type UseNotesDragAndDropOptions = {
+  /**
+   * Notes in display order (the server order, e.g. from `sortByAfterId`)
+   */
+  notes: ComputedRef<NoteBaseWithValues[]>;
+
+  /**
+   * Re-fetch the full workspace data and normalize the notes order
+   */
+  refresh: () => Promise<void>;
+};
+
+/**
+ * Notes drag & drop and keyboard reordering
+ *
+ * @description
+ * Owns the reordering mechanics of the notes list: native HTML5
+ * drag-and-drop over the note cards and the `Alt` + arrows keyboard
+ * alternative. The server `afterId` links remain the source of truth: a
+ * drag only builds a local order override (a live preview — the dragged
+ * card collapses and takes the target position, the rest shift), which is
+ * persisted on drop by patching the diverging `afterId` links (see
+ * `NotesHelper.getAfterIdUpdates`) and then refreshing the full workspace.
+ * A failed PATCH rolls the preview back to the server order
+ *
+ * @param options - `notes` (server display order) and `refresh`, see the
+ * options type
+ *
+ * @return Drag & drop state (`draggedNoteId`, `displayNotes` — the notes in
+ * the preview order) and the drag event handlers for the handle button /
+ * note card / notes list, plus `moveNote` — the `Alt` + arrows reorder
+ * handler
+ */
+export default function (options: UseNotesDragAndDropOptions) {
+  const { notes, refresh } = options;
+
+  const notesStore = useNotesStore();
+  const activeWorkspace = useActiveWorkspace();
+
+  /**
+   * Id of the note currently being dragged
+   */
+  const draggedNoteId = shallowRef<NoteBaseWithValues["id"] | null>(null);
+
+  /**
+   * Local notes order during a drag / persist (ids in preview order)
+   *
+   * @description
+   * `null` outside a drag — the notes are rendered in the server order.
+   * During a drag it holds the live preview order; on drop it is kept
+   * until the `afterId` patches and the refresh finish, so the list does
+   * not flicker back to the (stale) server order mid-persist
+   */
+  const orderOverride = shallowRef<NoteBaseWithValues["id"][] | null>(null);
+
+  /**
+   * Is an `afterId` persist (patch chain + refresh) currently running
+   *
+   * @description
+   * While persisting, `onDragend` (which fires right after the drop) must
+   * not reset the override — the persist owns the cleanup
+   */
+  const isPersisting = shallowRef(false);
+
+  /**
+   * Notes in the current display order: the preview order during a drag /
+   * persist, the server order otherwise
+   */
+  const displayNotes = computed<NoteBaseWithValues[]>(() => {
+    const override = orderOverride.value;
+    if (override === null) {
+      return notes.value;
+    }
+
+    const notesById = new Map(
+      notes.value.map((note) => [
+        note.id,
+        note,
+      ]),
+    );
+    return override.flatMap((id) => {
+      const note = notesById.get(id);
+      return note
+        ? [
+            note,
+          ]
+        : [];
+    });
+  });
+
+  /**
+   * Drop the drag & drop state entirely
+   */
+  function __clearDragState() {
+    draggedNoteId.value = null;
+    orderOverride.value = null;
+  }
+
+  /**
+   * Resolve which side of the note card the cursor is over
+   *
+   * @param event - Drag event over the card
+   * @param element - Card element under the cursor
+   *
+   * @return `"before"` when the cursor is over the left half, `"after"`
+   * otherwise
+   */
+  function __dropPosition(
+    event: DragEvent,
+    element: HTMLElement,
+  ): "before" | "after" {
+    const rect = element.getBoundingClientRect();
+    return event.clientX < rect.left + rect.width / 2 ? "before" : "after";
+  }
+
+  /**
+   * Move the dragged note to the given side of the target note in the
+   * preview order (a live reorder — the rest of the notes shift)
+   *
+   * @param targetId - Id of the note under the cursor
+   * @param position - Side of the target note the drop would land on
+   */
+  function __applyPreview(
+    targetId: NoteBaseWithValues["id"],
+    position: "before" | "after",
+  ) {
+    const draggedId = draggedNoteId.value;
+    if (draggedId === null) {
+      return;
+    }
+
+    const currentIds = displayNotes.value.map((note) => note.id);
+    if (!(currentIds.includes(targetId) && currentIds.includes(draggedId))) {
+      return;
+    }
+
+    const nextIds = currentIds.filter((id) => id !== draggedId);
+    const insertIndex =
+      nextIds.indexOf(targetId) + (position === "after" ? 1 : 0);
+    nextIds.splice(insertIndex, 0, draggedId);
+
+    // No-op reorder — keep the current override untouched
+    if (nextIds.every((id, index) => id === currentIds[index])) {
+      return;
+    }
+
+    orderOverride.value = nextIds;
+  }
+
+  /**
+   * Persist the current preview order as `afterId` links, then refresh
+   *
+   * @description
+   * Only the notes whose `afterId` diverges from the preview order are
+   * patched (see `NotesHelper.getAfterIdUpdates`), sequentially — a chain
+   * is re-linked in order. The override is kept until the patches and the
+   * refresh finish, so the list does not flicker back to the stale server
+   * order. On a failed PATCH the chain is aborted and the override is
+   * dropped right away — the refresh then restores the actual server order
+   */
+  async function __persistOrder() {
+    const workspaceId = activeWorkspace.value?.id;
+    draggedNoteId.value = null;
+
+    if (!workspaceId || orderOverride.value === null) {
+      orderOverride.value = null;
+      return;
+    }
+
+    const updates = NotesHelper.getAfterIdUpdates(displayNotes.value);
+    if (updates.length === 0) {
+      orderOverride.value = null;
+      return;
+    }
+
+    isPersisting.value = true;
+
+    let failed = false;
+    for (const { noteId, afterId } of updates) {
+      // biome-ignore lint/performance/noAwaitInLoops: updates are sequential by design — a chain is re-linked in order
+      const result = await notesStore.update(workspaceId, noteId, {
+        afterId,
+      });
+      if (!result.ok) {
+        failed = true;
+        break;
+      }
+    }
+
+    if (failed) {
+      // Roll back to the server order — the refresh re-fetches the actual
+      // state, dropping the failed preview
+      orderOverride.value = null;
+      isPersisting.value = false;
+      await refresh();
+      return;
+    }
+
+    await refresh();
+    orderOverride.value = null;
+    isPersisting.value = false;
+  }
+
+  // The server order may change while an override is held (e.g. the
+  // workspace switched mid-drag) — drop the override when it no longer
+  // matches the actual notes, so `displayNotes` never goes stale
+  watch(notes, (serverNotes) => {
+    if (orderOverride.value === null || isPersisting.value) {
+      return;
+    }
+
+    const serverIds = new Set(serverNotes.map((note) => note.id));
+    const overrideValid =
+      orderOverride.value.length === serverNotes.length &&
+      orderOverride.value.every((id) => serverIds.has(id));
+
+    if (!overrideValid) {
+      __clearDragState();
+    }
+  });
+
+  /**
+   * Start dragging the note by its handle
+   *
+   * @param noteId - Id of the note being dragged
+   * @param event - Dragstart event on the handle button
+   */
+  function onDragstart(noteId: NoteBaseWithValues["id"], event: DragEvent) {
+    draggedNoteId.value = noteId;
+
+    if (event.dataTransfer === null) {
+      return;
+    }
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", noteId);
+  }
+
+  /**
+   * Move the dragged note to the card under the cursor (live preview)
+   *
+   * @param target - Note whose card is under the cursor
+   * @param event - Dragover event on the note card
+   */
+  function onNoteDragover(target: NoteBaseWithValues, event: DragEvent) {
+    if (draggedNoteId.value === null) {
+      return;
+    }
+    event.preventDefault();
+
+    if (event.dataTransfer !== null) {
+      event.dataTransfer.dropEffect = "move";
+    }
+
+    // Hovering the collapsed dragged card itself — keep the current preview
+    if (target.id === draggedNoteId.value) {
+      return;
+    }
+    if (!(event.currentTarget instanceof HTMLElement)) {
+      return;
+    }
+
+    __applyPreview(target.id, __dropPosition(event, event.currentTarget));
+  }
+
+  /**
+   * Allow drops anywhere inside the notes list (grid gaps, the dragged
+   * card itself)
+   *
+   * @param event - Dragover event on the notes list
+   */
+  function onListDragover(event: DragEvent) {
+    if (draggedNoteId.value === null) {
+      return;
+    }
+    event.preventDefault();
+
+    if (event.dataTransfer !== null) {
+      event.dataTransfer.dropEffect = "move";
+    }
+  }
+
+  /**
+   * Drop the dragged note inside the notes list
+   *
+   * @description
+   * The preview order built by the card-level `dragover` handlers is
+   * persisted as `afterId` links (see `__persistOrder`)
+   *
+   * @param event - Drop event on the notes list
+   */
+  async function onListDrop(event: DragEvent) {
+    event.preventDefault();
+
+    if (draggedNoteId.value === null) {
+      return;
+    }
+    if (orderOverride.value === null) {
+      __clearDragState();
+      return;
+    }
+
+    await __persistOrder();
+  }
+
+  /**
+   * Finish the drag (drop or cancel) — clear the drag & drop state
+   *
+   * @description
+   * After a drop the persist owns the cleanup (the override is kept until
+   * the patches and the refresh finish), so the state is cleared only
+   * when no persist is running
+   */
+  function onDragend() {
+    if (isPersisting.value) {
+      return;
+    }
+
+    __clearDragState();
+  }
+
+  /**
+   * Move the note one position with Alt + arrows (keyboard alternative to
+   * drag & drop) and persist the new order
+   *
+   * @param noteId - Id of the note to move
+   * @param direction - `-1` with Alt + ArrowLeft, `1` with Alt + ArrowRight
+   */
+  async function moveNote(noteId: NoteBaseWithValues["id"], direction: -1 | 1) {
+    const currentIds = displayNotes.value.map((note) => note.id);
+    const index = currentIds.indexOf(noteId);
+    const targetIndex = index + direction;
+    if (index === -1 || targetIndex < 0 || targetIndex >= currentIds.length) {
+      return;
+    }
+
+    const nextIds = [
+      ...currentIds,
+    ];
+    nextIds.splice(index, 1);
+    nextIds.splice(targetIndex, 0, noteId);
+    orderOverride.value = nextIds;
+
+    await __persistOrder();
+  }
+
+  return {
+    draggedNoteId,
+    displayNotes,
+    moveNote,
+    onDragend,
+    onDragstart,
+    onNoteDragover,
+    onListDragover,
+    onListDrop,
+  };
+}

@@ -4,6 +4,7 @@
     "name_entity": "note name",
     "untitled": "Untitled note",
     "values_list_label": "Note values",
+    "reorder_hint": "Alt + arrow keys move the note",
 
     "actions": {
       "add_value": "Add note value",
@@ -14,6 +15,7 @@
       "expand": "Expand note values",
       "menu": "Note actions",
       "can_be_complete": "Checklist",
+      "drag_note": "Drag note",
       "delete_note": "Delete note"
     },
 
@@ -25,6 +27,7 @@
     "name_entity": "название заметки",
     "untitled": "Заметка без названия",
     "values_list_label": "Значения заметки",
+    "reorder_hint": "Alt + стрелки перемещают заметку",
 
     "actions": {
       "add_value": "Добавить значение заметки",
@@ -35,6 +38,7 @@
       "expand": "Развернуть значения заметки",
       "menu": "Действия с заметкой",
       "can_be_complete": "Чек-лист",
+      "drag_note": "Перетащить заметку",
       "delete_note": "Удалить заметку"
     },
 

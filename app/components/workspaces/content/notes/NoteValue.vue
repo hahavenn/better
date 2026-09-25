@@ -75,10 +75,7 @@
         :size="'--s-13'"
         @click="editValue()"
       >
-        <UiIcon
-          :icon="'edit'"
-          :palette="props.palette"
-        />
+        <UiIcon :icon="'edit'" />
         <span>{{ t("actions.edit_value") }}</span>
       </UiButton>
 
