@@ -1,4 +1,10 @@
-import { type ComputedRef, computed, shallowRef, watch } from "#imports";
+import {
+  type ComputedRef,
+  computed,
+  type Ref,
+  shallowRef,
+  watch,
+} from "#imports";
 
 import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
 
@@ -9,6 +15,16 @@ import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 
 type UseNotesDragAndDropOptions = {
+  /**
+   * Notes list element ref (the notes grid)
+   *
+   * @description
+   * Used to resolve the actual grid column count from the rendered
+   * `grid-template-columns` — the keyboard up/down moves shift by one grid
+   * row, so the count must stay in sync with the CSS media queries
+   */
+  notesListRef: Ref<HTMLElement | null>;
+
   /**
    * Notes in display order (the server order, e.g. from `sortByAfterId`)
    */
@@ -42,7 +58,7 @@ type UseNotesDragAndDropOptions = {
  * handler
  */
 export default function (options: UseNotesDragAndDropOptions) {
-  const { notes, refresh } = options;
+  const { notesListRef, notes, refresh } = options;
 
   const notesStore = useNotesStore();
   const activeWorkspace = useActiveWorkspace();
@@ -329,16 +345,56 @@ export default function (options: UseNotesDragAndDropOptions) {
   }
 
   /**
-   * Move the note one position with Alt + arrows (keyboard alternative to
-   * drag & drop) and persist the new order
+   * Column count of the rendered notes grid
+   *
+   * @description
+   * Read from the actual `grid-template-columns` of the list element, so
+   * the count always matches the CSS media queries (no duplicated
+   * breakpoint knowledge in JS). Falls back to a single column when the
+   * element is not rendered yet
+   *
+   * @return Number of grid columns (at least 1)
+   */
+  function __getGridColumnsCount(): number {
+    const listEl = notesListRef.value;
+    if (listEl === null) {
+      return 1;
+    }
+
+    const template = globalThis.getComputedStyle(listEl).gridTemplateColumns;
+    const columns = template.split(" ").filter((track) => track.length > 0);
+    return Math.max(columns.length, 1);
+  }
+
+  /**
+   * Move the note with Alt + arrows (keyboard alternative to drag & drop)
+   * and persist the new order
+   *
+   * @description
+   * The display order is linear (row-major: left to right, top to bottom),
+   * so left/right move by one position and up/down by one grid row (the
+   * actual column count). A move beyond the list boundaries is a no-op
    *
    * @param noteId - Id of the note to move
-   * @param direction - `-1` with Alt + ArrowLeft, `1` with Alt + ArrowRight
+   * @param direction - Direction of the move (`ArrowLeft` / `ArrowRight` /
+   * `ArrowUp` / `ArrowDown` pressed with Alt)
    */
-  async function moveNote(noteId: NoteBaseWithValues["id"], direction: -1 | 1) {
+  async function moveNote(
+    noteId: NoteBaseWithValues["id"],
+    direction: "up" | "down" | "left" | "right",
+  ) {
+    const offset =
+      direction === "left"
+        ? -1
+        : direction === "right"
+          ? 1
+          : direction === "up"
+            ? -__getGridColumnsCount()
+            : __getGridColumnsCount();
+
     const currentIds = displayNotes.value.map((note) => note.id);
     const index = currentIds.indexOf(noteId);
-    const targetIndex = index + direction;
+    const targetIndex = index + offset;
     if (index === -1 || targetIndex < 0 || targetIndex >= currentIds.length) {
       return;
     }

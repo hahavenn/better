@@ -524,25 +524,37 @@ function onNoteCardDragover(event: DragEvent) {
 }
 
 /**
- * Move the note one position with Alt + arrows (keyboard alternative to
- * drag & drop)
+ * Move the note with Alt + arrows (keyboard alternative to drag & drop)
  *
  * @description
- * The focus is restored on the handle after the card is moved to its new
- * position (the DOM node is re-inserted by the reorder)
+ * Left/right move by one position, up/down by one grid row (the column
+ * count is resolved inside the composable). The focus is restored on the
+ * handle after the card is moved to its new position (the DOM node is
+ * re-inserted by the reorder)
  *
  * @param event - Keydown event on the drag handle
  */
 async function onDragHandleKeydown(event: KeyboardEvent) {
-  if (
-    !event.altKey ||
-    (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
-  ) {
+  if (!event.altKey) {
+    return;
+  }
+
+  const direction: "up" | "down" | "left" | "right" | null =
+    event.key === "ArrowUp"
+      ? "up"
+      : event.key === "ArrowDown"
+        ? "down"
+        : event.key === "ArrowLeft"
+          ? "left"
+          : event.key === "ArrowRight"
+            ? "right"
+            : null;
+  if (direction === null) {
     return;
   }
   event.preventDefault();
 
-  await notesDnd?.moveNote(props.note.id, event.key === "ArrowLeft" ? -1 : 1);
+  await notesDnd?.moveNote(props.note.id, direction);
 
   await nextTick();
   dragHandleRef.value?.focus();

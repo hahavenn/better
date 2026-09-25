@@ -16,6 +16,7 @@
 
     <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: native HTML5 drag-and-drop requires dragover/drop on the container element; the keyboard alternative is the drag handle button (Alt + arrows) -->
     <ul
+      ref="notesListRef"
       :aria-labelledby="notesHeadingId"
       @dragover="onListDragover"
       @drop="onListDrop"
@@ -43,7 +44,7 @@
   lang="ts"
   setup
 >
-import { computed, onMounted, provide, watch } from "vue";
+import { computed, onMounted, provide, useTemplateRef, watch } from "vue";
 import { useI18n } from "#imports";
 
 import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
@@ -162,8 +163,10 @@ const sortedNotes = computed<NoteBaseWithValues[]>(() =>
  * Notes drag & drop: during a drag the notes are rendered in the live
  * preview order (`displayNotes`), persisted as `afterId` links on drop
  */
+const notesListRef = useTemplateRef<HTMLElement>("notesListRef");
 const notesDragAndDrop = useNotesDragAndDrop({
   notes: sortedNotes,
+  notesListRef,
   refresh,
 });
 const { displayNotes, onListDragover, onListDrop } = notesDragAndDrop;
