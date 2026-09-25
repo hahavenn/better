@@ -31,20 +31,10 @@
   </li>
 </template>
 
-<i18n lang="json">
-{
-  "en": {
-    "name_label": "New note name",
-    "name_placeholder": "Note name",
-    "create_note": "Create note"
-  },
-  "ru": {
-    "name_label": "Название новой заметки",
-    "name_placeholder": "Название заметки",
-    "create_note": "Создать заметку"
-  }
-}
-</i18n>
+<i18n
+  lang="json"
+  src="./NotePlaceholder.locales.json"
+></i18n>
 
 <script
   lang="ts"

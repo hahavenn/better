@@ -12,16 +12,10 @@
   </UiButton>
 </template>
 
-<i18n lang="json">
-{
-  "en": {
-    "add_note": "Add note"
-  },
-  "ru": {
-    "add_note": "Добавить заметку"
-  }
-}
-</i18n>
+<i18n
+  lang="json"
+  src="./notes.locales.json"
+></i18n>
 
 <script
   lang="ts"

@@ -14,18 +14,10 @@
   />
 </template>
 
-<i18n lang="json">
-{
-  "en": {
-    "progress_bar": "Progress bar",
-    "delete_without_confirm": "Delete without confirmation"
-  },
-  "ru": {
-    "progress_bar": "Шкала прогресса",
-    "delete_without_confirm": "Удалять без подтверждения"
-  }
-}
-</i18n>
+<i18n
+  lang="json"
+  src="./notes.locales.json"
+></i18n>
 
 <script
   lang="ts"

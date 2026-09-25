@@ -1,0 +1,44 @@
+{
+  "en": {
+    "new_value_label": "Enter new note value",
+    "name_entity": "note name",
+    "untitled": "Untitled note",
+    "values_list_label": "Note values",
+
+    "actions": {
+      "add_value": "Add note value",
+      "add_value_short": "Add value",
+      "edit_name": "Edit name",
+      "add_name": "Add name",
+      "collapse": "Collapse note values",
+      "expand": "Expand note values",
+      "menu": "Note actions",
+      "can_be_complete": "Checklist",
+      "delete_note": "Delete note"
+    },
+
+    "delete_confirm_title": "Delete note",
+    "delete_confirm_description": "Are you sure you want to delete the note \"{name}\"? This action cannot be undone"
+  },
+  "ru": {
+    "new_value_label": "Введите новое значение заметки",
+    "name_entity": "название заметки",
+    "untitled": "Заметка без названия",
+    "values_list_label": "Значения заметки",
+
+    "actions": {
+      "add_value": "Добавить значение заметки",
+      "add_value_short": "Добавить значение",
+      "edit_name": "Изменить название",
+      "add_name": "Добавить название",
+      "collapse": "Свернуть значения заметки",
+      "expand": "Развернуть значения заметки",
+      "menu": "Действия с заметкой",
+      "can_be_complete": "Чек-лист",
+      "delete_note": "Удалить заметку"
+    },
+
+    "delete_confirm_title": "Удалить заметку",
+    "delete_confirm_description": "Вы уверены, что хотите удалить заметку «{name}»? Это действие нельзя отменить"
+  }
+}

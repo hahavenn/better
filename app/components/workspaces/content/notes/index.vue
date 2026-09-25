@@ -29,16 +29,10 @@
   </section>
 </template>
 
-<i18n lang="json">
-{
-  "en": {
-    "list_title": "Notes"
-  },
-  "ru": {
-    "list_title": "Заметки"
-  }
-}
-</i18n>
+<i18n
+  lang="json"
+  src="./index.locales.json"
+></i18n>
 
 <script
   lang="ts"

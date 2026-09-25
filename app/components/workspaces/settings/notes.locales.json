@@ -1,0 +1,10 @@
+{
+  "en": {
+    "progress_bar": "Progress bar",
+    "delete_without_confirm": "Delete notes without confirmation"
+  },
+  "ru": {
+    "progress_bar": "Шкала прогресса",
+    "delete_without_confirm": "Удалять заметки без подтверждения"
+  }
+}
