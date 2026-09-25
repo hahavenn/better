@@ -29,7 +29,7 @@
     "@pinia/nuxt": "^1.0.2",
     "@vueuse/core": "^15.0.0",
     "@vueuse/nuxt": "^15.0.0",
-    "drizzle-orm": "^0.45.2",
+    "drizzle-orm": "^0.45.3",
     "nuxt": "^4.5.2",
     "nuxt-auth-utils": "^0.5.30",
     "ofetch": "^1.5.1",
@@ -44,7 +44,7 @@
     "@nuxt/test-utils": "^4.3.2",
     "@types/node": "^26.6.2",
     "@vue/test-utils": "^2.5.1",
-    "drizzle-kit": "^0.31.10",
+    "drizzle-kit": "^0.31.11",
     "happy-dom": "^20.14.5",
     "mermaid": "^11.17.2",
     "playwright-core": "^1.63.0",
@@ -53,7 +53,7 @@
     "typescript": "^6.0.3",
     "vitepress": "^1.6.4",
     "vitepress-plugin-mermaid": "^2.0.17",
-    "vitest": "^5.0.1",
+    "vitest": "^5.0.2",
     "vue-tsc": "^3.3.11"
   },
   "overrides": {
