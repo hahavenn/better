@@ -85,6 +85,107 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     });
   });
 
+  describe("deleteWithoutConfirm", () => {
+    it("should update notes settings row in db", async ({ expect }) => {
+      const deleteWithoutConfirmAfter: NotesSettings["deleteWithoutConfirm"] = true;
+
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      const settingsBefore =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+      expect(settingsBefore?.deleteWithoutConfirm).toBe(false);
+
+      await WorkspacesHelper.patch(
+        workspaceId,
+        {
+          settings: {
+            deleteWithoutConfirm: deleteWithoutConfirmAfter,
+          },
+        },
+        Cookie,
+      );
+
+      const settingsAfter =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      WorkspacesNotesSettingsHelper.expectToMatch(
+        WorkspacesNotesSettingsHelper.createBaseData({
+          deleteWithoutConfirm: deleteWithoutConfirmAfter,
+        }),
+        settingsAfter,
+      );
+    });
+
+    it("shouldn't overwrite progressBar when patching deleteWithoutConfirm only", async () => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      await WorkspacesHelper.patch(
+        workspaceId,
+        {
+          settings: {
+            progressBar: true,
+          },
+        },
+        Cookie,
+      );
+
+      await WorkspacesHelper.patch(
+        workspaceId,
+        {
+          settings: {
+            deleteWithoutConfirm: true,
+          },
+        },
+        Cookie,
+      );
+
+      const settingsAfter =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      WorkspacesNotesSettingsHelper.expectToMatch(
+        WorkspacesNotesSettingsHelper.createBaseData({
+          progressBar: true,
+          deleteWithoutConfirm: true,
+        }),
+        settingsAfter,
+      );
+    });
+
+    it("should fail with non-boolean deleteWithoutConfirm", async ({
+      expect,
+    }) => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      const settingsBefore =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      const response = await ApiHelper.fetch(
+        WORKSPACES_ENDPOINTS.PATCH(workspaceId),
+        {
+          body: JSON.stringify({
+            settings: {
+              deleteWithoutConfirm: "1",
+            },
+          }),
+          headers: {
+            Cookie,
+          },
+          method: "PATCH",
+        },
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe(
+        "Workspace deleteWithoutConfirm must be boolean",
+      );
+
+      const settingsAfter =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      expect(settingsAfter).toStrictEqual(settingsBefore);
+    });
+  });
+
   describe("combined", () => {
     it("shouldn't update notes settings when patching other workspace properties", async ({
       expect,

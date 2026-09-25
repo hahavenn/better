@@ -5,15 +5,24 @@
     :full-width="true"
     :label="t('progress_bar')"
   />
+
+  <UiCheckbox
+    style="padding: var(--s-3);"
+    v-model="workspaceDeleteWithoutConfirm"
+    :full-width="true"
+    :label="t('delete_without_confirm')"
+  />
 </template>
 
 <i18n lang="json">
 {
   "en": {
-    "progress_bar": "Progress bar"
+    "progress_bar": "Progress bar",
+    "delete_without_confirm": "Delete without confirmation"
   },
   "ru": {
-    "progress_bar": "Шкала прогресса"
+    "progress_bar": "Шкала прогресса",
+    "delete_without_confirm": "Удалять без подтверждения"
   }
 }
 </i18n>
@@ -24,6 +33,8 @@
 >
 import { computed } from "vue";
 import { useI18n } from "#imports";
+
+import type { NotesSettings } from "~~/shared/types/workspaces/settings/notes.js";
 
 import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 
@@ -65,23 +76,54 @@ const notesFullWorkspace = computed(() => {
  */
 const workspaceProgressBar = computed<boolean>({
   get: () => notesFullWorkspace.value?.settings.progressBar ?? false,
-  set: async (value) => {
-    const workspaceId = activeWorkspace.value?.id;
-    if (!workspaceId) {
-      return;
-    }
-
-    const result = await workspacesStore.update(workspaceId, {
-      settings: {
-        progressBar: value,
-      },
+  set: (value) => {
+    patchSettings({
+      progressBar: value,
     });
-
-    if (!result.ok) {
-      return;
-    }
-
-    await workspacesStore.fetchFull(workspaceId);
   },
 });
+
+/**
+ * Notes workspace delete-without-confirm setting
+ *
+ * @description
+ * Read from the active workspace settings; every toggle is saved right away
+ * via the workspaces PATCH endpoint, then the full workspace is re-fetched
+ * to update the deletion behavior in the content
+ */
+const workspaceDeleteWithoutConfirm = computed<boolean>({
+  get: () => notesFullWorkspace.value?.settings.deleteWithoutConfirm ?? false,
+  set: (value) => {
+    patchSettings({
+      deleteWithoutConfirm: value,
+    });
+  },
+});
+
+/**
+ * PATCH the active workspace settings with a partial update, then re-fetch
+ * the full workspace
+ *
+ * @description
+ * The PATCH settings schema is partial — only the toggled field is sent, so
+ * the other settings fields are not touched on the server
+ *
+ * @param partial - Settings fields to update
+ */
+async function patchSettings(partial: Partial<NotesSettings>) {
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId) {
+    return;
+  }
+
+  const result = await workspacesStore.update(workspaceId, {
+    settings: partial,
+  });
+
+  if (!result.ok) {
+    return;
+  }
+
+  await workspacesStore.fetchFull(workspaceId);
+}
 </script>

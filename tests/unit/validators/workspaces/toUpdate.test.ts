@@ -24,6 +24,7 @@ describe("WorkspacesValidator.toUpdate", () => {
       name: "Updated name",
       settings: {
         progressBar: true,
+        deleteWithoutConfirm: true,
       },
       updatedAt: "2026-09-01T00:00:00.000Z",
     };

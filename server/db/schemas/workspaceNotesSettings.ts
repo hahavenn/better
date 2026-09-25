@@ -27,5 +27,17 @@ export const workspaceNotesSettingsTable = sqliteTable(
     progressBar: integer({
       mode: "boolean",
     }).notNull(),
+
+    /**
+     * Does workspace delete notes and their values without a confirmation
+     * dialog
+     *
+     * @description
+     * When true, notes and note values are removed right away, skipping
+     * the deletion confirmation dialogs
+     */
+    deleteWithoutConfirm: integer({
+      mode: "boolean",
+    }).notNull(),
   },
 );

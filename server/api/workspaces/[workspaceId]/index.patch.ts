@@ -19,7 +19,7 @@ import WorkspacesService from "~~/server/services/workspaces/index.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Update workspace with provided id.<br>All fields are optional - provide only fields to update.<br>Allowed fields: baseSettings (object with base settings, e.g. pinned (boolean)), description (string, max 200 | null), name (string, max 100 | null), settings (object with type-specific settings, e.g. progressBar (boolean) for 'notes'), updatedAt (ISO date string).<br>Fields createdAt, id, type and userId cannot be updated.",
+      "Update workspace with provided id.<br>All fields are optional - provide only fields to update.<br>Allowed fields: baseSettings (object with base settings, e.g. pinned (boolean)), description (string, max 200 | null), name (string, max 100 | null), settings (object with type-specific settings, e.g. progressBar (boolean), deleteWithoutConfirm (boolean) for 'notes'), updatedAt (ISO date string).<br>Fields createdAt, id, type and userId cannot be updated.",
     parameters: [
       {
         description: "Id of workspace to update",
@@ -44,6 +44,7 @@ defineRouteMeta({
             name: "My new name",
             settings: {
               progressBar: true,
+              deleteWithoutConfirm: true,
             },
             updatedAt: "2026-04-26T15:49:30.472Z",
           },

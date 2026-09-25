@@ -21,39 +21,79 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes settings)`, () => {
     userId = user.id;
   });
 
-  it("should return settings matching the settings row in db", async () => {
-    const settingsToCreate = WorkspacesNotesSettingsHelper.createBaseData({
-      progressBar: true,
+  describe("progressBar", () => {
+    it("should return settings matching the settings row in db", async () => {
+      const settingsToCreate = WorkspacesNotesSettingsHelper.createBaseData({
+        progressBar: true,
+      });
+
+      const toCreate = WorkspacesHelper.createBaseData(userId, {
+        settings: settingsToCreate,
+      });
+
+      const createResult = await WorkspacesHelper.create(
+        [
+          toCreate,
+        ],
+        Cookie,
+      );
+
+      const workspaceId = createResult.data.success[0]?.id;
+      if (!workspaceId) {
+        throw new Error("WorkspaceId not defined");
+      }
+
+      const { workspace } = await WorkspacesHelper.getById(Cookie, workspaceId);
+
+      const settingsFromDb =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      WorkspacesNotesSettingsHelper.expectToMatch(
+        settingsToCreate,
+        workspace.settings,
+      );
+      WorkspacesNotesSettingsHelper.expectToMatch(
+        settingsToCreate,
+        settingsFromDb,
+      );
     });
+  });
 
-    const toCreate = WorkspacesHelper.createBaseData(userId, {
-      settings: settingsToCreate,
+  describe("deleteWithoutConfirm", () => {
+    it("should return settings matching the settings row in db", async () => {
+      const settingsToCreate = WorkspacesNotesSettingsHelper.createBaseData({
+        deleteWithoutConfirm: true,
+      });
+
+      const toCreate = WorkspacesHelper.createBaseData(userId, {
+        settings: settingsToCreate,
+      });
+
+      const createResult = await WorkspacesHelper.create(
+        [
+          toCreate,
+        ],
+        Cookie,
+      );
+
+      const workspaceId = createResult.data.success[0]?.id;
+      if (!workspaceId) {
+        throw new Error("WorkspaceId not defined");
+      }
+
+      const { workspace } = await WorkspacesHelper.getById(Cookie, workspaceId);
+
+      const settingsFromDb =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      WorkspacesNotesSettingsHelper.expectToMatch(
+        settingsToCreate,
+        workspace.settings,
+      );
+      WorkspacesNotesSettingsHelper.expectToMatch(
+        settingsToCreate,
+        settingsFromDb,
+      );
     });
-
-    const createResult = await WorkspacesHelper.create(
-      [
-        toCreate,
-      ],
-      Cookie,
-    );
-
-    const workspaceId = createResult.data.success[0]?.id;
-    if (!workspaceId) {
-      throw new Error("WorkspaceId not defined");
-    }
-
-    const { workspace } = await WorkspacesHelper.getById(Cookie, workspaceId);
-
-    const settingsFromDb =
-      await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
-
-    WorkspacesNotesSettingsHelper.expectToMatch(
-      settingsToCreate,
-      workspace.settings,
-    );
-    WorkspacesNotesSettingsHelper.expectToMatch(
-      settingsToCreate,
-      settingsFromDb,
-    );
   });
 });

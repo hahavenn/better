@@ -45,6 +45,7 @@ defineRouteMeta({
               name: "My awesome name",
               settings: {
                 progressBar: false,
+                deleteWithoutConfirm: false,
               },
               type: "notes",
               updatedAt: "2026-04-26T15:49:30.472Z",

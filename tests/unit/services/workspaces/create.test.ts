@@ -57,6 +57,7 @@ const __createBaseWorkspace = (
     name: "workspace",
     settings: {
       progressBar: false,
+      deleteWithoutConfirm: false,
     },
     tempId: "temp-workspace",
     type: WORKSPACE_TYPES.NOTES,
@@ -167,6 +168,7 @@ describe("workspaces service create", () => {
     ).toHaveBeenCalledWith(tx, {
       workspaceId: created?.id,
       progressBar: false,
+      deleteWithoutConfirm: false,
     });
   });
 

@@ -8,11 +8,13 @@ describe("workspaces service extractSettings", () => {
   it("returns all settings fields except the service workspaceId key", () => {
     const settings: DbNotesSettings = {
       progressBar: true,
+      deleteWithoutConfirm: true,
       workspaceId: "workspace-id",
     };
 
     expect(extractSettings(settings)).toStrictEqual({
       progressBar: true,
+      deleteWithoutConfirm: true,
     });
   });
 

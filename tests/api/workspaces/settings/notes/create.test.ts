@@ -87,6 +87,75 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
     });
   });
 
+  describe("deleteWithoutConfirm", () => {
+    it("should create notes settings row with provided deleteWithoutConfirm", async ({
+      expect,
+    }) => {
+      const settingsToCreate = WorkspacesNotesSettingsHelper.createBaseData({
+        deleteWithoutConfirm: true,
+      });
+
+      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+        settings: settingsToCreate,
+      });
+
+      const { data } = await WorkspacesHelper.create(
+        [
+          toCreate,
+        ],
+        Cookie,
+      );
+
+      expect(data.failed.length).toBe(0);
+
+      const workspaceId = data.success[0]?.id;
+      if (!workspaceId) {
+        throw new Error("WorkspaceId not defined");
+      }
+
+      const settings =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      WorkspacesNotesSettingsHelper.expectToMatch(settingsToCreate, settings);
+    });
+
+    it("shouldn't create workspace with incorrect deleteWithoutConfirm", async ({
+      expect,
+    }) => {
+      const name = ApiHelper.generate();
+
+      const toCreate = {
+        ...WorkspacesHelper.createBaseData(user.id, {
+          name,
+        }),
+        settings: {
+          progressBar: true,
+          deleteWithoutConfirm: "_incorrect_type",
+        },
+      };
+
+      const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+        body: JSON.stringify([
+          toCreate,
+        ]),
+        headers: {
+          Cookie,
+        },
+        method: "POST",
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe(
+        "Workspace deleteWithoutConfirm must be boolean",
+      );
+
+      await WorkspacesHelper.ensureNotInDb({
+        name,
+      });
+    });
+  });
+
   describe("other", () => {
     it("shouldn't create notes workspace with null settings", async ({
       expect,

@@ -140,6 +140,7 @@ describe("NotesSettings repository getByWorkspaceId", () => {
 function __createBaseSettings(): DbNotesSettings {
   return {
     progressBar: false,
+    deleteWithoutConfirm: false,
     workspaceId: "workspace-id",
   } as DbNotesSettings;
 }

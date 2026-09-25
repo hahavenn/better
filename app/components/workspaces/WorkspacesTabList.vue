@@ -207,10 +207,7 @@ const hoveredUnpinWorkspaceId = shallowRef<WorkspaceBase["id"] | null>(null);
  * @param workspaceId - id of the workspace to change the pinning of
  * @param pinned - new pinning value
  */
-async function __setPinned(
-  workspaceId: WorkspaceBase["id"],
-  pinned: boolean,
-) {
+async function __setPinned(workspaceId: WorkspaceBase["id"], pinned: boolean) {
   // The unpin control is about to disappear from the list — drop the hover state
   hoveredUnpinWorkspaceId.value = null;
 

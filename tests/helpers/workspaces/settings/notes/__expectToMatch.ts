@@ -13,8 +13,9 @@ import type { NotesSettings } from "~~/shared/types/workspaces/settings/notes.js
  */
 export default function (
   expected: NotesSettings,
-  received: Pick<NotesSettings, "progressBar"> | null,
+  received: Pick<NotesSettings, "progressBar" | "deleteWithoutConfirm"> | null,
 ) {
   expect(received).not.toBeNull();
   expect(received?.progressBar).toBe(expected.progressBar);
+  expect(received?.deleteWithoutConfirm).toBe(expected.deleteWithoutConfirm);
 }
