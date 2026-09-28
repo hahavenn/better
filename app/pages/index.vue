@@ -1,7 +1,7 @@
 <template>
   <ClientOnly>
     <div
-      class="wrp"
+      class="wrp fullscreen-mode-bound"
       v-show="workspaces.length > 0"
       ref="wrpRef"
     >

@@ -106,6 +106,13 @@
             @toggle="onPinnedToggle($event); moreDropdownRef?.toggle();"
           />
 
+          <UiCheckbox
+            style="padding: var(--s-3);"
+            v-model="isFullscreenModel"
+            :label="$t('workspaces.fullscreen_mode')"
+            @toggle="moreDropdownRef?.toggle();"
+          />
+
           <UiDivider :thickness="'--s-1'" />
 
           <component :is="moreComponent" />
@@ -164,6 +171,7 @@
 import {
   computed,
   nextTick,
+  onBeforeUnmount,
   shallowRef,
   useEventListener,
   useTemplateRef,
@@ -265,6 +273,9 @@ watch(
     // The edit flags belong to the previous workspace — reset them
     isNameEditing.value = false;
     isDescriptionEditing.value = false;
+
+    // The fullscreen mode belongs to the previous workspace — leave it
+    isFullscreenModel.value = false;
   },
 );
 
@@ -321,18 +332,40 @@ async function onPinnedToggle(pinned: boolean) {
 }
 
 /**
- * Open the delete dialog on the Delete key press
+ * Fullscreen mode of the active workspace
  *
  * @description
- * Ignored while the dialog is already open, when a modifier key is held or
- * when the key is pressed inside an editable field (typing must not trigger
- * the dialog)
+ * Pure UI state of the current session, never persisted anywhere (neither
+ * on the server nor in local / session storage). The mode belongs to the
+ * active workspace only and is reset on its change. The watcher below
+ * applies it as a class on `document.body` — the hidden elements (the app
+ * header and the workspaces tab bar) are styled by global CSS rules
+ */
+const isFullscreenModel = shallowRef(false);
+
+watch(isFullscreenModel, (fullscreen) => {
+  document.body.classList.toggle("fullscreen-mode", fullscreen);
+});
+
+// The mode must not outlive the component — remove the class on unmount
+onBeforeUnmount(() => {
+  document.body.classList.remove("fullscreen-mode");
+});
+
+/**
+ * Open the delete dialog on the Delete key press, leave the fullscreen mode
+ * on the Escape key press
+ *
+ * @description
+ * Ignored while the delete dialog is open (its own Esc handling takes
+ * precedence), when a modifier key is held or when the key is pressed
+ * inside an editable field (typing must not trigger the actions)
  *
  * @param event - Keydown event on the document
  */
 function onKeydown(event: KeyboardEvent) {
   if (
-    event.key !== "Delete" ||
+    (event.key !== "Delete" && event.key !== "Escape") ||
     isDeleteDialogOpen.value ||
     event.ctrlKey ||
     event.altKey ||
@@ -344,7 +377,12 @@ function onKeydown(event: KeyboardEvent) {
     return;
   }
 
-  isDeleteDialogOpen.value = true;
+  if (event.key === "Delete") {
+    isDeleteDialogOpen.value = true;
+    return;
+  }
+
+  isFullscreenModel.value = false;
 }
 useEventListener(document, "keydown", onKeydown);
 
