@@ -43,12 +43,11 @@ import { useI18n } from "#imports";
 
 import type { NotesSettings } from "~~/shared/types/workspaces/settings/notes.js";
 
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
-
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
+import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
 
 import useNotesContentState from "../../content/notes/state.js";
 
@@ -74,19 +73,10 @@ const { isDesktop } = useBreakpoints();
 const { isNoteDragging } = useNotesContentState();
 
 /**
- * Full active workspace (notes with their values and settings)
- *
- * @description
- * The full workspace is provided by the workspaces store via
- * `useActiveWorkspace()`; until it is loaded, the composable returns the
- * base workspace, which has no `settings`
+ * Full active workspace (notes with their values and settings), `null`
+ * while it is not loaded yet
  */
-const notesFullWorkspace = computed(() => {
-  const workspace = activeWorkspace.value;
-  return workspace?.type === WORKSPACE_TYPES.NOTES && "values" in workspace
-    ? workspace
-    : null;
-});
+const notesFullWorkspace = useNotesFullWorkspace();
 
 /**
  * Notes workspace progress bar setting

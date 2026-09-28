@@ -49,8 +49,6 @@ import { useI18n } from "#imports";
 
 import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
 
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
-
 import NotesHelper from "~~/shared/helpers/workspaces/values/notes/index.js";
 
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
@@ -58,6 +56,7 @@ import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 import useNotesDragAndDrop from "~/composables/useNotesDragAndDrop.js";
+import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
 
 import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
 import useNotesContentState from "./state.js";
@@ -79,20 +78,10 @@ const { isNoteAdding, isNoteDragging } = useNotesContentState();
 const notesHeadingId = computed(() => `notes_${activeWorkspace.value?.id}`);
 
 /**
- * Full workspace data (notes with their values), resolved from the active
- * workspace
- *
- * @description
- * The full workspace (with `values` and `settings`) is provided by the
- * workspaces store via `useActiveWorkspace()`; until it is loaded, the
- * composable returns the base workspace, which has no `values`
+ * Full active workspace (notes with their values and settings), `null`
+ * while it is not loaded yet
  */
-const notesFullWorkspace = computed(() => {
-  const workspace = activeWorkspace.value;
-  return workspace?.type === WORKSPACE_TYPES.NOTES && "values" in workspace
-    ? workspace
-    : null;
-});
+const notesFullWorkspace = useNotesFullWorkspace();
 
 /**
  * Re-fetch the full workspace data (notes with their values) and normalize
