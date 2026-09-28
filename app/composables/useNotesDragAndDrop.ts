@@ -89,6 +89,18 @@ export default function (options: UseNotesDragAndDropOptions) {
   const isPersisting = shallowRef(false);
 
   /**
+   * Ghost element of the dragged note card (its clone under the cursor)
+   *
+   * @description
+   * The native drag image would be just the drag handle button
+   * (`dragstart` fires on it) — instead a clone of the whole card is set
+   * as the drag image via `setDragImage`. The ghost lives off-screen
+   * (browsers snapshot it for the drag image; Firefox renders it live)
+   * and is removed on drag end
+   */
+  let dragGhostEl: HTMLElement | null = null;
+
+  /**
    * Notes in the current display order: the preview order during a drag /
    * persist, the server order otherwise
    */
@@ -120,6 +132,7 @@ export default function (options: UseNotesDragAndDropOptions) {
   function __clearDragState() {
     draggedNoteId.value = null;
     orderOverride.value = null;
+    __removeDragGhost();
   }
 
   /**
@@ -246,6 +259,64 @@ export default function (options: UseNotesDragAndDropOptions) {
   });
 
   /**
+   * Show a ghost of the dragged note card under the cursor
+   *
+   * @description
+   * Clones the dragged card (resolved from the handle the drag started
+   * on) and sets the clone as the drag image, so the user drags a ghost
+   * of the whole note instead of the handle button alone. The clone's
+   * `id`s are stripped (it must not duplicate the card's), the ghost is
+   * parked off-screen and its width is fixed to the card's — the clone
+   * leaves the grid track sizing behind. The `setDragImage` offsets keep
+   * the ghost under the cursor in the same relative spot the card was
+   * grabbed at
+   *
+   * @param event - Dragstart event on the handle button
+   */
+  function __setDragGhost(event: DragEvent) {
+    const handleEl = event.currentTarget;
+    if (!(handleEl instanceof HTMLElement)) {
+      return;
+    }
+    const cardEl = handleEl.closest("li");
+    if (!(cardEl instanceof HTMLElement) || event.dataTransfer === null) {
+      return;
+    }
+
+    const rect = cardEl.getBoundingClientRect();
+    const ghostEl = cardEl.cloneNode(true) as HTMLElement;
+
+    ghostEl.setAttribute("aria-hidden", "true");
+    ghostEl.removeAttribute("id");
+    for (const el of ghostEl.querySelectorAll("[id]")) {
+      el.removeAttribute("id");
+    }
+
+    ghostEl.style.position = "fixed";
+    ghostEl.style.top = "-10000px";
+    ghostEl.style.left = "0";
+    ghostEl.style.width = `${rect.width}px`;
+    ghostEl.style.pointerEvents = "none";
+
+    document.body.append(ghostEl);
+    dragGhostEl = ghostEl;
+
+    event.dataTransfer.setDragImage(
+      ghostEl,
+      event.clientX - rect.left,
+      event.clientY - rect.top,
+    );
+  }
+
+  /**
+   * Remove the drag ghost, if any
+   */
+  function __removeDragGhost() {
+    dragGhostEl?.remove();
+    dragGhostEl = null;
+  }
+
+  /**
    * Start dragging the note by its handle
    *
    * @param noteId - Id of the note being dragged
@@ -259,6 +330,7 @@ export default function (options: UseNotesDragAndDropOptions) {
     }
     event.dataTransfer.effectAllowed = "move";
     event.dataTransfer.setData("text/plain", noteId);
+    __setDragGhost(event);
   }
 
   /**
@@ -337,6 +409,8 @@ export default function (options: UseNotesDragAndDropOptions) {
    * when no persist is running
    */
   function onDragend() {
+    __removeDragGhost();
+
     if (isPersisting.value) {
       return;
     }
