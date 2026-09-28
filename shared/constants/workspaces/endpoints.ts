@@ -7,6 +7,8 @@ export const WORKSPACES_ENDPOINTS = {
   CREATE: `${workspacesApiPrefix}`,
   DELETE: (workspaceId: WorkspaceBase["id"]) =>
     `${workspacesApiPrefix}/${workspaceId}`,
+  DUPLICATE: (workspaceId: WorkspaceBase["id"]) =>
+    `${workspacesApiPrefix}/${workspaceId}/duplicate`,
   GET: `${workspacesApiPrefix}`,
   GET_FULL: (workspaceId: WorkspaceBase["id"]) =>
     `${workspacesApiPrefix}/${workspaceId}`,

@@ -90,6 +90,7 @@
       "edit_description": "Edit description",
       "add_name": "Add name",
       "add_description": "Add description",
+      "duplicate": "Duplicate",
       "pin": "Pin to list",
       "unpin": "Unpin from list"
     },

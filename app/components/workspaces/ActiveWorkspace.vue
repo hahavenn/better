@@ -83,6 +83,20 @@
             </span>
           </UiButton>
 
+          <UiButton
+            :aria-label="$t('workspaces.actions.duplicate')"
+            :content-align="'left'"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="duplicateWorkspace(); moreDropdownRef?.toggle();"
+          >
+            <UiIcon :icon="'copy'" />
+            <span>
+              {{ $t("workspaces.actions.duplicate") }}
+            </span>
+          </UiButton>
+
           <UiDivider :thickness="'--s-1'" />
 
           <UiCheckbox
@@ -333,6 +347,30 @@ function onKeydown(event: KeyboardEvent) {
   isDeleteDialogOpen.value = true;
 }
 useEventListener(document, "keydown", onKeydown);
+
+/**
+ * Duplicate the active workspace and refresh the workspaces list
+ *
+ * @description
+ * The copy repeats the original fully (name, description, settings, notes
+ * with their values), but is never pinned. `duplicate` already writes the
+ * created duplicate's full data into the store, so only the list is
+ * re-fetched — `fetch` activates the copy, which has the freshest
+ * `updatedAt` of all workspaces
+ */
+async function duplicateWorkspace() {
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId) {
+    return;
+  }
+
+  const result = await workspacesStore.duplicate(workspaceId);
+  if (!result.ok) {
+    return;
+  }
+
+  await workspacesStore.fetch();
+}
 
 /**
  * Update the workspace name / description and refresh the workspaces data

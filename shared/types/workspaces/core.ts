@@ -16,6 +16,20 @@ export type WorkspaceType =
 export type WorkspaceBase = z.output<typeof WorkspaceBaseSchema>;
 
 /**
+ * Per-type part of the allowed data for creating workspaces
+ *
+ * @description
+ * Union of the per-type create schema outputs from the shared per-type
+ * create map — the part of `WorkspaceDataToCreate` that varies between
+ * workspace types (`type`, `settings`, `values`)
+ */
+export type WorkspacePerTypeDataToCreate = {
+  [K in keyof typeof __workspaceToCreateSchemaMap]: z.output<
+    (typeof __workspaceToCreateSchemaMap)[K]
+  >;
+}[keyof typeof __workspaceToCreateSchemaMap];
+
+/**
  * Allowed data for creating workspaces
  *
  * @description
@@ -24,11 +38,7 @@ export type WorkspaceBase = z.output<typeof WorkspaceBaseSchema>;
  * schemas from the create map
  */
 export type WorkspaceDataToCreate = z.output<typeof WorkspaceToCreateSchema> &
-  {
-    [K in keyof typeof __workspaceToCreateSchemaMap]: z.output<
-      (typeof __workspaceToCreateSchemaMap)[K]
-    >;
-  }[keyof typeof __workspaceToCreateSchemaMap];
+  WorkspacePerTypeDataToCreate;
 
 /**
  * Allowed data for updating workspaces

@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { computed, shallowRef } from "#imports";
 
 import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
+import type { WorkspacesDuplicateResponse } from "~~/shared/apiResponses/workspaces/duplicate.js";
 import type { WorkspacesGetResponse } from "~~/shared/apiResponses/workspaces/get.js";
 import type { WorkspacesGetFullResponse } from "~~/shared/apiResponses/workspaces/getFull.js";
 import type {
@@ -97,6 +98,25 @@ const useWorkspacesStore = defineStore("workspaces", () => {
   }
 
   /**
+   * Duplicate workspace by id with all its data (notes with their values)
+   * and write the created duplicate to the full workspace state on success
+   */
+  async function duplicate(workspaceId: WorkspaceBase["id"]) {
+    const duplicateResult = await safeFetch<WorkspacesDuplicateResponse>(
+      WORKSPACES_ENDPOINTS.DUPLICATE(workspaceId),
+      {
+        method: "POST",
+      },
+    );
+
+    if (duplicateResult.ok) {
+      _fullWorkspace.value = duplicateResult.data;
+    }
+
+    return duplicateResult;
+  }
+
+  /**
    * Update workspace by id with given data
    */
   function update(
@@ -128,6 +148,7 @@ const useWorkspacesStore = defineStore("workspaces", () => {
 
   return {
     create,
+    duplicate,
     fetch,
     fetchFull,
     fullWorkspace,
