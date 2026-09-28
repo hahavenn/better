@@ -1,6 +1,6 @@
 import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 
-import WorkspaceNotesSettings from "./notes.vue";
+import WorkspaceNotesSettings from "./notes/index.vue";
 
 /**
  * Workspace type-specific settings components registry

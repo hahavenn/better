@@ -23,7 +23,7 @@
 
 <i18n
   lang="json"
-  src="./notes.locales.json"
+  src="./index.locales.json"
 ></i18n>
 
 <script
@@ -41,7 +41,7 @@ import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 
-import useNotesContentState from "../content/notes/state.js";
+import useNotesContentState from "../../content/notes/state.js";
 
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 

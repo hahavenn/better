@@ -1,6 +1,6 @@
 import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 
-import WorkspaceNotesMore from "./notes.vue";
+import WorkspaceNotesMore from "./notes/index.vue";
 
 /**
  * Workspace type-specific "more" dropdown options components registry

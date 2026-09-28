@@ -12,7 +12,7 @@
 
 <i18n
   lang="json"
-  src="./notes.locales.json"
+  src="./index.locales.json"
 ></i18n>
 
 <script

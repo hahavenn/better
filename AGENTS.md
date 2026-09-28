@@ -65,12 +65,12 @@ Always reuse the existing CSS variables/tokens instead of hardcoding color, size
 ### app/components/workspaces/controls/ (type-specific workspace controls)
 
 - `controls/_.ts` — registry mapping workspace type to its controls component (rendered in the workspace header next to the delete button; the same registry pattern as `content/_.ts` and `settings/_.ts`). A type without controls has no entry — `ActiveWorkspace.vue` renders nothing via `<component :is>`
-- `controls/<type>.vue` — per-type controls component (e.g. `notes.vue` — the "Add note" button toggling the shared content state from `content/<type>/state.ts`)
+- `controls/<type>/index.vue` — per-type controls component (e.g. `notes/index.vue` — the "Add note" button toggling the shared content state from `content/<type>/state.ts`)
 
 ### app/components/workspaces/more/ (type-specific "more" dropdown options)
 
 - `more/_.ts` — registry mapping workspace type to its options component rendered inside the common "more" dropdown in `ActiveWorkspace.vue` (the same registry pattern as `content/_.ts` and `settings/_.ts`). A type without options has no entry — the dropdown renders nothing via `<component :is>`; the dropdown itself is always shown (functionality is filled per-type over time)
-- `more/<type>.vue` — per-type options component (e.g. `notes.vue` — the "Progress bar" checkbox toggling the type's settings via the workspaces PATCH endpoint)
+- `more/<type>/index.vue` — per-type options component (e.g. `notes/index.vue` — the "Progress bar" checkbox toggling the type's settings via the workspaces PATCH endpoint)
 
 When adding any new folder that groups related functionality — whether in `app/`, `server/`, `shared/` or elsewhere — update this section (and `docs/src/projectStructure/` docs) accordingly.
 

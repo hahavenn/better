@@ -14,7 +14,7 @@
 
 <i18n
   lang="json"
-  src="./notes.locales.json"
+  src="./index.locales.json"
 ></i18n>
 
 <script
@@ -25,7 +25,7 @@ import { useI18n } from "#imports";
 
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 
-import useNotesContentState from "../content/notes/state.js";
+import useNotesContentState from "../../content/notes/state.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";

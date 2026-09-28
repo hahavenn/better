@@ -1,10 +1,11 @@
 import { shallowRef } from "vue";
 
 // Module-level state is intentional here: the "add note" and "drag" modes
-// are shared between sibling components (`controls/notes.vue`,
-// `more/notes.vue` and `content/notes/index.vue`), which cannot communicate
-// via provide/inject (inject only works from a parent down to its
-// descendants). The state is pure UI state and is reset on workspace change
+// are shared between sibling components (`controls/notes/index.vue`,
+// `more/notes/index.vue` and `content/notes/index.vue`), which cannot
+// communicate via provide/inject (inject only works from a parent down to
+// its descendants). The state is pure UI state and is reset on workspace
+// change
 
 // Whether the new-note placeholder is shown
 const isNoteAdding = shallowRef(false);
