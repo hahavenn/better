@@ -13,6 +13,14 @@ const NotesSettingsSchema = z.strictObject({
   progressBar: z.boolean("Workspace progressBar must be boolean"),
 
   /**
+   * Are notes shown expanded by default
+   *
+   * @description
+   * Applies to tablet and desktop; mobile always shows notes collapsed
+   */
+  defaultExpanded: z.boolean("Workspace defaultExpanded must be boolean"),
+
+  /**
    * Do notes and their values get deleted without a confirmation dialog
    */
   deleteWithoutConfirm: z.boolean(

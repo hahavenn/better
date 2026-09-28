@@ -85,6 +85,105 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     });
   });
 
+  describe("defaultExpanded", () => {
+    it("should update notes settings row in db", async ({ expect }) => {
+      const defaultExpandedAfter: NotesSettings["defaultExpanded"] = false;
+
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      const settingsBefore =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+      expect(settingsBefore?.defaultExpanded).toBe(true);
+
+      await WorkspacesHelper.patch(
+        workspaceId,
+        {
+          settings: {
+            defaultExpanded: defaultExpandedAfter,
+          },
+        },
+        Cookie,
+      );
+
+      const settingsAfter =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      WorkspacesNotesSettingsHelper.expectToMatch(
+        WorkspacesNotesSettingsHelper.createBaseData({
+          defaultExpanded: defaultExpandedAfter,
+        }),
+        settingsAfter,
+      );
+    });
+
+    it("shouldn't overwrite progressBar when patching defaultExpanded only", async () => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      await WorkspacesHelper.patch(
+        workspaceId,
+        {
+          settings: {
+            progressBar: true,
+          },
+        },
+        Cookie,
+      );
+
+      await WorkspacesHelper.patch(
+        workspaceId,
+        {
+          settings: {
+            defaultExpanded: false,
+          },
+        },
+        Cookie,
+      );
+
+      const settingsAfter =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      WorkspacesNotesSettingsHelper.expectToMatch(
+        WorkspacesNotesSettingsHelper.createBaseData({
+          progressBar: true,
+          defaultExpanded: false,
+        }),
+        settingsAfter,
+      );
+    });
+
+    it("should fail with non-boolean defaultExpanded", async ({ expect }) => {
+      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+
+      const settingsBefore =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      const response = await ApiHelper.fetch(
+        WORKSPACES_ENDPOINTS.PATCH(workspaceId),
+        {
+          body: JSON.stringify({
+            settings: {
+              defaultExpanded: "1",
+            },
+          }),
+          headers: {
+            Cookie,
+          },
+          method: "PATCH",
+        },
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe(
+        "Workspace defaultExpanded must be boolean",
+      );
+
+      const settingsAfter =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      expect(settingsAfter).toStrictEqual(settingsBefore);
+    });
+  });
+
   describe("deleteWithoutConfirm", () => {
     it("should update notes settings row in db", async ({ expect }) => {
       const deleteWithoutConfirmAfter: NotesSettings["deleteWithoutConfirm"] = true;

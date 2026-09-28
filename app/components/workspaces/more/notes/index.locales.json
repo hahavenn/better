@@ -1,11 +1,13 @@
 {
   "en": {
     "progress_bar": "Progress bar",
+    "default_expanded": "Show notes expanded by default",
     "delete_without_confirm": "Delete without confirmation",
     "drag_mode": "Drag mode"
   },
   "ru": {
     "progress_bar": "Шкала прогресса",
+    "default_expanded": "Показывать заметки развёрнутыми",
     "delete_without_confirm": "Удалять без подтверждения",
     "drag_mode": "Режим перетаскивания"
   }

@@ -35,6 +35,7 @@ defineRouteMeta({
               name: "My awesome name",
               settings: {
                 progressBar: false,
+                defaultExpanded: true,
                 deleteWithoutConfirm: false,
               },
               tempId: "temp_1",
@@ -131,6 +132,7 @@ defineRouteMeta({
                   name: "My awesome name",
                   settings: {
                     progressBar: false,
+                    defaultExpanded: true,
                     deleteWithoutConfirm: false,
                   },
                   tempId: "temp_1",

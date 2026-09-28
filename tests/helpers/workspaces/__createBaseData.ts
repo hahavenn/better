@@ -14,7 +14,7 @@ import WorkspacesNotesSettingsHelper from "~~/tests/helpers/workspaces/settings/
  * - `description` = generated unique string
  * - `id` = `null`
  * - `name` = generated unique string
- * - `settings` = `{ progressBar: false, deleteWithoutConfirm: false }` (default `notes` workspace settings)
+ * - `settings` = `{ progressBar: false, defaultExpanded: true, deleteWithoutConfirm: false }` (default `notes` workspace settings)
  * - `type` = `"notes"`
  * - `updatedAt` = `"2026-04-26T15:49:30.472Z"`
  * - `values` = `[]`

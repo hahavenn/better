@@ -45,6 +45,7 @@ defineRouteMeta({
               name: "My awesome name",
               settings: {
                 progressBar: false,
+                defaultExpanded: true,
                 deleteWithoutConfirm: false,
               },
               type: "notes",

@@ -5,6 +5,12 @@
   />
 
   <UiCheckbox
+    v-if="isDesktop"
+    v-model="workspaceDefaultExpanded"
+    :label="t('default_expanded')"
+  />
+
+  <UiCheckbox
     v-model="workspaceDeleteWithoutConfirm"
     :label="t('delete_without_confirm')"
   />
@@ -24,9 +30,13 @@ import { useI18n } from "#imports";
 
 import type { NotesSettings } from "~~/shared/types/workspaces/settings/notes.ts";
 
+import useBreakpoints from "~/composables/useBreakpoints.ts";
+
 const { t } = useI18n({
   useScope: "local",
 });
+
+const { isDesktop } = useBreakpoints();
 
 /**
  * `notes` workspace settings
@@ -47,6 +57,22 @@ const workspaceProgressBar = computed<boolean>({
   set: (value) => {
     updateSettings({
       progressBar: value,
+    });
+  },
+});
+
+/**
+ * Notes workspace default-expanded setting
+ *
+ * @description
+ * Desktop-only setting: the checkbox is rendered on desktop only, on mobile
+ * and tablet the setting keeps its stored value untouched
+ */
+const workspaceDefaultExpanded = computed<boolean>({
+  get: () => settingsModel.value?.defaultExpanded ?? true,
+  set: (value) => {
+    updateSettings({
+      defaultExpanded: value,
     });
   },
 });
@@ -75,6 +101,7 @@ const workspaceDeleteWithoutConfirm = computed<boolean>({
 function updateSettings(partial: Partial<NotesSettings>) {
   settingsModel.value = {
     progressBar: settingsModel.value?.progressBar ?? false,
+    defaultExpanded: settingsModel.value?.defaultExpanded ?? true,
     deleteWithoutConfirm: settingsModel.value?.deleteWithoutConfirm ?? false,
     ...partial,
   };

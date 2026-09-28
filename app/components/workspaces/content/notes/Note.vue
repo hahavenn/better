@@ -310,6 +310,22 @@ const completedValuesCount = computed(() =>
 const noteExpandBtnRef = useTemplateRef<HTMLButtonElement>("noteExpandBtnRef");
 
 const isExpandable = computed(() => props.note.values.length > 0);
+
+/**
+ * Full active workspace (notes with their values and settings)
+ *
+ * @description
+ * The full workspace is provided by the workspaces store via
+ * `useActiveWorkspace()`; until it is loaded, the composable returns the
+ * base workspace, which has no `settings`
+ */
+const notesFullWorkspace = computed(() => {
+  const workspace = activeWorkspace.value;
+  return workspace?.type === WORKSPACE_TYPES.NOTES && "settings" in workspace
+    ? workspace
+    : null;
+});
+
 const accordionElRef = useTemplateRef("accordionElRef");
 const {
   expanded: isValuesExpanded,
@@ -319,7 +335,12 @@ const {
   accordionEl: accordionElRef,
   accordionId: `noteValues_${props.note.id}`,
   ariaLabel: t("values_list_label"),
-  expanded: !isMobile.value,
+  // Mobile always starts collapsed; tablet and desktop follow the
+  // workspace's `defaultExpanded` setting (`true` while the full workspace
+  // is not loaded yet — matches the default setting value)
+  expanded: isMobile.value
+    ? false
+    : (notesFullWorkspace.value?.settings.defaultExpanded ?? true),
   expandToggleEl: noteExpandBtnRef,
 });
 
@@ -563,21 +584,6 @@ async function onDragHandleKeydown(event: KeyboardEvent) {
 }
 
 const isDeleteDialogOpen = shallowRef(false);
-
-/**
- * Full active workspace (notes with their values and settings)
- *
- * @description
- * The full workspace is provided by the workspaces store via
- * `useActiveWorkspace()`; until it is loaded, the composable returns the
- * base workspace, which has no `settings`
- */
-const notesFullWorkspace = computed(() => {
-  const workspace = activeWorkspace.value;
-  return workspace?.type === WORKSPACE_TYPES.NOTES && "settings" in workspace
-    ? workspace
-    : null;
-});
 
 /**
  * Do notes and their values get deleted without a confirmation dialog

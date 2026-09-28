@@ -8,6 +8,14 @@
 
   <UiCheckbox
     style="padding: var(--s-3);"
+    v-if="isDesktop"
+    v-model="workspaceDefaultExpanded"
+    :full-width="true"
+    :label="t('default_expanded')"
+  />
+
+  <UiCheckbox
+    style="padding: var(--s-3);"
     v-model="workspaceDeleteWithoutConfirm"
     :full-width="true"
     :label="t('delete_without_confirm')"
@@ -40,6 +48,7 @@ import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
+import useBreakpoints from "~/composables/useBreakpoints.ts";
 
 import useNotesContentState from "../../content/notes/state.js";
 
@@ -51,6 +60,7 @@ const { t } = useI18n({
 
 const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
+const { isDesktop } = useBreakpoints();
 
 /**
  * Notes drag mode (whether the notes' drag handles are shown)
@@ -91,6 +101,24 @@ const workspaceProgressBar = computed<boolean>({
   set: (value) => {
     patchSettings({
       progressBar: value,
+    });
+  },
+});
+
+/**
+ * Notes workspace default-expanded setting
+ *
+ * @description
+ * Desktop-only setting: the checkbox is rendered on desktop only, on mobile
+ * and tablet the setting keeps its stored value untouched. Read from the
+ * active workspace settings; every toggle is saved right away via the
+ * workspaces PATCH endpoint, then the full workspace is re-fetched
+ */
+const workspaceDefaultExpanded = computed<boolean>({
+  get: () => notesFullWorkspace.value?.settings.defaultExpanded ?? true,
+  set: (value) => {
+    patchSettings({
+      defaultExpanded: value,
     });
   },
 });

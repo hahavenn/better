@@ -22,6 +22,7 @@ const createWorkspaceToCreate = (
   name: "Workspace",
   settings: {
     progressBar: false,
+    defaultExpanded: true,
     deleteWithoutConfirm: false,
   },
   type: WORKSPACE_TYPES.NOTES,

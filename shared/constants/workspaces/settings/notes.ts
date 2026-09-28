@@ -8,5 +8,6 @@ import type { NotesSettings } from "~~/shared/types/workspaces/settings/notes.js
  */
 export const DEFAULT_NOTES_SETTINGS: NotesSettings = {
   progressBar: false,
+  defaultExpanded: true,
   deleteWithoutConfirm: false,
 };

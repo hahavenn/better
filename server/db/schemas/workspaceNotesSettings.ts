@@ -29,6 +29,18 @@ export const workspaceNotesSettingsTable = sqliteTable(
     }).notNull(),
 
     /**
+     * Are notes shown expanded by default
+     *
+     * @description
+     * When true, notes' values accordions start expanded (on tablet and
+     * desktop); when false, they start collapsed. Mobile always starts
+     * collapsed regardless of this setting
+     */
+    defaultExpanded: integer({
+      mode: "boolean",
+    }).notNull(),
+
+    /**
      * Does workspace delete notes and their values without a confirmation
      * dialog
      *

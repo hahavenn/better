@@ -16,6 +16,7 @@ const __createBaseToCreate = (
 ): DbNotesSettings =>
   ({
     progressBar: false,
+    defaultExpanded: true,
     deleteWithoutConfirm: false,
     workspaceId: "workspace-id",
     ...overrides,
