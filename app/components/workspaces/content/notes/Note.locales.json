@@ -16,6 +16,7 @@
       "menu": "Note actions",
       "can_be_complete": "Checklist",
       "drag_note": "Drag note",
+      "duplicate_note": "Duplicate note",
       "delete_note": "Delete note"
     },
 
@@ -39,6 +40,7 @@
       "menu": "Действия с заметкой",
       "can_be_complete": "Чек-лист",
       "drag_note": "Перетащить заметку",
+      "duplicate_note": "Дублировать заметку",
       "delete_note": "Удалить заметку"
     },
 

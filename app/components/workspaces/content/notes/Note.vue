@@ -103,6 +103,18 @@
           </UiButton>
 
           <UiButton
+            :aria-label="t('actions.duplicate_note')"
+            :content-align="'left'"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="duplicateNote"
+          >
+            <UiIcon :icon="'copy'" />
+            <span>{{ t("actions.duplicate_note") }}</span>
+          </UiButton>
+
+          <UiButton
             :aria-label="t('actions.delete_note')"
             :content-align="'left'"
             :no-background="true"
@@ -573,6 +585,25 @@ async function onDragHandleKeydown(event: KeyboardEvent) {
 
   await nextTick();
   dragHandleRef.value?.focus();
+}
+
+/**
+ * Duplicate the note and re-fetch the full workspace
+ *
+ * @description
+ * The dropdown is closed right away — the notes list grows after the
+ * refresh, the menu is no longer needed
+ */
+async function duplicateNote() {
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId) {
+    return;
+  }
+
+  noteDropdownRef.value?.toggle();
+
+  await notesStore.duplicate(workspaceId, props.note.id);
+  await refreshInject?.();
 }
 
 const isDeleteDialogOpen = shallowRef(false);

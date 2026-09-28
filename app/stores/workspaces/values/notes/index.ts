@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 
 import type { NotesCreateResponse } from "~~/shared/apiResponses/workspaces/values/notes/create.js";
+import type { NotesDuplicateResponse } from "~~/shared/apiResponses/workspaces/values/notes/duplicate.js";
 import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 import type {
   NoteBase,
@@ -42,6 +43,18 @@ const useNotesStore = defineStore("notes", () => {
   }
 
   /**
+   * Duplicate note by id in the same workspace
+   */
+  function duplicate(workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) {
+    return safeFetch<NotesDuplicateResponse>(
+      NOTES_ENDPOINTS.DUPLICATE(workspaceId, noteId),
+      {
+        method: "POST",
+      },
+    );
+  }
+
+  /**
    * Delete note by id with all related note's data
    */
   function remove(workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) {
@@ -52,6 +65,7 @@ const useNotesStore = defineStore("notes", () => {
 
   return {
     create,
+    duplicate,
     remove,
     update,
   };

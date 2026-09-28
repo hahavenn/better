@@ -10,6 +10,8 @@ export const NOTES_ENDPOINTS = {
     `${notesApiPrefix}/${workspaceId}/notes`,
   DELETE: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
     `${notesApiPrefix}/${workspaceId}/notes/${noteId}`,
+  DUPLICATE: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
+    `${notesApiPrefix}/${workspaceId}/notes/${noteId}/duplicate`,
   PATCH: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
     `${notesApiPrefix}/${workspaceId}/notes/${noteId}`,
 } as const;

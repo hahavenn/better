@@ -4,6 +4,7 @@ import __getById from "./__getById.js";
 import __getByWorkspaceId from "./__getByWorkspaceId.js";
 import __runCreateMultipleWithNotesValuesTransaction from "./__runCreateMultipleWithNotesValuesTransaction.js";
 import __runDeleteByWorkspaceIdTransaction from "./__runDeleteByWorkspaceIdTransaction.js";
+import __runSetAfterIdByIdTransaction from "./__runSetAfterIdByIdTransaction.js";
 import __runTouchByIdsTransaction from "./__runTouchByIdsTransaction.js";
 import __updateById from "./__updateById.js";
 
@@ -15,6 +16,7 @@ const NotesRepository = {
   runCreateMultipleWithNotesValuesTransaction:
     __runCreateMultipleWithNotesValuesTransaction,
   runDeleteByWorkspaceIdTransaction: __runDeleteByWorkspaceIdTransaction,
+  runSetAfterIdByIdTransaction: __runSetAfterIdByIdTransaction,
   runTouchByIdsTransaction: __runTouchByIdsTransaction,
   updateById: __updateById,
 };
