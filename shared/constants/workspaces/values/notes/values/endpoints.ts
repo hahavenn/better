@@ -15,6 +15,12 @@ export const NOTES_VALUES_ENDPOINTS = {
     noteValueId: NoteValueBase["id"],
   ) =>
     `${notesValuesApiPrefix}/${workspaceId}/notes/${noteId}/notes-values/${noteValueId}`,
+  DUPLICATE: (
+    workspaceId: WorkspaceBase["id"],
+    noteId: NoteBase["id"],
+    noteValueId: NoteValueBase["id"],
+  ) =>
+    `${notesValuesApiPrefix}/${workspaceId}/notes/${noteId}/notes-values/${noteValueId}/duplicate`,
   PATCH: (
     workspaceId: WorkspaceBase["id"],
     noteId: NoteBase["id"],

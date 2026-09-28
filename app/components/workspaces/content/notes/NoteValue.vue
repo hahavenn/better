@@ -80,6 +80,18 @@
       </UiButton>
 
       <UiButton
+        :aria-label="t('actions.duplicate_value')"
+        :content-align="'left'"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="duplicateNoteValue"
+      >
+        <UiIcon :icon="'copy'" />
+        <span>{{ t("actions.duplicate_value") }}</span>
+      </UiButton>
+
+      <UiButton
         :aria-label="t('actions.delete_value')"
         :content-align="'left'"
         :no-background="true"
@@ -158,6 +170,12 @@ const emit = defineEmits<{
    * accordion content, so the parent has to recalculate its height
    */
   editStart: [];
+
+  /**
+   * The note value was duplicated — the values list grew, so the parent
+   * has to recalculate the note's accordion height
+   */
+  duplicated: [];
 
   /**
    * The note value was deleted — the values list shrank, so the parent
@@ -251,6 +269,31 @@ function startEditing() {
 function editValue() {
   noteDropdownRef.value?.toggle();
   startEditing();
+}
+
+/**
+ * Duplicate the note value and re-fetch the full workspace
+ *
+ * @description
+ * The dropdown is closed right away — the values list grows after the
+ * refresh, the menu is no longer needed
+ */
+async function duplicateNoteValue() {
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId) {
+    return;
+  }
+
+  noteDropdownRef.value?.toggle();
+
+  await notesValuesStore.duplicate(
+    workspaceId,
+    props.noteId,
+    props.noteValue.id,
+  );
+  await refreshInject?.();
+
+  emit("duplicated");
 }
 
 const noteDropdownRef =

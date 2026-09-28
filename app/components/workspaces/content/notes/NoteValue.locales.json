@@ -5,6 +5,7 @@
     "actions": {
       "menu": "Note value actions",
       "edit_value": "Edit",
+      "duplicate_value": "Duplicate",
       "delete_value": "Delete"
     },
 
@@ -17,6 +18,7 @@
     "actions": {
       "menu": "Действия со значением заметки",
       "edit_value": "Изменить",
+      "duplicate_value": "Дублировать",
       "delete_value": "Удалить"
     },
 

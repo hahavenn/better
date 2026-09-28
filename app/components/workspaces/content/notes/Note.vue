@@ -138,6 +138,7 @@
           :note-id="props.note.id"
           :note-value="noteValue"
           :palette="palette"
+          @duplicated="recalculateAccordionHeight"
           @edit-start="recalculateAccordionHeight"
           @removed="recalculateAccordionHeight"
         />
