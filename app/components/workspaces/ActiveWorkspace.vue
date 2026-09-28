@@ -92,6 +92,8 @@
             @toggle="onPinnedToggle($event); moreDropdownRef?.toggle();"
           />
 
+          <UiDivider :thickness="'--s-1'" />
+
           <component :is="moreComponent" />
         </UiDropdown>
 
