@@ -7,9 +7,9 @@
   />
 
   <UiCheckbox
-    style="padding: var(--s-3);"
     v-if="isDesktop"
-    v-model="workspaceDefaultExpanded"
+    style="padding: var(--s-3);"
+    v-model="workspaceCollapseOnOpen"
     :full-width="true"
     :label="t('default_expanded')"
   />
@@ -96,19 +96,21 @@ const workspaceProgressBar = computed<boolean>({
 });
 
 /**
- * Notes workspace default-expanded setting
+ * Notes workspace collapse-notes-on-open setting
  *
  * @description
+ * Inverted view of the workspace's `defaultExpanded` setting: the checkbox
+ * checked means collapsed (false), unchecked means expanded (true).
  * Desktop-only setting: the checkbox is rendered on desktop only, on mobile
- * and tablet the setting keeps its stored value untouched. Read from the
- * active workspace settings; every toggle is saved right away via the
- * workspaces PATCH endpoint, then the full workspace is re-fetched
+ * and tablet the setting keeps its stored value untouched. Every toggle is
+ * saved right away via the workspaces PATCH endpoint, then the full
+ * workspace is re-fetched
  */
-const workspaceDefaultExpanded = computed<boolean>({
-  get: () => notesFullWorkspace.value?.settings.defaultExpanded ?? true,
+const workspaceCollapseOnOpen = computed<boolean>({
+  get: () => !(notesFullWorkspace.value?.settings.defaultExpanded ?? true),
   set: (value) => {
     patchSettings({
-      defaultExpanded: value,
+      defaultExpanded: !value,
     });
   },
 });

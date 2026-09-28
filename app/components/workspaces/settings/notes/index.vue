@@ -6,7 +6,7 @@
 
   <UiCheckbox
     v-if="isDesktop"
-    v-model="workspaceDefaultExpanded"
+    v-model="workspaceCollapseOnOpen"
     :label="t('default_expanded')"
   />
 
@@ -62,17 +62,19 @@ const workspaceProgressBar = computed<boolean>({
 });
 
 /**
- * Notes workspace default-expanded setting
+ * Notes workspace collapse-notes-on-open setting
  *
  * @description
+ * Inverted view of the workspace's `defaultExpanded` setting: the checkbox
+ * checked means collapsed (false), unchecked means expanded (true).
  * Desktop-only setting: the checkbox is rendered on desktop only, on mobile
  * and tablet the setting keeps its stored value untouched
  */
-const workspaceDefaultExpanded = computed<boolean>({
-  get: () => settingsModel.value?.defaultExpanded ?? true,
+const workspaceCollapseOnOpen = computed<boolean>({
+  get: () => !(settingsModel.value?.defaultExpanded ?? true),
   set: (value) => {
     updateSettings({
-      defaultExpanded: value,
+      defaultExpanded: !value,
     });
   },
 });
