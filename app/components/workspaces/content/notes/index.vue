@@ -74,7 +74,7 @@ const workspacesStore = useWorkspacesStore();
 const notesStore = useNotesStore();
 const activeWorkspace = useActiveWorkspace();
 
-const { isNoteAdding } = useNotesContentState();
+const { isNoteAdding, isNoteDragging } = useNotesContentState();
 
 const notesHeadingId = computed(() => `notes_${activeWorkspace.value?.id}`);
 
@@ -139,8 +139,10 @@ onMounted(refresh);
 watch(
   () => activeWorkspace.value?.id,
   () => {
-    // The "add note" mode belongs to the previous workspace — reset it
+    // The "add note" and "drag" modes belong to the previous workspace —
+    // reset them
     isNoteAdding.value = false;
+    isNoteDragging.value = false;
     refresh();
   },
 );

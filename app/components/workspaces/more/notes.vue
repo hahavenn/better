@@ -12,6 +12,13 @@
     :full-width="true"
     :label="t('delete_without_confirm')"
   />
+
+  <UiCheckbox
+    style="padding: var(--s-3);"
+    v-model="isNoteDragging"
+    :full-width="true"
+    :label="t('drag_mode')"
+  />
 </template>
 
 <i18n
@@ -34,6 +41,8 @@ import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 
+import useNotesContentState from "../content/notes/state.js";
+
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 
 const { t } = useI18n({
@@ -42,6 +51,17 @@ const { t } = useI18n({
 
 const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
+
+/**
+ * Notes drag mode (whether the notes' drag handles are shown)
+ *
+ * @description
+ * Pure UI state shared with the notes content — toggled here via the
+ * checkbox, consumed by the note cards to show/hide their drag handles.
+ * Never persisted: the mode belongs to the current session only and is
+ * reset on workspace change
+ */
+const { isNoteDragging } = useNotesContentState();
 
 /**
  * Full active workspace (notes with their values and settings)
