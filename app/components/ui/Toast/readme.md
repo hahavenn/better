@@ -1,0 +1,89 @@
+# Toast ui components
+
+Toast notifications of four types (`success`, `info`, `warning`, `error`).
+
+- [Usage](#usage)
+- [Showing a toast](#showing-a-toast)
+- [Props](#props)
+- [Events](#events)
+- [Behavior](#behavior)
+- [Accessibility](#accessibility)
+- [Animation](#animation)
+
+## Usage
+
+Mount the host once, e.g. in `app/app.vue` — it renders the toast queue
+teleported to `body`:
+
+```html
+<UiToastHost />
+```
+
+Show toasts from anywhere with the `useToast` composable (a stateless wrapper
+over the toasts store):
+
+```typescript
+import useToast from "~/composables/useToast.ts";
+
+const { show, dismiss } = useToast();
+
+const toast = show({
+  type: "success",
+  description: "Your changes have been saved.",
+});
+
+// Dismiss ahead of the auto-dismiss delay
+dismiss(toast.id);
+```
+
+## Showing a toast
+
+- `type` — `success` | `info` | `warning` | `error`; it defines the solid
+  background (`--toast-<type>-bg`), the leading icon and the ARIA role
+- `description` — the toast text
+- `title?` — optional title; when it is not passed the host falls back to the
+  localized type name (`toasts.success`, `toasts.info`, ...)
+- `duration?` — auto-dismiss delay in milliseconds (default `5000`); see
+  [Behavior](#behavior)
+
+## Props
+
+`UiToast` (rendered by the host, not usually used directly):
+
+- `type: ToastType` — toast type
+- `title: string | null` — toast title, hidden when `null`
+- `description: string` — toast text
+- `duration: number` — auto-dismiss delay in milliseconds
+
+For prop types please see [types.ts](./types.ts).
+
+## Events
+
+- `close` — emitted by `UiToast` when the close button is clicked or the
+  auto-dismiss delay elapses; the host removes the toast from the queue
+
+## Behavior
+
+- At most **3 toasts** are rendered at once; the rest wait in the store queue
+  and appear as the visible ones are dismissed
+- Each toast auto-dismisses after its `duration`; the countdown is **paused**
+  while the toast is hovered or focused and resumes from the remaining time
+  when the interaction ends
+- Only the close button is available — toasts carry no action buttons
+- Positioning: bottom-right on desktop, bottom-center on mobile and tablet
+
+## Accessibility
+
+- Errors use `role="alert"` (interrupts), the other types use `role="status"`
+  (announced politely)
+- The close button is an icon-only control with an accessible name
+  (`toasts.close` from the global locale files)
+- The countdown pause covers both hover and keyboard focus, so a toast does not
+  disappear while the user is interacting with it
+
+## Animation
+
+Toasts fade in and out with a slight downward shift, using the
+`--transition__toast` token; the move transition animates the remaining toasts
+as the queue shifts. All animations are disabled under
+`prefers-reduced-motion: reduce`.

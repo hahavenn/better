@@ -48,9 +48,10 @@ Project docs (run with `npm run dev`) are available at `http://localhost:3001/do
 
 - `app/assets/main.css` — single entry point, registered in `nuxt.config.ts` (`css: ["~/assets/main.css"]`). It `@import`s all token files (`transitions/index.css`, `sizes/index.css`, `colors/_.css`, `text/index.css`) and holds global styles: base typography (font size/line-height driven by `--fs`), root layout for `#__better` (the root id set via `nuxt.config.ts` `app.rootAttrs`), the `.a11y_visible` utility (element visible only in a11y tree), and z-index / header-size variables.
 - `app/assets/colors/` — color tokens, each defined with light values and overridden inside `@media (prefers-color-scheme: dark)` (dark mode relies on `prefers-color-scheme`, not a manual class):
-  - `colors/_.css` — entry point of the folder, imports `palettes.css` and `status.css`
+  - `colors/_.css` — entry point of the folder, imports `palettes.css`, `status.css` and `toast.css`
   - `colors/palettes.css` — palettes named `--plt-<palette>-<role>-<state>`: palettes are `red`, `vermilion`, `orange`, `amber`, `yellow`, `chartreuse`, `green`, `lime`, `cyan`, `azure`, `blue`, `indigo`, `violet`, `magenta`, `neutral`; roles are `border`, `bg`, `text`, `icon`; states are `default`, `hover`, `active`, `focus`, `disabled` (e.g. `--plt-neutral-bg-hover`). `--plt-<palette>-icon-default` references the palette's `text-default`
   - `colors/status.css` — semantic status colors `--status-error`, `--status-warning`, `--status-success`
+  - `colors/toast.css` — toast notification backgrounds `--toast-<type>-bg` (`success`, `info`, `warning`, `error`), with dark-scheme overrides
 - `app/assets/sizes/` — spacing scale `--s-<n>` (rem values with px equivalents as comments, e.g. `--s-8: 1rem`), plus `outline.css` (`--outline-1`) and `borderRadius.css` (`--br-1`)
 - `app/assets/text/` — typography: heading sizes (h1–h6, `--fs` per level with narrow-screen media queries), `.text_small`, `.text_link`
 - `app/assets/transitions/` — transition tokens (e.g. `--transition__0`)
@@ -187,6 +188,14 @@ All components and HTML markup must be built with accessibility in mind:
   - `app/components/ui/Dialog/UiDialog.vue` — modal primitive: `v-model`, `Teleport` to `body`, `role` (`dialog` / `alertdialog`), `Esc` and overlay click to close, focus trap, focus restore on close. The content is provided via the default slot; `aria-labelledby` / `aria-describedby` are wired through the ids provided by the component (`UiDialogTitleIdKey` / `UiDialogDescriptionIdKey` from `app/components/ui/Dialog/provideInject.ts`)
   - `app/components/ui/ConfirmDialog/UiConfirmDialog.vue` — wrapper over `UiDialog` for confirmations: `title`, `description`, `confirmLabel`, `cancelLabel`, `danger` (red palette for destructive actions). Emits `confirm` (the dialog stays open — close it via the model after the action finishes) and `cancel`
 - Use `UiConfirmDialog` for destructive / irreversible actions so the user explicitly confirms them
+
+### Toasts (notifications)
+
+- Toast state lives in the Pinia store `app/stores/toasts/` (`useToastsStore`): it holds the queue, generates ids and resolves the default `duration` (5000 ms). Show and dismiss toasts through the stateless `useToast` composable (`app/composables/useToast.ts`) — never keep toast state in a component or composable
+- `UiToastHost` (`app/components/ui/Toast/UiToastHost.vue`) is mounted once in `app/app.vue`; it renders at most **3** toasts at a time (the rest wait in the store queue), teleports to `body`, positions itself bottom-right on desktop and bottom-center on mobile/tablet, and animates enter/leave/move
+- `UiToast` (`app/components/ui/Toast/UiToast.vue`) is the toast card: a solid background per type (its own `--toast-<type>-bg` colors), neutral-palette icon and text, a leading type icon, title + description and an icon-only `close` button. It auto-dismisses after its `duration` and pauses the countdown on hover/focus (resuming from the remaining time)
+- Toast types are `success` | `info` | `warning` | `error`; the type picks the background (`--toast-<type>-bg`), the icon and the ARIA role (`alert` for errors, `status` otherwise). The title falls back to the global `toasts.<type>` locale key, the close button is labelled with `toasts.close`
+- The toast layer uses `--z-toast` (above `--z-dialog`) and the `--transition__toast` token; the animation is disabled under `prefers-reduced-motion: reduce`
 
 ## Testing
 

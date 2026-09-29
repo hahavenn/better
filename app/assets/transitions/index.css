@@ -1,3 +1,5 @@
 :root {
   --transition__0: all 0.1s;
+
+  --transition__toast: opacity 0.2s ease, transform 0.2s ease;
 }

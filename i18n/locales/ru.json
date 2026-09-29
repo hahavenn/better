@@ -33,6 +33,14 @@
     "max_length": "Максимальная длина — {maxLength} символов"
   },
 
+  "toasts": {
+    "success": "Успех",
+    "info": "Информация",
+    "warning": "Предупреждение",
+    "error": "Ошибка",
+    "close": "Закрыть уведомление"
+  },
+
   "editableField": {
     "save_confirm_title": "Сохранить изменения",
     "save_confirm_description": "Вы хотите сохранить редактирование {entity}?",

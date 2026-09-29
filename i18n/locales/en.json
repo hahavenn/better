@@ -33,6 +33,14 @@
     "max_length": "Maximum length is {maxLength} characters"
   },
 
+  "toasts": {
+    "success": "Success",
+    "info": "Info",
+    "warning": "Warning",
+    "error": "Error",
+    "close": "Close notification"
+  },
+
   "editableField": {
     "save_confirm_title": "Save changes",
     "save_confirm_description": "Do you want to save the changes to the {entity}?",

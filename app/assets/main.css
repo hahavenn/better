@@ -87,6 +87,7 @@ body.fullscreen-mode {
 :root {
   --z-header: 1;
   --z-dialog: 2;
+  --z-toast: 3;
 }
 
 :root {
