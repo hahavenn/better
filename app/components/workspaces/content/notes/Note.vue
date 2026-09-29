@@ -215,6 +215,7 @@
           name: props.note.name ?? t('untitled'),
         })
       "
+      :is-loading="isDeleting"
       :title="t('delete_confirm_title')"
       @confirm="deleteNote"
     />
@@ -593,6 +594,15 @@ async function duplicateNote() {
 }
 
 const isDeleteDialogOpen = shallowRef(false);
+/**
+ * Whether the note deletion request is in flight
+ *
+ * @description
+ * Puts the delete dialog into the loading state (loader on the confirm button,
+ * closing blocked) and blocks repeated confirmations until the delete +
+ * refetch round trip is finished
+ */
+const isDeleting = shallowRef(false);
 
 /**
  * Do notes and their values get deleted without a confirmation dialog
@@ -606,17 +616,21 @@ const isDeleteWithoutConfirm = computed(
  *
  * @description
  * The dialog stays open until the deletion finishes (see UiConfirmDialog),
- * then closes via the model
+ * then closes via the model. A repeated confirmation cannot start a second
+ * deletion while the first one is still running
  */
 async function deleteNote() {
   const workspaceId = activeWorkspace.value?.id;
-  if (!workspaceId) {
+  if (!workspaceId || isDeleting.value) {
     return;
   }
+
+  isDeleting.value = true;
 
   await notesStore.remove(workspaceId, props.note.id);
   await refreshInject?.();
 
+  isDeleting.value = false;
   isDeleteDialogOpen.value = false;
 }
 
