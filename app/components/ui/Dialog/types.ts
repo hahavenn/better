@@ -17,5 +17,5 @@ export type UiDialogProps = {
    * Blocks closing the dialog (`Esc`, overlay click) so the pending operation
    * stays on screen, and exposes the state to assistive techs via `aria-busy`
    */
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 };

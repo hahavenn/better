@@ -23,7 +23,7 @@ export type UiConfirmDialogProps = {
    * Shows the loader on the confirm button, disables the cancel button and
    * blocks closing the dialog until the action is finished
    */
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 
   /**
    * Palette of the confirm button

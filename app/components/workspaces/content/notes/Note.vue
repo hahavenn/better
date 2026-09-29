@@ -33,8 +33,10 @@
       }"
     >
       <UiEditableField
+        v-model:save-dialog-open="isNameSaveDialogOpen"
         ref="nameFieldRef"
         :entity-label="t('name_entity')"
+        :is-loading="isNameSaving"
         :value="props.note.name"
         @save="onNameSave"
       >
@@ -501,24 +503,46 @@ const noteCanBeComplete = computed<boolean>({
 });
 
 /**
+ * Visibility of the note name save confirmation dialog
+ *
+ * @description
+ * The dialog is owned by this component: a confirmed save only emits `save`
+ * from `UiEditableField`, and the dialog is closed here once the request is
+ * finished (see `onNameSave`)
+ */
+const isNameSaveDialogOpen = shallowRef(false);
+
+/**
+ * Whether the note name save request is in flight
+ */
+const isNameSaving = shallowRef(false);
+
+/**
  * Update the note name and re-fetch the full workspace
  *
  * @description
  * An empty value clears the name (`null` — the note becomes untitled),
- * following the workspace fields behavior
+ * following the workspace fields behavior. The save confirmation dialog is
+ * closed at the end in every case — the field keeps it open (and stays in the
+ * edit mode) until this handler finishes
  *
  * @param value - New (already trimmed) name value
  */
 async function onNameSave(value: string) {
   const workspaceId = activeWorkspace.value?.id;
-  if (!workspaceId) {
-    return;
+
+  if (workspaceId && !isNameSaving.value) {
+    isNameSaving.value = true;
+
+    await notesStore.update(workspaceId, props.note.id, {
+      name: value.length > 0 ? value : null,
+    });
+    await refreshInject?.();
+
+    isNameSaving.value = false;
   }
 
-  await notesStore.update(workspaceId, props.note.id, {
-    name: value.length > 0 ? value : null,
-  });
-  await refreshInject?.();
+  isNameSaveDialogOpen.value = false;
 }
 
 /**

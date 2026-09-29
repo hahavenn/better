@@ -8,8 +8,10 @@
     <header>
       <UiEditableField
         v-if="activeWorkspace?.name || isNameEditing"
+        v-model:save-dialog-open="isNameSaveDialogOpen"
         ref="nameFieldRef"
         :entity-label="$t('workspaces.entities.name')"
+        :is-loading="isFieldSaving"
         :value="activeWorkspace?.name ?? null"
         @save="(value) => onFieldSave('name', value)"
       >
@@ -133,8 +135,10 @@
 
     <UiEditableField
       v-if="activeWorkspace?.description || isDescriptionEditing"
+      v-model:save-dialog-open="isDescriptionSaveDialogOpen"
       ref="descriptionFieldRef"
       :entity-label="$t('workspaces.entities.description')"
+      :is-loading="isFieldSaving"
       :value="activeWorkspace?.description ?? null"
       @save="(value) => onFieldSave('description', value)"
     >
@@ -232,6 +236,26 @@ const moreDropdownRef =
  */
 const isNameEditing = shallowRef(false);
 const isDescriptionEditing = shallowRef(false);
+
+/**
+ * Visibility of the fields' save confirmation dialogs
+ *
+ * @description
+ * The dialogs are owned by this component: a confirmed save only emits `save`
+ * from `UiEditableField`, and the dialog is closed here once the request is
+ * finished (see `onFieldSave`)
+ */
+const isNameSaveDialogOpen = shallowRef(false);
+const isDescriptionSaveDialogOpen = shallowRef(false);
+
+/**
+ * Whether the workspace name / description save request is in flight
+ *
+ * @description
+ * The save dialogs are modal, so only one field can be saving at a time —
+ * a single flag drives the loader of both
+ */
+const isFieldSaving = shallowRef(false);
 
 /**
  * Render the name field (if not rendered yet) and start its edit mode
@@ -419,29 +443,40 @@ async function duplicateWorkspace() {
  *
  * @description
  * An empty value clears the field (`null`). `fetch` also updates the active
- * workspace, so no manual focus / activation handling is needed here
+ * workspace, so no manual focus / activation handling is needed here.
+ *
+ * The save confirmation dialog is closed at the end in every case — the field
+ * keeps it open (and stays in the edit mode) until this handler finishes, so
+ * it never shows stale data while the request is in flight
  *
  * @param entity - Field of the workspace to update
  * @param value - New (already trimmed) field value
  */
 async function onFieldSave(entity: "name" | "description", value: string) {
   const workspaceId = activeWorkspace.value?.id;
-  if (!workspaceId) {
-    return;
+  const isDialogOpen =
+    entity === "name" ? isNameSaveDialogOpen : isDescriptionSaveDialogOpen;
+
+  if (workspaceId && !isFieldSaving.value) {
+    isFieldSaving.value = true;
+
+    const toUpdate: WorkspaceDataToUpdate =
+      entity === "name"
+        ? {
+            name: value.length > 0 ? value : null,
+          }
+        : {
+            description: value.length > 0 ? value : null,
+          };
+
+    await workspacesStore.update(workspaceId, toUpdate);
+    await workspacesStore.fetch();
+    await workspacesStore.fetchFull(workspaceId);
+
+    isFieldSaving.value = false;
   }
 
-  const toUpdate: WorkspaceDataToUpdate =
-    entity === "name"
-      ? {
-          name: value.length > 0 ? value : null,
-        }
-      : {
-          description: value.length > 0 ? value : null,
-        };
-
-  await workspacesStore.update(workspaceId, toUpdate);
-  await workspacesStore.fetch();
-  await workspacesStore.fetchFull(workspaceId);
+  isDialogOpen.value = false;
 
   // The edit mode is resolved — the field no longer needs the edit flag
   if (entity === "name") {

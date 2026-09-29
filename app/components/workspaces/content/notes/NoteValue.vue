@@ -24,11 +24,12 @@
     <UiEditableField
       class="value_field"
       ref="valueFieldRef"
+      :confirm-delete="false"
       :confirm-save="false"
       :entity-label="t('value_entity')"
       :offer-delete-on-empty="true"
       :value="props.noteValue.value"
-      @delete="deleteNoteValueHandler"
+      @delete="requestDeleteNoteValue"
       @edit-start="onEditStart"
       @save="onValueSave"
     >
@@ -341,22 +342,34 @@ async function deleteNoteValue() {
 }
 
 /**
- * Delete the note value — right away or via the confirmation dialog,
- * depending on the workspace's `deleteWithoutConfirm` setting
+ * Request the deletion of the value — right away or via the confirmation
+ * dialog, depending on the workspace's `deleteWithoutConfirm` setting
  *
  * @description
- * The dropdown is closed right away — otherwise it would remain open behind
- * the dialog after the latter is dismissed. The delete-on-empty path from
- * `UiEditableField` follows the same behavior
+ * Shared by the dropdown option and the Backspace request of the editable
+ * field (the field itself does not confirm the deletion, see `confirmDelete`
+ * on `UiEditableField`) — so the user is never asked to confirm twice
  */
-function deleteNoteValueHandler() {
+function requestDeleteNoteValue() {
   if (isDeleteWithoutConfirm.value) {
     deleteNoteValue();
+
     return;
   }
 
-  noteDropdownRef.value?.toggle();
   isDeleteDialogOpen.value = true;
+}
+
+/**
+ * Delete the note value via the dropdown option
+ *
+ * @description
+ * The dropdown is closed right away — otherwise it would remain open behind
+ * the dialog after the latter is dismissed
+ */
+function deleteNoteValueHandler() {
+  noteDropdownRef.value?.toggle();
+  requestDeleteNoteValue();
 }
 
 watch(
