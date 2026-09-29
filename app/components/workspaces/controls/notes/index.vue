@@ -1,11 +1,11 @@
 <template>
   <UiButton
     :aria-label="isMobile ? t('add_note') : undefined"
+    :icon="{ icon: 'add' }"
     :no-background="true"
     :square="isMobile"
     @click="toggleAddNote"
   >
-    <UiIcon :icon="'add'" />
     <span v-if="!isMobile">
       {{ t("add_note") }}
     </span>
@@ -28,7 +28,6 @@ import useBreakpoints from "~/composables/useBreakpoints.ts";
 import useNotesContentState from "../../content/notes/state.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
-import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const { t } = useI18n({
   useScope: "local",

@@ -98,6 +98,7 @@ When a type is needed by the client in any way, it belongs in `shared/types/` �
   - success — `{ ok: true, data }` where `data` is the response body (`undefined` by default for endpoints that return no body, e.g. 204 — pass the expected type explicitly via `safeFetch<SomeResponse>(...)`)
   - failure — `{ ok: false, error: { code, message } }` where `code` is a numeric HTTP status (`0` when unavailable, e.g. network failure) and `message` is `null` when the error has no meaningful message
 - Handle both branches explicitly (`if (result.ok) { ... } else { ... }`) instead of wrapping calls in `try`/`catch`.
+- A control that triggers an API request and stays on screen while it runs must report the in-flight state: a `UiButton` (or a component wrapping it) rendering the request switches to `isLoading` — spinner, native `disabled`, `wait` cursor, `aria-busy` (see `app/components/ui/Button/readme.md`) — and its handler exits early while a request is already in flight, so a repeated click cannot start a second one. The exception is requests the user does not wait for (debounced autosave, background refetch), where a loader would only flicker
 
 ## Imports
 

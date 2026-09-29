@@ -4,10 +4,9 @@
       style="width: auto; "
       :aria-expanded="false"
       :aria-label="$t('workspaces.actions.create')"
+      :icon="{ icon: 'add' }"
       @click="emit('create')"
     >
-      <UiIcon :icon="'add'" />
-
       {{ $t("action.create") }}
     </UiButton>
   </div>

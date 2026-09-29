@@ -47,6 +47,7 @@
       style="margin-top: var(--s-5)"
       :aria-label="$t('action.create')"
       :disabled="!(isNameValid && isDescriptionValid)"
+      :is-loading="isCreating"
       @click="handler"
     >
       {{ $t("action.create") }}
@@ -144,8 +145,20 @@ const isFormCorrect = computed(
  * select) stay highlighted until they become correct
  */
 const isCreateAttempted = shallowRef(false);
+/**
+ * Whether the workspace creation request is in flight
+ *
+ * @description
+ * Puts the submit button into the loader state and blocks repeated submits
+ * until the create + refetch round trip is finished
+ */
+const isCreating = shallowRef(false);
 
 async function handler() {
+  if (isCreating.value) {
+    return;
+  }
+
   if (!isFormCorrect.value) {
     isCreateAttempted.value = true;
     return;
@@ -161,6 +174,8 @@ async function handler() {
   ) {
     return;
   }
+
+  isCreating.value = true;
 
   const createResponse = await workspaceStore.create([
     {
@@ -181,6 +196,8 @@ async function handler() {
     },
   ]);
   const fetchResponse = await workspaceStore.fetch();
+
+  isCreating.value = false;
 
   if (createResponse.ok && createResponse.data.success[0] && fetchResponse.ok) {
     activeWorkspaceStore.setActive(createResponse.data.success[0].id);

@@ -31,27 +31,26 @@
             <UiButton
               :aria-expanded="open"
               :aria-label="$t('workspaces.actions.menu')"
+              :icon="{ icon: 'more' }"
               :no-background="true"
               :square="true"
               @click="toggle"
-            >
-              <UiIcon :icon="'more'" />
-            </UiButton>
+            />
           </template>
 
           <UiButton
             :aria-label="
-                activeWorkspace?.name
-                  ? $t('workspaces.actions.edit_name')
-                  : $t('workspaces.actions.add_name')
-              "
+              activeWorkspace?.name
+                ? $t('workspaces.actions.edit_name')
+                : $t('workspaces.actions.add_name')
+            "
             :content-align="'left'"
+            :icon="{ icon: activeWorkspace?.name ? 'edit' : 'add' }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
             @click="editName(); moreDropdownRef?.toggle();"
           >
-            <UiIcon :icon="activeWorkspace?.name ? 'edit' : 'add'" />
             <span>
               {{
                 activeWorkspace?.name
@@ -63,17 +62,17 @@
 
           <UiButton
             :aria-label="
-                activeWorkspace?.description
-                  ? $t('workspaces.actions.edit_description')
-                  : $t('workspaces.actions.add_description')
-              "
+              activeWorkspace?.description
+                ? $t('workspaces.actions.edit_description')
+                : $t('workspaces.actions.add_description')
+            "
             :content-align="'left'"
+            :icon="{ icon: activeWorkspace?.description ? 'edit' : 'add' }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
             @click="editDescription(); moreDropdownRef?.toggle();"
           >
-            <UiIcon :icon="activeWorkspace?.description ?'edit' :'add'" />
             <span>
               {{
                 activeWorkspace?.description
@@ -86,12 +85,12 @@
           <UiButton
             :aria-label="$t('workspaces.actions.duplicate')"
             :content-align="'left'"
+            :icon="{ icon: 'copy' }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
             @click="duplicateWorkspace(); moreDropdownRef?.toggle();"
           >
-            <UiIcon :icon="'copy'" />
             <span>
               {{ $t("workspaces.actions.duplicate") }}
             </span>
@@ -125,14 +124,10 @@
               name: activeWorkspace?.name ?? $t('workspaces.untitled'),
             })
           "
+          :icon="{ icon: 'delete', palette: 'red' }"
           :no-background="true"
           @click="isDeleteDialogOpen = true"
-        >
-          <UiIcon
-            :icon="'delete'"
-            :palette="'red'"
-          />
-        </UiButton>
+        />
       </div>
     </header>
 
@@ -199,7 +194,6 @@ import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
-import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();

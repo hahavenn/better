@@ -18,18 +18,13 @@
         ref="dragHandleRef"
         :aria-describedby="noteReorderHintId"
         :aria-label="t('actions.drag_note')"
+        :icon="{ icon: 'drag_indicator', palette: palette, rotateTurn: 0.25 }"
         :no-background="true"
         :no-border="true"
         @dragend="notesDnd?.onDragend"
         @dragstart="notesDnd?.onDragstart(props.note.id, $event)"
         @keydown="onDragHandleKeydown"
-      >
-        <UiIcon
-          :icon="'drag_indicator'"
-          :palette="palette"
-          :rotate-turn="0.25"
-        />
-      </UiButton>
+      />
     </template>
 
     <header
@@ -64,26 +59,22 @@
             <UiButton
               :aria-expanded="open"
               :aria-label="t('actions.menu')"
+              :icon="{ icon: 'more', palette: palette }"
               :no-background="true"
               :no-border="true"
               :square="true"
               @click="toggle"
-            >
-              <UiIcon
-                :icon="'more'"
-                :palette="palette"
-              />
-            </UiButton>
+            />
           </template>
 
           <UiButton
             :content-align="'left'"
+            :icon="{ icon: props.note.name ? 'edit' : 'add' }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
             @click="editName(); noteDropdownRef?.toggle();"
           >
-            <UiIcon :icon=" props.note.name ?'edit' : 'add'" />
             <span>
               {{
                 props.note.name ? t("actions.edit_name") : t("actions.add_name")
@@ -93,39 +84,36 @@
 
           <UiButton
             :content-align="'left'"
+            :icon="{ icon: 'add' }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
             @click="addBtnClickHandler(); noteDropdownRef?.toggle();"
           >
-            <UiIcon :icon="'add'" />
             <span>{{ t("actions.add_value_short") }}</span>
           </UiButton>
 
           <UiButton
             :aria-label="t('actions.duplicate_note')"
             :content-align="'left'"
+            :icon="{ icon: 'copy' }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
             @click="duplicateNote"
           >
-            <UiIcon :icon="'copy'" />
             <span>{{ t("actions.duplicate_note") }}</span>
           </UiButton>
 
           <UiButton
             :aria-label="t('actions.delete_note')"
             :content-align="'left'"
+            :icon="{ icon: 'delete', palette: 'red' }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
             @click="deleteNoteHandler"
           >
-            <UiIcon
-              :icon="'delete'"
-              :palette="'red'"
-            />
             <span>{{ t("actions.delete_note") }}</span>
           </UiButton>
 
@@ -196,27 +184,25 @@
             ? t('actions.collapse')
             : t('actions.expand')
         "
+        :icon="{
+          icon: isValuesExpanded ? 'collapse' : 'expand',
+          palette: palette,
+          scale: 0.8,
+        }"
         :palette="palette"
         @click="expandBtnClickHandler"
-      >
-        <UiIcon
-          :icon="isValuesExpanded ? 'collapse' : 'expand'"
-          :palette="palette"
-          :scale="0.8"
-        />
-      </UiButton>
+      />
       <UiButton
         enable-multi-rounded
         :aria-label="t('actions.add_value')"
+        :icon="{
+          icon: 'add',
+          palette: palette,
+          rotateTurn: isEnterNewValueVisible ? -0.125 : 0,
+        }"
         :palette="palette"
         @click="addBtnClickHandler"
-      >
-        <UiIcon
-          :icon="'add'"
-          :palette="palette"
-          :rotate-turn="isEnterNewValueVisible ? -0.125 : 0"
-        />
-      </UiButton>
+      />
     </div>
 
     <UiConfirmDialog

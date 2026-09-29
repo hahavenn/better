@@ -53,56 +53,49 @@
         <UiButton
           :aria-expanded="open"
           :aria-label="t('actions.menu')"
+          :icon="{ icon: 'more', palette: props.palette }"
           :is-active="open"
           :no-background="true"
           :no-border="true"
           :size="'--s-10'"
           :square="true"
           @click="toggle"
-        >
-          <UiIcon
-            :icon="'more'"
-            :palette="props.palette"
-          />
-        </UiButton>
+        />
       </template>
 
       <UiButton
         :aria-label="t('actions.edit_value')"
         :content-align="'left'"
+        :icon="{ icon: 'edit' }"
         :no-background="true"
         :no-border="true"
         :size="'--s-13'"
         @click="editValue()"
       >
-        <UiIcon :icon="'edit'" />
         <span>{{ t("actions.edit_value") }}</span>
       </UiButton>
 
       <UiButton
         :aria-label="t('actions.duplicate_value')"
         :content-align="'left'"
+        :icon="{ icon: 'copy' }"
         :no-background="true"
         :no-border="true"
         :size="'--s-13'"
         @click="duplicateNoteValue"
       >
-        <UiIcon :icon="'copy'" />
         <span>{{ t("actions.duplicate_value") }}</span>
       </UiButton>
 
       <UiButton
         :aria-label="t('actions.delete_value')"
         :content-align="'left'"
+        :icon="{ icon: 'delete', palette: 'red' }"
         :no-background="true"
         :no-border="true"
         :size="'--s-13'"
         @click="deleteNoteValueHandler"
       >
-        <UiIcon
-          :icon="'delete'"
-          :palette="'red'"
-        />
         <span>{{ t("actions.delete_value") }}</span>
       </UiButton>
     </UiDropdown>
@@ -151,7 +144,6 @@ import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
-import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const { t } = useI18n({
   useScope: "local",
