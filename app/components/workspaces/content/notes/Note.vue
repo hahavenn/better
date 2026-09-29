@@ -18,7 +18,7 @@
         ref="dragHandleRef"
         :aria-describedby="noteReorderHintId"
         :aria-label="t('actions.drag_note')"
-        :icon="{ icon: 'drag_indicator', palette: palette, rotateTurn: 0.25 }"
+        :icon="{ icon: 'drag_indicator', palette, rotateTurn: 0.25 }"
         :no-background="true"
         :no-border="true"
         @dragend="notesDnd?.onDragend"
@@ -33,8 +33,8 @@
       }"
     >
       <UiEditableField
-        v-model:save-dialog-open="isNameSaveDialogOpen"
         ref="nameFieldRef"
+        v-model:save-dialog-open="isNameSaveDialogOpen"
         :entity-label="t('name_entity')"
         :is-loading="isNameSaving"
         :value="props.note.name"
@@ -61,7 +61,7 @@
             <UiButton
               :aria-expanded="open"
               :aria-label="t('actions.menu')"
-              :icon="{ icon: 'more', palette: palette }"
+              :icon="{ icon: 'more', palette }"
               :no-background="true"
               :no-border="true"
               :square="true"
@@ -188,7 +188,7 @@
         "
         :icon="{
           icon: isValuesExpanded ? 'collapse' : 'expand',
-          palette: palette,
+          palette,
           scale: 0.8,
         }"
         :palette="palette"
@@ -199,7 +199,7 @@
         :aria-label="t('actions.add_value')"
         :icon="{
           icon: 'add',
-          palette: palette,
+          palette,
           rotateTurn: isEnterNewValueVisible ? -0.125 : 0,
         }"
         :palette="palette"

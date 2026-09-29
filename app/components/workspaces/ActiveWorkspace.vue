@@ -8,8 +8,8 @@
     <header>
       <UiEditableField
         v-if="activeWorkspace?.name || isNameEditing"
-        v-model:save-dialog-open="isNameSaveDialogOpen"
         ref="nameFieldRef"
+        v-model:save-dialog-open="isNameSaveDialogOpen"
         :entity-label="$t('workspaces.entities.name')"
         :is-loading="isFieldSaving"
         :value="activeWorkspace?.name ?? null"
@@ -108,9 +108,9 @@
           />
 
           <UiCheckbox
+            aria-keyshortcuts="f"
             style="padding: var(--s-3);"
             v-model="isFullscreenModel"
-            aria-keyshortcuts="f"
             :label="$t('workspaces.fullscreen_mode')"
             @toggle="moreDropdownRef?.toggle();"
           />
@@ -136,8 +136,8 @@
 
     <UiEditableField
       v-if="activeWorkspace?.description || isDescriptionEditing"
-      v-model:save-dialog-open="isDescriptionSaveDialogOpen"
       ref="descriptionFieldRef"
+      v-model:save-dialog-open="isDescriptionSaveDialogOpen"
       :entity-label="$t('workspaces.entities.description')"
       :is-loading="isFieldSaving"
       :value="activeWorkspace?.description ?? null"
