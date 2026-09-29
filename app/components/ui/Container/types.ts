@@ -35,10 +35,11 @@ export type UiContainerProps = {
    *
    * @description
    * Paints a moving gradient outline along the container contour and a soft
-   * outer glow of the same colors. The outline is drawn by a pseudo-element
-   * and the glow by `box-shadow` on top of the container, so the container
-   * size never changes and the layout does not shift. The state is exposed to
-   * assistive techs via `aria-busy`
+   * outer glow of the same colors. The content is blocked from interaction
+   * (`inert`, so it leaves the tab order and the accessibility tree), while a
+   * visually hidden `role="status"` region announces the loading to screen
+   * readers. Neither the outline nor the glow changes the container size, so
+   * the layout does not shift
    */
   isLoading?: boolean;
 

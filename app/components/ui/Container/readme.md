@@ -18,7 +18,7 @@ This component is used for wrap content inside with styled background-color, bor
 ## Loading state
 
 `isLoading` paints a moving gradient outline along the container contour and a
-soft outer glow of the same colors:
+soft outer glow of the same colors, and makes the content inactive:
 
 ```html
 <UiContainer :is-loading="isCreating" :gradient-type="1">
@@ -26,12 +26,15 @@ soft outer glow of the same colors:
 </UiContainer>
 ```
 
-- the outline is drawn by a pseudo-element and the glow by `box-shadow` on top
-  of the container, so the container size never changes and the layout does not
-  shift
+- the outline is drawn by a pseudo-element and the glow by `box-shadow` — the
+  container size never changes and the layout does not shift
 - the gradient rotates around the contour (disabled for users with
   `prefers-reduced-motion: reduce`)
-- the state is exposed to assistive techs via `aria-busy`
+- the content is blocked from interaction: the `inert` attribute takes it out
+  of the tab order, blocks clicks and hides it from assistive techs, while the
+  container shows the `wait` cursor
+- the loading is announced to screen readers by a visually hidden
+  `role="status"` region, while `aria-busy` marks the container as updating
 
 ### Colors
 

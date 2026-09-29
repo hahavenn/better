@@ -15,7 +15,25 @@
       padding: props.padding
     }"
   >
-    <slot></slot>
+    <!-- Wrapper only hosts `inert`; `display: contents` generates no box, so
+         the slot children stay flex items of the container and the layout
+         does not change -->
+    <div
+      class="content"
+      :inert="props.isLoading"
+    >
+      <slot></slot>
+    </div>
+
+    <!-- Always in the DOM, so the text change is actually announced by
+         screen readers when the loading state starts -->
+    <span
+      class="a11y_visible"
+      role="status"
+      >{{
+        props.isLoading ? $t("common.loading") : ""
+      }}</span
+    >
   </component>
 </template>
 
@@ -118,8 +136,17 @@ const activeGradientType = computed(
     border-radius: var(--br-3) var(--br-3) var(--s-0) var(--s-0);
   }
 
+  /* Generates no box: the slot children remain flex items of the container */
+  .content {
+    display: contents;
+  }
+
   &.loading {
     --loader-outline-width: var(--s-2);
+
+    /* The content is `inert` while loading, so pointer events fall through to
+       the container itself and the wait cursor covers the whole area */
+    cursor: wait;
 
     /* Outer glow of the outline colors, enabled together with the loading
        state: `box-shadow` never affects the layout */
