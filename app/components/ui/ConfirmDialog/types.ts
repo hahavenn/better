@@ -17,6 +17,15 @@ export type UiConfirmDialogProps = {
   description?: string;
 
   /**
+   * Loading state of the confirmed action
+   *
+   * @description
+   * Shows the loader on the confirm button, disables the cancel button and
+   * blocks closing the dialog until the action is finished
+   */
+  isLoading?: boolean;
+
+  /**
    * Palette of the confirm button
    */
   type?: UiConfirmDialogType;

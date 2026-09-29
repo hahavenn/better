@@ -9,4 +9,13 @@ export type UiDialogProps = {
    * (e.g. destructive action confirmation), `dialog` otherwise
    */
   role?: UiDialogRole;
+
+  /**
+   * Loading state of the operation the dialog was opened for
+   *
+   * @description
+   * Blocks closing the dialog (`Esc`, overlay click) so the pending operation
+   * stays on screen, and exposes the state to assistive techs via `aria-busy`
+   */
+  isLoading?: boolean;
 };

@@ -1,6 +1,7 @@
 <template>
   <UiDialog
     v-model="model"
+    :is-loading="props.isLoading"
     :role="props.role"
     @cancel="emit('cancel')"
   >
@@ -18,6 +19,7 @@
       <UiButton
         style="width: auto"
         ref="cancelBtnRef"
+        :disabled="props.isLoading"
         @click="onCancel"
         @keydown="onButtonKeydown($event, 'cancel')"
       >
@@ -27,6 +29,7 @@
       <UiButton
         style="width: auto"
         ref="confirmBtnRef"
+        :is-loading="props.isLoading"
         :palette="props.type === 'danger' ? 'red' : 'green'"
         @click="emit('confirm')"
         @keydown="onButtonKeydown($event, 'confirm')"

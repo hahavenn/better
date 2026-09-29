@@ -14,6 +14,7 @@
         class="dialog"
         tabindex="-1"
         ref="dialogRef"
+        :aria-busy="props.isLoading ? 'true' : undefined"
         :aria-describedby="hasDescription ? descriptionId : undefined"
         :aria-labelledby="titleId"
         :role="props.role"
@@ -103,8 +104,16 @@ function getFocusableElements(): HTMLElement[] {
 
 /**
  * Close the dialog and notify the parent
+ *
+ * @description
+ * Closing is blocked while the dialog is loading — the pending operation has
+ * to stay on screen until it is finished
  */
 function close() {
+  if (props.isLoading) {
+    return;
+  }
+
   model.value = false;
   emit("cancel");
 }
@@ -179,6 +188,20 @@ watch(model, async (open) => {
   }
   previouslyFocused = null;
 });
+
+watch(
+  () => props.isLoading,
+  (loading) => {
+    /*
+      While loading the dialog controls are disabled, so the focused element
+      would be dropped to the body and the focus trap would lose the dialog —
+      keep the focus inside by moving it to the dialog container
+    */
+    if (loading && model.value) {
+      dialogRef.value?.focus();
+    }
+  },
+);
 </script>
 
 <style scoped>

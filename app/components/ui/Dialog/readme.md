@@ -8,6 +8,7 @@ Modal dialog primitive: renders an overlay with a dialog window teleported to
 - [Model](#model)
 - [Events](#events)
 - [Slots](#slots)
+- [Loading state](#loading-state)
 
 ## Usage
 
@@ -61,3 +62,16 @@ For prop types please see [types.ts](./types.ts)
 - `default` — dialog content; use the provided `titleId` / `descriptionId`
   (see [provideInject.ts](./provideInject.ts)) to wire `aria-labelledby` /
   `aria-describedby`
+
+## Loading state
+
+`isLoading` marks the dialog as busy while the operation it was opened for is
+running:
+
+- closing is blocked — `Esc` and an overlay click do nothing, so the pending
+  operation stays on screen (the model can still be reset programmatically by
+  the parent when the operation finishes)
+- the dialog window is marked with `aria-busy`
+- focus moves to the dialog container — the dialog controls are usually
+  disabled while loading, so the focus would otherwise be dropped to the body
+  and the focus trap would lose the dialog

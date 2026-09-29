@@ -153,6 +153,7 @@
           name: activeWorkspace?.name ?? $t('workspaces.untitled'),
         })
       "
+      :is-loading="isDeleting"
       :title="$t('workspaces.delete_confirm_title')"
       @confirm="onDeleteConfirm"
     />
@@ -274,6 +275,15 @@ watch(
 );
 
 const isDeleteDialogOpen = shallowRef(false);
+/**
+ * Whether the workspace deletion request is in flight
+ *
+ * @description
+ * Puts the delete dialog into the loading state (loader on the confirm button,
+ * closing blocked) and blocks repeated confirmations until the delete +
+ * refetch round trip is finished
+ */
+const isDeleting = shallowRef(false);
 
 /**
  * Is the active workspace pinned to the top of the workspaces list
@@ -446,17 +456,22 @@ async function onFieldSave(entity: "name" | "description", value: string) {
  *
  * @description
  * `fetch` also updates the active workspace, so no manual focus / activation
- * handling is needed here
+ * handling is needed here. The dialog stays open with the loader until the
+ * round trip is finished, so a repeated confirmation cannot start a second
+ * deletion
  */
 async function onDeleteConfirm() {
   const workspaceId = activeWorkspace.value?.id;
-  if (!workspaceId) {
+  if (!workspaceId || isDeleting.value) {
     return;
   }
+
+  isDeleting.value = true;
 
   await workspacesStore.remove(workspaceId);
   await workspacesStore.fetch();
 
+  isDeleting.value = false;
   isDeleteDialogOpen.value = false;
 }
 </script>
