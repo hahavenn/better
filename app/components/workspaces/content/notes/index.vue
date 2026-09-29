@@ -253,7 +253,13 @@ async function createNote(name: string) {
     gap: var(--s-5);
     width: 100%;
 
+    @media (width >= 32rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     @media (width >= 48rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    @media (width >= 60rem) {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
     @media (width >= 80rem) {
