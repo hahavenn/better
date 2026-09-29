@@ -22,8 +22,8 @@
   />
 
   <UiCheckbox
-    v-if="isDesktop"
     style="padding: var(--s-3);"
+    v-if="isDesktop"
     v-model="isNoteDragging"
     :full-width="true"
     :label="t('drag_mode')"

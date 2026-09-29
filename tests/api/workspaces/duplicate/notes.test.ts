@@ -49,12 +49,10 @@ describe(`${WORKSPACES_ENDPOINTS.DUPLICATE(":workspaceId")} (notes)`, () => {
         canBeComplete: true,
         name: `Note ${i}`,
       });
-      // biome-ignore lint/performance/noAwaitInLoops: values must be created strictly sequentially to keep their creation order
       await NotesValuesHelper.createOne(workspaceId, noteId, Cookie, {
         complete: true,
         value: "Value 1",
       });
-      // biome-ignore lint/performance/noAwaitInLoops: values must be created strictly sequentially to keep their creation order
       await NotesValuesHelper.createOne(workspaceId, noteId, Cookie, {
         complete: false,
         value: "Value 2",
