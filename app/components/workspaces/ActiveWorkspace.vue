@@ -110,6 +110,7 @@
           <UiCheckbox
             style="padding: var(--s-3);"
             v-model="isFullscreenModel"
+            aria-keyshortcuts="f"
             :label="$t('workspaces.fullscreen_mode')"
             @toggle="moreDropdownRef?.toggle();"
           />
@@ -381,23 +382,27 @@ onBeforeUnmount(() => {
 });
 
 /**
- * Open the delete dialog on the Delete key press, leave the fullscreen mode
- * on the Escape key press
+ * Open the delete dialog on the Delete key press, toggle the fullscreen mode
+ * on the `F` key press, leave the fullscreen mode on the Escape key press
  *
  * @description
- * Ignored while the delete dialog is open (its own Esc handling takes
- * precedence), when a modifier key is held or when the key is pressed
- * inside an editable field (typing must not trigger the actions)
+ * The `F` key is matched by `event.code` (`KeyF`), so it works in any keyboard
+ * layout. Ignored while the delete dialog is open (its own Esc handling takes
+ * precedence), when a modifier key is held or when the key is pressed inside
+ * an editable field (typing must not trigger the actions)
  *
  * @param event - Keydown event on the document
  */
 function onKeydown(event: KeyboardEvent) {
+  const isFullscreenKey = event.code === "KeyF";
+
   if (
-    (event.key !== "Delete" && event.key !== "Escape") ||
+    (event.key !== "Delete" && event.key !== "Escape" && !isFullscreenKey) ||
     isDeleteDialogOpen.value ||
     event.ctrlKey ||
     event.altKey ||
     event.metaKey ||
+    event.shiftKey ||
     !(event.target instanceof HTMLElement) ||
     event.target.isContentEditable ||
     event.target.closest("input, textarea") !== null
@@ -407,6 +412,11 @@ function onKeydown(event: KeyboardEvent) {
 
   if (event.key === "Delete") {
     isDeleteDialogOpen.value = true;
+    return;
+  }
+
+  if (isFullscreenKey) {
+    isFullscreenModel.value = !isFullscreenModel.value;
     return;
   }
 
