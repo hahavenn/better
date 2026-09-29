@@ -5,7 +5,7 @@
     :class="{ dragging: isDragging }"
     @dragover="onNoteCardDragover"
   >
-    <template v-if="!isMobile && isNoteDragging">
+    <template v-if="isDesktop && isNoteDragging">
       <span
         class="a11y_visible"
         :id="noteReorderHintId"
@@ -273,7 +273,7 @@ import NoteValue from "./NoteValue.vue";
 const { t } = useI18n({
   useScope: "local",
 });
-const { isMobile } = useBreakpoints();
+const { isMobile, isDesktop } = useBreakpoints();
 const activeWorkspace = useActiveWorkspace();
 const notesStore = useNotesStore();
 const notesValuesStore = useNotesValuesStore();
