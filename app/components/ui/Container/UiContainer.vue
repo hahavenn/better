@@ -41,7 +41,7 @@
   lang="ts"
   setup
 >
-import { computed, provide, shallowRef } from "vue";
+import { computed, provide, shallowRef, type UnwrapRef } from "vue";
 
 import type { UiContainerLoadingOptions, UiContainerProps } from "./types.js";
 
@@ -73,20 +73,15 @@ const activeGradientType = computed(
 );
 
 /**
- * A single loading operation registered by a descendant component
- */
-type LoadingOperation = {
-  blocking: boolean;
-};
-
-/**
  * Operations registered by descendant components through `useContainerLoading`
  *
  * @description
  * Each operation is kept by reference, so releasing one removes exactly its
  * own operation — overlapping operations never stop each other
  */
-const activeOperations = shallowRef<LoadingOperation[]>([]);
+const activeOperations = shallowRef<{
+  blocking: boolean;
+}[]>([]);
 
 /**
  * Loading state of the container: the `isLoading` prop or any registered
@@ -131,7 +126,7 @@ const isBlocking = computed(
  * @return Function that stops the registered operation
  */
 function start(options: UiContainerLoadingOptions = {}) {
-  const operation: LoadingOperation = {
+  const operation: UnwrapRef<typeof activeOperations>[number] = {
     blocking: options.blocking ?? true,
   };
 
