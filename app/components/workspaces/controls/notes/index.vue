@@ -3,6 +3,7 @@
     :aria-label="isMobile ? t('add_note') : undefined"
     :icon="{ icon: 'add' }"
     :no-background="true"
+    :no-border="isDesktop"
     :square="isMobile"
     @click="toggleAddNote"
   >
@@ -33,7 +34,7 @@ const { t } = useI18n({
   useScope: "local",
 });
 
-const { isMobile } = useBreakpoints();
+const { isMobile, isDesktop } = useBreakpoints();
 
 const { isNoteAdding } = useNotesContentState();
 

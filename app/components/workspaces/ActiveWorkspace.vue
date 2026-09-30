@@ -33,6 +33,7 @@
               :aria-label="$t('workspaces.actions.menu')"
               :icon="{ icon: 'more' }"
               :no-background="true"
+              :no-border="isDesktop"
               :square="true"
               @click="toggle"
             />
@@ -127,6 +128,7 @@
           "
           :icon="{ icon: 'delete', palette: 'red' }"
           :no-background="true"
+          :no-border="isDesktop"
           @click="isDeleteDialogOpen = true"
         />
       </div>
@@ -199,10 +201,12 @@ import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
+import useBreakpoints from "~/composables/useBreakpoints.ts";
 
 const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
+const {isDesktop} = useBreakpoints()
 
 const contentComponent = computed(() =>
   activeWorkspace.value

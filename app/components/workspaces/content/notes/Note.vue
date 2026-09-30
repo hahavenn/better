@@ -719,10 +719,6 @@ function deleteNoteHandler() {
 const bgColorDefault = computed(() => `var(--plt-${palette}-bg-default)`);
 
 const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
-
-const borderColorDefault = computed(
-  () => `var(--plt-${palette}-border-default)`,
-);
 </script>
 
 <style scoped>
@@ -735,9 +731,7 @@ const borderColorDefault = computed(
 
   color: v-bind(textColorDefault);
   background: v-bind(bgColorDefault);
-  border-color: v-bind(borderColorDefault);
-  border-style: solid;
-  border-width: var(--s-1);
+  border: none;
 
   border-radius: var(--s-7);
 
