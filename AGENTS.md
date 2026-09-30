@@ -118,7 +118,10 @@ Code comments are written in **English** (regardless of the conversation languag
 
 ### Components
 
-- Vue components (`.vue` files) must not export anything — no exported types, constants or functions. Types needed by a component (e.g. unions for props) are declared inline directly in its `defineProps<{ ... }>` / `defineEmits<{ ... }>`; types shared across components belong in `app/types/` (frontend) or `shared/types/` (both client and server), not in component files.
+- Vue components (`.vue` files) must not export anything — no exported types, constants or functions
+- A component's own types (its props, emit payloads, unions used by them, the provide/inject contract) live in a `types.ts` file next to the component — e.g. `app/components/ui/Button/types.ts` declares `UiButtonProps`, which both `UiButton.vue` and its `provideInject.ts` import from `./types`. Name them after the component: `UiButtonProps`, `UiDialogRole`, `UiContainerLoading`
+- Such a `types.ts` is the home of *that* component's types, and other components may import from it (e.g. `UiSelectOption` from `app/components/ui/Select/types.ts` is used by `WorkspacesTabList.vue`). A type not owned by a single component — shared across several of them, or needed on both client and server — belongs in `app/types/` (frontend) or `shared/types/` (both client and server) instead
+- Trivial types not referenced outside the component (e.g. a union used only in a local `defineProps` / `defineEmits`) may be declared inline directly in it
 
 ### JSDoc
 
