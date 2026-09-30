@@ -52,6 +52,7 @@ import { UiContainerLoadingKey } from "./provideInject.js";
 
 const props = withDefaults(defineProps<UiContainerProps>(), {
   as: "div",
+  blocking: true,
 });
 
 /**
@@ -98,12 +99,13 @@ const isLoading = computed(
  * Whether the container content must be blocked from interaction
  *
  * @description
- * The `isLoading` prop always blocks; a registered operation blocks only when
- * it is blocking (`blocking: true`, the default)
+ * The `isLoading` prop blocks only when `blocking` is on (`true` by default);
+ * a registered operation blocks only when it is blocking (`blocking: true`,
+ * the default)
  */
 const isBlocking = computed(
   () =>
-    props.isLoading ||
+    (props.isLoading && props.blocking) ||
     activeOperations.value.some((operation) => operation.blocking),
 );
 

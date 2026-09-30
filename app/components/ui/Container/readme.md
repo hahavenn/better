@@ -40,6 +40,20 @@ soft outer glow of the same colors, and makes the content inactive:
   container shows the `wait` cursor
 - the loading is announced to screen readers by a visually hidden
   `role="status"` region, while `aria-busy` marks the container as updating
+- pass `blocking: false` to show only the outline — the content stays
+  interactive and never becomes `inert` (the `wait` cursor still covers the
+  container, since it belongs to the outline itself):
+
+  ```html
+  <UiContainer :is-loading="isPageLoading" :blocking="false">
+    <!-- content goes here -->
+  </UiContainer>
+  ```
+
+  Use it for indicators the user does not wait for — e.g. a global navigation
+  outline while the next route is being resolved. It only affects the
+  `isLoading` prop: operations registered through `useContainerLoading` carry
+  their own `blocking` option
 
 ### Colors
 

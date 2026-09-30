@@ -27,6 +27,19 @@ export type UiContainerProps = {
   isLoading?: boolean;
 
   /**
+   * Whether the `isLoading` prop blocks the container content
+   *
+   * @description
+   * `true` by default: the content becomes `inert` (blocked from clicks and
+   * taken out of the tab order) while `isLoading` is on. Set to `false` to
+   * show only the outline without blocking the content — e.g. for a global
+   * navigation indicator the user does not wait for. Has no effect on
+   * operations registered through `useContainerLoading` — they carry their
+   * own `blocking` option
+   */
+  blocking?: boolean;
+
+  /**
    * Gradient variant of the loading outline
    *
    * @description
