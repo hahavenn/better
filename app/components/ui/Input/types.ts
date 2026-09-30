@@ -95,4 +95,18 @@ export type UiInputProps = {
    * and reports `false` through the named `isValid` model
    */
   error?: string | null;
+
+  /**
+   * Loading state for input
+   *
+   * @description
+   * Paints a moving gradient outline along the input contour (the same one
+   * as `UiContainer`, with a random color pair), replaces the button icon
+   * with a spinning loader and disables the button. The input itself is
+   * blocked from interaction (`inert`, so it leaves the tab order and the
+   * accessibility tree) while the whole area shows the `wait` cursor, and
+   * `aria-busy` marks it as updating. Neither the outline nor the loader
+   * changes the input size, so the layout does not shift
+   */
+  isLoading?: boolean;
 };

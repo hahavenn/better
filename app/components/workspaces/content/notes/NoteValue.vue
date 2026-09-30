@@ -135,6 +135,7 @@ import type { NoteValueBase } from "~~/shared/types/workspaces/values/notes/valu
 import useNotesValuesStore from "~/stores/workspaces/values/notes/values/notesValues.js";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
+import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
 
 import { notesRefreshKey } from "./provideInject.js";
@@ -180,6 +181,8 @@ const refreshInject = inject(notesRefreshKey);
 
 const activeWorkspace = useActiveWorkspace();
 
+const containerLoading = useContainerLoading();
+
 const notesValuesStore = useNotesValuesStore();
 
 const valueFieldRef =
@@ -204,10 +207,17 @@ async function checkboxToggleHandler(state: boolean) {
     return;
   }
 
-  await notesValuesStore.update(workspaceId, props.noteId, props.noteValue.id, {
-    complete: state,
+  await containerLoading.track(async () => {
+    await notesValuesStore.update(
+      workspaceId,
+      props.noteId,
+      props.noteValue.id,
+      {
+        complete: state,
+      },
+    );
+    await refreshInject?.();
   });
-  await refreshInject?.();
 }
 
 /**
@@ -230,10 +240,17 @@ async function onValueSave(value: string) {
     return;
   }
 
-  await notesValuesStore.update(workspaceId, props.noteId, props.noteValue.id, {
-    value,
+  await containerLoading.track(async () => {
+    await notesValuesStore.update(
+      workspaceId,
+      props.noteId,
+      props.noteValue.id,
+      {
+        value,
+      },
+    );
+    await refreshInject?.();
   });
-  await refreshInject?.();
 }
 
 /**
@@ -278,12 +295,14 @@ async function duplicateNoteValue() {
 
   noteDropdownRef.value?.toggle();
 
-  await notesValuesStore.duplicate(
-    workspaceId,
-    props.noteId,
-    props.noteValue.id,
-  );
-  await refreshInject?.();
+  await containerLoading.track(async () => {
+    await notesValuesStore.duplicate(
+      workspaceId,
+      props.noteId,
+      props.noteValue.id,
+    );
+    await refreshInject?.();
+  });
 
   emit("duplicated");
 }
@@ -331,8 +350,14 @@ async function deleteNoteValue() {
 
   isDeleting.value = true;
 
-  await notesValuesStore.remove(workspaceId, props.noteId, props.noteValue.id);
-  await refreshInject?.();
+  await containerLoading.track(async () => {
+    await notesValuesStore.remove(
+      workspaceId,
+      props.noteId,
+      props.noteValue.id,
+    );
+    await refreshInject?.();
+  });
 
   isDeleting.value = false;
   isDeleteDialogOpen.value = false;

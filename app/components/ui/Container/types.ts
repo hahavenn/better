@@ -1,25 +1,6 @@
 import type { ComputedRef } from "vue";
 
-/**
- * Gradient variant of the loading outline
- *
- * @description
- * Each number mixes two project palette colors that sit far apart in the
- * spectrum, so they stay distinguishable from each other
- */
-export type UiContainerGradientType =
-  | 0
-  | 1
-  | 2
-  | 3
-  | 4
-  | 5
-  | 6
-  | 7
-  | 8
-  | 9
-  | 10
-  | 11;
+import type { LoadingGradientType } from "~/types/loading/gradientTypes.ts";
 
 export type UiContainerProps = {
   /**
@@ -52,7 +33,7 @@ export type UiContainerProps = {
    * When not set, a random variant is picked on the client after mount.
    * Has no effect while `isLoading` is `false`
    */
-  gradientType?: UiContainerGradientType;
+  gradientType?: LoadingGradientType;
 
   /**
    * Custom container padding, e.g. `"var(--s-4) var(--s-6)"`

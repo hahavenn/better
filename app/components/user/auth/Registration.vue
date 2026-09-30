@@ -47,6 +47,7 @@
   <UiButton
     ref="registerBtnRef"
     :aria-label="$t('auth.register')"
+    :is-loading="isSubmitting"
     :palette="'neutral'"
     :type="'submit'"
     @click="registerHandler"
@@ -92,7 +93,22 @@ const isConfirmPasswordVisible = shallowRef(false);
 
 const errorMessage = defineModel<string | null>();
 
+/**
+ * Whether the registration request is in flight
+ *
+ * @description
+ * Puts the submit button into the loading state (loader, native `disabled`,
+ * wait cursor) and blocks repeated submits until the request is finished.
+ * The flag is not reset on success — it stays on through the redirect to the
+ * home page, so the button reports the navigation too
+ */
+const isSubmitting = shallowRef(false);
+
 async function registerHandler() {
+  if (isSubmitting.value) {
+    return;
+  }
+
   const userCredentials: UserCredentials = {
     password: password.value,
     username: username.value,
@@ -105,6 +121,8 @@ async function registerHandler() {
     return;
   }
 
+  isSubmitting.value = true;
+
   const registerResult = await safeFetch<UsersAuthRegisterResponse>(
     USERS_ENDPOINTS.AUTH.REGISTER,
     {
@@ -114,6 +132,7 @@ async function registerHandler() {
   );
 
   if (!registerResult.ok) {
+    isSubmitting.value = false;
     errorMessage.value = registerResult.error.message ?? $t("errors.unknown");
     return;
   }

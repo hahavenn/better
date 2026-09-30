@@ -346,18 +346,20 @@ async function onPinnedToggle(pinned: boolean) {
     return;
   }
 
-  const result = await workspacesStore.update(workspaceId, {
-    baseSettings: {
-      pinned,
-    },
-  });
-  if (!result.ok) {
-    isPinnedModel.value = isPinned.value;
-    return;
-  }
+  await containerLoading.track(async () => {
+    const result = await workspacesStore.update(workspaceId, {
+      baseSettings: {
+        pinned,
+      },
+    });
+    if (!result.ok) {
+      isPinnedModel.value = isPinned.value;
+      return;
+    }
 
-  await workspacesStore.fetch();
-  await workspacesStore.fetchFull(workspaceId);
+    await workspacesStore.fetch();
+    await workspacesStore.fetchFull(workspaceId);
+  });
 }
 
 /**
@@ -485,9 +487,11 @@ async function onFieldSave(entity: "name" | "description", value: string) {
             description: value.length > 0 ? value : null,
           };
 
-    await workspacesStore.update(workspaceId, toUpdate);
-    await workspacesStore.fetch();
-    await workspacesStore.fetchFull(workspaceId);
+    await containerLoading.track(async () => {
+      await workspacesStore.update(workspaceId, toUpdate);
+      await workspacesStore.fetch();
+      await workspacesStore.fetchFull(workspaceId);
+    });
 
     isFieldSaving.value = false;
   }
@@ -519,8 +523,10 @@ async function onDeleteConfirm() {
 
   isDeleting.value = true;
 
-  await workspacesStore.remove(workspaceId);
-  await workspacesStore.fetch();
+  await containerLoading.track(async () => {
+    await workspacesStore.remove(workspaceId);
+    await workspacesStore.fetch();
+  });
 
   isDeleting.value = false;
   isDeleteDialogOpen.value = false;

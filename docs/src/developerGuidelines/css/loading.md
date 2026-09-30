@@ -1,0 +1,19 @@
+# Loading outline
+
+The loading outline is defined in [app/assets/loading/index.css](https://github.com/hahavenn/better/tree/main/app/assets/loading/index.css)
+
+<<< ../../../../app/assets/loading/index.css
+
+## Usage
+
+Add the `loading_outline` class to a positioned element together with a
+`loading_gradient-<n>` modifier while it is loading — the ring is drawn by the
+pseudo-element and does not change the element size. The variant numbers are
+mirrored by `LOADING_GRADIENT_TYPES` in
+[app/constants/loading/gradientTypes.ts](https://github.com/hahavenn/better/tree/main/app/constants/loading/gradientTypes.ts)
+(typed by `LoadingGradientType` from
+[app/types/loading/gradientTypes.ts](https://github.com/hahavenn/better/tree/main/app/types/loading/gradientTypes.ts));
+a random one is picked by the `useLoadingGradient` composable.
+
+The outline is used by `UiContainer` and `UiInput` (the `isLoading` prop of
+each).

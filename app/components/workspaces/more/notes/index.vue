@@ -48,6 +48,7 @@ import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
+import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
 
 import useNotesContentState from "../../content/notes/state.js";
@@ -60,6 +61,7 @@ const { t } = useI18n({
 
 const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
+const containerLoading = useContainerLoading();
 const { isDesktop } = useBreakpoints();
 
 /**
@@ -149,14 +151,16 @@ async function patchSettings(partial: Partial<NotesSettings>) {
     return;
   }
 
-  const result = await workspacesStore.update(workspaceId, {
-    settings: partial,
+  await containerLoading.track(async () => {
+    const result = await workspacesStore.update(workspaceId, {
+      settings: partial,
+    });
+
+    if (!result.ok) {
+      return;
+    }
+
+    await workspacesStore.fetchFull(workspaceId);
   });
-
-  if (!result.ok) {
-    return;
-  }
-
-  await workspacesStore.fetchFull(workspaceId);
 }
 </script>

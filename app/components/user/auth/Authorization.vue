@@ -27,6 +27,7 @@
   <UiButton
     ref="logInBtnRef"
     :aria-label="$t('auth.log_in')"
+    :is-loading="isSubmitting"
     :palette="'neutral'"
     :type="'submit'"
     @click="logInHandler"
@@ -69,7 +70,22 @@ const isPasswordVisible = shallowRef(false);
 
 const errorMessage = defineModel<string | null>();
 
+/**
+ * Whether the log-in request is in flight
+ *
+ * @description
+ * Puts the submit button into the loading state (loader, native `disabled`,
+ * wait cursor) and blocks repeated submits until the request is finished.
+ * The flag is not reset on success — it stays on through the redirect to the
+ * home page, so the button reports the navigation too
+ */
+const isSubmitting = shallowRef(false);
+
 async function logInHandler() {
+  if (isSubmitting.value) {
+    return;
+  }
+
   const userCredentials: UserCredentials = {
     password: password.value,
     username: username.value,
@@ -82,6 +98,8 @@ async function logInHandler() {
     return;
   }
 
+  isSubmitting.value = true;
+
   const logInResult = await safeFetch<UsersAuthLogInResponse>(
     USERS_ENDPOINTS.AUTH.LOG_IN,
     {
@@ -91,6 +109,7 @@ async function logInHandler() {
   );
 
   if (!logInResult.ok) {
+    isSubmitting.value = false;
     errorMessage.value = logInResult.error.message ?? $t("errors.unknown");
     return;
   }

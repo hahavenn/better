@@ -29,6 +29,10 @@ soft outer glow of the same colors, and makes the content inactive:
 
 - the outline is drawn by a pseudo-element and the glow by `box-shadow` — the
   container size never changes and the layout does not shift
+- the outline itself is shared and defined in
+  [app/assets/loading/index.css](https://github.com/hahavenn/better/tree/main/app/assets/loading/index.css)
+  (the `.loading_outline` class and the `.loading_gradient-<n>` modifiers);
+  only the glow is container-specific
 - the gradient rotates around the contour (disabled for users with
   `prefers-reduced-motion: reduce`)
 - the content is blocked from interaction: the `inert` attribute takes it out

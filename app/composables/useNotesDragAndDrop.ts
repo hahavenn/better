@@ -13,6 +13,7 @@ import NotesHelper from "~~/shared/helpers/workspaces/values/notes/index.js";
 import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
+import useContainerLoading from "~/composables/useContainerLoading.ts";
 
 type UseNotesDragAndDropOptions = {
   /**
@@ -62,6 +63,7 @@ export default function (options: UseNotesDragAndDropOptions) {
 
   const notesStore = useNotesStore();
   const activeWorkspace = useActiveWorkspace();
+  const containerLoading = useContainerLoading();
 
   /**
    * Id of the note currently being dragged
@@ -195,7 +197,10 @@ export default function (options: UseNotesDragAndDropOptions) {
    * is re-linked in order. The override is kept until the patches and the
    * refresh finish, so the list does not flicker back to the stale server
    * order. On a failed PATCH the chain is aborted and the override is
-   * dropped right away — the refresh then restores the actual server order
+   * dropped right away — the refresh then restores the actual server order.
+   *
+   * The whole persist runs inside `containerLoading.track`, so the workspace
+   * area shows the updating outline while the order is saved
    */
   async function __persistOrder() {
     const workspaceId = activeWorkspace.value?.id;
@@ -212,32 +217,34 @@ export default function (options: UseNotesDragAndDropOptions) {
       return;
     }
 
-    isPersisting.value = true;
+    await containerLoading.track(async () => {
+      isPersisting.value = true;
 
-    let failed = false;
-    for (const { noteId, afterId } of updates) {
-      // biome-ignore lint/performance/noAwaitInLoops: updates are sequential by design — a chain is re-linked in order
-      const result = await notesStore.update(workspaceId, noteId, {
-        afterId,
-      });
-      if (!result.ok) {
-        failed = true;
-        break;
+      let failed = false;
+      for (const { noteId, afterId } of updates) {
+        // biome-ignore lint/performance/noAwaitInLoops: updates are sequential by design — a chain is re-linked in order
+        const result = await notesStore.update(workspaceId, noteId, {
+          afterId,
+        });
+        if (!result.ok) {
+          failed = true;
+          break;
+        }
       }
-    }
 
-    if (failed) {
-      // Roll back to the server order — the refresh re-fetches the actual
-      // state, dropping the failed preview
+      if (failed) {
+        // Roll back to the server order — the refresh re-fetches the actual
+        // state, dropping the failed preview
+        orderOverride.value = null;
+        isPersisting.value = false;
+        await refresh();
+        return;
+      }
+
+      await refresh();
       orderOverride.value = null;
       isPersisting.value = false;
-      await refresh();
-      return;
-    }
-
-    await refresh();
-    orderOverride.value = null;
-    isPersisting.value = false;
+    });
   }
 
   // The server order may change while an override is held (e.g. the

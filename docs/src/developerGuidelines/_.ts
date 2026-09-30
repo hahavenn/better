@@ -28,6 +28,10 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
         text: "Shadows",
       },
       {
+        link: "/loading.md",
+        text: "Loading outline",
+      },
+      {
         link: "/palettes.md",
         text: "Palettes",
       },

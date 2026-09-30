@@ -55,6 +55,7 @@ Project docs (run with `npm run dev`) are available at `http://localhost:3001/do
 - `app/assets/sizes/` — spacing scale `--s-<n>` (rem values with px equivalents as comments, e.g. `--s-8: 1rem`), plus `outline.css` (`--outline-1`) and `borderRadius.css` (`--br-1`)
 - `app/assets/text/` — typography: heading sizes (h1–h6, `--fs` per level with narrow-screen media queries), `.text_small`, `.text_link`
 - `app/assets/transitions/` — transition tokens (e.g. `--transition__0`)
+- `app/assets/loading/` — shared loading outline: the `.loading_outline` class (a moving gradient ring drawn by a masked pseudo-element, plus `cursor: wait`), the 12 `.loading_gradient-<n>` color-pair modifiers and the `@property --loader-angle` / `@keyframes` they animate. Used by both `UiContainer` and `UiInput`; the variant numbers are mirrored by `LOADING_GRADIENT_TYPES` in `app/constants/loading/gradientTypes.ts`
 
 Always reuse the existing CSS variables/tokens instead of hardcoding color, size or transition values.
 
@@ -102,6 +103,11 @@ When a type is needed by the client in any way, it belongs in `shared/types/` �
 - Handle both branches explicitly (`if (result.ok) { ... } else { ... }`) instead of wrapping calls in `try`/`catch`.
 - A control that triggers an API request and stays on screen while it runs must report the in-flight state: a `UiButton` (or a component wrapping it) rendering the request switches to `isLoading` — spinner, native `disabled`, `wait` cursor, `aria-busy` (see `app/components/ui/Button/readme.md`) — and its handler exits early while a request is already in flight, so a repeated click cannot start a second one. The exception is requests the user does not wait for (debounced autosave, background refetch), where a loader would only flicker
 - A request that updates a whole region (workspace area, list, panel) must not be tracked with a local `isLoading` flag in the component — mark the nearest `UiContainer` through `useContainerLoading` (`app/composables/useContainerLoading.ts`), whose gradient outline shows that the region is being updated. Register the operation with `track` (released in `finally`) or manually with `start`; operations are counted, so overlapping requests keep the outline until the last one finishes. The default `blocking: true` also blocks the region content (`inert`, `wait` cursor); pass `blocking: false` for background requests the user does not wait for (see `app/components/ui/Container/readme.md`)
+
+## Frontend navigation
+
+- A control that starts a navigation (`navigateTo`, a redirect after a request, e.g. logout) must report the in-flight state while the transition is being resolved — a `UiButton` (or a component wrapping it) switches to `isLoading`; a non-button control (e.g. `UiSwitcherSlash`) is blocked via its `disabled` prop. The transition is not instant, so without the flag the control looks unresponsive and a repeated click can start the navigation twice
+- The handler exits early while a navigation is already in flight. The flag is **not** reset on success: the page is left right after, and the control unmounts (a request that ends with a navigation keeps the same flag through the redirect — no separate flag is needed)
 
 ## Imports
 
