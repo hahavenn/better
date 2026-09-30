@@ -15,19 +15,15 @@ Guidelines for AI coding agents working in this repository.
 ## Commands
 
 > [!IMPORTANT]
-> Agents have **no terminal access** in this project. The user is solely responsible for running commands (dev, build, tests, lint/format). Do not attempt to execute commands — provide them for the user to run instead.
+> Agents **do have terminal access** in this project. Run any command from the list below yourself (dev, build, tests, lint/format, etc.) — do not ask the user to run commands instead.
 
 ```bash
-npm run dev                  # start dev server (also runs docs on :3001 and generators)
-npm run build                # production build
 npm run test                 # run all vitest projects
 npm run test:project:api     # run only "api" test project
 npm run test:project:unit    # run only "unit" test project
 npm run test:debug           # run tests without timeout
 npm run biome                # check & fix lint/format (max 5 diagnostics shown)
 npm run biome:full           # check & fix lint/format (full diagnostics shown)
-npm run biome:staged         # check & fix only staged files (max 5 diagnostics shown)
-npm run scripts:dev:db:init  # recreate dev SQLite db (drizzle-kit push)
 ```
 
 Project docs (run with `npm run dev`) are available at `http://localhost:3001/docs/`.
@@ -119,7 +115,7 @@ When a type is needed by the client in any way, it belongs in `shared/types/` �
 
 ## Code Style
 
-Formatting/linting is enforced by **Biome** (`biome.json`) — it is the single source of truth for style rules. The user runs `npm run biome` / `npm run biome:staged` themselves and will provide lint/format errors for agents to fix.
+Formatting/linting is enforced by **Biome** (`biome.json`) — it is the single source of truth for style rules. Agents run `npm run biome` themselves and fix the reported lint/format errors.
 
 Code comments are written in **English** (regardless of the conversation language).
 
@@ -243,7 +239,8 @@ All components and HTML markup must be built with accessibility in mind:
 
 ## Verification
 
-- After every completed task (not only test-related ones), remind the user to run `npm run biome` and `npm run test` — agents have no terminal access, so the user runs these commands and provides their output; fix any reported failures
+- After every completed task (not only test-related ones), run `npm run biome` yourself and fix any failures it reports
+- Do not run tests after each individual task or step — run `npm run test` (and its variants) only once the whole work is fully finished. As a rule the developer says himself when it is time to run them: do not run tests on your own initiative before that, and fix any failures they report afterwards
 
 ## Important Restrictions
 

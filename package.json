@@ -19,9 +19,9 @@
     "test:debug": "vitest --testTimeout 0",
     "test:project:api": "vitest --project api",
     "test:project:unit": "vitest --project unit",
-    "biome": "clear && biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=5",
-    "biome:full": "clear && biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=none",
-    "biome:staged": "clear && biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=5 --staged"
+    "biome": "biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=5",
+    "biome:full": "biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=none",
+    "biome:staged": "biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=5 --staged"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
