@@ -2,6 +2,7 @@ import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { Transaction } from "~~/server/types/transaction.js";
+import type { DbWorkspace } from "~~/server/types/workspaces/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -11,10 +12,6 @@ import { workspacesTable } from "~~/server/db/schemas/workspaces.js";
 
 import db from "~~/server/db/index.js";
 
-import __createValuesTransactionMap, {
-  type DbWorkspaceWithUnpreparedValues,
-} from "./values/__createValuesTransactionMap.js";
-
 /**
  * Create workspace
  *
@@ -23,13 +20,18 @@ import __createValuesTransactionMap, {
  * workspace settings within the same transaction
  * @param runBaseSettingsCreateTransaction - optional transaction to create
  * base workspace settings within the same transaction
+ * @param runValuesCreateTransaction - optional transaction to create the
+ * workspace type's values within the same transaction
  */
 export default async function (
-  toCreate: DbWorkspaceWithUnpreparedValues,
+  toCreate: DbWorkspace,
   runSettingsCreateTransaction?: (tx: Transaction) => RepositoryResult<{
     success: true;
   }>,
   runBaseSettingsCreateTransaction?: (tx: Transaction) => RepositoryResult<{
+    success: true;
+  }>,
+  runValuesCreateTransaction?: (tx: Transaction) => RepositoryResult<{
     success: true;
   }>,
 ): RepositoryResult<{
@@ -55,10 +57,8 @@ export default async function (
           }
         }
 
-        if (toCreate.values.length > 0) {
-          const createValuesResult = await __createValuesTransactionMap[
-            toCreate.type
-          ](tx, toCreate.id, toCreate.values);
+        if (runValuesCreateTransaction) {
+          const createValuesResult = await runValuesCreateTransaction(tx);
           if (createValuesResult.error) {
             throw createValuesResult.error;
           }

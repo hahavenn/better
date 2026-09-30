@@ -55,9 +55,7 @@
           ref="noteDropdownRef"
           :align="'right'"
         >
-          <!-- biome-ignore lint/correctness/noUndeclaredVariables: destructured slot props are valid Vue template syntax — Biome false positive, https://github.com/biomejs/biome/issues/11867 -->
           <template #trigger="{ open, toggle }">
-            <!-- biome-ignore lint/correctness/noUndeclaredVariables: destructured slot props are valid Vue template syntax — Biome false positive, https://github.com/biomejs/biome/issues/11867 -->
             <UiButton
               :aria-expanded="open"
               :aria-label="t('actions.menu')"

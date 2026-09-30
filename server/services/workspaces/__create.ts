@@ -10,6 +10,8 @@ import BaseSettingsRepository from "~~/server/repositories/workspaces/baseSettin
 import WorkspacesRepository from "~~/server/repositories/workspaces/index.js";
 import __settingsRepositoryMap from "../../repositories/workspaces/settings/_.js";
 
+import __valuesCreateTransactionMap from "./values/__createTransactionMap.js";
+
 /**
  * Create `workspaces` with specified type
  *
@@ -20,6 +22,12 @@ import __settingsRepositoryMap from "../../repositories/workspaces/settings/_.js
  * `notes`) arrive nested under the `settings` key and are created within the
  * same transaction as well. Workspace types without settings (or without a
  * registered adapter) are created without a settings callback
+ *
+ * Workspace type values arrive nested under the `values` key and are
+ * prepared and created within the same transaction by the type's values
+ * adapter (see `./values/__createTransactionMap.js`). Workspace types
+ * without values (or without a registered adapter) are created without a
+ * values callback
  *
  * @param workspaces - list of workspaces to create
  */
@@ -35,8 +43,8 @@ export default async function (
     const workspaceId = v4();
     const createdAt = w.createdAt ?? new Date().toISOString();
 
-    // Settings must not leak into the `workspaces` table insert
-    const { baseSettings, settings, ...workspaceData } = w;
+    // Settings and values must not leak into the `workspaces` table insert
+    const { baseSettings, settings, values, ...workspaceData } = w;
     const settingsRepository = __settingsRepositoryMap[w.type];
     const runSettingsCreateTransaction =
       settingsRepository && settings
@@ -51,6 +59,11 @@ export default async function (
         workspaceId,
         ...baseSettings,
       });
+    const valuesCreateTransaction = __valuesCreateTransactionMap[w.type];
+    const runValuesCreateTransaction =
+      valuesCreateTransaction && values.length > 0
+        ? (tx: Transaction) => valuesCreateTransaction(tx, workspaceId, values)
+        : undefined;
 
     // for DB operations safety create one-by-one on loop
     // biome-ignore lint/performance/noAwaitInLoops: workspaces are created one-by-one for DB operations safety
@@ -60,13 +73,10 @@ export default async function (
         createdAt,
         id: workspaceId,
         updatedAt: createdAt,
-        values: w.values.map((v) => ({
-          ...v,
-          workspaceId,
-        })),
       },
       runSettingsCreateTransaction,
       runBaseSettingsCreateTransaction,
+      runValuesCreateTransaction,
     );
 
     if (createResult.error) {

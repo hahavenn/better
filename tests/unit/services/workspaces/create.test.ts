@@ -16,6 +16,7 @@ import create from "~~/server/services/workspaces/__create.js";
 const {
   BaseSettingsRepositoryMock,
   NotesSettingsRepositoryMock,
+  valuesCreateTransactionMapMock,
   workspacesRepositoryMock,
 } = vi.hoisted(() => ({
   BaseSettingsRepositoryMock: {
@@ -24,6 +25,10 @@ const {
   NotesSettingsRepositoryMock: {
     runCreateTransaction: vi.fn(),
   },
+  valuesCreateTransactionMapMock: {} as Record<
+    string,
+    ReturnType<typeof vi.fn>
+  >,
   workspacesRepositoryMock: {
     create: vi.fn(),
     getById: vi.fn(),
@@ -43,6 +48,13 @@ vi.mock("~~/server/repositories/workspaces/settings/_.js", () => ({
 vi.mock("~~/server/repositories/workspaces/index.js", () => ({
   default: workspacesRepositoryMock,
 }));
+
+vi.mock(
+  "~~/server/services/workspaces/values/__createTransactionMap.js",
+  () => ({
+    default: valuesCreateTransactionMapMock,
+  }),
+);
 
 const __createBaseWorkspace = (
   overrides: Partial<WorkspaceDataToCreate> = {},
@@ -72,6 +84,8 @@ describe("workspaces service create", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
+    valuesCreateTransactionMapMock[WORKSPACE_TYPES.NOTES] = vi.fn();
+
     workspacesRepositoryMock.create.mockResolvedValue({
       data: {
         success: true,
@@ -94,6 +108,8 @@ describe("workspaces service create", () => {
     expect(created?.settings).toBeUndefined();
     // Base settings are not passed to the workspaces repository
     expect(created?.baseSettings).toBeUndefined();
+    // Values are not passed to the workspaces repository
+    expect(created?.values).toBeUndefined();
 
     expect(result).toEqual({
       failed: [],
@@ -118,7 +134,14 @@ describe("workspaces service create", () => {
     expect(created?.updatedAt).toBe("2026-01-01T00:00:00.000Z");
   });
 
-  it("maps workspace values with generated workspaceId", async () => {
+  it("passes a values creation callback creating workspace values within the workspace transaction", async () => {
+    const valuesCreate = vi.fn().mockResolvedValue({
+      data: {
+        success: true,
+      },
+    });
+    valuesCreateTransactionMapMock[WORKSPACE_TYPES.NOTES] = valuesCreate;
+
     await create([
       __createBaseWorkspace({
         values: [
@@ -137,7 +160,13 @@ describe("workspaces service create", () => {
     ]);
 
     const created = workspacesRepositoryMock.create.mock.calls[0]?.[0];
-    expect(created?.values).toEqual([
+    const runValuesCreate = workspacesRepositoryMock.create.mock.calls[0]?.[3];
+    expect(runValuesCreate).toBeTypeOf("function");
+
+    const tx = {} as Transaction;
+    await runValuesCreate?.(tx);
+
+    expect(valuesCreate).toHaveBeenCalledWith(tx, created?.id, [
       {
         afterId: null,
         canBeComplete: false,
@@ -146,9 +175,17 @@ describe("workspaces service create", () => {
         name: null,
         updatedAt: null,
         values: [],
-        workspaceId: created?.id,
+        workspaceId: null,
       },
     ]);
+  });
+
+  it("creates workspace without a values callback when there are no values", async () => {
+    await create([
+      __createBaseWorkspace(),
+    ]);
+
+    expect(workspacesRepositoryMock.create.mock.calls[0]?.[3]).toBeUndefined();
   });
 
   it("passes a settings creation callback creating type-specific settings within the workspace transaction", async () => {

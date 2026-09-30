@@ -78,6 +78,7 @@ When adding any new folder that groups related functionality — whether in `app
 ## Architecture Rules
 
 - API endpoint flow: `server/api/` → validators (from `shared/validators/`) → guards (`server/guards/`) → services (`server/services/`) → repositories (`server/repositories/`) → db. Repositories are the only place touching the database directly.
+- Layer dependencies are strictly one-way: a repository never imports a service (or anything from a higher layer) — `noImportCycles` enforces this. When a repository must run higher-layer work inside its transaction (type-specific preparation, creating related entities through their services, etc.), it accepts an optional `run<Something>Transaction` callback and the service builds and passes it. Type registries that need service logic live in `server/services/`, not `server/repositories/`.
 - Zod schemas live in `shared/schemas/`, thin wrappers using them live in `shared/validators/`.
 - API response shapes are described in `shared/apiResponses/`.
 - No key flickering: an object property that can be absent for *some* entities of a type but present for others is never optional or conditionally absent — it is always present, `null` when there is nothing to put in it. Declare the property as `z.null()` in the per-entity/per-type schemas (types with a value override it with the real schema, types without declare `z.null()` themselves). Example: workspace settings always travel under the `settings` key of full workspace objects — an object of the type's settings for types that have them, `null` for types without.
