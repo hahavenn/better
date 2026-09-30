@@ -1,7 +1,6 @@
 <template>
-  <component
+  <div
     class="ui_container"
-    :is="props.as"
     :aria-busy="isLoading"
     :class="[
       props.attachedTo,
@@ -35,7 +34,7 @@
         isLoading ? $t("common.loading") : ""
       }}</span
     >
-  </component>
+  </div>
 </template>
 
 <script
@@ -51,7 +50,6 @@ import useLoadingGradient from "~/composables/useLoadingGradient.ts";
 import { UiContainerLoadingKey } from "./provideInject.js";
 
 const props = withDefaults(defineProps<UiContainerProps>(), {
-  as: "div",
   blocking: true,
 });
 

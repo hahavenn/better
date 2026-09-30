@@ -52,11 +52,6 @@ export type UiContainerProps = {
    * Custom container padding, e.g. `"var(--s-4) var(--s-6)"`
    */
   padding?: string;
-
-  /**
-   * Element to render as, e.g. `"div"` or `"span"` inside buttons
-   */
-  as?: "div" | "span";
 };
 
 /**
