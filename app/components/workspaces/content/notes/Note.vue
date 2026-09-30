@@ -122,7 +122,6 @@
           <UiCheckbox
             style="padding: var(--s-3);"
             v-model="noteCanBeComplete"
-            :full-width="true"
             :label="t('actions.can_be_complete')"
           />
         </UiDropdown>

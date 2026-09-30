@@ -2,7 +2,6 @@
   <UiCheckbox
     style="padding: var(--s-3);"
     v-model="workspaceProgressBar"
-    :full-width="true"
     :label="t('progress_bar')"
   />
 
@@ -10,14 +9,12 @@
     style="padding: var(--s-3);"
     v-if="isDesktop"
     v-model="workspaceCollapseOnOpen"
-    :full-width="true"
     :label="t('default_expanded')"
   />
 
   <UiCheckbox
     style="padding: var(--s-3);"
     v-model="workspaceDeleteWithoutConfirm"
-    :full-width="true"
     :label="t('delete_without_confirm')"
   />
 
@@ -25,7 +22,6 @@
     style="padding: var(--s-3);"
     v-if="isDesktop"
     v-model="isNoteDragging"
-    :full-width="true"
     :label="t('drag_mode')"
   />
 </template>
