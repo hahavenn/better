@@ -189,6 +189,7 @@ import {
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
+import useContainerLoading from "~/composables/useContainerLoading.ts";
 
 import __workspaceContentComponentMap from "./content/_.ts";
 import __workspaceControlsComponentMap from "./controls/_.ts";
@@ -203,6 +204,7 @@ import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
 
 const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
+const containerLoading = useContainerLoading();
 
 const contentComponent = computed(() =>
   activeWorkspace.value
@@ -432,7 +434,11 @@ useEventListener(document, "keydown", onKeydown);
  * with their values), but is never pinned. `duplicate` already writes the
  * created duplicate's full data into the store, so only the list is
  * re-fetched — `fetch` activates the copy, which has the freshest
- * `updatedAt` of all workspaces
+ * `updatedAt` of all workspaces.
+ *
+ * The whole round trip runs inside `containerLoading.track`, so the workspace
+ * area shows the updating outline while it is in flight (and its content is
+ * blocked from interaction)
  */
 async function duplicateWorkspace() {
   const workspaceId = activeWorkspace.value?.id;
@@ -440,12 +446,14 @@ async function duplicateWorkspace() {
     return;
   }
 
-  const result = await workspacesStore.duplicate(workspaceId);
-  if (!result.ok) {
-    return;
-  }
+  await containerLoading.track(async () => {
+    const result = await workspacesStore.duplicate(workspaceId);
+    if (!result.ok) {
+      return;
+    }
 
-  await workspacesStore.fetch();
+    await workspacesStore.fetch();
+  });
 }
 
 /**

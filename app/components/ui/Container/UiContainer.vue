@@ -2,12 +2,12 @@
   <component
     class="ui_container"
     :is="props.as"
-    :aria-busy="props.isLoading"
+    :aria-busy="isLoading"
     :class="[
       props.attachedTo,
       {
-        loading: props.isLoading,
-        [`gradient-${activeGradientType}`]: props.isLoading
+        loading: isLoading,
+        [`gradient-${activeGradientType}`]: isLoading
       }
     ]"
     :style="{
@@ -20,7 +20,7 @@
          does not change -->
     <div
       class="content"
-      :inert="props.isLoading"
+      :inert="isBlocking"
     >
       <slot></slot>
     </div>
@@ -31,7 +31,7 @@
       class="a11y_visible"
       role="status"
       >{{
-        props.isLoading ? $t("common.loading") : ""
+        isLoading ? $t("common.loading") : ""
       }}</span
     >
   </component>
@@ -41,9 +41,15 @@
   lang="ts"
   setup
 >
-import { computed, onMounted, shallowRef } from "vue";
+import { computed, onMounted, provide, shallowRef } from "vue";
 
-import type { UiContainerGradientType, UiContainerProps } from "./types.js";
+import type {
+  UiContainerGradientType,
+  UiContainerLoadingOptions,
+  UiContainerProps,
+} from "./types.js";
+
+import { UiContainerLoadingKey } from "./provideInject.js";
 
 /**
  * All gradient variants the outline can use
@@ -91,6 +97,100 @@ onMounted(() => {
 const activeGradientType = computed(
   () => props.gradientType ?? randomGradientType.value,
 );
+
+/**
+ * A single loading operation registered by a descendant component
+ */
+type LoadingOperation = {
+  blocking: boolean;
+};
+
+/**
+ * Operations registered by descendant components through `useContainerLoading`
+ *
+ * @description
+ * Each operation is kept by reference, so releasing one removes exactly its
+ * own operation — overlapping operations never stop each other
+ */
+const activeOperations = shallowRef<LoadingOperation[]>([]);
+
+/**
+ * Loading state of the container: the `isLoading` prop or any registered
+ * operation
+ */
+const isLoading = computed(
+  () => props.isLoading || activeOperations.value.length > 0,
+);
+
+/**
+ * Whether the container content must be blocked from interaction
+ *
+ * @description
+ * The `isLoading` prop always blocks; a registered operation blocks only when
+ * it is blocking (`blocking: true`, the default)
+ */
+const isBlocking = computed(
+  () =>
+    props.isLoading ||
+    activeOperations.value.some((operation) => operation.blocking),
+);
+
+/**
+ * Register a loading operation and get a function that stops it
+ *
+ * @description
+ * Prefer `track` — it stops the operation automatically
+ *
+ * @param options - Operation options
+ * @return Function that stops the registered operation
+ */
+function start(options: UiContainerLoadingOptions = {}) {
+  const operation: LoadingOperation = {
+    blocking: options.blocking ?? true,
+  };
+
+  activeOperations.value = [
+    ...activeOperations.value,
+    operation,
+  ];
+
+  return function release() {
+    activeOperations.value = activeOperations.value.filter(
+      (activeOperation) => activeOperation !== operation,
+    );
+  };
+}
+
+/**
+ * Run an async operation while the container shows the loading state
+ *
+ * @description
+ * The operation is stopped in `finally`, so a rejected operation never leaves
+ * the outline hanging
+ *
+ * @template T - Result type of the operation
+ * @param operation - Async operation to run
+ * @param options - Operation options
+ * @return Result of the operation
+ */
+async function track<T>(
+  operation: () => Promise<T>,
+  options: UiContainerLoadingOptions = {},
+): Promise<T> {
+  const release = start(options);
+
+  try {
+    return await operation();
+  } finally {
+    release();
+  }
+}
+
+provide(UiContainerLoadingKey, {
+  isLoading,
+  start,
+  track,
+});
 </script>
 
 <style scoped>

@@ -5,6 +5,7 @@ This component is used for wrap content inside with styled background-color, bor
 - [Usage](#usage)
 - [Loading state](#loading-state)
   - [Colors](#colors)
+  - [Loading from child components](#loading-from-child-components)
 - [Props](#props)
 
 ## Usage
@@ -57,6 +58,42 @@ variant is picked on the client:
 | `9` | amber and indigo |
 | `10` | red and azure |
 | `11` | yellow and violet |
+
+### Loading from child components
+
+A descendant of `UiContainer` can turn the loading state on for the region it
+lives in — e.g. to show that a background request is updating the whole area —
+through the `useContainerLoading` composable:
+
+```html
+<script lang="ts" setup>
+import useContainerLoading from "~/composables/useContainerLoading.ts";
+
+const containerLoading = useContainerLoading();
+
+async function duplicate() {
+  await containerLoading.track(async () => {
+    await store.duplicate(id);
+    await store.fetch();
+  });
+}
+</script>
+```
+
+- `track(operation, options?)` registers the operation before it starts and
+  releases it in `finally`, so the outline is never left hanging; it returns
+  the operation result
+- `start(options?)` registers an operation manually and returns a function
+  that releases it — call it exactly once, when the operation is finished.
+  Use it when the operation does not fit into a single function
+- operations are counted: the outline is shown while at least one of them is
+  running and disappears when the last one finishes. The `isLoading` prop is
+  combined with them — either one turns the loading state on
+- `blocking` (default `true`) also blocks the content (`inert`, `wait`
+  cursor). Pass `blocking: false` for background requests the user does not
+  wait for — only the outline is shown and the content stays interactive
+- outside a `UiContainer` the composable is safe to use: the outline is not
+  shown, `start` returns a no-op release and `track` just runs the operation
 
 ## Props
 

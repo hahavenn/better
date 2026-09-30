@@ -1,3 +1,5 @@
+import type { ComputedRef } from "vue";
+
 /**
  * Gradient variant of the loading outline
  *
@@ -61,4 +63,65 @@ export type UiContainerProps = {
    * Element to render as, e.g. `"div"` or `"span"` inside buttons
    */
   as?: "div" | "span";
+};
+
+/**
+ * Options of a loading operation registered on the container
+ */
+export type UiContainerLoadingOptions = {
+  /**
+   * Whether the operation blocks the container content
+   *
+   * @description
+   * `true` by default: the content becomes `inert` (blocked from clicks and
+   * taken out of the tab order) until the operation is finished. Set to
+   * `false` for background requests the user does not wait for — only the
+   * outline is shown, the content stays interactive
+   */
+  blocking?: boolean;
+};
+
+/**
+ * Loading state of a `UiContainer`, exposed to its descendant components
+ *
+ * @description
+ * Reached via `useContainerLoading`. Operations are counted: the outline is
+ * shown while at least one of them is running, and the content is blocked
+ * while at least one of them is blocking
+ */
+export type UiContainerLoading = {
+  /**
+   * Is any loading operation running on the container (the `isLoading` prop
+   * included)
+   */
+  isLoading: ComputedRef<boolean>;
+
+  /**
+   * Register a loading operation and get a function that stops it
+   *
+   * @description
+   * Prefer `track` — it stops the operation automatically. Call the returned
+   * function exactly once, when the operation is finished
+   *
+   * @param options - Operation options
+   * @return Function that stops the registered operation
+   */
+  start: (options?: UiContainerLoadingOptions) => () => void;
+
+  /**
+   * Run an async operation while the container shows the loading state
+   *
+   * @description
+   * The operation is registered before it starts and stopped in `finally`,
+   * so a rejected operation never leaves the outline hanging
+   *
+   * @template T - Result type of the operation
+   * @param operation - Async operation to run
+   * @param options - Operation options
+   * @return Result of the operation
+   */
+  track: <T>(
+    operation: () => Promise<T>,
+    options?: UiContainerLoadingOptions,
+  ) => Promise<T>;
 };
