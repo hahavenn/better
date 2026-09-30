@@ -345,9 +345,8 @@ const isEnterNewValueVisible = shallowRef(false);
  * Whether the note value creation request is in flight
  *
  * @description
- * Puts the add-value input into the loading state (outline, spinner on its
- * button, blocked input) and blocks repeated submits until the creation is
- * finished
+ * Puts the add-value input into the loading state (spinner on its button,
+ * blocked input) and blocks repeated submits until the creation is finished
  */
 const isAddingValue = shallowRef(false);
 watch(isEnterNewValueVisible, (v) => {

@@ -17,8 +17,8 @@ a random one is picked by the `useLoadingGradient` composable — it re-picks
 the variant on every load, always different from the previous one, so two
 consecutive outlines never share the same color pair.
 
-The outline is used by `UiContainer` and `UiInput` (the `isLoading` prop of
-each). Both hold it for at least `LOADING_MIN_DURATION` (150 ms, see
+The outline is used by `UiContainer` (its `isLoading` prop), which holds it for
+at least `LOADING_MIN_DURATION` (150 ms, see
 [app/constants/loading/minDuration.ts](https://github.com/hahavenn/better/tree/main/app/constants/loading/minDuration.ts))
 through the `useMinLoadingDuration` composable — a request that resolves in a
 few milliseconds would otherwise flash the ring for a single frame, which

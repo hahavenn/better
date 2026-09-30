@@ -81,21 +81,14 @@ flight:
 />
 ```
 
-- a moving gradient outline is painted along the input contour — the same
-  outline as `UiContainer` uses (see
-  [app/assets/loading/index.css](https://github.com/hahavenn/better/tree/main/app/assets/loading/index.css)),
-  with a random color pair re-picked on every load; the layout does not shift
-- the outline is held for at least `LOADING_MIN_DURATION` (150 ms, see
-  [app/constants/loading/minDuration.ts](https://github.com/hahavenn/better/tree/main/app/constants/loading/minDuration.ts))
-  once the loading stops, so a request that resolves instantly still produces
-  a visible outline instead of a one-frame flicker. Only the outline (with its
-  `wait` cursor and `aria-busy`) is held: the `inert` block, the disabled
-  button and the spinner follow the raw `isLoading` and stop right away
+- the button icon is replaced with a spinning loader and the button is
+  disabled — the loader is the only loading signal, so the prop is meant for an
+  input whose button starts a request
 - the input is blocked from interaction (`inert` takes it out of the tab order
   and the accessibility tree), the whole area shows the `wait` cursor and
   `aria-busy` marks it as updating
-- the button icon is replaced with a spinning loader and the button is
-  disabled
+- neither the loader nor the block changes the input size, so the layout does
+  not shift
 
 ## Exposed variables and methods
 

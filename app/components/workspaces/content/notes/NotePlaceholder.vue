@@ -64,7 +64,7 @@ const props = withDefaults(
      *
      * @description
      * Passed to the input: its button shows a spinner, the input is blocked
-     * from interaction and the outline marks the form as updating
+     * from interaction and `aria-busy` marks it as updating
      */
     isLoading?: boolean;
   }>(),

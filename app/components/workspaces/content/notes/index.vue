@@ -216,9 +216,8 @@ const isProgressBarVisible = computed(
  * Whether the note creation request is in flight
  *
  * @description
- * Puts the placeholder input into the loading state (outline, spinner on its
- * button, blocked input) and blocks repeated submits until the creation is
- * finished
+ * Puts the placeholder input into the loading state (spinner on its button,
+ * blocked input) and blocks repeated submits until the creation is finished
  */
 const isCreating = shallowRef(false);
 
