@@ -156,6 +156,7 @@
               type: 'submit',
               ariaLabel: t('actions.add_value'),
             }"
+            :icon="{ icon: 'check', palette }"
             :is-loading="isAddingValue"
             :label="t('new_value_label')"
             :palette="palette"
@@ -163,14 +164,7 @@
             @cancel="cancelAddInputHandler"
             @emptyBackspace="cancelAddInputHandler"
             @enter="addValueSubmitHandler"
-          >
-            <template #icon>
-              <UiIcon
-                :icon="'check'"
-                :palette="palette"
-              />
-            </template>
-          </UiInput>
+          />
         </form>
       </ul>
     </UiCustomScroll>
@@ -266,7 +260,6 @@ import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
-import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 import NoteValue from "./NoteValue.vue";
 

@@ -3,6 +3,7 @@
 Input component for ui
 
 - [Usage](#usage)
+- [Icon](#icon)
 - [Props](#props)
 - [Loading state](#loading-state)
 - [Exposed variables and methods](#exposed-variables-and-methods)
@@ -27,13 +28,40 @@ Or you can use custom input:
   v-model="inputValue"
   :autocapitalize=""
   :autocomplete=""
-  :buttonType=""
-  :icon=""
   :label=""
   :placeholder=""
   :type=""
 />
 ```
+
+## Icon
+
+The input button is configured with the `icon` prop — an object of
+[UiIcon](../Icon/UiIcon.vue) props (no `UiIcon` inside a slot):
+
+```html
+<UiInput
+  v-model="value"
+  :button="{ type: 'button', ariaLabel: $t('user.password.show') }"
+  :icon="{ icon: 'visibility' }"
+  @btnClick="toggleVisibility"
+/>
+
+<UiInput
+  v-model="value"
+  :button="{ type: 'submit', ariaLabel: $t('action.add') }"
+  :icon="{ icon: 'check', palette: 'green', scale: 0.8 }"
+  @btnClick="submitHandler"
+/>
+```
+
+- the button is rendered only when `icon` is set — without it the input has no
+  button
+- `icon.palette` defaults to the input palette, so a single palette is enough
+  for the whole input — override it only when the icon has to differ
+- `icon.rotateTurn` and `icon.scale` are passed to `UiIcon` as is
+- the button label and type are set through `button` (`ariaLabel`, `type`) —
+  an icon-only control always needs an accessible name
 
 ## Props
 
@@ -48,6 +76,7 @@ flight:
 <UiInput
   v-model="value"
   :button="{ type: 'submit', ariaLabel: 'Add' }"
+  :icon="{ icon: 'check' }"
   :is-loading="isAdding"
 />
 ```

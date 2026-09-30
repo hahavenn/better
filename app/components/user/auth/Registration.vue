@@ -13,17 +13,14 @@
       ariaLabel: isPasswordVisible ? $t('user.password.hide') : $t('user.password.show'),
       type: 'button'
     }"
+    :icon="{ icon: isPasswordVisible ? 'visibility' : 'visibility_off' }"
     :label="$t('user.password._')"
     :placeholder="$t('user.password._')"
     :required="true"
     :type="isPasswordVisible ? 'text' : 'password'"
     @btnClick="() => { isPasswordVisible = !isPasswordVisible }"
     @enter="confirmPasswordInputRef?.focus"
-  >
-    <template #icon>
-      <UiIcon :icon="isPasswordVisible ? 'visibility' : 'visibility_off'" />
-    </template>
-  </UiInput>
+  />
   <UiInput
     ref="confirmPasswordInputRef"
     v-model="confirmPassword"
@@ -31,19 +28,14 @@
       ariaLabel: isConfirmPasswordVisible ? $t('user.password.hide_confirmed') : $t('user.password.show_confirmed'),
       type: 'button'
     }"
+    :icon="{ icon: isConfirmPasswordVisible ? 'visibility' : 'visibility_off' }"
     :label="$t('user.password.confirm')"
     :placeholder="$t('user.password.confirm')"
     :required="true"
     :type="isConfirmPasswordVisible ? 'text' : 'password'"
     @btnClick="() => { isConfirmPasswordVisible = !isConfirmPasswordVisible }"
     @enter="registerBtnRef?.focus"
-  >
-    <template #icon>
-      <UiIcon
-        :icon="isConfirmPasswordVisible ? 'visibility' : 'visibility_off'"
-      />
-    </template>
-  </UiInput>
+  />
   <UiButton
     ref="registerBtnRef"
     :aria-label="$t('auth.register')"

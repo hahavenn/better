@@ -13,17 +13,14 @@
       ariaLabel: isPasswordVisible ? $t('user.password.hide') : $t('user.password.show'),
       type: 'button'
     }"
+    :icon="{ icon: isPasswordVisible ? 'visibility' : 'visibility_off' }"
     :label="$t('user.password._')"
     :placeholder="$t('user.password._')"
     :required="true"
     :type="isPasswordVisible ? 'text' : 'password'"
     @btnClick="() => { isPasswordVisible = !isPasswordVisible }"
     @enter="logInBtnRef?.focus"
-  >
-    <template #icon>
-      <UiIcon :icon="isPasswordVisible ? 'visibility' : 'visibility_off'" />
-    </template>
-  </UiInput>
+  />
   <UiButton
     ref="logInBtnRef"
     :aria-label="$t('auth.log_in')"
