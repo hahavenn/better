@@ -16,4 +16,10 @@ mirrored by `LOADING_GRADIENT_TYPES` in
 a random one is picked by the `useLoadingGradient` composable.
 
 The outline is used by `UiContainer` and `UiInput` (the `isLoading` prop of
-each).
+each). Both hold it for at least `LOADING_MIN_DURATION` (150 ms, see
+[app/constants/loading/minDuration.ts](https://github.com/hahavenn/better/tree/main/app/constants/loading/minDuration.ts))
+through the `useMinLoadingDuration` composable — a request that resolves in a
+few milliseconds would otherwise flash the ring for a single frame, which
+reads as a glitch rather than as a signal. Only the outline is held: the
+blocking state (`inert`, `disabled`) follows the raw loading state and stops
+right away.

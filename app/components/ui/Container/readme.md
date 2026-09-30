@@ -40,6 +40,13 @@ soft outer glow of the same colors, and makes the content inactive:
   container shows the `wait` cursor
 - the loading is announced to screen readers by a visually hidden
   `role="status"` region, while `aria-busy` marks the container as updating
+- the outline is held for at least `LOADING_MIN_DURATION` (150 ms, see
+  [app/constants/loading/minDuration.ts](https://github.com/hahavenn/better/tree/main/app/constants/loading/minDuration.ts))
+  once the loading stops, so a request that resolves instantly still produces
+  a visible outline instead of a one-frame flicker. Only the outline (with its
+  glow, the `wait` cursor, `aria-busy` and the `role="status"` region) is
+  held: the `inert` block and the `isLoading` exposed to descendants follow
+  the raw state and stop right away
 - pass `blocking: false` to show only the outline — the content stays
   interactive and never becomes `inert` (the `wait` cursor still covers the
   container, since it belongs to the outline itself):

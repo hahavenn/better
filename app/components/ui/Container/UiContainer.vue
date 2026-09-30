@@ -1,13 +1,13 @@
 <template>
   <div
     class="ui_container"
-    :aria-busy="isLoading"
+    :aria-busy="isVisualLoading"
     :class="[
       props.attachedTo,
       {
-        loading: isLoading,
-        loading_outline: isLoading,
-        [`loading_gradient-${activeGradientType}`]: isLoading
+        loading: isVisualLoading,
+        loading_outline: isVisualLoading,
+        [`loading_gradient-${activeGradientType}`]: isVisualLoading
       }
     ]"
     :style="{
@@ -31,7 +31,7 @@
       class="a11y_visible"
       role="status"
       >{{
-        isLoading ? $t("common.loading") : ""
+        isVisualLoading ? $t("common.loading") : ""
       }}</span
     >
   </div>
@@ -45,7 +45,10 @@ import { computed, provide, shallowRef } from "vue";
 
 import type { UiContainerLoadingOptions, UiContainerProps } from "./types.js";
 
+import { LOADING_MIN_DURATION } from "~/constants/loading/minDuration.ts";
+
 import useLoadingGradient from "~/composables/useLoadingGradient.ts";
+import useMinLoadingDuration from "~/composables/useMinLoadingDuration.ts";
 
 import { UiContainerLoadingKey } from "./provideInject.js";
 
@@ -92,6 +95,17 @@ const activeOperations = shallowRef<LoadingOperation[]>([]);
 const isLoading = computed(
   () => props.isLoading || activeOperations.value.length > 0,
 );
+
+/**
+ * Loading state actually shown by the outline
+ *
+ * @description
+ * `isLoading` held for at least `LOADING_MIN_DURATION`, so a request that
+ * resolves instantly still produces a visible outline instead of a one-frame
+ * flicker. Only the visual signal is held — blocking (`inert`) and the
+ * `isLoading` exposed to descendants follow the raw state and stop right away
+ */
+const isVisualLoading = useMinLoadingDuration(isLoading, LOADING_MIN_DURATION);
 
 /**
  * Whether the container content must be blocked from interaction
@@ -209,7 +223,9 @@ provide(UiContainerLoadingKey, {
   /* The gradient ring itself is shared (see `app/assets/loading/index.css`) —
      only the glow of the outline colors is container-specific. The content is
      `inert` while loading, so pointer events fall through to the container
-     itself and the shared `wait` cursor covers the whole area */
+     itself and the shared `wait` cursor covers the whole area. The outline is
+     held for at least `LOADING_MIN_DURATION` after loading, so the cursor
+     outlives the block by that hold */
   &.loading {
     box-shadow:
       0 0 var(--s-3) var(--s-0)
