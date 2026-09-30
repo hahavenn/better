@@ -13,7 +13,9 @@ mirrored by `LOADING_GRADIENT_TYPES` in
 [app/constants/loading/gradientTypes.ts](https://github.com/hahavenn/better/tree/main/app/constants/loading/gradientTypes.ts)
 (typed by `LoadingGradientType` from
 [app/types/loading/gradientTypes.ts](https://github.com/hahavenn/better/tree/main/app/types/loading/gradientTypes.ts));
-a random one is picked by the `useLoadingGradient` composable.
+a random one is picked by the `useLoadingGradient` composable — it re-picks
+the variant on every load, always different from the previous one, so two
+consecutive outlines never share the same color pair.
 
 The outline is used by `UiContainer` and `UiInput` (the `isLoading` prop of
 each). Both hold it for at least `LOADING_MIN_DURATION` (150 ms, see

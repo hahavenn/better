@@ -43,8 +43,8 @@ export type UiContainerProps = {
    * Gradient variant of the loading outline
    *
    * @description
-   * When not set, a random variant is picked on the client after mount.
-   * Has no effect while `isLoading` is `false`
+   * When not set, a random variant is picked on the client and re-picked
+   * on every load. Has no effect while `isLoading` is `false`
    */
   gradientType?: LoadingGradientType;
 

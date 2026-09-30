@@ -57,22 +57,6 @@ const props = withDefaults(defineProps<UiContainerProps>(), {
 });
 
 /**
- * Random gradient variant picked when `gradientType` is not passed
- *
- * @description
- * Chosen on the client after mount: the server renders the default `0`, so
- * the random value cannot cause a hydration mismatch
- */
-const randomGradientType = useLoadingGradient();
-
-/**
- * Gradient variant of the outline actually rendered
- */
-const activeGradientType = computed(
-  () => props.gradientType ?? randomGradientType.value,
-);
-
-/**
  * Operations registered by descendant components through `useContainerLoading`
  *
  * @description
@@ -103,6 +87,25 @@ const isLoading = computed(
  * `isLoading` exposed to descendants follow the raw state and stop right away
  */
 const isVisualLoading = useMinLoadingDuration(isLoading, LOADING_MIN_DURATION);
+
+/**
+ * Random gradient variant re-picked on every load, used when `gradientType`
+ * is not passed
+ *
+ * @description
+ * Picked on the client: the server renders the default `0`, so the random
+ * value cannot cause a hydration mismatch. The source is `isVisualLoading` —
+ * the state the outline itself follows — so a fresh variant is already in
+ * place when the outline appears
+ */
+const randomGradientType = useLoadingGradient(() => isVisualLoading.value);
+
+/**
+ * Gradient variant of the outline actually rendered
+ */
+const activeGradientType = computed(
+  () => props.gradientType ?? randomGradientType.value,
+);
 
 /**
  * Whether the container content must be blocked from interaction

@@ -67,7 +67,9 @@ soft outer glow of the same colors, and makes the content inactive:
 `gradientType` picks the color pair of the outline — each number mixes two
 project palette colors that sit far apart in the spectrum, so they stay
 distinguishable from each other. When `gradientType` is not passed, a random
-variant is picked on the client:
+variant is picked on the client and re-picked on every load (always different
+from the previous one, so two consecutive outlines never share the same color
+pair):
 
 | Type | Colors |
 | --- | --- |

@@ -84,7 +84,7 @@ flight:
 - a moving gradient outline is painted along the input contour — the same
   outline as `UiContainer` uses (see
   [app/assets/loading/index.css](https://github.com/hahavenn/better/tree/main/app/assets/loading/index.css)),
-  with a random color pair; the layout does not shift
+  with a random color pair re-picked on every load; the layout does not shift
 - the outline is held for at least `LOADING_MIN_DURATION` (150 ms, see
   [app/constants/loading/minDuration.ts](https://github.com/hahavenn/better/tree/main/app/constants/loading/minDuration.ts))
   once the loading stops, so a request that resolves instantly still produces

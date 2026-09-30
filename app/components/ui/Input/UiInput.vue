@@ -176,11 +176,6 @@ const size = computed(
 );
 
 /**
- * Random gradient variant of the loading outline
- */
-const gradientType = useLoadingGradient();
-
-/**
  * Loading state actually shown by the outline
  *
  * @description
@@ -193,6 +188,15 @@ const isVisualLoading = useMinLoadingDuration(
   () => props.isLoading === true,
   LOADING_MIN_DURATION,
 );
+
+/**
+ * Random gradient variant of the loading outline, re-picked on every load
+ *
+ * @description
+ * The source is `isVisualLoading` — the state the outline itself follows — so
+ * a fresh variant is already in place when the outline appears
+ */
+const gradientType = useLoadingGradient(() => isVisualLoading.value);
 
 const bgColorDefault = computed(() => `var(--plt-${props.palette}-bg-default)`);
 const bgColorHover = computed(() => `var(--plt-${props.palette}-bg-hover)`);
