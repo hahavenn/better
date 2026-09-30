@@ -43,7 +43,7 @@
         @click.prevent="() => { emit('btnClick') }"
       >
         <UiIcon
-          :class="{ spinner: props.isLoading }"
+          :class="{ loading_spinner: props.isLoading }"
           :icon="iconProps.icon"
           :palette="iconProps.palette"
           :rotate-turn="iconProps.rotateTurn"
@@ -325,21 +325,6 @@ defineExpose({
     background: v-bind(bgColorDisabled);
     color: v-bind(textColorDisabled);
     border-color: v-bind(borderColorDisabled);
-  }
-
-  /* Spinning loader shown instead of the button icon while loading */
-  .spinner {
-    animation: ui_input_loading 1s linear infinite;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
-  }
-}
-
-@keyframes ui_input_loading {
-  to {
-    transform: rotate(1turn);
   }
 }
 </style>

@@ -79,9 +79,11 @@ const activeGradientType = computed(
  * Each operation is kept by reference, so releasing one removes exactly its
  * own operation — overlapping operations never stop each other
  */
-const activeOperations = shallowRef<{
-  blocking: boolean;
-}[]>([]);
+const activeOperations = shallowRef<
+  {
+    blocking: boolean;
+  }[]
+>([]);
 
 /**
  * Loading state of the container: the `isLoading` prop or any registered

@@ -13,7 +13,7 @@ Frontend guidelines. These rules apply to the `app/` directory and complement th
 - `app/assets/sizes/` — spacing scale `--s-<n>` (rem values with px equivalents as comments, e.g. `--s-8: 1rem`), plus `outline.css` (`--outline-1`) and `borderRadius.css` (`--br-1`)
 - `app/assets/text/` — typography: heading sizes (h1–h6, `--fs` per level with narrow-screen media queries), `.text_small`, `.text_link`
 - `app/assets/transitions/` — transition tokens (e.g. `--transition__0`)
-- `app/assets/loading/` — shared loading outline: the `.loading_outline` class (a moving gradient ring drawn by a masked pseudo-element, plus `cursor: wait`), the 12 `.loading_gradient-<n>` color-pair modifiers and the `@property --loader-angle` / `@keyframes` they animate. Used by both `UiContainer` and `UiInput`; the variant numbers are mirrored by `LOADING_GRADIENT_TYPES` in `app/constants/loading/gradientTypes.ts`
+- `app/assets/loading/` — shared loading visuals: the `.loading_outline` class (a moving gradient ring drawn by a masked pseudo-element, plus `cursor: wait`), the 12 `.loading_gradient-<n>` color-pair modifiers, the `.loading_spinner` class (continuous rotation for a loader icon, e.g. the `progress_activity` icon of `UiButton` / `UiInput`) and the `@property --loader-angle` / `@keyframes` they animate. The outline is used by both `UiContainer` and `UiInput`; the variant numbers are mirrored by `LOADING_GRADIENT_TYPES` in `app/constants/loading/gradientTypes.ts`
 
 Always reuse the existing CSS variables/tokens instead of hardcoding color, size or transition values.
 

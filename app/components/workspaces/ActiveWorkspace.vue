@@ -189,6 +189,7 @@ import {
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
+import useBreakpoints from "~/composables/useBreakpoints.ts";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 
 import __workspaceContentComponentMap from "./content/_.ts";
@@ -201,12 +202,11 @@ import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
-import useBreakpoints from "~/composables/useBreakpoints.ts";
 
 const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
-const {isDesktop} = useBreakpoints()
+const { isDesktop } = useBreakpoints();
 
 const contentComponent = computed(() =>
   activeWorkspace.value

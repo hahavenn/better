@@ -66,6 +66,22 @@
   }
 }
 
+/*
+ * Shared loading spinner: continuously rotates the element it is applied to —
+ * e.g. the `progress_activity` icon shown by `UiButton` and `UiInput` while
+ * loading.
+ *
+ * Add the class together with the loading state; the rotation is disabled
+ * under `prefers-reduced-motion: reduce`.
+ */
+.loading_spinner {
+  animation: loading_spinner 1s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* Gradient variants: each one mixes two project palette colors that sit far
    apart in the spectrum so they stay distinguishable from each other */
 .loading_gradient-0 {
@@ -120,5 +136,11 @@
 @keyframes loading_outline_spin {
   to {
     --loader-angle: 360deg;
+  }
+}
+
+@keyframes loading_spinner {
+  to {
+    transform: rotate(1turn);
   }
 }

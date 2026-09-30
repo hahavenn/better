@@ -1,6 +1,6 @@
-# Loading outline
+# Loading visuals
 
-The loading outline is defined in [app/assets/loading/index.css](https://github.com/hahavenn/better/tree/main/app/assets/loading/index.css)
+The loading visuals are defined in [app/assets/loading/index.css](https://github.com/hahavenn/better/tree/main/app/assets/loading/index.css)
 
 <<< ../../../../app/assets/loading/index.css
 
@@ -23,3 +23,7 @@ few milliseconds would otherwise flash the ring for a single frame, which
 reads as a glitch rather than as a signal. Only the outline is held: the
 blocking state (`inert`, `disabled`) follows the raw loading state and stops
 right away.
+
+Add the `loading_spinner` class to an icon element while it is loading to spin
+it continuously (the `progress_activity` loader of `UiButton` and `UiInput`).
+Both classes disable their animation under `prefers-reduced-motion: reduce`.

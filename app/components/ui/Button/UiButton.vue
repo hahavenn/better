@@ -21,6 +21,7 @@
       <UiIcon
         class="icon"
         v-if="isIconVisible"
+        :class="{ loading_spinner: props.isLoading }"
         :icon="iconProps.icon"
         :palette="iconProps.palette"
         :rotate-turn="iconProps.rotateTurn"
@@ -221,20 +222,6 @@ defineExpose({
       display: inline-block;
       max-width: v-bind("props.maxWidth");
     }
-  }
-
-  &.loading .icon {
-    animation: ui_button_loading 1s linear infinite;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
-  }
-}
-
-@keyframes ui_button_loading {
-  to {
-    transform: rotate(1turn);
   }
 }
 </style>
