@@ -5,3 +5,24 @@
 
   --transition__fade: opacity 0.15s ease;
 }
+
+/*
+  Page transition (`pageTransition` of `<NuxtPage>`, name `page`): the
+  outgoing page fades out, then the incoming one fades in
+*/
+.page-enter-active,
+.page-leave-active {
+  transition: var(--transition__fade);
+}
+
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active {
+    transition: none;
+  }
+}

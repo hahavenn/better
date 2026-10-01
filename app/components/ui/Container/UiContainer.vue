@@ -237,7 +237,11 @@ provide(UiContainerLoadingKey, {
 </style>
 
 <style>
-main > .ui_container {
+/*
+  Descendant, not direct child: a page may wrap its content in a single root
+  element (required for the page transition), so the container can be nested
+*/
+main .ui_container {
   flex-grow: 1;
 }
 </style>

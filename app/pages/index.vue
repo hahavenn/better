@@ -1,39 +1,41 @@
 <template>
-  <ClientOnly>
-    <div
-      class="wrp fullscreen-mode-bound"
-      v-show="workspaces.length > 0"
-      ref="wrpRef"
-    >
-      <WorkspacesTabList
-        :mobile-max-width="tabListMaxWidth"
-        @select="onSelect"
-      />
-
+  <div class="wrp_page">
+    <ClientOnly>
       <div
-        class="wrp_2"
-        ref="wrp2Ref"
+        class="wrp fullscreen-mode-bound"
+        v-show="workspaces.length > 0"
+        ref="wrpRef"
       >
-        <UiDivider :orientation="'vertical'" />
+        <WorkspacesTabList
+          :mobile-max-width="tabListMaxWidth"
+          @select="onSelect"
+        />
 
-        <WorkspacesActions @create="onCreate" />
+        <div
+          class="wrp_2"
+          ref="wrp2Ref"
+        >
+          <UiDivider :orientation="'vertical'" />
+
+          <WorkspacesActions @create="onCreate" />
+        </div>
       </div>
-    </div>
 
-    <UiContainer>
-      <CreateWorkspace
-        v-if="createModeEnabled"
-        @created="onSelect"
-      />
+      <UiContainer>
+        <CreateWorkspace
+          v-if="createModeEnabled"
+          @created="onSelect"
+        />
 
-      <ActiveWorkspace v-else-if="activeWorkspace" />
+        <ActiveWorkspace v-else-if="activeWorkspace" />
 
-      <EmptyWorkspace
-        v-else
-        @create="onCreate"
-      />
-    </UiContainer>
-  </ClientOnly>
+        <EmptyWorkspace
+          v-else
+          @create="onCreate"
+        />
+      </UiContainer>
+    </ClientOnly>
+  </div>
 </template>
 
 <script
@@ -108,6 +110,18 @@ onMounted(workspacesStore.fetch);
 </script>
 
 <style scoped>
+/*
+  Single page root: `<Transition>` (page transition) can only animate a single
+  element, while `<ClientOnly>` renders a fragment — so it lives inside
+*/
+.wrp_page {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+
+  width: 100%;
+}
+
 .wrp {
   display: flex;
   flex-direction: row;

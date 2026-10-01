@@ -28,8 +28,6 @@ export default defineNuxtConfig({
     },
     defaultLocale: "en",
 
-    /** @todo skipSettingLocaleOnNavigate when add transitions for page */
-
     detectBrowserLanguage: {
       cookieCrossOrigin: false,
       // Secure cookies don't work over plain HTTP, so keep them only for production
@@ -56,6 +54,7 @@ export default defineNuxtConfig({
         name: "Русский",
       },
     ],
+    skipSettingLocaleOnNavigate: true,
     strategy: "prefix",
   },
 

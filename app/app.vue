@@ -40,7 +40,7 @@
   </header>
 
   <main aria-label="Main content">
-    <NuxtPage />
+    <NuxtPage :transition="PAGE_TRANSITION" />
   </main>
 
   <UiToastHost />
@@ -50,6 +50,7 @@
   lang="ts"
   setup
 >
+import type { TransitionProps } from "vue";
 import {
   computed,
   useColorMode,
@@ -67,7 +68,7 @@ import usePageLoading from "~/composables/usePageLoading.ts";
 import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
 
 const colorMode = useColorMode();
-const { t } = useI18n();
+const { finalizePendingLocaleChange, t } = useI18n();
 const { user } = useUserSession();
 
 /**
@@ -78,6 +79,23 @@ const { user } = useUserSession();
  * container is not blocked (`blocking: false`), the header stays interactive
  */
 const isPageLoading = usePageLoading();
+
+/**
+ * Page transition: the outgoing page fades out before the incoming one fades in
+ *
+ * @description
+ * `out-in` is required for the fade — otherwise both pages animate at once and
+ * the layout jumps. `onBeforeEnter` awaits the pending locale change: with
+ * `i18n.skipSettingLocaleOnNavigate` the locale is applied only when the
+ * transition starts, so the outgoing page is not shown already translated
+ */
+const PAGE_TRANSITION: TransitionProps = {
+  mode: "out-in",
+  name: "page",
+  onBeforeEnter: async () => {
+    await finalizePendingLocaleChange();
+  },
+};
 
 useHead({
   link: [
