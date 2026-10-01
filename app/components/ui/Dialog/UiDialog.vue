@@ -1,27 +1,29 @@
 <template>
   <Teleport to="body">
-    <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: overlay click is an auxiliary way to close the dialog, the dialog is fully operable with keyboard -->
-    <!-- biome-ignore lint/a11y/noStaticElementInteractions: overlay click is an auxiliary way to close the dialog, the dialog is fully operable with keyboard -->
-    <!-- biome-ignore lint/a11y/useKeyWithClickEvents: overlay click is an auxiliary way to close the dialog, the dialog is fully operable with keyboard -->
-    <div
-      class="ui_dialog"
-      v-if="model"
-      @click.self="close"
-    >
-      <!-- biome-ignore lint/a11y/useAriaPropsSupportedByRole: role is a dynamic prop (dialog / alertdialog), aria-modal is supported by both -->
+    <UiTransitionFade leave>
+      <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: overlay click is an auxiliary way to close the dialog, the dialog is fully operable with keyboard -->
+      <!-- biome-ignore lint/a11y/noStaticElementInteractions: overlay click is an auxiliary way to close the dialog, the dialog is fully operable with keyboard -->
+      <!-- biome-ignore lint/a11y/useKeyWithClickEvents: overlay click is an auxiliary way to close the dialog, the dialog is fully operable with keyboard -->
       <div
-        aria-modal="true"
-        class="dialog"
-        tabindex="-1"
-        ref="dialogRef"
-        :aria-busy="props.isLoading ? 'true' : undefined"
-        :aria-describedby="hasDescription ? descriptionId : undefined"
-        :aria-labelledby="titleId"
-        :role="props.role"
+        class="ui_dialog"
+        v-if="model"
+        @click.self="close"
       >
-        <slot />
+        <!-- biome-ignore lint/a11y/useAriaPropsSupportedByRole: role is a dynamic prop (dialog / alertdialog), aria-modal is supported by both -->
+        <div
+          aria-modal="true"
+          class="dialog"
+          tabindex="-1"
+          ref="dialogRef"
+          :aria-busy="props.isLoading ? 'true' : undefined"
+          :aria-describedby="hasDescription ? descriptionId : undefined"
+          :aria-labelledby="titleId"
+          :role="props.role"
+        >
+          <slot />
+        </div>
       </div>
-    </div>
+    </UiTransitionFade>
   </Teleport>
 </template>
 
@@ -45,6 +47,8 @@ import {
   UiDialogDescriptionIdKey,
   UiDialogTitleIdKey,
 } from "./provideInject.js";
+
+import UiTransitionFade from "~/components/ui/TransitionFade/UiTransitionFade.vue";
 
 /**
  * Selector of elements that can receive focus inside the dialog

@@ -9,6 +9,7 @@ Modal dialog primitive: renders an overlay with a dialog window teleported to
 - [Events](#events)
 - [Slots](#slots)
 - [Loading state](#loading-state)
+- [Animation](#animation)
 
 ## Usage
 
@@ -75,3 +76,11 @@ running:
 - focus moves to the dialog container — the dialog controls are usually
   disabled while loading, so the focus would otherwise be dropped to the body
   and the focus trap would lose the dialog
+
+## Animation
+
+The overlay (and the dialog window with it) fades in on open and fades out on
+close through `UiTransitionFade` with the `leave` prop (the `--transition__fade`
+token). While leaving, the overlay ignores pointer events, so a click during the
+fade-out cannot trigger a second close. The animation is disabled under
+`prefers-reduced-motion: reduce`.

@@ -11,6 +11,10 @@ The panel position is fixed on open: any `scroll` (of any scrolling ancestor —
 scroll events are caught in capture phase) and `resize` **closes** the panel
 instead of dragging it along with the trigger.
 
+On open the panel fades in through `UiTransitionFade` (a pure opacity fade,
+`--transition__fade`); closing is instant. The fade is disabled under
+`prefers-reduced-motion: reduce`.
+
 The component provides two slots:
 
 - `trigger` — the element that toggles the dropdown on click. It receives slot props: `open` (current dropdown state, useful for `aria-expanded`) and `toggle` (function to toggle the dropdown)

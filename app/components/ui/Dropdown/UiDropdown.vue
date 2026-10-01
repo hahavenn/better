@@ -9,14 +9,16 @@
       :toggle="toggle"
     ></slot>
 
-    <div
-      class="dropdown_panel"
-      v-if="open"
-      ref="panelRef"
-      :style="panelStyle"
-    >
-      <slot></slot>
-    </div>
+    <UiTransitionFade>
+      <div
+        class="dropdown_panel"
+        v-if="open"
+        ref="panelRef"
+        :style="panelStyle"
+      >
+        <slot></slot>
+      </div>
+    </UiTransitionFade>
   </div>
 </template>
 
@@ -28,6 +30,8 @@ import { nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { onClickOutside, useEventListener } from "#imports";
 
 import type { UiDropdownProps } from "./types.js";
+
+import UiTransitionFade from "~/components/ui/TransitionFade/UiTransitionFade.vue";
 
 const props = withDefaults(defineProps<UiDropdownProps>(), {
   outsideClose: true,

@@ -6,5 +6,13 @@
     "description": "all 0.1s",
     "prefix": "--transition__0",
     "scope": "css,typescript,javascript,html,vue"
+  },
+  "--transition__fade": {
+    "body": [
+      "--transition__fade"
+    ],
+    "description": "opacity 0.15s ease",
+    "prefix": "--transition__fade",
+    "scope": "css,typescript,javascript,html,vue"
   }
 }
