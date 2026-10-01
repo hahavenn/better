@@ -8,6 +8,7 @@
       v-if="props.canBeComplete"
       v-model="completeState"
       :aria="{ label: props.noteValue.value }"
+      :fit-content="true"
       :label-visible="false"
       :palette="props.palette"
       @toggle="checkboxToggleHandler"
