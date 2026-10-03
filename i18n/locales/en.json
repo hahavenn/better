@@ -109,6 +109,9 @@
     "delete_confirm_title": "Delete workspace",
     "delete_confirm_description": "Are you sure you want to delete \"{name}\"? This action cannot be undone",
 
+    "delete_success": "Workspace deleted",
+    "duplicate_success": "Workspace duplicated",
+
     "entities": {
       "name": "name",
       "description": "description"

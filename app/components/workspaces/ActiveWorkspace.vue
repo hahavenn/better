@@ -175,6 +175,7 @@ import {
   onBeforeUnmount,
   shallowRef,
   useEventListener,
+  useI18n,
   useTemplateRef,
   watch,
 } from "#imports";
@@ -191,6 +192,7 @@ import useWorkspacesStore from "~/stores/workspaces/index.ts";
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
+import useToast from "~/composables/useToast.ts";
 
 import __workspaceContentComponentMap from "./content/_.ts";
 import __workspaceControlsComponentMap from "./controls/_.ts";
@@ -207,6 +209,8 @@ const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
 const { isDesktop } = useBreakpoints();
+const { t } = useI18n();
+const toast = useToast();
 
 const contentComponent = computed(() =>
   activeWorkspace.value
@@ -456,6 +460,11 @@ async function duplicateWorkspace() {
       return;
     }
 
+    toast.show({
+      description: t("workspaces.duplicate_success"),
+      type: "success",
+    });
+
     await workspacesStore.fetch();
   });
 }
@@ -528,7 +537,14 @@ async function onDeleteConfirm() {
   isDeleting.value = true;
 
   await containerLoading.track(async () => {
-    await workspacesStore.remove(workspaceId);
+    const result = await workspacesStore.remove(workspaceId);
+    if (result.ok) {
+      toast.show({
+        description: t("workspaces.delete_success"),
+        type: "success",
+      });
+    }
+
     await workspacesStore.fetch();
   });
 
