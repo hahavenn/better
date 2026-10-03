@@ -1,7 +1,7 @@
+import type { ShallowRef } from "vue";
 import {
   type MaybeRefOrGetter,
   onMounted,
-  type ShallowRef,
   shallowRef,
   toValue,
   watch,
