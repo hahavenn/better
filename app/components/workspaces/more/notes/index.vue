@@ -137,7 +137,9 @@ const workspaceDeleteWithoutConfirm = computed<boolean>({
  *
  * @description
  * The PATCH settings schema is partial — only the toggled field is sent, so
- * the other settings fields are not touched on the server
+ * the other settings fields are not touched on the server. The settings
+ * checkbox reflects the stored value (it is not optimistic), so a failed
+ * update leaves it unchanged and the user can retry by toggling it again
  *
  * @param partial - Settings fields to update
  */
@@ -156,7 +158,9 @@ async function patchSettings(partial: Partial<NotesSettings>) {
       return;
     }
 
-    await workspacesStore.fetchFull(workspaceId);
+    await workspacesStore.fetchFull(workspaceId, {
+      onError: "warning",
+    });
   });
 }
 </script>

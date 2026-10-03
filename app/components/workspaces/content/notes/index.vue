@@ -55,6 +55,7 @@ import {
 } from "vue";
 import { useI18n } from "#imports";
 
+import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
 import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
 
 import NotesHelper from "~~/shared/helpers/workspaces/values/notes/index.js";
@@ -100,15 +101,21 @@ const notesFullWorkspace = useNotesFullWorkspace();
  * @description
  * A background re-fetch: the workspace area only shows the updating outline,
  * the content stays interactive. Operations that must block the area wrap
- * this call in their own blocking `containerLoading.track`
+ * this call in their own blocking `containerLoading.track`. A failed refresh
+ * is reported as a warning by default — the action that triggered it has
+ * already succeeded
+ *
+ * @param onError - Error reaction of the request (see `SafeFetchOnError`)
  */
-async function __refresh() {
+async function __refresh(onError: SafeFetchOnError = "warning") {
   const workspaceId = activeWorkspace.value?.id;
   if (!workspaceId) {
     return;
   }
 
-  await workspacesStore.fetchFull(workspaceId);
+  await workspacesStore.fetchFull(workspaceId, {
+    onError,
+  });
 
   await normalizeNotesOrder();
 }
@@ -121,6 +128,26 @@ function refresh() {
   return containerLoading.track(__refresh, {
     blocking: false,
   });
+}
+
+/**
+ * Load the full workspace data on mount and on the active workspace change
+ *
+ * @description
+ * Unlike `refresh`, a failure here is the initial content load — it is
+ * reported as an error, not as a failed background refresh
+ */
+function load() {
+  return containerLoading.track(
+    () =>
+      __refresh({
+        messageKey: "errors.load_failed",
+        type: "error",
+      }),
+    {
+      blocking: false,
+    },
+  );
 }
 
 /**
@@ -143,13 +170,21 @@ async function normalizeNotesOrder() {
 
   for (const { noteId, afterId } of updates) {
     // biome-ignore lint/performance/noAwaitInLoops: updates are sequential by design — a chain is re-linked in order
-    await notesStore.update(workspaceId, noteId, {
-      afterId,
-    });
+    await notesStore.update(
+      workspaceId,
+      noteId,
+      {
+        afterId,
+      },
+      // A background normalization — its failure must not interrupt the user
+      {
+        onError: "silent",
+      },
+    );
   }
 }
 
-onMounted(refresh);
+onMounted(load);
 watch(
   () => activeWorkspace.value?.id,
   () => {
@@ -157,7 +192,7 @@ watch(
     // reset them
     isNoteAdding.value = false;
     isNoteDragging.value = false;
-    refresh();
+    load();
   },
 );
 
@@ -261,6 +296,8 @@ async function createNote(name: string) {
       ]);
 
       if (!result.ok) {
+        // The error toast is shown by the store request; the placeholder
+        // stays open with the entered name, so the user can retry
         return;
       }
 
@@ -268,9 +305,18 @@ async function createNote(name: string) {
       const formerFirstNote = sortedNotes.value[0];
 
       if (createdNote && formerFirstNote) {
-        await notesStore.update(workspaceId, formerFirstNote.id, {
-          afterId: createdNote.id,
-        });
+        // A background re-link — the following refresh normalizes the order
+        // anyway, so its failure must not interrupt the user
+        await notesStore.update(
+          workspaceId,
+          formerFirstNote.id,
+          {
+            afterId: createdNote.id,
+          },
+          {
+            onError: "silent",
+          },
+        );
       }
 
       isNoteAdding.value = false;

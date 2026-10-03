@@ -27,7 +27,21 @@
   },
 
   "errors": {
-    "unknown": "Unknown error. Please contact developers for help"
+    "unknown": "Unknown error. Please contact developers for help",
+
+    "network": "No network connection. Check your internet connection and try again",
+    "bad_request": "Invalid request. Check the entered data and try again",
+    "unauthorized": "You are not authorized. Please log in again",
+    "forbidden": "You don't have permission to perform this action",
+    "not_found": "The requested data was not found. It may have been deleted",
+    "conflict": "Such data already exists",
+    "validation": "The data is invalid. Check the entered values",
+    "server": "Server error. Please try again later",
+    "unavailable": "The service is temporarily unavailable. Please try again later",
+
+    "load_failed": "Failed to load data. Refresh the page or try again later",
+    "create_failed": "Failed to create the workspace. Please try again later",
+    "refresh_failed": "Changes saved, but the data could not be refreshed. Refresh the page"
   },
 
   "input": {

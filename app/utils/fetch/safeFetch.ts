@@ -1,28 +1,6 @@
 import { FetchError } from "ofetch";
 
-/**
- * Result of a fetch call that never throws.
- * Either the response data or a structured error with numeric HTTP-like code
- *
- * @description
- * On success: `{ ok: true, data }`.
- * On failure: `{ ok: false, error: { message, code } }`.
- *
- * @template Data - Expected type of the successful response body (`undefined` by default,
- * for endpoints that return no body, e.g. 204 responses)
- */
-type SafeFetchResult<Data> =
-  | {
-      data: Data;
-      ok: true;
-    }
-  | {
-      error: {
-        code: number;
-        message: string | null;
-      };
-      ok: false;
-    };
+import type { SafeFetchResult } from "~/types/fetch/safeFetch.js";
 
 /**
  * Fetch wrapper around `$fetch` that doesn't throw on error responses.

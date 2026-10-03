@@ -79,6 +79,8 @@ import {
 import useActiveWorkspaceStore from "~/stores/workspaces/active.ts";
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
+import useToast from "~/composables/useToast.ts";
+
 import WorkspaceBaseOptions from "./WorkspaceBaseOptions.vue";
 import WorkspaceOptions from "./WorkspaceOptions.vue";
 
@@ -86,10 +88,11 @@ const emit = defineEmits<{
   created: [];
 }>();
 
-const { locale } = useI18n();
+const { locale, t } = useI18n();
 const workspaceStore = useWorkspacesStore();
 const activeWorkspaceStore = useActiveWorkspaceStore();
 const { user } = useUserSession();
+const toast = useToast();
 
 const workspaceNameModel = shallowRef("");
 const workspaceDescriptionModel = shallowRef("");
@@ -177,6 +180,9 @@ async function handler() {
 
   isCreating.value = true;
 
+  // The API accepts an array, but the app creates a single workspace at a
+  // time (see `workspacesStore.create`), so only the first result is handled.
+  // Batch creation will need per-item success/failure reporting
   const createResponse = await workspaceStore.create([
     {
       id: null,
@@ -195,14 +201,36 @@ async function handler() {
       settings: workspaceSettingsModel.value,
     },
   ]);
-  const fetchResponse = await workspaceStore.fetch();
+
+  if (!createResponse.ok) {
+    // The error toast is shown by the store request; keep the form as-is, so
+    // the user can retry the creation
+    isCreating.value = false;
+    return;
+  }
+
+  const [createdWorkspace] = createResponse.data.success;
+  if (!createdWorkspace) {
+    // The API reports a failed creation without an HTTP error (207) — with a
+    // single workspace it means nothing was created
+    isCreating.value = false;
+    toast.show({
+      description: t("errors.create_failed"),
+      type: "error",
+    });
+    return;
+  }
+
+  // Best-effort refresh of the list so the created workspace becomes visible;
+  // a failure here is only a warning — the workspace itself is already created
+  await workspaceStore.fetch(undefined, {
+    onError: "warning",
+  });
 
   isCreating.value = false;
 
-  if (createResponse.ok && createResponse.data.success[0] && fetchResponse.ok) {
-    activeWorkspaceStore.setActive(createResponse.data.success[0].id);
-    emit("created");
-  }
+  activeWorkspaceStore.setActive(createdWorkspace.id);
+  emit("created");
 }
 </script>
 

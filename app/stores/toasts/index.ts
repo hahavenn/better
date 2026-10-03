@@ -36,18 +36,36 @@ const useToastsStore = defineStore("toasts", () => {
   /**
    * Add a toast to the queue
    *
+   * @description
+   * Identical toasts (same type, title and description) are deduplicated: a
+   * repeated one is not enqueued again and the already queued toast is
+   * returned instead, so simultaneous failures (e.g. two parallel requests)
+   * do not stack duplicate notifications
+   *
    * @param data - Toast content and options
    *
-   * @return The created toast with the generated id and resolved duration
+   * @return The created toast with the generated id and resolved duration, or the already queued identical toast
    */
   function show(data: ToastData): Toast {
+    const title = data.title ?? null;
+
+    const existingToast = _toasts.value.find(
+      (queuedToast) =>
+        queuedToast.type === data.type &&
+        queuedToast.description === data.description &&
+        queuedToast.title === title,
+    );
+    if (existingToast) {
+      return existingToast;
+    }
+
     idCounter += 1;
 
     const toast: Toast = {
       id: String(idCounter),
 
       description: data.description,
-      title: data.title ?? null,
+      title,
       type: data.type,
 
       duration: data.duration ?? DEFAULT_DURATION,

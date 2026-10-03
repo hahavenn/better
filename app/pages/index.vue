@@ -44,7 +44,7 @@
 >
 import { storeToRefs } from "pinia";
 import { computed, onMounted, shallowRef, useTemplateRef } from "vue";
-import { useElementSize } from "#imports";
+import { useElementSize, useUserSession } from "#imports";
 
 import useWorkspacesStore from "~/stores/workspaces";
 import useActiveWorkspaceStore from "~/stores/workspaces/active.ts";
@@ -61,6 +61,7 @@ const { workspaces } = storeToRefs(workspacesStore);
 const activeWorkspaceStore = useActiveWorkspaceStore();
 const activeWorkspace = useActiveWorkspace();
 const { isMobile } = useBreakpoints();
+const { user } = useUserSession();
 
 const createModeEnabled = shallowRef(false);
 
@@ -106,7 +107,21 @@ function onSelect() {
   createModeEnabled.value = false;
 }
 
-onMounted(workspacesStore.fetch);
+onMounted(() => {
+  // Unauthenticated visitors have no workspaces to load: the request would
+  // return 401 and only produce an error toast. The list is fetched when the
+  // user logs in and the page is mounted again
+  if (!user.value) {
+    return;
+  }
+
+  workspacesStore.fetch(undefined, {
+    onError: {
+      messageKey: "errors.load_failed",
+      type: "error",
+    },
+  });
+});
 </script>
 
 <style scoped>

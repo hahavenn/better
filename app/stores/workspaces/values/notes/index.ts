@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 
+import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
 import type { NotesCreateResponse } from "~~/shared/apiResponses/workspaces/values/notes/create.js";
 import type { NotesDuplicateResponse } from "~~/shared/apiResponses/workspaces/values/notes/duplicate.js";
 import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
@@ -11,56 +12,106 @@ import type {
 
 import { NOTES_ENDPOINTS } from "~~/shared/constants/workspaces/values/notes/endpoints.ts";
 
-import safeFetch from "~/utils/fetch/safeFetch.js";
+import useSafeFetch from "~/composables/useSafeFetch.ts";
 
 const useNotesStore = defineStore("notes", () => {
+  const request = useSafeFetch();
+
   /**
    * Create notes with given data for workspace by id.
    * Returns creation result - which notes were created successfully
+   *
+   * @param workspaceId - id of the workspace the notes belong to
+   * @param notesToCreate - Notes to create
+   * @param options - Error reaction of the request (see `SafeFetchOnError`)
    */
   function create(
     workspaceId: WorkspaceBase["id"],
     notesToCreate: NoteDataToCreate[],
+    options?: {
+      onError?: SafeFetchOnError;
+    },
   ) {
-    return safeFetch<NotesCreateResponse>(NOTES_ENDPOINTS.CREATE(workspaceId), {
-      body: notesToCreate,
-      method: "POST",
-    });
+    return request<NotesCreateResponse>(
+      NOTES_ENDPOINTS.CREATE(workspaceId),
+      {
+        body: notesToCreate,
+        method: "POST",
+      },
+      options,
+    );
   }
 
   /**
    * Update note by id with given data
+   *
+   * @param workspaceId - id of the workspace the note belongs to
+   * @param noteId - id of the note to update
+   * @param noteToUpdate - Data to update the note with
+   * @param options - Error reaction of the request (see `SafeFetchOnError`)
    */
   function update(
     workspaceId: WorkspaceBase["id"],
     noteId: NoteBase["id"],
     noteToUpdate: NoteDataToUpdate,
+    options?: {
+      onError?: SafeFetchOnError;
+    },
   ) {
-    return safeFetch(NOTES_ENDPOINTS.PATCH(workspaceId, noteId), {
-      body: noteToUpdate,
-      method: "PATCH",
-    });
+    return request(
+      NOTES_ENDPOINTS.PATCH(workspaceId, noteId),
+      {
+        body: noteToUpdate,
+        method: "PATCH",
+      },
+      options,
+    );
   }
 
   /**
    * Duplicate note by id in the same workspace
+   *
+   * @param workspaceId - id of the workspace the note belongs to
+   * @param noteId - id of the note to duplicate
+   * @param options - Error reaction of the request (see `SafeFetchOnError`)
    */
-  function duplicate(workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) {
-    return safeFetch<NotesDuplicateResponse>(
+  function duplicate(
+    workspaceId: WorkspaceBase["id"],
+    noteId: NoteBase["id"],
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request<NotesDuplicateResponse>(
       NOTES_ENDPOINTS.DUPLICATE(workspaceId, noteId),
       {
         method: "POST",
       },
+      options,
     );
   }
 
   /**
    * Delete note by id with all related note's data
+   *
+   * @param workspaceId - id of the workspace the note belongs to
+   * @param noteId - id of the note to delete
+   * @param options - Error reaction of the request (see `SafeFetchOnError`)
    */
-  function remove(workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) {
-    return safeFetch(NOTES_ENDPOINTS.DELETE(workspaceId, noteId), {
-      method: "DELETE",
-    });
+  function remove(
+    workspaceId: WorkspaceBase["id"],
+    noteId: NoteBase["id"],
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request(
+      NOTES_ENDPOINTS.DELETE(workspaceId, noteId),
+      {
+        method: "DELETE",
+      },
+      options,
+    );
   }
 
   return {

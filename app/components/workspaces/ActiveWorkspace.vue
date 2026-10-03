@@ -365,8 +365,12 @@ async function onPinnedToggle(pinned: boolean) {
       return;
     }
 
-    await workspacesStore.fetch();
-    await workspacesStore.fetchFull(workspaceId);
+    await workspacesStore.fetch(undefined, {
+      onError: "warning",
+    });
+    await workspacesStore.fetchFull(workspaceId, {
+      onError: "warning",
+    });
   });
 }
 
@@ -465,7 +469,9 @@ async function duplicateWorkspace() {
       type: "success",
     });
 
-    await workspacesStore.fetch();
+    await workspacesStore.fetch(undefined, {
+      onError: "warning",
+    });
   });
 }
 
@@ -476,9 +482,9 @@ async function duplicateWorkspace() {
  * An empty value clears the field (`null`). `fetch` also updates the active
  * workspace, so no manual focus / activation handling is needed here.
  *
- * The save confirmation dialog is closed at the end in every case — the field
- * keeps it open (and stays in the edit mode) until this handler finishes, so
- * it never shows stale data while the request is in flight
+ * The save confirmation dialog is closed only on success: on failure it stays
+ * open with the edited text (and the field stays in the edit mode), so the
+ * user can retry the save instead of losing the entered value
  *
  * @param entity - Field of the workspace to update
  * @param value - New (already trimmed) field value
@@ -500,13 +506,30 @@ async function onFieldSave(entity: "name" | "description", value: string) {
             description: value.length > 0 ? value : null,
           };
 
+    let isSaved = false;
+
     await containerLoading.track(async () => {
-      await workspacesStore.update(workspaceId, toUpdate);
-      await workspacesStore.fetch();
-      await workspacesStore.fetchFull(workspaceId);
+      const result = await workspacesStore.update(workspaceId, toUpdate);
+      if (!result.ok) {
+        return;
+      }
+
+      isSaved = true;
+
+      await workspacesStore.fetch(undefined, {
+        onError: "warning",
+      });
+      await workspacesStore.fetchFull(workspaceId, {
+        onError: "warning",
+      });
     });
 
     isFieldSaving.value = false;
+
+    // Keep the dialog open (and the field in the edit mode) for a retry
+    if (!isSaved) {
+      return;
+    }
   }
 
   isDialogOpen.value = false;
@@ -526,7 +549,7 @@ async function onFieldSave(entity: "name" | "description", value: string) {
  * `fetch` also updates the active workspace, so no manual focus / activation
  * handling is needed here. The dialog stays open with the loader until the
  * round trip is finished, so a repeated confirmation cannot start a second
- * deletion
+ * deletion. On failure it stays open, so the user can retry the deletion
  */
 async function onDeleteConfirm() {
   const workspaceId = activeWorkspace.value?.id;
@@ -536,19 +559,33 @@ async function onDeleteConfirm() {
 
   isDeleting.value = true;
 
+  let isDeleted = false;
+
   await containerLoading.track(async () => {
     const result = await workspacesStore.remove(workspaceId);
-    if (result.ok) {
-      toast.show({
-        description: t("workspaces.delete_success"),
-        type: "success",
-      });
+    if (!result.ok) {
+      return;
     }
 
-    await workspacesStore.fetch();
+    isDeleted = true;
+
+    toast.show({
+      description: t("workspaces.delete_success"),
+      type: "success",
+    });
+
+    await workspacesStore.fetch(undefined, {
+      onError: "warning",
+    });
   });
 
   isDeleting.value = false;
+
+  // Keep the dialog open so the user can retry the deletion
+  if (!isDeleted) {
+    return;
+  }
+
   isDeleteDialogOpen.value = false;
 }
 </script>

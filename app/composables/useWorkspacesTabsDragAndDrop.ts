@@ -439,9 +439,13 @@ export default function (options: UseWorkspacesTabsDragAndDropOptions) {
 
     orderStore.moveToGroup(workspaceId, targetGroup, targetIndex);
 
-    await workspacesStore.fetch();
+    await workspacesStore.fetch(undefined, {
+      onError: "warning",
+    });
     if (activeWorkspaceStore.activeId === workspaceId) {
-      await workspacesStore.fetchFull(workspaceId);
+      await workspacesStore.fetchFull(workspaceId, {
+        onError: "warning",
+      });
     }
 
     return true;

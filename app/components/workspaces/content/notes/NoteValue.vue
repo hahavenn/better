@@ -200,7 +200,9 @@ const borderColorFocus = computed(
  *
  * @description
  * The full entity is re-fetched after the update (no optimistic local
- * changes), so the local checkbox state is synced from the fresh data
+ * changes), so the local checkbox state is synced from the fresh data. The
+ * checkbox flips itself before the request, so on failure its state is rolled
+ * back to the stored one — the user can retry by toggling it again
  */
 async function checkboxToggleHandler(state: boolean) {
   const workspaceId = activeWorkspace.value?.id;
@@ -209,7 +211,7 @@ async function checkboxToggleHandler(state: boolean) {
   }
 
   await containerLoading.track(async () => {
-    await notesValuesStore.update(
+    const result = await notesValuesStore.update(
       workspaceId,
       props.noteId,
       props.noteValue.id,
@@ -217,6 +219,12 @@ async function checkboxToggleHandler(state: boolean) {
         complete: state,
       },
     );
+
+    if (!result.ok) {
+      completeState.value = props.noteValue.complete;
+      return;
+    }
+
     await refreshInject?.();
   });
 }
@@ -227,7 +235,8 @@ async function checkboxToggleHandler(state: boolean) {
  * @description
  * The full entity is re-fetched after the update (no optimistic local
  * changes). An empty value is not sent to the server (the schema doesn't
- * allow it) — the edit is discarded instead
+ * allow it) — the edit is discarded instead. On failure the edit mode is
+ * re-entered with the entered text, so the user can retry without retyping
  *
  * @param value - New (already trimmed) value text
  */
@@ -242,7 +251,7 @@ async function onValueSave(value: string) {
   }
 
   await containerLoading.track(async () => {
-    await notesValuesStore.update(
+    const result = await notesValuesStore.update(
       workspaceId,
       props.noteId,
       props.noteValue.id,
@@ -250,6 +259,12 @@ async function onValueSave(value: string) {
         value,
       },
     );
+
+    if (!result.ok) {
+      valueFieldRef.value?.startEditing(value);
+      return;
+    }
+
     await refreshInject?.();
   });
 }
@@ -296,16 +311,26 @@ async function duplicateNoteValue() {
 
   noteDropdownRef.value?.toggle();
 
+  let isDuplicated = false;
+
   await containerLoading.track(async () => {
-    await notesValuesStore.duplicate(
+    const result = await notesValuesStore.duplicate(
       workspaceId,
       props.noteId,
       props.noteValue.id,
     );
+    if (!result.ok) {
+      return;
+    }
+
+    isDuplicated = true;
+
     await refreshInject?.();
   });
 
-  emit("duplicated");
+  if (isDuplicated) {
+    emit("duplicated");
+  }
 }
 
 const noteDropdownRef =
@@ -341,7 +366,8 @@ const isDeleteWithoutConfirm = computed(
  * @description
  * The dialog stays open until the deletion finishes (see UiConfirmDialog),
  * then closes via the model. A repeated confirmation cannot start a second
- * deletion while the first one is still running
+ * deletion while the first one is still running. On failure it stays open, so
+ * the user can retry the deletion
  */
 async function deleteNoteValue() {
   const workspaceId = activeWorkspace.value?.id;
@@ -351,16 +377,30 @@ async function deleteNoteValue() {
 
   isDeleting.value = true;
 
+  let isDeleted = false;
+
   await containerLoading.track(async () => {
-    await notesValuesStore.remove(
+    const result = await notesValuesStore.remove(
       workspaceId,
       props.noteId,
       props.noteValue.id,
     );
+    if (!result.ok) {
+      return;
+    }
+
+    isDeleted = true;
+
     await refreshInject?.();
   });
 
   isDeleting.value = false;
+
+  // Keep the dialog open so the user can retry the deletion
+  if (!isDeleted) {
+    return;
+  }
+
   isDeleteDialogOpen.value = false;
   emit("removed");
 }

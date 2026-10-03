@@ -481,6 +481,8 @@ async function addValueSubmitHandler() {
   isAddingValue.value = false;
 
   if (!result.ok) {
+    // The error toast is shown by the store request; the entered value is
+    // kept, so the user can retry by submitting again
     return;
   }
 
@@ -509,7 +511,9 @@ async function addValueSubmitHandler() {
  * @description
  * The setter is invoked by the dropdown checkbox; every toggle is saved
  * right away via the notes PATCH endpoint, then the full workspace is
- * re-fetched to sync the value counts and the values' checkboxes
+ * re-fetched to sync the value counts and the values' checkboxes. The
+ * checkbox reflects the stored value (it is not optimistic), so a failed
+ * update leaves it unchanged and the user can retry by toggling it again
  */
 const noteCanBeComplete = computed<boolean>({
   get: () => props.note.canBeComplete,
@@ -554,8 +558,8 @@ const isNameSaving = shallowRef(false);
  * @description
  * An empty value clears the name (`null` — the note becomes untitled),
  * following the workspace fields behavior. The save confirmation dialog is
- * closed at the end in every case — the field keeps it open (and stays in the
- * edit mode) until this handler finishes
+ * closed only on success: on failure it stays open with the edited text (and
+ * the field stays in the edit mode), so the user can retry the save
  *
  * @param value - New (already trimmed) name value
  */
@@ -565,14 +569,28 @@ async function onNameSave(value: string) {
   if (workspaceId && !isNameSaving.value) {
     isNameSaving.value = true;
 
+    let isSaved = false;
+
     await containerLoading.track(async () => {
-      await notesStore.update(workspaceId, props.note.id, {
+      const result = await notesStore.update(workspaceId, props.note.id, {
         name: value.length > 0 ? value : null,
       });
+
+      if (!result.ok) {
+        return;
+      }
+
+      isSaved = true;
+
       await refreshInject?.();
     });
 
     isNameSaving.value = false;
+
+    // Keep the dialog open (and the field in the edit mode) for a retry
+    if (!isSaved) {
+      return;
+    }
   }
 
   isNameSaveDialogOpen.value = false;
@@ -647,7 +665,11 @@ async function duplicateNote() {
   noteDropdownRef.value?.toggle();
 
   await containerLoading.track(async () => {
-    await notesStore.duplicate(workspaceId, props.note.id);
+    const result = await notesStore.duplicate(workspaceId, props.note.id);
+    if (!result.ok) {
+      return;
+    }
+
     await refreshInject?.();
   });
 }
@@ -676,7 +698,8 @@ const isDeleteWithoutConfirm = computed(
  * @description
  * The dialog stays open until the deletion finishes (see UiConfirmDialog),
  * then closes via the model. A repeated confirmation cannot start a second
- * deletion while the first one is still running
+ * deletion while the first one is still running. On failure it stays open, so
+ * the user can retry the deletion
  */
 async function deleteNote() {
   const workspaceId = activeWorkspace.value?.id;
@@ -686,12 +709,26 @@ async function deleteNote() {
 
   isDeleting.value = true;
 
+  let isDeleted = false;
+
   await containerLoading.track(async () => {
-    await notesStore.remove(workspaceId, props.note.id);
+    const result = await notesStore.remove(workspaceId, props.note.id);
+    if (!result.ok) {
+      return;
+    }
+
+    isDeleted = true;
+
     await refreshInject?.();
   });
 
   isDeleting.value = false;
+
+  // Keep the dialog open so the user can retry the deletion
+  if (!isDeleted) {
+    return;
+  }
+
   isDeleteDialogOpen.value = false;
 }
 

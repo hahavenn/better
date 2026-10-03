@@ -4,7 +4,7 @@
   <div
     class="ui_editable_field"
     ref="rootRef"
-    @dblclick="startEditing"
+    @dblclick="startEditing()"
     @focusout="focusoutHandler"
   >
     <slot v-if="!isEditing" />
@@ -212,8 +212,11 @@ const isDeletePending = shallowRef(false);
  * Typography is captured from the slotted element (the first child of the
  * root, e.g. the heading passed by the caller) when there is one, otherwise
  * from the root element itself (no slot content — the plain text fallback)
+ *
+ * @param initialValue - Value to edit instead of the current `value` prop
+ * (e.g. the parent restores the just-entered text after a failed save)
  */
-async function startEditing() {
+async function startEditing(initialValue?: string) {
   if (isEditing.value) {
     return;
   }
@@ -234,7 +237,7 @@ async function startEditing() {
     };
   }
 
-  editedValue.value = props.value ?? "";
+  editedValue.value = initialValue ?? props.value ?? "";
   isEditing.value = true;
   isDeletePending.value = false;
 
