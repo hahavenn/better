@@ -83,7 +83,14 @@ state. `error` has priority over the built-in `maxLength` error:
 ```
 
 An effective error is rendered below the input and connected with
-`aria-describedby`; it also sets `aria-invalid` and updates `isValid`.
+`aria-describedby`; it also sets `aria-invalid`, is announced when it appears
+and updates `isValid`. The label is always rendered: it uses the
+`.a11y_visible` utility unless `labelVisible` is enabled.
+
+Use `autocomplete` to identify the autofill purpose (for example `username`,
+`current-password` or `new-password`). Set `submitOnEnter` on the final field
+when Enter should perform the enclosing form's native submit; otherwise Enter
+emits the custom `enter` event.
 
 ## Loading state
 

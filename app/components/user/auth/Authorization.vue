@@ -1,5 +1,7 @@
 <template>
   <UiInput
+    autocomplete="username"
+    ref="usernameInputRef"
     v-model="username"
     :error="usernameError"
     :label="$t('user.username')"
@@ -8,10 +10,12 @@
     @enter="passwordInputRef?.focus"
   />
   <UiInput
+    autocomplete="current-password"
     ref="passwordInputRef"
     v-model="password"
     :button="{
       ariaLabel: isPasswordVisible ? $t('user.password.hide') : $t('user.password.show'),
+      ariaPressed: isPasswordVisible,
       type: 'button'
     }"
     :error="passwordError"
@@ -19,19 +23,16 @@
     :label="$t('user.password._')"
     :placeholder="$t('user.password._')"
     :required="true"
+    :submit-on-enter="true"
     :type="isPasswordVisible ? 'text' : 'password'"
     @btnClick="() => { isPasswordVisible = !isPasswordVisible }"
-    @enter="logInBtnRef?.focus"
   />
   <UiButton
-    ref="logInBtnRef"
-    :aria-label="$t('auth.log_in')"
     :is-loading="isSubmitting"
     :palette="'neutral'"
     :type="'submit'"
-    @click="logInHandler"
   >
-    <span aria-hidden="true">{{ $t("auth.log_in") }}</span>
+    {{ $t("auth.log_in") }}
   </UiButton>
 </template>
 
@@ -41,6 +42,7 @@
 >
 import {
   navigateTo,
+  nextTick,
   shallowRef,
   useI18n,
   useLocaleRoute,
@@ -70,7 +72,7 @@ const { t } = useI18n();
 const { fetch: fetchUserSession } = useUserSession();
 
 const passwordInputRef = useTemplateRef("passwordInputRef");
-const logInBtnRef = useTemplateRef("logInBtnRef");
+const usernameInputRef = useTemplateRef("usernameInputRef");
 
 const username = shallowRef("");
 const password = shallowRef("");
@@ -132,6 +134,13 @@ async function logInHandler() {
         errorMessage.value ??= message;
       }
     }
+
+    await nextTick();
+    if (usernameError.value) {
+      usernameInputRef.value?.focus();
+    } else if (passwordError.value) {
+      passwordInputRef.value?.focus();
+    }
     return;
   }
 
@@ -154,12 +163,16 @@ async function logInHandler() {
   }
 
   await fetchUserSession();
-  navigateTo(
+  await navigateTo(
     localeRoute({
       path: PATHS.HOME,
     }),
   );
 }
+
+defineExpose({
+  submit: logInHandler,
+});
 </script>
 
 <style scoped></style>

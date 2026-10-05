@@ -1,5 +1,7 @@
 <template>
   <UiInput
+    autocomplete="username"
+    ref="usernameInputRef"
     v-model="username"
     :error="usernameError"
     :label="$t('user.username')"
@@ -8,10 +10,12 @@
     @enter="passwordInputRef?.focus"
   />
   <UiInput
+    autocomplete="new-password"
     ref="passwordInputRef"
     v-model="password"
     :button="{
       ariaLabel: isPasswordVisible ? $t('user.password.hide') : $t('user.password.show'),
+      ariaPressed: isPasswordVisible,
       type: 'button'
     }"
     :error="passwordError"
@@ -24,10 +28,12 @@
     @enter="confirmPasswordInputRef?.focus"
   />
   <UiInput
+    autocomplete="new-password"
     ref="confirmPasswordInputRef"
     v-model="confirmPassword"
     :button="{
       ariaLabel: isConfirmPasswordVisible ? $t('user.password.hide_confirmed') : $t('user.password.show_confirmed'),
+      ariaPressed: isConfirmPasswordVisible,
       type: 'button'
     }"
     :error="confirmPasswordError"
@@ -35,19 +41,16 @@
     :label="$t('user.password.confirm')"
     :placeholder="$t('user.password.confirm')"
     :required="true"
+    :submit-on-enter="true"
     :type="isConfirmPasswordVisible ? 'text' : 'password'"
     @btnClick="() => { isConfirmPasswordVisible = !isConfirmPasswordVisible }"
-    @enter="registerBtnRef?.focus"
   />
   <UiButton
-    ref="registerBtnRef"
-    :aria-label="$t('auth.register')"
     :is-loading="isSubmitting"
     :palette="'neutral'"
     :type="'submit'"
-    @click="registerHandler"
   >
-    <span aria-hidden="true">{{ $t("auth.register") }}</span>
+    {{ $t("auth.register") }}
   </UiButton>
 </template>
 
@@ -57,6 +60,7 @@
 >
 import {
   navigateTo,
+  nextTick,
   shallowRef,
   useI18n,
   useLocaleRoute,
@@ -87,7 +91,7 @@ const { fetch: fetchUserSession } = useUserSession();
 
 const passwordInputRef = useTemplateRef("passwordInputRef");
 const confirmPasswordInputRef = useTemplateRef("confirmPasswordInputRef");
-const registerBtnRef = useTemplateRef("registerBtnRef");
+const usernameInputRef = useTemplateRef("usernameInputRef");
 
 const username = shallowRef("");
 const password = shallowRef("");
@@ -171,6 +175,14 @@ async function registerHandler() {
   }
 
   if (userCredentialsParse.error || confirmPasswordError.value !== null) {
+    await nextTick();
+    if (usernameError.value) {
+      usernameInputRef.value?.focus();
+    } else if (passwordError.value) {
+      passwordInputRef.value?.focus();
+    } else if (confirmPasswordError.value) {
+      confirmPasswordInputRef.value?.focus();
+    }
     return;
   }
 
@@ -193,12 +205,16 @@ async function registerHandler() {
   }
 
   await fetchUserSession();
-  navigateTo(
+  await navigateTo(
     localeRoute({
       path: PATHS.HOME,
     }),
   );
 }
+
+defineExpose({
+  submit: registerHandler,
+});
 </script>
 
 <style scoped></style>

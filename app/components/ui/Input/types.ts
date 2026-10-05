@@ -13,6 +13,11 @@ export type UiInputProps = {
    */
   autocapitalize?: "none" | "off" | "sentences" | "on" | "words" | "characters";
 
+  /**
+   * Browser autofill purpose for the input
+   */
+  autocomplete?: string;
+
   button?: {
     /**
      * Type for button. Mainly used for a11y
@@ -23,6 +28,11 @@ export type UiInputProps = {
      * Aria label for describing button
      */
     ariaLabel?: string;
+
+    /**
+     * Pressed state when the icon button acts as a toggle
+     */
+    ariaPressed?: boolean;
   };
 
   /**
@@ -120,4 +130,13 @@ export type UiInputProps = {
    * so the layout does not shift
    */
   isLoading?: boolean;
+
+  /**
+   * Allow Enter to perform the enclosing form's native submit
+   *
+   * @description
+   * By default Enter is prevented and emitted as the custom `enter` event for
+   * focus-stepping and other input-specific behavior
+   */
+  submitOnEnter?: boolean;
 };
