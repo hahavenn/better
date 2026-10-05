@@ -3,9 +3,8 @@
     class="ui_select"
     ref="rootRef"
   >
-    <label
+    <span
       v-if="props.labelVisible"
-      :for="id"
       :id="labelId"
     >
       {{ props.label }}
@@ -16,7 +15,7 @@
         v-if="props.required"
         >*</span
       >
-    </label>
+    </span>
 
     <div
       aria-haspopup="listbox"

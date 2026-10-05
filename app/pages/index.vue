@@ -7,6 +7,7 @@
         ref="wrpRef"
       >
         <WorkspacesTabList
+          ref="tabListRef"
           :mobile-max-width="tabListMaxWidth"
           @select="onSelect"
         />
@@ -24,6 +25,7 @@
       <UiContainer>
         <CreateWorkspace
           v-if="createModeEnabled"
+          ref="createWorkspaceRef"
           @created="onSelect"
         />
 
@@ -43,7 +45,7 @@
   setup
 >
 import { storeToRefs } from "pinia";
-import { computed, onMounted, shallowRef, useTemplateRef } from "vue";
+import { computed, nextTick, onMounted, shallowRef, useTemplateRef } from "vue";
 import { useElementSize, useUserSession } from "#imports";
 
 import useWorkspacesStore from "~/stores/workspaces";
@@ -55,6 +57,7 @@ import useBreakpoints from "~/composables/useBreakpoints.ts";
 import ActiveWorkspace from "~/components/workspaces/ActiveWorkspace.vue";
 import CreateWorkspace from "~/components/workspaces/CreateWorkspace.vue";
 import EmptyWorkspace from "~/components/workspaces/EmptyWorkspace.vue";
+import WorkspacesTabList from "~/components/workspaces/WorkspacesTabList.vue";
 
 const workspacesStore = useWorkspacesStore();
 const { workspaces } = storeToRefs(workspacesStore);
@@ -64,6 +67,10 @@ const { isMobile } = useBreakpoints();
 const { user } = useUserSession();
 
 const createModeEnabled = shallowRef(false);
+const createWorkspaceRef =
+  useTemplateRef<InstanceType<typeof CreateWorkspace>>("createWorkspaceRef");
+const tabListRef =
+  useTemplateRef<InstanceType<typeof WorkspacesTabList>>("tabListRef");
 
 const wrpRef = useTemplateRef<HTMLElement>("wrpRef");
 const wrp2Ref = useTemplateRef<HTMLElement>("wrp2Ref");
@@ -98,13 +105,17 @@ const tabListMaxWidth = computed<number | undefined>(() => {
   return wrpWidth.value - wrp2Width.value - gap;
 });
 
-function onCreate() {
+async function onCreate() {
   createModeEnabled.value = true;
   activeWorkspaceStore.setActive(null);
+  await nextTick();
+  createWorkspaceRef.value?.focusHeading();
 }
 
-function onSelect() {
+async function onSelect() {
   createModeEnabled.value = false;
+  await nextTick();
+  tabListRef.value?.focusActive();
 }
 
 onMounted(() => {

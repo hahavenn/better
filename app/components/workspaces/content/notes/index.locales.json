@@ -1,8 +1,10 @@
 {
   "en": {
-    "list_title": "Notes"
+    "list_title": "Notes",
+    "progress": "{completed} of {total} values completed"
   },
   "ru": {
-    "list_title": "Заметки"
+    "list_title": "Заметки",
+    "progress": "Выполнено значений: {completed} из {total}"
   }
 }

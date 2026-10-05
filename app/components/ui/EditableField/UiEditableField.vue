@@ -1,10 +1,11 @@
 <template>
-  <!-- biome-ignore lint/a11y/noStaticElementInteractions: dblclick is an auxiliary way to enter the edit mode, the slotted element stays a semantic heading/paragraph -->
-  <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: dblclick is an auxiliary way to enter the edit mode, the slotted element stays a semantic heading/paragraph -->
+  <!-- biome-ignore lint/a11y/noStaticElementInteractions: click is an auxiliary way to enter the edit mode; callers also provide explicit keyboard-accessible edit controls -->
+  <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: click is an auxiliary way to enter the edit mode; callers also provide explicit keyboard-accessible edit controls -->
+  <!-- biome-ignore lint/a11y/useKeyWithClickEvents: click is an auxiliary way to enter the edit mode; callers also provide explicit keyboard-accessible edit controls -->
   <div
     class="ui_editable_field"
     ref="rootRef"
-    @dblclick="startEditing()"
+    @click="startEditing()"
     @focusout="focusoutHandler"
   >
     <slot v-if="!isEditing" />

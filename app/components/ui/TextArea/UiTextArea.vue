@@ -1,7 +1,7 @@
 <template>
   <div class="ui_text_area">
     <label
-      v-if="props.labelVisible"
+      :class="{ a11y_visible: !props.labelVisible }"
       :for="id"
     >
       {{ props.label }}

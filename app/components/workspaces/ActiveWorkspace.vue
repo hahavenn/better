@@ -19,6 +19,12 @@
           {{ activeWorkspace?.name ?? "" }}
         </h1>
       </UiEditableField>
+      <h1
+        class="a11y_visible"
+        v-else
+      >
+        {{ $t("workspaces.untitled") }}
+      </h1>
 
       <div class="controls">
         <component :is="controlsComponent" />
@@ -27,8 +33,10 @@
           ref="moreDropdownRef"
           :align="'right'"
         >
-          <template #trigger="{ open, toggle }">
+          <template #trigger="{ open, panelId, toggle }">
             <UiButton
+              aria-haspopup="true"
+              :aria-controls="panelId"
               :aria-expanded="open"
               :aria-label="$t('workspaces.actions.menu')"
               :icon="{ icon: 'more' }"
@@ -40,11 +48,6 @@
           </template>
 
           <UiButton
-            :aria-label="
-              activeWorkspace?.name
-                ? $t('workspaces.actions.edit_name')
-                : $t('workspaces.actions.add_name')
-            "
             :content-align="'left'"
             :icon="{ icon: activeWorkspace?.name ? 'edit' : 'add' }"
             :no-background="true"
@@ -62,11 +65,6 @@
           </UiButton>
 
           <UiButton
-            :aria-label="
-              activeWorkspace?.description
-                ? $t('workspaces.actions.edit_description')
-                : $t('workspaces.actions.add_description')
-            "
             :content-align="'left'"
             :icon="{ icon: activeWorkspace?.description ? 'edit' : 'add' }"
             :no-background="true"
@@ -84,7 +82,6 @@
           </UiButton>
 
           <UiButton
-            :aria-label="$t('workspaces.actions.duplicate')"
             :content-align="'left'"
             :icon="{ icon: 'copy' }"
             :no-background="true"
@@ -587,6 +584,10 @@ async function onDeleteConfirm() {
   }
 
   isDeleteDialogOpen.value = false;
+  await nextTick();
+  if (activeWorkspace.value) {
+    document.getElementById(workspaceTabId(activeWorkspace.value.id))?.focus();
+  }
 }
 </script>
 

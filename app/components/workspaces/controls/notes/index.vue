@@ -1,7 +1,9 @@
 <template>
   <UiButton
     :aria-label="isMobile ? t('add_note') : undefined"
+    :aria-pressed="isNoteAdding"
     :icon="{ icon: 'add' }"
+    :id="ADD_NOTE_CONTROL_ID"
     :no-background="true"
     :no-border="isDesktop"
     :square="isMobile"
@@ -23,6 +25,8 @@
   setup
 >
 import { useI18n } from "#imports";
+
+import { ADD_NOTE_CONTROL_ID } from "~/constants/workspaces/domIds.js";
 
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 

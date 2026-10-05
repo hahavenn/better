@@ -43,7 +43,7 @@ dismiss(toast.id);
 - `description` — the toast text
 - `title?` — optional title; when it is not passed the host falls back to the
   localized type name (`toasts.success`, `toasts.info`, ...)
-- `duration?` — auto-dismiss delay in milliseconds (default `5000`); see
+- `duration?` — auto-dismiss delay in milliseconds (default `8000`); see
   [Behavior](#behavior)
 
 ## Props

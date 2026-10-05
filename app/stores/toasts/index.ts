@@ -6,7 +6,7 @@ import type { Toast, ToastData } from "~/types/toast/toast.ts";
 /**
  * Default toast lifetime in milliseconds
  */
-const DEFAULT_DURATION = 5000;
+const DEFAULT_DURATION = 8000;
 
 /**
  * Toast notifications queue state.

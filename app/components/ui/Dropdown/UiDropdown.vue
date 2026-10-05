@@ -6,6 +6,7 @@
     <slot
       name="trigger"
       :open="open"
+      :panel-id="panelId"
       :toggle="toggle"
     ></slot>
 
@@ -14,6 +15,7 @@
         class="dropdown_panel"
         v-if="open"
         ref="panelRef"
+        :id="panelId"
         :style="panelStyle"
       >
         <slot></slot>
@@ -27,7 +29,7 @@
   setup
 >
 import { nextTick, shallowRef, useTemplateRef, watch } from "vue";
-import { onClickOutside, useEventListener } from "#imports";
+import { onClickOutside, useEventListener, useId } from "#imports";
 
 import type { UiDropdownProps } from "./types.js";
 
@@ -40,6 +42,7 @@ const props = withDefaults(defineProps<UiDropdownProps>(), {
 
 const rootRef = useTemplateRef<HTMLElement>("rootRef");
 const panelRef = useTemplateRef<HTMLElement>("panelRef");
+const panelId = useId();
 
 const open = shallowRef(false);
 
@@ -248,6 +251,13 @@ function fitPanelIntoViewport() {
 
 watch(open, async (isOpen) => {
   if (!isOpen) {
+    const activeElement = document.activeElement;
+    if (
+      activeElement instanceof HTMLElement &&
+      panelRef.value?.contains(activeElement)
+    ) {
+      rootRef.value?.querySelector<HTMLElement>("button")?.focus();
+    }
     return;
   }
 

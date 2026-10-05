@@ -170,28 +170,34 @@ function onKeydown(event: KeyboardEvent) {
 }
 useEventListener(document, "keydown", onKeydown);
 
-watch(model, async (open) => {
-  if (open) {
-    previouslyFocused =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+watch(
+  model,
+  async (open) => {
+    if (open) {
+      previouslyFocused =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
 
-    await nextTick();
+      await nextTick();
 
-    hasDescription.value = Boolean(document.getElementById(descriptionId));
+      hasDescription.value = Boolean(document.getElementById(descriptionId));
 
-    const [firstElement] = getFocusableElements();
-    (firstElement ?? dialogRef.value)?.focus();
+      const [firstElement] = getFocusableElements();
+      (firstElement ?? dialogRef.value)?.focus();
 
-    return;
-  }
+      return;
+    }
 
-  if (previouslyFocused && document.contains(previouslyFocused)) {
-    previouslyFocused.focus();
-  }
-  previouslyFocused = null;
-});
+    if (previouslyFocused && document.contains(previouslyFocused)) {
+      previouslyFocused.focus();
+    }
+    previouslyFocused = null;
+  },
+  {
+    immediate: true,
+  },
+);
 
 watch(
   () => props.isLoading,

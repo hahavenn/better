@@ -38,7 +38,6 @@
         class="value_text"
         type="button"
         :class="{ completed: completeState }"
-        @keydown.enter.prevent="startEditing"
       >
         {{ props.noteValue.value }}
       </button>
@@ -49,8 +48,10 @@
       ref="noteDropdownRef"
       :align="'right'"
     >
-      <template #trigger="{ open, toggle }">
+      <template #trigger="{ open, panelId, toggle }">
         <UiButton
+          aria-haspopup="true"
+          :aria-controls="panelId"
           :aria-expanded="open"
           :aria-label="t('actions.menu')"
           :icon="{ icon: 'more', palette: props.palette }"
@@ -64,7 +65,6 @@
       </template>
 
       <UiButton
-        :aria-label="t('actions.edit_value')"
         :content-align="'left'"
         :icon="{ icon: 'edit' }"
         :no-background="true"
@@ -76,7 +76,6 @@
       </UiButton>
 
       <UiButton
-        :aria-label="t('actions.duplicate_value')"
         :content-align="'left'"
         :icon="{ icon: 'copy' }"
         :no-background="true"
@@ -88,7 +87,6 @@
       </UiButton>
 
       <UiButton
-        :aria-label="t('actions.delete_value')"
         :content-align="'left'"
         :icon="{ icon: 'delete', palette: 'red' }"
         :no-background="true"

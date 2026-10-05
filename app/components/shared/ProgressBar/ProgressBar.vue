@@ -6,6 +6,7 @@
     :aria-valuemax="100"
     :aria-valuemin="0"
     :aria-valuenow="(progressValue * 100).toFixed(2)"
+    :aria-valuetext="props.aria?.valueText"
   >
     <div
       aria-hidden="true"
@@ -45,6 +46,7 @@ const props = defineProps<{
   completed: number;
   aria?: {
     labelledBy?: string;
+    valueText?: string;
   };
 }>();
 

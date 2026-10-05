@@ -1,6 +1,9 @@
 <template>
   <form class="creation">
-    <h1>
+    <h1
+      tabindex="-1"
+      ref="headingRef"
+    >
       {{ $t("workspaces.creation_title") }}
     </h1>
 
@@ -45,9 +48,9 @@
          selected the button stays clickable and highlights the select -->
     <UiButton
       style="margin-top: var(--s-5)"
-      :aria-label="$t('action.create')"
       :disabled="!(isNameValid && isDescriptionValid)"
       :is-loading="isCreating"
+      :type="'button'"
       @click="handler"
     >
       {{ $t("action.create") }}
@@ -59,7 +62,7 @@
   lang="ts"
   setup
 >
-import { computed, shallowRef, watch } from "vue";
+import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n, useUserSession } from "#imports";
 
 import type { UiSelectOption } from "~/components/ui/Select/types";
@@ -93,6 +96,7 @@ const workspaceStore = useWorkspacesStore();
 const activeWorkspaceStore = useActiveWorkspaceStore();
 const { user } = useUserSession();
 const toast = useToast();
+const headingRef = useTemplateRef<HTMLElement>("headingRef");
 
 const workspaceNameModel = shallowRef("");
 const workspaceDescriptionModel = shallowRef("");
@@ -232,6 +236,10 @@ async function handler() {
   activeWorkspaceStore.setActive(createdWorkspace.id);
   emit("created");
 }
+
+defineExpose({
+  focusHeading: () => headingRef.value?.focus(),
+});
 </script>
 
 <style scoped>

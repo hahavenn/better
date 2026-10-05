@@ -1,6 +1,7 @@
 <template>
   <div class="empty">
-    <p role="status">{{ $t("workspaces.empty_create_info") }}</p>
+    <h1 class="a11y_visible">{{ $t("workspaces.empty_title") }}</h1>
+    <p>{{ $t("workspaces.empty_create_info") }}</p>
 
     <UiButton
       :is-loading="isRedirecting"

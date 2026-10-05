@@ -6,7 +6,12 @@
         :aria-label="formName"
         @submit.prevent="authFormRef?.submit()"
       >
-        <h1>{{ formName }}</h1>
+        <h1
+          tabindex="-1"
+          ref="formHeadingRef"
+        >
+          {{ formName }}
+        </h1>
         <component
           :is="currFormComponent"
           ref="authFormRef"
@@ -39,6 +44,7 @@
 >
 import {
   computed,
+  nextTick,
   provide,
   shallowRef,
   useI18n,
@@ -66,6 +72,7 @@ const authFormRef = useTemplateRef<{
   submit: () => Promise<void>;
 }>("authFormRef");
 const formErrorId = useId();
+const formHeadingRef = useTemplateRef<HTMLElement>("formHeadingRef");
 
 const AUTH_OPTIONS: Record<"logIn" | "register" | "logOut", SwitcherOption> = {
   logIn: {
@@ -123,9 +130,11 @@ async function logoutHandler() {
   await logout();
 }
 
-watch(currAuthOption, (newOption, oldOption) => {
+watch(currAuthOption, async (newOption, oldOption) => {
   if (newOption !== oldOption) {
     formError.value = null;
+    await nextTick();
+    formHeadingRef.value?.focus();
   }
 
   if (newOption.name === AUTH_OPTIONS.logOut.name) {

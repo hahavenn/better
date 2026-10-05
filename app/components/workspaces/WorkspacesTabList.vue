@@ -3,6 +3,7 @@
     style="padding: var(--s-2) var(--s-4); width: 100%;"
     v-if="isMobile"
     v-model="activeWorkspaceModel"
+    :label="$t('workspaces.tablist_label')"
     :options="workspacesOptions"
     :placeholder="$t('common.not_selected')"
     :style="{
@@ -383,6 +384,16 @@ function onSelect(id: WorkspaceBase["id"]) {
   activeWorkspaceStore.setActive(id);
   emit("select");
 }
+
+defineExpose({
+  focusActive: () => {
+    if (activeWorkspace.value) {
+      document
+        .getElementById(workspaceTabId(activeWorkspace.value.id))
+        ?.focus();
+    }
+  },
+});
 </script>
 
 <style scoped>

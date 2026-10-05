@@ -7,6 +7,7 @@
  * are referenced by the panel's `aria-labelledby`
  */
 export const WORKSPACE_PANEL_ID = "workspace-panel";
+export const ADD_NOTE_CONTROL_ID = "add-note-control";
 
 /**
  * Builds the DOM id of a workspace tab

@@ -39,7 +39,7 @@
     </UiContainer>
   </header>
 
-  <main aria-label="Main content">
+  <main>
     <NuxtPage :transition="PAGE_TRANSITION" />
   </main>
 

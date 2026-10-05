@@ -9,7 +9,13 @@
 
     <ProgressBar
       v-if="isProgressBarVisible"
-      :aria="{ labelledBy: notesHeadingId }"
+      :aria="{
+        labelledBy: notesHeadingId,
+        valueText: t('progress', {
+          completed: completedValuesCount,
+          total: completableValuesCount,
+        }),
+      }"
       :completed="completedValuesCount"
       :total="completableValuesCount"
     />
@@ -31,6 +37,7 @@
         v-for="note in displayNotes"
         :key="note.id"
         :note="note"
+        @removed="focusAddNoteControl"
       />
     </ul>
   </section>
@@ -47,6 +54,7 @@
 >
 import {
   computed,
+  nextTick,
   onMounted,
   provide,
   shallowRef,
@@ -57,6 +65,8 @@ import { useI18n } from "#imports";
 
 import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
 import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
+
+import { ADD_NOTE_CONTROL_ID } from "~/constants/workspaces/domIds.js";
 
 import NotesHelper from "~~/shared/helpers/workspaces/values/notes/index.js";
 
@@ -87,6 +97,10 @@ const containerLoading = useContainerLoading();
 const { isNoteAdding, isNoteDragging } = useNotesContentState();
 
 const notesHeadingId = computed(() => `notes_${activeWorkspace.value?.id}`);
+
+function focusAddNoteControl() {
+  nextTick(() => document.getElementById(ADD_NOTE_CONTROL_ID)?.focus());
+}
 
 /**
  * Full active workspace (notes with their values and settings), `null`

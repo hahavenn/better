@@ -5,7 +5,7 @@
     role="checkbox"
     type="button"
     :aria-checked="checked"
-    :aria-label="props.aria?.label"
+    :aria-label="props.aria?.label ?? (props.labelVisible ? undefined : props.label)"
     :class="{ checked, fitContent: props.fitContent }"
     :disabled="props.disabled"
     @click.stop.prevent="checkHandler"

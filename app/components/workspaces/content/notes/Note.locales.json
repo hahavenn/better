@@ -5,6 +5,7 @@
     "untitled": "Untitled note",
     "values_list_label": "Note values",
     "reorder_hint": "Alt + arrow keys move the note",
+    "completion_count": "{completed} of {total} values completed",
 
     "actions": {
       "add_value": "Add note value",
@@ -29,6 +30,7 @@
     "untitled": "Заметка без названия",
     "values_list_label": "Значения заметки",
     "reorder_hint": "Alt + стрелки перемещают заметку",
+    "completion_count": "Выполнено значений: {completed} из {total}",
 
     "actions": {
       "add_value": "Добавить значение заметки",

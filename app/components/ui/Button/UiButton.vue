@@ -3,6 +3,7 @@
     class="ui_button"
     ref="btnRef"
     :aria-busy="props.isLoading"
+    :aria-pressed="props.ariaPressed"
     :class="{
       enableMultiRounded: props.enableMultiRounded,
       active: props.isActive,
