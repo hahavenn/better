@@ -78,6 +78,8 @@ Formatting/linting is enforced by **Biome** (`biome.json`) — it is the single 
 
 Code comments are written in **English** (regardless of the conversation language).
 
+Markdown prose is written as one logical line per paragraph or list item. Do not manually wrap or truncate Markdown lines to a maximum width; preserve the surrounding file's unwrapped style.
+
 ### JSDoc
 
 - JSDoc comments must use proper JSDoc tags (`@description`, `@param`, `@return`, `@template`, etc.) instead of plain unstructured text — e.g. `@description` for the body, `@param <name> - <description>` per parameter, `@return` for the return value, `@template <Name> - <description>` per generic parameter
