@@ -18,6 +18,7 @@ export default defineConfig({
               "./tests/helpers/imports/__alias.ts",
               import.meta.url,
             ).pathname,
+            "~/": new URL("./app/", import.meta.url).pathname,
             "~~/": new URL("./", import.meta.url).pathname,
           },
           environment: "node",
