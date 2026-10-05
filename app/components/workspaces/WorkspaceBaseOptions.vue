@@ -50,5 +50,7 @@ const workspacePinned = computed<boolean>({
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
+
+  width: 100%;
 }
 </style>
