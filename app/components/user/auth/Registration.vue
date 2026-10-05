@@ -1,18 +1,24 @@
 <template>
   <UiInput
+    autocomplete="username"
+    ref="usernameInputRef"
     v-model="username"
+    :error="usernameError"
     :label="$t('user.username')"
     :placeholder="$t('user.username')"
     :required="true"
     @enter="passwordInputRef?.focus"
   />
   <UiInput
+    autocomplete="new-password"
     ref="passwordInputRef"
     v-model="password"
     :button="{
       ariaLabel: isPasswordVisible ? $t('user.password.hide') : $t('user.password.show'),
+      ariaPressed: isPasswordVisible,
       type: 'button'
     }"
+    :error="passwordError"
     :icon="{ icon: isPasswordVisible ? 'visibility' : 'visibility_off' }"
     :label="$t('user.password._')"
     :placeholder="$t('user.password._')"
@@ -22,29 +28,29 @@
     @enter="confirmPasswordInputRef?.focus"
   />
   <UiInput
+    autocomplete="new-password"
     ref="confirmPasswordInputRef"
     v-model="confirmPassword"
     :button="{
       ariaLabel: isConfirmPasswordVisible ? $t('user.password.hide_confirmed') : $t('user.password.show_confirmed'),
+      ariaPressed: isConfirmPasswordVisible,
       type: 'button'
     }"
+    :error="confirmPasswordError"
     :icon="{ icon: isConfirmPasswordVisible ? 'visibility' : 'visibility_off' }"
     :label="$t('user.password.confirm')"
     :placeholder="$t('user.password.confirm')"
     :required="true"
+    :submit-on-enter="true"
     :type="isConfirmPasswordVisible ? 'text' : 'password'"
     @btnClick="() => { isConfirmPasswordVisible = !isConfirmPasswordVisible }"
-    @enter="registerBtnRef?.focus"
   />
   <UiButton
-    ref="registerBtnRef"
-    :aria-label="$t('auth.register')"
     :is-loading="isSubmitting"
     :palette="'neutral'"
     :type="'submit'"
-    @click="registerHandler"
   >
-    <span aria-hidden="true">{{ $t("auth.register") }}</span>
+    {{ $t("auth.register") }}
   </UiButton>
 </template>
 
@@ -54,34 +60,47 @@
 >
 import {
   navigateTo,
+  nextTick,
   shallowRef,
+  useI18n,
   useLocaleRoute,
   useTemplateRef,
   useUserSession,
+  watch,
 } from "#imports";
 
 import type { UsersAuthRegisterResponse } from "~~/shared/apiResponses/users/auth/register";
 import type { UserCredentials } from "~~/shared/types/users.js";
 
 import PATHS from "~/constants/app/paths";
-import { USERS_ENDPOINTS } from "~~/shared/constants/users";
+import {
+  MAX_PASSWORD_LENGTH,
+  MAX_USERNAME_LENGTH,
+  USERS_ENDPOINTS,
+} from "~~/shared/constants/users";
 
 import safeFetch from "~/utils/fetch/safeFetch.js";
+import authErrorMessageKey from "~/utils/user/authErrorMessageKey.js";
+import credentialsValidationMessageKey from "~/utils/user/credentialsValidationMessageKey.js";
 
 import UsersValidator from "~~/shared/validators/users/index.js";
 
 const localeRoute = useLocaleRoute();
+const { t } = useI18n();
 const { fetch: fetchUserSession } = useUserSession();
 
 const passwordInputRef = useTemplateRef("passwordInputRef");
 const confirmPasswordInputRef = useTemplateRef("confirmPasswordInputRef");
-const registerBtnRef = useTemplateRef("registerBtnRef");
+const usernameInputRef = useTemplateRef("usernameInputRef");
 
 const username = shallowRef("");
 const password = shallowRef("");
 const isPasswordVisible = shallowRef(false);
 const confirmPassword = shallowRef("");
 const isConfirmPasswordVisible = shallowRef(false);
+const usernameError = shallowRef<string | null>(null);
+const passwordError = shallowRef<string | null>(null);
+const confirmPasswordError = shallowRef<string | null>(null);
 
 const errorMessage = defineModel<string | null>();
 
@@ -96,6 +115,20 @@ const errorMessage = defineModel<string | null>();
  */
 const isSubmitting = shallowRef(false);
 
+watch(username, () => {
+  usernameError.value = null;
+  errorMessage.value = null;
+});
+watch(password, () => {
+  passwordError.value = null;
+  confirmPasswordError.value = null;
+  errorMessage.value = null;
+});
+watch(confirmPassword, () => {
+  confirmPasswordError.value = null;
+  errorMessage.value = null;
+});
+
 async function registerHandler() {
   if (isSubmitting.value) {
     return;
@@ -106,10 +139,50 @@ async function registerHandler() {
     username: username.value,
   };
 
+  errorMessage.value = null;
+  usernameError.value = null;
+  passwordError.value = null;
+  confirmPasswordError.value = null;
+
   const userCredentialsParse = UsersValidator.credentials(userCredentials);
   if (userCredentialsParse.error) {
-    /** @todo i18n */
-    errorMessage.value = userCredentialsParse.error;
+    for (const issue of userCredentialsParse.error.issues) {
+      const message = t(credentialsValidationMessageKey(issue), {
+        maxLength:
+          issue.field === "username"
+            ? MAX_USERNAME_LENGTH
+            : MAX_PASSWORD_LENGTH,
+      });
+
+      if (issue.field === "username") {
+        usernameError.value ??= message;
+      } else if (issue.field === "password") {
+        passwordError.value ??= message;
+      } else {
+        errorMessage.value ??= message;
+      }
+    }
+  }
+
+  if (confirmPassword.value.length === 0) {
+    confirmPasswordError.value = t(
+      "auth.validation.password_confirmation.required",
+    );
+  } else if (confirmPassword.value !== password.value) {
+    confirmPasswordError.value = t(
+      "auth.validation.password_confirmation.mismatch",
+    );
+  }
+
+  if (userCredentialsParse.error || confirmPasswordError.value !== null) {
+    await nextTick();
+    if (usernameError.value) {
+      usernameInputRef.value?.focus();
+    } else if (passwordError.value) {
+      passwordInputRef.value?.focus();
+    } else if (confirmPasswordError.value) {
+      confirmPasswordInputRef.value?.focus();
+    }
     return;
   }
 
@@ -125,17 +198,23 @@ async function registerHandler() {
 
   if (!registerResult.ok) {
     isSubmitting.value = false;
-    errorMessage.value = registerResult.error.message ?? $t("errors.unknown");
+    errorMessage.value = t(
+      authErrorMessageKey("register", registerResult.error.code),
+    );
     return;
   }
 
   await fetchUserSession();
-  navigateTo(
+  await navigateTo(
     localeRoute({
       path: PATHS.HOME,
     }),
   );
 }
+
+defineExpose({
+  submit: registerHandler,
+});
 </script>
 
 <style scoped></style>

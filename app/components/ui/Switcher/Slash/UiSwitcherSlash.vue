@@ -1,9 +1,6 @@
 <template>
   <fieldset>
-    <legend
-      class="a11y_visible"
-      :aria-label="props.title"
-    ></legend>
+    <legend class="a11y_visible">{{ props.title }}</legend>
     <template
       v-for="(o, i) in props.options"
       :key="o.value"

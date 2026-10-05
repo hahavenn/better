@@ -2,12 +2,14 @@
   <UiContainer>
     <div class="wrp">
       <form
+        :aria-describedby="formError ? formErrorId : undefined"
         :aria-label="formName"
-        @submit.prevent="() => null"
+        @submit.prevent="authFormRef?.submit()"
       >
         <h1>{{ formName }}</h1>
         <component
           :is="currFormComponent"
+          ref="authFormRef"
           v-model="formError"
         />
 
@@ -15,6 +17,7 @@
           class="error"
           role="alert"
           v-show="formError"
+          :id="formErrorId"
         >
           {{ formError }}
         </span>
@@ -39,6 +42,8 @@ import {
   provide,
   shallowRef,
   useI18n,
+  useId,
+  useTemplateRef,
   useUserSession,
   watch,
 } from "#imports";
@@ -56,6 +61,11 @@ import Registration from "~/components/user/auth/Registration.vue";
 
 const { t } = useI18n();
 const { user } = useUserSession();
+
+const authFormRef = useTemplateRef<{
+  submit: () => Promise<void>;
+}>("authFormRef");
+const formErrorId = useId();
 
 const AUTH_OPTIONS: Record<"logIn" | "register" | "logOut", SwitcherOption> = {
   logIn: {

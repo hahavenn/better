@@ -14,11 +14,31 @@
 
   "auth": {
     "action_options": "Authenticate action options",
+    "errors": {
+      "invalid_credentials": "Incorrect username or password",
+      "invalid_data": "Some entered data is invalid. Check the fields and try again",
+      "username_taken": "This username is already taken"
+    },
     "go_to": "Go to authentication page",
     "log_in": "Log in",
     "log_out": "Log out",
     "register": "Register",
-    "registration": "Registration"
+    "registration": "Registration",
+    "validation": {
+      "password": {
+        "required": "Enter a password",
+        "too_long": "Password must be no longer than {maxLength} characters"
+      },
+      "password_confirmation": {
+        "mismatch": "Passwords do not match",
+        "required": "Confirm the password"
+      },
+      "username": {
+        "invalid_characters": "Username may contain only letters, numbers, underscores and dashes",
+        "required": "Enter a username",
+        "too_long": "Username must be no longer than {maxLength} characters"
+      }
+    }
   },
 
   "better": {

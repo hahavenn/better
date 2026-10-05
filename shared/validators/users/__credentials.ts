@@ -1,6 +1,7 @@
-import type z from "zod";
-
-import type { ValidatorResult } from "~~/shared/types/validators.js";
+import type {
+  UserCredentialsValidationIssue,
+  UserCredentialsValidationResult,
+} from "~~/shared/types/users.js";
 
 import UserCredentialsSchema from "~~/shared/schemas/users/credentials.js";
 
@@ -10,12 +11,33 @@ import UserCredentialsSchema from "~~/shared/schemas/users/credentials.js";
  */
 export default function (
   credentials: unknown,
-): ValidatorResult<z.infer<typeof UserCredentialsSchema>> {
+): UserCredentialsValidationResult {
   const parsed = UserCredentialsSchema.safeParse(credentials);
 
-  if (!(parsed.success && parsed.data)) {
+  if (!parsed.success) {
+    const issues: UserCredentialsValidationIssue[] = parsed.error.issues.map(
+      (issue) => {
+        const [field] = issue.path;
+
+        return {
+          code:
+            issue.code === "invalid_format" ||
+            issue.code === "invalid_type" ||
+            issue.code === "too_big" ||
+            issue.code === "too_small"
+              ? issue.code
+              : "unknown",
+          field: field === "password" || field === "username" ? field : null,
+          message: issue.message,
+        };
+      },
+    );
+
     return {
-      error: parsed.error?.issues[0]?.message ?? "Incorrect user credentials",
+      error: {
+        issues,
+        message: issues[0]?.message ?? "Incorrect user credentials",
+      },
     };
   }
 

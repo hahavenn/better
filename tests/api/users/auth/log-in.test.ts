@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import type { UsersAuthLogInResponse } from "~~/shared/apiResponses/users/auth/logIn.js";
 
@@ -8,8 +8,8 @@ import {
   USERS_ENDPOINTS,
 } from "~~/shared/constants/users.js";
 
-import ApiHelper from "../../../helpers/api/index.js";
-import UsersHelper from "../../../helpers/users/index.js";
+import ApiHelper from "~~/tests/helpers/api/index.js";
+import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
   function logInUser(user: unknown) {
@@ -19,314 +19,279 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
     });
   }
 
-  it("should log in an existing user", async ({ expect }) => {
-    const userToLogIn = {
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
-    };
+  describe("username", () => {
+    it("should log in with username at max length boundary", async () => {
+      const suffix = ApiHelper.generate();
+      const credentials = {
+        password: ApiHelper.generate(),
+        username: `${"a".repeat(MAX_USERNAME_LENGTH - suffix.length)}${suffix}`,
+      };
+      await UsersHelper.register(credentials);
 
-    const registered = await UsersHelper.register(userToLogIn);
+      const response = await logInUser(credentials);
 
-    const response = await logInUser(userToLogIn);
-
-    expect(ApiHelper.checkAuth(response)).toBe(true);
-    expect(response.status).toBe(200);
-
-    const body: UsersAuthLogInResponse = await response.json();
-
-    expect(body.id).toBe(registered.user.id);
-    expect(body.username).toBe(userToLogIn.username);
-  });
-
-  it("should log in twice with the same credentials", async ({ expect }) => {
-    const userToLogIn = {
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
-    };
-
-    await UsersHelper.register(userToLogIn);
-
-    const firstLogIn = await logInUser(userToLogIn);
-
-    expect(ApiHelper.checkAuth(firstLogIn)).toBe(true);
-    expect(firstLogIn.status).toBe(200);
-
-    const secondLogIn = await logInUser(userToLogIn);
-
-    expect(ApiHelper.checkAuth(secondLogIn)).toBe(true);
-    expect(secondLogIn.status).toBe(200);
-  });
-
-  it("should not change user data in database on log in", async ({
-    expect,
-  }) => {
-    const userToLogIn = {
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
-    };
-
-    await UsersHelper.register(userToLogIn);
-
-    const userBefore = await UsersHelper.getByUsernameFromDb(
-      userToLogIn.username,
-    );
-
-    const response = await logInUser(userToLogIn);
-
-    expect(response.status).toBe(200);
-
-    const userAfter = await UsersHelper.getByUsernameFromDb(
-      userToLogIn.username,
-    );
-
-    expect(userAfter).toStrictEqual(userBefore);
-    UsersHelper.expectToMatch(userToLogIn, userAfter);
-  });
-
-  it("should not log in with username in different case", async ({
-    expect,
-  }) => {
-    const userToLogIn = {
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
-    };
-
-    await UsersHelper.register(userToLogIn);
-
-    const response = await logInUser({
-      password: userToLogIn.password,
-      username: userToLogIn.username.toUpperCase(),
+      expect(ApiHelper.checkAuth(response)).toBe(true);
+      expect(response.status).toBe(200);
     });
 
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(404);
-    expect(response.statusText).toBe(
-      `User with provided username '${userToLogIn.username.toUpperCase()}' doesn't exist`,
-    );
+    it("should not log in with username in different case", async () => {
+      const credentials = {
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      };
+      await UsersHelper.register(credentials);
+      const username = credentials.username.toUpperCase();
 
-    await UsersHelper.ensureNotInDb(userToLogIn.username.toUpperCase());
-  });
+      const response = await logInUser({
+        password: credentials.password,
+        username,
+      });
 
-  it("shouldn't log in a non-existing user", async ({ expect }) => {
-    const username = ApiHelper.generate();
-
-    const response = await logInUser({
-      password: ApiHelper.generate(),
-      username,
+      expect(ApiHelper.checkAuth(response)).toBe(false);
+      expect(response.status).toBe(404);
+      expect(response.statusText).toBe(
+        `User with provided username '${username}' doesn't exist`,
+      );
+      await UsersHelper.ensureNotInDb(username);
     });
 
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(404);
-    expect(response.statusText).toBe(
-      `User with provided username '${username}' doesn't exist`,
-    );
+    it("should not log in a non-existing user", async () => {
+      const username = ApiHelper.generate();
+      const response = await logInUser({
+        password: ApiHelper.generate(),
+        username,
+      });
 
-    await UsersHelper.ensureNotInDb(username);
-  });
-
-  it("shouldn't log in user with incorrect password", async ({ expect }) => {
-    const userToLogIn = {
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
-    };
-
-    await UsersHelper.register(userToLogIn);
-
-    const response = await logInUser({
-      password: ApiHelper.generate(),
-      username: userToLogIn.username,
+      expect(ApiHelper.checkAuth(response)).toBe(false);
+      expect(response.status).toBe(404);
+      expect(response.statusText).toBe(
+        `User with provided username '${username}' doesn't exist`,
+      );
+      await UsersHelper.ensureNotInDb(username);
     });
 
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(401);
-    expect(response.statusText).toBe("Invalid password");
-  });
+    it.each([
+      [
+        "missing",
+        undefined,
+        "Username must be string",
+      ],
+      [
+        "empty",
+        "",
+        "Username can't be empty",
+      ],
+      [
+        "non-string",
+        123,
+        "Username must be string",
+      ],
+      [
+        "null",
+        null,
+        "Username must be string",
+      ],
+      [
+        "with invalid characters",
+        "admin**#((@(*@*",
+        "Username can contain only: letters, hieroglyphs, numbers, underscore and dash",
+      ],
+      [
+        "long",
+        "a".repeat(MAX_USERNAME_LENGTH + 1),
+        `Max username length is ${MAX_USERNAME_LENGTH}`,
+      ],
+    ])(
+      "should not log in with %s username",
+      async (_name, username, statusText) => {
+        const credentials = {
+          password: ApiHelper.generate(),
+          username,
+        };
 
-  it("shouldn't log in with empty body", async ({ expect }) => {
-    const response = await logInUser("");
+        const response = await logInUser(credentials);
 
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-  });
-
-  it("shouldn't log in with missing username", async ({ expect }) => {
-    const response = await logInUser({
-      password: ApiHelper.generate(),
-    });
-
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe("Username must be string");
-  });
-
-  it("shouldn't log in with missing password", async ({ expect }) => {
-    const response = await logInUser({
-      username: ApiHelper.generate(),
-    });
-
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe("Password must be string");
-  });
-
-  it("shouldn't log in with empty username", async ({ expect }) => {
-    const response = await logInUser({
-      password: ApiHelper.generate(),
-      username: "",
-    });
-
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe("Username can't be empty");
-
-    await UsersHelper.ensureNotInDb("");
-  });
-
-  it("shouldn't log in with empty password", async ({ expect }) => {
-    const userToLogIn = {
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
-    };
-
-    await UsersHelper.register(userToLogIn);
-
-    const response = await logInUser({
-      password: "",
-      username: userToLogIn.username,
-    });
-
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe("Password can't be empty");
-  });
-
-  it("shouldn't log in with long username", async ({ expect }) => {
-    const response = await logInUser({
-      password: ApiHelper.generate(),
-      username: "a".repeat(MAX_USERNAME_LENGTH + 1),
-    });
-
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe(
-      `Max username length is ${MAX_USERNAME_LENGTH}`,
+        expect(ApiHelper.checkAuth(response)).toBe(false);
+        expect(response.status).toBe(422);
+        expect(response.statusText).toBe(statusText);
+      },
     );
   });
 
-  it("shouldn't log in with long password", async ({ expect }) => {
-    const userToLogIn = {
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
-    };
+  describe("password", () => {
+    it("should log in with password at max length boundary", async () => {
+      const credentials = {
+        password: "a".repeat(MAX_PASSWORD_LENGTH),
+        username: ApiHelper.generate(),
+      };
+      await UsersHelper.register(credentials);
 
-    await UsersHelper.register(userToLogIn);
+      const response = await logInUser(credentials);
 
-    const response = await logInUser({
-      password: "a".repeat(MAX_PASSWORD_LENGTH + 1),
-      username: userToLogIn.username,
+      expect(ApiHelper.checkAuth(response)).toBe(true);
+      expect(response.status).toBe(200);
     });
 
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe(
-      `Max password length is ${MAX_PASSWORD_LENGTH}`,
+    it("should not log in with incorrect password", async () => {
+      const credentials = {
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      };
+      await UsersHelper.register(credentials);
+
+      const response = await logInUser({
+        password: ApiHelper.generate(),
+        username: credentials.username,
+      });
+
+      expect(ApiHelper.checkAuth(response)).toBe(false);
+      expect(response.status).toBe(401);
+      expect(response.statusText).toBe("Invalid password");
+    });
+
+    it.each([
+      [
+        "missing",
+        undefined,
+        "Password must be string",
+      ],
+      [
+        "empty",
+        "",
+        "Password can't be empty",
+      ],
+      [
+        "non-string",
+        123,
+        "Password must be string",
+      ],
+      [
+        "null",
+        null,
+        "Password must be string",
+      ],
+      [
+        "long",
+        "a".repeat(MAX_PASSWORD_LENGTH + 1),
+        `Max password length is ${MAX_PASSWORD_LENGTH}`,
+      ],
+    ])(
+      "should not log in with %s password",
+      async (_name, password, statusText) => {
+        const credentials = {
+          password,
+          username: ApiHelper.generate(),
+        };
+
+        const response = await logInUser(credentials);
+
+        expect(ApiHelper.checkAuth(response)).toBe(false);
+        expect(response.status).toBe(422);
+        expect(response.statusText).toBe(statusText);
+      },
     );
   });
 
-  it("shouldn't log in with invalid username characters", async ({
-    expect,
-  }) => {
-    const response = await logInUser({
-      password: ApiHelper.generate(),
-      username: "admin**#((@(*@*",
+  describe("combined", () => {
+    it("should log in an existing user", async () => {
+      const credentials = {
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      };
+      const registered = await UsersHelper.register(credentials);
+
+      const response = await logInUser(credentials);
+
+      expect(ApiHelper.checkAuth(response)).toBe(true);
+      expect(response.status).toBe(200);
+      const body: UsersAuthLogInResponse = await response.json();
+      expect(body).toStrictEqual({
+        id: registered.user.id,
+        username: credentials.username,
+      });
     });
 
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe(
-      "Username can contain only: letters, hieroglyphs, numbers, underscore and dash",
-    );
-  });
+    it("should log in twice with the same credentials", async () => {
+      const credentials = {
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      };
+      await UsersHelper.register(credentials);
 
-  it("shouldn't log in with non-string username", async ({ expect }) => {
-    const response = await logInUser({
-      password: ApiHelper.generate(),
-      username: 123,
+      const firstResponse = await logInUser(credentials);
+      const secondResponse = await logInUser(credentials);
+
+      expect(ApiHelper.checkAuth(firstResponse)).toBe(true);
+      expect(firstResponse.status).toBe(200);
+      expect(ApiHelper.checkAuth(secondResponse)).toBe(true);
+      expect(secondResponse.status).toBe(200);
     });
 
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe("Username must be string");
+    it("should not change user data in database on log in", async () => {
+      const credentials = {
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      };
+      await UsersHelper.register(credentials);
+      const userBefore = await UsersHelper.getByUsernameFromDb(
+        credentials.username,
+      );
+
+      const response = await logInUser(credentials);
+
+      expect(response.status).toBe(200);
+      const userAfter = await UsersHelper.getByUsernameFromDb(
+        credentials.username,
+      );
+      expect(userAfter).toStrictEqual(userBefore);
+      UsersHelper.expectToMatch(credentials, userAfter);
+    });
   });
 
-  it("shouldn't log in with null username", async ({ expect }) => {
-    const response = await logInUser({
-      password: ApiHelper.generate(),
-      username: null,
+  describe("other", () => {
+    it("should not log in with empty body", async () => {
+      const response = await logInUser("");
+      expect(ApiHelper.checkAuth(response)).toBe(false);
+      expect(response.status).toBe(422);
     });
 
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe("Username must be string");
-  });
+    it("should not log in with unexpected property", async () => {
+      const response = await logInUser({
+        password: ApiHelper.generate(),
+        unexpectedProperty: "unexpected",
+        username: ApiHelper.generate(),
+      });
 
-  it("shouldn't log in with non-string password", async ({ expect }) => {
-    const response = await logInUser({
-      password: 123,
-      username: ApiHelper.generate(),
+      expect(ApiHelper.checkAuth(response)).toBe(false);
+      expect(response.status).toBe(422);
+      expect(response.statusText).toBe(
+        'Unrecognized key: "unexpectedProperty"',
+      );
     });
 
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe("Password must be string");
-  });
+    it("should not log in with server-generated fields", async () => {
+      const response = await logInUser({
+        createdAt: new Date().toISOString(),
+        id: "test-id",
+        password: ApiHelper.generate(),
+        updatedAt: new Date().toISOString(),
+        username: ApiHelper.generate(),
+      });
 
-  it("shouldn't log in with null password", async ({ expect }) => {
-    const response = await logInUser({
-      password: null,
-      username: ApiHelper.generate(),
+      expect(ApiHelper.checkAuth(response)).toBe(false);
+      expect(response.status).toBe(422);
+      expect(response.statusText).toBe(
+        'Unrecognized keys: "createdAt", "id", "updatedAt"',
+      );
     });
 
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe("Password must be string");
-  });
-
-  it("shouldn't log in with unexpected property", async ({ expect }) => {
-    const response = await logInUser({
-      password: ApiHelper.generate(),
-      unexpectedProperty: "unexpected",
-      username: ApiHelper.generate(),
+    it("should not log in with incorrect body type", async () => {
+      const response = await logInUser(123);
+      expect(ApiHelper.checkAuth(response)).toBe(false);
+      expect(response.status).toBe(422);
+      expect(response.statusText).toBe(
+        "Invalid input: expected object, received number",
+      );
     });
-
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe('Unrecognized key: "unexpectedProperty"');
-  });
-
-  it("shouldn't log in with server-generated fields", async ({ expect }) => {
-    const response = await logInUser({
-      createdAt: new Date().toISOString(),
-      id: "test-id",
-      password: ApiHelper.generate(),
-      updatedAt: new Date().toISOString(),
-      username: ApiHelper.generate(),
-    });
-
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe(
-      'Unrecognized keys: "createdAt", "id", "updatedAt"',
-    );
-  });
-
-  it("shouldn't log in with incorrect body type", async ({ expect }) => {
-    const response = await logInUser(123);
-
-    expect(ApiHelper.checkAuth(response)).toBe(false);
-    expect(response.status).toBe(422);
-    expect(response.statusText).toBe(
-      "Invalid input: expected object, received number",
-    );
   });
 });

@@ -1,7 +1,7 @@
 <template>
   <div class="ui_input">
     <label
-      v-if="props.labelVisible"
+      :class="{ a11y_visible: !props.labelVisible }"
       :for="id"
     >
       {{ props.label }}
@@ -24,6 +24,7 @@
         :aria-label="props.label"
         :aria-required="props.required"
         :autocapitalize="props.autocapitalize"
+        :autocomplete="props.autocomplete"
         :disabled="props.disabled"
         :id="id"
         :placeholder="props.placeholder"
@@ -31,12 +32,13 @@
         :spellcheck="props.spellcheck"
         :type="props.type"
         @keydown.backspace="() => { if (inputModel.length === 0) { emit('emptyBackspace') } }"
-        @keydown.enter.prevent="() => { emit('enter') }"
+        @keydown.enter="enterHandler"
         @keydown.esc="() => { emit('cancel') }"
       >
       <button
         v-if="props.icon !== undefined"
         :aria-label="props.button?.ariaLabel"
+        :aria-pressed="props.button?.ariaPressed"
         :disabled="props.disabled || props.isLoading"
         :type="props.button?.type"
         @click.prevent="() => { emit('btnClick') }"
@@ -53,6 +55,7 @@
 
     <p
       class="text_small error"
+      role="alert"
       v-if="effectiveError !== null"
       :id="errorId"
     >
@@ -115,6 +118,20 @@ const { t } = useI18n();
 
 const id = useId();
 const errorId = useId();
+
+/**
+ * Handle Enter according to the input's form role
+ *
+ * @param event - Native keyboard event
+ */
+function enterHandler(event: KeyboardEvent) {
+  if (props.submitOnEnter) {
+    return;
+  }
+
+  event.preventDefault();
+  emit("enter");
+}
 
 /**
  * Error message currently shown under the input, `null` when there is none.
