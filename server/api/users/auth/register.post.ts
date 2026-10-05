@@ -70,7 +70,7 @@ export default defineEventHandler({
     if (!userCredentialsValidateResult.data) {
       throw createError({
         status: 422,
-        statusText: userCredentialsValidateResult.error,
+        statusText: userCredentialsValidateResult.error.message,
       });
     }
 
