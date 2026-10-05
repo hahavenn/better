@@ -21,6 +21,7 @@ logs
 
 public/docs
 cache
+tests/tsconfig.tsbuildinfo
 
 *.db
 !docs/src/**/*.db
