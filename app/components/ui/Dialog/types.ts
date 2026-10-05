@@ -2,6 +2,12 @@ export type UiDialogRole = "dialog" | "alertdialog";
 
 export type UiDialogProps = {
   /**
+   * Whether the dialog content renders an element with the provided
+   * description id
+   */
+  hasDescription?: boolean;
+
+  /**
    * ARIA role of the dialog
    *
    * @description

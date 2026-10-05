@@ -91,7 +91,7 @@ All components and HTML markup must be built with accessibility in mind:
 ## Dialogs (user interaction)
 
 - To interact with the user through a modal (confirmations, destructive actions, alerts, forms in a modal), use the existing ui components instead of hand-written overlays or `window.confirm`:
-  - `app/components/ui/Dialog/UiDialog.vue` — modal primitive: `v-model`, `Teleport` to `body`, `role` (`dialog` / `alertdialog`), `Esc` and overlay click to close, focus trap, focus restore on close. The content is provided via the default slot; `aria-labelledby` / `aria-describedby` are wired through the ids provided by the component (`UiDialogTitleIdKey` / `UiDialogDescriptionIdKey` from `app/components/ui/Dialog/provideInject.ts`)
+  - `app/components/ui/Dialog/UiDialog.vue` — modal primitive: `v-model`, `Teleport` to `body`, `role` (`dialog` / `alertdialog`), `Esc` and overlay click to close, focus trap, focus restore on close. The content is provided via the default slot; `aria-labelledby` / `aria-describedby` are wired through the ids exposed as slot props and provided to descendants (`UiDialogTitleIdKey` / `UiDialogDescriptionIdKey` from `app/components/ui/Dialog/provideInject.ts`)
   - `app/components/ui/ConfirmDialog/UiConfirmDialog.vue` — wrapper over `UiDialog` for confirmations: `title`, `description`, `confirmLabel`, `cancelLabel`, `danger` (red palette for destructive actions). Emits `confirm` (the dialog stays open — close it via the model after the action finishes) and `cancel`
 - Use `UiConfirmDialog` for destructive / irreversible actions so the user explicitly confirms them
 

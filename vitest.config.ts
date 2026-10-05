@@ -33,7 +33,7 @@ export default defineConfig({
         test: {
           environment: "nuxt",
           include: [
-            "tests/nuxt/*.{test,spec}.ts",
+            "tests/nuxt/**/*.{test,spec}.ts",
           ],
           name: "nuxt",
         },
