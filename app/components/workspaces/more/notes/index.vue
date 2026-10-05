@@ -1,11 +1,13 @@
 <template>
   <UiCheckbox
+    full-hover
     style="padding: var(--s-3);"
     v-model="workspaceProgressBar"
     :label="t('progress_bar')"
   />
 
   <UiCheckbox
+    full-hover
     style="padding: var(--s-3);"
     v-if="isDesktop"
     v-model="workspaceCollapseOnOpen"
@@ -13,12 +15,14 @@
   />
 
   <UiCheckbox
+    full-hover
     style="padding: var(--s-3);"
     v-model="workspaceDeleteWithoutConfirm"
     :label="t('delete_without_confirm')"
   />
 
   <UiCheckbox
+    full-hover
     style="padding: var(--s-3);"
     v-if="isDesktop"
     v-model="isNoteDragging"

@@ -124,6 +124,7 @@
           <UiDivider :thickness="'--s-1'" />
 
           <UiCheckbox
+            full-hover
             style="padding: var(--s-3);"
             v-model="noteCanBeComplete"
             :label="t('actions.can_be_complete')"

@@ -97,6 +97,7 @@
           <UiDivider :thickness="'--s-1'" />
 
           <UiCheckbox
+            full-hover
             style="padding: var(--s-3);"
             v-model="isPinnedModel"
             :label="$t('workspaces.pin_to_list')"
@@ -105,6 +106,7 @@
 
           <UiCheckbox
             aria-keyshortcuts="f"
+            full-hover
             style="padding: var(--s-3);"
             v-model="isFullscreenModel"
             :label="$t('workspaces.fullscreen_mode')"
