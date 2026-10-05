@@ -65,6 +65,13 @@ Always reuse the existing CSS variables/tokens instead of hardcoding color, size
 - Composables (`app/composables/`) must be stateless selectors/helpers: they may compute derived values from stores (e.g. `useActiveWorkspace` joins the active id from `useActiveWorkspaceStore` with the workspaces list from the workspaces store) but must not own state
 - Stores within one domain folder must not import each other in a way that creates cycles: a sub-store (e.g. `active.ts`) holds only its own state; cross-store composition happens in the parent store (`index.ts`) or in a composable — `noImportCycles` enforces this
 
+## Frontend testing
+
+- New or changed standalone frontend logic must have unit tests in `tests/unit/` in the same task. This includes utilities, store actions and state transitions, and composables whose behavior can be tested without rendering a component
+- Test observable behavior and edge cases rather than Vue/Pinia implementation details. Mock network, browser APIs and other external systems; unit tests must not use the real API, database, filesystem or network
+- Component rendering, emitted events, keyboard/focus behavior and integration with Nuxt injections belong in the `nuxt` test project (`tests/nuxt/`), not in node-environment unit tests
+- Do not duplicate API validation and backend edge cases in frontend unit tests. Test the frontend's reaction to representative success and failure results instead
+
 ## VueUse in components
 
 - When working on Vue components, prefer VueUse composables (available via `#imports`, e.g. `useFocus`, `useEventListener`, `onClickOutside`) over hand-written logic for common UI tasks — event listeners, focus handling, click outside detection, element size observation, etc. Check if a composable already exists before implementing the behavior manually
