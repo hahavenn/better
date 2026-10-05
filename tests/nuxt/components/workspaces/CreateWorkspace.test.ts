@@ -1,0 +1,171 @@
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { DEFAULT_BASE_SETTINGS } from "~~/shared/constants/workspaces/baseSettings.js";
+import { DEFAULT_NOTES_SETTINGS } from "~~/shared/constants/workspaces/settings/notes.js";
+
+import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiSelect from "~/components/ui/Select/UiSelect.vue";
+import CreateWorkspace from "~/components/workspaces/CreateWorkspace.vue";
+
+const { createMock, fetchMock, setActiveMock, showToastMock, user } =
+  vi.hoisted(() => ({
+    createMock: vi.fn(),
+    fetchMock: vi.fn(),
+    setActiveMock: vi.fn(),
+    showToastMock: vi.fn(),
+    user: {
+      value: {
+        id: "user-id",
+      } as {
+        id: string;
+      } | null,
+    },
+  }));
+
+mockNuxtImport("useUserSession", () => () => ({
+  user,
+}));
+
+vi.mock("~/stores/workspaces/index.ts", () => ({
+  default: () => ({
+    create: createMock,
+    fetch: fetchMock,
+  }),
+}));
+
+vi.mock("~/stores/workspaces/active.ts", () => ({
+  default: () => ({
+    setActive: setActiveMock,
+  }),
+}));
+
+vi.mock("~/composables/useToast.ts", () => ({
+  default: () => ({
+    show: showToastMock,
+  }),
+}));
+
+async function selectNotes(
+  wrapper: Awaited<ReturnType<typeof mountSuspended>>,
+) {
+  const select = wrapper.getComponent(UiSelect);
+  await select.get('[role="combobox"]').trigger("click");
+  await select.get('[role="option"]').trigger("click");
+}
+
+describe("CreateWorkspace", () => {
+  beforeEach(() => {
+    user.value = {
+      id: "user-id",
+    };
+    createMock.mockReset();
+    fetchMock.mockReset().mockResolvedValue({
+      data: [],
+      ok: true,
+    });
+    setActiveMock.mockReset();
+    showToastMock.mockReset();
+  });
+
+  it("highlights the required type after an incomplete attempt", async () => {
+    const wrapper = await mountSuspended(CreateWorkspace);
+
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    expect(wrapper.getComponent(UiSelect).props("highlight")).toBe(true);
+    expect(createMock).not.toHaveBeenCalled();
+  });
+
+  it("creates a notes workspace and activates it", async () => {
+    createMock.mockResolvedValue({
+      data: {
+        failed: [],
+        success: [
+          {
+            id: "workspace-id",
+            tempId: null,
+          },
+        ],
+      },
+      ok: true,
+    });
+    const wrapper = await mountSuspended(CreateWorkspace);
+    const inputs = wrapper.findAll("input");
+    await inputs[0]?.setValue("Workspace");
+    await inputs[1]?.setValue("Description");
+    await selectNotes(wrapper);
+
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    expect(createMock).toHaveBeenCalledWith([
+      expect.objectContaining({
+        baseSettings: DEFAULT_BASE_SETTINGS,
+        description: "Description",
+        name: "Workspace",
+        settings: DEFAULT_NOTES_SETTINGS,
+        type: "notes",
+        userId: "user-id",
+        values: [],
+      }),
+    ]);
+    expect(fetchMock).toHaveBeenCalledWith(undefined, {
+      onError: "warning",
+    });
+    expect(setActiveMock).toHaveBeenCalledWith("workspace-id");
+    expect(wrapper.emitted("created")).toHaveLength(1);
+  });
+
+  it("keeps the form available after a request failure", async () => {
+    createMock.mockResolvedValue({
+      error: {
+        code: 500,
+        message: null,
+      },
+      ok: false,
+    });
+    const wrapper = await mountSuspended(CreateWorkspace);
+    await selectNotes(wrapper);
+
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(false);
+    expect(wrapper.emitted("created")).toBeUndefined();
+  });
+
+  it("reports a partial response with no created workspace", async () => {
+    createMock.mockResolvedValue({
+      data: {
+        failed: [
+          {
+            reason: "Failed",
+            tempId: null,
+          },
+        ],
+        success: [],
+      },
+      ok: true,
+    });
+    const wrapper = await mountSuspended(CreateWorkspace);
+    await selectNotes(wrapper);
+
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    expect(showToastMock).toHaveBeenCalledWith({
+      description: expect.any(String),
+      type: "error",
+    });
+    expect(setActiveMock).not.toHaveBeenCalled();
+  });
+
+  it("focuses its heading through the exposed API", async () => {
+    const wrapper = await mountSuspended(CreateWorkspace, {
+      attachTo: document.body,
+    });
+
+    wrapper.vm.focusHeading();
+
+    expect(document.activeElement).toBe(wrapper.get("h1").element);
+    wrapper.unmount();
+  });
+});
