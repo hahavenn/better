@@ -42,6 +42,28 @@ When project instance is running by `npm run dev` command, you can visit [`http:
 
 Now you can access project on [`http://localhost:3000/`](http://localhost:3000/)
 
+### Run browser tests
+
+Install the Playwright Chromium build once:
+
+```
+npx playwright install chromium
+```
+
+Keep the development server running, then run the desktop-light E2E and visual
+tests in another terminal:
+
+```
+npm run test:playwright
+```
+
+The tests reset `dev.db` before every scenario and run sequentially. Update the
+committed Linux visual baselines only after reviewing the image diffs:
+
+```
+npm run test:playwright:update
+```
+
 ## FAQ
 
 ### Can it be achieved by simply running docker container?

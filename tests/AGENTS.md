@@ -4,6 +4,30 @@ Testing guidelines. These rules apply to the `tests/` directory and complement t
 
 ## Testing
 
+- Playwright E2E and visual tests live in `tests/playwright/`: shared browser
+  fixtures in `fixtures/`, scenario helpers in `helpers/`, committed Linux
+  baselines in `screenshots/`, and test files in `specs/`
+- Playwright runs against a Nuxt app that the developer started separately.
+  It uses `SERVER_BASE_URL` with `http://localhost:3000` as the fallback and
+  never starts or stops the app itself
+- The current Playwright project is desktop Chromium, light color scheme,
+  viewport `1440×900`, device scale factor `1`, locale `en-US`, and timezone
+  `Europe/Moscow`
+- Playwright uses one worker (`workers: 1`, `fullyParallel: false`). Do not
+  enable parallel execution: every test resets the shared `dev.db` through
+  `tests/helpers/db/__reset.ts`
+- Each authenticated Playwright test creates its own user after the reset and
+  installs the returned session cookie in that test's browser context. The
+  username is derived from the spec path (`specs/auth.spec.ts` becomes
+  `pw_specs_auth`) so visible headers stay deterministic. Auth UI tests use the
+  same naming helper but register through the UI instead
+- An automatic browser fixture hides the `nuxt-devtools-frame` Shadow DOM host
+  on every page, so the nondeterministic DevTools page-load timer is absent
+  from visual baselines and diagnostic screenshots. Visual checkpoints also
+  disable animations and wait for fonts and loading regions
+- Update visual snapshots only with `npm run test:playwright:update` and only
+  after manually reviewing the changed images
+
 - Tests live in `tests/` and are split into Vitest projects (`vitest.config.ts`):
   - `unit` / `e2e` → `tests/{e2e,unit}/*.test.ts` and `tests/unit/**/*.test.ts` (node env; the `unit` project also defines `~~/` and `#imports` aliases)
   - `nuxt` → `tests/nuxt/` (nuxt env)

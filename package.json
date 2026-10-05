@@ -15,11 +15,14 @@
     "scripts:dev:db:init": "ts-node scripts/dev/rmDB.ts dev && npx drizzle-kit push --config=drizzle-dev.config.ts",
     "scripts:dev:db:rm": "ts-node scripts/dev/rmDB.ts dev",
     "scripts:other:statistic": "ts-node scripts/other/statistic.ts",
-    "test": "vitest",
+    "test": "vitest && playwright test",
     "test:debug": "vitest --testTimeout 0",
     "test:project:api": "vitest --project api",
     "test:project:nuxt": "vitest --project nuxt",
     "test:project:unit": "vitest --project unit",
+    "test:playwright": "playwright test",
+    "test:playwright:ui": "playwright test --ui",
+    "test:playwright:update": "playwright test --update-snapshots",
     "biome": "biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=5",
     "biome:full": "biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=none",
     "biome:staged": "biome check --write --linter-enabled=true --assist-enabled=true --formatter-enabled=true --max-diagnostics=5 --staged"
@@ -43,6 +46,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.5.15",
     "@nuxt/test-utils": "^4.3.3",
+    "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.4",
     "@vue/test-utils": "^2.5.1",
     "drizzle-kit": "^0.31.11",

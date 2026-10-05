@@ -22,6 +22,8 @@ logs
 public/docs
 cache
 tests/tsconfig.tsbuildinfo
+test-results
+playwright-report
 
 *.db
 !docs/src/**/*.db
