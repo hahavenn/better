@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { RepositoryResult } from "~~/server/types/repository.js";
+
 import LOG_TYPES from "~~/server/constants/logs.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 import __createSQLiteError from "~~/tests/helpers/repositories/__createSQLiteError.js";
@@ -27,18 +30,11 @@ describe("workspaces repository deleteById", () => {
     vi.clearAllMocks();
 
     // Default "successful" transaction: runs the callback with a stubbed `tx`
-    // (update/delete builders resolving to nothing). Tests override this with
+    // (delete builder resolving to nothing). Tests override this with
     // `mockRejectedValueOnce` to simulate specific failures
     const tx = {
       delete: vi.fn(() => ({
-        where: () => ({
-          returning: () => Promise.resolve([]),
-        }),
-      })),
-      update: vi.fn(() => ({
-        set: () => ({
-          where: () => Promise.resolve(),
-        }),
+        where: () => Promise.resolve(),
       })),
     };
 
@@ -58,6 +54,42 @@ describe("workspaces repository deleteById", () => {
 
     expect(result).toEqual({
       error: notFoundError,
+    });
+    expect(loggerMock).not.toHaveBeenCalled();
+  });
+
+  it("returns CustomError as is when settings deletion callback fails inside transaction", async () => {
+    // Workspace lookup inside the transaction must succeed to reach
+    // the settings deletion callback
+    dbMock.select.mockReturnValue({
+      from: () => ({
+        where: () =>
+          Promise.resolve([
+            {
+              id: "workspace-id",
+              type: WORKSPACE_TYPES.NOTES,
+            },
+          ]),
+      }),
+    });
+
+    const settingsError = CustomError.create({
+      code: CustomError.codes.RETRY,
+      message: "Settings failure",
+    });
+    const runSettingsDelete = vi.fn(
+      (): RepositoryResult<{
+        success: true;
+      }> =>
+        Promise.resolve({
+          error: settingsError,
+        }),
+    );
+
+    const result = await deleteWorkspaceById("workspace-id", runSettingsDelete);
+
+    expect(result).toEqual({
+      error: settingsError,
     });
     expect(loggerMock).not.toHaveBeenCalled();
   });

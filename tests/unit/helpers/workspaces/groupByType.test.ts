@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces.js";
+import type { WorkspaceDataToCreate } from "~~/shared/types/workspaces/core.js";
 
-import { NOTES_VALUES_TYPES } from "~~/shared/constants/notesValues.js";
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
+import { NOTES_VALUES_TYPES } from "~~/shared/constants/workspaces/values/notes/values/notesValues.js";
 
 import WorkspacesHelper from "~~/shared/helpers/workspaces/index.js";
 
@@ -11,27 +11,37 @@ const USER_ID = "3fa85f64-5717-4562-b3fc-2c963f66afa6";
 const CREATED_AT = "2026-09-01T00:00:00.000Z";
 
 const createWorkspaceToCreate = (name: string): WorkspaceDataToCreate => ({
-  afterId: null,
+  baseSettings: {
+    pinned: false,
+  },
   createdAt: CREATED_AT,
   description: null,
   id: null,
   name,
-  progressBar: false,
+  settings: {
+    progressBar: false,
+    defaultExpanded: true,
+    deleteWithoutConfirm: false,
+  },
   type: WORKSPACE_TYPES.NOTES,
   updatedAt: CREATED_AT,
   userId: USER_ID,
   values: [
     {
       afterId: null,
+      canBeComplete: false,
+      createdAt: null,
       id: null,
       name: "Note",
+      updatedAt: null,
       values: [
         {
-          canBeComplete: false,
           complete: false,
+          createdAt: null,
           id: null,
           noteId: null,
           type: NOTES_VALUES_TYPES.TEXT,
+          updatedAt: null,
           value: "Note value",
         },
       ],

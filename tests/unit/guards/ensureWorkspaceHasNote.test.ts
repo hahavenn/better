@@ -13,7 +13,7 @@ vi.mock("#imports", () => ({
   createError: createErrorMock,
 }));
 
-vi.mock("~~/server/services/notes/index.js", () => ({
+vi.mock("~~/server/services/workspaces/values/notes/index.js", () => ({
   default: notesServiceMock,
 }));
 

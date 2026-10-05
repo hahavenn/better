@@ -10,8 +10,9 @@ class NoteValues {
   noteId
   type
   value
-  canBeComplete
   complete
+  createdAt
+  updatedAt
 }
 
 class Notes {
@@ -20,6 +21,9 @@ class Notes {
   groupId
   afterId
   name
+  canBeComplete
+  createdAt
+  updatedAt
 }
 
 Notes <|-- Workspaces : values

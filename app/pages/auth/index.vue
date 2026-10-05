@@ -1,30 +1,33 @@
 <template>
-  <div class="wrp">
-    <form
-      :aria-label="formName"
-      @submit.prevent="() => null"
-    >
-      <h1>{{ formName }}</h1>
-      <component
-        :is="currFormComponent"
-        v-model="formError"
-      />
-
-      <span
-        class="error"
-        role="alert"
-        v-show="formError"
+  <UiContainer>
+    <div class="wrp">
+      <form
+        :aria-label="formName"
+        @submit.prevent="() => null"
       >
-        {{ formError }}
-      </span>
-    </form>
+        <h1>{{ formName }}</h1>
+        <component
+          :is="currFormComponent"
+          v-model="formError"
+        />
 
-    <UiSwitcherSlash
-      v-model="currAuthOption"
-      :options="authOptions"
-      :title="$t('auth.action_options')"
-    />
-  </div>
+        <span
+          class="error"
+          role="alert"
+          v-show="formError"
+        >
+          {{ formError }}
+        </span>
+      </form>
+
+      <UiSwitcherSlash
+        v-model="currAuthOption"
+        :disabled="isLoggingOut"
+        :options="authOptions"
+        :title="$t('auth.action_options')"
+      />
+    </div>
+  </UiContainer>
 </template>
 
 <script
@@ -81,13 +84,42 @@ const authOptions = computed<SwitcherOption[]>(() => {
   return options;
 });
 const currAuthOption = shallowRef<SwitcherOption>(AUTH_OPTIONS.logIn);
+
+/**
+ * Whether the logout redirect is in flight
+ *
+ * @description
+ * The switcher has no loader, so it is blocked via `disabled` while the
+ * session is cleared and the transition is being resolved — otherwise the
+ * control would look unresponsive and a repeated click could start the
+ * navigation twice. The flag is never reset: the page is left right after
+ */
+const isLoggingOut = shallowRef(false);
+
+/**
+ * Clear the session and leave the page
+ *
+ * @description
+ * The switcher is already disabled by the time the option changes, so the
+ * logout can only be started once
+ */
+async function logoutHandler() {
+  if (isLoggingOut.value) {
+    return;
+  }
+
+  isLoggingOut.value = true;
+
+  await logout();
+}
+
 watch(currAuthOption, (newOption, oldOption) => {
   if (newOption !== oldOption) {
     formError.value = null;
   }
 
   if (newOption.name === AUTH_OPTIONS.logOut.name) {
-    logout();
+    logoutHandler();
   }
 });
 

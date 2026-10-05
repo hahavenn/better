@@ -8,7 +8,7 @@ import {
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import NotesValuesValidator from "~~/shared/validators/notesValues/index.js";
+import NotesValuesValidator from "~~/shared/validators/workspaces/values/notes/values/notesValues/index.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js";
@@ -18,12 +18,13 @@ import ensureNoteHasNoteValue from "~~/server/guards/ensureNoteHasNoteValue.js";
 import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
 import ensureWorkspaceHasNote from "~~/server/guards/ensureWorkspaceHasNote.js";
 
-import NotesValuesService from "~~/server/services/notesValues/index.js";
+import NotesService from "~~/server/services/workspaces/values/notes/index.js";
+import NotesValuesService from "~~/server/services/workspaces/values/notes/values/notesValues/index.js";
 
 defineRouteMeta({
   openAPI: {
     description:
-      "Update note value by provided id, noteId and workspaceId.<br>All fields are optional - provide only fields to update.<br>Allowed fields: canBeComplete (boolean), complete (boolean), type (string), value (string).<br>'complete' can't be true when 'canBeComplete' is false.<br>Fields id and noteId cannot be updated.",
+      "Update note value by provided id, noteId and workspaceId.<br>All fields are optional - provide only fields to update.<br>Allowed fields: complete (boolean), type (string), value (string), updatedAt (ISO date string).<br>'complete' can't be true when the related note's 'canBeComplete' is false.<br>Fields createdAt, id and noteId cannot be updated.",
     parameters: [
       {
         description: "Id of related workspace",
@@ -63,9 +64,9 @@ defineRouteMeta({
       content: {
         "application/json": {
           example: {
-            canBeComplete: true,
             complete: true,
             type: "text",
+            updatedAt: "2026-04-26T15:49:30.472Z",
             value: "My updated note value",
           },
         },
@@ -78,7 +79,7 @@ defineRouteMeta({
       },
       400: {
         description:
-          "Invalid workspace id, note id, note value id or data to process. Also occurs when 'complete' is true while 'canBeComplete' is false",
+          "Invalid workspace id, note id, note value id or data to process. Also occurs when 'complete' is true while the related note's 'canBeComplete' is false",
       },
       401: {
         description: "Unauthorized",
@@ -127,19 +128,17 @@ export default defineEventHandler({
     const toUpdate = updateNoteValueDataValidation.data;
 
     if (toUpdate.complete === true) {
-      const canBeComplete =
-        toUpdate.canBeComplete ??
-        (
-          await NotesValuesService.getById(noteValueId, [
-            "canBeComplete",
-          ])
-        ).data?.canBeComplete;
+      const noteCanBeComplete = (
+        await NotesService.getById(noteId, [
+          "canBeComplete",
+        ])
+      ).data?.canBeComplete;
 
-      if (canBeComplete === false) {
+      if (noteCanBeComplete === false) {
         throw createError({
           status: 400,
           statusText:
-            "Note value 'complete' can't be true when 'canBeComplete' is false",
+            "Note value 'complete' can't be true when note's 'canBeComplete' is false",
         });
       }
     }
@@ -147,6 +146,8 @@ export default defineEventHandler({
     const updateResult = await NotesValuesService.updateById(
       noteValueId,
       toUpdate,
+      noteId,
+      workspaceId,
     );
     if (updateResult.error) {
       throw createError({

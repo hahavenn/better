@@ -15,52 +15,42 @@ Guidelines for AI coding agents working in this repository.
 ## Commands
 
 > [!IMPORTANT]
-> Agents have **no terminal access** in this project. The user is solely responsible for running commands (dev, build, tests, lint/format). Do not attempt to execute commands — provide them for the user to run instead.
+> Agents **do have terminal access** in this project. Run any command from the list below yourself (dev, build, tests, lint/format, etc.) — do not ask the user to run commands instead.
 
 ```bash
-npm run dev                  # start dev server (also runs docs on :3001 and generators)
-npm run build                # production build
 npm run test                 # run all vitest projects
 npm run test:project:api     # run only "api" test project
 npm run test:project:unit    # run only "unit" test project
 npm run test:debug           # run tests without timeout
 npm run biome                # check & fix lint/format (max 5 diagnostics shown)
-npm run biome:staged         # check & fix only staged files
-npm run scripts:dev:db:init  # recreate dev SQLite db (drizzle-kit push)
+npm run biome:full           # check & fix lint/format (full diagnostics shown)
 ```
 
 Project docs (run with `npm run dev`) are available at `http://localhost:3001/docs/`.
 
 ## Project Structure
 
-- `app/` — frontend: `components/`, `pages/`, `composables/`, `stores/`, `constants/`, `utils/`, `assets/`
-- `server/` — Nitro backend: `api/`, `guards/`, `services/`, `repositories/`, `db/` (Drizzle schemas in `db/schemas/`), `constants/`, `types/`, `utils/`
+- `app/` — frontend: `components/`, `pages/`, `composables/`, `stores/`, `constants/`, `utils/`, `assets/` (see `app/AGENTS.md`)
+- `server/` — Nitro backend: `api/`, `guards/`, `services/`, `repositories/`, `db/` (Drizzle schemas in `db/schemas/`), `constants/`, `types/`, `utils/` (see `server/AGENTS.md`)
 - `shared/` — code shared between client and server: `schemas/` (Zod), `validators/`, `types/`, `constants/`, `helpers/`, `apiResponses/`
-- `tests/` — Vitest tests (see Testing section)
+- `tests/` — Vitest tests (see `tests/AGENTS.md`)
 - `scripts/` — dev/generator scripts
 - `docs/` — VitePress documentation
 - `i18n/` — locale files (`en.json` is the default/fallback locale). New UI strings must be added to **every** locale file in this folder, not just `en`
+- The list of supported locales is defined by `i18n.locales` in `nuxt.config.ts` — it is the single source of truth. Every locale from that list must be covered everywhere: a messages file in `i18n/locales/` per locale, and every per-type `<component>.locales.json` file must declare strings for every locale from the list. When adding a new locale, update `nuxt.config.ts` and translate the strings in all of these places in the same task
+- Per-type workspace UI strings (content of a specific workspace type, its settings UI, type names in per-type components, etc.) live in dedicated `<component>.locales.json` files next to the per-type components — never inline in the components and never in the global `i18n/` locale files. Each component connects its file via an `<i18n lang="json" src="./<component>.locales.json"></i18n>` block and reads it with `useI18n({ useScope: "local" })`. The workspace type owns its UI, including its localization; global files hold only strings shared across workspace types or unrelated to types (e.g. `content/notes/index.locales.json` declares `list_title` for the notes list)
 
-### app/assets/ (global CSS & design tokens)
-
-- `app/assets/main.css` — single entry point, registered in `nuxt.config.ts` (`css: ["~/assets/main.css"]`). It `@import`s all token files (`transitions/index.css`, `sizes/index.css`, `colors/_.css`, `text/index.css`) and holds global styles: base typography (font size/line-height driven by `--fs`), root layout for `#__better` (the root id set via `nuxt.config.ts` `app.rootAttrs`), the `.a11y_visible` utility (element visible only in a11y tree), and z-index / header-size variables.
-- `app/assets/colors/` — color tokens, each defined with light values and overridden inside `@media (prefers-color-scheme: dark)` (dark mode relies on `prefers-color-scheme`, not a manual class):
-  - `colors/_.css` — entry point of the folder, imports `palettes.css` and `status.css`
-  - `colors/palettes.css` — palettes named `--plt-<palette>-<role>-<state>`: palettes are `red`, `vermilion`, `orange`, `amber`, `yellow`, `chartreuse`, `green`, `lime`, `cyan`, `azure`, `blue`, `indigo`, `violet`, `magenta`, `neutral`; roles are `border`, `bg`, `text`, `icon`; states are `default`, `hover`, `active`, `focus`, `disabled` (e.g. `--plt-neutral-bg-hover`). `--plt-<palette>-icon-default` references the palette's `text-default`
-  - `colors/status.css` — semantic status colors `--status-error`, `--status-warning`, `--status-success`
-- `app/assets/sizes/` — spacing scale `--s-<n>` (rem values with px equivalents as comments, e.g. `--s-8: 1rem`), plus `outline.css` (`--outline-1`) and `borderRadius.css` (`--br-1`)
-- `app/assets/text/` — typography: heading sizes (h1–h6, `--fs` per level with narrow-screen media queries), `.text_small`, `.text_link`
-- `app/assets/transitions/` — transition tokens (e.g. `--transition__0`)
-
-Always reuse the existing CSS variables/tokens instead of hardcoding color, size or transition values.
+Subdirectory guidelines live in nested `AGENTS.md` files: `app/AGENTS.md` (frontend), `server/AGENTS.md` (backend), `tests/AGENTS.md` (testing). Read the one for the area you work in, in addition to this file.
 
 When adding any new folder that groups related functionality — whether in `app/`, `server/`, `shared/` or elsewhere — update this section (and `docs/src/projectStructure/` docs) accordingly.
 
 ## Architecture Rules
 
 - API endpoint flow: `server/api/` → validators (from `shared/validators/`) → guards (`server/guards/`) → services (`server/services/`) → repositories (`server/repositories/`) → db. Repositories are the only place touching the database directly.
+- Layer dependencies are strictly one-way: a repository never imports a service (or anything from a higher layer) — `noImportCycles` enforces this. When a repository must run higher-layer work inside its transaction (type-specific preparation, creating related entities through their services, etc.), it accepts an optional `run<Something>Transaction` callback and the service builds and passes it. Type registries that need service logic live in `server/services/`, not `server/repositories/`.
 - Zod schemas live in `shared/schemas/`, thin wrappers using them live in `shared/validators/`.
 - API response shapes are described in `shared/apiResponses/`.
+- No key flickering: an object property that can be absent for *some* entities of a type but present for others is never optional or conditionally absent — it is always present, `null` when there is nothing to put in it. Declare the property as `z.null()` in the per-entity/per-type schemas (types with a value override it with the real schema, types without declare `z.null()` themselves). Example: workspace settings always travel under the `settings` key of full workspace objects — an object of the type's settings for types that have them, `null` for types without.
 - Every endpoint defines OpenAPI metadata via `defineRouteMeta({ openAPI: { ... } })` — description, summary, tags, request/response examples, status codes (see any file in `server/api/` for the pattern).
 - Protected endpoints start with `ensureAuth(event)` from `server/guards/` (returns `userId` or throws 401); ownership checks use guards like `ensureUserOwnWorkspace` (throws 404).
 
@@ -75,14 +65,43 @@ When a type is needed by the client in any way, it belongs in `shared/types/` �
 
 - Auto-imports are **disabled** (`imports.autoImport: false`) — always write explicit imports.
 - No barrel files / re-export-all (`noBarrelFile`, `noReExportAll` lint rules).
-- Relative imports use the `.js` extension: `from "./__create.js"` — not `from "./__create"`.
+- Prefer alias paths over relative ones: resolve imports through aliases (`~~/`, `#imports`) whenever possible; fall back to a relative import only when an alias is not applicable (e.g. a sibling file in the same folder). Relative imports use the `.js` extension: `from "./__create.js"` — not `from "./__create"`.
 - Use the `~~/` alias for cross-root imports (e.g. `~~/shared/constants/...`) and `#imports` for Nuxt auto-import helpers (`defineEventHandler`, `readBody`, `createError`, etc.).
 
 ## Code Style
 
-Formatting/linting is enforced by **Biome** (`biome.json`) — it is the single source of truth for style rules. The user runs `npm run biome` / `npm run biome:staged` themselves and will provide lint/format errors for agents to fix.
+Formatting/linting is enforced by **Biome** (`biome.json`) — it is the single source of truth for style rules. Agents run `npm run biome` themselves and fix the reported lint/format errors.
 
 Code comments are written in **English** (regardless of the conversation language).
+
+### JSDoc
+
+- JSDoc comments must use proper JSDoc tags (`@description`, `@param`, `@return`, `@template`, etc.) instead of plain unstructured text — e.g. `@description` for the body, `@param <name> - <description>` per parameter, `@return` for the return value, `@template <Name> - <description>` per generic parameter
+- The short summary sentence stays above the tags; everything else goes under the corresponding tag
+
+### Timestamps
+
+- Entity timestamps (`createdAt` / `updatedAt`) are always ISO strings in the exact `new Date().toISOString()` format — `YYYY-MM-DDTHH:mm:ss.SSSZ`, always with milliseconds, always UTC (`Z`). No offset forms, no second-precision strings
+- Zod schemas must declare them via `z.iso.datetime({ precision: 3 }, ...)` — never without `precision: 3`
+- For format checks in tests use the shared constants from `shared/constants/regexes.ts` (`ISO_DATETIME_REGEX`, `UUID_V4_REGEX`) — do not declare local regex literals for these formats
+
+### Entity key ordering
+
+Keys of entity objects (Drizzle table columns in `server/db/schemas/`, Zod schemas in `shared/schemas/`, entity maps/types) are grouped by meaning in this order:
+
+1. **Identity** — `id` (and other unique identifiers)
+2. **Content** — `name`, `description`, `value`, `type` (what the entity *is*)
+3. **State / display** — `complete`, `canBeComplete`, `progressBar`, and similar flags
+4. **Relations** — foreign keys (`userId`, `workspaceId`, `noteId`, ...) and ordering references (`afterId`)
+5. **Timestamps** — `createdAt`, `updatedAt` (in this order)
+
+Rules:
+
+- Keys of the same group go consecutively, one under another with no blank lines between them
+- A blank line separates each group from the next
+- Keys inside a group keep alphabetical order
+- JSDoc comments move together with their keys
+- Derived schemas (`toCreate`, `toUpdate`, `pick`/`omit`/spread wrappers) don't need manual sorting — they inherit key order from the base schema
 
 ### Naming
 
@@ -92,34 +111,10 @@ Code comments are written in **English** (regardless of the conversation languag
 - Exported functions are as a rule anonymous and exported via `export default` — their name comes from the file name
 - Constants are named in `SNAKE_UPPER_CASE`
 
-## Testing
-
-- Tests live in `tests/` and are split into Vitest projects (`vitest.config.ts`):
-  - `unit` / `e2e` → `tests/{e2e,unit}/*.test.ts` and `tests/unit/**/*.test.ts` (node env; the `unit` project also defines `~~/` and `#imports` aliases)
-  - `nuxt` → `tests/nuxt/` (nuxt env)
-  - `api` → `tests/api/**/*.test.ts` (node env, boots the dev server via `tests/setup/api.ts`, `fileParallelism: false`)
-- API tests mirror the `server/api/` structure (e.g. `tests/api/workspaces/notes/create.test.ts`)
-- Each entity has helpers in `tests/helpers/<entity>/` (e.g. `__create.ts`, `__getById.ts`, `__expectToMatch.ts`) — the exact set varies per entity. Reuse existing helpers instead of writing raw queries/fetches; don't assume a helper exists — check the entity's folder first, and don't create new helpers unless actually needed
-- Helpers must not be used for the exact functionality a test verifies. If a test checks entity creation, it must not use `WorkspacesHelper.create` etc. — write the raw fetch (a local wrapper function like `createWorkspaces` in `tests/api/workspaces/create.test.ts` is fine to avoid duplication). Helpers for test data preparation (`createBaseData`) and result verification (`expectToMatch`, `getByIdFromDb`) are still allowed and encouraged
-- DB is reset between tests via `tests/helpers/db/__reset.ts` (`DB_FILE_NAME=file:dev.db`)
-- No test may be skipped or run in isolation (`.skip`, `.only`, `it.skipIf`, `describe.only`, focused tests, etc.) — enforced by lint rules (`noSkippedTests`, `noFocusedTests`)
-- Unit tests must not touch real external systems (filesystem, network, db, etc.) — such operations are mocked via `vi.mock` (e.g. `node:fs/promises` in generator tests so nothing is written to disk; the db is covered by dedicated mocks, see below)
-- Unit tests are not limited to server code — files from `shared/` and `app/` can be covered as well. They live in `tests/unit/`, grouped by the layer they test: server layers use `tests/unit/guards/` (one file per guard), `tests/unit/repositories/<entity>/`, `tests/unit/services/<entity>/` and `tests/unit/utils/` (one file per util); other code mirrors the source structure in its own folder (e.g. `shared/validators/<entity>/x.ts` → `tests/unit/validators/<entity>/x.test.ts` — one file per validator method, tested via the entity's validator object; `shared/utils/x.ts` → `tests/unit/utils/x.test.ts` if it doesn't collide with a server layer, otherwise a dedicated subfolder; `shared/helpers/<entity>/x.ts` → `tests/unit/helpers/<entity>/x.test.ts`; `scripts/generators/x.ts` → `tests/unit/generators/x.test.ts` — one file per generator). Note: `tests/unit/helpers/` contains tests for `shared/helpers/` and is not related to `tests/helpers/` (helpers for the tests themselves). The orchestrator `scripts/generators/_.ts` is not covered by unit tests (it runs all generators via top-level `await` and dynamic imports at module import time — mocking them in isolation is not possible)
-- Unit tests for repositories live in `tests/unit/repositories/<entity>/` and are written **only** for situations that cannot be reproduced through e2e/api tests — e.g. `fatal` and `retry` error mapping (SQLite errors like `SQLITE_BUSY`, non-SQLite failures). Such tests must cover **only** those error cases: do not test the success path (it is already covered by e2e/api tests). Example: `tests/unit/repositories/workspaces/create.test.ts`
-- Unit tests for services live in `tests/unit/services/<entity>/` and mirror the `server/services/<entity>/` structure (e.g. `tests/unit/services/notes/prepareToCreate.test.ts` for `server/services/notes/__prepareToCreate.ts`). Every service method must be covered, including pure pass-through delegation to a repository (assert exact call arguments and result/error pass-through)
-- Service unit tests mock repositories and sibling services via `vi.mock("~~/server/...")` with mocks declared in `vi.hoisted` — do **not** import the mocked modules into the test file (mocking works by path, unused imports fail lint). Mocked `#imports` functions (`hashPassword`, `verifyPassword`, etc.) are mocked per test file via `vi.mock("#imports")`; do not import `tests/helpers/repositories/__mockImports.js` in service tests (it mocks the db, which services never touch directly)
-- When a service conditionally passes an argument to a repository (e.g. `getById` with optional `toReturn`) vs always passes it (e.g. `getWithFilters` forwards `filters` even as `undefined`), assert `toHaveBeenCalledWith` accordingly — check the service source before writing the assertion
-- Test coverage follows the code: every new function/method in an already covered (or to-be-covered) area — a repository or service method, a guard, a validator, a util, a `shared/`/`app/` helper, a generator — must get a unit test in the same task, placed according to the rules above. This applies both to entities already covered by tests and to those that will be covered going forward
-- When a task touches a service or repository file, also check that its unit tests (and related e2e/api tests, if affected) stay up to date — update them in the same task if behavior, signature or errors change
-- The `#imports` (Nuxt auto-imports) alias is unavailable in the node test environment. In the `unit` project it is aliased to `tests/helpers/imports/__alias.ts` (empty resolution stub — in unit tests the module is fully replaced via `vi.mock`)
-- Repository unit tests use shared mocks from `tests/helpers/repositories/`:
-  - importing `__mockImports.js` registers both `vi.mock("#imports")` (real `isSQLiteError`, mocked `logger` → `loggerMock`, identity `withDbRetry` — otherwise `SQLITE_BUSY` tests would wait ~3s for real retry backoff) and `vi.mock("~~/server/db/index.js")` (`dbMock` with `select` / `update` / `delete` / `transaction`; each test configures only the methods it needs)
-  - `__createSQLiteError.js` builds errors shaped like SQLite errors (`cause: { code, rawCode, name }`) as expected by `isSQLiteError`
-- When mocking drizzle query builders, return real `Promise`s from chain methods (e.g. `where: () => Promise.reject(...)`), never hand-written thenable objects with a `then` property — they are forbidden by `noThenProperty` and break call sites like `.then((r) => r[0])`
-
 ## Verification
 
-- After every completed task (not only test-related ones), remind the user to run `npm run biome` and `npm run test` — agents have no terminal access, so the user runs these commands and provides their output; fix any reported failures
+- After every completed task (not only test-related ones), run `npm run biome` yourself and fix any failures it reports
+- Do not run tests after each individual task or step — run `npm run test` (and its variants) only once the whole work is fully finished. As a rule the developer says himself when it is time to run them: do not run tests on your own initiative before that, and fix any failures they report afterwards
 
 ## Important Restrictions
 

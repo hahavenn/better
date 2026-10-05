@@ -30,8 +30,8 @@ const UserSchema = z.object({
       error: `Max password length is ${MAX_PASSWORD_LENGTH}`,
     }),
 
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
+  createdAt: z.iso.datetime({ precision: 3 }),
+  updatedAt: z.iso.datetime({ precision: 3 }),
 });
 export default UserSchema;
 ```

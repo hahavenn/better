@@ -1,4 +1,17 @@
 {
+  "action": {
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+
+  "common": {
+    "loading": "Loading",
+    "not_selected": "Not selected"
+  },
+
   "auth": {
     "action_options": "Authenticate action options",
     "go_to": "Go to authentication page",
@@ -7,13 +20,53 @@
     "register": "Register",
     "registration": "Registration"
   },
+
   "better": {
     "_": "Better",
     "go_to": "Go to main page"
   },
+
+  "errors": {
+    "unknown": "Unknown error. Please contact developers for help",
+
+    "network": "No network connection. Check your internet connection and try again",
+    "bad_request": "Invalid request. Check the entered data and try again",
+    "unauthorized": "You are not authorized. Please log in again",
+    "forbidden": "You don't have permission to perform this action",
+    "not_found": "The requested data was not found. It may have been deleted",
+    "conflict": "Such data already exists",
+    "validation": "The data is invalid. Check the entered values",
+    "server": "Server error. Please try again later",
+    "unavailable": "The service is temporarily unavailable. Please try again later",
+
+    "load_failed": "Failed to load data. Refresh the page or try again later",
+    "create_failed": "Failed to create the workspace. Please try again later",
+    "refresh_failed": "Changes saved, but the data could not be refreshed. Refresh the page"
+  },
+
+  "input": {
+    "max_length": "Maximum length is {maxLength} characters"
+  },
+
+  "toasts": {
+    "success": "Success",
+    "info": "Info",
+    "warning": "Warning",
+    "error": "Error",
+    "close": "Close notification"
+  },
+
+  "editableField": {
+    "save_confirm_title": "Save changes",
+    "save_confirm_description": "Do you want to save the changes to the {entity}?",
+    "delete_confirm_title": "Delete",
+    "delete_confirm_description": "Are you sure you want to delete the {entity}? This action cannot be undone"
+  },
+
   "profile": {
     "go_to": "Go to profile page"
   },
+
   "user": {
     "password": {
       "_": "Password",
@@ -24,5 +77,58 @@
       "show_confirmed": "Show confirmed password"
     },
     "username": "Username"
+  },
+
+  "workspaces": {
+    "empty_create_info": "You currently have no active workspaces. You can create a new one",
+
+    "creation_title": "Create your workspace",
+
+    "base_options_title": "Base settings",
+
+    "options_title": "Settings",
+
+    "tablist_label": "Workspaces",
+
+    "reorder_hint": "Alt + arrow keys move the active tab; dragging a tab across the divider pins or unpins it",
+
+    "pin_to_list": "Pin to list",
+
+    "fullscreen_mode": "Fullscreen",
+
+    "name": "Name",
+    "name_example": "My awesome name",
+    "untitled": "Untitled",
+
+    "type": "Type",
+    "type_placeholder": "Select a type",
+
+    "description": "Description",
+    "description_example": "My awesome description",
+
+    "actions": {
+      "_": "Actions",
+      "create": "Create workspace",
+      "delete": "Delete workspace {name}",
+      "menu": "Workspace actions",
+      "edit_name": "Edit name",
+      "edit_description": "Edit description",
+      "add_name": "Add name",
+      "add_description": "Add description",
+      "duplicate": "Duplicate",
+      "pin": "Pin to list",
+      "unpin": "Unpin from list"
+    },
+
+    "delete_confirm_title": "Delete workspace",
+    "delete_confirm_description": "Are you sure you want to delete \"{name}\"? This action cannot be undone",
+
+    "delete_success": "Workspace deleted",
+    "duplicate_success": "Workspace duplicated",
+
+    "entities": {
+      "name": "name",
+      "description": "description"
+    }
   }
 }

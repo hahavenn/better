@@ -1,0 +1,28 @@
+{
+  "en": {
+    "value_entity": "note value",
+
+    "actions": {
+      "menu": "Note value actions",
+      "edit_value": "Edit",
+      "duplicate_value": "Duplicate",
+      "delete_value": "Delete"
+    },
+
+    "delete_confirm_title": "Delete note value",
+    "delete_confirm_description": "Are you sure you want to delete the note value \"{value}\"? This action cannot be undone"
+  },
+  "ru": {
+    "value_entity": "значение заметки",
+
+    "actions": {
+      "menu": "Действия со значением заметки",
+      "edit_value": "Изменить",
+      "duplicate_value": "Дублировать",
+      "delete_value": "Удалить"
+    },
+
+    "delete_confirm_title": "Удалить значение заметки",
+    "delete_confirm_description": "Вы уверены, что хотите удалить значение заметки «{value}»? Это действие нельзя отменить"
+  }
+}

@@ -8,7 +8,7 @@ import {
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import NotesValidator from "~~/shared/validators/notes/index.js";
+import NotesValidator from "~~/shared/validators/workspaces/values/notes/index.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js";
@@ -16,12 +16,12 @@ import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.
 import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
 import ensureWorkspaceHasNote from "~~/server/guards/ensureWorkspaceHasNote.js";
 
-import NotesService from "~~/server/services/notes/index.js";
+import NotesService from "~~/server/services/workspaces/values/notes/index.js";
 
 defineRouteMeta({
   openAPI: {
     description:
-      "Update note by provided id and workspaceId.<br>All fields are optional - provide only fields to update.<br>Allowed fields: afterId (uuid v4 | null), name (string, max 100 | null).<br>Fields id and workspaceId cannot be updated.",
+      "Update note by provided id and workspaceId.<br>All fields are optional - provide only fields to update.<br>Allowed fields: afterId (uuid v4 | null), canBeComplete (boolean), name (string, max 100 | null), updatedAt (ISO date string).<br>When 'canBeComplete' is updated to false - all note's values lose their complete state.<br>Fields createdAt, id and workspaceId cannot be updated.",
     parameters: [
       {
         description: "Id of related workspace",
@@ -51,7 +51,9 @@ defineRouteMeta({
         "application/json": {
           example: {
             afterId: null,
+            canBeComplete: false,
             name: "My new note name",
+            updatedAt: "2026-04-26T15:49:30.472Z",
           },
         },
       },
@@ -107,7 +109,11 @@ export default defineEventHandler({
     }
     const toUpdate = updateNoteDataValidation.data;
 
-    const updateResult = await NotesService.updateById(noteId, toUpdate);
+    const updateResult = await NotesService.updateById(
+      noteId,
+      toUpdate,
+      workspaceId,
+    );
     if (updateResult.error) {
       throw createError({
         status: updateResult.error.code === CustomError.codes.RETRY ? 503 : 500,

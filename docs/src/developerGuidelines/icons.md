@@ -60,3 +60,59 @@ Usage:
 ```
 
 For full list of props - also see source code of `UiIconText` component
+
+### Icon in button
+
+Buttons do not take an icon through a slot — the icon is configured with the
+`icon` prop of [app/components/ui/Button/UiButton.vue](https://github.com/hahavenn/better/tree/main/app/components/ui/Button/UiButton.vue),
+which accepts the props of `UiIcon` as an object (`UiIconProps` from
+[app/components/ui/Icon/types.ts](https://github.com/hahavenn/better/tree/main/app/components/ui/Icon/types.ts)):
+
+```html
+<UiButton :icon="{ icon: 'add' }">
+  {{ $t("action.create") }}
+</UiButton>
+
+<UiButton
+  :icon="{ icon: 'delete', palette: 'red', rotateTurn: 0.25, scale: 0.8 }"
+  :aria-label="$t('action.delete')"
+  :square="true"
+/>
+```
+
+The icon palette defaults to the button palette and can be overridden via
+`icon.palette`; the text stays in the default slot.
+
+While `isLoading` is set the button is disabled, shows the wait cursor and
+replaces the icon with the spinning `progress_activity` loader (the text stays
+visible) — see [Button readme](https://github.com/hahavenn/better/tree/main/app/components/ui/Button/readme.md)
+
+### Icon in input
+
+The button of [app/components/ui/Input/UiInput.vue](https://github.com/hahavenn/better/tree/main/app/components/ui/Input/UiInput.vue)
+also takes its icon through the `icon` prop (`UiIconProps`), never through a
+slot. The button is rendered only when `icon` is set:
+
+```html
+<UiInput
+  v-model="value"
+  :button="{ type: 'button', ariaLabel: $t('user.password.show') }"
+  :icon="{ icon: 'visibility' }"
+  @btnClick="toggleVisibility"
+/>
+
+<UiInput
+  v-model="value"
+  :button="{ type: 'submit', ariaLabel: $t('action.add') }"
+  :icon="{ icon: 'check', palette: 'green', scale: 0.8 }"
+  @btnClick="submitHandler"
+/>
+```
+
+The icon palette defaults to the input palette and can be overridden via
+`icon.palette`; the button label and type stay in the `button` prop.
+
+While `isLoading` is set the input is blocked from interaction and the button
+is disabled and replaces the icon with the spinning `progress_activity` loader
+— see [Input readme](https://github.com/hahavenn/better/tree/main/app/components/ui/Input/readme.md)
+

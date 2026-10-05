@@ -13,9 +13,12 @@ vi.mock("#imports", () => ({
   createError: createErrorMock,
 }));
 
-vi.mock("~~/server/services/notesValues/index.js", () => ({
-  default: notesValuesServiceMock,
-}));
+vi.mock(
+  "~~/server/services/workspaces/values/notes/values/notesValues/index.js",
+  () => ({
+    default: notesValuesServiceMock,
+  }),
+);
 
 describe("ensureNoteHasNoteValue", () => {
   beforeEach(() => {

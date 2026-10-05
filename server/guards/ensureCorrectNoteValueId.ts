@@ -1,8 +1,8 @@
 import { createError, getRouterParam, type H3Event } from "#imports";
 
-import { API_ROUTER_PARAMETERS } from "../constants/api.js";
+import { API_ROUTER_PARAMETERS } from "~~/server/constants/api.js";
 
-import NotesValuesValidator from "~~/shared/validators/notesValues/index.js";
+import NotesValuesValidator from "~~/shared/validators/workspaces/values/notes/values/notesValues/index.js";
 
 /**
  * Ensure noteValue id is valid. Otherwise throw 400 error

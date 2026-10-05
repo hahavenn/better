@@ -6,11 +6,11 @@ import {
   setResponseStatus,
 } from "#imports";
 
-import type { NotesValuesCreateResponse } from "~~/shared/apiResponses/notesValues/create.js";
+import type { NotesValuesCreateResponse } from "~~/shared/apiResponses/workspaces/values/notes/values/notesValues/create.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import NotesValuesValidator from "~~/shared/validators/notesValues/index.js";
+import NotesValuesValidator from "~~/shared/validators/workspaces/values/notes/values/notesValues/index.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js";
@@ -18,7 +18,8 @@ import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.
 import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
 import ensureWorkspaceHasNote from "~~/server/guards/ensureWorkspaceHasNote.js";
 
-import NotesValuesService from "~~/server/services/notesValues/index.js";
+import NotesService from "~~/server/services/workspaces/values/notes/index.js";
+import NotesValuesService from "~~/server/services/workspaces/values/notes/values/notesValues/index.js";
 
 defineRouteMeta({
   openAPI: {
@@ -28,12 +29,13 @@ defineRouteMeta({
         "application/json": {
           example: [
             {
-              canBeComplete: false,
               complete: false,
+              createdAt: null,
               id: null,
               noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
               tempId: "temp_1",
               type: "text",
+              updatedAt: null,
               value: "My note 1",
             },
           ],
@@ -68,6 +70,10 @@ defineRouteMeta({
               invalidRequestBody: {
                 description:
                   "Occurs when provided data structure is different from expected",
+              },
+              noteCannotBeComplete: {
+                description:
+                  "Occurs when note value's 'complete' is true while the related note's 'canBeComplete' is false",
               },
             },
           },
@@ -136,7 +142,28 @@ export default defineEventHandler({
       return noteValidation.data;
     });
 
-    const result = await NotesValuesService.create(validatedNotesValuesResult);
+    // Note value's 'complete' can only be true when the related note's
+    // 'canBeComplete' is true — check it against the parent note
+    if (validatedNotesValuesResult.some((v) => v.complete === true)) {
+      const noteCanBeComplete = (
+        await NotesService.getById(noteId, [
+          "canBeComplete",
+        ])
+      ).data?.canBeComplete;
+
+      if (noteCanBeComplete === false) {
+        throw createError({
+          status: 400,
+          statusText:
+            "Note value 'complete' can't be true when note's 'canBeComplete' is false",
+        });
+      }
+    }
+
+    const result = await NotesValuesService.create(
+      validatedNotesValuesResult,
+      workspaceId,
+    );
     if ("error" in result) {
       throw createError({
         status: result.error.code === CustomError.codes.RETRY ? 503 : 500,

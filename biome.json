@@ -44,7 +44,10 @@
               ":BLANK_LINE:",
               "**/composables/**/*",
               ":BLANK_LINE:",
-              "**/*.js",
+              [
+                "**/*.js",
+                "**/*.ts"
+              ],
               ":BLANK_LINE:",
               ":STYLE:",
               ":BLANK_LINE:",
@@ -53,10 +56,10 @@
           }
         },
         "useSortedAttributes": "on",
-        "useSortedInterfaceMembers": "on",
-        "useSortedKeys": "on",
-        "useSortedPackageJson": "on",
-        "useSortedProperties": "on"
+        "useSortedInterfaceMembers": "off",
+        "useSortedKeys": "off",
+        "useSortedPackageJson": "off",
+        "useSortedProperties": "off"
       }
     },
     "enabled": true
@@ -422,7 +425,8 @@
           "options": {
             "allow": [
               "info",
-              "error"
+              "error",
+              "warn"
             ]
           }
         },

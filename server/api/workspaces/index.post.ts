@@ -7,7 +7,7 @@ import {
 } from "#imports";
 
 import type { WorkspacesCreateResponse } from "~~/shared/apiResponses/workspaces/create.js";
-import type { WorkspacesCreationResult } from "~~/shared/types/workspaces.js";
+import type { WorkspacesCreationResult } from "~~/shared/types/workspaces/core.js";
 
 import WorkspacesHelper from "~~/shared/helpers/workspaces/index.js";
 
@@ -26,12 +26,18 @@ defineRouteMeta({
           example: [
             {
               // Workspace
-              afterId: null,
+              baseSettings: {
+                pinned: false,
+              },
               createdAt: "2026-04-26T15:49:30.472Z",
               description: "My awesome description",
               id: null,
               name: "My awesome name",
-              progressBar: false,
+              settings: {
+                progressBar: false,
+                defaultExpanded: true,
+                deleteWithoutConfirm: false,
+              },
               tempId: "temp_1",
               type: "notes",
               updatedAt: "2026-04-26T15:49:30.472Z",
@@ -40,20 +46,24 @@ defineRouteMeta({
                 {
                   // Note
                   afterId: null,
-                  id: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
+                  canBeComplete: false,
+                  createdAt: null,
+                  id: null,
                   name: "My awesome note",
+                  updatedAt: null,
                   values: [
                     {
                       // Note value
-                      canBeComplete: false,
                       complete: false,
-                      id: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",
-                      noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
+                      createdAt: null,
+                      id: null,
+                      noteId: null,
                       type: "text",
+                      updatedAt: null,
                       value: "My note 1",
                     },
                   ],
-                  workspaceId: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
+                  workspaceId: null,
                 },
               ],
             },
@@ -115,12 +125,16 @@ defineRouteMeta({
                   "Occurs when workspace's structure doesn't passed validation",
                 value: {
                   // Workspace
-                  afterId: 1,
+                  baseSettings: 1,
                   createdAt: "2026-04-26T15:49:30.472Z",
                   description: "My awesome description",
                   id: null,
                   name: "My awesome name",
-                  progressBar: false,
+                  settings: {
+                    progressBar: false,
+                    defaultExpanded: true,
+                    deleteWithoutConfirm: false,
+                  },
                   tempId: "temp_1",
                   type: "notes",
                   updatedAt: "2026-04-26T15:49:30.472Z",
@@ -129,16 +143,20 @@ defineRouteMeta({
                     {
                       // Note
                       afterId: null,
+                      canBeComplete: false,
+                      createdAt: null,
                       id: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
                       name: "My awesome note",
+                      updatedAt: null,
                       values: [
                         {
                           // Note value
-                          canBeComplete: false,
                           complete: false,
+                          createdAt: null,
                           id: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",
                           noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
                           type: "text",
+                          updatedAt: null,
                           value: "My note 1",
                         },
                       ],

@@ -1,11 +1,14 @@
 import { expect } from "vitest";
 
-import type { WorkspaceBase } from "~~/shared/types/workspaces.js";
+import type { DbWorkspaceWithBaseSettings } from "~~/server/types/workspaces/index.js";
+import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 
 /**
  * Workspace base fields with nullable `createdAt` / `updatedAt`
- * (they are `null` when not provided for creation)
- * and `id` equal to `null`
+ * (they are `null` when not provided for creation) and `id` equal to `null`.
+ *
+ * `settings` / `values` / `tempId` are not checked here —
+ * they are covered by dedicated tests
  */
 type WorkspaceToCreate = Omit<
   WorkspaceBase,
@@ -22,20 +25,15 @@ type WorkspaceToCreate = Omit<
  * `id` in expected is `null`, so it is checked to be valid UUID v4.
  * When `createdAt` / `updatedAt` in expected is `null`, the server generates
  * an ISO date, so received value is checked via `_toBeISODate`.
- * When `afterId` in expected is `null`, the server determines the position
- * itself, so received value can be either `null` or a valid UUID v4.
  *
  * @param expected - workspace data to create
- * @param received - workspace from database
+ * @param received - workspace with base settings from database
  */
-export default function (expected: WorkspaceToCreate, received: WorkspaceBase) {
-  if (expected.afterId === null) {
-    if (received.afterId !== null) {
-      expect(received.afterId)._toBeUUIDv4();
-    }
-  } else {
-    expect(received.afterId).toBe(expected.afterId);
-  }
+export default function (
+  expected: WorkspaceToCreate,
+  received: DbWorkspaceWithBaseSettings,
+) {
+  expect(received.baseSettings.pinned).toBe(expected.baseSettings.pinned);
 
   if (expected.createdAt === null) {
     expect(received.createdAt)._toBeISODate();
@@ -46,7 +44,6 @@ export default function (expected: WorkspaceToCreate, received: WorkspaceBase) {
   expect(received.description).toBe(expected.description);
   expect(received.id)._toBeUUIDv4();
   expect(received.name).toBe(expected.name);
-  expect(received.progressBar).toBe(expected.progressBar);
   expect(received.type).toBe(expected.type);
 
   if (expected.updatedAt === null) {

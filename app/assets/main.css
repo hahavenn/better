@@ -1,18 +1,18 @@
 @import url("./transitions/index.css");
 @import url("./sizes/index.css");
 @import url("./colors/_.css");
+@import url("./shadows/index.css");
+@import url("./loading/index.css");
 @import url("./text/index.css");
 
 * {
-  --fs: var(--s-8);
-
   box-sizing: border-box;
   padding: 0;
   margin: 0;
 
   font-family: system-ui, Arial, Helvetica, sans-serif;
-  font-size: var(--fs);
-  line-height: calc(1.5 * var(--fs));
+  font-size: var(--s-8);
+  line-height: var(--s-10);
   color: var(--plt-neutral-text-default);
   transition: var(--transition__0);
 }
@@ -24,7 +24,7 @@ li {
 a {
   text-decoration: none;
 
-  &:focus {
+  &:focus-visible {
     outline: var(--outline-1) solid var(--plt-neutral-border-focus);
     border-radius: var(--s-2);
   }
@@ -51,6 +51,25 @@ a {
   background-color: var(--plt-neutral-bg-default);
 }
 
+/* Workspace fullscreen mode: hide the app header and the workspaces tab bar */
+body.fullscreen-mode {
+  #__better {
+    padding-top: var(--s-6);
+
+    > header {
+      display: none;
+    }
+
+    > main {
+      margin-top: 0;
+    }
+  }
+
+  .fullscreen-mode-bound {
+    display: none;
+  }
+}
+
 /* Used for show element only in a11y-tree (not visible for eyes) */
 .a11y_visible {
   position: absolute;
@@ -68,6 +87,8 @@ a {
 /* Order of elements to be visible with z-index */
 :root {
   --z-header: 1;
+  --z-dialog: 2;
+  --z-toast: 3;
 }
 
 :root {

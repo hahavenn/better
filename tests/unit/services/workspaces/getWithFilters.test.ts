@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbWorkspace } from "~~/server/types/workspaces.js";
+import type { DbWorkspaceWithBaseSettings } from "~~/server/types/workspaces/index.js";
 
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -19,20 +19,22 @@ vi.mock("~~/server/repositories/workspaces/index.js", () => ({
 }));
 
 const __createBaseWorkspace = (
-  overrides: Partial<DbWorkspace> = {},
-): DbWorkspace =>
+  overrides: Partial<DbWorkspaceWithBaseSettings> = {},
+): DbWorkspaceWithBaseSettings =>
   ({
-    afterId: null,
+    baseSettings: {
+      pinned: false,
+      workspaceId: "workspace-id",
+    },
     createdAt: "2026-09-01T00:00:00.000Z",
     description: null,
     id: "workspace-id",
     name: "workspace",
-    progressBar: false,
     type: "notes",
     updatedAt: "2026-09-01T00:00:00.000Z",
     userId: "user-id",
     ...overrides,
-  }) as DbWorkspace;
+  }) as DbWorkspaceWithBaseSettings;
 
 describe("workspaces service getWithFilters", () => {
   beforeEach(() => {

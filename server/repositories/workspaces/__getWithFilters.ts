@@ -1,17 +1,15 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, getTableColumns } from "drizzle-orm";
 import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
-import type { DbWorkspace } from "~~/server/types/workspaces.js";
-import type {
-  WorkspaceBase,
-  WorkspacesGetFilters,
-} from "~~/shared/types/workspaces.js";
+import type { DbWorkspaceWithBaseSettings } from "~~/server/types/workspaces/index.js";
+import type { WorkspacesGetFilters } from "~~/shared/types/workspaces/core.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
+import { workspaceBaseSettingsTable } from "~~/server/db/schemas/workspaceBaseSettings.js";
 import { workspacesTable } from "~~/server/db/schemas/workspaces.js";
 
 import db from "~~/server/db/index.js";
@@ -19,20 +17,36 @@ import db from "~~/server/db/index.js";
 /**
  * Get all workspaces with provided userId
  *
+ * @description
+ * The base settings table is inner-joined: every workspace always has its
+ * base settings row (created in the same transaction), so every workspace
+ * of the list carries its `baseSettings` (e.g. `pinned` for the list
+ * ordering). The service `workspaceId` column of the settings row is not
+ * selected - it is not part of the API response
+ *
  * @param userId - userId of workspaces owner
  * @param filters - filter for finding workspaces
  *
- * @returns array of workspaces
+ * @returns array of workspaces with their base settings
  */
 export default async function (
-  userId: DbWorkspace["userId"],
+  userId: DbWorkspaceWithBaseSettings["userId"],
   filters?: WorkspacesGetFilters,
-): RepositoryResult<WorkspaceBase[]> {
+): RepositoryResult<DbWorkspaceWithBaseSettings[]> {
   try {
     const workspaces = await withDbRetry(() =>
       db
-        .select()
+        .select({
+          ...getTableColumns(workspacesTable),
+          baseSettings: {
+            pinned: workspaceBaseSettingsTable.pinned,
+          },
+        })
         .from(workspacesTable)
+        .innerJoin(
+          workspaceBaseSettingsTable,
+          eq(workspaceBaseSettingsTable.workspaceId, workspacesTable.id),
+        )
         .where(
           and(
             eq(workspacesTable.userId, userId),

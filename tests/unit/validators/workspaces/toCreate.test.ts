@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { NOTES_VALUES_TYPES } from "~~/shared/constants/notesValues.js";
-import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
+import { NOTES_VALUES_TYPES } from "~~/shared/constants/workspaces/values/notes/values/notesValues.js";
 
 import WorkspacesValidator from "~~/shared/validators/workspaces/index.js";
 
@@ -10,34 +10,46 @@ const CREATED_AT = "2026-09-01T00:00:00.000Z";
 
 const createWorkspaceToCreate = (
   overrides: Partial<Record<string, unknown>> = {},
+  noteOverrides: Partial<Record<string, unknown>> = {},
   noteValueOverrides: Partial<Record<string, unknown>> = {},
 ) => ({
-  afterId: null,
+  baseSettings: {
+    pinned: false,
+  },
   createdAt: CREATED_AT,
   description: null,
   id: null,
   name: "Workspace",
-  progressBar: false,
+  settings: {
+    progressBar: false,
+    defaultExpanded: true,
+    deleteWithoutConfirm: false,
+  },
   type: WORKSPACE_TYPES.NOTES,
   updatedAt: null,
   userId: USER_ID,
   values: [
     {
       afterId: null,
+      canBeComplete: false,
+      createdAt: null,
       id: null,
       name: "Note",
+      updatedAt: null,
       values: [
         {
-          canBeComplete: false,
           complete: false,
+          createdAt: null,
           id: null,
           noteId: null,
           type: NOTES_VALUES_TYPES.TEXT,
+          updatedAt: null,
           value: "Note value",
           ...noteValueOverrides,
         },
       ],
       workspaceId: null,
+      ...noteOverrides,
     },
   ],
   ...overrides,
@@ -89,9 +101,9 @@ describe("WorkspacesValidator.toCreate", () => {
     });
   });
 
-  it("returns first schema issue message for invalid workspace data", () => {
+  it("returns error when settings is null for a type with settings", () => {
     const workspace = createWorkspaceToCreate({
-      progressBar: "yes",
+      settings: null,
     });
 
     expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
@@ -99,18 +111,56 @@ describe("WorkspacesValidator.toCreate", () => {
     });
   });
 
-  it("returns error when note value 'complete' is true while 'canBeComplete' is false", () => {
+  it("returns first schema issue message for invalid workspace data", () => {
+    const workspace = createWorkspaceToCreate({
+      settings: {
+        progressBar: "yes",
+      },
+    });
+
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      error: expect.any(String),
+    });
+  });
+
+  it("returns error for unknown fields (strict schema)", () => {
+    const workspace = createWorkspaceToCreate({
+      unknown: "field",
+    });
+
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      error: expect.any(String),
+    });
+  });
+
+  it("returns error when note value 'complete' is true while note's 'canBeComplete' is false", () => {
     const workspace = createWorkspaceToCreate(
       {},
+      {},
       {
-        canBeComplete: false,
         complete: true,
       },
     );
 
     expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
       error:
-        "Note value 'complete' can't be true when 'canBeComplete' is false",
+        "Note value 'complete' can't be true when note's 'canBeComplete' is false",
+    });
+  });
+
+  it("allows note value 'complete' true when note's 'canBeComplete' is true", () => {
+    const workspace = createWorkspaceToCreate(
+      {},
+      {
+        canBeComplete: true,
+      },
+      {
+        complete: true,
+      },
+    );
+
+    expect(WorkspacesValidator.toCreate(workspace)).toStrictEqual({
+      data: workspace,
     });
   });
 

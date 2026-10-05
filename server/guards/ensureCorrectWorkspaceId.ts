@@ -1,6 +1,6 @@
 import { createError, getRouterParam, type H3Event } from "#imports";
 
-import { API_ROUTER_PARAMETERS } from "../constants/api.js";
+import { API_ROUTER_PARAMETERS } from "~~/server/constants/api.js";
 
 import WorkspacesValidator from "~~/shared/validators/workspaces/index.js";
 

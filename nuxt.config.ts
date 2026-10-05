@@ -28,11 +28,10 @@ export default defineNuxtConfig({
     },
     defaultLocale: "en",
 
-    /** @todo skipSettingLocaleOnNavigate when add transitions for page */
-
     detectBrowserLanguage: {
       cookieCrossOrigin: false,
-      cookieSecure: true,
+      // Secure cookies don't work over plain HTTP, so keep them only for production
+      cookieSecure: process.env["NODE_ENV"] === "production",
       fallbackLocale: "en",
       redirectOn: "root",
       useCookie: true,
@@ -55,6 +54,7 @@ export default defineNuxtConfig({
         name: "Русский",
       },
     ],
+    skipSettingLocaleOnNavigate: true,
     strategy: "prefix",
   },
 
@@ -131,7 +131,8 @@ export default defineNuxtConfig({
         httpOnly: true,
         maxAge: 1 * 60 * 60 * 24,
         sameSite: true,
-        secure: true,
+        // Secure cookies don't work over plain HTTP, so keep them only for production
+        secure: process.env["NODE_ENV"] === "production",
       },
       maxAge: 1 * 60 * 60 * 24,
       password:

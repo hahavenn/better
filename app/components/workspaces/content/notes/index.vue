@@ -1,0 +1,361 @@
+<template>
+  <section class="notes">
+    <h2
+      class="a11y_visible"
+      :id="notesHeadingId"
+    >
+      {{ t("list_title") }}
+    </h2>
+
+    <ProgressBar
+      v-if="isProgressBarVisible"
+      :aria="{ labelledBy: notesHeadingId }"
+      :completed="completedValuesCount"
+      :total="completableValuesCount"
+    />
+
+    <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: native HTML5 drag-and-drop requires dragover/drop on the container element; the keyboard alternative is the drag handle button (Alt + arrows) -->
+    <ul
+      ref="notesListRef"
+      :aria-labelledby="notesHeadingId"
+      @dragover="onListDragover"
+      @drop="onListDrop"
+    >
+      <NotePlaceholder
+        v-if="isNoteAdding"
+        :is-loading="isCreating"
+        @create="createNote"
+      />
+
+      <Note
+        v-for="note in displayNotes"
+        :key="note.id"
+        :note="note"
+      />
+    </ul>
+  </section>
+</template>
+
+<i18n
+  lang="json"
+  src="./index.locales.json"
+></i18n>
+
+<script
+  lang="ts"
+  setup
+>
+import {
+  computed,
+  onMounted,
+  provide,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from "vue";
+import { useI18n } from "#imports";
+
+import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
+import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
+
+import NotesHelper from "~~/shared/helpers/workspaces/values/notes/index.js";
+
+import useWorkspacesStore from "~/stores/workspaces/index.ts";
+import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
+
+import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
+import useContainerLoading from "~/composables/useContainerLoading.ts";
+import useNotesDragAndDrop from "~/composables/useNotesDragAndDrop.js";
+import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
+
+import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
+import useNotesContentState from "./state.js";
+
+import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
+import Note from "./Note.vue";
+import NotePlaceholder from "./NotePlaceholder.vue";
+
+const { t } = useI18n({
+  useScope: "local",
+});
+
+const workspacesStore = useWorkspacesStore();
+const notesStore = useNotesStore();
+const activeWorkspace = useActiveWorkspace();
+const containerLoading = useContainerLoading();
+
+const { isNoteAdding, isNoteDragging } = useNotesContentState();
+
+const notesHeadingId = computed(() => `notes_${activeWorkspace.value?.id}`);
+
+/**
+ * Full active workspace (notes with their values and settings), `null`
+ * while it is not loaded yet
+ */
+const notesFullWorkspace = useNotesFullWorkspace();
+
+/**
+ * Re-fetch the full workspace data (notes with their values) and normalize
+ * the notes order
+ *
+ * @description
+ * A background re-fetch: the workspace area only shows the updating outline,
+ * the content stays interactive. Operations that must block the area wrap
+ * this call in their own blocking `containerLoading.track`. A failed refresh
+ * is reported as a warning by default — the action that triggered it has
+ * already succeeded
+ *
+ * @param onError - Error reaction of the request (see `SafeFetchOnError`)
+ */
+async function __refresh(onError: SafeFetchOnError = "warning") {
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId) {
+    return;
+  }
+
+  await workspacesStore.fetchFull(workspaceId, {
+    onError,
+  });
+
+  await normalizeNotesOrder();
+}
+
+/**
+ * Re-fetch the full workspace data while the workspace area shows the
+ * updating outline
+ */
+function refresh() {
+  return containerLoading.track(__refresh, {
+    blocking: false,
+  });
+}
+
+/**
+ * Load the full workspace data on mount and on the active workspace change
+ *
+ * @description
+ * Unlike `refresh`, a failure here is the initial content load — it is
+ * reported as an error, not as a failed background refresh
+ */
+function load() {
+  return containerLoading.track(
+    () =>
+      __refresh({
+        messageKey: "errors.load_failed",
+        type: "error",
+      }),
+    {
+      blocking: false,
+    },
+  );
+}
+
+/**
+ * Persist the sorted display order as `afterId` links
+ *
+ * @description
+ * After a fetch the notes may carry a divergent `afterId` state (e.g. the
+ * server returns several notes without `afterId`, or a just-created note
+ * was inserted with `afterId: null` before the former first note). The
+ * sorted order is linearized: every diverging note is patched to point to
+ * its actual predecessor in that order
+ */
+async function normalizeNotesOrder() {
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId) {
+    return;
+  }
+
+  const updates = NotesHelper.getAfterIdUpdates(sortedNotes.value);
+
+  for (const { noteId, afterId } of updates) {
+    // biome-ignore lint/performance/noAwaitInLoops: updates are sequential by design — a chain is re-linked in order
+    await notesStore.update(
+      workspaceId,
+      noteId,
+      {
+        afterId,
+      },
+      // A background normalization — its failure must not interrupt the user
+      {
+        onError: "silent",
+      },
+    );
+  }
+}
+
+onMounted(load);
+watch(
+  () => activeWorkspace.value?.id,
+  () => {
+    // The "add note" and "drag" modes belong to the previous workspace —
+    // reset them
+    isNoteAdding.value = false;
+    isNoteDragging.value = false;
+    load();
+  },
+);
+
+provide(notesRefreshKey, refresh);
+
+const notes = computed<NoteBaseWithValues[]>(
+  () => notesFullWorkspace.value?.values ?? [],
+);
+
+/**
+ * Notes in display order: without `afterId` first (in arrival order),
+ * then the notes linked via `afterId` to their predecessors
+ */
+const sortedNotes = computed<NoteBaseWithValues[]>(() =>
+  NotesHelper.sortByAfterId(notes.value),
+);
+
+/**
+ * Notes drag & drop: during a drag the notes are rendered in the live
+ * preview order (`displayNotes`), persisted as `afterId` links on drop
+ */
+const notesListRef = useTemplateRef<HTMLElement>("notesListRef");
+const notesDragAndDrop = useNotesDragAndDrop({
+  notes: sortedNotes,
+  notesListRef,
+  refresh,
+});
+const { displayNotes, onListDragover, onListDrop } = notesDragAndDrop;
+
+provide(notesDragAndDropKey, notesDragAndDrop);
+
+const completableValuesCount = computed(() =>
+  notes.value.reduce(
+    (acc, note) => acc + (note.canBeComplete ? note.values.length : 0),
+    0,
+  ),
+);
+const completedValuesCount = computed(() =>
+  notes.value.reduce(
+    (acc, note) =>
+      acc +
+      (note.canBeComplete ? note.values.filter((v) => v.complete).length : 0),
+    0,
+  ),
+);
+
+/**
+ * Progress bar visibility comes from the full workspace settings (the list
+ * response carries no type-specific settings)
+ */
+const isProgressBarVisible = computed(
+  () => notesFullWorkspace.value?.settings.progressBar === true,
+);
+
+/**
+ * Whether the note creation request is in flight
+ *
+ * @description
+ * Puts the placeholder input into the loading state (spinner on its button,
+ * blocked input) and blocks repeated submits until the creation is finished
+ */
+const isCreating = shallowRef(false);
+
+/**
+ * Create a new note and refresh the full workspace
+ *
+ * @description
+ * The note is created with `afterId: null` (a new list head). The server
+ * returns notes in insertion order, so the former first note would arrive
+ * before the created one and head notes are sorted by arrival order — the
+ * two would swap places. To keep the created note first, the former first
+ * note is re-linked to it (`afterId` = the created note's id) right away,
+ * before the refresh; the refresh then only normalizes any remaining
+ * divergences
+ *
+ * @param name - name of the note to create
+ */
+async function createNote(name: string) {
+  const workspaceId = activeWorkspace.value?.id;
+  if (!workspaceId || isCreating.value) {
+    return;
+  }
+
+  isCreating.value = true;
+
+  await containerLoading.track(
+    async () => {
+      const result = await notesStore.create(workspaceId, [
+        {
+          id: null,
+          name,
+          canBeComplete: false,
+          workspaceId,
+          afterId: null,
+          // Timestamps are generated by the server (null = nothing to put in
+          // them) — this is the online path
+          createdAt: null,
+          updatedAt: null,
+          values: [],
+        },
+      ]);
+
+      if (!result.ok) {
+        // The error toast is shown by the store request; the placeholder
+        // stays open with the entered name, so the user can retry
+        return;
+      }
+
+      const [createdNote] = result.data.success;
+      const formerFirstNote = sortedNotes.value[0];
+
+      if (createdNote && formerFirstNote) {
+        // A background re-link — the following refresh normalizes the order
+        // anyway, so its failure must not interrupt the user
+        await notesStore.update(
+          workspaceId,
+          formerFirstNote.id,
+          {
+            afterId: createdNote.id,
+          },
+          {
+            onError: "silent",
+          },
+        );
+      }
+
+      isNoteAdding.value = false;
+      await __refresh();
+    },
+    {
+      blocking: false,
+    },
+  );
+
+  isCreating.value = false;
+}
+</script>
+
+<style scoped>
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: var(--s-5);
+    width: 100%;
+
+    @media (width >= 32rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (width >= 48rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    @media (width >= 60rem) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    @media (width >= 80rem) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+}
+</style>

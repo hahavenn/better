@@ -1,0 +1,146 @@
+/* Animated custom property: rotates the loading outline gradient */
+@property --loader-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/*
+ * Shared loading outline: a moving gradient ring along the contour of the
+ * element it is applied to.
+ *
+ * The element must be positioned (`position: relative`) and have a
+ * `border-radius` — the ring inherits it. The ring is drawn by an absolutely
+ * positioned masked pseudo-element, so the element keeps its size and nothing
+ * shifts in the layout.
+ *
+ * The gradient colors are set by the `.loading_gradient-<n>` modifiers
+ * (`--loader-color-1` / `--loader-color-2`); without one the ring is not
+ * visible. The outline is shown only while the element carries this class —
+ * add it together with the loading state.
+ */
+.loading_outline {
+  --loader-outline-width: var(--s-2);
+
+  /* The outline marks the element as busy — the whole area shows the wait
+     cursor */
+  cursor: wait;
+
+  &::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    box-sizing: border-box;
+    padding: var(--loader-outline-width);
+
+    background: conic-gradient(
+      from var(--loader-angle),
+      var(--loader-color-1),
+      var(--loader-color-2),
+      var(--loader-color-1)
+    );
+
+    border-radius: inherit;
+
+    /* Two solid masks: the content-box one is excluded from the full-size
+       one, leaving only the ring of `--loader-outline-width` along the
+       element contour */
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+
+    pointer-events: none;
+
+    animation: loading_outline_spin 1.5s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+/*
+ * Shared loading spinner: continuously rotates the element it is applied to —
+ * e.g. the `progress_activity` icon shown by `UiButton` and `UiInput` while
+ * loading.
+ *
+ * Add the class together with the loading state; the rotation is disabled
+ * under `prefers-reduced-motion: reduce`.
+ */
+.loading_spinner {
+  animation: loading_spinner 1s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Gradient variants: each one mixes two project palette colors that sit far
+   apart in the spectrum so they stay distinguishable from each other */
+.loading_gradient-0 {
+  --loader-color-1: var(--plt-azure-border-default);
+  --loader-color-2: var(--plt-violet-border-default);
+}
+.loading_gradient-1 {
+  --loader-color-1: var(--plt-cyan-border-default);
+  --loader-color-2: var(--plt-red-border-default);
+}
+.loading_gradient-2 {
+  --loader-color-1: var(--plt-lime-border-default);
+  --loader-color-2: var(--plt-vermilion-border-default);
+}
+.loading_gradient-3 {
+  --loader-color-1: var(--plt-yellow-border-default);
+  --loader-color-2: var(--plt-blue-border-default);
+}
+.loading_gradient-4 {
+  --loader-color-1: var(--plt-green-border-default);
+  --loader-color-2: var(--plt-orange-border-default);
+}
+.loading_gradient-5 {
+  --loader-color-1: var(--plt-indigo-border-default);
+  --loader-color-2: var(--plt-magenta-border-default);
+}
+.loading_gradient-6 {
+  --loader-color-1: var(--plt-green-border-default);
+  --loader-color-2: var(--plt-violet-border-default);
+}
+.loading_gradient-7 {
+  --loader-color-1: var(--plt-cyan-border-default);
+  --loader-color-2: var(--plt-orange-border-default);
+}
+.loading_gradient-8 {
+  --loader-color-1: var(--plt-azure-border-default);
+  --loader-color-2: var(--plt-magenta-border-default);
+}
+.loading_gradient-9 {
+  --loader-color-1: var(--plt-amber-border-default);
+  --loader-color-2: var(--plt-indigo-border-default);
+}
+.loading_gradient-10 {
+  --loader-color-1: var(--plt-red-border-default);
+  --loader-color-2: var(--plt-azure-border-default);
+}
+.loading_gradient-11 {
+  --loader-color-1: var(--plt-yellow-border-default);
+  --loader-color-2: var(--plt-violet-border-default);
+}
+
+@keyframes loading_outline_spin {
+  to {
+    --loader-angle: 360deg;
+  }
+}
+
+@keyframes loading_spinner {
+  to {
+    transform: rotate(1turn);
+  }
+}

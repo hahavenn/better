@@ -6,17 +6,17 @@ import {
   setResponseStatus,
 } from "#imports";
 
-import type { NotesCreateResponse } from "~~/shared/apiResponses/notes/create.js";
+import type { NotesCreateResponse } from "~~/shared/apiResponses/workspaces/values/notes/create.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import NotesValidator from "~~/shared/validators/notes/index.js";
+import NotesValidator from "~~/shared/validators/workspaces/values/notes/index.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectWorkspaceId from "~~/server/guards/ensureCorrectWorkspaceId.js";
 import ensureUserOwnWorkspace from "~~/server/guards/ensureUserOwnWorkspace.js";
 
-import NotesService from "~~/server/services/notes/index.js";
+import NotesService from "~~/server/services/workspaces/values/notes/index.js";
 
 defineRouteMeta({
   openAPI: {
@@ -27,16 +27,20 @@ defineRouteMeta({
           example: [
             {
               afterId: null,
+              canBeComplete: false,
+              createdAt: null,
               id: null,
               name: "My awesome note",
               tempId: "temp_1",
+              updatedAt: null,
               values: [
                 {
-                  canBeComplete: false,
                   complete: false,
+                  createdAt: null,
                   id: null,
                   noteId: null,
                   type: "text",
+                  updatedAt: null,
                   value: "My note 1",
                 },
               ],
@@ -138,7 +142,7 @@ export default defineEventHandler({
       return noteValidation.data;
     });
 
-    const result = await NotesService.create(validatedNotesResult);
+    const result = await NotesService.create(validatedNotesResult, workspaceId);
     if ("error" in result) {
       throw createError({
         status: result.error.code === CustomError.codes.RETRY ? 503 : 500,

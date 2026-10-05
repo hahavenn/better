@@ -1,0 +1,50 @@
+# Dropdown
+
+This component is used to show additional content below a trigger element.
+
+The panel is `position: fixed` with coordinates computed from the trigger on
+open — it is never clipped by ancestors' `overflow` (e.g. a scrolling list the
+trigger lives in). When there is no room below the trigger, the panel flips
+above it. If it does not fit on either side, it uses the side with more room,
+caps its height at the viewport edge and becomes vertically scrollable.
+
+The panel position is fixed on open: any `scroll` (of any scrolling ancestor —
+scroll events are caught in capture phase) and `resize` **closes** the panel
+instead of dragging it along with the trigger. Scrolling inside an
+overflowing panel keeps it open.
+
+On open the panel fades in through `UiTransitionFade` (a pure opacity fade,
+`--transition__fade`); closing is instant. The fade is disabled under
+`prefers-reduced-motion: reduce`.
+
+The component provides two slots:
+
+- `trigger` — the element that toggles the dropdown on click. It receives slot props: `open` (current dropdown state, useful for `aria-expanded`) and `toggle` (function to toggle the dropdown)
+- default — the content shown inside the dropdown panel
+
+## Usage
+
+```html
+<UiDropdown :outside-close="true" align="right">
+  <template #trigger="{ open, toggle }">
+    <UiButton :aria-expanded="open" @click="toggle">Open</UiButton>
+  </template>
+
+  <!-- dropdown content goes here -->
+</UiDropdown>
+```
+
+The dropdown can always be closed with `Esc`; closing on click outside is controlled by the `outside-close` prop.
+
+## Caveats
+
+No ancestor of the trigger may have `transform`, `filter`, `backdrop-filter`,
+`will-change` (with `transform`/`perspective`/`filter`), `contain`, `container-type`
+or `content-visibility` — any of these turns the ancestor into a containing
+block for fixed descendants, so the panel starts positioning against that
+ancestor instead of the viewport and may be clipped again. In dev every open
+checks the ancestors and logs a `console.warn` when it finds one.
+
+## Props
+
+Read about props in [Dropdown component](./UiDropdown.vue)

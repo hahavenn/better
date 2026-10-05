@@ -1,7 +1,5 @@
 <template>
-  <div>
-    <slot></slot>
-  </div>
+  <slot></slot>
 </template>
 
 <script
@@ -20,7 +18,8 @@ const color = computed(() => `var(--plt-${props.palette}-border-active)`);
 </script>
 
 <style scoped>
-div {
+/* biome-ignore lint/correctness/noUnknownPseudoElement: somehow it's works */
+::v-slotted(*) {
   scrollbar-color: v-bind(color) transparent;
   scrollbar-width: thin;
 }

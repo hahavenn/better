@@ -1,0 +1,64 @@
+import { isSQLiteError, logger, withDbRetry } from "#imports";
+
+import type { RepositoryResult } from "~~/server/types/repository.js";
+import type { Transaction } from "~~/server/types/transaction.js";
+import type { DbNoteValue } from "~~/server/types/workspaces/values/notes/values/notesValues.js";
+
+import LOG_TYPES from "~~/server/constants/logs.js";
+
+import CustomError from "~~/shared/helpers/error/customError.js";
+
+import { notesValuesTable } from "~~/server/db/schemas/notesValues.js";
+
+/**
+ * Run transaction of creating new notesValues
+ */
+export default async function (
+  tx: Transaction,
+  toCreate: DbNoteValue[],
+): RepositoryResult<{
+  success: true;
+}> {
+  try {
+    await withDbRetry(() => tx.insert(notesValuesTable).values(toCreate));
+
+    return {
+      data: {
+        success: true,
+      },
+    };
+  } catch (error) {
+    if (CustomError.check(error)) {
+      return {
+        error,
+      };
+    }
+
+    if (isSQLiteError(error)) {
+      switch (error.cause.code) {
+        case "SQLITE_BUSY": {
+          throw error;
+        }
+        default: {
+          logger(error.cause.code, {
+            type: LOG_TYPES.SQLITE,
+          });
+          return {
+            error: {
+              code: CustomError.codes.FATAL,
+              message: "Fatal",
+            },
+          };
+        }
+      }
+    }
+
+    logger(error);
+    return {
+      error: {
+        code: CustomError.codes.FATAL,
+        message: "Fatal",
+      },
+    };
+  }
+}

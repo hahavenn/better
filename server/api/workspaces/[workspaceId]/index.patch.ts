@@ -19,7 +19,7 @@ import WorkspacesService from "~~/server/services/workspaces/index.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Update workspace with provided id.<br>All fields are optional - provide only fields to update.<br>Allowed fields: afterId (uuid v4 | null), description (string, max 200 | null), name (string, max 100 | null), progressBar (boolean), updatedAt (ISO date string).<br>Fields createdAt, id, type and userId cannot be updated.",
+      "Update workspace with provided id.<br>All fields are optional - provide only fields to update.<br>Allowed fields: baseSettings (object with base settings, e.g. pinned (boolean)), description (string, max 200 | null), name (string, max 100 | null), settings (object with type-specific settings, e.g. progressBar (boolean), defaultExpanded (boolean), deleteWithoutConfirm (boolean) for 'notes'), updatedAt (ISO date string).<br>Fields createdAt, id, type and userId cannot be updated.",
     parameters: [
       {
         description: "Id of workspace to update",
@@ -37,10 +37,16 @@ defineRouteMeta({
       content: {
         "application/json": {
           example: {
-            afterId: null,
+            baseSettings: {
+              pinned: true,
+            },
             description: "My new description",
             name: "My new name",
-            progressBar: true,
+            settings: {
+              progressBar: true,
+              defaultExpanded: false,
+              deleteWithoutConfirm: true,
+            },
             updatedAt: "2026-04-26T15:49:30.472Z",
           },
         },
@@ -84,9 +90,21 @@ export default defineEventHandler({
 
     const body = await readBody(event);
 
+    const workspaceType = (
+      await WorkspacesService.getById(workspaceId, [
+        "type",
+      ])
+    ).data?.type;
+    if (!workspaceType) {
+      throw createError({
+        status: 404,
+        statusText: "Workspace not found",
+      });
+    }
+
     const updateWorkspaceDataValidation = WorkspacesValidator.toUpdate(
-      workspaceId,
       body,
+      workspaceType,
     );
     if (!updateWorkspaceDataValidation.data) {
       throw createError({
@@ -99,6 +117,7 @@ export default defineEventHandler({
     const updateResult = await WorkspacesService.updateById(
       workspaceId,
       toUpdate,
+      workspaceType,
     );
     if (updateResult.error) {
       throw createError({

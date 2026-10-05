@@ -1,20 +1,12 @@
 import ApiHelper from "../api/index.js";
 
 /**
- * Send request to reset all databases for correct testing process
+ * Send request to reset the database for correct testing process
  *
- * @param tables tables to clear. If not provided - clears all default tables that defined in this helper
+ * All database tables are cleared
  */
-export default async function (
-  tables: string[] = [
-    "workspaces",
-    "users",
-  ],
-) {
+export default async function () {
   await ApiHelper.fetch("/api/dev/db/reset", {
-    body: JSON.stringify({
-      tables,
-    }),
     method: "POST",
   });
 }

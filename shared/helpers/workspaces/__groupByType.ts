@@ -1,7 +1,7 @@
 import type {
   WorkspaceDataToCreate,
   WorkspaceType,
-} from "~~/shared/types/workspaces";
+} from "~~/shared/types/workspaces/core.js";
 
 /**
  * Group provided array of workspaces by types

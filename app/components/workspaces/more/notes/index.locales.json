@@ -1,0 +1,14 @@
+{
+  "en": {
+    "progress_bar": "Progress bar",
+    "default_expanded": "Collapse notes on open",
+    "delete_without_confirm": "Delete without confirmation",
+    "drag_mode": "Drag mode"
+  },
+  "ru": {
+    "progress_bar": "Шкала прогресса",
+    "default_expanded": "Сворачивать заметки при открытии",
+    "delete_without_confirm": "Удалять без подтверждения",
+    "drag_mode": "Режим перетаскивания"
+  }
+}

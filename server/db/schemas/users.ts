@@ -1,26 +1,12 @@
 import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-import { MAX_USERNAME_LENGTH } from "../../../shared/constants/users";
+import { MAX_USERNAME_LENGTH } from "../../../shared/constants/users.js";
 
 export const usersTable = sqliteTable("users", {
-  /**
-   * Time when user was created in UTC format
-   */
-  createdAt: text().notNull(),
   /**
    * User id in uuid v4 format
    */
   id: text().primaryKey().unique(),
-
-  /**
-   * User hashed password
-   */
-  password: text().notNull(),
-
-  /**
-   * Time when happened last update of user data in UTC format
-   */
-  updatedAt: text().notNull(),
 
   /**
    * Username
@@ -30,4 +16,18 @@ export const usersTable = sqliteTable("users", {
   })
     .unique()
     .notNull(),
+
+  /**
+   * User hashed password
+   */
+  password: text().notNull(),
+
+  /**
+   * Time when user was created in UTC format
+   */
+  createdAt: text().notNull(),
+  /**
+   * Time when happened last update of user data in UTC format
+   */
+  updatedAt: text().notNull(),
 });

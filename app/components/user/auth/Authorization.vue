@@ -13,25 +13,23 @@
       ariaLabel: isPasswordVisible ? $t('user.password.hide') : $t('user.password.show'),
       type: 'button'
     }"
+    :icon="{ icon: isPasswordVisible ? 'visibility' : 'visibility_off' }"
     :label="$t('user.password._')"
     :placeholder="$t('user.password._')"
     :required="true"
     :type="isPasswordVisible ? 'text' : 'password'"
     @btnClick="() => { isPasswordVisible = !isPasswordVisible }"
     @enter="logInBtnRef?.focus"
-  >
-    <template #icon>
-      <UiIcon :icon="isPasswordVisible ? 'visibility' : 'visibility_off'" />
-    </template>
-  </UiInput>
+  />
   <UiButton
     ref="logInBtnRef"
-    :aria="{ label: $t('auth.log_in') }"
+    :aria-label="$t('auth.log_in')"
+    :is-loading="isSubmitting"
     :palette="'neutral'"
     :type="'submit'"
     @click="logInHandler"
   >
-    <span aria-hidden="true">{{ $t('auth.log_in') }}</span>
+    <span aria-hidden="true">{{ $t("auth.log_in") }}</span>
   </UiButton>
 </template>
 
@@ -39,7 +37,6 @@
   lang="ts"
   setup
 >
-import { FetchError } from "ofetch";
 import {
   navigateTo,
   shallowRef,
@@ -53,6 +50,8 @@ import type { UserCredentials } from "~~/shared/types/users.js";
 
 import PATHS from "~/constants/app/paths";
 import { USERS_ENDPOINTS } from "~~/shared/constants/users";
+
+import safeFetch from "~/utils/fetch/safeFetch.js";
 
 import UsersValidator from "~~/shared/validators/users/index.js";
 
@@ -68,7 +67,22 @@ const isPasswordVisible = shallowRef(false);
 
 const errorMessage = defineModel<string | null>();
 
+/**
+ * Whether the log-in request is in flight
+ *
+ * @description
+ * Puts the submit button into the loading state (loader, native `disabled`,
+ * wait cursor) and blocks repeated submits until the request is finished.
+ * The flag is not reset on success — it stays on through the redirect to the
+ * home page, so the button reports the navigation too
+ */
+const isSubmitting = shallowRef(false);
+
 async function logInHandler() {
+  if (isSubmitting.value) {
+    return;
+  }
+
   const userCredentials: UserCredentials = {
     password: password.value,
     username: username.value,
@@ -81,30 +95,26 @@ async function logInHandler() {
     return;
   }
 
-  // @todo error handle without catch? Maybe move to someCustomFetch?
-  const user = await $fetch<UsersAuthLogInResponse>(
+  isSubmitting.value = true;
+
+  const logInResult = await safeFetch<UsersAuthLogInResponse>(
     USERS_ENDPOINTS.AUTH.LOG_IN,
     {
       body: userCredentials,
       method: "POST",
     },
-  ).catch((error) => {
-    /** @todo check after nuxt fix @todo i18n */
-    errorMessage.value =
-      error instanceof FetchError && error.statusText
-        ? error.statusText
-        : "Unknown error. Please contact developers for help";
-    return null;
-  });
+  );
 
-  if (!user) {
+  if (!logInResult.ok) {
+    isSubmitting.value = false;
+    errorMessage.value = logInResult.error.message ?? $t("errors.unknown");
     return;
   }
 
   await fetchUserSession();
   navigateTo(
     localeRoute({
-      path: PATHS.PROFILE,
+      path: PATHS.HOME,
     }),
   );
 }

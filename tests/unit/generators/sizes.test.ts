@@ -33,8 +33,8 @@ const SNIPPETS_PATH = resolve(
 
 const CSS_CONTENT = [
   ":root {",
-  "  --s-0: 0rem; /* 0px */",
-  "  --s-8: 1rem; /* 16px */",
+  "  /* 0px */ --s-0: 0rem;",
+  "  /* 16px */ --s-8: 1rem;",
   "}",
 ].join("\n");
 
