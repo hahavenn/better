@@ -47,4 +47,12 @@ checks the ancestors and logs a `console.warn` when it finds one.
 
 ## Props
 
-Read about props in [Dropdown component](./UiDropdown.vue)
+- `outsideClose?: boolean` — close on a click outside the component (default
+  `true`)
+- `align?: "left" | "right"` — align the corresponding panel edge with the
+  trigger (default `"left"`)
+
+## Exposed methods
+
+- `toggle()` — opens or closes the panel; the trigger slot normally calls the
+  same function received in its slot props

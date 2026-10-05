@@ -19,7 +19,7 @@ trap, `Esc`, overlay click, scroll lock, focus restore) is inherited from it
   :description="$t('workspaces.delete_confirm_description', { name })"
   :confirm-label="$t('action.delete')"
   :cancel-label="$t('action.cancel')"
-  danger
+  type="danger"
   @confirm="onDelete"
 />
 ```
@@ -30,7 +30,9 @@ trap, `Esc`, overlay click, scroll lock, focus restore) is inherited from it
   a response)
 - Focus moves to the cancel button when the dialog opens (it is the first
   focusable element in the dialog)
-- The confirm button uses the `red` palette when `danger` is set
+- The confirm button uses the `red` palette for `type="danger"` and `green`
+  for `type="confirm"` (the default)
+- Left/Right arrow keys move focus between the cancel and confirm buttons
 - `Esc` / overlay click / cancel button close the dialog and emit `cancel`
 
 ## Loading state
@@ -42,7 +44,7 @@ close it via the model after the action finishes):
 <UiConfirmDialog
   v-model="isDeleteDialogOpen"
   :is-loading="isDeleting"
-  danger
+  type="danger"
   @confirm="onDelete"
 />
 ```

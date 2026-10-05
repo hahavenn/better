@@ -124,4 +124,4 @@ async function duplicate() {
 
 ## Props
 
-Read about props in [Container component](./index.vue)
+For prop types and descriptions see [types.ts](./types.ts).

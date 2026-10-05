@@ -5,6 +5,7 @@ Input component for ui
 - [Usage](#usage)
 - [Icon](#icon)
 - [Props](#props)
+- [Validation](#validation)
 - [Loading state](#loading-state)
 - [Exposed variables and methods](#exposed-variables-and-methods)
 - [Events](#events)
@@ -26,11 +27,10 @@ Or you can use custom input:
 ```html
 <UiInput
   v-model="inputValue"
-  :autocapitalize=""
-  :autocomplete=""
-  :label=""
-  :placeholder=""
-  :type=""
+  autocapitalize="sentences"
+  label="Name"
+  placeholder="Enter a name"
+  type="text"
 />
 ```
 
@@ -66,6 +66,24 @@ The input button is configured with the `icon` prop — an object of
 ## Props
 
 For prop types please see [types.ts](./types.ts)
+
+## Validation
+
+Bind the optional `isValid` model when the parent needs the current validation
+state. `error` has priority over the built-in `maxLength` error:
+
+```html
+<UiInput
+  v-model="value"
+  v-model:is-valid="isValid"
+  :error="serverError"
+  :max-length="100"
+  label="Name"
+/>
+```
+
+An effective error is rendered below the input and connected with
+`aria-describedby`; it also sets `aria-invalid` and updates `isValid`.
 
 ## Loading state
 
@@ -111,16 +129,14 @@ You can listen for different events on UiInput component
 
 ```html
 <UiInput
-  @submit=""
+  @btn-click=""
+  @enter=""
   @cancel=""
   @emptyBackspace=""
 />
 ```
 
-- `submit` - when user click 'enter' key or button
-- `cancel` - when user click 'esc' button
-- `emptyBackspace` - when user click 'backspace' key while the input is empty
-
-## Todo
-
-> `<textarea>` doesn't implemented yet
+- `btnClick` (`@btn-click`) — the icon button is clicked
+- `enter` — Enter is pressed in the input
+- `cancel` — Escape is pressed in the input
+- `emptyBackspace` — Backspace is pressed while the input is empty
