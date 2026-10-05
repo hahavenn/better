@@ -70,6 +70,7 @@ Always reuse the existing CSS variables/tokens instead of hardcoding color, size
 - New or changed standalone frontend logic must have unit tests in `tests/unit/` in the same task. This includes utilities, store actions and state transitions, and composables whose behavior can be tested without rendering a component
 - Test observable behavior and edge cases rather than Vue/Pinia implementation details. Mock network, browser APIs and other external systems; unit tests must not use the real API, database, filesystem or network
 - Component rendering, emitted events, keyboard/focus behavior and integration with Nuxt injections belong in the `nuxt` test project (`tests/nuxt/`), not in node-environment unit tests
+- New or changed pages and application-shell behavior in `app.vue` must be covered in the `nuxt` test project in the same task, following the same requirement as component rendering and interaction behavior
 - Do not duplicate API validation and backend edge cases in frontend unit tests. Test the frontend's reaction to representative success and failure results instead
 
 ## VueUse in components
