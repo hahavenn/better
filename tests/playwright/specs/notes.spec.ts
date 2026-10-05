@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { createWorkspace } from "../helpers/data.js";
+import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
 import capture from "../helpers/visual.js";
 
 import { test } from "../fixtures/test.js";
@@ -9,9 +9,20 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
   authenticated,
 }) => {
   const { Cookie, page, user } = authenticated;
-  await createWorkspace(Cookie, user, "Notes lifecycle", {
-    progressBar: true,
-  });
+  await WorkspacesHelper.create(
+    [
+      WorkspacesHelper.createBaseData(user.id, {
+        description: "Notes lifecycle description",
+        name: "Notes lifecycle",
+        settings: {
+          defaultExpanded: true,
+          deleteWithoutConfirm: false,
+          progressBar: true,
+        },
+      }),
+    ],
+    Cookie,
+  );
   await page.goto("/en");
 
   await page

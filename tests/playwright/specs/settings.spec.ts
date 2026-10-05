@@ -1,10 +1,8 @@
 import { expect } from "@playwright/test";
 
-import {
-  createNote,
-  createNoteValue,
-  createWorkspace,
-} from "../helpers/data.js";
+import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
+import NotesHelper from "~~/tests/helpers/workspaces/values/notes/index.js";
+import NotesValuesHelper from "~~/tests/helpers/workspaces/values/notes/values/notesValues/index.js";
 import capture from "../helpers/visual.js";
 
 import { test } from "../fixtures/test.js";
@@ -13,9 +11,28 @@ test("persists notes settings and keeps drag mode session-only", async ({
   authenticated,
 }, testInfo) => {
   const { Cookie, page, user } = authenticated;
-  const workspaceId = await createWorkspace(Cookie, user, "Settings workspace");
-  const noteId = await createNote(workspaceId, Cookie, "Settings note", true);
-  await createNoteValue(workspaceId, noteId, Cookie, "Settings value");
+  const { data } = await WorkspacesHelper.create(
+    [
+      WorkspacesHelper.createBaseData(user.id, {
+        description: "Settings workspace description",
+        name: "Settings workspace",
+      }),
+    ],
+    Cookie,
+  );
+  const workspace = data.success[0];
+  if (!workspace) {
+    throw new Error("Workspace not created");
+  }
+  const noteId = await NotesHelper.createOne(workspace.id, Cookie, {
+    canBeComplete: true,
+    name: "Settings note",
+  });
+  await NotesValuesHelper.createOne(workspace.id, noteId, Cookie, {
+    complete: false,
+    type: "text",
+    value: "Settings value",
+  });
   await page.goto("/en");
 
   const openWorkspaceMenu = async () => {

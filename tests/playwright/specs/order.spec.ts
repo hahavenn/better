@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 
-import { createNote, createWorkspace } from "../helpers/data.js";
+import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
+import NotesHelper from "~~/tests/helpers/workspaces/values/notes/index.js";
 import capture from "../helpers/visual.js";
 
 import { test } from "../fixtures/test.js";
@@ -9,27 +10,39 @@ test("keeps workspace and note order after reload", async ({
   authenticated,
 }, testInfo) => {
   const { Cookie, page, user } = authenticated;
-  const firstWorkspaceId = await createWorkspace(
+  const { data } = await WorkspacesHelper.create(
+    [
+      WorkspacesHelper.createBaseData(user.id, {
+        description: "First workspace description",
+        name: "First workspace",
+      }),
+      WorkspacesHelper.createBaseData(user.id, {
+        description: "Second workspace description",
+        name: "Second workspace",
+      }),
+      WorkspacesHelper.createBaseData(user.id, {
+        description: "Third workspace description",
+        name: "Third workspace",
+      }),
+    ],
     Cookie,
-    user,
-    "First workspace",
   );
-  await createWorkspace(Cookie, user, "Second workspace");
-  const thirdWorkspaceId = await createWorkspace(
-    Cookie,
-    user,
-    "Third workspace",
-  );
+  const [firstWorkspace, , thirdWorkspace] = data.success;
+  if (!(firstWorkspace && thirdWorkspace)) {
+    throw new Error("Workspaces not created");
+  }
 
-  const firstNoteId = await createNote(firstWorkspaceId, Cookie, "First note");
-  const secondNoteId = await createNote(
-    firstWorkspaceId,
-    Cookie,
-    "Second note",
-    false,
-    firstNoteId,
-  );
-  await createNote(firstWorkspaceId, Cookie, "Third note", false, secondNoteId);
+  const firstNoteId = await NotesHelper.createOne(firstWorkspace.id, Cookie, {
+    name: "First note",
+  });
+  const secondNoteId = await NotesHelper.createOne(firstWorkspace.id, Cookie, {
+    afterId: firstNoteId,
+    name: "Second note",
+  });
+  await NotesHelper.createOne(firstWorkspace.id, Cookie, {
+    afterId: secondNoteId,
+    name: "Third note",
+  });
 
   await page.goto("/en");
   const isMobile = testInfo.project.name.startsWith("mobile");
@@ -49,11 +62,11 @@ test("keeps workspace and note order after reload", async ({
       })
       .click();
   } else {
-    const thirdWorkspace = page.getByRole("tab", {
+    const thirdWorkspaceTab = page.getByRole("tab", {
       name: "Third workspace",
     });
-    await thirdWorkspace.click();
-    await thirdWorkspace.press("Alt+ArrowLeft");
+    await thirdWorkspaceTab.click();
+    await thirdWorkspaceTab.press("Alt+ArrowLeft");
     await page.reload();
     await expect(page.getByRole("tab")).toHaveText([
       "First workspace",
@@ -136,5 +149,5 @@ test("keeps workspace and note order after reload", async ({
       }),
     ).toBeVisible();
   }
-  expect(thirdWorkspaceId).not.toBe(firstWorkspaceId);
+  expect(thirdWorkspace.id).not.toBe(firstWorkspace.id);
 });
