@@ -20,6 +20,7 @@ Guidelines for AI coding agents working in this repository.
 ```bash
 npm run test                 # run all vitest projects
 npm run test:project:api     # run only "api" test project
+npm run test:project:nuxt    # run only "nuxt" component test project
 npm run test:project:unit    # run only "unit" test project
 npm run test:debug           # run tests without timeout
 npm run biome                # check & fix lint/format (max 5 diagnostics shown)
