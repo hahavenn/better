@@ -5,11 +5,13 @@ This component is used to show additional content below a trigger element.
 The panel is `position: fixed` with coordinates computed from the trigger on
 open — it is never clipped by ancestors' `overflow` (e.g. a scrolling list the
 trigger lives in). When there is no room below the trigger, the panel flips
-above it (clamped to the viewport top when it doesn't fit there either).
+above it. If it does not fit on either side, it uses the side with more room,
+caps its height at the viewport edge and becomes vertically scrollable.
 
 The panel position is fixed on open: any `scroll` (of any scrolling ancestor —
 scroll events are caught in capture phase) and `resize` **closes** the panel
-instead of dragging it along with the trigger.
+instead of dragging it along with the trigger. Scrolling inside an
+overflowing panel keeps it open.
 
 On open the panel fades in through `UiTransitionFade` (a pure opacity fade,
 `--transition__fade`); closing is instant. The fade is disabled under

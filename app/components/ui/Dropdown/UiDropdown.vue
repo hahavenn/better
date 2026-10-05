@@ -200,15 +200,15 @@ function updatePanelPosition() {
 }
 
 /**
- * Flip the panel above the trigger root when it doesn't fit below it
+ * Fit the panel into the available viewport height
  *
  * @description
- * Runs after the panel is rendered (its height is measurable only then):
- * when the panel overflows the viewport bottom, it is placed above the
- * trigger root; when it doesn't fit there either, it is clamped to the
- * viewport top
+ * Runs after the panel is rendered (its natural height is measurable only
+ * then). The panel stays below the trigger when it fits there, otherwise it
+ * moves above when it fits there. If neither side is large enough, the side
+ * with more space is used and the panel height is capped to that space
  */
-function flipPanelIfOverflows() {
+function fitPanelIntoViewport() {
   const rootRect = rootRef.value?.getBoundingClientRect();
   const panelRect = panelRef.value?.getBoundingClientRect();
 
@@ -217,15 +217,32 @@ function flipPanelIfOverflows() {
   }
 
   const gap = sizeTokenToPx("--s-2");
-  if (panelRect.bottom <= window.innerHeight - gap) {
-    return;
-  }
-
-  const flippedTop = rootRect.top - panelRect.height - gap;
+  const spaceAbove = Math.max(rootRect.top - gap * 2, 0);
+  const spaceBelow = Math.max(
+    window.innerHeight - rootRect.bottom - gap * 2,
+    0,
+  );
+  const placeAbove =
+    panelRect.height > spaceBelow &&
+    (panelRect.height <= spaceAbove || spaceAbove > spaceBelow);
+  const maxHeight = placeAbove ? spaceAbove : spaceBelow;
 
   panelStyle.value = {
-    ...panelStyle.value,
-    top: `${Math.max(flippedTop, gap)}px`,
+    maxHeight: `${maxHeight}px`,
+    ...(props.align === "right"
+      ? {
+          right: `${window.innerWidth - rootRect.right}px`,
+        }
+      : {
+          left: `${rootRect.left}px`,
+        }),
+    ...(placeAbove
+      ? {
+          bottom: `${window.innerHeight - rootRect.top + gap}px`,
+        }
+      : {
+          top: `${rootRect.bottom + gap}px`,
+        }),
   };
 }
 
@@ -235,9 +252,9 @@ watch(open, async (isOpen) => {
   }
 
   // The panel is rendered only while open — measure it after render to
-  // flip it above the trigger when it doesn't fit below
+  // choose the side and cap its height to the available viewport space
   await nextTick();
-  flipPanelIfOverflows();
+  fitPanelIntoViewport();
 });
 
 /**
@@ -271,8 +288,12 @@ useEventListener(document, "keydown", onKeydown);
 useEventListener(
   document,
   "scroll",
-  () => {
-    if (open.value) {
+  (event) => {
+    const target = event.target;
+    const isPanelScroll =
+      target instanceof Node && panelRef.value?.contains(target);
+
+    if (open.value && !isPanelScroll) {
       open.value = false;
     }
   },
@@ -313,10 +334,12 @@ defineExpose({
   position: fixed;
   z-index: var(--z-header);
 
+  box-sizing: border-box;
   width: max-content;
   min-width: var(--s-19);
   max-width: v-bind(panelMaxWidth);
   padding: var(--s-3);
+  overflow-y: auto;
   background-color: var(--plt-neutral-bg-default);
 
   border: var(--s-1) solid var(--plt-neutral-border-default);
