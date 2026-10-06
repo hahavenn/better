@@ -1,3 +1,5 @@
+import { resolve } from "node:path";
+import process from "node:process";
 import type { Mock } from "vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -67,11 +69,11 @@ describe("logger", () => {
   it("creates destinations for sqlite.logs and all.logs", () => {
     expect(destinationCalls).toHaveLength(2);
     expect(destinationCalls[0]?.[0]).toEqual({
-      dest: expect.stringContaining("sqlite.logs"),
+      dest: resolve(process.cwd(), "logs", "sqlite.logs"),
       mkdir: true,
     });
     expect(destinationCalls[1]?.[0]).toEqual({
-      dest: expect.stringContaining("all.logs"),
+      dest: resolve(process.cwd(), "logs", "all.logs"),
       mkdir: true,
     });
   });
@@ -130,10 +132,7 @@ describe("logger", () => {
 
     logger("message");
 
-    // `import.meta.dev` is undefined in the node test environment
-    expect(consoleErrorSpy).toHaveBeenCalledTimes(
-      import.meta.dev === true ? 1 : 0,
-    );
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
 
     consoleErrorSpy.mockRestore();
   });

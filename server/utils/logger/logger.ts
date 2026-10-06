@@ -1,10 +1,10 @@
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import process from "node:process";
 import pino from "pino";
 
-import LOG_TYPES from "../../constants/logs";
+import LOG_TYPES from "../../constants/logs.js";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const LOGS_DIRECTORY = resolve(process.cwd(), "logs");
 
 const sqliteLogger = pino(
   {
@@ -12,7 +12,7 @@ const sqliteLogger = pino(
     nestedKey: "fatalObject",
   },
   pino.destination({
-    dest: resolve(__dirname, "..", "..", "logs", "sqlite.logs"),
+    dest: resolve(LOGS_DIRECTORY, "sqlite.logs"),
     mkdir: true,
   }),
 );
@@ -22,7 +22,7 @@ const allLogger = pino(
     nestedKey: "fatalObject",
   },
   pino.destination({
-    dest: resolve(__dirname, "..", "..", "logs", "all.logs"),
+    dest: resolve(LOGS_DIRECTORY, "all.logs"),
     mkdir: true,
   }),
 );
@@ -40,10 +40,10 @@ type LoggerOptions = {
 
 //#region logger
 /**
- * Main logger to log errors in logs/*.logs files.
+ * Main logger for writing errors to files in the project's `logs/` directory.
  *
  * @description
- * If no type specified - log to `all.logs file`
+ * Logs to `all.logs` when no type is specified.
  *
  * @example
  * ```typescript
