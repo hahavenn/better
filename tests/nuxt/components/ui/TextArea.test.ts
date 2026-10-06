@@ -10,6 +10,7 @@ describe("UiTextArea", () => {
         disabled: true,
         label: "Description",
         labelVisible: true,
+        maxLength: 4000,
         modelValue: "Text",
         placeholder: "Enter a description",
         spellcheck: true,
@@ -22,6 +23,7 @@ describe("UiTextArea", () => {
     );
     expect(wrapper.get("label").classes()).not.toContain("a11y_visible");
     expect(textarea.attributes("placeholder")).toBe("Enter a description");
+    expect(textarea.attributes("maxlength")).toBe("4000");
     expect(textarea.attributes("spellcheck")).toBe("true");
     expect(textarea.attributes()).toHaveProperty("disabled");
   });

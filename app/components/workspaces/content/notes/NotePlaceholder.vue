@@ -9,6 +9,7 @@
         ref="inputRef"
         v-model="nameValue"
         :button="{
+          actionLog: 'note.create',
           type: 'submit',
           ariaLabel: t('create_note'),
         }"

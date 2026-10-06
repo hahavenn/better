@@ -11,6 +11,7 @@ afterEach(() => {
 
 const REQUIRED_PROPS = {
   cancelLabel: "Cancel",
+  confirmActionLog: "entity.delete.confirm",
   confirmLabel: "Delete",
   modelValue: true,
   title: "Delete note?",
@@ -65,6 +66,7 @@ describe("UiConfirmDialog", () => {
     await nextTick();
 
     expect(wrapper.emitted("confirm")).toHaveLength(1);
+    expect(confirmButton?.dataset["actionLog"]).toBe("entity.delete.confirm");
     expect(wrapper.emitted("update:modelValue")).toBeUndefined();
     wrapper.unmount();
   });

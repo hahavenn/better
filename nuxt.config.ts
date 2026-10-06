@@ -126,6 +126,9 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    public: {
+      actionLoggerEnabled: false,
+    },
     session: {
       cookie: {
         httpOnly: true,

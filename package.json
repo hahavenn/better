@@ -14,7 +14,7 @@
     "scripts:generators": "ts-node scripts/generators/_.ts",
     "scripts:dev:db:init": "ts-node scripts/dev/rmDB.ts dev && npx drizzle-kit push --config=drizzle-dev.config.ts",
     "scripts:dev:db:rm": "ts-node scripts/dev/rmDB.ts dev",
-    "test": "vitest && playwright test",
+    "test": "vitest",
     "test:debug": "vitest --testTimeout 0",
     "test:project:api": "vitest --project api",
     "test:project:nuxt": "vitest --project nuxt",

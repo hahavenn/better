@@ -39,6 +39,7 @@
         v-if="props.icon !== undefined"
         :aria-label="props.button?.ariaLabel"
         :aria-pressed="props.button?.ariaPressed"
+        :data-action-log="props.button?.actionLog"
         :disabled="props.disabled || props.isLoading"
         :type="props.button?.type"
         @click.prevent="() => { emit('btnClick') }"

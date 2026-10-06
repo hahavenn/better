@@ -1,6 +1,7 @@
 <template>
   <div class="actions_list">
     <UiButton
+      data-action-log="workspace.create.open"
       style="width: auto;"
       :aria-label="$t('workspaces.actions.create')"
       :icon="{ icon: 'add' }"

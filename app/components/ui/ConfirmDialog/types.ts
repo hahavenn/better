@@ -12,6 +12,11 @@ export type UiConfirmDialogProps = {
   confirmLabel: string;
 
   /**
+   * Semantic action-log target forwarded to the confirm button
+   */
+  confirmActionLog?: string;
+
+  /**
    * Dialog description text, referenced by `aria-describedby`
    */
   description?: string;

@@ -5,6 +5,7 @@
   }"
   >
     <UiCheckbox
+      data-action-log="noteValue.complete.toggle"
       v-if="props.canBeComplete"
       v-model="completeState"
       :aria="{ label: props.noteValue.value }"
@@ -36,6 +37,7 @@
     >
       <button
         class="value_text"
+        data-action-log="noteValue.edit"
         type="button"
         :class="{ completed: completeState }"
       >
@@ -51,6 +53,7 @@
       <template #trigger="{ open, panelId, toggle }">
         <UiButton
           aria-haspopup="true"
+          data-action-log="noteValue.menu.toggle"
           :aria-controls="panelId"
           :aria-expanded="open"
           :aria-label="t('actions.menu')"
@@ -65,6 +68,7 @@
       </template>
 
       <UiButton
+        data-action-log="noteValue.edit"
         :content-align="'left'"
         :icon="{ icon: 'edit' }"
         :no-background="true"
@@ -76,6 +80,7 @@
       </UiButton>
 
       <UiButton
+        data-action-log="noteValue.duplicate"
         :content-align="'left'"
         :icon="{ icon: 'copy' }"
         :no-background="true"
@@ -87,6 +92,7 @@
       </UiButton>
 
       <UiButton
+        data-action-log="noteValue.delete.request"
         :content-align="'left'"
         :icon="{ icon: 'delete', palette: 'red' }"
         :no-background="true"
@@ -99,6 +105,7 @@
     </UiDropdown>
 
     <UiConfirmDialog
+      confirm-action-log="noteValue.delete.confirm"
       type="danger"
       v-model="isDeleteDialogOpen"
       :cancel-label="$t('action.cancel')"

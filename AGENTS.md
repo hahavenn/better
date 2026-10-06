@@ -18,7 +18,7 @@ Guidelines for AI coding agents working in this repository.
 > Agents **do have terminal access** in this project. Run any command from the list below yourself (dev, build, tests, lint/format, etc.) — do not ask the user to run commands instead.
 
 ```bash
-npm run test                 # run all Vitest projects, then Playwright
+npm run test                 # run all Vitest projects
 npm run test:project:api     # run only "api" test project
 npm run test:project:nuxt    # run only "nuxt" component test project
 npm run test:project:unit    # run only "unit" test project
@@ -82,6 +82,13 @@ Code comments are written in **English** (regardless of the conversation languag
 
 Markdown prose is written as one logical line per paragraph or list item. Do not manually wrap or truncate Markdown lines to a maximum width; preserve the surrounding file's unwrapped style.
 
+### User action logging
+
+- Every new key user action must expose a stable semantic `data-action-log="<entity>.<action>"` attribute on its feature-level interactive element. Do not add semantic action targets inside generic UI primitives.
+- Action targets never depend on localized labels, user-entered text, entity names, DOM structure or CSS classes.
+- Never put user IDs, entity IDs, usernames, input values or other user content in action-log targets or context. The global logger adds the current route, workspace type and serialized workspace settings automatically.
+- Do not import logger code into a feature component solely to supply context. Use the programmatic logger only for an important action that has no suitable DOM click to mark.
+
 ### JSDoc
 
 - JSDoc comments must use proper JSDoc tags (`@description`, `@param`, `@return`, `@template`, etc.) instead of plain unstructured text — e.g. `@description` for the body, `@param <name> - <description>` per parameter, `@return` for the return value, `@template <Name> - <description>` per generic parameter
@@ -122,12 +129,13 @@ Rules:
 ## Verification
 
 - After every completed task (not only test-related ones), run `npm run biome` yourself and fix any failures it reports
-- Do not run tests after each individual task or step — run `npm run test` (and its variants) only once the whole work is fully finished. As a rule the developer says himself when it is time to run them: do not run tests on your own initiative before that, and fix any failures they report afterwards
+- Do not run tests after each individual task or step — run `npm run test` for all Vitest projects and `npm run test:playwright` for Playwright separately only once the whole work is fully finished. As a rule the developer says himself when it is time to run them: do not run tests on your own initiative before that, and fix any failures they report afterwards
 
 ## Important Restrictions
 
 - **Do not install new dependencies** without explicit user confirmation.
-- Do not modify `.env*`, `dev.db`, or any files ignored by `.gitignore`.
+- Do not modify local environment files such as `.env`, `.env.local`, or any other ignored `.env*` files. The tracked `.env.example` is the exception: update it whenever environment variables are added, renamed, or removed so that it remains the complete configuration template.
+- Do not modify `dev.db` or any files ignored by `.gitignore`.
 - Do not run `git commit` / `git push` or other git mutations unless explicitly asked.
 - Make minimal changes; follow existing code style and patterns in neighboring files.
 - Do not disable lint rules or tsconfig strictness to make code pass — fix the code instead.

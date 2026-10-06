@@ -1,5 +1,6 @@
 <template>
   <UiButton
+    data-action-log="auth.logout"
     :is-loading="isLoggingOut"
     @click="logoutHandler"
   >

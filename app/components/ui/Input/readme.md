@@ -65,6 +65,8 @@ The input button is configured with the `icon` prop — an object of
 
 ## Props
 
+When the optional input button represents a key feature action, pass its stable semantic logger target as `button.actionLog`; `UiInput` forwards it to the native button as `data-action-log` without defining feature semantics itself.
+
 For prop types please see [types.ts](./types.ts)
 
 ## Validation

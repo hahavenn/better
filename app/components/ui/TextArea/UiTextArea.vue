@@ -23,6 +23,7 @@
       }"
         :disabled="props.disabled"
         :id="id"
+        :maxlength="props.maxLength"
         :placeholder="props.placeholder"
         :spellcheck="props.spellcheck"
         :style="props.typography"

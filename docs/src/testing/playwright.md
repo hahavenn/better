@@ -16,6 +16,8 @@ Then run Playwright in another terminal:
 npm run test:playwright
 ```
 
+Playwright is intentionally not included in `npm run test`; run the browser suite separately with this command.
+
 The default server URL is `http://localhost:3000`. Set `SERVER_BASE_URL` when the application is available at another address.
 
 Use the interactive runner when developing or diagnosing a scenario:

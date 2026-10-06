@@ -20,6 +20,11 @@ export type UiInputProps = {
 
   button?: {
     /**
+     * Semantic action-log target forwarded to the input's native button
+     */
+    actionLog?: string;
+
+    /**
      * Type for button. Mainly used for a11y
      */
     type?: HTMLButtonElement["type"];

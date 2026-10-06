@@ -7,6 +7,11 @@ export type UiTextAreaProps = {
   placeholder?: string;
 
   /**
+   * Native maximum input length
+   */
+  maxLength?: number;
+
+  /**
    * Should the height automatically fit the content
    *
    * @description

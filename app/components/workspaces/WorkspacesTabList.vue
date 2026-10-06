@@ -1,5 +1,6 @@
 <template>
   <UiSelect
+    data-action-log="workspace.open"
     style="padding: var(--s-2) var(--s-4); width: 100%;"
     v-if="isMobile"
     v-model="activeWorkspaceModel"
@@ -54,6 +55,7 @@
           />
           <UiButton
             class="tab_button"
+            data-action-log="workspace.open"
             draggable="true"
             role="tab"
             :aria-controls="activeWorkspace ? WORKSPACE_PANEL_ID : undefined"
@@ -72,6 +74,7 @@
             <!-- biome-ignore lint/a11y/useSemanticElements: a native button cannot be nested inside the tab button (invalid HTML), so the unpin control is a span with the button role -->
             <span
               class="unpin"
+              data-action-log="workspace.unpin"
               role="button"
               tabindex="0"
               v-if="w.baseSettings.pinned"

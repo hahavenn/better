@@ -29,6 +29,7 @@
       </form>
 
       <UiSwitcherSlash
+        data-action-log="auth.mode.select"
         v-model="currAuthOption"
         :disabled="isLoggingOut"
         :options="authOptions"

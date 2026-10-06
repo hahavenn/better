@@ -30,6 +30,8 @@ Or you can use the textarea with a fixed height:
 
 ## Props
 
+`maxLength` is forwarded to the native textarea as `maxlength` and prevents input beyond the configured character limit.
+
 For prop types please see [types.ts](./types.ts)
 
 ## Exposed variables and methods

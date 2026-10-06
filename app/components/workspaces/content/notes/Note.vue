@@ -14,6 +14,7 @@
       </span>
       <UiButton
         class="drag_handle"
+        data-action-log="note.reorder"
         draggable="true"
         ref="dragHandleRef"
         :aria-describedby="noteReorderHintId"
@@ -62,6 +63,7 @@
           <template #trigger="{ open, panelId, toggle }">
             <UiButton
               aria-haspopup="true"
+              data-action-log="note.menu.toggle"
               :aria-controls="panelId"
               :aria-expanded="open"
               :aria-label="t('actions.menu')"
@@ -74,6 +76,7 @@
           </template>
 
           <UiButton
+            data-action-log="note.name.edit"
             :content-align="'left'"
             :icon="{ icon: props.note.name ? 'edit' : 'add' }"
             :no-background="true"
@@ -89,6 +92,7 @@
           </UiButton>
 
           <UiButton
+            data-action-log="noteValue.create.open"
             :content-align="'left'"
             :icon="{ icon: 'add' }"
             :no-background="true"
@@ -100,6 +104,7 @@
           </UiButton>
 
           <UiButton
+            data-action-log="note.duplicate"
             :content-align="'left'"
             :icon="{ icon: 'copy' }"
             :no-background="true"
@@ -111,6 +116,7 @@
           </UiButton>
 
           <UiButton
+            data-action-log="note.delete.request"
             :content-align="'left'"
             :icon="{ icon: 'delete', palette: 'red' }"
             :no-background="true"
@@ -124,6 +130,7 @@
           <UiDivider :thickness="'--s-1'" />
 
           <UiCheckbox
+            data-action-log="note.completable.toggle"
             full-hover
             style="padding: var(--s-3);"
             v-model="noteCanBeComplete"
@@ -157,6 +164,7 @@
             ref="enterNewValueRef"
             v-model="newValueValue"
             :button="{
+              actionLog: 'noteValue.create',
               type: 'submit',
               ariaLabel: t('actions.add_value'),
             }"
@@ -175,6 +183,7 @@
 
     <div class="controls">
       <UiButton
+        data-action-log="note.expand.toggle"
         enable-multi-rounded
         v-if="isExpandable"
         ref="noteExpandBtnRef"
@@ -192,6 +201,7 @@
         @click="expandBtnClickHandler"
       />
       <UiButton
+        data-action-log="noteValue.create.open"
         enable-multi-rounded
         ref="addValueBtnRef"
         :aria-label="t('actions.add_value')"
@@ -207,6 +217,7 @@
     </div>
 
     <UiConfirmDialog
+      confirm-action-log="note.delete.confirm"
       type="danger"
       v-model="isDeleteDialogOpen"
       :cancel-label="$t('action.cancel')"

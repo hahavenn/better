@@ -27,7 +27,7 @@ Replace `<script_name>` with one of the script names listed below.
 
 ## Tests
 
-- `test` -> Run all Vitest projects and then the Playwright test suite.
+- `test` -> Run all Vitest projects. Playwright is run separately with `test:playwright`.
 - `test:debug` -> Run all Vitest projects without a test timeout.
 - `test:project:api` -> Run only the Vitest `api` project.
 - `test:project:nuxt` -> Run only the Vitest `nuxt` component project.

@@ -51,6 +51,15 @@ When adding, removing, renaming or changing a shared CSS token, utility class or
 - A control that starts a navigation (`navigateTo`, a redirect after a request, e.g. logout) must report the in-flight state while the transition is being resolved — a `UiButton` (or a component wrapping it) switches to `isLoading`; a non-button control (e.g. `UiSwitcherSlash`) is blocked via its `disabled` prop. The transition is not instant, so without the flag the control looks unresponsive and a repeated click can start the navigation twice
 - The handler exits early while a navigation is already in flight. The flag is **not** reset on success: the page is left right after, and the control unmounts (a request that ends with a navigation keeps the same flag through the redirect — no separate flag is needed)
 
+## User action logger
+
+- Key feature actions opt in through a stable `data-action-log="<entity>.<action>"` attribute. A single document capture listener performs delegated collection; do not add per-component logger handlers.
+- Put the attribute on the feature-level consumer, never inside a generic UI component such as `UiButton` or `UiCheckbox`, because only the feature knows the semantic action.
+- Targets use stable technical names such as `workspace.delete` or `noteValue.complete.toggle`; they do not contain localized text, entity names, IDs, DOM selectors or user-entered content.
+- Components do not import logger utilities merely to provide context. The logger centrally adds the current route, active workspace type, serialized base settings and serialized type-specific settings.
+- User IDs, entity IDs, usernames, field values and other user content must never be added to action logs. Programmatic logging is reserved for important actions with no suitable DOM click and still accepts only a target.
+- See `docs/src/developerGuidelines/frontend/actionLogger.md` for enablement, storage lifetime, the fixed event contract and report submission behavior.
+
 ## Components
 
 - Vue components (`.vue` files) must not export anything — no exported types, constants or functions

@@ -31,6 +31,7 @@
         <UiButton
           style="width: auto"
           ref="confirmBtnRef"
+          :data-action-log="props.confirmActionLog"
           :is-loading="props.isLoading"
           :palette="props.type === 'danger' ? 'red' : 'green'"
           @click="emit('confirm')"

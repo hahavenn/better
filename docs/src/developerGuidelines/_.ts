@@ -31,6 +31,10 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
         link: "localization.md",
         text: "Localization",
       },
+      {
+        link: "actionLogger.md",
+        text: "User action logger",
+      },
     ],
     link: "_.md",
     text: "Frontend",

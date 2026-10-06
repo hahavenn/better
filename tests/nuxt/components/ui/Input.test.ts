@@ -84,6 +84,7 @@ describe("UiInput", () => {
     const wrapper = await mountSuspended(UiInput, {
       props: {
         button: {
+          actionLog: "search.submit",
           ariaLabel: "Search",
           ariaPressed: true,
           type: "submit",
@@ -100,6 +101,7 @@ describe("UiInput", () => {
 
     expect(button.attributes("aria-label")).toBe("Search");
     expect(button.attributes("aria-pressed")).toBe("true");
+    expect(button.attributes("data-action-log")).toBe("search.submit");
     expect(button.attributes("type")).toBe("submit");
     expect(wrapper.getComponent(UiIcon).props()).toMatchObject({
       icon: "search",

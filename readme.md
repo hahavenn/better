@@ -12,6 +12,12 @@ Install [Node.js](https://nodejs.org/en/download) and npm before starting. The p
 npm install
 ```
 
+### Configure the environment
+
+The development command explicitly loads `.env.example` through Nuxt's `--dotenv` option. Keep the development defaults in this tracked file; a local `.env` file is not read by `npm run dev`.
+
+To override a value for one launch without changing `.env.example`, pass it through the process environment. For example, enable the user action logger with `NUXT_PUBLIC_ACTION_LOGGER_ENABLED=true npm run dev`.
+
 ### Initialize the development database
 
 ```sh

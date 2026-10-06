@@ -19,6 +19,7 @@ trap, `Esc`, overlay click, scroll lock, focus restore) is inherited from it
   :description="$t('workspaces.delete_confirm_description', { name })"
   :confirm-label="$t('action.delete')"
   :cancel-label="$t('action.cancel')"
+  confirm-action-log="workspace.delete.confirm"
   type="danger"
   @confirm="onDelete"
 />
@@ -32,6 +33,8 @@ trap, `Esc`, overlay click, scroll lock, focus restore) is inherited from it
   focusable element in the dialog)
 - The confirm button uses the `red` palette for `type="danger"` and `green`
   for `type="confirm"` (the default)
+- `confirmActionLog` forwards a feature-owned semantic target to the confirm
+  button as `data-action-log`; the dialog does not define feature semantics
 - Left/Right arrow keys move focus between the cancel and confirm buttons
 - `Esc` / overlay click / cancel button close the dialog and emit `cancel`
 

@@ -36,6 +36,7 @@
           <template #trigger="{ open, panelId, toggle }">
             <UiButton
               aria-haspopup="true"
+              data-action-log="workspace.menu.toggle"
               :aria-controls="panelId"
               :aria-expanded="open"
               :aria-label="$t('workspaces.actions.menu')"
@@ -48,6 +49,7 @@
           </template>
 
           <UiButton
+            data-action-log="workspace.name.edit"
             :content-align="'left'"
             :icon="{ icon: activeWorkspace?.name ? 'edit' : 'add' }"
             :no-background="true"
@@ -65,6 +67,7 @@
           </UiButton>
 
           <UiButton
+            data-action-log="workspace.description.edit"
             :content-align="'left'"
             :icon="{ icon: activeWorkspace?.description ? 'edit' : 'add' }"
             :no-background="true"
@@ -82,6 +85,7 @@
           </UiButton>
 
           <UiButton
+            data-action-log="workspace.duplicate"
             :content-align="'left'"
             :icon="{ icon: 'copy' }"
             :no-background="true"
@@ -97,6 +101,7 @@
           <UiDivider :thickness="'--s-1'" />
 
           <UiCheckbox
+            data-action-log="workspace.pin.toggle"
             full-hover
             style="padding: var(--s-3);"
             v-model="isPinnedModel"
@@ -106,6 +111,7 @@
 
           <UiCheckbox
             aria-keyshortcuts="f"
+            data-action-log="workspace.fullscreen.toggle"
             full-hover
             style="padding: var(--s-3);"
             v-model="isFullscreenModel"
@@ -119,6 +125,7 @@
         </UiDropdown>
 
         <UiButton
+          data-action-log="workspace.delete.request"
           square
           :aria-label="
             $t('workspaces.actions.delete', {
@@ -148,6 +155,7 @@
     <component :is="contentComponent" />
 
     <UiConfirmDialog
+      confirm-action-log="workspace.delete.confirm"
       type="danger"
       v-model="isDeleteDialogOpen"
       :cancel-label="$t('action.cancel')"

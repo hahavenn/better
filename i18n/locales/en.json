@@ -64,6 +64,14 @@
     "refresh_failed": "Changes saved, but the data could not be refreshed. Refresh the page"
   },
 
+  "errorReport": {
+    "description": "Problem description",
+    "description_placeholder": "Describe what happened and what you expected",
+    "open": "Report a problem",
+    "submit": "Send",
+    "success": "Problem report sent"
+  },
+
   "input": {
     "max_length": "Maximum length is {maxLength} characters"
   },

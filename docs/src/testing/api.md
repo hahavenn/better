@@ -18,7 +18,7 @@ npm run test:project:api
 
 Requests use `http://localhost:3000` by default. Set `SERVER_BASE_URL` to target another local address.
 
-Use the project-specific command while developing API tests. The general `npm run test` command also runs unit, Nuxt, and Playwright tests.
+Use the project-specific command while developing API tests. The general `npm run test` command runs the unit, Nuxt, and API Vitest projects. It does not run Playwright.
 
 ## File structure
 

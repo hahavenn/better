@@ -47,6 +47,7 @@
          a disabled button receives no clicks, so while the type is not
          selected the button stays clickable and highlights the select -->
     <UiButton
+      data-action-log="workspace.create"
       style="margin-top: var(--s-5)"
       :disabled="!(isNameValid && isDescriptionValid)"
       :is-loading="isCreating"

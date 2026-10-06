@@ -4,6 +4,7 @@ Testing guidelines. These rules apply to the `tests/` directory and complement t
 
 ## Testing
 
+- Vitest and Playwright are intentionally run separately: `npm run test` runs all Vitest projects, while `npm run test:playwright` runs the browser suite. Neither command invokes the other
 - Playwright E2E and visual tests live in `tests/playwright/`: shared browser fixtures in `fixtures/`, scenario helpers in `helpers/`, committed Linux baselines in `screenshots/`, and test files in `specs/`
 - Playwright runs against a Nuxt app that the developer started separately. It uses `SERVER_BASE_URL` with `http://localhost:3000` as the fallback and never starts or stops the app itself
 - The Playwright projects cover desktop Chromium (`1440×900`), tablet Chromium (`768×1024`), and mobile Chromium (`390×844`) in light and dark color schemes, device scale factor `1`, locale `en-US`, and timezone `Europe/Moscow`

@@ -4,6 +4,7 @@
     <p>{{ $t("workspaces.empty_create_info") }}</p>
 
     <UiButton
+      data-action-log="workspace.create.open"
       :is-loading="isRedirecting"
       @click="onCreateClick"
     >

@@ -1,7 +1,10 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it, vi } from "vitest";
 
+import useActionLoggerStore from "~/stores/actionLogger/index.js";
+
 import App from "~/app.vue";
+import ErrorReportDropdown from "~/components/errorReports/ErrorReportDropdown.vue";
 import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
 
 const { user } = vi.hoisted(() => ({
@@ -44,5 +47,21 @@ describe("app", () => {
 
     expect(userLink?.attributes("href")).toContain("/profile");
     expect(userLink?.text()).toContain("tester");
+  });
+
+  it("shows the error report control only while logging is enabled", async () => {
+    sessionStorage.clear();
+    const wrapper = await mountSuspended(App);
+    const actionLoggerStore = useActionLoggerStore();
+    actionLoggerStore.disable();
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.findComponent(ErrorReportDropdown).exists()).toBe(false);
+
+    actionLoggerStore.enable();
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.findComponent(ErrorReportDropdown).exists()).toBe(true);
+    actionLoggerStore.disable();
   });
 });

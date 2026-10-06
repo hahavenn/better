@@ -1,5 +1,6 @@
 <template>
   <UiButton
+    data-action-log="note.create.open"
     :aria-label="isMobile ? t('add_note') : undefined"
     :aria-pressed="isNoteAdding"
     :icon="{ icon: 'add' }"

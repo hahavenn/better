@@ -1,5 +1,6 @@
 <template>
   <UiCheckbox
+    data-action-log="workspace.settings.progressBar.toggle"
     full-hover
     style="padding: var(--s-3);"
     v-model="workspaceProgressBar"
@@ -7,6 +8,7 @@
   />
 
   <UiCheckbox
+    data-action-log="workspace.settings.defaultExpanded.toggle"
     full-hover
     style="padding: var(--s-3);"
     v-if="isDesktop"
@@ -15,6 +17,7 @@
   />
 
   <UiCheckbox
+    data-action-log="workspace.settings.deleteWithoutConfirm.toggle"
     full-hover
     style="padding: var(--s-3);"
     v-model="workspaceDeleteWithoutConfirm"
@@ -22,6 +25,7 @@
   />
 
   <UiCheckbox
+    data-action-log="note.dragMode.toggle"
     full-hover
     style="padding: var(--s-3);"
     v-if="isDesktop"
