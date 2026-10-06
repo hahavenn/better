@@ -12,6 +12,10 @@ import docsProjectStructure, {
 import docsScripts from "../src/scripts/_";
 import docsTesting from "../src/testing/_";
 
+const APP_BASE_URL = (
+  process.env["BASE_URL"] ?? "http://localhost:3000"
+).replace(/\/$/u, "");
+
 const config: UserConfig<DefaultTheme.Config> = {
   base: "/docs/",
   description: "docs to work with better",
@@ -59,12 +63,12 @@ const config: UserConfig<DefaultTheme.Config> = {
 
     nav: [
       {
-        link: process.argv.at(-1) as string,
+        link: APP_BASE_URL,
         target: "_self",
         text: "Back to better",
       },
       {
-        link: `${process.argv.at(-1) as string}/swagger`,
+        link: `${APP_BASE_URL}/swagger`,
         target: "_self",
         text: "Endpoints OpenAPI",
       },
@@ -141,6 +145,21 @@ const config: UserConfig<DefaultTheme.Config> = {
   },
 
   title: "better docs",
+
+  vite: {
+    optimizeDeps: {
+      include: [
+        "fastdom",
+        "fastdom/extensions/fastdom-promised.js",
+      ],
+    },
+    server: {
+      hmr: {
+        clientPort: 3001,
+      },
+      strictPort: true,
+    },
+  },
 };
 
 export default withMermaid(config);

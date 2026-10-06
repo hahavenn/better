@@ -38,7 +38,7 @@ npm run dev
 
 ### Read docs about working in project
 
-When project instance is running by `npm run dev` command, you can visit [`http://localhost:3001/docs/`](http://localhost:3001/docs/) to read docs about project
+When project instance is running by `npm run dev` command, you can visit [`http://localhost:3000/docs/`](http://localhost:3000/docs/) to read docs about project
 
 Now you can access project on [`http://localhost:3000/`](http://localhost:3000/)
 

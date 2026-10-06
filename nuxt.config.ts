@@ -236,4 +236,16 @@ export default defineNuxtConfig({
       ],
     },
   },
+
+  vite: {
+    server: {
+      proxy: {
+        "/docs": {
+          changeOrigin: true,
+          target: "http://localhost:3001",
+          ws: true,
+        },
+      },
+    },
+  },
 });
