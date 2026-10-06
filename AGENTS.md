@@ -129,7 +129,7 @@ Rules:
 ## Verification
 
 - After every completed task (not only test-related ones), run `npm run biome` yourself and fix any failures it reports
-- Do not run tests after each individual task or step — run `npm run test` for all Vitest projects and `npm run test:playwright` for Playwright separately only once the whole work is fully finished. As a rule the developer says himself when it is time to run them: do not run tests on your own initiative before that, and fix any failures they report afterwards
+- During work, run only the specific test files that you modify so their failures can be caught and fixed immediately. Do not run broader test suites after each individual task or step. Run `npm run test` for all Vitest projects and `npm run test:playwright` for Playwright separately only once the whole work is fully finished and the developer explicitly asks for them, then fix any failures they report
 
 ## Important Restrictions
 
