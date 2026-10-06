@@ -27,8 +27,16 @@ const docsEntities: DefaultTheme.SidebarItem[] = [
         text: "Workspace types",
       },
       {
+        link: `/${WORKSPACES_PREFIX}/frontend.md`,
+        text: "Frontend",
+      },
+      {
         collapsed: true,
         items: [
+          {
+            link: `/${WORKSPACES_PREFIX}/notes/frontend.md`,
+            text: "Frontend",
+          },
           {
             link: `/${WORKSPACES_PREFIX}/notes/note.md`,
             text: "Note",

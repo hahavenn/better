@@ -1,0 +1,74 @@
+# Notes frontend
+
+The Notes frontend is the type-specific implementation rendered inside the common workspace shell. It loads the full Notes workspace, renders and mutates notes and values, calculates progress, and coordinates ordering, focus, loading, and settings.
+
+[[toc]]
+
+## Component map
+
+| Component | Responsibility |
+| --- | --- |
+| `content/notes/index.vue` | Loads and refreshes the full workspace, calculates progress, sorts and normalizes notes, creates notes, and provides refresh and drag-and-drop context. |
+| `content/notes/Note.vue` | Renders one note card, editable name, value accordion, add-value form, note actions, deletion confirmation, and drag handle. |
+| `content/notes/NoteValue.vue` | Renders completion state and editable text and handles value update, duplication, and deletion. |
+| `content/notes/NotePlaceholder.vue` | Renders and focuses the temporary add-note form and restores focus when it closes. |
+| `controls/notes/index.vue` | Toggles the add-note mode from the common workspace header. |
+| `more/notes/index.vue` | Updates Notes settings and toggles the session-only drag mode. |
+| `settings/notes/index.vue` | Edits Notes settings while a workspace is being created. |
+
+Every component owns its strings through an adjacent locale JSON file.
+
+## Loading the full workspace
+
+The common workspace list has no type settings or values. `content/notes/index.vue` therefore calls `useWorkspacesStore().fetchFull(activeId)` on mount and whenever the active ID changes.
+
+`useNotesFullWorkspace()` narrows the result of `useActiveWorkspace()` only when `type === "notes"` and full data is present. Until then it returns `null`, allowing components to distinguish the base list item from the full entity.
+
+Initial loading reports failures as errors. A refresh after a successful mutation uses the container's non-blocking loading outline and normally downgrades a refresh failure to a warning because the mutation itself has already succeeded.
+
+## Stores and refresh
+
+`useNotesStore` and `useNotesValuesStore` expose typed create, update, delete, and duplicate requests. They do not maintain competing entity collections. After a successful operation, components invoke the refresh function provided by the content root so `useWorkspacesStore.fullWorkspace` remains the single rendered full entity.
+
+The content root provides two descendant contexts:
+
+- `notesRefreshKey` exposes the full-workspace refresh function to notes and values.
+- `notesDragAndDropKey` exposes the current drag state and handlers to note cards.
+
+This avoids threading interaction APIs through every component while keeping ownership in the content root.
+
+## Local UI state
+
+`useNotesContentState()` shares `isNoteAdding` and `isNoteDragging` between the content, controls, and more-options component branches. They are siblings under `ActiveWorkspace.vue`, so descendant provide/inject cannot connect all three.
+
+This module-level state is intentionally limited to session UI modes and is reset whenever the active workspace changes. Server data and durable domain state remain in Pinia. See [Frontend state](../../../developerGuidelines/frontend/state.md) for the general rule and this exception.
+
+## Progress and expansion
+
+The content root displays progress only when `settings.progressBar` is true. It counts values only from notes whose `canBeComplete` is true.
+
+`Note.vue` uses `settings.defaultExpanded` to choose the initial desktop accordion state. Mobile starts collapsed regardless of the stored value. Changes to the setting are sent as a partial workspace settings patch and followed by a full refresh.
+
+## Creating and editing
+
+The controls component enables add-note mode, which mounts `NotePlaceholder.vue` at the top of the list and focuses its input. The placeholder rejects empty names, shows input loading during creation, and restores focus to the add control when cancelled or removed.
+
+`Note.vue` edits note fields and creates values. `NoteValue.vue` edits text and completion state. These changes are not treated as authoritative optimistic mutations: after success the full workspace is fetched again; on failure controls restore stored state or reopen editing so the user can retry without losing input.
+
+Deletion uses `UiConfirmDialog` unless `settings.deleteWithoutConfirm` is true. Focus is restored to an appropriate surviving control after dynamic content is removed.
+
+## Note ordering
+
+The content root derives display order with `NotesHelper.sortByAfterId`. After fetching, it calculates and silently applies any updates needed to turn divergent `afterId` links into the displayed linear chain.
+
+`useNotesDragAndDrop()` manages pointer preview and keyboard movement. Reorder controls appear when drag mode is enabled. Dropping persists the resulting predecessor links, then refreshes the full workspace to confirm server state.
+
+New notes are created as list heads. The previous first note is relinked immediately so the newly created note stays visually first before the later normalization pass.
+
+## Loading and accessibility
+
+Mutations affecting the Notes region use the nearest `UiContainer` loading API. Blocking operations prevent conflicting interaction; background reloads keep the content usable. Local submit controls also expose their own loading state when the user is waiting on that specific action.
+
+The notes list has an accessible heading, progress exposes labelled value text, note values use checkbox semantics only when completable, icon-only controls have labels, and reorder is available by keyboard as well as pointer drag-and-drop.
+
+See [Note](./note.md), [Note value](./noteValue.md), and the [frontend accessibility guide](../../../developerGuidelines/frontend/accessibility.md).

@@ -4,6 +4,34 @@ export const docsDeveloperGuidelinesBase = "developerGuidelines";
 
 const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
   {
+    base: `/${docsDeveloperGuidelinesBase}/frontend/`,
+    collapsed: true,
+    items: [
+      {
+        link: "state.md",
+        text: "State",
+      },
+      {
+        link: "requests.md",
+        text: "Requests and loading",
+      },
+      {
+        link: "components.md",
+        text: "Components",
+      },
+      {
+        link: "accessibility.md",
+        text: "Accessibility",
+      },
+      {
+        link: "localization.md",
+        text: "Localization",
+      },
+    ],
+    link: `/${docsDeveloperGuidelinesBase}/frontend/_.md`,
+    text: "Frontend",
+  },
+  {
     base: `/${docsDeveloperGuidelinesBase}/css`,
     collapsed: true,
     items: [
