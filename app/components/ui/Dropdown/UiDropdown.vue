@@ -381,9 +381,8 @@ defineExpose({
   z-index: var(--z-header);
 
   box-sizing: border-box;
-  width: max-content;
+  width: v-bind(panelMaxWidth);
   min-width: var(--s-19);
-  max-width: v-bind(panelMaxWidth);
   padding: var(--s-3);
   overflow-y: auto;
   background-color: var(--plt-neutral-bg-default);

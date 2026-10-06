@@ -10,8 +10,8 @@ import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
 
-const { isDesktop, isMobile, isPageLoading, isTablet, user } = vi.hoisted(
-  () => ({
+const { isDesktop, isMobile, isPageLoading, isTablet, logoutMock, user } =
+  vi.hoisted(() => ({
     isDesktop: {
       __v_isRef: true,
       value: false,
@@ -28,6 +28,7 @@ const { isDesktop, isMobile, isPageLoading, isTablet, user } = vi.hoisted(
       __v_isRef: true,
       value: false,
     },
+    logoutMock: vi.fn(),
     user: {
       __v_isRef: true,
       value: null as {
@@ -35,8 +36,7 @@ const { isDesktop, isMobile, isPageLoading, isTablet, user } = vi.hoisted(
         username: string;
       } | null,
     },
-  }),
-);
+  }));
 
 mockNuxtImport("useUserSession", () => () => ({
   user,
@@ -51,6 +51,9 @@ vi.mock("~/composables/useBreakpoints.ts", () => ({
     isTablet,
   }),
 }));
+vi.mock("~/utils/user/logout.js", () => ({
+  default: logoutMock,
+}));
 
 describe("app", () => {
   beforeEach(() => {
@@ -58,6 +61,8 @@ describe("app", () => {
     isMobile.value = true;
     isPageLoading.value = false;
     isTablet.value = false;
+    logoutMock.mockReset();
+    user.value = null;
   });
 
   it("outlines the header while the page is loading", async () => {
@@ -77,10 +82,14 @@ describe("app", () => {
     user.value = null;
     const wrapper = await mountSuspended(App);
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
-    const links = wrapper.findAll("a");
+    const userLink = wrapper.get(".menu_link");
 
-    expect(links[1]?.attributes("href")).toContain("/auth");
+    expect(userLink.attributes("href")).toContain("/auth");
     expect(wrapper.findComponent(UiToastHost).exists()).toBe(true);
+
+    await userLink.trigger("click");
+
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
   });
 
   it("links an authenticated user to their profile", async () => {
@@ -90,11 +99,77 @@ describe("app", () => {
     };
     const wrapper = await mountSuspended(App);
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
-    const userLink = wrapper.findAll("a")[1];
+    const userLink = wrapper.get(".menu_link");
 
-    expect(userLink?.attributes("href")).toContain("/profile");
-    expect(userLink?.text()).toContain("tester");
-    expect(userLink?.find(".user_name").text()).toBe("tester");
+    expect(userLink.attributes("href")).toContain("/profile");
+    expect(userLink.text()).toContain("tester");
+    expect(userLink.find(".user_name").text()).toBe("tester");
+
+    await userLink.trigger("click");
+
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
+  });
+
+  it("logs an authenticated user out from the end of the mobile menu", async () => {
+    logoutMock.mockReturnValue(new Promise(() => undefined));
+    user.value = {
+      id: "user-id",
+      username: "tester",
+    };
+    const wrapper = await mountSuspended(App);
+    await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
+    const logoutButton = wrapper.get('[data-action-log="auth.logout"]');
+    const menuPanel = logoutButton.element.parentElement;
+
+    expect(menuPanel?.lastElementChild).toBe(logoutButton.element);
+    expect(logoutButton.findComponent(UiIcon).props()).toMatchObject({
+      icon: "log_out",
+      palette: "red",
+    });
+    expect(
+      logoutButton.element.previousElementSibling?.classList.contains(
+        "ui_divider",
+      ),
+    ).toBe(true);
+
+    await logoutButton.trigger("click");
+
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
+
+    await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
+    const pendingLogoutButton = wrapper.get('[data-action-log="auth.logout"]');
+    await pendingLogoutButton.trigger("click");
+
+    expect(logoutMock).toHaveBeenCalledOnce();
+    expect(pendingLogoutButton.attributes("aria-busy")).toBe("true");
+  });
+
+  it("does not offer logout to an anonymous visitor", async () => {
+    user.value = null;
+    const wrapper = await mountSuspended(App);
+    await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
+
+    expect(wrapper.find('[data-action-log="auth.logout"]').exists()).toBe(
+      false,
+    );
+  });
+
+  it("resets the logout state after logout finishes", async () => {
+    logoutMock.mockResolvedValue(undefined);
+    user.value = {
+      id: "user-id",
+      username: "tester",
+    };
+    const wrapper = await mountSuspended(App);
+    await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
+    await wrapper.get('[data-action-log="auth.logout"]').trigger("click");
+    await wrapper.vm.$nextTick();
+    await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
+
+    const logoutButton = wrapper.get('[data-action-log="auth.logout"]');
+
+    expect(logoutButton.attributes("aria-busy")).toBe("false");
+    expect(logoutButton.findComponent(UiIcon).props("icon")).toBe("log_out");
   });
 
   it("shows the error report form in the header dropdown while logging is enabled", async () => {
@@ -118,6 +193,7 @@ describe("app", () => {
       .get(`#${panelId} [data-action-log="errorReport.open"]`)
       .trigger("click");
 
+    expect(menuTrigger.attributes("aria-expanded")).toBe("true");
     expect(wrapper.findComponent(AppHeaderControls).exists()).toBe(true);
     expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(true);
     expect(wrapper.findComponent(UiDivider).exists()).toBe(true);
@@ -162,6 +238,9 @@ describe("app", () => {
       .trigger("click");
 
     expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(true);
+    expect(wrapper.find('[data-action-log="auth.logout"]').exists()).toBe(
+      false,
+    );
     actionLoggerStore.disable();
   });
 

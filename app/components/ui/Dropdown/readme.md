@@ -8,6 +8,8 @@ trigger lives in). When there is no room below the trigger, the panel flips
 above it. If it does not fit on either side, it uses the side with more room,
 caps its height at the viewport edge and becomes vertically scrollable.
 
+The panel fills its available horizontal width up to `var(--s-18)`. Near a viewport edge it shrinks to preserve a `var(--s-2)` gap instead of sizing itself from its content.
+
 The panel position is fixed on open: any `scroll` of an outside scrolling ancestor and any viewport width change closes the panel instead of dragging it along with the trigger. Scrolling inside an overflowing panel keeps it open. A height-only viewport resize keeps it open because mobile browsers emit one when the on-screen keyboard appears.
 
 On open the panel fades in through `UiTransitionFade` (a pure opacity fade,
