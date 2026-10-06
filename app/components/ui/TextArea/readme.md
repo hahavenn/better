@@ -9,17 +9,16 @@ Textarea component for ui
 
 ## Usage
 
-You can use the textarea with a dynamic height fitting the content:
+The textarea starts at a minimum height of two `size` units and can be resized vertically by the user:
 
 ```html
 <UiTextArea
   v-model="textareaValue"
-  dynamic
   label="Description"
 />
 ```
 
-Or you can use the textarea with a fixed height:
+You can customize its base size:
 
 ```html
 <UiTextArea
@@ -75,8 +74,6 @@ You can listen for different events on UiTextArea component
 - `deleteRequest` (`@delete-request`) - when Backspace is pressed while the
   textarea is empty
 
-## Dynamic height
+## Height
 
-With `dynamic`, the textarea fits its content down to the `size` minimum. It
-recalculates after model and viewport-width changes. Once the user resizes it
-manually, automatic fitting stops for that edit session and overflow scrolls.
+The minimum height is two `size` units. The component does not fit its height to the content; the user can resize it vertically when more room is needed.

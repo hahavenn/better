@@ -24,6 +24,7 @@ describe("UiTextArea", () => {
     expect(wrapper.get("label").classes()).not.toContain("a11y_visible");
     expect(textarea.attributes("placeholder")).toBe("Enter a description");
     expect(textarea.attributes("maxlength")).toBe("4000");
+    expect(textarea.attributes("rows")).toBe("2");
     expect(textarea.attributes("spellcheck")).toBe("true");
     expect(textarea.attributes()).toHaveProperty("disabled");
   });
@@ -97,10 +98,9 @@ describe("UiTextArea", () => {
     expect(wrapper.emitted("deleteRequest")).toBeUndefined();
   });
 
-  it("exposes dynamic, highlighted, and typography states", async () => {
+  it("exposes highlighted and typography states", async () => {
     const wrapper = await mountSuspended(UiTextArea, {
       props: {
-        dynamic: true,
         highlight: true,
         modelValue: "Text",
         typography: {
@@ -112,10 +112,22 @@ describe("UiTextArea", () => {
     const textarea = wrapper.get("textarea");
 
     expect(wrapper.get(".textarea_wrp").classes()).toContain("highlight");
-    expect(textarea.classes()).toContain("dynamic");
     expect(textarea.attributes("aria-invalid")).toBe("true");
     expect(textarea.attributes("style")).toContain("font-size: 18px");
     expect(textarea.attributes("style")).toContain("font-weight: 600");
+  });
+
+  it("does not adjust its height when the model changes", async () => {
+    const wrapper = await mountSuspended(UiTextArea, {
+      props: {
+        modelValue: "Before",
+      },
+    });
+    const textarea = wrapper.get("textarea");
+
+    await textarea.setValue("First line\nSecond line\nThird line");
+
+    expect(textarea.element.style.height).toBe("");
   });
 
   it("emits native focus lifecycle events", async () => {

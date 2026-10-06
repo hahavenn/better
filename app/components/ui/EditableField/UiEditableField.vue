@@ -14,7 +14,6 @@
       v-else
       ref="textAreaRef"
       v-model="editedValue"
-      :dynamic="true"
       :typography="capturedStyles"
       @cancel="cancelEditing"
       @delete-request="onDeleteRequest"
@@ -134,8 +133,8 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   /**
-   * Emitted when the edit mode starts (after the textarea is mounted,
-   * focused and fitted to its content)
+   * Emitted when the edit mode starts (after the textarea is mounted and
+   * focused)
    *
    * @description
    * Lets the parent react to the layout change the textarea causes (e.g.

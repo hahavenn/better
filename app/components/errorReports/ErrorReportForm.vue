@@ -5,7 +5,6 @@
   >
     <UiTextArea
       class="report_description"
-      dynamic
       label-visible
       v-model="description"
       :disabled="isSubmitting"
