@@ -4,6 +4,10 @@ export const docsDeveloperGuidelinesBase = "developerGuidelines";
 
 const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
   {
+    link: "/codeStyle.md",
+    text: "Code style",
+  },
+  {
     base: `/${docsDeveloperGuidelinesBase}/frontend/`,
     collapsed: true,
     items: [

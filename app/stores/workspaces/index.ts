@@ -103,25 +103,6 @@ const useWorkspacesStore = defineStore("workspaces", () => {
   }
 
   /**
-   * Get full workspace info (with notes and their values) by workspace id
-   *
-   * @param workspaceId - id of the workspace to fetch
-   * @param options - Error reaction of the request (see `SafeFetchOnError`)
-   */
-  function getFull(
-    workspaceId: WorkspaceBase["id"],
-    options?: {
-      onError?: SafeFetchOnError;
-    },
-  ) {
-    return request<WorkspacesGetFullResponse>(
-      WORKSPACES_ENDPOINTS.GET_FULL(workspaceId),
-      undefined,
-      options,
-    );
-  }
-
-  /**
    * Fetch full workspace info (with notes and their values) and write it to
    * the store state on success (`null` on failure).
    * Returns fetch result - use `fullWorkspace` computed to read the data
@@ -135,7 +116,11 @@ const useWorkspacesStore = defineStore("workspaces", () => {
       onError?: SafeFetchOnError;
     },
   ) {
-    const fetchResult = await getFull(workspaceId, options);
+    const fetchResult = await request<WorkspacesGetFullResponse>(
+      WORKSPACES_ENDPOINTS.GET_FULL(workspaceId),
+      undefined,
+      options,
+    );
 
     _fullWorkspace.value = fetchResult.ok ? fetchResult.data : null;
 
@@ -229,7 +214,6 @@ const useWorkspacesStore = defineStore("workspaces", () => {
     fetch,
     fetchFull,
     fullWorkspace,
-    getFull,
     remove,
     reset,
     update,

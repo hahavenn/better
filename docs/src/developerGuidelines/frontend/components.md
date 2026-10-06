@@ -16,6 +16,24 @@ Build feature UI from existing components under `app/components/ui/`. They centr
 
 Prefer VueUse composables for common browser and Vue behavior such as event listeners, click-outside handling, focus, element size, and local storage.
 
+## UI component documentation
+
+Every UI component group has a `readme.md` next to its component files. Closely related components in one directory may share a README. This local document is the consumer-facing source for the component and must change together with its public contract or user-visible behavior.
+
+Document every applicable part of the public API:
+
+- Props and their defaults.
+- Models and emitted events.
+- Slots and slot props.
+- Exposed variables and methods.
+- Provide/inject APIs intended for consumers.
+- Loading, disabled, and validation states.
+- Keyboard interaction, focus management, accessibility, responsive behavior, and layout constraints.
+
+Examples use Vue template naming such as kebab-case props and listeners, and they use valid project palettes, size tokens, and other values. Link to the actual source of complex or generated types instead of copying an exhaustive list that can become stale.
+
+Before completing a public API change, compare the component implementation, adjacent `types.ts`, README, usages, and tests. Renaming or removing an API requires updating all of them in the same task.
+
 ## Dialogs
 
 Use `UiDialog` for custom modal content and `UiConfirmDialog` for confirmations, especially destructive operations. These components provide teleportation, focus trapping and restoration, Escape and overlay behavior, and the required dialog ARIA wiring.
@@ -31,3 +49,5 @@ Toast state lives in `useToastsStore`; feature code calls the stateless `useToas
 Standalone logic belongs in unit tests. Rendered behavior, emitted events, focus, keyboard interaction, and Nuxt injections belong in the Nuxt project. Browser layout, navigation, and visual behavior belong in Playwright.
 
 Every user-facing component must have corresponding Nuxt coverage, while end-to-end scenarios should test the feature rather than repeat every child component case. See the [testing overview](../../testing/_.md).
+
+UI component tests cover the same observable public contract described by the README. Test representative variants rather than duplicating equivalent scenarios, avoid assertions against Vue internals or incidental DOM structure, and add a regression case for every UI bug fix.

@@ -32,13 +32,25 @@ The unit Vitest project provides the `~~/` alias. It also resolves `#imports` to
 
 Repository tests use the shared mocks in `tests/helpers/repositories/`. Service tests mock repositories and sibling services directly and verify exact call arguments, returned values, and propagated errors.
 
+When mocking a Drizzle query chain, return a real `Promise` from the terminal method. Do not create a hand-written thenable object with a `then` property.
+
+## Server-layer coverage
+
+Every service method has a unit test, including a pure pass-through method. Assert its exact repository or sibling-service arguments and verify that successful results and errors propagate unchanged where applicable. Declare reusable mocks with `vi.hoisted` and mock the module by the same path used by the source.
+
+Repository unit tests cover only behavior that cannot be reproduced reliably through API tests, primarily database error classification and retry or fatal mapping. Success paths and ordinary persistence behavior belong to API tests and should not be duplicated in repository unit tests.
+
+Repository tests use `tests/helpers/repositories/__mockImports.js` for the database, logger, SQLite error detection, and retry wrapper mocks. Service tests do not import this database-oriented helper; they mock their direct collaborators instead.
+
 ## File placement
 
 Place each test according to the responsibility being tested. Examples:
 
 - `server/guards/ensureAuth.ts` → `tests/unit/guards/ensureAuth.test.ts`
-- `server/services/notes/__prepareToCreate.ts` → `tests/unit/services/notes/prepareToCreate.test.ts`
-- `shared/validators/workspaces/create.ts` → `tests/unit/validators/workspaces/create.test.ts`
+- `server/services/workspaces/values/notes/__prepareToCreate.ts` → `tests/unit/services/workspaces/values/notes/prepareToCreate.test.ts`
+- `shared/validators/workspaces/__toCreate.ts` → `tests/unit/validators/workspaces/toCreate.test.ts`
 - `scripts/generators/icons.ts` → `tests/unit/generators/icons.test.ts`
 
 When an area already has test coverage, every new or changed function in that area must have its unit tests added or updated in the same task.
+
+Do not commit focused or skipped tests. Prefer focused assertions over large snapshots, and restore real timers after every test that uses fake timers.
