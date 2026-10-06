@@ -116,6 +116,7 @@ const config: UserConfig<DefaultTheme.Config> = {
       {
         collapsed: true,
         items: docsTesting,
+        link: "/testing/_.md",
         text: "Testing",
       },
       {

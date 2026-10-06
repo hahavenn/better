@@ -1,33 +1,63 @@
-# Testing API
+# API testing
 
-Testing API means, that test are sending requests to [Nitro](https://nitro.build/guide) server instance
+API tests send real HTTP requests to the running Nitro server and verify endpoint behavior across validation, guards, services, repositories, and the database. Tests live in [`tests/api/`](https://github.com/hahavenn/better/tree/main/tests/api).
 
-Because nitro (on moment of writing this article and development API) doesn't have proper way to test API - some interesting details exists in testing API
+## Running API tests
 
-Test for API placed here -> [`tests/api/`](https://github.com/hahavenn/better/tree/main/tests/api)
+The Vitest API project does not start the application. Start the development server from the repository root:
 
-## How to test endpoints
-
-For proper testing endpoint you need to have running project instance. It can be easily achieved by running in terminal of project's root directory command:
-
-```
+```sh
 npm run dev
 ```
 
-After starting project instance you can perform testing and writing new tests. For it - run Vitest command in terminal of project's root directory:
+Then run the API project in another terminal:
 
-```
-npm run test
+```sh
+npm run test:project:api
 ```
 
-Now do regular testing routine by running and writing tests
+Requests use `http://localhost:3000` by default. Set `SERVER_BASE_URL` to target another local address.
+
+Use the project-specific command while developing API tests. The general `npm run test` command also runs unit, Nuxt, and Playwright tests.
+
+## File structure
+
+API tests mirror the structure under `server/api/`. For example, tests for workspace note creation belong in `tests/api/workspaces/notes/create.test.ts`.
+
+Each file has a top-level `describe` for the endpoint. Within it, group tests by the field or behavior they verify:
+
+- Field groups follow entity key order: identity, content, state, relations, and then `createdAt & updatedAt`.
+- `auth` covers missing authorization, forbidden access, and access to another user's entity.
+- `combined` covers interactions between several fields.
+- `other` covers happy paths without a field focus, malformed bodies, unexpected properties, route parameters, and not-found responses.
+
+Do not add empty groups. Files with only one test do not need a nested group.
 
 ## Helpers
 
-Because we testing API functionality - out tests has constant data for operating with server. Here comes some issues. For example, when perform testing for register endpoint - we create user with defined credentials. But we can't create more than one user with defined username by restrictions of security. So we need to reset our database for testing API to be able to use same data
+Reusable test helpers live in [`tests/helpers/`](https://github.com/hahavenn/better/tree/main/tests/helpers). Entity helpers prepare valid data, call endpoints, query the database, and verify response shapes. Check the relevant helper directory before writing raw setup code or creating another helper.
 
-[Some of helpers](https://github.com/hahavenn/better/tree/main/tests/helpers) runs on `setup` and `teardown` stages of testing. Please see [Vitest globalSetup docs](https://vitest.dev/config/globalsetup.html) for more details
+Helpers may call the functionality under test when the data is valid. Invalid and error cases must call the raw endpoint through `ApiHelper.fetch`, because typed entity helpers accept only valid input and throw on non-success responses.
 
-## For future
+Use preparation and verification helpers such as `createBaseData`, `getByIdFromDb`, `ensureNotInDb`, and `expectToMatch` whenever they fit the scenario.
 
-In future i want to create `docker-image` for make this process for one step without current overhead. Or if Nitro teams presents testing guide for endpoint - refactor to it, if it will be worth
+## Authentication
+
+Protected endpoint tests register a user through `UsersHelper` and pass the returned `Cookie` header with subsequent requests. Shared users and cookies may be created in a top-level `beforeAll` hook.
+
+Authentication failures belong in an `auth` group. Include the cases relevant to the endpoint, such as a missing cookie, access to another user's workspace, or a related entity from another workspace.
+
+## Database lifecycle
+
+The API Vitest project runs with `fileParallelism: false` because tests share `dev.db`. Its global setup resets the database before the project, after the project, and before watch-mode reruns.
+
+Tests must generate unique data where required and verify their own effects. Do not enable file-level parallelism while the suite uses the shared database.
+
+## Custom matchers
+
+The API project loads custom Vitest matchers from `tests/setup/customMatchers.ts`:
+
+- `_toBeISODate()` verifies an ISO date string that round-trips through `Date#toISOString()`.
+- `_toBeUUIDv4()` verifies a UUID v4 string.
+
+Prefer these matchers for API response values instead of duplicating format checks in individual tests.
