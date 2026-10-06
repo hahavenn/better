@@ -34,3 +34,16 @@ export const toValue = vueToValue;
 export const useLocalStorage = vueUseLocalStorage;
 export const useTimeoutFn = vueUseTimeoutFn;
 export const watch = vueWatch;
+
+/**
+ * Nuxt app placeholder for unit-project type checking.
+ *
+ * @description
+ * Tests importing this helper replace `#imports` with a runtime mock. Calling
+ * this fallback means the required mock was not installed.
+ *
+ * @return Never returns because unit tests must provide the Nuxt app mock
+ */
+export function useNuxtApp(): never {
+  throw new Error("useNuxtApp must be mocked in unit tests");
+}

@@ -1,4 +1,4 @@
-import { useI18n } from "#imports";
+import { useNuxtApp } from "#imports";
 
 import type {
   SafeFetchOnError,
@@ -29,12 +29,10 @@ export default function (): <Data = undefined>(
     onError?: SafeFetchOnError;
   },
 ) => Promise<SafeFetchResult<Data>> {
-  // Explicitly global scope: this composable is used from stores, which have
-  // no local i18n scope — calling `useI18n()` without options here makes
-  // vue-i18n treat it as a duplicate local-scope call inside components
-  const { t } = useI18n({
-    useScope: "global",
-  });
+  // Setup-style Pinia stores do not have a Vue component instance, so
+  // `useI18n()` cannot be called while a store creates this composable. Nuxt's
+  // injected global composer is available in both component and store setup.
+  const { $i18n } = useNuxtApp();
   const toast = useToast();
 
   return async <Data = undefined>(
@@ -55,7 +53,7 @@ export default function (): <Data = undefined>(
       // Toasts live only in the browser — never enqueue one during SSR
       if (toastContent && import.meta.client) {
         toast.show({
-          description: t(toastContent.messageKey),
+          description: $i18n.t(toastContent.messageKey),
           type: toastContent.type,
         });
       }

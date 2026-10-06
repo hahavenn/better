@@ -7,8 +7,10 @@ const { safeFetchMock, showMock, translateMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("#imports", () => ({
-  useI18n: vi.fn(() => ({
-    t: translateMock,
+  useNuxtApp: vi.fn(() => ({
+    $i18n: {
+      t: translateMock,
+    },
   })),
 }));
 
