@@ -46,6 +46,7 @@
       align="right"
       v-if="!isDesktop"
       ref="mobileDropdownRef"
+      @open-change="onMobileDropdownOpenChange"
     >
       <template #trigger="{ open, panelId, toggle }">
         <UiButton
@@ -163,6 +164,12 @@ function closeDesktopReport() {
 function closeMobileReport() {
   view.value = "menu";
   mobileDropdownRef.value?.toggle();
+}
+
+function onMobileDropdownOpenChange(open: boolean) {
+  if (!open) {
+    view.value = "menu";
+  }
 }
 </script>
 

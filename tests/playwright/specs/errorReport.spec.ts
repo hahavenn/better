@@ -27,9 +27,21 @@ test("opens the error report form from the responsive header controls", async ({
     await panel.locator('[data-action-log="errorReport.open"]').click();
   }
   await expect(panel.locator("form")).toBeVisible();
+  await panel.locator("textarea").click();
+  await expect(panel).toBeVisible();
   expect(
     await panel.evaluate(
       (element) => element.scrollWidth <= element.clientWidth,
     ),
   ).toBe(true);
+
+  if (!isDesktop) {
+    await trigger.click();
+    await trigger.click();
+
+    await expect(panel.locator("form")).not.toBeVisible();
+    await expect(
+      panel.locator('[data-action-log="errorReport.open"]'),
+    ).toBeVisible();
+  }
 });

@@ -8,10 +8,7 @@ trigger lives in). When there is no room below the trigger, the panel flips
 above it. If it does not fit on either side, it uses the side with more room,
 caps its height at the viewport edge and becomes vertically scrollable.
 
-The panel position is fixed on open: any `scroll` (of any scrolling ancestor —
-scroll events are caught in capture phase) and `resize` **closes** the panel
-instead of dragging it along with the trigger. Scrolling inside an
-overflowing panel keeps it open.
+The panel position is fixed on open: any `scroll` of an outside scrolling ancestor and any viewport width change closes the panel instead of dragging it along with the trigger. Scrolling inside an overflowing panel keeps it open. A height-only viewport resize keeps it open because mobile browsers emit one when the on-screen keyboard appears.
 
 On open the panel fades in through `UiTransitionFade` (a pure opacity fade,
 `--transition__fade`); closing is instant. The fade is disabled under
@@ -35,6 +32,8 @@ The component provides two slots:
 ```
 
 The dropdown can always be closed with `Esc`; closing on click outside is controlled by the `outside-close` prop.
+
+The component emits `open-change` with the current boolean state after every open or close, including closing through `Esc`, an outside click, scrolling or a viewport width change.
 
 ## Caveats
 

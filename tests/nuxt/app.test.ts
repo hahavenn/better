@@ -111,6 +111,14 @@ describe("app", () => {
         .props("icon"),
     ).toBe("arrow_back");
 
+    await menuTrigger.trigger("click");
+    await menuTrigger.trigger("click");
+
+    expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(false);
+
+    await wrapper
+      .get(`#${panelId} [data-action-log="errorReport.open"]`)
+      .trigger("click");
     await wrapper.get('[data-action-log="errorReport.back"]').trigger("click");
 
     expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(false);

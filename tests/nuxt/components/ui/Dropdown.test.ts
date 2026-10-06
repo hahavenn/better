@@ -1,11 +1,12 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick } from "vue";
 
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 
 afterEach(() => {
   document.body.innerHTML = "";
+  vi.unstubAllGlobals();
 });
 
 function mountDropdown(outsideClose = true) {
@@ -75,10 +76,17 @@ describe("UiDropdown", () => {
     wrapper.unmount();
   });
 
-  it("closes when the viewport changes", async () => {
+  it("closes only when the viewport width changes", async () => {
     const wrapper = await mountDropdown();
+    const initialWidth = globalThis.innerWidth;
 
     await wrapper.get("#dropdown-trigger").trigger("click");
+    globalThis.dispatchEvent(new Event("resize"));
+    await nextTick();
+
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(true);
+
+    vi.stubGlobal("innerWidth", initialWidth + 1);
     globalThis.dispatchEvent(new Event("resize"));
     await nextTick();
 
@@ -105,6 +113,49 @@ describe("UiDropdown", () => {
     );
     await nextTick();
     expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("stays open when focus causes a document scroll during panel interaction", async () => {
+    const wrapper = await mountDropdown();
+
+    await wrapper.get("#dropdown-trigger").trigger("click");
+    await wrapper.get("#panel-action").trigger("pointerdown");
+    document.dispatchEvent(
+      new Event("scroll", {
+        bubbles: false,
+      }),
+    );
+    await nextTick();
+
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(true);
+
+    document.dispatchEvent(new PointerEvent("pointerup"));
+    document.dispatchEvent(
+      new Event("scroll", {
+        bubbles: false,
+      }),
+    );
+    await nextTick();
+
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("emits every open state change", async () => {
+    const wrapper = await mountDropdown();
+
+    await wrapper.get("#dropdown-trigger").trigger("click");
+    await wrapper.get("#dropdown-trigger").trigger("click");
+
+    expect(wrapper.emitted("openChange")).toEqual([
+      [
+        true,
+      ],
+      [
+        false,
+      ],
+    ]);
     wrapper.unmount();
   });
 

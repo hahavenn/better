@@ -28,7 +28,7 @@
   lang="ts"
   setup
 >
-import { nextTick, shallowRef, useTemplateRef, watch } from "vue";
+import { nextTick, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { onClickOutside, useEventListener, useId } from "#imports";
 
 import type { UiDropdownProps } from "./types.js";
@@ -39,6 +39,11 @@ const props = withDefaults(defineProps<UiDropdownProps>(), {
   outsideClose: true,
   align: "left",
 });
+const emit = defineEmits<{
+  openChange: [
+    open: boolean,
+  ];
+}>();
 
 const rootRef = useTemplateRef<HTMLElement>("rootRef");
 const panelRef = useTemplateRef<HTMLElement>("panelRef");
@@ -49,6 +54,13 @@ const open = shallowRef(false);
 const panelMaxWidth = shallowRef("var(--s-18)");
 
 const panelStyle = shallowRef<Record<string, string>>({});
+
+let isPanelPointerDown = false;
+let viewportWidth: number | null = null;
+
+onMounted(() => {
+  viewportWidth = window.innerWidth;
+});
 
 /**
  * CSS properties whose non-default values turn an element into a
@@ -250,6 +262,8 @@ function fitPanelIntoViewport() {
 }
 
 watch(open, async (isOpen) => {
+  emit("openChange", isOpen);
+
   if (!isOpen) {
     const activeElement = document.activeElement;
     if (
@@ -292,6 +306,23 @@ function onKeydown(event: KeyboardEvent) {
 }
 useEventListener(document, "keydown", onKeydown);
 
+useEventListener(panelRef, "pointerdown", () => {
+  isPanelPointerDown = true;
+});
+useEventListener(
+  document,
+  [
+    "pointercancel",
+    "pointerup",
+  ],
+  () => {
+    isPanelPointerDown = false;
+  },
+  {
+    capture: true,
+  },
+);
+
 // Scroll events don't bubble — a capture listener on the document catches
 // scrolls of any scrolling ancestor (the accordion list, the page itself).
 // The panel is closed instead of being dragged along with the trigger
@@ -303,7 +334,7 @@ useEventListener(
     const isPanelScroll =
       target instanceof Node && panelRef.value?.contains(target);
 
-    if (open.value && !isPanelScroll) {
+    if (open.value && !(isPanelScroll || isPanelPointerDown)) {
       open.value = false;
     }
   },
@@ -313,9 +344,14 @@ useEventListener(
   },
 );
 
-// The fixed panel position becomes stale on resize — close it
+// A width change makes the fixed horizontal position stale. Height-only
+// resizes are ignored: mobile browsers emit them when the keyboard opens.
 useEventListener("resize", () => {
-  if (open.value) {
+  const currentWidth = window.innerWidth;
+  const widthChanged = viewportWidth !== null && currentWidth !== viewportWidth;
+  viewportWidth = currentWidth;
+
+  if (open.value && widthChanged) {
     open.value = false;
   }
 });
