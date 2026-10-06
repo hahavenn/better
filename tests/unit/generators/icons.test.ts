@@ -66,6 +66,7 @@ describe("scripts/generators/icons", () => {
   it("filters out files without .vue extension", async () => {
     readdirMock.mockResolvedValue([
       "Close.vue",
+      "Close.vue.backup",
       "README.md",
       "index.ts",
     ]);

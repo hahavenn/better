@@ -1,0 +1,10 @@
+{
+  "--z-<layer>": {
+    "body": [
+      "--z-${1|header,dialog,toast|}"
+    ],
+    "description": "Global stacking layer",
+    "prefix": "--z-layer",
+    "scope": "css,typescript,javascript,html,vue"
+  }
+}

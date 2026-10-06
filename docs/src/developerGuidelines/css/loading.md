@@ -1,31 +1,19 @@
 # Loading visuals
 
-The loading visuals are defined in [app/assets/loading/index.css](https://github.com/hahavenn/better/tree/main/app/assets/loading/index.css)
+Shared loading visuals are defined in [`app/assets/loading/index.css`](https://github.com/hahavenn/better/blob/main/app/assets/loading/index.css).
 
 <<< ../../../../app/assets/loading/index.css
 
-## Usage
+## Outline
 
-Add the `loading_outline` class to a positioned element together with a
-`loading_gradient-<n>` modifier while it is loading — the ring is drawn by the
-pseudo-element and does not change the element size. The variant numbers are
-mirrored by `LOADING_GRADIENT_TYPES` in
-[app/constants/loading/gradientTypes.ts](https://github.com/hahavenn/better/tree/main/app/constants/loading/gradientTypes.ts)
-(typed by `LoadingGradientType` from
-[app/types/loading/gradientTypes.ts](https://github.com/hahavenn/better/tree/main/app/types/loading/gradientTypes.ts));
-a random one is picked by the `useLoadingGradient` composable — it re-picks
-the variant on every load, always different from the previous one, so two
-consecutive outlines never share the same color pair.
+Add `loading_outline` and a `loading_gradient-<n>` modifier to a positioned loading region. The pseudo-element draws a ring without changing the element's size. The twelve variant numbers are mirrored by `LOADING_GRADIENT_TYPES` in [`app/constants/loading/gradientTypes.ts`](https://github.com/hahavenn/better/blob/main/app/constants/loading/gradientTypes.ts) and typed by `LoadingGradientType` from [`app/types/loading/gradientTypes.ts`](https://github.com/hahavenn/better/blob/main/app/types/loading/gradientTypes.ts).
 
-The outline is used by `UiContainer` (its `isLoading` prop), which holds it for
-at least `LOADING_MIN_DURATION` (150 ms, see
-[app/constants/loading/minDuration.ts](https://github.com/hahavenn/better/tree/main/app/constants/loading/minDuration.ts))
-through the `useMinLoadingDuration` composable — a request that resolves in a
-few milliseconds would otherwise flash the ring for a single frame, which
-reads as a glitch rather than as a signal. Only the outline is held: the
-blocking state (`inert`, `disabled`) follows the raw loading state and stops
-right away.
+`useLoadingGradient` selects a different random variant for each consecutive load. `UiContainer` applies the outline and keeps it visible for at least `LOADING_MIN_DURATION` (150 ms, defined in [`app/constants/loading/minDuration.ts`](https://github.com/hahavenn/better/blob/main/app/constants/loading/minDuration.ts)) through `useMinLoadingDuration`, preventing a one-frame flash. Only the visual signal is held; blocking through `inert` follows the raw loading state and ends immediately.
 
-Add the `loading_spinner` class to an icon element while it is loading to spin
-it continuously (the `progress_activity` loader of `UiButton` and `UiInput`).
-Both classes disable their animation under `prefers-reduced-motion: reduce`.
+Application code should normally register loading work through `useContainerLoading` instead of applying these classes directly.
+
+## Spinner
+
+Add `loading_spinner` to an icon that should rotate while loading, such as the `progress_activity` icon used by `UiButton` and `UiInput`.
+
+Both loading animations are disabled under `prefers-reduced-motion: reduce`.

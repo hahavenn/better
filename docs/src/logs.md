@@ -1,33 +1,42 @@
 # Logs
 
-As underlying library for logging used [Pino logger](https://getpino.io/#/)
+The server uses [Pino](https://getpino.io/) to write structured error logs in JSON Lines format.
 
-## Supported errors to log
+## Log destinations
 
-Project can have different errors. So by this reason - used multiple instances of pino for logging. Current list of created loggers:
+The logger supports two destinations defined by `LOG_TYPES`:
 
-- All errors, eg, 'Fatal errors'
-- SQLite
+- `LOG_TYPES.ALL` writes general errors to `logs/all.logs`. This is the default when no type is provided.
+- `LOG_TYPES.SQLITE` writes SQLite-specific errors to `logs/sqlite.logs`.
 
-## Logs' location
+Both destinations use the Pino `error` level. Each entry contains the logged value and a stack trace generated at the call site. During development, the value is also written to `console.error`.
 
-When server instance is initialized - pino creates folder for logs. Location -> `logs/` at the root of project. Directory with logs is ignored by git
+## Location
 
-## Log types
+Log files are stored in the `logs/` directory under the server process's current working directory. Run the application from the project root to keep them in `<project root>/logs`. Pino creates the directory when necessary, and Git ignores it.
 
-All log types are placed in [`server/constants/logs.ts`](https://github.com/hahavenn/better/tree/main/server/constants/logs.ts) file
+The path is based on `process.cwd()` rather than the logger module's compiled location, so it remains consistent after the Nitro server is bundled.
 
-## Logger source code
+Log entries can contain internal errors and application data. Do not commit or expose the files publicly.
 
-[`server/utils/logger/logger.ts`](https://github.com/hahavenn/better/tree/main/server/utils/logger/logger.ts)
+## Source files
+
+- [`server/constants/logs.ts`](https://github.com/hahavenn/better/blob/main/server/constants/logs.ts) defines the supported log destinations.
+- [`server/utils/logger/logger.ts`](https://github.com/hahavenn/better/blob/main/server/utils/logger/logger.ts) configures Pino and exports the logger function.
 
 ## Usage
 
 ```typescript
+import { isSQLiteError, logger } from "#imports";
+
+import LOG_TYPES from "~~/server/constants/logs.js";
+
 logger(error, {
   type: isSQLiteError(error) ? LOG_TYPES.SQLITE : undefined,
 });
 ```
+
+Calling `logger(error)` without options writes the error to `all.logs`.
 
 ## Logger options
 

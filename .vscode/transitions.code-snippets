@@ -1,0 +1,26 @@
+{
+  "--transition__0": {
+    "body": [
+      "--transition__0"
+    ],
+    "description": "all 0.15s",
+    "prefix": "--transition__0",
+    "scope": "css,typescript,javascript,html,vue"
+  },
+  "--transition__fade": {
+    "body": [
+      "--transition__fade"
+    ],
+    "description": "opacity 0.15s ease",
+    "prefix": "--transition__fade",
+    "scope": "css,typescript,javascript,html,vue"
+  },
+  "--transition__toast": {
+    "body": [
+      "--transition__toast"
+    ],
+    "description": "opacity 0.15s ease, transform 0.15s ease",
+    "prefix": "--transition__toast",
+    "scope": "css,typescript,javascript,html,vue"
+  }
+}

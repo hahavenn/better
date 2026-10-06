@@ -20,6 +20,7 @@ logs
 !.env.example
 
 public/docs
+docs/.vitepress/.temp
 cache
 tests/tsconfig.tsbuildinfo
 test-results

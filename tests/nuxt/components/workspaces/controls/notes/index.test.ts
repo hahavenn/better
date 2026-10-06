@@ -1,7 +1,7 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import useNotesContentState from "~/components/workspaces/content/notes/state.js";
+import useNotesUiStore from "~/stores/workspaces/values/notes/ui.js";
 
 import NotesControls from "~/components/workspaces/controls/notes/index.vue";
 
@@ -20,7 +20,7 @@ vi.mock("~/composables/useBreakpoints.ts", () => ({
 
 describe("NotesControls", () => {
   beforeEach(() => {
-    useNotesContentState().isNoteAdding.value = false;
+    useNotesUiStore().isNoteAdding = false;
     breakpoints.isDesktop.value = true;
     breakpoints.isMobile.value = false;
   });
@@ -29,10 +29,10 @@ describe("NotesControls", () => {
     const wrapper = await mountSuspended(NotesControls);
 
     await wrapper.find("button").trigger("click");
-    expect(useNotesContentState().isNoteAdding.value).toBe(true);
+    expect(useNotesUiStore().isNoteAdding).toBe(true);
 
     await wrapper.find("button").trigger("click");
-    expect(useNotesContentState().isNoteAdding.value).toBe(false);
+    expect(useNotesUiStore().isNoteAdding).toBe(false);
   });
 
   it("renders a labelled square button on mobile", async () => {

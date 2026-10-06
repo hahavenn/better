@@ -1,17 +1,33 @@
-# dev API
+# Dev API
 
-Dev API used to make special scenarios, that can be used, for example - reset databases after tests, when testing endpoints
-
-Dev APIs currently placed inside [`server/api/dev/`](https://github.com/hahavenn/better/tree/main/server/api/dev) folder and can be accessed via `/api/dev/` prefix
+Development-only endpoints support local tooling and tests, such as resetting the development database. They live in [`server/api/dev/`](https://github.com/hahavenn/better/tree/main/server/api/dev) and use the `/api/dev/` route prefix.
 
 ::: danger
-<ins>**READ RULES BEFORE USAGE AND CREATING!!!**</ins>
+Dev endpoints must never be available or called by production application code.
 :::
 
-## Rules
+## File naming
 
-Some rules when creating dev API:
+Use the `.dev.ts` environment suffix for every dev endpoint, for example `reset.post.dev.ts`. The suffix ensures Nitro includes the handler only in the development environment.
 
-0. dev API **must not** be used for writing production code. It can be used only for testing and developing purposes
-1. dev endpoint **must not** be defined in [`shared/constants/endpoints/`](https://github.com/hahavenn/better/tree/main/shared/constants/endpoints)
-2. dev endpoint's response types are located in [`shared/types/apiResponse/dev/`](https://github.com/hahavenn/better/tree/main/shared/types/apiResponse/dev)
+Do not rely on a runtime condition inside an ordinary endpoint file to protect development-only functionality.
+
+## Route constants
+
+Do not add dev routes to shared production endpoint constants. Test infrastructure may call a dev route from a test-only helper.
+
+## Architecture
+
+Dev endpoints are isolated development tools and may implement their narrowly scoped operation directly in the handler. They may access the database without a repository and do not need validators, guards, services, or repositories that would exist only to support the dev route. This keeps development plumbing out of production layers.
+
+Keep the implementation local to the `.dev.ts` endpoint while it is used only there. If the logic becomes part of production behavior or is reused by production endpoints, move it into the normal layered architecture instead of importing the dev handler.
+
+Dev endpoints still return typed responses and define complete OpenAPI metadata. Validate any accepted input in the handler and map failures to explicit HTTP responses.
+
+## Response types
+
+Dev response types live under [`shared/apiResponses/dev/`](https://github.com/hahavenn/better/tree/main/shared/apiResponses/dev) and mirror the dev route structure.
+
+## Security
+
+Keep dev endpoints narrowly scoped and deterministic. Do not expose arbitrary file paths, SQL statements, shell commands, or other user-controlled operations. A test helper should invoke only the specific capability required by the suite.

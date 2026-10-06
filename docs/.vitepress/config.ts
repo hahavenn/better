@@ -6,11 +6,12 @@ import docsDeveloperGuidelines, {
   docsDeveloperGuidelinesBase,
 } from "../src/developerGuidelines/_";
 import docsEntities from "../src/entities/_";
-import docsProjectStructure, {
-  docsProjectStructureBase,
-} from "../src/projectStructure/_";
 import docsScripts from "../src/scripts/_";
 import docsTesting from "../src/testing/_";
+
+const APP_BASE_URL = (
+  process.env["BASE_URL"] ?? "http://localhost:3000"
+).replace(/\/$/u, "");
 
 const config: UserConfig<DefaultTheme.Config> = {
   base: "/docs/",
@@ -46,7 +47,7 @@ const config: UserConfig<DefaultTheme.Config> = {
 
   themeConfig: {
     editLink: {
-      pattern: "https://github.com/hahavenn/better/tree/main/docs/:path",
+      pattern: "https://github.com/hahavenn/better/edit/main/docs/:path",
       text: "Edit this page on GitHub",
     },
 
@@ -59,12 +60,12 @@ const config: UserConfig<DefaultTheme.Config> = {
 
     nav: [
       {
-        link: process.argv.at(-1) as string,
+        link: APP_BASE_URL,
         target: "_self",
         text: "Back to better",
       },
       {
-        link: `${process.argv.at(-1) as string}/swagger`,
+        link: `${APP_BASE_URL}/swagger`,
         target: "_self",
         text: "Endpoints OpenAPI",
       },
@@ -83,10 +84,7 @@ const config: UserConfig<DefaultTheme.Config> = {
 
     sidebar: [
       {
-        base: `/${docsProjectStructureBase}`,
-        collapsed: true,
-        items: docsProjectStructure,
-        link: "/_.md",
+        link: "/projectStructure/_.md",
         text: "Project structure",
       },
       {
@@ -112,6 +110,7 @@ const config: UserConfig<DefaultTheme.Config> = {
       {
         collapsed: true,
         items: docsTesting,
+        link: "/testing/_.md",
         text: "Testing",
       },
       {
@@ -141,6 +140,21 @@ const config: UserConfig<DefaultTheme.Config> = {
   },
 
   title: "better docs",
+
+  vite: {
+    optimizeDeps: {
+      include: [
+        "fastdom",
+        "fastdom/extensions/fastdom-promised.js",
+      ],
+    },
+    server: {
+      hmr: {
+        clientPort: 3001,
+      },
+      strictPort: true,
+    },
+  },
 };
 
 export default withMermaid(config);

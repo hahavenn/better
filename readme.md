@@ -1,69 +1,57 @@
 # Better
 
-Some useful tool in progress
+Better is a work-in-progress full-stack application built with Nuxt, Vue, Nitro, Drizzle ORM, and SQLite.
 
 ## Development
 
-Step guide how to start development
-
-> You must have installed [`NodeJS`](https://nodejs.org/en/download) and `npm` for running this project (docker images doesn't created yet)
+Install [Node.js](https://nodejs.org/en/download) and npm before starting. The project does not currently provide a development Docker image.
 
 ### Install dependencies
 
-You can install dependencies by executing
-
-```
-npm i
+```sh
+npm install
 ```
 
-### Setup database file
+### Initialize the development database
 
-By now you don't have database file (SQLite database used). So you need to create one
-
-1. Run
-
-```
-npm run scripts:dev:dbInit
+```sh
+npm run scripts:dev:db:init
 ```
 
-2. Choose by keyboard arrows `Yes, I want to execute all statements`. By doing this SQLite init database
+Confirm the Drizzle prompt to apply the current schema. This command reinitializes the development SQLite database, so do not use it to preserve existing local data.
 
-### Start development
+### Start the application
 
-Start development by executing
-
-```
+```sh
 npm run dev
 ```
 
-### Read docs about working in project
-
-When project instance is running by `npm run dev` command, you can visit [`http://localhost:3001/docs/`](http://localhost:3001/docs/) to read docs about project
-
-Now you can access project on [`http://localhost:3000/`](http://localhost:3000/)
+The application is available at [`http://localhost:3000/`](http://localhost:3000/). Project documentation is available through the same server at [`http://localhost:3000/docs/`](http://localhost:3000/docs/), and generated OpenAPI documentation is available at [`http://localhost:3000/swagger`](http://localhost:3000/swagger).
 
 ### Run browser tests
 
 Install the Playwright Chromium build once:
 
-```
+```sh
 npx playwright install chromium
 ```
 
 Keep the development server running, then run the desktop, tablet, and mobile light and dark E2E and visual tests in another terminal:
 
-```
+```sh
 npm run test:playwright
 ```
 
 The tests reset `dev.db` before every scenario and run sequentially. Update the committed Linux visual baselines only after reviewing the image diffs:
 
-```
+```sh
 npm run test:playwright:update
 ```
+
+See the [testing documentation](http://localhost:3000/docs/testing/_) for the Vitest projects, API server requirements, and Playwright conventions while the development server is running.
 
 ## FAQ
 
 ### Can it be achieved by simply running docker container?
 
-Yes, i plan to add docker for development and production shipping
+Not yet. Development and production Docker images may be added in the future.

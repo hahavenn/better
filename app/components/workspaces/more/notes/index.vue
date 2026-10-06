@@ -39,19 +39,19 @@
   lang="ts"
   setup
 >
+import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import { useI18n } from "#imports";
 
 import type { NotesSettings } from "~~/shared/types/workspaces/settings/notes.js";
 
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
+import useNotesUiStore from "~/stores/workspaces/values/notes/ui.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
-
-import useNotesContentState from "../../content/notes/state.js";
 
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 
@@ -73,7 +73,7 @@ const { isDesktop } = useBreakpoints();
  * Never persisted: the mode belongs to the current session only and is
  * reset on workspace change
  */
-const { isNoteDragging } = useNotesContentState();
+const { isNoteDragging } = storeToRefs(useNotesUiStore());
 
 /**
  * Full active workspace (notes with their values and settings), `null`

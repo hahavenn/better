@@ -140,7 +140,7 @@ describe("workspaces store", () => {
     expect(store.fullWorkspace).toBe(duplicate);
   });
 
-  it("forwards create, get, update and remove requests", async () => {
+  it("forwards create, full fetch, update and remove requests", async () => {
     requestMock.mockResolvedValue({
       data: undefined,
       ok: true,
@@ -156,7 +156,7 @@ describe("workspaces store", () => {
     };
 
     await store.create(toCreate, options);
-    await store.getFull("workspace-id", options);
+    await store.fetchFull("workspace-id", options);
     await store.update(
       "workspace-id",
       {

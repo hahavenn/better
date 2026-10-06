@@ -2,7 +2,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import useNotesContentState from "~/components/workspaces/content/notes/state.js";
+import useNotesUiStore from "~/stores/workspaces/values/notes/ui.js";
 
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
 import NotesContent from "~/components/workspaces/content/notes/index.vue";
@@ -125,8 +125,7 @@ describe("NotesContent", () => {
       },
       ok: true,
     });
-    useNotesContentState().isNoteAdding.value = false;
-    useNotesContentState().isNoteDragging.value = false;
+    useNotesUiStore().reset();
   });
 
   it("loads the full workspace in the background on mount", async () => {
@@ -154,7 +153,7 @@ describe("NotesContent", () => {
   });
 
   it("creates a note at the list head and relinks the former first note", async () => {
-    useNotesContentState().isNoteAdding.value = true;
+    useNotesUiStore().isNoteAdding = true;
     const wrapper = await mountSuspended(NotesContent);
 
     wrapper.findComponent(NotePlaceholder).vm.$emit("create", "New note");
@@ -178,6 +177,18 @@ describe("NotesContent", () => {
         onError: "silent",
       },
     );
-    expect(useNotesContentState().isNoteAdding.value).toBe(false);
+    expect(useNotesUiStore().isNoteAdding).toBe(false);
+  });
+
+  it("resets Notes UI modes when the content unmounts", async () => {
+    const wrapper = await mountSuspended(NotesContent);
+    const uiStore = useNotesUiStore();
+    uiStore.isNoteAdding = true;
+    uiStore.isNoteDragging = true;
+
+    wrapper.unmount();
+
+    expect(uiStore.isNoteAdding).toBe(false);
+    expect(uiStore.isNoteDragging).toBe(false);
   });
 });

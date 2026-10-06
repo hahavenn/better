@@ -8,6 +8,7 @@ import { WORKSPACE_TYPES_TUPLE } from "../../../shared/constants/workspaces/type
 
 import { usersTable } from "./users.js";
 
+//#region workspacesTable
 export const workspacesTable = sqliteTable(
   "workspaces",
   {
@@ -64,3 +65,4 @@ export const workspacesTable = sqliteTable(
     index("userId").on(table.userId),
   ],
 );
+//#endregion workspacesTable

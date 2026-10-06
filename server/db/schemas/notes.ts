@@ -9,6 +9,7 @@ import { MAX_NOTE_NAME_LENGTH } from "../../../shared/constants/workspaces/value
 
 import { workspacesTable } from "./workspaces.js";
 
+//#region notesTable
 export const notesTable = sqliteTable("notes", {
   /**
    * Note unique identifier in uuid v4 format
@@ -65,3 +66,4 @@ export const notesTable = sqliteTable("notes", {
    */
   updatedAt: text().notNull(),
 });
+//#endregion notesTable

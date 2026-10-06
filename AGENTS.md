@@ -30,7 +30,7 @@ npm run biome                # check & fix lint/format (max 5 diagnostics shown)
 npm run biome:full           # check & fix lint/format (full diagnostics shown)
 ```
 
-Project docs (run with `npm run dev`) are available at `http://localhost:3001/docs/`.
+Project docs (run with `npm run dev`) are available through Nuxt at `http://localhost:3000/docs/`. Port `3001` is the internal direct VitePress server used by `docs:dev`.
 
 ## Project Structure
 
@@ -44,13 +44,13 @@ Project docs (run with `npm run dev`) are available at `http://localhost:3001/do
 - The list of supported locales is defined by `i18n.locales` in `nuxt.config.ts` — it is the single source of truth. Every locale from that list must be covered everywhere: a messages file in `i18n/locales/` per locale, and every per-type `<component>.locales.json` file must declare strings for every locale from the list. When adding a new locale, update `nuxt.config.ts` and translate the strings in all of these places in the same task
 - Per-type workspace UI strings (content of a specific workspace type, its settings UI, type names in per-type components, etc.) live in dedicated `<component>.locales.json` files next to the per-type components — never inline in the components and never in the global `i18n/` locale files. Each component connects its file via an `<i18n lang="json" src="./<component>.locales.json"></i18n>` block and reads it with `useI18n({ useScope: "local" })`. The workspace type owns its UI, including its localization; global files hold only strings shared across workspace types or unrelated to types (e.g. `content/notes/index.locales.json` declares `list_title` for the notes list)
 
-Subdirectory guidelines live in nested `AGENTS.md` files: `app/AGENTS.md` (frontend), `server/AGENTS.md` (backend), `tests/AGENTS.md` (testing). Read the one for the area you work in, in addition to this file.
+Subdirectory guidelines live in nested `AGENTS.md` files: `app/AGENTS.md` (frontend), `app/components/ui/AGENTS.md` (UI components), `server/AGENTS.md` (backend), and `tests/AGENTS.md` (testing). Read every applicable file for the area you work in, in addition to this file.
 
-When adding any new folder that groups related functionality — whether in `app/`, `server/`, `shared/` or elsewhere — update this section (and `docs/src/projectStructure/` docs) accordingly.
+When adding a new top-level directory or materially changing the responsibility of an existing architectural directory, update this section and the overview in `docs/src/projectStructure/_.md`. Internal implementation folders do not need their own project-structure documentation page.
 
 ## Architecture Rules
 
-- API endpoint flow: `server/api/` → validators (from `shared/validators/`) → guards (`server/guards/`) → services (`server/services/`) → repositories (`server/repositories/`) → db. Repositories are the only place touching the database directly.
+- Production API endpoint flow: `server/api/` → validators (from `shared/validators/`) → guards (`server/guards/`) → services (`server/services/`) → repositories (`server/repositories/`) → db. Repositories are the only production application layer touching the database directly. Development-only `.dev.ts` endpoints under `server/api/dev/` are isolated tooling and may perform narrowly scoped database or application operations directly in the handler; do not create production services or repositories solely to support a dev endpoint.
 - Layer dependencies are strictly one-way: a repository never imports a service (or anything from a higher layer) — `noImportCycles` enforces this. When a repository must run higher-layer work inside its transaction (type-specific preparation, creating related entities through their services, etc.), it accepts an optional `run<Something>Transaction` callback and the service builds and passes it. Type registries that need service logic live in `server/services/`, not `server/repositories/`.
 - Zod schemas live in `shared/schemas/`, thin wrappers using them live in `shared/validators/`.
 - API response shapes are described in `shared/apiResponses/`.
@@ -112,7 +112,7 @@ Rules:
 ### Naming
 
 - Files/folders: `camelCase`
-- Module-private helpers (not part of the public module surface) are prefixed with `__` (e.g. `server/repositories/notes/__create.ts`, `tests/helpers/notes/__create.ts`) — follow this pattern
+- Module-private helpers (not part of the public module surface) are prefixed with `__` (e.g. `server/services/workspaces/__create.ts`, `tests/helpers/workspaces/__create.ts`) — follow this pattern
 - A single `_` prefix in entity folders denotes the entity's internal description (e.g. `shared/schemas/workspaces/_.ts` — the base workspace schema, `shared/schemas/workspaces/_id.ts` — its id schema); core/private functionality inside those folders uses the double `__` prefix (e.g. `shared/schemas/workspaces/__fullMap.ts`, `__toCreateMap.ts`)
 - Exported functions are as a rule anonymous and exported via `export default` — their name comes from the file name
 - Constants are named in `SNAKE_UPPER_CASE`

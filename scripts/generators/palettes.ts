@@ -5,9 +5,10 @@ import process from "node:process";
 import { generateFilePrefix, generateVariableNamePrefix } from "../index.ts";
 
 /**
- * Generates color palettes as types
+ * @description Generates color palettes as a TypeScript union.
+ * @param palettes - Palette names to include.
  */
-async function g1(palettes: string[]) {
+async function __generatePalettesType(palettes: string[]) {
   const fileToGenerate = resolve(
     process.cwd(),
     "app",
@@ -28,9 +29,10 @@ async function g1(palettes: string[]) {
 }
 
 /**
- * Generates color palettes as array
+ * @description Generates color palettes as a readonly array.
+ * @param palettes - Palette names to include.
  */
-async function g2(palettes: string[]) {
+async function __generatePalettesList(palettes: string[]) {
   const fileToGenerate = resolve(
     process.cwd(),
     "app",
@@ -50,9 +52,9 @@ async function g2(palettes: string[]) {
 }
 
 /**
- * Generates default palette
+ * @description Generates the default palette constant.
  */
-async function g3() {
+async function __generateDefaultPalette() {
   const fileToGenerate = resolve(
     process.cwd(),
     "app",
@@ -84,8 +86,8 @@ export default async function () {
     .filter((p) => p !== undefined);
 
   await Promise.all([
-    g1(palettes),
-    g2(palettes),
-    g3(),
+    __generatePalettesType(palettes),
+    __generatePalettesList(palettes),
+    __generateDefaultPalette(),
   ]);
 }

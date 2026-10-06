@@ -1,9 +1,7 @@
 # Shadows
 
-Shadows are defined in [app/assets/shadows/index.css](https://github.com/hahavenn/better/tree/main/app/assets/shadows/index.css)
+Elevation tokens are defined in [`app/assets/shadows/index.css`](https://github.com/hahavenn/better/blob/main/app/assets/shadows/index.css).
 
 <<< ../../../../app/assets/shadows/index.css
 
-## Usage
-
-Shadow tokens are used for elevated surfaces (dropdowns, popovers). Always reuse the tokens instead of hardcoding `box-shadow` values
+`--shadow-1` is used for elevated surfaces such as dropdowns and popovers. Reuse the token instead of hardcoding a `box-shadow` value so elevation remains consistent across components. A matching snippet is available in `.vscode/css_shadows.code-snippets`.

@@ -2,20 +2,36 @@ import { rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import process from "node:process";
 
+const DB_NAME_REGEX = /^[a-zA-Z0-9_-]+$/u;
+
 //#region rmDB
 /**
- * This script is used to remove file of database
+ * Removes a SQLite database file from the project root.
  *
- * @description
- * When calling this script - make sure to pass argument as name of db to remove
+ * @description Pass the database name without the `.db` extension. Only letters, numbers, underscores, and hyphens are accepted.
  *
  * @example
  * ```
- * ts-node scripts/dev/rmDB.ts test,
+ * ts-node scripts/dev/rmDB.ts test
  * ```
  */
-(() => {
-  const rmPath = resolve(".", `${process.argv[2]}.db`);
-  rm(rmPath).catch(() => console.info("no file"));
-})();
+const dbName = process.argv[2];
+
+if (!(dbName && DB_NAME_REGEX.test(dbName))) {
+  throw new TypeError(
+    "Pass a database name containing only letters, numbers, underscores, or hyphens.",
+  );
+}
+
+const rmPath = resolve(process.cwd(), `${dbName}.db`);
+
+try {
+  await rm(rmPath);
+} catch (error) {
+  if (!(error instanceof Error && "code" in error) || error.code !== "ENOENT") {
+    throw error;
+  }
+
+  console.info(`Database file does not exist: ${rmPath}`);
+}
 //#endregion rmDB

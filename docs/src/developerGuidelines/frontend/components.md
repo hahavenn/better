@@ -1,0 +1,53 @@
+# Frontend components
+
+Vue components own rendering, interaction, focus, and local UI state. Domain state and server operations are delegated to stores and composables, while reusable visual behavior belongs in the shared UI component library.
+
+[[toc]]
+
+## Component boundaries
+
+A `.vue` file does not export types, constants, or functions. Types owned by that component, including public props, emits, and provide/inject contracts, live in an adjacent `types.ts` or `provideInject.ts`. Trivial types used only inside one script may stay inline.
+
+Use props for parent-owned input, emits for child events, `defineModel` for an intentional two-way component contract, and provide/inject for descendant context. Do not use provide/inject to imitate global application state.
+
+## Shared UI components
+
+Build feature UI from existing components under `app/components/ui/`. They centralize accessibility, loading, focus, palettes, sizing, and interaction behavior. Reuse project CSS tokens rather than embedding equivalent colors, spacing, shadows, or transitions.
+
+Prefer VueUse composables for common browser and Vue behavior such as event listeners, click-outside handling, focus, element size, and local storage.
+
+## UI component documentation
+
+Every UI component group has a `readme.md` next to its component files. Closely related components in one directory may share a README. This local document is the consumer-facing source for the component and must change together with its public contract or user-visible behavior.
+
+Document every applicable part of the public API:
+
+- Props and their defaults.
+- Models and emitted events.
+- Slots and slot props.
+- Exposed variables and methods.
+- Provide/inject APIs intended for consumers.
+- Loading, disabled, and validation states.
+- Keyboard interaction, focus management, accessibility, responsive behavior, and layout constraints.
+
+Examples use Vue template naming such as kebab-case props and listeners, and they use valid project palettes, size tokens, and other values. Link to the actual source of complex or generated types instead of copying an exhaustive list that can become stale.
+
+Before completing a public API change, compare the component implementation, adjacent `types.ts`, README, usages, and tests. Renaming or removing an API requires updating all of them in the same task.
+
+## Dialogs
+
+Use `UiDialog` for custom modal content and `UiConfirmDialog` for confirmations, especially destructive operations. These components provide teleportation, focus trapping and restoration, Escape and overlay behavior, and the required dialog ARIA wiring.
+
+Do not use `window.confirm` or implement a separate overlay for feature actions. Keep a confirmation dialog open while its async action runs, expose the action's loading state, and close it only after the desired result.
+
+## Toasts
+
+Toast state lives in `useToastsStore`; feature code calls the stateless `useToast()` interface. Toast types are `success`, `info`, `warning`, and `error`. Request errors should normally flow through `useSafeFetch` instead of creating ad hoc error messages in every component.
+
+## Tests
+
+Standalone logic belongs in unit tests. Rendered behavior, emitted events, focus, keyboard interaction, and Nuxt injections belong in the Nuxt project. Browser layout, navigation, and visual behavior belong in Playwright.
+
+Every user-facing component must have corresponding Nuxt coverage, while end-to-end scenarios should test the feature rather than repeat every child component case. See the [testing overview](../../testing/_.md).
+
+UI component tests cover the same observable public contract described by the README. Test representative variants rather than duplicating equivalent scenarios, avoid assertions against Vue internals or incidental DOM structure, and add a regression case for every UI bug fix.

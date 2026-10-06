@@ -4,9 +4,45 @@ export const docsDeveloperGuidelinesBase = "developerGuidelines";
 
 const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
   {
+    link: "/codeStyle.md",
+    text: "Code style",
+  },
+  {
+    base: `/${docsDeveloperGuidelinesBase}/frontend/`,
+    collapsed: true,
+    items: [
+      {
+        link: "state.md",
+        text: "State",
+      },
+      {
+        link: "requests.md",
+        text: "Requests and loading",
+      },
+      {
+        link: "components.md",
+        text: "Components",
+      },
+      {
+        link: "accessibility.md",
+        text: "Accessibility",
+      },
+      {
+        link: "localization.md",
+        text: "Localization",
+      },
+    ],
+    link: "_.md",
+    text: "Frontend",
+  },
+  {
     base: `/${docsDeveloperGuidelinesBase}/css`,
     collapsed: true,
     items: [
+      {
+        link: "/global.md",
+        text: "Global styles",
+      },
       {
         link: "/text.md",
         text: "Text",
@@ -18,6 +54,10 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
       {
         link: "/status.md",
         text: "Status",
+      },
+      {
+        link: "/toast.md",
+        text: "Toast colors",
       },
       {
         link: "/transitions.md",
@@ -51,14 +91,27 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
     collapsed: true,
     items: [
       {
-        link: "dev.md",
-        text: "/api/dev",
+        link: "architecture.md",
+        text: "Architecture",
+      },
+      {
+        link: "validation.md",
+        text: "Validation",
+      },
+      {
+        link: "openAPI.md",
+        text: "OpenAPI",
       },
       {
         link: "rules.md",
         text: "Rules",
       },
+      {
+        link: "dev.md",
+        text: "/api/dev",
+      },
     ],
+    link: "_.md",
     text: "API",
   },
   {

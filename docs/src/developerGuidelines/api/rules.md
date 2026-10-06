@@ -1,76 +1,52 @@
-# Common rules
+# Common API rules
 
-This page contains common rules and standards those are guide the development
+## Authentication and ownership
 
-[[toc]]
+Protected endpoints begin with `ensureAuth(event)`. The guard returns the authenticated user ID or throws `401 Unauthorized`.
 
-## Success response types must be inside shared/types/apiResponse/
+Use dedicated guards for route-parameter validation, ownership, and entity relationships. Ownership checks generally return `404 Not Found` when exposing the existence of another user's entity would reveal information.
 
-It's very handy when you can access response type on server/client/test environment. So success response types must be placed inside [`shared/types/apiResponse/`](https://github.com/hahavenn/better/tree/main/shared/types/apiResponse/) directory
+Do not duplicate guard logic inside endpoint handlers.
 
-## Throw errors with createError
+## Errors
 
-For all endpoints we use `createError` utils, that Nuxt provides. For more info please see [Nuxt's docs about createError](https://nuxt.com/docs/4.x/api/utils/create-error)
+Throw HTTP errors with `createError`. Provide the appropriate `status`, a stable and useful `statusText`, and `data` only when the client needs structured error context.
 
-## Define OpenAPI specification
+Map expected service and repository failures explicitly. Retryable database failures such as `SQLITE_BUSY` use `503 Service Unavailable`; unexpected internal failures use `500 Internal Server Error`.
 
-It is very useful for development and also very useful for developers to see all endpoints with documentation those exist in project
+Unhandled errors are recorded by the project logger. Do not catch an error merely to log and rethrow it unless the catch block also performs meaningful mapping or recovery. See the [logging guide](/logs.html).
 
-For add OpenAPI specification -> use `defineRouteMeta` util. For more info about `defineRouteMeta` please see [Nitro's docs about defineRouteMeta](https://nitro.build/guide/routing#route-meta)
+## Status codes
 
-## Return correct HTTP status code for all cases
+Set successful non-default statuses explicitly with `setResponseStatus`. Common responses include:
 
-Read [MDN docs for HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+- `200 OK` for successful reads and updates that return a body.
+- `201 Created` after successful creation.
+- `204 No Content` after a successful operation that returns no body.
+- `207 Multi-Status` when a batch operation contains both successful and failed items.
+- `400 Bad Request` for invalid request data.
+- `401 Unauthorized` when there is no valid authenticated session.
+- `403 Forbidden` when an authenticated user is not allowed to submit the requested operation and revealing the resource is not a concern.
+- `404 Not Found` for missing resources and ownership checks that conceal resource existence.
+- `500 Internal Server Error` for unexpected failures.
+- `503 Service Unavailable` for retryable infrastructure failures.
 
-## Log all unhandled errors
+Document every possible status in the endpoint's [OpenAPI metadata](./openAPI.md).
 
-To make project fresh and working - it need to be constantly improved. So for this reason - logger exists. For more info please see [docs about logger in this project](/logs.html)
+## Responses
 
-## Validate incoming data
+Successful response types live in [`shared/apiResponses/`](https://github.com/hahavenn/better/tree/main/shared/apiResponses) and mirror the API routes. Annotate handlers that return a body with the corresponding shared response type.
 
-Always validate incoming data. For validation - use Zod. For more info please see [Zod's docs](https://zod.dev/)
+Return stable object shapes. Do not omit a property for one variant and include it for another variant of the same entity; return `null` where no value exists.
 
-### Place validating schemas in `shared/schemas/`
+## Imports
 
-Same reason as for response types. It is very handy and useful to validate data before sending to server and validate incoming data on the server
+Auto-imports are disabled. Import `defineEventHandler`, `defineRouteMeta`, `createError`, `readBody`, `setResponseStatus`, and other Nuxt helpers explicitly from `#imports`.
 
-### Export schema and raw properties
+Use `~~/` for cross-root project imports. Relative imports are appropriate for siblings and include the `.js` extension.
 
-```typescript
-const id = z.uuid({ version: "v4" });
+## Tests
 
-const raw = {
-  id,
+Every endpoint behavior must be covered by API tests under `tests/api/`, mirroring the `server/api/` structure. Cover valid requests, validation failures, authentication, ownership, missing entities, and error mapping relevant to the route.
 
-  // other properties
-};
-
-const SomeSchema = {
-  // Actual full schema
-  _: z.object(raw),
-  // Raw object(not schema!) with validation for fields
-  raw,
-
-  // Custom schema
-  other: z.object({
-    id: raw.id,
-  }),
-};
-export default SomeSchema;
-```
-
-By doing this - we keep single source of truth. In our case - single definition.
-
-For using in other schemas you can simply go with:
-
-```typescript
-const otherRaw = {
-  parentSomeId: SomeSchema.id,
-};
-```
-
-## Write tests
-
-Good API - working API. So to be always sure about good API - write tests for all possible cases. Tests are written with [Vitest](https://vitest.dev/guide/) and placed in [`tests/api/`](https://github.com/hahavenn/better/tree/main/tests/api)
-
-Also see [docs about testing in project](/testing/api.html)
+See the [API testing guide](/testing/api.html) for file organization, helpers, database lifecycle, and commands.

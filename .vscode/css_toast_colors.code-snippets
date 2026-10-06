@@ -1,0 +1,10 @@
+{
+  "--toast-<type>-bg": {
+    "body": [
+      "--toast-${1|success,info,warning,error|}-bg"
+    ],
+    "description": "Toast background color",
+    "prefix": "--toast-bg",
+    "scope": "css,typescript,javascript,html,vue"
+  }
+}
