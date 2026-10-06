@@ -1,27 +1,44 @@
 # package.json scripts
 
-These scripts can be run by this command:
+Run a script with:
 
-```
+```sh
 npm run <script_name>
 ```
 
-where `<script_name>` is name of script, listed below
+Replace `<script_name>` with one of the script names listed below.
 
-List of written `package.json` scripts:
+## Application and documentation
 
-- `build` -> Please see [Nuxt docs](https://nuxt.com/docs/4.x/api/commands/build) about ``build` script
-- `dev` -> Start development process with running project and Vitepress docs
-- `generate` -> Please see [Nuxt docs](https://nuxt.com/docs/4.x/api/commands/generate) about `generate` script
-- `preview` -> Please see [Nuxt docs](https://nuxt.com/docs/4.x/api/commands/preview) about `preview` script
-- `postinstall` -> Please see [Nuxt docs](https://nuxt.com/docs/4.x/api/commands/prepare) about `postinstall` script
-- `docs:dev` -> Runs the internal VitePress instance on [http://localhost:3001/docs/](http://localhost:3001/docs/); the combined `dev` script exposes it through Nuxt at [http://localhost:3000/docs/](http://localhost:3000/docs/)
-- `docs:build` -> Please see [Vitepress docs](https://vitepress.dev/reference/cli#vitepress-build) about `build` script
-- `docs:preview` -> Please see [Vitepress docs](https://vitepress.dev/reference/cli#vitepress-preview) about `preview` script
-- `scripts:generators` -> Run generators for files/variables/types and etc.
-- `scripts:dev:db:init` -> Re-int SQLite dev database
-- `scripts:dev:db:rm"` -> Remove dev database
-- `scripts:other:statistic` -> Show statistics about project
-- `test` -> Run test process with Vitest
-- `test:debug` -> Run test process with Vitest with unset timeout for requests. Good for debug working instance of application
-- `test:project:api` -> Run tests only inside [`tests/api/`](https://github.com/hahavenn/better/tree/main/tests/api)
+- `build` -> Build the VitePress documentation and then build the Nuxt application for production. See the [Nuxt build documentation](https://nuxt.com/docs/4.x/api/commands/build).
+- `dev` -> Run the generators, Nuxt development server, and VitePress development server. The application is available at [http://localhost:3000/](http://localhost:3000/), and the documentation is exposed through Nuxt at [http://localhost:3000/docs/](http://localhost:3000/docs/).
+- `generate` -> Build the VitePress documentation and then generate the Nuxt application. See the [Nuxt generate documentation](https://nuxt.com/docs/4.x/api/commands/generate).
+- `preview` -> Preview the production Nuxt build. See the [Nuxt preview documentation](https://nuxt.com/docs/4.x/api/commands/preview).
+- `postinstall` -> Generate the Nuxt types and prepare the application after installing dependencies. See the [Nuxt prepare documentation](https://nuxt.com/docs/4.x/api/commands/prepare).
+- `docs:dev` -> Run the internal VitePress development server at [http://localhost:3001/docs/](http://localhost:3001/docs/). Normally, use `dev` to access it through Nuxt at [http://localhost:3000/docs/](http://localhost:3000/docs/).
+- `docs:build` -> Build the VitePress documentation into `public/docs`. See the [VitePress build documentation](https://vitepress.dev/reference/cli#vitepress-build).
+- `docs:preview` -> Preview the production VitePress build. See the [VitePress preview documentation](https://vitepress.dev/reference/cli#vitepress-preview).
+
+## Project scripts
+
+- `scripts:generators` -> Generate the icon map, color palette data, size types, and editor snippets.
+- `scripts:dev:db:init` -> Reinitialize the development SQLite database and apply the current Drizzle schema.
+- `scripts:dev:db:rm` -> Remove the development SQLite database.
+- `scripts:other:statistic` -> Display project statistics.
+
+## Tests
+
+- `test` -> Run all Vitest projects and then the Playwright test suite.
+- `test:debug` -> Run all Vitest projects without a test timeout.
+- `test:project:api` -> Run only the Vitest `api` project.
+- `test:project:nuxt` -> Run only the Vitest `nuxt` component project.
+- `test:project:unit` -> Run only the Vitest `unit` project.
+- `test:playwright` -> Run the Playwright end-to-end and visual tests.
+- `test:playwright:ui` -> Open the Playwright test runner in UI mode.
+- `test:playwright:update` -> Run Playwright and update its snapshots.
+
+## Code quality
+
+- `biome` -> Format the project and apply Biome lint and assist fixes, showing at most five diagnostics.
+- `biome:full` -> Format the project and apply Biome lint and assist fixes without limiting the displayed diagnostics.
+- `biome:staged` -> Run the standard Biome checks and fixes only on staged files.
