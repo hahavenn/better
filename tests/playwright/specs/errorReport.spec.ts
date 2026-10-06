@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import { test } from "../fixtures/test.js";
 
-test("keeps the error report form inside the dropdown panel", async ({
+test("opens the error report form from the responsive header controls", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -10,7 +10,12 @@ test("keeps the error report form inside the dropdown panel", async ({
   });
   await page.goto("/en");
 
-  const trigger = page.locator('[data-action-log="errorReport.open"]');
+  const isDesktop = (page.viewportSize()?.width ?? 0) >= 1280;
+  const trigger = page.locator(
+    isDesktop
+      ? '[data-action-log="errorReport.open"]'
+      : '[data-action-log="app.menu.toggle"]',
+  );
   await trigger.click();
 
   const panelId = await trigger.getAttribute("aria-controls");
@@ -18,6 +23,10 @@ test("keeps the error report form inside the dropdown panel", async ({
 
   const panel = page.locator(`#${panelId}`);
   await expect(panel).toBeVisible();
+  if (!isDesktop) {
+    await panel.locator('[data-action-log="errorReport.open"]').click();
+  }
+  await expect(panel.locator("form")).toBeVisible();
   expect(
     await panel.evaluate(
       (element) => element.scrollWidth <= element.clientWidth,

@@ -314,7 +314,7 @@ useEventListener(
 );
 
 // The fixed panel position becomes stale on resize — close it
-useEventListener(globalThis, "resize", () => {
+useEventListener("resize", () => {
   if (open.value) {
     open.value = false;
   }

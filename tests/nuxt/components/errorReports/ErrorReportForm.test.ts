@@ -1,7 +1,7 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it, vi } from "vitest";
 
-import ErrorReportDropdown from "~/components/errorReports/ErrorReportDropdown.vue";
+import ErrorReportForm from "~/components/errorReports/ErrorReportForm.vue";
 
 const { requestMock, toastShowMock } = vi.hoisted(() => ({
   requestMock: vi.fn(),
@@ -18,17 +18,16 @@ vi.mock("~/composables/useToast.ts", () => ({
   }),
 }));
 
-describe("ErrorReportDropdown", () => {
-  it("opens an accessible form and submits screen information", async () => {
+describe("ErrorReportForm", () => {
+  it("submits screen information and reports success", async () => {
     requestMock.mockResolvedValue({
       data: {
         id: "report-id",
       },
       ok: true,
     });
-    const wrapper = await mountSuspended(ErrorReportDropdown);
+    const wrapper = await mountSuspended(ErrorReportForm);
 
-    await wrapper.get("button").trigger("click");
     const textarea = wrapper.get("textarea");
     expect(textarea.attributes("aria-label")).not.toBe("");
 
@@ -55,6 +54,7 @@ describe("ErrorReportDropdown", () => {
       description: expect.any(String),
       type: "success",
     });
+    expect(wrapper.emitted("success")).toHaveLength(1);
   });
 
   it("keeps the description available after a failed request", async () => {
@@ -65,14 +65,13 @@ describe("ErrorReportDropdown", () => {
       },
       ok: false,
     });
-    const wrapper = await mountSuspended(ErrorReportDropdown);
+    const wrapper = await mountSuspended(ErrorReportForm);
 
-    await wrapper.get("button").trigger("click");
     const textarea = wrapper.get("textarea");
     await textarea.setValue("Keep this text");
     await wrapper.get("form").trigger("submit");
 
     expect(textarea.element.value).toBe("Keep this text");
-    expect(wrapper.find("form").exists()).toBe(true);
+    expect(wrapper.emitted("success")).toBeUndefined();
   });
 });

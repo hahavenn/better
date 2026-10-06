@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
 import usernameFromSpec from "../helpers/username.js";
@@ -7,6 +8,39 @@ import { test } from "../fixtures/test.js";
 
 const HOME_URL_REGEX = /\/en\/?$/;
 const PROFILE_URL_REGEX = /\/en\/profile\/?$/;
+
+/**
+ * Open the responsive header menu when the direct desktop controls are hidden.
+ *
+ * @param page - Current browser page
+ */
+async function openHeaderMenu(page: Page) {
+  if ((page.viewportSize()?.width ?? 0) >= 1280) {
+    return;
+  }
+
+  const trigger = page.locator('[data-action-log="app.menu.toggle"]');
+  if ((await trigger.getAttribute("aria-expanded")) === "false") {
+    await trigger.click();
+  }
+}
+
+/**
+ * Locate the visible responsive header navigation link.
+ *
+ * @param page - Current browser page
+ * @param name - Accessible link name
+ * @return Visible link from the active header layout
+ */
+function headerLink(page: Page, name: string) {
+  return page
+    .getByRole("link", {
+      name,
+    })
+    .filter({
+      visible: true,
+    });
+}
 
 test("registers, opens the profile, and logs out", async ({
   page,
@@ -71,14 +105,11 @@ test("registers, opens the profile, and logs out", async ({
   await registration;
 
   await expect(page).toHaveURL(HOME_URL_REGEX);
-  await expect(page.getByText(username)).toBeVisible();
+  await openHeaderMenu(page);
+  await expect(headerLink(page, "Go to profile page")).toContainText(username);
   expect(registrationRequests).toBe(1);
 
-  await page
-    .getByRole("link", {
-      name: "Go to profile page",
-    })
-    .click();
+  await headerLink(page, "Go to profile page").click();
   await expect(page).toHaveURL(PROFILE_URL_REGEX);
   await page
     .getByRole("button", {
@@ -87,17 +118,10 @@ test("registers, opens the profile, and logs out", async ({
     .click();
 
   await expect(page).toHaveURL(HOME_URL_REGEX);
-  await expect(
-    page.getByRole("link", {
-      name: "Go to authentication page",
-    }),
-  ).toBeVisible();
+  await openHeaderMenu(page);
+  await expect(headerLink(page, "Go to authentication page")).toBeVisible();
 
-  await page
-    .getByRole("link", {
-      name: "Go to authentication page",
-    })
-    .click();
+  await headerLink(page, "Go to authentication page").click();
   await expect(
     page.getByRole("heading", {
       name: "Log in",
@@ -125,22 +149,16 @@ test("registers, opens the profile, and logs out", async ({
     .click();
 
   await expect(page).toHaveURL(HOME_URL_REGEX);
-  await expect(page.getByText(username)).toBeVisible();
+  await openHeaderMenu(page);
+  await expect(headerLink(page, "Go to profile page")).toContainText(username);
 
-  await page
-    .getByRole("link", {
-      name: "Go to profile page",
-    })
-    .click();
+  await headerLink(page, "Go to profile page").click();
   await page
     .getByRole("button", {
       name: "Log out",
     })
     .click();
   await expect(page).toHaveURL(HOME_URL_REGEX);
-  await expect(
-    page.getByRole("link", {
-      name: "Go to authentication page",
-    }),
-  ).toBeVisible();
+  await openHeaderMenu(page);
+  await expect(headerLink(page, "Go to authentication page")).toBeVisible();
 });

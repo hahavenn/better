@@ -2,6 +2,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 type UiButtonExposed = {
@@ -21,6 +22,14 @@ describe("UiButton", () => {
     expect(button.text()).toBe("Create workspace");
     expect(button.attributes("type")).toBe("button");
     expect(button.attributes()).not.toHaveProperty("disabled");
+  });
+
+  it("exposes stable mobile and desktop default sizes for responsive CSS", async () => {
+    const wrapper = await mountSuspended(UiButton);
+    const style = wrapper.get("button").attributes("style");
+
+    expect(style).toContain("--ui-button-size-mobile: var(--s-13)");
+    expect(style).toContain("--ui-button-size-desktop: var(--s-16)");
   });
 
   it("renders the configured icon and inherits the button palette", async () => {
@@ -114,5 +123,31 @@ describe("UiButton", () => {
 
     exposed.blur();
     expect(document.activeElement).not.toBe(button);
+  });
+});
+
+describe("UiLinkButton", () => {
+  it("renders a native link with button visuals and a configured icon", async () => {
+    const wrapper = await mountSuspended(UiLinkButton, {
+      props: {
+        icon: {
+          icon: "account_circle",
+        },
+        to: "/profile",
+      },
+      slots: {
+        default: "Profile",
+      },
+    });
+    const link = wrapper.get("a");
+
+    expect(link.attributes("href")).toContain("/profile");
+    expect(link.classes()).toContain("ui_button_base");
+    expect(link.text()).toBe("Profile");
+    expect(wrapper.getComponent(UiIcon).props()).toMatchObject({
+      icon: "account_circle",
+      palette: "neutral",
+    });
+    expect(wrapper.find("button").exists()).toBe(false);
   });
 });

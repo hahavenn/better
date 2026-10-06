@@ -1,11 +1,13 @@
-# Button ui component
+# Button UI components
 
-Base button of the ui kit: text content comes through the default slot, the icon
-is configured with the `icon` prop
+`UiButton` renders a native button for actions. `UiLinkButton` renders a native Nuxt link with the same dimensions, palette states and content layout for navigation. Text content comes through the default slot and the icon is configured with the `icon` prop.
+
+Without an explicit `size`, both controls use `--s-13` below `48rem` and `--s-16` from `48rem`; the responsive choice is made by CSS and is safe during SSR hydration. An explicit `size` or an injected `UiButtonSizeKey` applies at every breakpoint.
 
 - [Usage](#usage)
 - [Icon](#icon)
 - [Loading state](#loading-state)
+- [Link button](#link-button)
 - [Props](#props)
 - [Exposed variables and methods](#exposed-variables-and-methods)
 
@@ -35,14 +37,10 @@ icon is fully managed from the button — no `UiIcon` inside the slot:
 />
 ```
 
-- the icon is rendered before the slot content, with the same `gap` as the
-  content itself
-- `icon.palette` defaults to the button palette, so a single palette is enough
-  for the whole button — override it only when the icon has to differ
-- `icon.rotateTurn` and `icon.scale` are passed to `UiIcon` as is (e.g. a
-  rotating `add` icon that turns into a cross)
-- when the slot is empty the button becomes icon-only — pair it with `square`
-  and an accessible name (`aria-label`)
+- the icon is rendered before the slot content, with the same `gap` as the content itself
+- `icon.palette` defaults to the control palette, so a single palette is enough for the whole control — override it only when the icon has to differ
+- `icon.rotateTurn` and `icon.scale` are passed to `UiIcon` as is (e.g. a rotating `add` icon that turns into a cross)
+- when the slot is empty the control becomes icon-only — pair it with `square` and an accessible name (`aria-label`)
 
 ## Loading state
 
@@ -54,12 +52,22 @@ icon is fully managed from the button — no `UiIcon` inside the slot:
 </UiButton>
 ```
 
-- the slot content stays in place, the loader replaces the `icon` (or is shown
-  before the text when `icon` is not set)
-- the button gets the native `disabled` attribute (so clicks are blocked) and
-  the `wait` cursor
+- the slot content stays in place, the loader replaces the `icon` (or is shown before the text when `icon` is not set)
+- the button gets the native `disabled` attribute (so clicks are blocked) and the `wait` cursor
 - the state is exposed to assistive techs via `aria-busy`
 - the rotation is disabled for users with `prefers-reduced-motion: reduce`
+
+## Link button
+
+Use `UiLinkButton` for navigation that must look like a button. It requires `to`, supports the shared visual props from [types.ts](./types.ts), and keeps native link semantics.
+
+```html
+<UiLinkButton :icon="{ icon: 'account_circle' }" :to="$localePath(PATHS.PROFILE)">
+  {{ $t("profile.go_to") }}
+</UiLinkButton>
+```
+
+Do not wrap `UiButton` in `NuxtLink`: nesting a button inside a link creates invalid interactive markup.
 
 ## Props
 

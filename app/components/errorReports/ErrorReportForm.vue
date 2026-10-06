@@ -1,52 +1,36 @@
 <template>
-  <UiDropdown
-    align="right"
-    ref="dropdownRef"
+  <form
+    class="error_report_form"
+    @submit.prevent="submit"
   >
-    <template #trigger="{ open, panelId, toggle }">
-      <UiButton
-        aria-haspopup="true"
-        data-action-log="errorReport.open"
-        :aria-controls="panelId"
-        :aria-expanded="open"
-        :icon="{ icon: 'bug_report' }"
-        @click="toggle"
-      >
-        {{ isMobile ? "" : $t("errorReport.open") }}
-      </UiButton>
-    </template>
+    <UiTextArea
+      class="report_description"
+      dynamic
+      label-visible
+      v-model="description"
+      :disabled="isSubmitting"
+      :label="$t('errorReport.description')"
+      :max-length="MAX_ERROR_REPORT_DESCRIPTION_LENGTH"
+      :placeholder="$t('errorReport.description_placeholder')"
+    />
 
-    <form
-      class="error_report_form"
-      @submit.prevent="submit"
+    <UiButton
+      class="report_submit"
+      data-action-log="errorReport.submit"
+      type="submit"
+      :disabled="description.trim().length === 0"
+      :is-loading="isSubmitting"
     >
-      <UiTextArea
-        dynamic
-        label-visible
-        v-model="description"
-        :disabled="isSubmitting"
-        :label="$t('errorReport.description')"
-        :max-length="MAX_ERROR_REPORT_DESCRIPTION_LENGTH"
-        :placeholder="$t('errorReport.description_placeholder')"
-      />
-
-      <UiButton
-        data-action-log="errorReport.submit"
-        type="submit"
-        :disabled="description.trim().length === 0"
-        :is-loading="isSubmitting"
-      >
-        {{ $t("errorReport.submit") }}
-      </UiButton>
-    </form>
-  </UiDropdown>
+      {{ $t("errorReport.submit") }}
+    </UiButton>
+  </form>
 </template>
 
 <script
   lang="ts"
   setup
 >
-import { shallowRef, useI18n, useRoute, useTemplateRef } from "#imports";
+import { shallowRef, useI18n, useRoute } from "#imports";
 
 import type { ErrorReportsCreateResponse } from "~~/shared/apiResponses/errorReports/create.js";
 
@@ -59,26 +43,24 @@ import sanitizeRoute from "~/utils/actionLogger/sanitizeRoute.ts";
 
 import useActionLoggerStore from "~/stores/actionLogger/index.ts";
 
-import useBreakpoints from "~/composables/useBreakpoints.ts";
 import useSafeFetch from "~/composables/useSafeFetch.ts";
 import useToast from "~/composables/useToast.ts";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
-import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
+
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const actionLoggerStore = useActionLoggerStore();
 const request = useSafeFetch();
 const route = useRoute();
 const { t } = useI18n();
 const toast = useToast();
-const { isMobile } = useBreakpoints();
 
 const description = shallowRef("");
 const isSubmitting = shallowRef(false);
-const dropdownRef = useTemplateRef<{
-  toggle: () => void;
-}>("dropdownRef");
 
 async function submit() {
   const normalizedDescription = description.value.trim();
@@ -112,11 +94,11 @@ async function submit() {
   }
 
   description.value = "";
-  dropdownRef.value?.toggle();
   toast.show({
     description: t("errorReport.success"),
     type: "success",
   });
+  emit("success");
 }
 </script>
 
@@ -124,8 +106,14 @@ async function submit() {
 .error_report_form {
   display: flex;
   flex-direction: column;
-  gap: var(--s-3);
+  gap: var(--s-5);
   width: calc(var(--s-18) - 2 * (var(--s-3) + var(--s-1)));
   max-width: 100%;
+  padding: var(--s-3);
+}
+
+.report_description :deep(textarea),
+.report_submit {
+  padding: var(--s-3);
 }
 </style>

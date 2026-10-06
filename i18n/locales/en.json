@@ -1,5 +1,6 @@
 {
   "action": {
+    "back": "Back",
     "create": "Create",
     "edit": "Edit",
     "delete": "Delete",
@@ -43,7 +44,8 @@
 
   "better": {
     "_": "Better",
-    "go_to": "Go to main page"
+    "go_to": "Go to main page",
+    "menu": "Site actions"
   },
 
   "errors": {

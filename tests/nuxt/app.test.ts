@@ -1,13 +1,28 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import useActionLoggerStore from "~/stores/actionLogger/index.js";
 
 import App from "~/app.vue";
-import ErrorReportDropdown from "~/components/errorReports/ErrorReportDropdown.vue";
+import AppHeaderControls from "~/components/AppHeaderControls.vue";
+import ErrorReportForm from "~/components/errorReports/ErrorReportForm.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
 
-const { user } = vi.hoisted(() => ({
+const { isDesktop, isMobile, isTablet, user } = vi.hoisted(() => ({
+  isDesktop: {
+    __v_isRef: true,
+    value: false,
+  },
+  isMobile: {
+    __v_isRef: true,
+    value: true,
+  },
+  isTablet: {
+    __v_isRef: true,
+    value: false,
+  },
   user: {
     __v_isRef: true,
     value: null as {
@@ -26,11 +41,25 @@ vi.mock("~/composables/usePageLoading.ts", () => ({
     value: false,
   }),
 }));
+vi.mock("~/composables/useBreakpoints.ts", () => ({
+  default: () => ({
+    isDesktop,
+    isMobile,
+    isTablet,
+  }),
+}));
 
 describe("app", () => {
+  beforeEach(() => {
+    isDesktop.value = false;
+    isMobile.value = true;
+    isTablet.value = false;
+  });
+
   it("links an anonymous visitor to authorization", async () => {
     user.value = null;
     const wrapper = await mountSuspended(App);
+    await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
     const links = wrapper.findAll("a");
 
     expect(links[1]?.attributes("href")).toContain("/auth");
@@ -43,6 +72,7 @@ describe("app", () => {
       username: "tester",
     };
     const wrapper = await mountSuspended(App);
+    await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
     const userLink = wrapper.findAll("a")[1];
 
     expect(userLink?.attributes("href")).toContain("/profile");
@@ -50,19 +80,74 @@ describe("app", () => {
     expect(userLink?.find(".user_name").text()).toBe("tester");
   });
 
-  it("shows the error report control only while logging is enabled", async () => {
+  it("shows the error report form in the header dropdown while logging is enabled", async () => {
     sessionStorage.clear();
     const wrapper = await mountSuspended(App);
     const actionLoggerStore = useActionLoggerStore();
     actionLoggerStore.disable();
+    const menuTrigger = wrapper.get('[data-action-log="app.menu.toggle"]');
+    await menuTrigger.trigger("click");
     await wrapper.vm.$nextTick();
+    const panelId = menuTrigger.attributes("aria-controls");
 
-    expect(wrapper.findComponent(ErrorReportDropdown).exists()).toBe(false);
+    expect(wrapper.find('[data-action-log="errorReport.open"]').exists()).toBe(
+      false,
+    );
 
     actionLoggerStore.enable();
     await wrapper.vm.$nextTick();
 
-    expect(wrapper.findComponent(ErrorReportDropdown).exists()).toBe(true);
+    await wrapper
+      .get(`#${panelId} [data-action-log="errorReport.open"]`)
+      .trigger("click");
+
+    expect(wrapper.findComponent(AppHeaderControls).exists()).toBe(true);
+    expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(true);
+    expect(wrapper.findComponent(UiDivider).exists()).toBe(true);
+    expect(
+      wrapper
+        .get('[data-action-log="errorReport.back"]')
+        .findComponent(UiIcon)
+        .props("icon"),
+    ).toBe("arrow_back");
+
+    await wrapper.get('[data-action-log="errorReport.back"]').trigger("click");
+
+    expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(false);
     actionLoggerStore.disable();
+  });
+
+  it("shows profile and error report controls in a row on desktop", async () => {
+    sessionStorage.clear();
+    isDesktop.value = true;
+    isMobile.value = false;
+    user.value = {
+      id: "user-id",
+      username: "tester",
+    };
+    const wrapper = await mountSuspended(App);
+    const actionLoggerStore = useActionLoggerStore();
+    actionLoggerStore.enable();
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.get(".desktop_controls").text()).toContain("tester");
+
+    await wrapper
+      .get('.desktop_controls [data-action-log="errorReport.open"]')
+      .trigger("click");
+
+    expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(true);
+    actionLoggerStore.disable();
+  });
+
+  it("renders the mobile menu only outside the desktop breakpoint", async () => {
+    isDesktop.value = true;
+    isMobile.value = false;
+    const wrapper = await mountSuspended(App);
+
+    expect(wrapper.find(".desktop_controls").exists()).toBe(true);
+    expect(wrapper.find('[data-action-log="app.menu.toggle"]').exists()).toBe(
+      false,
+    );
   });
 });
