@@ -1,28 +1,43 @@
-import { useLoadingIndicator } from "#imports";
+import {
+  computed,
+  nextTick,
+  onMounted,
+  shallowRef,
+  useLoadingIndicator,
+} from "#imports";
 
 import { LOADING_MIN_DURATION } from "~/constants/loading/minDuration.ts";
 
 import useMinLoadingDuration from "~/composables/useMinLoadingDuration.ts";
 
 /**
- * Loading state of a page navigation, held for a minimum time
+ * Loading state of the initial page render or a page navigation
  *
  * @description
- * Wraps the Nuxt `useLoadingIndicator` (which follows `page:loading:start` /
- * `page:loading:end`, so it covers every client-side navigation) with the
- * outline timings of the app: the indicator is shown immediately (`throttle`
- * and `hideDelay` are `0`) and, once the navigation is finished, it is kept
- * for at least `LOADING_MIN_DURATION` through `useMinLoadingDuration` — so
- * even an instant navigation produces a visible outline instead of a flicker
+ * Keeps the indicator active through the first client render, when a page
+ * wrapped in `ClientOnly` still has no visible content. After hydration it
+ * follows Nuxt's `useLoadingIndicator` (`page:loading:start` /
+ * `page:loading:end`) for client-side navigation. The combined state is held
+ * for at least `LOADING_MIN_DURATION` through `useMinLoadingDuration`, so even
+ * an instant render or navigation produces a visible outline instead of a
+ * flicker
  *
- * @return Ref that is `true` while a navigation is running or while its
- * minimum outline time is still being held
+ * @return Ref that is `true` during the initial render, while a navigation is
+ * running, or while the minimum outline time is still being held
  */
 export default function () {
   const { isLoading: isNavigating } = useLoadingIndicator({
     hideDelay: 0,
     throttle: 0,
   });
+  const isInitialRender = shallowRef(true);
 
-  return useMinLoadingDuration(isNavigating, LOADING_MIN_DURATION);
+  onMounted(async () => {
+    await nextTick();
+    isInitialRender.value = false;
+  });
+
+  const isLoading = computed(() => isInitialRender.value || isNavigating.value);
+
+  return useMinLoadingDuration(isLoading, LOADING_MIN_DURATION);
 }

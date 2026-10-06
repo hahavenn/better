@@ -10,36 +10,39 @@ import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
 
-const { isDesktop, isMobile, isTablet, user } = vi.hoisted(() => ({
-  isDesktop: {
-    __v_isRef: true,
-    value: false,
-  },
-  isMobile: {
-    __v_isRef: true,
-    value: true,
-  },
-  isTablet: {
-    __v_isRef: true,
-    value: false,
-  },
-  user: {
-    __v_isRef: true,
-    value: null as {
-      id: string;
-      username: string;
-    } | null,
-  },
-}));
+const { isDesktop, isMobile, isPageLoading, isTablet, user } = vi.hoisted(
+  () => ({
+    isDesktop: {
+      __v_isRef: true,
+      value: false,
+    },
+    isMobile: {
+      __v_isRef: true,
+      value: true,
+    },
+    isPageLoading: {
+      __v_isRef: true,
+      value: false,
+    },
+    isTablet: {
+      __v_isRef: true,
+      value: false,
+    },
+    user: {
+      __v_isRef: true,
+      value: null as {
+        id: string;
+        username: string;
+      } | null,
+    },
+  }),
+);
 
 mockNuxtImport("useUserSession", () => () => ({
   user,
 }));
 vi.mock("~/composables/usePageLoading.ts", () => ({
-  default: () => ({
-    __v_isRef: true,
-    value: false,
-  }),
+  default: () => isPageLoading,
 }));
 vi.mock("~/composables/useBreakpoints.ts", () => ({
   default: () => ({
@@ -53,7 +56,21 @@ describe("app", () => {
   beforeEach(() => {
     isDesktop.value = false;
     isMobile.value = true;
+    isPageLoading.value = false;
     isTablet.value = false;
+  });
+
+  it("outlines the header while the page is loading", async () => {
+    isPageLoading.value = true;
+    const wrapper = await mountSuspended(App);
+
+    expect(
+      wrapper
+        .getComponent({
+          name: "UiContainer",
+        })
+        .props("isLoading"),
+    ).toBe(true);
   });
 
   it("links an anonymous visitor to authorization", async () => {
