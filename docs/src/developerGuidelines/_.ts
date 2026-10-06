@@ -59,14 +59,27 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
     collapsed: true,
     items: [
       {
-        link: "dev.md",
-        text: "/api/dev",
+        link: "architecture.md",
+        text: "Architecture",
+      },
+      {
+        link: "validation.md",
+        text: "Validation",
+      },
+      {
+        link: "openAPI.md",
+        text: "OpenAPI",
       },
       {
         link: "rules.md",
         text: "Rules",
       },
+      {
+        link: "dev.md",
+        text: "/api/dev",
+      },
     ],
+    link: `/${docsDeveloperGuidelinesBase}/api/_.md`,
     text: "API",
   },
   {

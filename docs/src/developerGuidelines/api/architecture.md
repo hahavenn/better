@@ -1,0 +1,45 @@
+# API architecture
+
+Endpoint dependencies flow in one direction:
+
+```text
+server/api → shared validators → server guards → server services → server repositories → database
+```
+
+Do not skip layers merely to shorten an implementation, and never introduce a dependency from a lower layer back to a higher one.
+
+## Endpoints
+
+Files in `server/api/` define the HTTP boundary. An endpoint reads the request, invokes validation and guards, calls a service, maps the result to an HTTP response, and declares its OpenAPI metadata.
+
+Endpoints do not contain database queries or reusable business logic.
+
+## Validators
+
+Zod schemas in `shared/schemas/` are the source of truth for data shapes. Thin functions in `shared/validators/` parse unknown input and return the project's validator result shape.
+
+Validators are shared across server, client, and tests. See [Validation](./validation.md) for placement and composition rules.
+
+## Guards
+
+Guards in `server/guards/` enforce request-level preconditions such as authentication, route-parameter validity, ownership, and relationships between entities. They return validated data when useful and throw an HTTP error when the condition is not satisfied.
+
+Protected endpoints begin with `ensureAuth(event)`. Validate route parameters before performing ownership or relationship checks.
+
+## Services
+
+Services in `server/services/` contain business logic and coordinate repositories and other services. Endpoint handlers call services rather than repositories directly.
+
+Type registries that require service behavior also belong in `server/services/`.
+
+## Repositories
+
+Repositories in `server/repositories/` are the only application layer that accesses the database directly. They contain queries, persistence operations, transactions, and database-error mapping.
+
+A repository must never import a service or another higher layer. When higher-layer work must run inside a repository transaction, the repository accepts a callback and the service builds and passes that callback.
+
+## Shared API types
+
+Successful response types live in [`shared/apiResponses/`](https://github.com/hahavenn/better/tree/main/shared/apiResponses) and mirror the API route structure. Endpoint handlers declare their return types with these shared definitions so the same contract can be used by the server, client, and tests.
+
+Types used by both client and server belong in `shared/types/`. Types that reference server-only values or describe server-internal entities belong in `server/types/`.
