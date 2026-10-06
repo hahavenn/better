@@ -33,9 +33,11 @@
           >
             <UiIconText :hover-enable="true">
               <template #icon> <UiIcon :icon="userIcon" /> </template>
-              <template #text>{{
-                user?.username ?? $t("auth.log_in")
-              }}</template>
+              <template #text>
+                <span class="user_name">
+                  {{ user?.username ?? $t("auth.log_in") }}
+                </span>
+              </template>
             </UiIconText>
           </NuxtLink>
         </div>
@@ -174,6 +176,18 @@ header {
     font-size: var(--s-10);
     font-weight: 700;
     text-decoration: underline;
+  }
+
+  .user_name {
+    display: block;
+    max-width: 6rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @media (min-width: 48rem) {
+      max-width: 13rem;
+    }
   }
 }
 

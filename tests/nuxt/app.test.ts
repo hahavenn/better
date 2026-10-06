@@ -47,6 +47,7 @@ describe("app", () => {
 
     expect(userLink?.attributes("href")).toContain("/profile");
     expect(userLink?.text()).toContain("tester");
+    expect(userLink?.find(".user_name").text()).toBe("tester");
   });
 
   it("shows the error report control only while logging is enabled", async () => {
