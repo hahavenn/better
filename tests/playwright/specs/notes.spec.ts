@@ -153,6 +153,31 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
     .click();
   await page
     .getByRole("button", {
+      name: "Edit",
+      exact: true,
+    })
+    .click();
+  const noteValueInput = page.getByRole("textbox");
+  await noteValueInput.fill("Edited value");
+  await noteValueInput.press("Enter");
+  await expect(
+    note.getByText("Edited value", {
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  const editedValue = note
+    .getByText("Edited value", {
+      exact: true,
+    })
+    .locator("xpath=ancestor::li[1]");
+  await editedValue
+    .getByRole("button", {
+      name: "Note value actions",
+    })
+    .click();
+  await page
+    .getByRole("button", {
       name: "Delete",
       exact: true,
     })
@@ -167,7 +192,7 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
     })
     .click();
   await expect(
-    note.getByText("Second value", {
+    note.getByText("Edited value", {
       exact: true,
     }),
   ).toHaveCount(0);

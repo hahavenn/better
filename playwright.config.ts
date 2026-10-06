@@ -27,6 +27,13 @@ export default defineConfig({
         viewport: DESKTOP_VIEWPORT,
       },
     },
+    {
+      name: "desktop-dark",
+      use: {
+        colorScheme: "dark",
+        viewport: DESKTOP_VIEWPORT,
+      },
+    },
   ],
   reporter: [
     [

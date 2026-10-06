@@ -50,15 +50,13 @@ Install the Playwright Chromium build once:
 npx playwright install chromium
 ```
 
-Keep the development server running, then run the desktop-light E2E and visual
-tests in another terminal:
+Keep the development server running, then run the desktop light and dark E2E and visual tests in another terminal:
 
 ```
 npm run test:playwright
 ```
 
-The tests reset `dev.db` before every scenario and run sequentially. Update the
-committed Linux visual baselines only after reviewing the image diffs:
+The tests reset `dev.db` before every scenario and run sequentially. Update the committed Linux visual baselines only after reviewing the image diffs:
 
 ```
 npm run test:playwright:update

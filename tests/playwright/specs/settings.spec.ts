@@ -111,6 +111,16 @@ test("persists notes settings and keeps drag mode session-only", async ({
   }
   await capture(page, "workspace-with-persisted-settings.png");
 
+  await openWorkspaceMenu();
+  await page
+    .getByRole("checkbox", {
+      name: "Progress bar",
+    })
+    .click();
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
+
   const note = page
     .getByRole("heading", {
       name: "Settings note",

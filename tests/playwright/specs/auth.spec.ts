@@ -21,6 +21,10 @@ test("registers, opens the profile, and logs out", async ({
   ).toBeVisible();
   await capture(page, "auth-form.png");
 
+  await page.waitForFunction(() => {
+    const nuxtRoot = document.querySelector("#__better");
+    return nuxtRoot !== null && "__vue_app__" in nuxtRoot;
+  });
   await page
     .getByRole("button", {
       name: "Registration",
@@ -82,6 +86,57 @@ test("registers, opens the profile, and logs out", async ({
     })
     .click();
 
+  await expect(page).toHaveURL(HOME_URL_REGEX);
+  await expect(
+    page.getByRole("link", {
+      name: "Go to authentication page",
+    }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("link", {
+      name: "Go to authentication page",
+    })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Log in",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Registration",
+    }),
+  ).toBeVisible();
+
+  await page.getByLabel("Username").fill(username);
+  await page
+    .getByLabel("Password", {
+      exact: true,
+    })
+    .fill("playwright-password");
+  await page
+    .getByRole("form", {
+      name: "Log in",
+    })
+    .getByRole("button", {
+      name: "Log in",
+    })
+    .click();
+
+  await expect(page).toHaveURL(HOME_URL_REGEX);
+  await expect(page.getByText(username)).toBeVisible();
+
+  await page
+    .getByRole("link", {
+      name: "Go to profile page",
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Log out",
+    })
+    .click();
   await expect(page).toHaveURL(HOME_URL_REGEX);
   await expect(
     page.getByRole("link", {
