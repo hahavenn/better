@@ -18,9 +18,11 @@ Do not add dev routes to shared production endpoint constants. Test infrastructu
 
 ## Architecture
 
-Dev endpoints follow the same architecture as other endpoints: validate input, use guards where applicable, call services and repositories for application or database work, return a typed response, and define complete OpenAPI metadata.
+Dev endpoints are isolated development tools and may implement their narrowly scoped operation directly in the handler. They may access the database without a repository and do not need validators, guards, services, or repositories that would exist only to support the dev route. This keeps development plumbing out of production layers.
 
-Development-only status is not an exception to the rule that repositories are the only application layer that accesses the database directly.
+Keep the implementation local to the `.dev.ts` endpoint while it is used only there. If the logic becomes part of production behavior or is reused by production endpoints, move it into the normal layered architecture instead of importing the dev handler.
+
+Dev endpoints still return typed responses and define complete OpenAPI metadata. Validate any accepted input in the handler and map failures to explicit HTTP responses.
 
 ## Response types
 

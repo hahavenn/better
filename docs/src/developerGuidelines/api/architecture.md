@@ -8,11 +8,13 @@ server/api → shared validators → server guards → server services → serve
 
 Do not skip layers merely to shorten an implementation, and never introduce a dependency from a lower layer back to a higher one.
 
+Development-only `.dev.ts` endpoints under `server/api/dev/` are an explicit exception: they may perform a narrowly scoped tooling operation directly, including database access, without creating production layers solely for that route. See [Dev API](./dev.md).
+
 ## Endpoints
 
-Files in `server/api/` define the HTTP boundary. An endpoint reads the request, invokes validation and guards, calls a service, maps the result to an HTTP response, and declares its OpenAPI metadata.
+Files in `server/api/` define the HTTP boundary. A production endpoint reads the request, invokes validation and guards, calls a service, maps the result to an HTTP response, and declares its OpenAPI metadata.
 
-Endpoints do not contain database queries or reusable business logic.
+Production endpoints do not contain database queries or reusable business logic. Development-only handlers follow the exception above.
 
 ## Validators
 
@@ -34,7 +36,7 @@ Type registries that require service behavior also belong in `server/services/`.
 
 ## Repositories
 
-Repositories in `server/repositories/` are the only application layer that accesses the database directly. They contain queries, persistence operations, transactions, and database-error mapping.
+Repositories in `server/repositories/` are the only production application layer that accesses the database directly. They contain queries, persistence operations, transactions, and database-error mapping.
 
 A repository must never import a service or another higher layer. When higher-layer work must run inside a repository transaction, the repository accepts a callback and the service builds and passes that callback.
 

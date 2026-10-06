@@ -18,7 +18,7 @@ import UsersService from "~~/server/services/users/index.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Register user by user credentials and set access&refresh jwt's",
+      "Register a user from submitted credentials and start an authenticated user session",
     requestBody: {
       content: {
         "application/json": {
@@ -40,7 +40,7 @@ defineRouteMeta({
             },
           },
         },
-        description: "User created, access&refresh jwt's was set",
+        description: "User created and authenticated session started",
       },
       409: {
         description: "User with given username already exist",

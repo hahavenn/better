@@ -47,7 +47,7 @@ const config: UserConfig<DefaultTheme.Config> = {
 
   themeConfig: {
     editLink: {
-      pattern: "https://github.com/hahavenn/better/tree/main/docs/:path",
+      pattern: "https://github.com/hahavenn/better/edit/main/docs/:path",
       text: "Edit this page on GitHub",
     },
 

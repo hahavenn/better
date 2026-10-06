@@ -17,7 +17,8 @@ import UsersService from "~~/server/services/users/index.js";
 
 defineRouteMeta({
   openAPI: {
-    description: "Log in user by user credentials and set access&refresh jwt's",
+    description:
+      "Authenticate a user from submitted credentials and start a user session",
     requestBody: {
       content: {
         "application/json": {
@@ -39,7 +40,7 @@ defineRouteMeta({
             },
           },
         },
-        description: "User authorized, access&refresh jwt's was set",
+        description: "User authenticated and session started",
       },
       401: {
         description: "Authorization failed. Invalid password",

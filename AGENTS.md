@@ -30,7 +30,7 @@ npm run biome                # check & fix lint/format (max 5 diagnostics shown)
 npm run biome:full           # check & fix lint/format (full diagnostics shown)
 ```
 
-Project docs (run with `npm run dev`) are available at `http://localhost:3001/docs/`.
+Project docs (run with `npm run dev`) are available through Nuxt at `http://localhost:3000/docs/`. Port `3001` is the internal direct VitePress server used by `docs:dev`.
 
 ## Project Structure
 
@@ -50,7 +50,7 @@ When adding a new top-level directory or materially changing the responsibility 
 
 ## Architecture Rules
 
-- API endpoint flow: `server/api/` → validators (from `shared/validators/`) → guards (`server/guards/`) → services (`server/services/`) → repositories (`server/repositories/`) → db. Repositories are the only place touching the database directly.
+- Production API endpoint flow: `server/api/` → validators (from `shared/validators/`) → guards (`server/guards/`) → services (`server/services/`) → repositories (`server/repositories/`) → db. Repositories are the only production application layer touching the database directly. Development-only `.dev.ts` endpoints under `server/api/dev/` are isolated tooling and may perform narrowly scoped database or application operations directly in the handler; do not create production services or repositories solely to support a dev endpoint.
 - Layer dependencies are strictly one-way: a repository never imports a service (or anything from a higher layer) — `noImportCycles` enforces this. When a repository must run higher-layer work inside its transaction (type-specific preparation, creating related entities through their services, etc.), it accepts an optional `run<Something>Transaction` callback and the service builds and passes it. Type registries that need service logic live in `server/services/`, not `server/repositories/`.
 - Zod schemas live in `shared/schemas/`, thin wrappers using them live in `shared/validators/`.
 - API response shapes are described in `shared/apiResponses/`.
