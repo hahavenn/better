@@ -28,7 +28,7 @@ When adding, removing, renaming or changing a shared CSS token, utility class or
 ## app/components/workspaces/controls/ (type-specific workspace controls)
 
 - `controls/_.ts` — registry mapping workspace type to its controls component (rendered in the workspace header next to the delete button; the same registry pattern as `content/_.ts` and `settings/_.ts`). A type without controls has no entry — `ActiveWorkspace.vue` renders nothing via `<component :is>`
-- `controls/<type>/index.vue` — per-type controls component (e.g. `notes/index.vue` — the "Add note" button toggling the shared content state from `content/<type>/state.ts`)
+- `controls/<type>/index.vue` — per-type controls component (e.g. `notes/index.vue` — the "Add note" button toggling the type-specific UI state from `app/stores/workspaces/values/notes/ui.ts`)
 
 ## app/components/workspaces/more/ (type-specific "more" dropdown options)
 

@@ -48,6 +48,8 @@ Subdirectory guidelines live in nested `AGENTS.md` files: `app/AGENTS.md` (front
 
 When adding a new top-level directory or materially changing the responsibility of an existing architectural directory, update this section and the overview in `docs/src/projectStructure/_.md`. Internal implementation folders do not need their own project-structure documentation page.
 
+When changing behavior, architecture, public contracts or development conventions already described in `docs/src/` or an applicable `AGENTS.md`, update those documents in the same task. Before finishing, check whether the changed area is documented and keep that documentation consistent with the implementation. Do not document incidental implementation details that are not useful as durable project guidance.
+
 ## Architecture Rules
 
 - Production API endpoint flow: `server/api/` → validators (from `shared/validators/`) → guards (`server/guards/`) → services (`server/services/`) → repositories (`server/repositories/`) → db. Repositories are the only production application layer touching the database directly. Development-only `.dev.ts` endpoints under `server/api/dev/` are isolated tooling and may perform narrowly scoped database or application operations directly in the handler; do not create production services or repositories solely to support a dev endpoint.
