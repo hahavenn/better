@@ -8,7 +8,7 @@
     "nuxtrc",
     "ofetch",
     "pdfs",
-    "Vitepress"
+    "VitePress"
   ],
 
   "editor.formatOnSave": false,

@@ -1,15 +1,13 @@
-# Status
+# Status colors
 
-Status colors are used for some visual notification
-
-> Theme styling already defined in source file
-
-Please see -> [app/assets/colors/status.css](https://github.com/hahavenn/better/tree/main/app/assets/colors/status.css)
+Semantic status tokens communicate validation and operation outcomes independently of component palettes. They are defined in [`app/assets/colors/status.css`](https://github.com/hahavenn/better/blob/main/app/assets/colors/status.css).
 
 <<< ../../../../app/assets/colors/status.css
 
-## Snippets
+- `--status-error` indicates an error or invalid state.
+- `--status-warning` indicates a warning that needs attention.
+- `--status-success` indicates a successful result.
 
-Also for working with CSS variables across project - snippets are defined
+Dark values are selected automatically through `prefers-color-scheme`. Use the semantic token matching the meaning of the state; do not substitute a palette color or hardcode a theme-specific value.
 
-Please see -> [.vscode/css_status_colors.code-snippets](https://github.com/hahavenn/better/tree/main/.vscode/css_status_colors.code-snippets)
+VS Code snippets for these tokens are defined in `.vscode/css_status_colors.code-snippets`.

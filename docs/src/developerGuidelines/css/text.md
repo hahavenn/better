@@ -1,28 +1,16 @@
-# Text
+# Typography
 
-This page contains info about working with text with CSS:
+Global typography is initialized by [`app/assets/main.css`](https://github.com/hahavenn/better/blob/main/app/assets/main.css), which applies the system font stack and the default `--s-8` font size and `--s-10` line height. Reusable typography rules are defined in [`app/assets/text/index.css`](https://github.com/hahavenn/better/blob/main/app/assets/text/index.css).
 
-[[toc]]
+## Utility classes
 
-## Default text styles
+| Class | Purpose |
+| ----- | ------- |
+| `text_small` | Smaller supporting text |
+| `text_link` | Underlined link text with a hover color on hover-capable devices |
 
-Default text styles are applied to all elements in [app/app.vue](https://github.com/hahavenn/better/tree/main/app/app.vue)
+Matching snippets are available in `.vscode/text.code-snippets`.
 
-## Classes
+## Headings
 
-For text in this project used these classes:
-
-| class      | description                       |
-| ---------- | --------------------------------- |
-| text_small | Small text to use in page         |
-| text_link  | Link text with interactive styles |
-
-Classes are defined in [app/assets/text/index.css](https://github.com/hahavenn/better/tree/main/app/assets/text/index.css)
-
-## Headers
-
-For headers `<h1>-<h6>` font styles are predefined in [app/assets/text/index.css](https://github.com/hahavenn/better/tree/main/app/assets/text/index.css)
-
-## Snippets
-
-Snippets for working with text are defined in [.vscode/text.code-snippets](https://github.com/hahavenn/better/tree/main/.vscode/text.code-snippets)
+Native `h1` through `h6` elements receive shared font weights, sizes and line heights. Headings `h1` through `h4` use smaller values below `48rem`; use the native heading elements rather than recreating these styles in components.

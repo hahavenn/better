@@ -8,6 +8,10 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
     collapsed: true,
     items: [
       {
+        link: "/global.md",
+        text: "Global styles",
+      },
+      {
         link: "/text.md",
         text: "Text",
       },
@@ -18,6 +22,10 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
       {
         link: "/status.md",
         text: "Status",
+      },
+      {
+        link: "/toast.md",
+        text: "Toast colors",
       },
       {
         link: "/transitions.md",

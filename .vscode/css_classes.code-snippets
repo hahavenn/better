@@ -3,7 +3,7 @@
     "body": [
       "a11y_visible"
     ],
-    "description": "Hides visually content, but keep it accessable for screenreaders",
+    "description": "Visually hides content while keeping it accessible to screen readers",
     "prefix": "a11y_visible",
     "scope": "css,typescript,javascript,html,vue"
   }

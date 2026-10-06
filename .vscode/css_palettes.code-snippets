@@ -1,10 +1,10 @@
 {
-  "--plt-palette-entity-state": {
+  "--plt-palette-role-state": {
     "body": [
-      "--plt-palette-entity-state"
+      "--plt-palette-role-state"
     ],
-    "description": "Main snippet for palettes' CSS variable",
-    "prefix": "--plt-palette-entity-state",
+    "description": "Palette token in the --plt-<palette>-<role>-<state> format",
+    "prefix": "--plt-palette-role-state",
     "scope": "css,typescript,javascript,html,vue"
   }
 }

@@ -1,28 +1,23 @@
 # Transitions
 
-Transitions are defined in [app/assets/transitions/index.css](https://github.com/hahavenn/better/tree/main/app/assets/transitions/index.css)
+Shared transition tokens and page-transition classes are defined in [`app/assets/transitions/index.css`](https://github.com/hahavenn/better/blob/main/app/assets/transitions/index.css).
 
 <<< ../../../../app/assets/transitions/index.css
 
-## Default transition
+## Tokens
 
-Default transition is set to all elements with `*` selector in [app/app.vue](https://github.com/hahavenn/better/tree/main/app/app.vue)
+- `--transition__0` is the general `all 0.15s` transition applied globally by [`app/assets/main.css`](https://github.com/hahavenn/better/blob/main/app/assets/main.css).
+- `--transition__toast` animates toast opacity and movement.
+- `--transition__fade` animates opacity for page navigation.
+
+Use the corresponding shared token instead of repeating its duration and easing. Snippets are defined in `.vscode/transitions.code-snippets`.
 
 ## Page transitions
 
-Page navigation is animated with a fade. `app/app.vue` sets `pageTransition` on
-`<NuxtPage>` (`name: "page"`, `mode: "out-in"`); the `page-*` classes live in
-`app/assets/transitions/index.css`.
+Page navigation uses a fade configured by `app/app.vue` on `<NuxtPage>` with `name: "page"` and `mode: "out-in"`. The outgoing page finishes first, then the incoming page enters. `onBeforeEnter` awaits `finalizePendingLocaleChange()` so `i18n.skipSettingLocaleOnNavigate` does not translate the outgoing page before it disappears.
 
-`mode: "out-in"` is required: the outgoing page fades out first, then the
-incoming one fades in. `onBeforeEnter` awaits `finalizePendingLocaleChange()` —
-with `i18n.skipSettingLocaleOnNavigate` the locale is applied only when the
-transition starts, so the outgoing page is not shown already translated.
+A page must render a single root element because `<Transition>` cannot animate a fragment. A page rooted at `<ClientOnly>`, which renders a fragment, therefore needs an explicit wrapper.
 
-A page must render a single root element — `<Transition>` cannot animate a
-fragment, so a page rooted at `<ClientOnly>` (which renders a fragment) needs an
-explicit wrapper element.
+## Reduced motion
 
-## Snippets
-
-Snippets for transitions defined in [.vscode/transitiions.code-snippets](https://github.com/hahavenn/better/tree/main/.vscode/transitiions.code-snippets)
+The page fade is disabled under `prefers-reduced-motion: reduce`. Any new animation or transition that is not already covered by shared styles must provide an equivalent reduced-motion fallback.
