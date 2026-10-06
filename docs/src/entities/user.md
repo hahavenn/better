@@ -43,12 +43,9 @@ See the [entity schema guide](../developerGuidelines/entitiesSchemas.md) for the
 
 ## Database entity
 
-The Drizzle table is defined in [`server/db/schemas/users.ts`](https://github.com/hahavenn/better/blob/main/server/db/schemas/users.ts). It stores:
+The persisted row is defined by `usersTable`:
 
-- `id` as the primary UUID v4 identifier.
-- `username` as a unique, non-null value.
-- `password` as a non-null password hash.
-- `createdAt` and `updatedAt` as UTC ISO timestamp strings.
+<<< ../../../server/db/schemas/users.ts#usersTable
 
 `DbUser` is inferred from this table with Drizzle's `$inferSelect` in [`server/types/user.ts`](https://github.com/hahavenn/better/blob/main/server/types/user.ts). It is a server-only type used by repositories, services, guards, and test database helpers.
 

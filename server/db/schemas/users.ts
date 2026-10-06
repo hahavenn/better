@@ -2,6 +2,7 @@ import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 import { MAX_USERNAME_LENGTH } from "../../../shared/constants/users.js";
 
+//#region usersTable
 export const usersTable = sqliteTable("users", {
   /**
    * User id in uuid v4 format
@@ -31,3 +32,4 @@ export const usersTable = sqliteTable("users", {
    */
   updatedAt: text().notNull(),
 });
+//#endregion usersTable

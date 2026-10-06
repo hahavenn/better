@@ -8,9 +8,37 @@ const docsEntities: DefaultTheme.SidebarItem[] = [
     text: "User",
   },
   {
+    collapsed: true,
     items: [
       {
-        link: `/${WORKSPACES_PREFIX}/notes.md`,
+        link: `/${WORKSPACES_PREFIX}/schemas.md`,
+        text: "Schemas and data shapes",
+      },
+      {
+        link: `/${WORKSPACES_PREFIX}/lifecycle.md`,
+        text: "Lifecycle",
+      },
+      {
+        link: `/${WORKSPACES_PREFIX}/settings.md`,
+        text: "Settings",
+      },
+      {
+        link: `/${WORKSPACES_PREFIX}/workspaceTypes.md`,
+        text: "Workspace types",
+      },
+      {
+        collapsed: true,
+        items: [
+          {
+            link: `/${WORKSPACES_PREFIX}/notes/note.md`,
+            text: "Note",
+          },
+          {
+            link: `/${WORKSPACES_PREFIX}/notes/noteValue.md`,
+            text: "Note value",
+          },
+        ],
+        link: `/${WORKSPACES_PREFIX}/notes/_.md`,
         text: "Notes",
       },
     ],

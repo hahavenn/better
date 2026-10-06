@@ -4,6 +4,7 @@ import { NOTES_VALUES_TUPLE } from "../../../shared/constants/workspaces/values/
 
 import { notesTable } from "./notes.js";
 
+//#region notesValuesTable
 export const notesValuesTable = sqliteTable("notesValues", {
   /**
    * Note value unique identifier in uuid v4 format
@@ -55,3 +56,4 @@ export const notesValuesTable = sqliteTable("notesValues", {
    */
   updatedAt: text().notNull(),
 });
+//#endregion notesValuesTable
