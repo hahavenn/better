@@ -1,6 +1,6 @@
 import type { DefaultTheme } from "vitepress";
 
-const generators_prefix = "generators";
+const GENERATORS_PREFIX = "generators";
 
 const docsScripts: DefaultTheme.SidebarItem[] = [
   {
@@ -18,31 +18,20 @@ const docsScripts: DefaultTheme.SidebarItem[] = [
     collapsed: true,
     items: [
       {
-        link: `/${generators_prefix}/palettes.md`,
-        text: "palettes",
+        link: `/${GENERATORS_PREFIX}/palettes.md`,
+        text: "Palettes",
       },
       {
-        link: `/${generators_prefix}/icons.md`,
-        text: "icons",
+        link: `/${GENERATORS_PREFIX}/icons.md`,
+        text: "Icons",
       },
       {
-        link: `/${generators_prefix}/sizes.md`,
-        text: "sizes",
+        link: `/${GENERATORS_PREFIX}/sizes.md`,
+        text: "Sizes",
       },
     ],
-    link: `/${generators_prefix}/_.md`,
-    text: `${generators_prefix}`,
-  },
-  {
-    collapsed: true,
-    items: [
-      {
-        link: "/other/statistics.md",
-        text: "statistics",
-      },
-    ],
-    link: "/other/_.md",
-    text: "other",
+    link: `/${GENERATORS_PREFIX}/_.md`,
+    text: "Generators",
   },
 ];
 export default docsScripts;
