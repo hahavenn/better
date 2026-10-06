@@ -6,6 +6,9 @@
       "#imports": [
         "./helpers/imports/__alias.ts"
       ],
+      "~/*": [
+        "../app/*"
+      ],
       "~~/*": [
         "../*"
       ]

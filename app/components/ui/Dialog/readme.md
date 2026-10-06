@@ -14,25 +14,23 @@ Modal dialog primitive: renders an overlay with a dialog window teleported to
 ## Usage
 
 ```html
-<UiDialog v-model="isOpen">
+<UiDialog
+  v-model="isOpen"
+  has-description
+  v-slot="{ descriptionId, titleId }"
+>
   <h2 :id="titleId">Title</h2>
   <p :id="descriptionId">Description</p>
   <UiButton @click="isOpen = false">Close</UiButton>
 </UiDialog>
 ```
 
-```typescript
-import {
-  UiDialogDescriptionIdKey,
-  UiDialogTitleIdKey,
-} from "~/components/ui/Dialog/provideInject";
-
-const titleId = inject(UiDialogTitleIdKey, "");
-const descriptionId = inject(UiDialogDescriptionIdKey, "");
-```
-
-The ids are provided via provide/inject (see [provideInject.ts](./provideInject.ts))
-and are used to wire `aria-labelledby` / `aria-describedby` of the dialog window.
+The default slot exposes `titleId` and `descriptionId`. They are used to wire
+`aria-labelledby` / `aria-describedby` of the dialog window. The ids are also
+available to descendant components via provide/inject (see
+[provideInject.ts](./provideInject.ts)). Set `hasDescription` when the slot
+renders the description immediately; otherwise the dialog detects it after
+opening.
 
 ## Behavior
 
@@ -60,9 +58,8 @@ For prop types please see [types.ts](./types.ts)
 
 ## Slots
 
-- `default` — dialog content; use the provided `titleId` / `descriptionId`
-  (see [provideInject.ts](./provideInject.ts)) to wire `aria-labelledby` /
-  `aria-describedby`
+- `default` — dialog content; exposes `titleId` and `descriptionId` to wire
+  `aria-labelledby` / `aria-describedby`
 
 ## Loading state
 

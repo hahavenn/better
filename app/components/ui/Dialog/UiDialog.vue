@@ -16,11 +16,14 @@
           tabindex="-1"
           ref="dialogRef"
           :aria-busy="props.isLoading ? 'true' : undefined"
-          :aria-describedby="hasDescription ? descriptionId : undefined"
+          :aria-describedby="props.hasDescription || hasDescription ? descriptionId : undefined"
           :aria-labelledby="titleId"
           :role="props.role"
         >
-          <slot />
+          <slot
+            :description-id="descriptionId"
+            :title-id="titleId"
+          />
         </div>
       </div>
     </UiTransitionFade>

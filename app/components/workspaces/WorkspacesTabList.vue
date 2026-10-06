@@ -356,22 +356,28 @@ const workspacesOptions = computed<UiSelectOption[]>(() =>
     name: w.name ?? t("workspaces.untitled"),
   })),
 );
-watch(activeWorkspace, (a) => {
-  if (a === null) {
-    activeWorkspaceModel.value = null;
-    return;
-  }
+watch(
+  activeWorkspace,
+  (a) => {
+    if (a === null) {
+      activeWorkspaceModel.value = null;
+      return;
+    }
 
-  if (a?.id === activeWorkspaceModel.value?.id) {
-    return;
-  }
+    if (a?.id === activeWorkspaceModel.value?.id) {
+      return;
+    }
 
-  activeWorkspaceModel.value = {
-    id: a.id,
-    icon: a.baseSettings.pinned ? "keep" : undefined,
-    name: a.name ?? t("workspaces.untitled"),
-  };
-});
+    activeWorkspaceModel.value = {
+      id: a.id,
+      icon: a.baseSettings.pinned ? "keep" : undefined,
+      name: a.name ?? t("workspaces.untitled"),
+    };
+  },
+  {
+    immediate: true,
+  },
+);
 watch(activeWorkspaceModel, (a) => {
   if (!a || a.id === activeWorkspace.value?.id) {
     return;

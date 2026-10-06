@@ -1,0 +1,183 @@
+import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { flushPromises } from "@vue/test-utils";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import useNotesContentState from "~/components/workspaces/content/notes/state.js";
+
+import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
+import NotesContent from "~/components/workspaces/content/notes/index.vue";
+import Note from "~/components/workspaces/content/notes/Note.vue";
+import NotePlaceholder from "~/components/workspaces/content/notes/NotePlaceholder.vue";
+
+const mocks = vi.hoisted(() => ({
+  activeWorkspace: {
+    value: {
+      id: "workspace-id",
+    },
+  },
+  create: vi.fn(),
+  fetchFull: vi.fn(),
+  fullWorkspace: {
+    value: {
+      settings: {
+        defaultExpanded: true,
+        deleteWithoutConfirm: false,
+        progressBar: true,
+      },
+      values: [
+        {
+          afterId: null,
+          canBeComplete: true,
+          createdAt: "2026-01-01T00:00:00.000Z",
+          id: "first-note",
+          name: "First",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+          values: [
+            {
+              complete: true,
+              createdAt: "2026-01-01T00:00:00.000Z",
+              id: "value-1",
+              noteId: "first-note",
+              type: "text",
+              updatedAt: "2026-01-01T00:00:00.000Z",
+              value: "Done",
+            },
+            {
+              complete: false,
+              createdAt: "2026-01-01T00:00:00.000Z",
+              id: "value-2",
+              noteId: "first-note",
+              type: "text",
+              updatedAt: "2026-01-01T00:00:00.000Z",
+              value: "Pending",
+            },
+          ],
+          workspaceId: "workspace-id",
+        },
+      ],
+    },
+  },
+  track: vi.fn(async (operation: () => unknown) => operation()),
+  update: vi.fn(),
+}));
+
+vi.mock("~/stores/workspaces/index.ts", () => ({
+  default: () => ({
+    fetchFull: mocks.fetchFull,
+  }),
+}));
+vi.mock("~/stores/workspaces/values/notes/index.ts", () => ({
+  default: () => ({
+    create: mocks.create,
+    update: mocks.update,
+  }),
+}));
+vi.mock("~/composables/useActiveWorkspace.js", () => ({
+  default: () => mocks.activeWorkspace,
+}));
+vi.mock("~/composables/useContainerLoading.ts", () => ({
+  default: () => ({
+    track: mocks.track,
+  }),
+}));
+vi.mock("~/composables/useNotesFullWorkspace.js", () => ({
+  default: () => mocks.fullWorkspace,
+}));
+vi.mock("~/composables/useNotesDragAndDrop.js", async () => {
+  const { computed, shallowRef } = await import("vue");
+
+  return {
+    default: ({
+      notes,
+    }: {
+      notes: {
+        value: unknown[];
+      };
+    }) => ({
+      displayNotes: computed(() => notes.value),
+      draggedNoteId: shallowRef(null),
+      moveNote: vi.fn(),
+      onDragend: vi.fn(),
+      onDragstart: vi.fn(),
+      onListDragover: vi.fn(),
+      onListDrop: vi.fn(),
+      onNoteDragover: vi.fn(),
+    }),
+  };
+});
+
+describe("NotesContent", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.fetchFull.mockResolvedValue({
+      ok: true,
+    });
+    mocks.update.mockResolvedValue({
+      ok: true,
+    });
+    mocks.create.mockResolvedValue({
+      data: {
+        success: [
+          {
+            id: "created-note",
+          },
+        ],
+      },
+      ok: true,
+    });
+    useNotesContentState().isNoteAdding.value = false;
+    useNotesContentState().isNoteDragging.value = false;
+  });
+
+  it("loads the full workspace in the background on mount", async () => {
+    await mountSuspended(NotesContent);
+    await flushPromises();
+
+    expect(mocks.track).toHaveBeenCalledWith(expect.any(Function), {
+      blocking: false,
+    });
+    expect(mocks.fetchFull).toHaveBeenCalledWith("workspace-id", {
+      onError: {
+        messageKey: "errors.load_failed",
+        type: "error",
+      },
+    });
+  });
+
+  it("renders notes and progress over completable values", async () => {
+    const wrapper = await mountSuspended(NotesContent);
+    const progress = wrapper.findComponent(ProgressBar);
+
+    expect(wrapper.findAllComponents(Note)).toHaveLength(1);
+    expect(progress.props("completed")).toBe(1);
+    expect(progress.props("total")).toBe(2);
+  });
+
+  it("creates a note at the list head and relinks the former first note", async () => {
+    useNotesContentState().isNoteAdding.value = true;
+    const wrapper = await mountSuspended(NotesContent);
+
+    wrapper.findComponent(NotePlaceholder).vm.$emit("create", "New note");
+    await flushPromises();
+
+    expect(mocks.create).toHaveBeenCalledWith("workspace-id", [
+      expect.objectContaining({
+        afterId: null,
+        canBeComplete: true,
+        name: "New note",
+        workspaceId: "workspace-id",
+      }),
+    ]);
+    expect(mocks.update).toHaveBeenCalledWith(
+      "workspace-id",
+      "first-note",
+      {
+        afterId: "created-note",
+      },
+      {
+        onError: "silent",
+      },
+    );
+    expect(useNotesContentState().isNoteAdding.value).toBe(false);
+  });
+});

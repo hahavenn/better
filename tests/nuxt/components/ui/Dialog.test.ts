@@ -1,0 +1,166 @@
+import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { afterEach, describe, expect, it } from "vitest";
+import { nextTick } from "vue";
+
+import UiDialog from "~/components/ui/Dialog/UiDialog.vue";
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("UiDialog", () => {
+  it("renders an accessible modal with its content", async () => {
+    const wrapper = await mountSuspended(UiDialog, {
+      props: {
+        modelValue: true,
+      },
+      slots: {
+        default: '<h2 id="dialog-title">Settings</h2>',
+      },
+    });
+    const dialog = document.body.querySelector<HTMLElement>(".dialog");
+
+    expect(dialog?.getAttribute("role")).toBe("dialog");
+    expect(dialog?.getAttribute("aria-modal")).toBe("true");
+    expect(dialog?.textContent).toContain("Settings");
+
+    wrapper.unmount();
+  });
+
+  it("closes from the overlay and emits cancel", async () => {
+    const wrapper = await mountSuspended(UiDialog, {
+      props: {
+        modelValue: true,
+      },
+    });
+
+    document.body.querySelector<HTMLElement>(".ui_dialog")?.dispatchEvent(
+      new MouseEvent("click", {
+        bubbles: true,
+      }),
+    );
+    await nextTick();
+
+    expect(wrapper.emitted("update:modelValue")).toEqual([
+      [
+        false,
+      ],
+    ]);
+    expect(wrapper.emitted("cancel")).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it("closes on Escape", async () => {
+    const wrapper = await mountSuspended(UiDialog, {
+      props: {
+        modelValue: true,
+      },
+    });
+
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "Escape",
+      }),
+    );
+    await nextTick();
+
+    expect(wrapper.emitted("update:modelValue")).toEqual([
+      [
+        false,
+      ],
+    ]);
+    expect(wrapper.emitted("cancel")).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it("blocks closing and exposes busy state while loading", async () => {
+    const wrapper = await mountSuspended(UiDialog, {
+      props: {
+        isLoading: true,
+        modelValue: true,
+      },
+    });
+    const dialog = document.body.querySelector<HTMLElement>(".dialog");
+
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "Escape",
+      }),
+    );
+    document.body.querySelector<HTMLElement>(".ui_dialog")?.dispatchEvent(
+      new MouseEvent("click", {
+        bubbles: true,
+      }),
+    );
+    await nextTick();
+
+    expect(dialog?.getAttribute("aria-busy")).toBe("true");
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    expect(wrapper.emitted("cancel")).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it("moves focus inside and restores it after closing", async () => {
+    const opener = document.createElement("button");
+    document.body.append(opener);
+    opener.focus();
+
+    const wrapper = await mountSuspended(UiDialog, {
+      props: {
+        modelValue: false,
+      },
+      slots: {
+        default: '<button id="dialog-action">Action</button>',
+      },
+    });
+
+    await wrapper.setProps({
+      modelValue: true,
+    });
+    await nextTick();
+    expect(document.activeElement?.id).toBe("dialog-action");
+
+    await wrapper.setProps({
+      modelValue: false,
+    });
+    await nextTick();
+    expect(document.activeElement).toBe(opener);
+    wrapper.unmount();
+  });
+
+  it("traps focus between its first and last controls", async () => {
+    const wrapper = await mountSuspended(UiDialog, {
+      props: {
+        modelValue: true,
+      },
+      slots: {
+        default:
+          '<button id="first-action">First</button><button id="last-action">Last</button>',
+      },
+    });
+    const first = document.getElementById("first-action");
+    const last = document.getElementById("last-action");
+
+    last?.focus();
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "Tab",
+      }),
+    );
+    expect(document.activeElement).toBe(first);
+
+    first?.focus();
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "Tab",
+        shiftKey: true,
+      }),
+    );
+    expect(document.activeElement).toBe(last);
+    wrapper.unmount();
+  });
+});

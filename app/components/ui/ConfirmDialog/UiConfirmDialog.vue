@@ -1,42 +1,45 @@
 <template>
   <UiDialog
     v-model="model"
+    :has-description="Boolean(props.description)"
     :is-loading="props.isLoading"
     :role="props.role"
     @cancel="emit('cancel')"
   >
-    <h2 :id="titleId">{{ props.title }}</h2>
+    <template #default="{ descriptionId, titleId }">
+      <h2 :id="titleId">{{ props.title }}</h2>
 
-    <p
-      v-if="props.description"
-      :id="descriptionId"
-    >
-      {{ props.description }}
-    </p>
-
-    <div class="actions">
-      <!-- Cancel button goes first: it receives focus when the dialog opens -->
-      <UiButton
-        style="width: auto"
-        ref="cancelBtnRef"
-        :disabled="props.isLoading"
-        @click="onCancel"
-        @keydown="onButtonKeydown($event, 'cancel')"
+      <p
+        v-if="props.description"
+        :id="descriptionId"
       >
-        {{ props.cancelLabel }}
-      </UiButton>
+        {{ props.description }}
+      </p>
 
-      <UiButton
-        style="width: auto"
-        ref="confirmBtnRef"
-        :is-loading="props.isLoading"
-        :palette="props.type === 'danger' ? 'red' : 'green'"
-        @click="emit('confirm')"
-        @keydown="onButtonKeydown($event, 'confirm')"
-      >
-        {{ props.confirmLabel }}
-      </UiButton>
-    </div>
+      <div class="actions">
+        <!-- Cancel button goes first: it receives focus when the dialog opens -->
+        <UiButton
+          style="width: auto"
+          ref="cancelBtnRef"
+          :disabled="props.isLoading"
+          @click="onCancel"
+          @keydown="onButtonKeydown($event, 'cancel')"
+        >
+          {{ props.cancelLabel }}
+        </UiButton>
+
+        <UiButton
+          style="width: auto"
+          ref="confirmBtnRef"
+          :is-loading="props.isLoading"
+          :palette="props.type === 'danger' ? 'red' : 'green'"
+          @click="emit('confirm')"
+          @keydown="onButtonKeydown($event, 'confirm')"
+        >
+          {{ props.confirmLabel }}
+        </UiButton>
+      </div>
+    </template>
   </UiDialog>
 </template>
 
@@ -44,14 +47,9 @@
   lang="ts"
   setup
 >
-import { inject, useTemplateRef } from "vue";
+import { useTemplateRef } from "vue";
 
 import type { UiConfirmDialogProps } from "./types";
-
-import {
-  UiDialogDescriptionIdKey,
-  UiDialogTitleIdKey,
-} from "~/components/ui/Dialog/provideInject.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiDialog from "~/components/ui/Dialog/UiDialog.vue";
@@ -69,10 +67,6 @@ const emit = defineEmits<{
 const model = defineModel<boolean>({
   required: true,
 });
-
-const titleId = inject(UiDialogTitleIdKey, "");
-
-const descriptionId = inject(UiDialogDescriptionIdKey, "");
 
 const cancelBtnRef =
   useTemplateRef<InstanceType<typeof UiButton>>("cancelBtnRef");

@@ -18,10 +18,14 @@ Guidelines for AI coding agents working in this repository.
 > Agents **do have terminal access** in this project. Run any command from the list below yourself (dev, build, tests, lint/format, etc.) — do not ask the user to run commands instead.
 
 ```bash
-npm run test                 # run all vitest projects
+npm run test                 # run all Vitest projects, then Playwright
 npm run test:project:api     # run only "api" test project
+npm run test:project:nuxt    # run only "nuxt" component test project
 npm run test:project:unit    # run only "unit" test project
 npm run test:debug           # run tests without timeout
+npm run test:playwright      # run Playwright E2E and visual tests
+npm run test:playwright:ui   # open Playwright UI mode
+npm run test:playwright:update # update visual snapshots after reviewing diffs
 npm run biome                # check & fix lint/format (max 5 diagnostics shown)
 npm run biome:full           # check & fix lint/format (full diagnostics shown)
 ```
@@ -33,7 +37,7 @@ Project docs (run with `npm run dev`) are available at `http://localhost:3001/do
 - `app/` — frontend: `components/`, `pages/`, `composables/`, `stores/`, `constants/`, `utils/`, `assets/` (see `app/AGENTS.md`)
 - `server/` — Nitro backend: `api/`, `guards/`, `services/`, `repositories/`, `db/` (Drizzle schemas in `db/schemas/`), `constants/`, `types/`, `utils/` (see `server/AGENTS.md`)
 - `shared/` — code shared between client and server: `schemas/` (Zod), `validators/`, `types/`, `constants/`, `helpers/`, `apiResponses/`
-- `tests/` — Vitest tests (see `tests/AGENTS.md`)
+- `tests/` — Vitest tests plus Playwright E2E/visual tests in `tests/playwright/` (see `tests/AGENTS.md`)
 - `scripts/` — dev/generator scripts
 - `docs/` — VitePress documentation
 - `i18n/` — locale files (`en.json` is the default/fallback locale). New UI strings must be added to **every** locale file in this folder, not just `en`
@@ -73,6 +77,8 @@ When a type is needed by the client in any way, it belongs in `shared/types/` �
 Formatting/linting is enforced by **Biome** (`biome.json`) — it is the single source of truth for style rules. Agents run `npm run biome` themselves and fix the reported lint/format errors.
 
 Code comments are written in **English** (regardless of the conversation language).
+
+Markdown prose is written as one logical line per paragraph or list item. Do not manually wrap or truncate Markdown lines to a maximum width; preserve the surrounding file's unwrapped style.
 
 ### JSDoc
 

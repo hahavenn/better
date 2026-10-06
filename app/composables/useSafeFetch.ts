@@ -4,59 +4,11 @@ import type {
   SafeFetchOnError,
   SafeFetchResult,
 } from "~/types/fetch/safeFetch.js";
-import type { ToastType } from "~/types/toast/toast.js";
 
-import errorMessageKey from "~/utils/errors/errorMessageKey.js";
+import resolveErrorToast from "~/utils/fetch/resolveErrorToast.js";
 import safeFetch from "~/utils/fetch/safeFetch.js";
 
 import useToast from "~/composables/useToast.ts";
-
-/**
- * i18n key of the message shown when a background refresh fails after a
- * successful action (the `warning` reaction)
- */
-const REFRESH_FAILED_MESSAGE_KEY = "errors.refresh_failed";
-
-/**
- * Resolve the toast to show for a failed request
- *
- * @description
- * The default reaction (no option) is an `error` toast whose message is
- * resolved from the HTTP status. `silent` shows nothing, `warning` reports a
- * failed background refresh, an object overrides the type and the message
- *
- * @param onError - Error reaction passed by the caller
- * @param code - Numeric HTTP status of the failed request
- *
- * @return Toast content to show, or `null` when nothing should be shown
- */
-function __resolveToast(
-  onError: SafeFetchOnError | undefined,
-  code: number,
-): {
-  messageKey: string;
-  type: ToastType;
-} | null {
-  if (onError === "silent") {
-    return null;
-  }
-
-  if (onError === "warning") {
-    return {
-      messageKey: REFRESH_FAILED_MESSAGE_KEY,
-      type: "warning",
-    };
-  }
-
-  if (onError) {
-    return onError;
-  }
-
-  return {
-    messageKey: errorMessageKey(code),
-    type: "error",
-  };
-}
 
 /**
  * `safeFetch` wrapper that reports request failures through a toast
@@ -95,7 +47,10 @@ export default function (): <Data = undefined>(
     const result = await safeFetch<Data>(url, fetchOptions);
 
     if (!result.ok) {
-      const toastContent = __resolveToast(options?.onError, result.error.code);
+      const toastContent = resolveErrorToast(
+        options?.onError,
+        result.error.code,
+      );
 
       // Toasts live only in the browser — never enqueue one during SSR
       if (toastContent && import.meta.client) {

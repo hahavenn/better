@@ -32,3 +32,24 @@ complement the root `AGENTS.md` and `app/AGENTS.md` files.
   exposed methods agree.
 - When renaming or removing public API, update all component usages and README
   examples in the same task.
+
+## Component testing
+
+- Every UI component must have Nuxt component tests in
+  `tests/nuxt/components/ui/` covering its public observable behavior. Add
+  tests for a new component in the same task; update existing tests whenever
+  its public behavior changes.
+- Cover the applicable parts of the component contract: props and defaults,
+  models, emitted events, slots and slot props, exposed methods, loading /
+  disabled / validation states, keyboard interaction, focus management,
+  accessibility roles and attributes, Teleport behavior, and provide/inject
+  or Pinia integration.
+- Test representative variants when several variants share the same logic;
+  do not duplicate equivalent scenarios solely to increase coverage numbers.
+- Assert behavior visible to a consumer. Do not couple tests to Vue internals,
+  incidental DOM structure or scoped CSS implementation, and do not use large
+  snapshots as a substitute for focused assertions.
+- Behavior that requires real layout, computed CSS, browser navigation or
+  another browser-only capability belongs in Playwright tests rather than a
+  happy-dom approximation.
+- Every UI bug fix must include a regression test that fails without the fix.

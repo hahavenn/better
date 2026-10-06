@@ -1,11 +1,8 @@
 /** Return document font-size in pixels */
 export default function () {
-  return document
-    ? Number.parseFloat(
-        getComputedStyle(document.documentElement).fontSize.replaceAll(
-          /[^0-9]/g,
-          "",
-        ),
-      )
-    : 16;
+  if (typeof document === "undefined") {
+    return 16;
+  }
+
+  return Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
 }
