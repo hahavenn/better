@@ -32,7 +32,7 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
         text: "Localization",
       },
     ],
-    link: `/${docsDeveloperGuidelinesBase}/frontend/_.md`,
+    link: "_.md",
     text: "Frontend",
   },
   {
@@ -111,7 +111,7 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
         text: "/api/dev",
       },
     ],
-    link: `/${docsDeveloperGuidelinesBase}/api/_.md`,
+    link: "_.md",
     text: "API",
   },
   {
