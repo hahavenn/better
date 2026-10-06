@@ -37,11 +37,11 @@ The content root provides two descendant contexts:
 
 This avoids threading interaction APIs through every component while keeping ownership in the content root.
 
-## Local UI state
+## Notes UI store
 
-`useNotesContentState()` shares `isNoteAdding` and `isNoteDragging` between the content, controls, and more-options component branches. They are siblings under `ActiveWorkspace.vue`, so descendant provide/inject cannot connect all three.
+`useNotesUiStore` owns `isNoteAdding` and `isNoteDragging`, which are shared by the content, controls, more-options, and note-card component branches. They are siblings under the generic `ActiveWorkspace.vue`, so descendant provide/inject cannot connect all consumers without making the common shell aware of Notes.
 
-This module-level state is intentionally limited to session UI modes and is reset whenever the active workspace changes. Server data and durable domain state remain in Pinia. See [Frontend state](../../../developerGuidelines/frontend/state.md) for the general rule and this exception.
+The store contains only temporary UI modes, remains separate from the stores that perform Note and NoteValue API operations, and resets both flags whenever the active workspace changes. See [Frontend state](../../../developerGuidelines/frontend/state.md) for the ownership rules that distinguish local refs, composables, provide/inject, and Pinia.
 
 ## Progress and expansion
 

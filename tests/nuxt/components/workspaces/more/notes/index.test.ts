@@ -2,7 +2,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import useNotesContentState from "~/components/workspaces/content/notes/state.js";
+import useNotesUiStore from "~/stores/workspaces/values/notes/ui.js";
 
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import NotesMore from "~/components/workspaces/more/notes/index.vue";
@@ -63,7 +63,7 @@ describe("NotesMore", () => {
       ok: true,
     });
     mocks.isDesktop.value = true;
-    useNotesContentState().isNoteDragging.value = false;
+    useNotesUiStore().isNoteDragging = false;
   });
 
   it("persists only the toggled setting and refreshes the workspace", async () => {
@@ -106,7 +106,7 @@ describe("NotesMore", () => {
       ?.vm.$emit("update:modelValue", true);
     await wrapper.vm.$nextTick();
 
-    expect(useNotesContentState().isNoteDragging.value).toBe(true);
+    expect(useNotesUiStore().isNoteDragging).toBe(true);
     expect(mocks.update).not.toHaveBeenCalled();
   });
 });

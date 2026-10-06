@@ -24,13 +24,14 @@
   lang="ts"
   setup
 >
+import { storeToRefs } from "pinia";
 import { useI18n } from "#imports";
 
 import { ADD_NOTE_CONTROL_ID } from "~/constants/workspaces/domIds.js";
 
-import useBreakpoints from "~/composables/useBreakpoints.ts";
+import useNotesUiStore from "~/stores/workspaces/values/notes/ui.ts";
 
-import useNotesContentState from "../../content/notes/state.js";
+import useBreakpoints from "~/composables/useBreakpoints.ts";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 
@@ -40,7 +41,7 @@ const { t } = useI18n({
 
 const { isMobile, isDesktop } = useBreakpoints();
 
-const { isNoteAdding } = useNotesContentState();
+const { isNoteAdding } = storeToRefs(useNotesUiStore());
 
 /**
  * Toggle the new-note placeholder mode

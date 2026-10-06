@@ -52,10 +52,12 @@
   lang="ts"
   setup
 >
+import { storeToRefs } from "pinia";
 import {
   computed,
   nextTick,
   onMounted,
+  onUnmounted,
   provide,
   shallowRef,
   useTemplateRef,
@@ -72,6 +74,7 @@ import NotesHelper from "~~/shared/helpers/workspaces/values/notes/index.js";
 
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
+import useNotesUiStore from "~/stores/workspaces/values/notes/ui.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
@@ -79,7 +82,6 @@ import useNotesDragAndDrop from "~/composables/useNotesDragAndDrop.js";
 import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
 
 import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
-import useNotesContentState from "./state.js";
 
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
 import Note from "./Note.vue";
@@ -94,7 +96,8 @@ const notesStore = useNotesStore();
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
 
-const { isNoteAdding, isNoteDragging } = useNotesContentState();
+const notesUiStore = useNotesUiStore();
+const { isNoteAdding } = storeToRefs(notesUiStore);
 
 const notesHeadingId = computed(() => `notes_${activeWorkspace.value?.id}`);
 
@@ -199,13 +202,13 @@ async function normalizeNotesOrder() {
 }
 
 onMounted(load);
+onUnmounted(notesUiStore.reset);
 watch(
   () => activeWorkspace.value?.id,
   () => {
     // The "add note" and "drag" modes belong to the previous workspace —
     // reset them
-    isNoteAdding.value = false;
-    isNoteDragging.value = false;
+    notesUiStore.reset();
     load();
   },
 );

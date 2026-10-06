@@ -1,13 +1,13 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import useNotesContentState from "~/components/workspaces/content/notes/state.js";
+import useNotesUiStore from "~/stores/workspaces/values/notes/ui.js";
 
 import NotePlaceholder from "~/components/workspaces/content/notes/NotePlaceholder.vue";
 
 describe("NotePlaceholder", () => {
   beforeEach(() => {
-    useNotesContentState().isNoteAdding.value = true;
+    useNotesUiStore().isNoteAdding = true;
   });
 
   afterEach(() => {
@@ -44,7 +44,7 @@ describe("NotePlaceholder", () => {
       relatedTarget: null,
     });
 
-    expect(useNotesContentState().isNoteAdding.value).toBe(false);
+    expect(useNotesUiStore().isNoteAdding).toBe(false);
   });
 
   it("keeps add mode while loading", async () => {
@@ -58,6 +58,6 @@ describe("NotePlaceholder", () => {
       relatedTarget: null,
     });
 
-    expect(useNotesContentState().isNoteAdding.value).toBe(true);
+    expect(useNotesUiStore().isNoteAdding).toBe(true);
   });
 });
