@@ -6,9 +6,6 @@ import docsDeveloperGuidelines, {
   docsDeveloperGuidelinesBase,
 } from "../src/developerGuidelines/_";
 import docsEntities from "../src/entities/_";
-import docsProjectStructure, {
-  docsProjectStructureBase,
-} from "../src/projectStructure/_";
 import docsScripts from "../src/scripts/_";
 import docsTesting from "../src/testing/_";
 
@@ -87,10 +84,7 @@ const config: UserConfig<DefaultTheme.Config> = {
 
     sidebar: [
       {
-        base: `/${docsProjectStructureBase}`,
-        collapsed: true,
-        items: docsProjectStructure,
-        link: "/_.md",
+        link: "/projectStructure/_.md",
         text: "Project structure",
       },
       {

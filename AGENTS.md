@@ -46,7 +46,7 @@ Project docs (run with `npm run dev`) are available at `http://localhost:3001/do
 
 Subdirectory guidelines live in nested `AGENTS.md` files: `app/AGENTS.md` (frontend), `server/AGENTS.md` (backend), `tests/AGENTS.md` (testing). Read the one for the area you work in, in addition to this file.
 
-When adding any new folder that groups related functionality — whether in `app/`, `server/`, `shared/` or elsewhere — update this section (and `docs/src/projectStructure/` docs) accordingly.
+When adding a new top-level directory or materially changing the responsibility of an existing architectural directory, update this section and the overview in `docs/src/projectStructure/_.md`. Internal implementation folders do not need their own project-structure documentation page.
 
 ## Architecture Rules
 
