@@ -119,11 +119,11 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
   await capture(page, "workspace-with-completed-note.png");
 
   await page.reload();
-  note = page
-    .getByRole("heading", {
-      name: "Renamed note",
-    })
-    .locator("xpath=ancestor::li[1]");
+  const reloadedNoteHeading = page.getByRole("heading", {
+    name: "Renamed note",
+  });
+  await expect(reloadedNoteHeading).toBeVisible();
+  note = reloadedNoteHeading.locator("xpath=ancestor::li[1]");
   const expand = note.getByRole("button", {
     name: "Expand note values",
   });

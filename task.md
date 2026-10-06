@@ -1,6 +1,6 @@
 # План Playwright E2E и Visual Regression для Better
 
-> Текущий реализуемый этап ограничен проектами `desktop-light` и `desktop-dark`. Проекты для tablet и mobile отложены до отдельного продолжения работы.
+> Реализуемый этап включает проекты desktop, tablet и mobile в светлой и тёмной темах.
 
 ## Объём работ
 

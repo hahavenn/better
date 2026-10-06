@@ -50,7 +50,7 @@ Install the Playwright Chromium build once:
 npx playwright install chromium
 ```
 
-Keep the development server running, then run the desktop light and dark E2E and visual tests in another terminal:
+Keep the development server running, then run the desktop, tablet, and mobile light and dark E2E and visual tests in another terminal:
 
 ```
 npm run test:playwright

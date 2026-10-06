@@ -7,6 +7,14 @@ const DESKTOP_VIEWPORT = {
   height: 900,
   width: 1440,
 } as const;
+const TABLET_VIEWPORT = {
+  height: 1024,
+  width: 768,
+} as const;
+const MOBILE_VIEWPORT = {
+  height: 844,
+  width: 390,
+} as const;
 
 export default defineConfig({
   expect: {
@@ -32,6 +40,34 @@ export default defineConfig({
       use: {
         colorScheme: "dark",
         viewport: DESKTOP_VIEWPORT,
+      },
+    },
+    {
+      name: "tablet-light",
+      use: {
+        colorScheme: "light",
+        viewport: TABLET_VIEWPORT,
+      },
+    },
+    {
+      name: "tablet-dark",
+      use: {
+        colorScheme: "dark",
+        viewport: TABLET_VIEWPORT,
+      },
+    },
+    {
+      name: "mobile-light",
+      use: {
+        colorScheme: "light",
+        viewport: MOBILE_VIEWPORT,
+      },
+    },
+    {
+      name: "mobile-dark",
+      use: {
+        colorScheme: "dark",
+        viewport: MOBILE_VIEWPORT,
       },
     },
   ],
