@@ -1,6 +1,8 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import LINKS from "~/constants/app/links.js";
+
 import useActionLoggerStore from "~/stores/actionLogger/index.js";
 
 import App from "~/app.vue";
@@ -82,7 +84,7 @@ describe("app", () => {
     user.value = null;
     const wrapper = await mountSuspended(App);
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
-    const userLink = wrapper.get(".menu_link");
+    const userLink = wrapper.get(".user_link");
 
     expect(userLink.attributes("href")).toContain("/auth");
     expect(wrapper.findComponent(UiToastHost).exists()).toBe(true);
@@ -92,6 +94,45 @@ describe("app", () => {
     expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
   });
 
+  it("links to documentation from mobile and desktop header controls", async () => {
+    const wrapper = await mountSuspended(App);
+    await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
+    const mobileDocumentationLink = wrapper.get(
+      '.dropdown_panel [data-action-log="documentation.open"]',
+    );
+
+    expect(mobileDocumentationLink.attributes("href")).toBe(
+      LINKS.DOCUMENTATION,
+    );
+    expect(mobileDocumentationLink.attributes("rel")).toBe(
+      "noopener noreferrer",
+    );
+    expect(mobileDocumentationLink.attributes("target")).toBe("_blank");
+    expect(mobileDocumentationLink.text()).toContain("Documentation");
+    expect(mobileDocumentationLink.findComponent(UiIcon).props("icon")).toBe(
+      "link",
+    );
+
+    isDesktop.value = true;
+    isMobile.value = false;
+    await wrapper.vm.$nextTick();
+
+    const desktopDocumentationLink = wrapper.get(
+      '.desktop_controls [data-action-log="documentation.open"]',
+    );
+
+    expect(desktopDocumentationLink.attributes("href")).toBe(
+      LINKS.DOCUMENTATION,
+    );
+    expect(desktopDocumentationLink.attributes("rel")).toBe(
+      "noopener noreferrer",
+    );
+    expect(desktopDocumentationLink.attributes("target")).toBe("_blank");
+    expect(desktopDocumentationLink.findComponent(UiIcon).props("icon")).toBe(
+      "link",
+    );
+  });
+
   it("links an authenticated user to their profile", async () => {
     user.value = {
       id: "user-id",
@@ -99,7 +140,7 @@ describe("app", () => {
     };
     const wrapper = await mountSuspended(App);
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
-    const userLink = wrapper.get(".menu_link");
+    const userLink = wrapper.get(".user_link");
 
     expect(userLink.attributes("href")).toContain("/profile");
     expect(userLink.text()).toContain("tester");

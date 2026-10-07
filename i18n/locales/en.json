@@ -13,6 +13,11 @@
     "not_selected": "Not selected"
   },
 
+  "documentation": {
+    "_": "Documentation",
+    "go_to": "Go to documentation"
+  },
+
   "auth": {
     "action_options": "Authenticate action options",
     "errors": {
