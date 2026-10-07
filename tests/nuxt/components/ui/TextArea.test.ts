@@ -13,6 +13,7 @@ describe("UiTextArea", () => {
         maxLength: 4000,
         modelValue: "Text",
         placeholder: "Enter a description",
+        rows: 5,
         spellcheck: true,
       },
     });
@@ -24,9 +25,19 @@ describe("UiTextArea", () => {
     expect(wrapper.get("label").classes()).not.toContain("a11y_visible");
     expect(textarea.attributes("placeholder")).toBe("Enter a description");
     expect(textarea.attributes("maxlength")).toBe("4000");
-    expect(textarea.attributes("rows")).toBe("2");
+    expect(textarea.attributes("rows")).toBe("5");
     expect(textarea.attributes("spellcheck")).toBe("true");
     expect(textarea.attributes()).toHaveProperty("disabled");
+  });
+
+  it("renders two rows by default", async () => {
+    const wrapper = await mountSuspended(UiTextArea, {
+      props: {
+        modelValue: "Text",
+      },
+    });
+
+    expect(wrapper.get("textarea").attributes("rows")).toBe("2");
   });
 
   it("updates the model from native input", async () => {

@@ -30,6 +30,7 @@ describe("ErrorReportForm", () => {
 
     const textarea = wrapper.get("textarea");
     expect(textarea.attributes("aria-label")).not.toBe("");
+    expect(textarea.attributes("rows")).toBe("5");
 
     await textarea.setValue("Something went wrong");
     await wrapper.get("form").trigger("submit");
@@ -55,6 +56,9 @@ describe("ErrorReportForm", () => {
       type: "success",
     });
     expect(wrapper.emitted("success")).toHaveLength(1);
+    expect(wrapper.emitted("update:modelValue")).toContainEqual([
+      "",
+    ]);
   });
 
   it("keeps the description available after a failed request", async () => {

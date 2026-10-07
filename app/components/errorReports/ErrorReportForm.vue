@@ -11,6 +11,7 @@
       :label="$t('errorReport.description')"
       :max-length="MAX_ERROR_REPORT_DESCRIPTION_LENGTH"
       :placeholder="$t('errorReport.description_placeholder')"
+      :rows="5"
     />
 
     <UiButton
@@ -51,6 +52,9 @@ import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
 const emit = defineEmits<{
   success: [];
 }>();
+const description = defineModel<string>({
+  default: "",
+});
 
 const actionLoggerStore = useActionLoggerStore();
 const request = useSafeFetch();
@@ -58,7 +62,6 @@ const route = useRoute();
 const { t } = useI18n();
 const toast = useToast();
 
-const description = shallowRef("");
 const isSubmitting = shallowRef(false);
 
 async function submit() {

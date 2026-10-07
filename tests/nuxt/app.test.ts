@@ -212,9 +212,16 @@ describe("app", () => {
     await wrapper
       .get(`#${panelId} [data-action-log="errorReport.open"]`)
       .trigger("click");
+    await wrapper.get("textarea").setValue("Preserved draft");
     await wrapper.get('[data-action-log="errorReport.back"]').trigger("click");
 
     expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(false);
+
+    await wrapper
+      .get(`#${panelId} [data-action-log="errorReport.open"]`)
+      .trigger("click");
+
+    expect(wrapper.get("textarea").element.value).toBe("Preserved draft");
     actionLoggerStore.disable();
   });
 

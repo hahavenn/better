@@ -68,8 +68,8 @@
 
   "errorReport": {
     "description": "Problem description",
-    "description_placeholder": "Describe what happened and what you expected",
-    "open": "Report a problem",
+    "description_placeholder": "Report a problem or suggest an improvement",
+    "open": "Report/suggest",
     "submit": "Send",
     "success": "Problem report sent"
   },

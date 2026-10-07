@@ -21,7 +21,10 @@
           </UiButton>
         </template>
 
-        <ErrorReportForm @success="closeDesktopReport" />
+        <ErrorReportForm
+          v-model="reportDescription"
+          @success="closeDesktopReport"
+        />
       </UiDropdown>
     </ClientOnly>
 
@@ -122,7 +125,10 @@
 
         <UiDivider :thickness="'--s-1'" />
 
-        <ErrorReportForm @success="closeMobileReport" />
+        <ErrorReportForm
+          v-model="reportDescription"
+          @success="closeMobileReport"
+        />
       </template>
     </UiDropdown>
   </ClientOnly>
@@ -167,6 +173,7 @@ const desktopReportDropdownRef = useTemplateRef<
 >("desktopReportDropdownRef");
 const mobileDropdownRef =
   useTemplateRef<InstanceType<typeof UiDropdown>>("mobileDropdownRef");
+const reportDescription = shallowRef("");
 const view = shallowRef<"menu" | "report">("menu");
 const isLoggingOut = shallowRef(false);
 

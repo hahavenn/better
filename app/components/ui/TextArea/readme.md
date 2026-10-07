@@ -31,6 +31,8 @@ You can customize its base size:
 
 `maxLength` is forwarded to the native textarea as `maxlength` and prevents input beyond the configured character limit.
 
+`rows` controls the native number of visible text rows and defaults to `2`.
+
 For prop types please see [types.ts](./types.ts)
 
 ## Exposed variables and methods
