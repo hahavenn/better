@@ -6,7 +6,6 @@ import type { ErrorReportsCreateResponse } from "~~/shared/apiResponses/errorRep
 import { ERROR_REPORTS_ENDPOINT } from "~~/shared/constants/errorReports.js";
 
 import ApiHelper from "~~/tests/helpers/api/index.js";
-import UsersHelper from "~~/tests/helpers/users/index.js";
 
 import { errorReportsTable } from "~~/server/db/schemas/errorReports.js";
 
@@ -33,17 +32,9 @@ const REPORT = {
 };
 
 describe(ERROR_REPORTS_ENDPOINT, () => {
-  it("creates an authenticated report without user identity", async () => {
-    const registered = await UsersHelper.register({
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
-    });
-
+  it("creates an anonymous report without user identity", async () => {
     const response = await ApiHelper.fetch(ERROR_REPORTS_ENDPOINT, {
       body: JSON.stringify(REPORT),
-      headers: {
-        Cookie: registered.Cookie,
-      },
       method: "POST",
     });
 
@@ -67,19 +58,7 @@ describe(ERROR_REPORTS_ENDPOINT, () => {
     expect(stored).not.toHaveProperty("userId");
   });
 
-  it("returns 401 without a session", async () => {
-    const response = await ApiHelper.fetch(ERROR_REPORTS_ENDPOINT, {
-      body: JSON.stringify(REPORT),
-      method: "POST",
-    });
-    expect(response.status).toBe(401);
-  });
-
   it("returns 400 for captured ids and unexpected fields", async () => {
-    const registered = await UsersHelper.register({
-      password: ApiHelper.generate(),
-      username: ApiHelper.generate(),
-    });
     const response = await ApiHelper.fetch(ERROR_REPORTS_ENDPOINT, {
       body: JSON.stringify({
         ...REPORT,
@@ -90,9 +69,6 @@ describe(ERROR_REPORTS_ENDPOINT, () => {
           },
         ],
       }),
-      headers: {
-        Cookie: registered.Cookie,
-      },
       method: "POST",
     });
     expect(response.status).toBe(400);

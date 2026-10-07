@@ -12,14 +12,12 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import ErrorReportsValidator from "~~/shared/validators/errorReports/index.js";
 
-import ensureAuth from "~~/server/guards/ensureAuth.js";
-
 import ErrorReportsService from "~~/server/services/errorReports/index.js";
 
 defineRouteMeta({
   openAPI: {
     description:
-      "Create an authenticated user's error report without storing the user's identity. The server validates and serializes the latest client action log.",
+      "Create an error report without requiring or storing the user's identity. The server validates and serializes the latest client action log.",
     requestBody: {
       content: {
         "application/json": {
@@ -61,9 +59,6 @@ defineRouteMeta({
       400: {
         description: "Invalid request body",
       },
-      401: {
-        description: "Unauthorized",
-      },
       500: {
         description: "Fatal error occurred",
       },
@@ -80,8 +75,6 @@ defineRouteMeta({
 
 export default defineEventHandler({
   async handler(event): Promise<ErrorReportsCreateResponse> {
-    await ensureAuth(event);
-
     const validation = ErrorReportsValidator.toCreate(await readBody(event));
     if (!validation.data) {
       throw createError({

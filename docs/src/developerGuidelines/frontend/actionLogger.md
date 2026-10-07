@@ -1,6 +1,6 @@
 # User action logger
 
-The user action logger is an opt-in diagnostic feature that keeps the latest key actions in the current browser tab and includes them in an authenticated error report. It is intended to reconstruct the sequence leading to a problem without collecting user-entered content or identity.
+The user action logger is an opt-in diagnostic feature that keeps the latest key actions in the current browser tab and includes them in an error report. It is intended to reconstruct the sequence leading to a problem without collecting user-entered content or identity.
 
 ## Enabling the logger
 
@@ -49,7 +49,7 @@ Action logs must never contain user or entity IDs, usernames, user-entered text,
 
 ## Error reports
 
-While logging is enabled, the application header shows the error-report dropdown. The user enters a description and submits the report to `POST /api/error-reports`. The endpoint requires authentication but does not store `userId`.
+While logging is enabled, the application header shows the error-report dropdown. The user enters a description and submits the report to `POST /api/error-reports`. The endpoint is available to authenticated and anonymous users and does not store `userId`.
 
 The report stores a server-generated report ID and timestamp, the description, submission route, serialized action array, screen width/height and device-pixel ratio. Reports are currently read directly from the database; there is no report-list endpoint or management UI.
 
