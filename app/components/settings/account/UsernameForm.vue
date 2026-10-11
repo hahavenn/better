@@ -52,6 +52,13 @@
       </p>
     </form>
 
+    <UiAlert
+      class="username_notice"
+      type="warning"
+    >
+      <p>{{ $t("settings.account.username.change_notice") }}</p>
+    </UiAlert>
+
     <PasswordConfirmDialog
       v-model="isPasswordDialogOpen"
       @confirmed="updateUsername"
@@ -92,6 +99,7 @@ import useSafeFetch from "~/composables/useSafeFetch.ts";
 import useToast from "~/composables/useToast.ts";
 
 import SettingsSubsection from "~/components/settings/SettingsSubsection.vue";
+import UiAlert from "~/components/ui/Alert/UiAlert.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 import PasswordConfirmDialog from "~/components/user/PasswordConfirmDialog.vue";
@@ -250,5 +258,9 @@ form {
       grid-column: 1 / -1;
     }
   }
+}
+
+.username_notice {
+  margin-block-start: var(--s-6);
 }
 </style>

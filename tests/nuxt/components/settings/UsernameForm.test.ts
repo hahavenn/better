@@ -5,6 +5,7 @@ import { nextTick } from "vue";
 import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
 import UsernameForm from "~/components/settings/account/UsernameForm.vue";
+import UiAlert from "~/components/ui/Alert/UiAlert.vue";
 import PasswordConfirmDialog from "~/components/user/PasswordConfirmDialog.vue";
 
 const { fetchSessionMock, requestMock, showMock } = vi.hoisted(() => ({
@@ -50,6 +51,15 @@ describe("UsernameForm", () => {
     fetchSessionMock.mockReset().mockResolvedValue(undefined);
     requestMock.mockReset();
     showMock.mockReset();
+  });
+
+  it("shows one permanent warning about changing the username", async () => {
+    const wrapper = await mountSuspended(UsernameForm);
+    const alerts = wrapper.findAllComponents(UiAlert);
+
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]?.props("type")).toBe("warning");
+    expect(alerts[0]?.text()).toContain("previous username");
   });
 
   it("opens password confirmation only for matching valid values", async () => {

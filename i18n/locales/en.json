@@ -115,6 +115,7 @@
         "title": "Change password"
       },
       "username": {
+        "change_notice": "Be sure to save your new username. After the change, your previous username will be released and may be claimed by another user. You will no longer be able to use the previous username to log in to this account.",
         "confirm": "Repeat username",
         "current": "Your current username",
         "errors": {

@@ -120,3 +120,9 @@ All components and HTML markup must be built with accessibility in mind:
 - `UiToast` (`app/components/ui/Toast/UiToast.vue`) is the toast card: a solid background per type (its own `--toast-<type>-bg` colors), neutral-palette icon and text, a leading type icon, title + description and an icon-only `close` button. It auto-dismisses after its `duration` and pauses the countdown on hover/focus (resuming from the remaining time)
 - Toast types are `success` | `info` | `warning` | `error`; the type picks the background (`--toast-<type>-bg`), the icon and the ARIA role (`alert` for errors, `status` otherwise). The title falls back to the global `toasts.<type>` locale key, the close button is labelled with `toasts.close`
 - The toast layer uses `--z-toast` (above `--z-dialog`) and the `--transition__toast` token; the animation is disabled under `prefers-reduced-motion: reduce`
+
+## Inline alerts
+
+- Use `UiAlert` (`app/components/ui/Alert/UiAlert.vue`) for persistent contextual information, warnings, success confirmations or errors that must remain visible inside a page or form. Use a toast instead for transient feedback caused by a completed action
+- `UiAlert` accepts arbitrary content through its default slot and supports `success`, `info`, `warning` and `error` variants; `info` is the default
+- Without a destination, `UiAlert` is a block and its slot may contain links or other suitable content. Passing `to` makes the complete alert an internal link; passing `href` makes it an external link. A whole-alert link must not contain nested links, buttons or other interactive elements
