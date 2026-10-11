@@ -65,6 +65,7 @@ body.fullscreen-mode {
     }
   }
 
+  /* Apply this class to elements that should be hidden in fullscreen mode */
   .fullscreen-mode-bound {
     display: none;
   }
