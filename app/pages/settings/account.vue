@@ -1,10 +1,12 @@
 <template>
-  <span>{{ $t("settings.sections.account") }}</span>
+  <SettingsSubsection :title="$t('settings.account.credentials.title')">
+    <p>{{ $t("settings.account.credentials.placeholder") }}</p>
+  </SettingsSubsection>
 </template>
 
 <script
   lang="ts"
   setup
-></script>
-
-<style scoped></style>
+>
+import SettingsSubsection from "~/components/settings/SettingsSubsection.vue";
+</script>

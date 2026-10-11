@@ -104,6 +104,12 @@
 
   "settings": {
     "_": "Settings",
+    "account": {
+      "credentials": {
+        "title": "Change username and password",
+        "placeholder": "Username and password settings will appear here"
+      }
+    },
     "current_section": "Settings: {section}",
     "go_to": "Go to settings",
     "navigation": "Settings sections",

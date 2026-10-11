@@ -1,6 +1,8 @@
 <template>
   <div class="settings_page">
     <div class="mobile_navigation">
+      <h1 class="a11y_visible">{{ $t("settings._") }}</h1>
+
       <UiSelect
         data-action-log="settings.section.select"
         :disabled="isNavigating"
@@ -189,6 +191,9 @@ async function selectSection(option: UiSelectOption) {
       min-width: 0;
 
       .section_content {
+        display: flex;
+        flex-direction: column;
+        gap: var(--s-11);
         width: 100%;
       }
     }
@@ -244,6 +249,7 @@ async function selectSection(option: UiSelectOption) {
       }
 
       .active_section .section_content {
+        gap: var(--s-16);
         max-width: 48rem;
         margin-inline: auto;
       }
