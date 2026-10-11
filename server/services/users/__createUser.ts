@@ -17,6 +17,7 @@ export default async function (data: Pick<DbUser, "username" | "password">) {
     createdAt,
     id: v4(),
     password: await hashPassword(data.password),
+    sessionVersion: 1,
     updatedAt: createdAt,
     username: data.username,
   };

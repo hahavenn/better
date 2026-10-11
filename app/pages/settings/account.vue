@@ -1,12 +1,16 @@
 <template>
-  <SettingsSubsection :title="$t('settings.account.credentials.title')">
-    <p>{{ $t("settings.account.credentials.placeholder") }}</p>
-  </SettingsSubsection>
+  <UsernameForm />
+
+  <UiDivider />
+
+  <PasswordForm />
 </template>
 
 <script
   lang="ts"
   setup
 >
-import SettingsSubsection from "~/components/settings/SettingsSubsection.vue";
+import PasswordForm from "~/components/settings/account/PasswordForm.vue";
+import UsernameForm from "~/components/settings/account/UsernameForm.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 </script>

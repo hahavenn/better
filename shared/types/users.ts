@@ -1,8 +1,14 @@
 import type z from "zod";
 
 import type UserCredentialsSchema from "../schemas/users/credentials.js";
+import type UserUpdatePasswordSchema from "../schemas/users/updatePassword.js";
+import type UserUpdateUsernameSchema from "../schemas/users/updateUsername.js";
+import type UserVerifyPasswordSchema from "../schemas/users/verifyPassword.js";
 
 export type UserCredentials = z.infer<typeof UserCredentialsSchema>;
+export type UserPasswordUpdate = z.infer<typeof UserUpdatePasswordSchema>;
+export type UserPasswordVerification = z.infer<typeof UserVerifyPasswordSchema>;
+export type UserUsernameUpdate = z.infer<typeof UserUpdateUsernameSchema>;
 
 export type UserCredentialsValidationIssue = {
   code: "invalid_format" | "invalid_type" | "too_big" | "too_small" | "unknown";

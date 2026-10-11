@@ -8,6 +8,7 @@ describe("users service buildAuthenticatedUserEntity", () => {
       createdAt: "2026-09-01T00:00:00.000Z",
       id: "user-id",
       password: "hashed-password",
+      sessionVersion: 1,
       updatedAt: "2026-09-01T00:00:00.000Z",
       username: "username",
     } as Parameters<typeof buildAuthenticatedUserEntity>[0];

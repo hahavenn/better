@@ -1,16 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import ensureAuth from "~~/server/guards/ensureAuth.js";
-
-const { createErrorMock, getUserSessionMock } = vi.hoisted(() => ({
-  createErrorMock: vi.fn((error: unknown) => error),
+const { ensureValidUserSessionMock, getUserSessionMock } = vi.hoisted(() => ({
+  ensureValidUserSessionMock: vi.fn(),
   getUserSessionMock: vi.fn(),
 }));
 
 vi.mock("#imports", () => ({
-  createError: createErrorMock,
   getUserSession: getUserSessionMock,
 }));
+
+vi.mock("~~/server/guards/ensureValidUserSession.js", () => ({
+  default: ensureValidUserSessionMock,
+}));
+
+import ensureAuth from "~~/server/guards/ensureAuth.js";
 
 type Event = Parameters<typeof ensureAuth>[0];
 
@@ -21,41 +24,30 @@ describe("ensureAuth", () => {
     vi.clearAllMocks();
   });
 
-  it("returns userId for authenticated user session", async () => {
-    getUserSessionMock.mockResolvedValue({
+  it("delegates the loaded session to session validation", async () => {
+    const session = {
       user: {
         id: "user-id",
       },
-    });
+    };
+    getUserSessionMock.mockResolvedValue(session);
+    ensureValidUserSessionMock.mockResolvedValue("user-id");
 
     const result = await ensureAuth(event);
 
     expect(result).toBe("user-id");
     expect(getUserSessionMock).toHaveBeenCalledWith(event);
-    expect(createErrorMock).not.toHaveBeenCalled();
+    expect(ensureValidUserSessionMock).toHaveBeenCalledWith(event, session);
   });
 
-  it("throws 401 when session has no user", async () => {
-    getUserSessionMock.mockResolvedValue({
-      user: null,
-    });
-
-    await expect(ensureAuth(event)).rejects.toEqual({
+  it("passes through a validation error", async () => {
+    const error = {
       status: 401,
       statusText: "Unauthorized",
-    });
-    expect(createErrorMock).toHaveBeenCalledWith({
-      status: 401,
-      statusText: "Unauthorized",
-    });
-  });
-
-  it("throws 401 when session is empty", async () => {
+    };
     getUserSessionMock.mockResolvedValue({});
+    ensureValidUserSessionMock.mockRejectedValue(error);
 
-    await expect(ensureAuth(event)).rejects.toEqual({
-      status: 401,
-      statusText: "Unauthorized",
-    });
+    await expect(ensureAuth(event)).rejects.toBe(error);
   });
 });

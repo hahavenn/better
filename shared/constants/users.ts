@@ -7,9 +7,15 @@ export const USERS_ENDPOINTS = {
     REGISTER: `${usersApiPrefix}/auth/register`,
   },
 
-  ME: `${usersApiPrefix}/me`,
+  ME: {
+    PASSWORD: `${usersApiPrefix}/me/password`,
+    USERNAME: `${usersApiPrefix}/me/username`,
+    VERIFY_PASSWORD: `${usersApiPrefix}/me/verify-password`,
+  },
 } as const;
 
 export const MAX_USERNAME_LENGTH = 40;
 
 export const MAX_PASSWORD_LENGTH = 64;
+
+export const SESSION_ENDED_COOKIE = "better-session-ended";

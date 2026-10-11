@@ -28,6 +28,7 @@
         :disabled="props.disabled"
         :id="id"
         :placeholder="props.placeholder"
+        :readonly="props.readonly"
         :required="props.required"
         :spellcheck="props.spellcheck"
         :type="props.type"

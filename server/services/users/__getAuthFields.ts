@@ -10,5 +10,6 @@ export default async function (username: DbUser["username"]) {
     "id",
     "username",
     "password",
+    "sessionVersion",
   ]);
 }

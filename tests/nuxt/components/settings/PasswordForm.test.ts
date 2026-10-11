@@ -1,0 +1,128 @@
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
+
+import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
+
+import PasswordForm from "~/components/settings/account/PasswordForm.vue";
+
+const { fetchSessionMock, requestMock, showMock } = vi.hoisted(() => ({
+  fetchSessionMock: vi.fn(),
+  requestMock: vi.fn(),
+  showMock: vi.fn(),
+}));
+
+mockNuxtImport("useUserSession", () => () => ({
+  clear: vi.fn(),
+  fetch: fetchSessionMock,
+  loggedIn: {
+    __v_isRef: true,
+    value: true,
+  },
+  ready: {
+    __v_isRef: true,
+    value: true,
+  },
+  session: {
+    __v_isRef: true,
+    value: {},
+  },
+  user: {
+    __v_isRef: true,
+    value: {
+      id: "user-id",
+      username: "current_user",
+    },
+  },
+}));
+vi.mock("~/composables/useSafeFetch.ts", () => ({
+  default: () => requestMock,
+}));
+vi.mock("~/composables/useToast.ts", () => ({
+  default: () => ({
+    show: showMock,
+  }),
+}));
+
+describe("PasswordForm", () => {
+  beforeEach(() => {
+    fetchSessionMock.mockReset().mockResolvedValue(undefined);
+    requestMock.mockReset();
+    showMock.mockReset();
+  });
+
+  it("renders password-manager-compatible fields", async () => {
+    const wrapper = await mountSuspended(PasswordForm);
+    const inputs = wrapper.findAll("input");
+    expect(inputs.map((input) => input.attributes("autocomplete"))).toEqual([
+      "username",
+      "current-password",
+      "new-password",
+      "new-password",
+    ]);
+    expect(inputs[0]?.attributes()).toHaveProperty("readonly");
+    expect(
+      inputs.slice(1).every((input) => input.attributes("type") === "password"),
+    ).toBe(true);
+  });
+
+  it("validates confirmation and password reuse locally", async () => {
+    const wrapper = await mountSuspended(PasswordForm);
+    const inputs = wrapper.findAll("input");
+    await inputs[1]?.setValue("same-password");
+    await inputs[2]?.setValue("same-password");
+    await inputs[3]?.setValue("different-password");
+    await wrapper.get("form").trigger("submit");
+    expect(requestMock).not.toHaveBeenCalled();
+    const form = wrapper.get("form");
+    const error = form.get('[role="alert"]');
+    expect(error.classes()).toContain("form_error");
+    expect(form.element.lastElementChild).toBe(error.element);
+    expect(wrapper.findAll('[role="alert"]')).toHaveLength(1);
+    expect(wrapper.find(".ui_input .error").exists()).toBe(false);
+    expect(inputs[2]?.attributes("aria-invalid")).toBe("true");
+    expect(inputs[3]?.attributes("aria-invalid")).toBe("true");
+  });
+
+  it("updates the password, refreshes session and clears secrets", async () => {
+    requestMock.mockResolvedValue({
+      data: {
+        id: "user-id",
+        username: "current_user",
+      },
+      ok: true,
+    });
+    const wrapper = await mountSuspended(PasswordForm);
+    const inputs = wrapper.findAll("input");
+    await inputs[1]?.setValue("current-password");
+    await inputs[2]?.setValue("new-password");
+    await inputs[3]?.setValue("new-password");
+    await wrapper.get("form").trigger("submit");
+    await vi.waitFor(() => expect(fetchSessionMock).toHaveBeenCalledTimes(1));
+    await nextTick();
+
+    expect(requestMock).toHaveBeenCalledWith(
+      USERS_ENDPOINTS.ME.PASSWORD,
+      {
+        body: {
+          currentPassword: "current-password",
+          password: "new-password",
+        },
+        method: "PATCH",
+      },
+      {
+        onError: "silent",
+      },
+    );
+    expect(inputs.slice(1).map((input) => input.element.value)).toEqual([
+      "",
+      "",
+      "",
+    ]);
+    expect(showMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "success",
+      }),
+    );
+  });
+});

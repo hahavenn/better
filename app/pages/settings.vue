@@ -160,7 +160,7 @@ async function selectSection(option: UiSelectOption) {
   .mobile_navigation {
     position: sticky;
     top: calc(var(--header-size) + var(--s-6));
-    z-index: var(--z-header);
+    z-index: var(--z-sticky);
     width: 100%;
   }
 
@@ -249,7 +249,7 @@ async function selectSection(option: UiSelectOption) {
       }
 
       .active_section .section_content {
-        gap: var(--s-16);
+        gap: var(--s-12);
         max-width: 48rem;
         margin-inline: auto;
       }

@@ -13,10 +13,20 @@ declare module "#auth-utils" {
   }
 
   // biome-ignore lint/style/useConsistentTypeDefinitions: due to nuxt-auth-utils
-  interface UserSession {}
+  interface UserSession {
+    /**
+     * One-response signal that the server rejected and cleared this session
+     */
+    ended?: true;
+  }
 
   // biome-ignore lint/style/useConsistentTypeDefinitions: due to nuxt-auth-utils
-  interface SecureSessionData {}
+  interface SecureSessionData {
+    /**
+     * Version used to invalidate previously issued sessions
+     */
+    sessionVersion: number;
+  }
 }
 
 export {};

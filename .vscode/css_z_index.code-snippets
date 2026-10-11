@@ -1,7 +1,7 @@
 {
   "--z-<layer>": {
     "body": [
-      "--z-${1|header,dialog,toast|}"
+      "--z-${1|sticky,header,dialog,toast|}"
     ],
     "description": "Global stacking layer",
     "prefix": "--z-layer",

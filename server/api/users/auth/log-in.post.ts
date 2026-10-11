@@ -3,12 +3,12 @@ import {
   defineEventHandler,
   defineRouteMeta,
   readBody,
-  setUserSession,
 } from "#imports";
 
 import type { User } from "#auth-utils";
 import type { UsersAuthLogInResponse } from "~~/shared/apiResponses/users/auth/logIn.js";
 
+import setAuthenticatedUserSession from "~~/server/utils/session/setAuthenticatedUserSession.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import UsersValidator from "~~/shared/validators/users/index.js";
@@ -104,7 +104,8 @@ export default defineEventHandler({
     if (
       user?.id === undefined ||
       user.username === undefined ||
-      user.password === undefined
+      user.password === undefined ||
+      user.sessionVersion === undefined
     ) {
       throw createError({
         status: 500,
@@ -127,8 +128,10 @@ export default defineEventHandler({
       id: user.id,
       username: user.username,
     };
-    await setUserSession(event, {
-      user: authenticatedUser,
+    await setAuthenticatedUserSession(event, {
+      id: user.id,
+      sessionVersion: user.sessionVersion,
+      username: user.username,
     });
 
     return authenticatedUser;

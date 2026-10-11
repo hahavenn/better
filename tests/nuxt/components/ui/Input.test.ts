@@ -26,6 +26,17 @@ describe("UiInput", () => {
     expect(input.attributes()).toHaveProperty("required");
   });
 
+  it("forwards readonly to the native input", async () => {
+    const wrapper = await mountSuspended(UiInput, {
+      props: {
+        modelValue: "account-name",
+        readonly: true,
+      },
+    });
+
+    expect(wrapper.get("input").attributes()).toHaveProperty("readonly");
+  });
+
   it("updates the model from native input", async () => {
     const wrapper = await mountSuspended(UiInput, {
       props: {

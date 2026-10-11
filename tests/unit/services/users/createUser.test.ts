@@ -31,6 +31,7 @@ const __createBaseUser = (overrides: Partial<DbUser> = {}): DbUser =>
     createdAt: "2026-09-01T00:00:00.000Z",
     id: "user-id",
     password: "hashed-password",
+    sessionVersion: 1,
     updatedAt: "2026-09-01T00:00:00.000Z",
     username: "username",
     ...overrides,

@@ -1,15 +1,11 @@
-import { createError, getUserSession, type H3Event } from "#imports";
+import { getUserSession, type H3Event } from "#imports";
+
+import ensureValidUserSession from "./ensureValidUserSession.js";
 
 /**
  * Ensure user authenticated. If so - return userId, otherwise throw 401 error
  */
 export default async function (event: H3Event) {
   const session = await getUserSession(event);
-  if (!session.user) {
-    throw createError({
-      status: 401,
-      statusText: "Unauthorized",
-    });
-  }
-  return session.user.id;
+  return await ensureValidUserSession(event, session);
 }

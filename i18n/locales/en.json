@@ -5,6 +5,7 @@
     "edit": "Edit",
     "delete": "Delete",
     "cancel": "Cancel",
+    "continue": "Continue",
     "save": "Save"
   },
 
@@ -28,6 +29,7 @@
     "go_to": "Go to authentication page",
     "log_in": "Log in",
     "log_out": "Log out",
+    "session_ended": "The session has ended. Log in again",
     "register": "Register",
     "registration": "Registration",
     "validation": {
@@ -105,9 +107,24 @@
   "settings": {
     "_": "Settings",
     "account": {
-      "credentials": {
-        "title": "Change username and password",
-        "placeholder": "Username and password settings will appear here"
+      "password": {
+        "errors": {
+          "unchanged": "The new password must differ from the current password"
+        },
+        "success": "Password changed",
+        "title": "Change password"
+      },
+      "username": {
+        "confirm": "Repeat username",
+        "current": "Your current username",
+        "errors": {
+          "confirmation_mismatch": "Usernames do not match",
+          "confirmation_required": "Repeat the username",
+          "unchanged": "The new username must differ from the current username"
+        },
+        "new": "New username",
+        "success": "Username changed",
+        "title": "Change username"
       }
     },
     "current_section": "Settings: {section}",
@@ -121,13 +138,30 @@
   },
 
   "user": {
+    "errors": {
+      "incorrect_current_password": "The current password is incorrect"
+    },
     "password": {
       "_": "Password",
       "confirm": "Confirm password",
+      "confirm_new": "Repeat new password",
+      "current": "Current password",
+      "fields": {
+        "confirmation": "new password confirmation",
+        "current": "current password",
+        "new": "new password"
+      },
       "hide": "Hide password",
       "hide_confirmed": "Hide confirmed password",
+      "hide_field": "Hide {field}",
+      "new": "New password",
       "show": "Show password",
+      "show_field": "Show {field}",
       "show_confirmed": "Show confirmed password"
+    },
+    "password_confirmation": {
+      "description": "Enter your current password to continue",
+      "title": "Confirm your password"
     },
     "username": "Username"
   },
