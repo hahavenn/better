@@ -81,6 +81,19 @@
 
       <template v-if="view === 'menu' || !actionLoggerStore.enabled">
         <NuxtLink
+          class="menu_link user_link"
+          :aria-label="userTitle"
+          :title="userTitle"
+          :to="$localePath(userTo)"
+          @click="closeMobileMenu"
+        >
+          <UiIcon :icon="userIcon" />
+          <span class="user_name">
+            {{ user?.username ?? $t("auth.log_in") }}
+          </span>
+        </NuxtLink>
+
+        <NuxtLink
           class="menu_link"
           data-action-log="documentation.open"
           rel="noopener noreferrer"
@@ -92,19 +105,6 @@
         >
           <UiIcon icon="link" />
           <span>{{ $t("documentation._") }}</span>
-        </NuxtLink>
-
-        <NuxtLink
-          class="menu_link user_link"
-          :aria-label="userTitle"
-          :title="userTitle"
-          :to="$localePath(userTo)"
-          @click="closeMobileMenu"
-        >
-          <UiIcon :icon="userIcon" />
-          <span class="user_name">
-            {{ user?.username ?? $t("auth.log_in") }}
-          </span>
         </NuxtLink>
 
         <UiButton
