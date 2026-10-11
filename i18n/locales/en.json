@@ -108,6 +108,12 @@
     "_": "Settings",
     "account": {
       "password": {
+        "change_notice": {
+          "current_session": "You will remain logged in on this device.",
+          "login": "Your current password will no longer work for this account.",
+          "other_sessions": "All other active sessions will end.",
+          "save": "Be sure to save your new password."
+        },
         "errors": {
           "unchanged": "The new password must differ from the current password"
         },
@@ -115,7 +121,13 @@
         "title": "Change password"
       },
       "username": {
-        "change_notice": "Be sure to save your new username. After the change, your previous username will be released and may be claimed by another user. You will no longer be able to use the previous username to log in to this account.",
+        "change_notice": {
+          "current_session": "You will remain logged in on this device.",
+          "login": "You will no longer be able to use the previous username to log in to this account.",
+          "other_sessions": "All other active sessions will end.",
+          "release": "Your previous username will be released and may be claimed by another user.",
+          "save": "Be sure to save your new username."
+        },
         "confirm": "Repeat username",
         "current": "Your current username",
         "errors": {

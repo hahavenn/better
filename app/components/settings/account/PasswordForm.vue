@@ -78,6 +78,22 @@
         {{ displayedError }}
       </p>
     </form>
+
+    <UiAlert
+      class="password_notice"
+      type="warning"
+    >
+      <ul class="notice_list">
+        <li>{{ $t("settings.account.password.change_notice.save") }}</li>
+        <li>{{ $t("settings.account.password.change_notice.login") }}</li>
+        <li>
+          {{ $t("settings.account.password.change_notice.other_sessions") }}
+        </li>
+        <li>
+          {{ $t("settings.account.password.change_notice.current_session") }}
+        </li>
+      </ul>
+    </UiAlert>
   </SettingsSubsection>
 </template>
 
@@ -116,6 +132,7 @@ import useSafeFetch from "~/composables/useSafeFetch.ts";
 import useToast from "~/composables/useToast.ts";
 
 import SettingsSubsection from "~/components/settings/SettingsSubsection.vue";
+import UiAlert from "~/components/ui/Alert/UiAlert.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 
@@ -338,6 +355,20 @@ form {
     & > .ui_button,
     .form_error {
       grid-column: 1 / -1;
+    }
+  }
+}
+
+.password_notice {
+  margin-block-start: var(--s-6);
+
+  .notice_list {
+    display: grid;
+    gap: var(--s-2);
+    padding-inline-start: var(--s-8);
+
+    li {
+      list-style: disc;
     }
   }
 }

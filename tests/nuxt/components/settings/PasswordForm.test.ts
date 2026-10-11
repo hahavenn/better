@@ -5,6 +5,7 @@ import { nextTick } from "vue";
 import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
 import PasswordForm from "~/components/settings/account/PasswordForm.vue";
+import UiAlert from "~/components/ui/Alert/UiAlert.vue";
 
 const { fetchSessionMock, requestMock, showMock } = vi.hoisted(() => ({
   fetchSessionMock: vi.fn(),
@@ -49,6 +50,15 @@ describe("PasswordForm", () => {
     fetchSessionMock.mockReset().mockResolvedValue(undefined);
     requestMock.mockReset();
     showMock.mockReset();
+  });
+
+  it("shows one permanent warning about changing the password", async () => {
+    const wrapper = await mountSuspended(PasswordForm);
+    const alerts = wrapper.findAllComponents(UiAlert);
+
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]?.props("type")).toBe("warning");
+    expect(alerts[0]?.text()).toContain("other active sessions");
   });
 
   it("renders password-manager-compatible fields", async () => {

@@ -56,7 +56,17 @@
       class="username_notice"
       type="warning"
     >
-      <p>{{ $t("settings.account.username.change_notice") }}</p>
+      <ul class="notice_list">
+        <li>{{ $t("settings.account.username.change_notice.save") }}</li>
+        <li>{{ $t("settings.account.username.change_notice.release") }}</li>
+        <li>{{ $t("settings.account.username.change_notice.login") }}</li>
+        <li>
+          {{ $t("settings.account.username.change_notice.other_sessions") }}
+        </li>
+        <li>
+          {{ $t("settings.account.username.change_notice.current_session") }}
+        </li>
+      </ul>
     </UiAlert>
 
     <PasswordConfirmDialog
@@ -262,5 +272,15 @@ form {
 
 .username_notice {
   margin-block-start: var(--s-6);
+
+  .notice_list {
+    display: grid;
+    gap: var(--s-2);
+    padding-inline-start: var(--s-8);
+
+    li {
+      list-style: disc;
+    }
+  }
 }
 </style>
