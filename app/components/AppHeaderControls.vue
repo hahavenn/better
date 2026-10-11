@@ -40,7 +40,21 @@
           @success="closeDesktopReport"
         />
       </UiDropdown>
+
+      <template #fallback></template>
     </ClientOnly>
+
+    <UiLinkButton
+      data-action-log="settings.open"
+      :aria-label="$t('settings.go_to')"
+      :icon="{ icon: 'settings' }"
+      :no-background="true"
+      :no-border="true"
+      :title="$t('settings.go_to')"
+      :to="$localePath(PATHS.SETTINGS.ROOT)"
+    >
+      {{ $t("settings._") }}
+    </UiLinkButton>
 
     <UiLinkButton
       :aria-label="userTitle"
@@ -91,6 +105,18 @@
           <span class="user_name">
             {{ user?.username ?? $t("auth.log_in") }}
           </span>
+        </NuxtLink>
+
+        <NuxtLink
+          class="menu_link"
+          data-action-log="settings.open"
+          :aria-label="$t('settings.go_to')"
+          :title="$t('settings.go_to')"
+          :to="$localePath(PATHS.SETTINGS.ROOT)"
+          @click="closeMobileMenu"
+        >
+          <UiIcon icon="settings" />
+          <span>{{ $t("settings._") }}</span>
         </NuxtLink>
 
         <NuxtLink
@@ -256,7 +282,7 @@ async function logoutHandler() {
   align-items: center;
   margin-left: auto;
 
-  @media (min-width: 80rem) {
+  @media (width >= 80rem) {
     display: flex;
   }
 }

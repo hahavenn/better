@@ -45,7 +45,9 @@
         />
 
         <span class="value">{{
-          selectedOption?.name ?? props.placeholder
+          selectedOption
+            ? (props.selectedName ?? selectedOption.name)
+            : props.placeholder
         }}</span>
       </span>
 
@@ -333,7 +335,7 @@ onClickOutside(rootRef, () => {
 });
 
 // Recalculate only while the listbox is open — no calculations when closed
-useEventListener(globalThis, "resize", () => {
+useEventListener("resize", () => {
   if (open.value) {
     updateListboxMaxWidth();
   }

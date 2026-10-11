@@ -102,6 +102,18 @@
     "go_to": "Go to profile page"
   },
 
+  "settings": {
+    "_": "Settings",
+    "current_section": "Settings: {section}",
+    "go_to": "Go to settings",
+    "navigation": "Settings sections",
+    "sections": {
+      "account": "Account",
+      "application": "Application",
+      "notifications": "Notifications"
+    }
+  },
+
   "user": {
     "password": {
       "_": "Password",

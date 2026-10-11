@@ -102,6 +102,18 @@
     "go_to": "Перейти на страницу профиля"
   },
 
+  "settings": {
+    "_": "Настройки",
+    "current_section": "Настройки: {section}",
+    "go_to": "Перейти к настройкам",
+    "navigation": "Разделы настроек",
+    "sections": {
+      "account": "Аккаунт",
+      "application": "Приложение",
+      "notifications": "Уведомления"
+    }
+  },
+
   "user": {
     "password": {
       "_": "Пароль",

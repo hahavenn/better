@@ -1,0 +1,253 @@
+<template>
+  <div class="settings_page">
+    <div class="mobile_navigation">
+      <UiSelect
+        data-action-log="settings.section.select"
+        :disabled="isNavigating"
+        :label="$t('settings.navigation')"
+        :model-value="activeMobileOption"
+        :options="mobileOptions"
+        :selected-name="activeMobileName"
+        @selected="selectSection"
+      />
+    </div>
+
+    <UiContainer>
+      <div class="settings_layout">
+        <nav
+          class="desktop_navigation"
+          :aria-label="$t('settings.navigation')"
+        >
+          <h1>{{ $t("settings._") }}</h1>
+
+          <UiCustomScroll palette="neutral">
+            <ul class="section_links">
+              <li
+                v-for="section in SETTINGS_SECTIONS"
+                :key="section.id"
+              >
+                <UiLinkButton
+                  data-action-log="settings.section.open"
+                  :aria-current="isActive(section) ? 'page' : undefined"
+                  :content-align="'left'"
+                  :icon="{ icon: section.icon }"
+                  :is-active="isActive(section)"
+                  :no-background="true"
+                  :no-border="!isActive(section)"
+                  :to="localePath(section.path)"
+                >
+                  {{ $t(section.titleKey) }}
+                </UiLinkButton>
+              </li>
+            </ul>
+          </UiCustomScroll>
+        </nav>
+
+        <UiDivider
+          class="desktop_divider"
+          orientation="vertical"
+        />
+
+        <div class="active_section">
+          <div class="section_content">
+            <NuxtPage />
+          </div>
+        </div>
+      </div>
+    </UiContainer>
+  </div>
+</template>
+
+<script
+  lang="ts"
+  setup
+>
+import {
+  computed,
+  definePageMeta,
+  navigateTo,
+  shallowRef,
+  useI18n,
+  useLocalePath,
+  useRoute,
+} from "#imports";
+
+import type { UiSelectOption } from "~/components/ui/Select/types";
+import type { SettingsSection } from "~/types/settings/section";
+
+import SETTINGS_SECTIONS from "~/constants/settings/sections";
+
+import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
+import UiContainer from "~/components/ui/Container/UiContainer.vue";
+import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
+import UiSelect from "~/components/ui/Select/UiSelect.vue";
+
+definePageMeta({
+  middleware: "settings-auth",
+});
+
+const localePath = useLocalePath();
+const route = useRoute();
+const { t } = useI18n();
+const isNavigating = shallowRef(false);
+
+const activeSection = computed(
+  () =>
+    SETTINGS_SECTIONS.find((section) => isActive(section)) ??
+    SETTINGS_SECTIONS[0],
+);
+const mobileOptions = computed<UiSelectOption[]>(() =>
+  SETTINGS_SECTIONS.map((section) => ({
+    icon: section.icon,
+    id: section.id,
+    name: t(section.titleKey),
+  })),
+);
+const activeMobileOption = computed(
+  () =>
+    mobileOptions.value.find(
+      (option) => option.id === activeSection.value.id,
+    ) ?? null,
+);
+const activeMobileName = computed(() =>
+  t("settings.current_section", {
+    section: t(activeSection.value.titleKey),
+  }),
+);
+
+/**
+ * Check whether a settings section matches the current localized route.
+ *
+ * @param section - Settings section to check
+ * @return Whether the section is active
+ */
+function isActive(section: SettingsSection): boolean {
+  return route.path === localePath(section.path);
+}
+
+async function selectSection(option: UiSelectOption) {
+  const section = SETTINGS_SECTIONS.find(
+    (settingsSection) => settingsSection.id === option.id,
+  );
+
+  if (!section || isActive(section) || isNavigating.value) {
+    return;
+  }
+
+  isNavigating.value = true;
+
+  try {
+    await navigateTo(localePath(section.path));
+  } finally {
+    // The parent settings page stays mounted between child routes, so the
+    // select must become interactive again after navigation resolves.
+    isNavigating.value = false;
+  }
+}
+</script>
+
+<style scoped>
+.settings_page {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  gap: var(--s-6);
+  width: 100%;
+
+  .mobile_navigation {
+    position: sticky;
+    top: calc(var(--header-size) + var(--s-6));
+    z-index: var(--z-header);
+    width: 100%;
+  }
+
+  .settings_layout {
+    display: flex;
+    flex-grow: 1;
+    width: 100%;
+
+    .desktop_navigation {
+      display: none;
+
+      .section_links {
+        display: flex;
+        flex-direction: column;
+        gap: var(--s-3);
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+    }
+
+    .desktop_divider {
+      display: none;
+    }
+
+    .active_section {
+      flex: 1;
+      min-width: 0;
+
+      .section_content {
+        width: 100%;
+      }
+    }
+  }
+
+  @media (width >= 80rem) {
+    .mobile_navigation {
+      display: none;
+    }
+
+    .settings_layout {
+      gap: var(--s-12);
+
+      .desktop_navigation {
+        /* Viewport minus the header, header/main gap, both container paddings,
+           and the app's bottom padding */
+        --max-navigation-height: calc(
+          100dvh -
+          var(--header-size) -
+          var(--s-6) -
+          var(--s-7) -
+          var(--s-7) -
+          var(--s-6)
+        );
+
+        position: sticky;
+        top: calc(var(--header-size) + var(--s-6) + var(--s-7));
+
+        display: flex;
+        flex: 0 1 25%;
+        flex-direction: column;
+        gap: var(--s-8);
+        align-self: flex-start;
+
+        width: 25%;
+        max-width: 20rem;
+        max-height: var(--max-navigation-height);
+
+        .section_links {
+          flex: 1 1 auto;
+          min-height: 0;
+          max-height: calc(
+            var(--max-navigation-height) -
+            var(--s-19) -
+            var(--s-8)
+          );
+          overflow-y: auto;
+        }
+      }
+
+      .desktop_divider {
+        display: block;
+      }
+
+      .active_section .section_content {
+        max-width: 48rem;
+        margin-inline: auto;
+      }
+    }
+  }
+}
+</style>

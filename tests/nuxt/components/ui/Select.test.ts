@@ -46,6 +46,7 @@ describe("UiSelect", () => {
         modelValue: null,
         options: OPTIONS,
         placeholder: "Choose one",
+        selectedName: "Selected priority",
       },
     });
 
@@ -53,6 +54,28 @@ describe("UiSelect", () => {
     expect(wrapper.get('[role="combobox"]').attributes("aria-label")).toBe(
       "Priority",
     );
+  });
+
+  it("shows a custom selected name without changing the option name", async () => {
+    const wrapper = await mountSuspended(UiSelect, {
+      props: {
+        modelValue: OPTIONS[1],
+        options: OPTIONS,
+        selectedName: "Priority: Second",
+      },
+    });
+
+    expect(wrapper.get(".value").text()).toBe("Priority: Second");
+
+    await wrapper.get('[role="combobox"]').trigger("click");
+
+    expect(
+      wrapper.findAll('[role="option"]').map((option) => option.text()),
+    ).toEqual([
+      "First",
+      "Second",
+      "Third",
+    ]);
   });
 
   it("opens and selects an option with a click", async () => {
