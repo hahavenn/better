@@ -7,8 +7,6 @@ import { test } from "../fixtures/test.js";
 
 const ACCOUNT_SETTINGS_URL_REGEX = /\/en\/settings\/account\/?$/;
 const AUTH_URL_REGEX = /\/en\/auth\/?$/;
-const OUTSIDE_RENDER_SLOT_WARNING =
-  'Slot "default" invoked outside of the render function';
 
 /**
  * Wait until Nuxt has hydrated the server-rendered page.
@@ -21,76 +19,6 @@ async function waitForNuxtHydration(page: Page) {
     return nuxtRoot !== null && "__vue_app__" in nuxtRoot;
   });
 }
-
-test("redirects the settings root before rendering the nested page", async ({
-  authenticated,
-}) => {
-  const { page } = authenticated;
-  const slotWarnings: string[] = [];
-  page.on("console", (message) => {
-    if (message.text().includes(OUTSIDE_RENDER_SLOT_WARNING)) {
-      slotWarnings.push(message.text());
-    }
-  });
-
-  await page.goto("/en/settings");
-
-  await expect(page).toHaveURL(ACCOUNT_SETTINGS_URL_REGEX);
-  expect(slotWarnings).toEqual([]);
-});
-
-test("keeps the responsive header menu above the settings selector", async ({
-  authenticated,
-}) => {
-  const { page } = authenticated;
-  await page.goto("/en/settings/account");
-
-  const mobileNavigation = page.locator(".mobile_navigation");
-  if ((page.viewportSize()?.width ?? 0) >= 1280) {
-    await expect(mobileNavigation).toBeHidden();
-    return;
-  }
-
-  const menuTrigger = page.locator('[data-action-log="app.menu.toggle"]');
-  await menuTrigger.click();
-
-  const panelId = await menuTrigger.getAttribute("aria-controls");
-  if (!panelId) {
-    throw new Error("Header menu trigger must control a dropdown panel");
-  }
-
-  const menuPanel = page.locator(`#${panelId}`);
-  await expect(menuPanel).toBeVisible();
-
-  const menuIsOnTop = await menuPanel.evaluate(
-    (panel, navigation) => {
-      if (!(navigation instanceof HTMLElement)) {
-        return false;
-      }
-
-      const panelRect = panel.getBoundingClientRect();
-      const navigationRect = navigation.getBoundingClientRect();
-      const left = Math.max(panelRect.left, navigationRect.left);
-      const right = Math.min(panelRect.right, navigationRect.right);
-      const top = Math.max(panelRect.top, navigationRect.top);
-      const bottom = Math.min(panelRect.bottom, navigationRect.bottom);
-
-      if (left >= right || top >= bottom) {
-        return false;
-      }
-
-      const topElement = document.elementFromPoint(
-        left + (right - left) / 2,
-        top + (bottom - top) / 2,
-      );
-
-      return topElement !== null && panel.contains(topElement);
-    },
-    await mobileNavigation.elementHandle(),
-  );
-
-  expect(menuIsOnTop).toBe(true);
-});
 
 /**
  * Install a session returned by an API helper into a browser context.

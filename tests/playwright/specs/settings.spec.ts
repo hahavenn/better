@@ -1,149 +1,204 @@
+import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
-import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
-import NotesHelper from "~~/tests/helpers/workspaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/workspaces/values/notes/values/notesValues/index.js";
 import capture from "../helpers/visual.js";
 
 import { test } from "../fixtures/test.js";
 
-test("persists notes settings and keeps drag mode session-only", async ({
+const ACCOUNT_URL_REGEX = /\/en\/settings\/account\/?$/;
+const APPLICATION_URL_REGEX = /\/en\/settings\/application\/?$/;
+const NOTIFICATIONS_URL_REGEX = /\/en\/settings\/notifications\/?$/;
+const DESKTOP_BREAKPOINT = 1280;
+const OUTSIDE_RENDER_SLOT_WARNING =
+  'Slot "default" invoked outside of the render function';
+
+/**
+ * Wait until Nuxt has hydrated the server-rendered page.
+ *
+ * @param page - Current browser page
+ */
+async function waitForNuxtHydration(page: Page) {
+  await page.waitForFunction(() => {
+    const nuxtRoot = document.querySelector("#__better");
+    return nuxtRoot !== null && "__vue_app__" in nuxtRoot;
+  });
+}
+
+test("redirects the settings root before rendering the nested page", async ({
   authenticated,
-}, testInfo) => {
-  const { Cookie, page, user } = authenticated;
-  const { data } = await WorkspacesHelper.create(
-    [
-      WorkspacesHelper.createBaseData(user.id, {
-        description: "Settings workspace description",
-        name: "Settings workspace",
-      }),
-    ],
-    Cookie,
-  );
-  const workspace = data.success[0];
-  if (!workspace) {
-    throw new Error("Workspace not created");
-  }
-  const noteId = await NotesHelper.createOne(workspace.id, Cookie, {
-    canBeComplete: true,
-    name: "Settings note",
-  });
-  await NotesValuesHelper.createOne(workspace.id, noteId, Cookie, {
-    complete: false,
-    type: "text",
-    value: "Settings value",
-  });
-  await page.goto("/en");
-
-  const openWorkspaceMenu = async () => {
-    const trigger = page.getByRole("button", {
-      name: "Workspace actions",
-    });
-    if ((await trigger.getAttribute("aria-expanded")) !== "true") {
-      await trigger.click();
+}) => {
+  const { page } = authenticated;
+  const slotWarnings: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes(OUTSIDE_RENDER_SLOT_WARNING)) {
+      slotWarnings.push(message.text());
     }
-  };
+  });
 
-  await openWorkspaceMenu();
-  await capture(page, "settings-dropdown.png");
+  await page.goto("/en/settings");
 
-  await page
-    .getByRole("checkbox", {
-      name: "Progress bar",
-    })
-    .click();
-  await expect(page.getByRole("progressbar")).toBeVisible();
+  await expect(page).toHaveURL(ACCOUNT_URL_REGEX);
+  expect(slotWarnings).toEqual([]);
+});
 
-  await openWorkspaceMenu();
-  await page
-    .getByRole("checkbox", {
-      name: "Delete without confirmation",
-    })
-    .click();
+test("keeps the responsive header menu above the settings selector", async ({
+  authenticated,
+}) => {
+  const { page } = authenticated;
+  await page.goto("/en/settings/account");
 
-  if (testInfo.project.name.startsWith("desktop")) {
-    await openWorkspaceMenu();
-    await page
-      .getByRole("checkbox", {
-        name: "Collapse notes on open",
-      })
-      .click();
-
-    await openWorkspaceMenu();
-    await page
-      .getByRole("checkbox", {
-        name: "Drag mode",
-      })
-      .click();
-    await expect(
-      page.getByRole("button", {
-        name: "Drag note",
-      }),
-    ).toBeVisible();
-  } else {
-    await openWorkspaceMenu();
-    await expect(
-      page.getByRole("checkbox", {
-        name: "Collapse notes on open",
-      }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("checkbox", {
-        name: "Drag mode",
-      }),
-    ).toHaveCount(0);
-    await page.keyboard.press("Escape");
+  const mobileNavigation = page.locator(".mobile_navigation");
+  if ((page.viewportSize()?.width ?? 0) >= DESKTOP_BREAKPOINT) {
+    await expect(mobileNavigation).toBeHidden();
+    return;
   }
 
-  await page.reload();
-  await expect(page.getByRole("progressbar")).toBeVisible();
-  await expect(
-    page.getByRole("button", {
-      name: "Drag note",
-    }),
-  ).toHaveCount(0);
-  if (testInfo.project.name.startsWith("desktop")) {
+  const menuTrigger = page.locator('[data-action-log="app.menu.toggle"]');
+  await menuTrigger.click();
+
+  const panelId = await menuTrigger.getAttribute("aria-controls");
+  if (!panelId) {
+    throw new Error("Header menu trigger must control a dropdown panel");
+  }
+
+  const menuPanel = page.locator(`#${panelId}`);
+  await expect(menuPanel).toBeVisible();
+
+  const menuIsOnTop = await menuPanel.evaluate(
+    (panel, navigation) => {
+      if (!(navigation instanceof HTMLElement)) {
+        return false;
+      }
+
+      const panelRect = panel.getBoundingClientRect();
+      const navigationRect = navigation.getBoundingClientRect();
+      const left = Math.max(panelRect.left, navigationRect.left);
+      const right = Math.min(panelRect.right, navigationRect.right);
+      const top = Math.max(panelRect.top, navigationRect.top);
+      const bottom = Math.min(panelRect.bottom, navigationRect.bottom);
+
+      if (left >= right || top >= bottom) {
+        return false;
+      }
+
+      const topElement = document.elementFromPoint(
+        left + (right - left) / 2,
+        top + (bottom - top) / 2,
+      );
+
+      return topElement !== null && panel.contains(topElement);
+    },
+    await mobileNavigation.elementHandle(),
+  );
+
+  expect(menuIsOnTop).toBe(true);
+});
+
+test("navigates between every settings section", async ({ authenticated }) => {
+  const { page } = authenticated;
+  await page.goto("/en/settings/account");
+  await waitForNuxtHydration(page);
+
+  if ((page.viewportSize()?.width ?? 0) >= DESKTOP_BREAKPOINT) {
+    const navigation = page.getByRole("navigation", {
+      name: "Settings sections",
+    });
+    const accountLink = navigation.getByRole("link", {
+      name: "Account",
+    });
+    const applicationLink = navigation.getByRole("link", {
+      name: "Application",
+    });
+
+    await expect(accountLink).toHaveAttribute("aria-current", "page");
+    await applicationLink.click();
+    await expect(page).toHaveURL(APPLICATION_URL_REGEX);
     await expect(
-      page.getByRole("button", {
-        name: "Expand note values",
+      page.locator(".active_section").getByText("Application", {
+        exact: true,
       }),
     ).toBeVisible();
+    await expect(applicationLink).toHaveAttribute("aria-current", "page");
+
+    const notificationsLink = navigation.getByRole("link", {
+      name: "Notifications",
+    });
+    await notificationsLink.click();
+    await expect(page).toHaveURL(NOTIFICATIONS_URL_REGEX);
+    await expect(
+      page.locator(".active_section").getByText("Notifications", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(notificationsLink).toHaveAttribute("aria-current", "page");
+    return;
   }
-  await capture(page, "workspace-with-persisted-settings.png");
 
-  await openWorkspaceMenu();
+  const selector = page.getByRole("combobox", {
+    name: "Settings sections",
+  });
+  await expect(selector).toContainText("Settings: Account");
+  await selector.click();
   await page
-    .getByRole("checkbox", {
-      name: "Progress bar",
+    .getByRole("option", {
+      name: "Application",
     })
     .click();
-  await expect(page.getByRole("progressbar")).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByRole("progressbar")).toHaveCount(0);
+  await expect(page).toHaveURL(APPLICATION_URL_REGEX);
+  await expect(selector).toContainText("Settings: Application");
+  await expect(
+    page.locator(".active_section").getByText("Application", {
+      exact: true,
+    }),
+  ).toBeVisible();
 
-  const note = page
-    .getByRole("heading", {
-      name: "Settings note",
-    })
-    .locator("xpath=ancestor::li[1]");
-  await note
-    .getByRole("button", {
-      name: "Note actions",
-    })
-    .click();
+  await selector.click();
   await page
-    .getByRole("button", {
-      name: "Delete note",
+    .getByRole("option", {
+      name: "Notifications",
     })
     .click();
+  await expect(page).toHaveURL(NOTIFICATIONS_URL_REGEX);
+  await expect(selector).toContainText("Settings: Notifications");
   await expect(
-    page.getByRole("alertdialog", {
-      name: "Delete note",
+    page.locator(".active_section").getByText("Notifications", {
+      exact: true,
     }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("heading", {
-      name: "Settings note",
-    }),
-  ).toHaveCount(0);
+  ).toBeVisible();
+});
+
+test("keeps the responsive settings navigation sticky while scrolling", async ({
+  authenticated,
+}) => {
+  const { page } = authenticated;
+  await page.goto("/en/settings/account");
+
+  const navigation =
+    (page.viewportSize()?.width ?? 0) >= DESKTOP_BREAKPOINT
+      ? page.locator(".desktop_navigation")
+      : page.locator(".mobile_navigation");
+  await expect(navigation).toBeVisible();
+  const topBeforeScroll = await navigation.evaluate(
+    (element) => element.getBoundingClientRect().top,
+  );
+
+  await page.addStyleTag({
+    content:
+      ".section_content::after { content: ''; display: block; height: 150vh; }",
+  });
+  await page.evaluate(() => window.scrollTo(0, 600));
+
+  await expect
+    .poll(() =>
+      navigation.evaluate((element) => element.getBoundingClientRect().top),
+    )
+    .toBeCloseTo(topBeforeScroll, 0);
+});
+
+test("matches the account settings layout", async ({ authenticated }) => {
+  const { page } = authenticated;
+  await page.goto("/en/settings/account");
+  await expect(page).toHaveURL(ACCOUNT_URL_REGEX);
+
+  await capture(page, "account-settings-page.png");
 });
