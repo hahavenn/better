@@ -1,9 +1,12 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
-import { describe, expect, it, vi } from "vitest";
+import { flushPromises } from "@vue/test-utils";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import DeleteAccount from "~/components/settings/account/DeleteAccount.vue";
 import PasswordForm from "~/components/settings/account/PasswordForm.vue";
 import UsernameForm from "~/components/settings/account/UsernameForm.vue";
+import AnimationsSettings from "~/components/settings/application/AnimationsSettings.vue";
+import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import AccountSettingsPage from "~/pages/settings/account.vue";
 import ApplicationSettingsPage from "~/pages/settings/application.vue";
@@ -20,6 +23,18 @@ const { clearSessionMock, fetchSessionMock, requestMock, showMock } =
 mockNuxtImport("useUserSession", () => () => ({
   clear: clearSessionMock,
   fetch: fetchSessionMock,
+  loggedIn: {
+    __v_isRef: true,
+    value: true,
+  },
+  ready: {
+    __v_isRef: true,
+    value: true,
+  },
+  session: {
+    __v_isRef: true,
+    value: {},
+  },
   user: {
     __v_isRef: true,
     value: {
@@ -38,6 +53,16 @@ vi.mock("~/composables/useToast.ts", () => ({
 }));
 
 describe("settings section pages", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requestMock.mockResolvedValue({
+      data: {
+        animationsDisabled: true,
+      },
+      ok: true,
+    });
+  });
+
   it("renders account forms and deletion section separated by dividers", async () => {
     const wrapper = await mountSuspended(AccountSettingsPage);
 
@@ -47,10 +72,26 @@ describe("settings section pages", () => {
     expect(wrapper.findAllComponents(UiDivider)).toHaveLength(2);
   });
 
-  it("renders the application placeholder", async () => {
+  it("renders and saves the application motion setting", async () => {
     const wrapper = await mountSuspended(ApplicationSettingsPage);
+    const checkbox = wrapper.getComponent(UiCheckbox);
 
-    expect(wrapper.text()).toBe("Application");
+    expect(wrapper.findComponent(AnimationsSettings).exists()).toBe(true);
+    expect(checkbox.props("label")).toBe(
+      "Disable animations on the site (transitions and smooth scrolling will be disabled; loading indicators will remain visible but static)",
+    );
+    expect(checkbox.props("modelValue")).toBe(false);
+
+    await checkbox.get("button").trigger("click");
+    await flushPromises();
+
+    expect(requestMock).toHaveBeenCalledWith("/api/users/me/settings", {
+      body: {
+        animationsDisabled: true,
+      },
+      method: "PATCH",
+    });
+    expect(checkbox.props("modelValue")).toBe(true);
   });
 
   it("renders the notifications placeholder", async () => {

@@ -11,12 +11,16 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import createUser from "~~/server/services/users/__createUser.js";
 
-const { hashPasswordMock, usersRepositoryMock } = vi.hoisted(() => ({
-  hashPasswordMock: vi.fn(),
-  usersRepositoryMock: {
-    create: vi.fn(),
-  },
-}));
+const { hashPasswordMock, userSettingsRepositoryMock, usersRepositoryMock } =
+  vi.hoisted(() => ({
+    hashPasswordMock: vi.fn(),
+    userSettingsRepositoryMock: {
+      runCreateTransaction: vi.fn(),
+    },
+    usersRepositoryMock: {
+      create: vi.fn(),
+    },
+  }));
 
 vi.mock("#imports", () => ({
   hashPassword: hashPasswordMock,
@@ -24,6 +28,9 @@ vi.mock("#imports", () => ({
 
 vi.mock("~~/server/repositories/users/index.js", () => ({
   default: usersRepositoryMock,
+}));
+vi.mock("~~/server/repositories/userSettings/index.js", () => ({
+  default: userSettingsRepositoryMock,
 }));
 
 const __createBaseUser = (overrides: Partial<DbUser> = {}): DbUser =>
@@ -61,6 +68,25 @@ describe("users service createUser", () => {
     expect(created?.id).toMatch(UUID_V4_REGEX);
     expect(created?.createdAt).toMatch(ISO_DATETIME_REGEX);
     expect(created?.updatedAt).toBe(created?.createdAt);
+    expect(usersRepositoryMock.create).toHaveBeenCalledWith(
+      created,
+      expect.any(Function),
+    );
+
+    const createSettings = usersRepositoryMock.create.mock.calls[0]?.[1];
+    const transaction = {};
+    userSettingsRepositoryMock.runCreateTransaction.mockResolvedValue({
+      data: {
+        success: true,
+      },
+    });
+    await createSettings(transaction);
+    expect(
+      userSettingsRepositoryMock.runCreateTransaction,
+    ).toHaveBeenCalledWith(transaction, {
+      animationsDisabled: false,
+      userId: created?.id,
+    });
 
     expect(result).toEqual({
       data: __createBaseUser(),

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
 import ApiHelper from "~~/tests/helpers/api/index.js";
+import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
 import NotesHelper from "~~/tests/helpers/workspaces/values/notes/index.js";
@@ -159,6 +160,7 @@ describe(USERS_ENDPOINTS.ME.DELETE, () => {
       expect(response.status).toBe(204);
       expect(response.headers.getSetCookie()).not.toHaveLength(0);
       await UsersHelper.ensureNotInDb(credentials.username);
+      await UserSettingsHelper.ensureNotInDb(registered.user.id);
       await WorkspacesHelper.ensureNotInDb({
         id: workspaceId,
       });

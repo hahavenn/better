@@ -1,3 +1,4 @@
+import UserSettingsRepository from "~~/server/repositories/userSettings/index.js";
 import WorkspacesRepository from "~~/server/repositories/workspaces/index.js";
 
 /**
@@ -8,4 +9,5 @@ import WorkspacesRepository from "~~/server/repositories/workspaces/index.js";
  */
 export default [
   WorkspacesRepository.runDeleteByUserIdTransaction,
+  UserSettingsRepository.runDeleteByUserIdTransaction,
 ];

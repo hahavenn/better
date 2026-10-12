@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { clearUserSessionMock, localeRouteMock, navigateToMock, resetMock } =
-  vi.hoisted(() => ({
-    clearUserSessionMock: vi.fn(),
-    localeRouteMock: vi.fn(() => "/en/"),
-    navigateToMock: vi.fn(),
-    resetMock: vi.fn(),
-  }));
+const {
+  clearUserSessionMock,
+  localeRouteMock,
+  navigateToMock,
+  resetSessionStateMock,
+} = vi.hoisted(() => ({
+  clearUserSessionMock: vi.fn(),
+  localeRouteMock: vi.fn(() => "/en/"),
+  navigateToMock: vi.fn(),
+  resetSessionStateMock: vi.fn(),
+}));
 
 vi.mock("#imports", () => ({
   navigateTo: navigateToMock,
@@ -16,10 +20,8 @@ vi.mock("#imports", () => ({
   }),
 }));
 
-vi.mock("~~/app/stores/workspaces/index.js", () => ({
-  default: () => ({
-    reset: resetMock,
-  }),
+vi.mock("~~/app/utils/user/resetSessionState.js", () => ({
+  default: resetSessionStateMock,
 }));
 
 import PATHS from "~~/app/constants/app/paths.js";
@@ -37,7 +39,7 @@ describe("logout", () => {
     await logout();
 
     expect(clearUserSessionMock).toHaveBeenCalledTimes(1);
-    expect(resetMock).toHaveBeenCalledTimes(1);
+    expect(resetSessionStateMock).toHaveBeenCalledTimes(1);
     expect(localeRouteMock).toHaveBeenCalledTimes(1);
     expect(localeRouteMock).toHaveBeenCalledWith({
       path: PATHS.HOME,
@@ -51,7 +53,7 @@ describe("logout", () => {
     clearUserSessionMock.mockRejectedValue(error);
 
     await expect(logout()).rejects.toBe(error);
-    expect(resetMock).not.toHaveBeenCalled();
+    expect(resetSessionStateMock).not.toHaveBeenCalled();
     expect(localeRouteMock).not.toHaveBeenCalled();
     expect(navigateToMock).not.toHaveBeenCalled();
   });

@@ -1,10 +1,10 @@
 <template>
-  <span>{{ $t("settings.sections.application") }}</span>
+  <AnimationsSettings />
 </template>
 
 <script
   lang="ts"
   setup
-></script>
-
-<style scoped></style>
+>
+import AnimationsSettings from "~/components/settings/application/AnimationsSettings.vue";
+</script>

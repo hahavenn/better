@@ -12,6 +12,8 @@ Stores may also own domain request actions. Components call these actions and de
 
 Pinia state is SSR-safe because it is scoped to the application instance. Do not use ordinary module variables for user, session, or domain data: they are invisible to devtools and may leak between server-rendering requests.
 
+When persisted user state affects the initial HTML or CSS behavior, load it into Pinia during SSR and render the derived attribute or markup in the server response. The client then hydrates the same store state instead of first rendering a default and visibly switching after a request. User settings use this pattern for the root disabled-animation attribute; until an authenticated user's initial request succeeds, the application uses the conservative no-motion state.
+
 Pinia is also appropriate for temporary UI modes when independent sibling branches must read and change the same value. Such a store remains separate from server entity state and exposes an explicit reset when its feature context changes.
 
 ## Composables

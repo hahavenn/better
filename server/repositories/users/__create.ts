@@ -1,6 +1,7 @@
 import { isSQLiteError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
+import type { Transaction } from "~~/server/types/transaction.js";
 import type { DbUser } from "~~/server/types/user.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
@@ -12,24 +13,42 @@ import { usersTable } from "~~/server/db/schemas/users.js";
 import db from "~~/server/db/index.js";
 
 /**
- * Create user
+ * Create a user and its owned data atomically
+ *
+ * @param toCreate - User row to create
+ * @param runSettingsCreateTransaction - Settings creation callback
+ * @return Created user or a repository error
  */
-export default async function (toCreate: DbUser): RepositoryResult<DbUser> {
+export default async function (
+  toCreate: DbUser,
+  runSettingsCreateTransaction: (tx: Transaction) => RepositoryResult<{
+    success: true;
+  }>,
+): RepositoryResult<DbUser> {
   try {
     const user = await withDbRetry(() =>
-      db
-        .insert(usersTable)
-        .values(toCreate)
-        .returning()
-        .then((r) => r[0]),
-    );
+      db.transaction(async (tx) => {
+        const createdUser = await tx
+          .insert(usersTable)
+          .values(toCreate)
+          .returning()
+          .then((rows) => rows[0]);
 
-    if (!user) {
-      throw CustomError.create({
-        code: CustomError.codes.FATAL,
-        message: "Unknown error when creating user",
-      });
-    }
+        if (!createdUser) {
+          throw CustomError.create({
+            code: CustomError.codes.FATAL,
+            message: "Unknown error when creating user",
+          });
+        }
+
+        const settingsResult = await runSettingsCreateTransaction(tx);
+        if (settingsResult.error) {
+          throw settingsResult.error;
+        }
+
+        return createdUser;
+      }),
+    );
 
     return {
       data: user,

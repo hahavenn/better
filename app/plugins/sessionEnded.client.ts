@@ -11,8 +11,9 @@ import {
 import PATHS from "~/constants/app/paths.js";
 import { SESSION_ENDED_COOKIE } from "~~/shared/constants/users.js";
 
+import resetSessionState from "~/utils/user/resetSessionState.js";
+
 import useSessionLifecycleStore from "~/stores/sessionLifecycle.ts";
-import useWorkspacesStore from "~/stores/workspaces/index.js";
 
 import useToast from "~/composables/useToast.ts";
 
@@ -35,7 +36,7 @@ export default defineNuxtPlugin(() => {
     try {
       await clear();
     } finally {
-      useWorkspacesStore().reset();
+      resetSessionState();
       endedCookie.value = null;
 
       await navigateTo(

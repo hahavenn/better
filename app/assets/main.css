@@ -36,6 +36,18 @@ a {
   }
 }
 
+html[data-animations-disabled="true"] {
+  scroll-behavior: auto !important;
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 #__better {
   display: flex;
   flex-direction: column;

@@ -16,4 +16,4 @@ Application code should normally register loading work through `useContainerLoad
 
 Add `loading_spinner` to an icon that should rotate while loading, such as the `progress_activity` icon used by `UiButton` and `UiInput`.
 
-Both loading animations are disabled under `prefers-reduced-motion: reduce`.
+Both loading animations become static under `prefers-reduced-motion: reduce` and under the authenticated user's disabled-animation setting. The icon, outline, cursor, disabled state and `aria-busy` semantics remain present: reduced motion removes movement, not the functional indication that work is in progress.

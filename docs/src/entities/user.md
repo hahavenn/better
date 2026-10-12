@@ -11,6 +11,7 @@ The user entity has separate representations for submitted credentials, database
 | Credentials | `username`, `password` | Input accepted by registration and log-in endpoints. |
 | Database user | `id`, `username`, hashed `password`, `sessionVersion`, `createdAt`, `updatedAt` | Server-only entity persisted in SQLite. |
 | Authenticated user | `id`, `username` | Public user stored in the session and returned by authentication endpoints. |
+| User settings | `animationsDisabled` | Public per-user application preferences persisted separately from credentials. |
 
 Never use `DbUser` as an API response type or session user. Its `password` field is an internal password hash and must remain on the server.
 
@@ -50,6 +51,8 @@ The persisted row is defined by `usersTable`:
 
 `DbUser` is inferred from this table with Drizzle's `$inferSelect` in [`server/types/user.ts`](https://github.com/hahavenn/better/blob/main/server/types/user.ts). It is a server-only type used by repositories, services, guards, and test database helpers.
 
+Application preferences live in the one-to-one `user_settings` table. Its `userId` primary key references `users.id` with `ON DELETE CASCADE`; `animationsDisabled` is a non-null boolean with a `false` default. The settings row is created in the same transaction as the user, has no independent ID or timestamps, and is explicitly removed through the account-deletion cleanup registry before the user row is deleted.
+
 ## Password handling
 
 Registration passes validated credentials to the user service. `UsersService.createUser` generates the user ID and timestamps and hashes the password with `hashPassword` before calling the repository.
@@ -79,7 +82,7 @@ Changing either username or password atomically increments `sessionVersion` and 
 
 ### Register
 
-`POST /api/users/auth/register` validates credentials, creates the database user, starts the user session, and returns the authenticated user with `201 Created`.
+`POST /api/users/auth/register` validates credentials, atomically creates the database user and default settings, starts the user session, and returns the authenticated user with `201 Created`.
 
 Expected error statuses include:
 
@@ -118,9 +121,13 @@ For these protected endpoints, `401` is reserved for a missing, expired, or inva
 
 ## Account settings frontend
 
-User settings are available only to authenticated users. The localized `/settings` route redirects to `/settings/account`; sibling routes `/settings/application` and `/settings/notifications` currently provide placeholders for future settings. Desktop renders a sticky section navigation beside centered content, while tablet and mobile replace it with a full-width sticky `UiSelect` below the application header.
+User settings are available only to authenticated users. The localized `/settings` route redirects to `/settings/account`; `/settings/application` contains application preferences and `/settings/notifications` remains a placeholder. Desktop renders a sticky section navigation beside centered content, while tablet and mobile replace it with a full-width sticky `UiSelect` below the application header.
 
 The account page contains separate username and password subsections. `UsernameForm` asks for the new username twice and opens the reusable `PasswordConfirmDialog` before sending the update. The target username endpoint verifies the current password again, so successfully completing the dialog is not treated as a reusable authorization token. `PasswordForm` collects the current password and the new password twice; its readonly username field and `autocomplete` values preserve browser password-manager semantics. Both forms highlight invalid fields, focus the first invalid control, show one current error below the whole form, refresh the current session after success, and report success through a toast.
+
+The application page exposes “Disable animations on the site”. `useUserSettingsStore` loads the authenticated user's settings during SSR, is hydrated with the same state on the client, and applies the root motion attribute before the first client frame. A failed initial load keeps the conservative no-motion state. Updates are optimistic and roll back after a failed PATCH. CSS movement and smooth scrolling stop globally; `useReducedMotion` combines the stored preference with the operating-system preference for programmatic motion. Loading indicators remain visible but static.
+
+`GET /api/users/me/settings` returns the complete public settings object. `PATCH /api/users/me/settings` accepts a non-empty strict partial settings object and returns the complete updated object. Both endpoints require a valid session; invalid bodies return `422`, retryable database locks return `503`, and unexpected persistence failures return `500`.
 
 The client handles an invalidated authenticated session centrally. `useSafeFetch` delegates authenticated `401` responses to `sessionLifecycle`, which deduplicates concurrent failures, clears session-dependent state, navigates to localized authorization, and shows one session-ended toast. A normal authentication failure does not enter this flow because the client was not authenticated before that request; an incorrect current password uses `403`.
 

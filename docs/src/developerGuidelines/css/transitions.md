@@ -20,4 +20,8 @@ A page must render a single root element because `<Transition>` cannot animate a
 
 ## Reduced motion
 
-The page fade is disabled under `prefers-reduced-motion: reduce`. Any new animation or transition that is not already covered by shared styles must provide an equivalent reduced-motion fallback.
+Effective reduced motion is enabled when the operating system reports `prefers-reduced-motion: reduce` or the authenticated user enables “Disable animations on the site”. The user setting is loaded into Pinia during SSR and exposes `data-animations-disabled="true"` on the root HTML element before the first client frame. Global styles disable CSS animations and transitions under that attribute, while component-local media queries preserve system reduced-motion support for anonymous users and before application state is available.
+
+Any new animation or transition that is not already covered by shared styles must provide an equivalent `prefers-reduced-motion` fallback. Ordinary CSS motion needs no direct store access because the global user-setting rule covers it automatically.
+
+CSS cannot stop motion started by JavaScript. Code using the Web Animations API, `requestAnimationFrame`, canvas, an animation library or explicit smooth scrolling must read the effective value from `useReducedMotion`. It must jump to the final state or select the non-animated alternative when reduced motion is active; components must not read the user-settings store or repeat `matchMedia` logic directly.

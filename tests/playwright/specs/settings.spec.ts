@@ -167,6 +167,31 @@ test("navigates between every settings section", async ({ authenticated }) => {
   ).toBeVisible();
 });
 
+test("persists disabled animations and renders the setting during SSR", async ({
+  authenticated,
+}) => {
+  const { page } = authenticated;
+  await page.goto("/en/settings/application");
+  const checkbox = page.getByRole("checkbox", {
+    name: "Disable animations on the site",
+  });
+
+  await expect(checkbox).toHaveAttribute("aria-checked", "false");
+  await checkbox.click();
+
+  await expect(checkbox).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-animations-disabled",
+    "true",
+  );
+
+  const response = await page.goto("/en/settings/application");
+  const serverHtml = await response?.text();
+
+  expect(serverHtml).toContain('data-animations-disabled="true"');
+  await expect(checkbox).toHaveAttribute("aria-checked", "true");
+});
+
 test("keeps the responsive settings navigation sticky while scrolling", async ({
   authenticated,
 }) => {

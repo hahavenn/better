@@ -24,4 +24,4 @@ Use `aria-live`, `status`, or `alert` only for content that must be announced dy
 
 ## Visual accessibility
 
-Use shared palette and status tokens, which provide light and dark scheme values. New animations outside the shared transition system require a `prefers-reduced-motion` fallback. Do not rely on color alone to communicate an action or state.
+Use shared palette and status tokens, which provide light and dark scheme values. Effective reduced motion combines `prefers-reduced-motion` with the authenticated user's animation setting. New animations outside the shared transition system require a system fallback, and programmatic motion uses `useReducedMotion`. Loading and other functional indicators remain perceivable in a static form instead of disappearing. Do not rely on color alone to communicate an action or state.
