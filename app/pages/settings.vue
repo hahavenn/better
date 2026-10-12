@@ -209,18 +209,20 @@ async function selectSection(option: UiSelectOption) {
 
       .desktop_navigation {
         /* Viewport minus the header, header/main gap, both container paddings,
-           and the app's bottom padding */
+           both container borders and the app's bottom padding */
         --max-navigation-height: calc(
           100dvh -
           var(--header-size) -
           var(--s-6) -
           var(--s-7) -
           var(--s-7) -
+          var(--s-1) -
+          var(--s-1) -
           var(--s-6)
         );
 
         position: sticky;
-        top: calc(var(--header-size) + var(--s-6) + var(--s-7));
+        top: calc(var(--header-size) + var(--s-6) + var(--s-7) + var(--s-1));
 
         display: flex;
         flex: 0 1 25%;

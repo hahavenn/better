@@ -17,6 +17,7 @@ const {
   isDesktop,
   isMobile,
   isPageLoading,
+  pageScrollY,
   isTablet,
   loggedIn,
   logoutMock,
@@ -35,6 +36,10 @@ const {
   isPageLoading: {
     __v_isRef: true,
     value: false,
+  },
+  pageScrollY: {
+    __v_isRef: true,
+    value: 0,
   },
   isTablet: {
     __v_isRef: true,
@@ -69,6 +74,9 @@ mockNuxtImport("useUserSession", () => () => ({
   session,
   user,
 }));
+mockNuxtImport("useWindowScroll", () => () => ({
+  y: pageScrollY,
+}));
 vi.mock("~/composables/usePageLoading.ts", () => ({
   default: () => isPageLoading,
 }));
@@ -88,6 +96,7 @@ describe("app", () => {
     isDesktop.value = false;
     isMobile.value = true;
     isPageLoading.value = false;
+    pageScrollY.value = 0;
     isTablet.value = false;
     logoutMock.mockReset();
     loggedIn.value = false;
@@ -104,6 +113,30 @@ describe("app", () => {
           name: "UiContainer",
         })
         .props("isLoading"),
+    ).toBe(true);
+  });
+
+  it("adds a header border after the page is scrolled", async () => {
+    const initialWrapper = await mountSuspended(App);
+
+    expect(
+      initialWrapper
+        .getComponent({
+          name: "UiContainer",
+        })
+        .props("withBorder"),
+    ).toBe(false);
+
+    initialWrapper.unmount();
+    pageScrollY.value = 1;
+    const scrolledWrapper = await mountSuspended(App);
+
+    expect(
+      scrolledWrapper
+        .getComponent({
+          name: "UiContainer",
+        })
+        .props("withBorder"),
     ).toBe(true);
   });
 

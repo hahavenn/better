@@ -52,6 +52,16 @@ export type UiContainerProps = {
    * Custom container padding, e.g. `"var(--s-4) var(--s-6)"`
    */
   padding?: string;
+
+  /**
+   * Whether to show a border around the container
+   *
+   * @description
+   * Border space is always reserved to prevent layout shifts. Without this
+   * prop, and on the side specified by `attachedTo`, the border uses the
+   * container background color
+   */
+  withBorder?: boolean;
 };
 
 /**

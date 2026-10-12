@@ -5,6 +5,7 @@
       :blocking="false"
       :full-height="true"
       :is-loading="isPageLoading"
+      :with-border="isPageScrolled"
     >
       <div class="wrp_main">
         <NuxtLink
@@ -37,8 +38,8 @@
   lang="ts"
   setup
 >
-import type { TransitionProps } from "vue";
-import { useColorMode, useHead, useI18n } from "#imports";
+import { computed, type TransitionProps } from "vue";
+import { useColorMode, useHead, useI18n, useWindowScroll } from "#imports";
 
 import PATHS from "~/constants/app/paths";
 
@@ -49,6 +50,12 @@ import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
 
 const colorMode = useColorMode();
 const { finalizePendingLocaleChange, t } = useI18n();
+const { y: pageScrollY } = useWindowScroll();
+
+/**
+ * Whether the page has moved from its initial scroll position
+ */
+const isPageScrolled = computed(() => pageScrollY.value > 0);
 
 /**
  * Whether a page navigation is in flight
