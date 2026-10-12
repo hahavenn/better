@@ -1,0 +1,272 @@
+# How to add a new workspace type
+
+A workspace type is a vertical feature package that supplies the schemas, persistence adapters, services, API, UI, localization, tests, and documentation needed to turn the common workspace container into a concrete feature. This guide is the single implementation checklist for adding one. The current [`notes`](../entities/workspaces/notes/_.md) type is the reference implementation because it uses every major extension point.
+
+[[toc]]
+
+## 1. Define the contract before writing code
+
+Decide which data belongs to the common workspace and which data the type owns. The common workspace already supplies `id`, `type`, `name`, `description`, `baseSettings`, `userId`, `createdAt`, and `updatedAt`; do not duplicate these fields in type-owned tables or UI. A full workspace adds the type-owned `settings` and `values` keys.
+
+Answer these questions first:
+
+- What literal identifier will represent the type?
+- Does the type have persisted settings? If not, its full and creation contracts still contain `settings: null`.
+- What does the root `values` collection contain? If there are no values, the schemas still declare a coherent empty or null contract rather than omitting the key.
+- Which child entities, relations, ordering rules, and timestamps are required?
+- Does the type support initial values, duplication, main content, header controls, more-menu options, a creation settings form, and a dedicated icon?
+- Which child operations need API endpoints?
+- Which state is server-owned, shared client UI state, or descendant-only component context?
+
+The core code dispatches through maps keyed by `WorkspaceType`; it must not switch on fields owned by an individual type. An unsupported optional capability is expressed through the contract: use `null` for a stable entity key, an empty collection when that is the declared value shape, or omit an entry from a `Partial<Record<WorkspaceType, ...>>` capability registry.
+
+## 2. Implementation map
+
+The package is distributed across the existing architectural layers:
+
+| Concern | Location | Required |
+| --- | --- | --- |
+| Type identity | [`shared/constants/workspaces/types.ts`](https://github.com/hahavenn/better/blob/main/shared/constants/workspaces/types.ts) | Yes |
+| Full and create schemas | [`shared/schemas/workspaces/__fullMap/`](https://github.com/hahavenn/better/tree/main/shared/schemas/workspaces/__fullMap), [`__toCreateMap/`](https://github.com/hahavenn/better/tree/main/shared/schemas/workspaces/__toCreateMap) | Yes |
+| Settings and update schema | `shared/schemas/workspaces/settings/<type>/`, [`__toUpdateMap/`](https://github.com/hahavenn/better/tree/main/shared/schemas/workspaces/__toUpdateMap) | When the type has settings |
+| Shared types, constants, endpoint paths, and API responses | `shared/types/workspaces/`, `shared/constants/workspaces/`, `shared/apiResponses/workspaces/` | As applicable |
+| Database tables | [`server/db/schemas/`](https://github.com/hahavenn/better/tree/main/server/db/schemas) | When data is persisted |
+| Settings persistence | [`server/repositories/workspaces/settings/`](https://github.com/hahavenn/better/tree/main/server/repositories/workspaces/settings) | When the type has settings |
+| Values retrieval | [`server/repositories/workspaces/values/__getValuesByWorkspaceId.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/workspaces/values/__getValuesByWorkspaceId.ts) | Yes, including an empty-values implementation |
+| Values persistence and lifecycle | `server/repositories/workspaces/values/<type>/`, `server/services/workspaces/values/<type>/` | When the type owns values |
+| Child API | `server/api/workspaces/[workspaceId]/<children>/` | When child operations exist |
+| Display name | [`app/constants/workspaces/typeNames/`](https://github.com/hahavenn/better/tree/main/app/constants/workspaces/typeNames) | Yes |
+| Icon | [`app/constants/workspaces/typeIcons.ts`](https://github.com/hahavenn/better/blob/main/app/constants/workspaces/typeIcons.ts) | Optional |
+| Type UI | `app/components/workspaces/{content,controls,more,settings}/<type>/` | Each location is optional |
+| Client state and narrowing | `app/stores/workspaces/values/<type>/`, `app/composables/` | As applicable |
+| Test helpers and coverage | `tests/helpers/workspaces/`, `tests/{unit,nuxt,api,playwright}/` | Yes, according to implemented behavior |
+| Type documentation | `docs/src/entities/workspaces/<type>/` | Yes |
+
+Implement dependencies in their allowed direction: API → validators → guards → services → repositories → database. Repositories are the only production application layer that accesses the database, and a repository never imports a service. When higher-layer preparation must run inside a repository transaction, the service creates and passes a transaction callback.
+
+## 3. Register the type identity
+
+Add the identifier to both `WORKSPACE_TYPES` and `WORKSPACE_TYPES_TUPLE` in [`shared/constants/workspaces/types.ts`](https://github.com/hahavenn/better/blob/main/shared/constants/workspaces/types.ts). The duplication is intentional: Zod and Drizzle require a literal tuple. [`tests/unit/constants/workspaces/types.test.ts`](https://github.com/hahavenn/better/blob/main/tests/unit/constants/workspaces/types.test.ts) keeps the declarations synchronized.
+
+`WorkspaceType` in [`shared/types/workspaces/core.ts`](https://github.com/hahavenn/better/blob/main/shared/types/workspaces/core.ts) is derived from `WORKSPACE_TYPES`, so do not manually add a union member. Review all complete `Record<WorkspaceType, ...>` registries after changing the type: TypeScript will identify registrations that every type must provide. Registries typed as `Partial<Record<WorkspaceType, ...>>` represent optional capabilities and need an entry only when the type supports that capability.
+
+Add the localized display names in `app/constants/workspaces/typeNames/<type>.ts` and register them in [`app/constants/workspaces/typeNames/_.ts`](https://github.com/hahavenn/better/blob/main/app/constants/workspaces/typeNames/_.ts). Every type must have a name for every configured locale so generic creation UI can present it. If the type has a dedicated generated icon, register it in [`app/constants/workspaces/typeIcons.ts`](https://github.com/hahavenn/better/blob/main/app/constants/workspaces/typeIcons.ts); absence is valid.
+
+## 4. Define shared schemas and types
+
+### 4.1. Full schema
+
+Create `shared/schemas/workspaces/__fullMap/<type>.ts` and register it in `shared/schemas/workspaces/__fullMap/_.ts`. Spread the common `WorkspaceBaseSchema` shape, narrow `type` with `z.literal(...)`, and explicitly declare `settings` and `values`.
+
+Full schemas obey the no-key-flickering rule. A property that has a value for some variants and none for others is always present. For example, a type without settings declares `settings: z.null()` and returns `settings: null`; it does not make the field optional. Use `z.strictObject`, follow the entity key order, and declare timestamps with `z.iso.datetime({ precision: 3 })` when the type owns timestamped child entities.
+
+### 4.2. Creation schema
+
+Create `shared/schemas/workspaces/__toCreateMap/<type>.ts` and register it in `shared/schemas/workspaces/__toCreateMap/_.ts`. It describes the type-varying part of workspace creation: the literal `type` plus complete `settings` and initial `values` data. The common fields come from [`shared/schemas/workspaces/toCreate.ts`](https://github.com/hahavenn/better/blob/main/shared/schemas/workspaces/toCreate.ts).
+
+Creation shapes may use `null` for server-generated IDs and timestamps, and may accept `tempId` for batch correlation. Cross-field invariants belong in schema refinements. A type without persisted settings still includes `settings: z.null()` in its creation contract. If the type does not accept initial values, declare the exact supported empty shape and omit the values-creation adapter later.
+
+### 4.3. Settings and update schemas
+
+When the type has settings, create the strict base settings schema under `shared/schemas/workspaces/settings/<type>/_.ts`, create `shared/schemas/workspaces/__toUpdateMap/<type>.ts`, and register the partial update schema in `__toUpdateMap/_.ts`. Creation requires the complete settings object; updates accept only mutable fields and make them optional.
+
+When the type has no settings, do not add an update-map or settings-repository entry. Sending `settings` during update must remain invalid, while common fields and `baseSettings` can still be updated.
+
+### 4.4. Child-entity schemas and validators
+
+Place root values under `shared/schemas/workspaces/values/<type>/` and nest further owned entities below that folder. Use the repository naming conventions: `_.ts` for a base schema, `_<property>.ts` for reusable descriptions, `toCreate.ts` and `toUpdate.ts` for operation shapes, and `__` for private machinery. Do not create barrel files.
+
+Add thin validation wrappers under the matching `shared/validators/workspaces/values/<type>/` structure. Endpoints call validators rather than parsing schemas or selecting validation errors themselves.
+
+### 4.5. Derived types, defaults, and public contracts
+
+Derive shared TypeScript types with `z.output`; do not rewrite schema shapes as interfaces. Type-owned settings belong under `shared/types/workspaces/settings/<type>.ts`, and value types mirror their schema structure under `shared/types/workspaces/values/<type>/`. The workspace-wide `WorkspaceFull`, `WorkspacePerTypeDataToCreate`, and settings update unions in [`shared/types/workspaces/core.ts`](https://github.com/hahavenn/better/blob/main/shared/types/workspaces/core.ts) are derived from the private maps.
+
+Add type settings defaults to `shared/constants/workspaces/settings/<type>.ts` and register them in `shared/constants/workspaces/settings/_.ts`. Put child endpoint paths and value constants under `shared/constants/workspaces/values/<type>/`. Add response aliases for new endpoints under the parallel `shared/apiResponses/workspaces/` structure.
+
+## 5. Add database persistence
+
+Create tables in [`server/db/schemas/`](https://github.com/hahavenn/better/tree/main/server/db/schemas). Files in this folder use relative paths with explicit extensions for every non-library import. Follow the project entity key order: identity, content, state/display, relations, then `createdAt` and `updatedAt`.
+
+A settings table is one-to-one with the workspace, uses `workspaceId` as its key, and has a foreign key with `ON DELETE CASCADE`. Type settings share the workspace lifecycle and do not have their own timestamps. Child tables define their ownership foreign keys and cascade behavior explicitly. Timestamped entities store exact `new Date().toISOString()` values: UTC, milliseconds, and a trailing `Z`.
+
+This repository currently applies the development schema with Drizzle push rather than storing a migrations directory. After changing schemas, recreate the development database only through the existing `npm run scripts:dev:db:init` workflow when that destructive reset is appropriate and explicitly in scope; never modify the ignored `dev.db` directly. If the project introduces versioned migrations, include and review the corresponding migration in the same change.
+
+## 6. Implement repositories
+
+### 6.1. Settings repository
+
+For a type with settings, create `server/repositories/workspaces/settings/<type>/` following the Notes methods: get by workspace ID, optionally get by multiple workspace IDs, and transaction methods for create, partial update, and delete. Export the repository surface through its `index.ts` and register it in [`server/repositories/workspaces/settings/_.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/workspaces/settings/_.ts).
+
+The internal `workspaceId` column is removed before settings enter an API response. Common workspace services select the registered adapter and pass its transaction function into the common workspace repository; the common repository does not import the type repository.
+
+### 6.2. Values repositories
+
+Create the type's root repository under `server/repositories/workspaces/values/<type>/` and nested repositories for child entities. Implement only operations supported by the feature, but expose a coherent repository surface through `index.ts`. Every type needs an entry in the full-values getter map because full workspace assembly calls it unconditionally; a type without values registers a getter that returns its declared empty contract.
+
+Register supported workspace lifecycle operations in these files:
+
+| Capability | Registration |
+| --- | --- |
+| Load `values` for a full workspace | [`server/repositories/workspaces/values/__getValuesByWorkspaceId.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/workspaces/values/__getValuesByWorkspaceId.ts) |
+| Create initial `values` in the workspace transaction | [`server/services/workspaces/values/__createTransactionMap.ts`](https://github.com/hahavenn/better/blob/main/server/services/workspaces/values/__createTransactionMap.ts) |
+| Delete owned values in the workspace transaction | [`server/repositories/workspaces/values/__deleteValuesTransactionMap.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/workspaces/values/__deleteValuesTransactionMap.ts) |
+
+The creation map belongs to the service layer because it may prepare IDs, timestamps, and relations through type services before calling the repository with the active transaction.
+
+### 6.3. Transactions and timestamp propagation
+
+Workspace creation must atomically create the core row, `baseSettings`, type settings, and initial values. Workspace deletion must atomically delete type-owned data, settings, base settings, and the core row. Operations on descendants update `workspaces.updatedAt`; nested mutations also touch the relevant parent entities. Reuse one ISO timestamp across every entity affected by one operation.
+
+When a repository needs higher-layer work in its transaction, accept a typed optional `run<Something>Transaction` callback. Build and pass that callback in the service. Never import a service from a repository or place service-aware type registries in the repository layer.
+
+## 7. Implement services and lifecycle adapters
+
+Mirror the value repository structure under `server/services/workspaces/values/<type>/`. Services validate business invariants, generate IDs and missing timestamps, prepare nested create data, compose repository operations, and return repository results without moving database access into the service layer.
+
+Check each workspace lifecycle operation:
+
+- Full retrieval uses the settings repository and values getter to assemble `settings` and `values` onto the common workspace.
+- Creation extracts common, base-settings, type-settings, and values data, builds registered callbacks, and persists them in one transaction.
+- Update extracts non-empty nested settings updates, passes transaction callbacks, and updates the workspace timestamp.
+- Deletion supplies the registered settings and values deletion callbacks.
+- Duplication needs an adapter in `server/services/workspaces/__duplicate/<type>.ts`, registered in `server/services/workspaces/__duplicate/_.ts`. It converts a full original into fresh per-type creation data. Omit the entry only when duplication is intentionally unsupported.
+
+The duplicate keeps user-visible type data but receives fresh IDs and timestamps; the common service forces `baseSettings.pinned` to `false`.
+
+## 8. Add child API endpoints
+
+Place type-owned child routes below `server/api/workspaces/[workspaceId]/`. Use resource-specific nested paths and mirror the route structure in endpoint constants, API response aliases, validators, tests, and documentation.
+
+Every production endpoint follows this order:
+
+1. Declare complete `defineRouteMeta({ openAPI: { ... } })` metadata, including summary, description, tags, request and response examples, and status codes.
+2. Start protected routes with `ensureAuth(event)`.
+3. Validate route parameters, query, and body through `shared/validators/`.
+4. Verify workspace ownership with `ensureUserOwnWorkspace` and verify every nested entity belongs to its route parent.
+5. Call a service; never access the database from a production endpoint.
+6. Return the response shape declared in `shared/apiResponses/`.
+
+Reserve `401` for a missing or invalid session. Follow existing error mapping for validation, forbidden operations, missing resources, retryable database locks, and unexpected repository errors.
+
+## 9. Implement the frontend
+
+The common workspace UI operates on `WorkspaceBase`. Type content that needs `settings` or `values` loads `WorkspaceFull` and narrows it by the literal `type`; common components and stores must not embed knowledge of type-owned fields.
+
+### 9.1. Register applicable UI extension points
+
+The four component registries under `app/components/workspaces/` are independent and optional:
+
+| Registry | Type component | Responsibility |
+| --- | --- | --- |
+| `content/_.ts` | `content/<type>/index.vue` | Main active-workspace content |
+| `controls/_.ts` | `controls/<type>/index.vue` | Controls beside common workspace actions |
+| `more/_.ts` | `more/<type>/index.vue` | Entries inside the common more-options menu |
+| `settings/_.ts` | `settings/<type>/index.vue` | Type settings used during creation |
+
+Do not add placeholder registrations for unsupported locations. A missing entry renders nothing and is a valid state.
+
+### 9.2. Load and narrow full data
+
+The content root calls `useWorkspacesStore().fetchFull` on mount and when the active workspace ID changes. Create a type-specific narrowing composable, like [`app/composables/useNotesFullWorkspace.ts`](https://github.com/hahavenn/better/blob/main/app/composables/useNotesFullWorkspace.ts), when multiple consumers need safely narrowed settings or values. Refresh authoritative list or full data after mutations rather than teaching the common store how to rewrite a type-owned structure.
+
+### 9.3. Choose the correct state owner
+
+Use a type-specific Pinia store under `app/stores/workspaces/values/<type>/` for mutable UI state shared across sibling branches such as content, controls, and more-options components. Use provide/inject for descendant-only context such as a refresh function. Invocation-local state can remain in a component or composable. Never create implicit shared singleton state through module-level refs in composables.
+
+### 9.4. Requests and loading
+
+Use `safeFetch` or the existing workspace store methods; never call `$fetch` directly. Handle both `{ ok: true, data }` and `{ ok: false, error }` explicitly. A control that starts a request or navigation and remains visible must show its loading state and reject repeated execution. Region-wide updates use `useContainerLoading`; background refreshes may use a non-blocking container outline.
+
+Do not independently handle authenticated `401` responses in feature components because the centralized session lifecycle owns them.
+
+### 9.5. Accessibility and action logging
+
+Use semantic HTML, keyboard-operable controls, accessible names, linked form errors, and explicit focus restoration after dynamic deletion where needed. Reuse the existing dialogs and UI primitives.
+
+Every new key user action exposes a stable `data-action-log="<entity>.<action>"` on the feature-level interactive element. Do not put action targets in generic UI primitives or include IDs, names, labels, input values, or other user content. The logger already adds route, active workspace type, base settings, and type settings.
+
+## 10. Add localization
+
+The supported locale list in `nuxt.config.ts` is the single source of truth. A workspace type display name lives in `app/constants/workspaces/typeNames/<type>.ts` because generic type-selection UI consumes it. Provide an explicit translation for every configured locale.
+
+All other UI strings owned by the type live next to their component in `<component>.locales.json`, not inline in Vue files and not in global `i18n/locales/`. Connect each file with:
+
+```vue
+<i18n lang="json" src="./<component>.locales.json"></i18n>
+```
+
+Read it through `useI18n({ useScope: "local" })`, and declare every configured locale in every local file. Global locale files contain only strings shared across workspace types or unrelated to a specific type.
+
+## 11. Add tests
+
+Mirror the implementation rather than building a separate test-only architecture. Reuse existing helpers and add only helpers the new behavior needs.
+
+### 11.1. Constants, schemas, and validators
+
+- Keep the `WORKSPACE_TYPES`/tuple synchronization test current.
+- Cover full, creation, and settings-update shapes, strict objects, nullable contracts, unsupported capabilities, and cross-field refinements.
+- Update validator unit tests and affected API tests whenever schema behavior changes.
+- Update complete-registry tests such as type option/name coverage.
+
+### 11.2. Repositories and services
+
+Repository unit tests are reserved for error behavior that API or end-to-end tests cannot reproduce, such as SQLite retry and fatal mapping; success behavior is covered through the API. Every service method receives a unit test, including pass-through methods, preparation functions, lifecycle adapters, and transaction callback composition. Mock repositories and sibling services; service tests never access the real database.
+
+### 11.3. API and helpers
+
+Add helpers beneath `tests/helpers/workspaces/` using the same type/value hierarchy. Reuse helpers for valid setup and assertions; send raw requests for invalid cases that typed helpers cannot express.
+
+Mirror each route under `tests/api/workspaces/`. Cover successful operations, body and field validation, authentication, ownership, parent-child mismatches, timestamps, transaction-visible effects, and full workspace composition. Follow the test grouping and ordering conventions in [`tests/AGENTS.md`](https://github.com/hahavenn/better/blob/main/tests/AGENTS.md).
+
+### 11.4. Frontend tests
+
+Test standalone stores, composables, utilities, and state transitions in `tests/unit/`. Test every user-facing Vue component under the corresponding `tests/nuxt/components/workspaces/` path with `mountSuspended`; cover rendering, requests, emitted events, keyboard operation, focus, loading, and errors as applicable.
+
+Add Playwright coverage for primary end-to-end behavior, responsive interactions, and browser-only contracts. Add or update visual baselines only when the type introduces a stable visual checkpoint and review the images before running `npm run test:playwright:update`.
+
+## 12. Add documentation
+
+Create `docs/src/entities/workspaces/<type>/_.md` with the type overview, persistence model, settings, values, lifecycle behavior, and links to source files. Add separate child-entity and frontend pages when they carry durable contracts worth documenting. Register the pages in [`docs/src/entities/_.ts`](https://github.com/hahavenn/better/blob/main/docs/src/entities/_.ts).
+
+Update existing architecture, entity, or developer documentation when the new type changes a public contract or convention. Do not duplicate this implementation checklist elsewhere; link to this guide instead.
+
+## 13. Verification
+
+During implementation, run only the focused tests for files being changed. After the whole task is complete:
+
+1. Run `npm run biome` and fix every diagnostic.
+2. Verify every complete registry and every optional capability registration against the contract decided in section 1.
+3. Verify every local locale file contains every locale from `nuxt.config.ts`.
+4. Verify full, create, update, duplicate, and deletion representations keep stable keys and preserve transaction boundaries.
+5. Verify documentation and navigation match the implementation.
+6. Run `npm run test` and `npm run test:playwright` only when the developer explicitly requests the full suites.
+
+## 14. Final checklist
+
+- [ ] The identifier is present in `WORKSPACE_TYPES` and `WORKSPACE_TYPES_TUPLE`.
+- [ ] The type has localized display names for every configured locale.
+- [ ] Full and creation schemas are registered and explicitly declare `type`, `settings`, and `values`.
+- [ ] The settings base, update schema, defaults, table, and repository are either all implemented or intentionally unsupported; creation and active-workspace settings UI exist where the product contract needs user controls.
+- [ ] Child schemas, shared types, constants, validators, endpoint paths, and response types mirror the entity hierarchy.
+- [ ] Database tables have correct keys, relations, cascades, ordering, and timestamp fields.
+- [ ] Full retrieval, initial-values creation, values deletion, and duplication adapters are registered where supported.
+- [ ] Services preserve business rules, transaction boundaries, and timestamp propagation.
+- [ ] Child endpoints include validation, guards, ownership checks, OpenAPI metadata, and response contracts.
+- [ ] Applicable content, controls, more-options, settings, stores, and narrowing composables are registered.
+- [ ] Every type-owned component string is local and translated into every supported locale.
+- [ ] Key user actions have stable, privacy-safe `data-action-log` targets.
+- [ ] Helpers and unit, API, Nuxt, and Playwright tests cover the implemented behavior at the correct layer.
+- [ ] The type overview, child-entity pages, frontend documentation, and sidebar navigation are present.
+- [ ] Focused tests and `npm run biome` pass.
+
+## 15. Reference implementation
+
+Use the [`notes` documentation](../entities/workspaces/notes/_.md) and these roots as the concrete file map:
+
+- Shared contract: `shared/{constants,schemas,types,validators,apiResponses}/workspaces/**/notes/`
+- Database: `server/db/schemas/{workspaceNotesSettings,notes,notesValues}.ts`
+- Server: `server/{repositories,services}/workspaces/{settings,values}/notes/` and `server/api/workspaces/[workspaceId]/notes/`
+- Frontend: `app/components/workspaces/{content,controls,more,settings}/notes/`, `app/stores/workspaces/values/notes/`, and `app/composables/useNotesFullWorkspace.ts`
+- Tests: `tests/helpers/workspaces/**/notes/`, `tests/unit/services/workspaces/**/notes/`, `tests/api/workspaces/**/notes/`, and `tests/nuxt/components/workspaces/**/notes/`
+- Documentation: `docs/src/entities/workspaces/notes/`

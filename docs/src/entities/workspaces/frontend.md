@@ -52,7 +52,7 @@ CreateWorkspace.vue
 └── settings/_.ts  → type settings form
 ```
 
-Each registry maps a workspace type to a component. Missing optional UI produces no output; common components do not branch on type-owned settings or values. See [Workspace types](./workspaceTypes.md) for the complete cross-stack registration contract.
+Each registry maps a workspace type to a component. Missing optional UI produces no output; common components do not branch on type-owned settings or values. See [How to add a new workspace type](../../developerGuidelines/howToAddWorkspaceType.md#9-implement-the-frontend) for the centralized implementation and registration rules.
 
 ## Stores
 

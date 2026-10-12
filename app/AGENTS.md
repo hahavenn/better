@@ -25,18 +25,15 @@ When adding, removing, renaming or changing a shared CSS token, utility class or
 
 ## app/components/workspaces/content/ (type-specific workspace content)
 
-- `content/_.ts` — registry mapping workspace type to its content component (the same pattern as `app/components/workspaces/settings/_.ts` for settings UI). `ActiveWorkspace.vue` renders the mapped component via `<component :is>` after the base fields (name, description, delete button); a type without an entry renders nothing
-- `content/<type>/` — per-type content: `index.vue` is the content component for a workspace type (e.g. `notes/index.vue`). It loads the full workspace via `workspacesStore.fetchFull` on mount and on active workspace id change, computes type-specific derived values (e.g. progress over completable note values) and provides descendant context such as a `refresh` function through injection keys from `provideInject.ts`; siblings are the per-type building blocks (e.g. `notes/Note.vue` — note card with a values accordion and a value-adding form, `notes/NoteValue.vue` — a single note value rendered as a checkbox or plain text depending on `canBeComplete`). UI state shared across the type's sibling component branches belongs in a type-specific Pinia store (for Notes, `app/stores/workspaces/values/notes/ui.ts`)
+- `content/_.ts` maps workspace types to optional main content components rendered by `ActiveWorkspace.vue`. The complete registration, loading, narrowing, state, and testing requirements for a new type live in [`docs/src/developerGuidelines/howToAddWorkspaceType.md`](../docs/src/developerGuidelines/howToAddWorkspaceType.md#9-implement-the-frontend)
 
 ## app/components/workspaces/controls/ (type-specific workspace controls)
 
-- `controls/_.ts` — registry mapping workspace type to its controls component (rendered in the workspace header next to the delete button; the same registry pattern as `content/_.ts` and `settings/_.ts`). A type without controls has no entry — `ActiveWorkspace.vue` renders nothing via `<component :is>`
-- `controls/<type>/index.vue` — per-type controls component (e.g. `notes/index.vue` — the "Add note" button toggling the type-specific UI state from `app/stores/workspaces/values/notes/ui.ts`)
+- `controls/_.ts` maps workspace types to optional controls rendered in the active-workspace header. See the [new workspace type guide](../docs/src/developerGuidelines/howToAddWorkspaceType.md#91-register-applicable-ui-extension-points) for the component contract and registration rules
 
 ## app/components/workspaces/more/ (type-specific "more" dropdown options)
 
-- `more/_.ts` — registry mapping workspace type to its options component rendered inside the common "more" dropdown in `ActiveWorkspace.vue` (the same registry pattern as `content/_.ts` and `settings/_.ts`). A type without options has no entry — the dropdown renders nothing via `<component :is>`; the dropdown itself is always shown (functionality is filled per-type over time)
-- `more/<type>/index.vue` — per-type options component (e.g. `notes/index.vue` — the "Progress bar" checkbox toggling the type's settings via the workspaces PATCH endpoint)
+- `more/_.ts` maps workspace types to optional content rendered inside the common more-options dropdown. See the [new workspace type guide](../docs/src/developerGuidelines/howToAddWorkspaceType.md#91-register-applicable-ui-extension-points) for the component contract and registration rules
 
 ## Frontend API requests
 
