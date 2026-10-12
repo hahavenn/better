@@ -12,7 +12,7 @@ describe("authErrorMessageKey", () => {
     [
       "logIn",
       404,
-      "auth.errors.invalid_credentials",
+      "errors.unknown",
     ],
     [
       "register",

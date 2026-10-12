@@ -48,10 +48,8 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
       });
 
       expect(ApiHelper.checkAuth(response)).toBe(false);
-      expect(response.status).toBe(404);
-      expect(response.statusText).toBe(
-        `User with provided username '${username}' doesn't exist`,
-      );
+      expect(response.status).toBe(401);
+      expect(response.statusText).toBe("Invalid username or password");
       await UsersHelper.ensureNotInDb(username);
     });
 
@@ -63,10 +61,8 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
       });
 
       expect(ApiHelper.checkAuth(response)).toBe(false);
-      expect(response.status).toBe(404);
-      expect(response.statusText).toBe(
-        `User with provided username '${username}' doesn't exist`,
-      );
+      expect(response.status).toBe(401);
+      expect(response.statusText).toBe("Invalid username or password");
       await UsersHelper.ensureNotInDb(username);
     });
 
@@ -146,7 +142,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
 
       expect(ApiHelper.checkAuth(response)).toBe(false);
       expect(response.status).toBe(401);
-      expect(response.statusText).toBe("Invalid password");
+      expect(response.statusText).toBe("Invalid username or password");
     });
 
     it.each([

@@ -15,6 +15,8 @@ import UsersValidator from "~~/shared/validators/users/index.js";
 
 import UsersService from "~~/server/services/users/index.js";
 
+const INVALID_CREDENTIALS_MESSAGE = "Invalid username or password";
+
 defineRouteMeta({
   openAPI: {
     description:
@@ -43,10 +45,7 @@ defineRouteMeta({
         description: "User authenticated and session started",
       },
       401: {
-        description: "Authorization failed. Invalid password",
-      },
-      404: {
-        description: "User with provided username not found",
+        description: "Authorization failed. Invalid username or password",
       },
       422: {
         description: "Invalid user credentials",
@@ -83,8 +82,8 @@ export default defineEventHandler({
     );
     if (findAuthUserFieldsResult.error?.code === CustomError.codes.NOT_FOUND) {
       throw createError({
-        status: 404,
-        statusText: findAuthUserFieldsResult.error.message,
+        status: 401,
+        statusText: INVALID_CREDENTIALS_MESSAGE,
       });
     }
     if (findAuthUserFieldsResult.error?.code === CustomError.codes.RETRY) {
@@ -120,7 +119,7 @@ export default defineEventHandler({
     if (passwordCorrectResult.error) {
       throw createError({
         status: 401,
-        statusText: passwordCorrectResult.error.message,
+        statusText: INVALID_CREDENTIALS_MESSAGE,
       });
     }
 

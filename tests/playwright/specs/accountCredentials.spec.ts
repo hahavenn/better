@@ -429,7 +429,7 @@ test("rejects incorrect credentials and then permanently deletes the account", a
     }),
     method: "POST",
   });
-  expect(loginResponse.status).toBe(404);
+  expect(loginResponse.status).toBe(401);
 });
 
 test("ends another active session after deleting the account", async ({
