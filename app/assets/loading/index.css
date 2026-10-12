@@ -30,7 +30,7 @@
     content: "";
 
     position: absolute;
-    inset: 0;
+    inset: calc(var(--loader-outline-offset, var(--s-0)) * -1);
 
     box-sizing: border-box;
     padding: var(--loader-outline-width);

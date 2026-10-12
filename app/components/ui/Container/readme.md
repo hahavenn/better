@@ -35,8 +35,7 @@ soft outer glow of the same colors, and makes the content inactive:
 </UiContainer>
 ```
 
-- the outline is drawn by a pseudo-element and the glow by `box-shadow` — the
-  container size never changes and the layout does not shift
+- the outline is drawn by a pseudo-element along the outer edge of the reserved border and the glow by `box-shadow` — the container size never changes and the layout does not shift
 - the outline itself is shared and defined in
   [app/assets/loading/index.css](https://github.com/hahavenn/better/tree/main/app/assets/loading/index.css)
   (the `.loading_outline` class and the `.loading_gradient-<n>` modifiers);

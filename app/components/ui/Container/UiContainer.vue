@@ -186,6 +186,7 @@ provide(UiContainerLoadingKey, {
   --bg-color-dark: #272727;
 
   --bg-color: var(--bg-color-light);
+  --loader-outline-offset: var(--s-1);
 
   position: relative;
 
