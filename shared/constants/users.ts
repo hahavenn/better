@@ -8,6 +8,7 @@ export const USERS_ENDPOINTS = {
   },
 
   ME: {
+    DELETE: `${usersApiPrefix}/me`,
     PASSWORD: `${usersApiPrefix}/me/password`,
     USERNAME: `${usersApiPrefix}/me/username`,
     VERIFY_PASSWORD: `${usersApiPrefix}/me/verify-password`,

@@ -116,7 +116,7 @@ The creation map belongs to the service layer because it may prepare IDs, timest
 
 ### 6.3. Transactions and timestamp propagation
 
-Workspace creation must atomically create the core row, `baseSettings`, type settings, and initial values. Workspace deletion must atomically delete type-owned data, settings, base settings, and the core row. Operations on descendants update `workspaces.updatedAt`; nested mutations also touch the relevant parent entities. Reuse one ISO timestamp across every entity affected by one operation.
+Workspace creation must atomically create the core row, `baseSettings`, type settings, and initial values. Workspace deletion must atomically delete type-owned data, settings, base settings, and the core row. The same registered settings and values deletion handlers are used by account deletion through `WorkspacesRepository.runDeleteByUserIdTransaction`, so a new type is incomplete until both deletion registries contain its cleanup behavior. Operations on descendants update `workspaces.updatedAt`; nested mutations also touch the relevant parent entities. Reuse one ISO timestamp across every entity affected by one operation.
 
 When a repository needs higher-layer work in its transaction, accept a typed optional `run<Something>Transaction` callback. Build and pass that callback in the service. Never import a service from a repository or place service-aware type registries in the repository layer.
 

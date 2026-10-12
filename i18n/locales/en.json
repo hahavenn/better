@@ -107,6 +107,19 @@
   "settings": {
     "_": "Settings",
     "account": {
+      "deletion": {
+        "action": "Delete account",
+        "confirm": {
+          "description": "This will permanently delete your account and all data associated with it. Do you want to continue?",
+          "title": "Delete account?"
+        },
+        "errors": {
+          "credentials": "The username or password is incorrect"
+        },
+        "success": "Account successfully deleted",
+        "title": "Delete account",
+        "warning": "This action cannot be undone. Your account, all associated data and all active sessions will be permanently deleted."
+      },
       "password": {
         "change_notice": {
           "current_session": "You will remain logged in on this device.",
@@ -151,6 +164,10 @@
   },
 
   "user": {
+    "credentials_confirmation": {
+      "description": "Enter your current username and password to confirm this irreversible action",
+      "title": "Confirm your credentials"
+    },
     "errors": {
       "incorrect_current_password": "The current password is incorrect"
     },

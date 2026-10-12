@@ -248,10 +248,14 @@ async function selectSection(option: UiSelectOption) {
         display: block;
       }
 
-      .active_section .section_content {
-        gap: var(--s-12);
-        max-width: 48rem;
-        margin-inline: auto;
+      .active_section {
+        padding-block: var(--s-8);
+
+        .section_content {
+          gap: var(--s-12);
+          max-width: 48rem;
+          margin-inline: auto;
+        }
       }
     }
   }

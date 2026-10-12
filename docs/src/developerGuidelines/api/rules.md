@@ -49,4 +49,12 @@ Use `~~/` for cross-root project imports. Relative imports are appropriate for s
 
 Every endpoint behavior must be covered by API tests under `tests/api/`, mirroring the `server/api/` structure. Cover valid requests, validation failures, authentication, ownership, missing entities, and error mapping relevant to the route.
 
+## User-owned data lifecycle
+
+Every table or feature whose records belong to a user directly through `userId` or transitively through another owned entity participates in account deletion. Provide a transaction-aware repository cleanup handler and register it in `server/services/users/__deleteDataTransactionRunners.ts` in the same change that introduces the data.
+
+Cleanup handlers receive the existing account-deletion transaction and authenticated user ID. They delete only their own domain in foreign-key order, return the standard repository result, and never open a nested transaction. Account deletion runs every registered handler before deleting the user, so any failure rolls back the complete operation.
+
+Extend the account-deletion API test with representative records from the new domain and verify both that the deleted user's records are gone and that another user's records remain intact.
+
 See the [API testing guide](/testing/api.html) for file organization, helpers, database lifecycle, and commands.

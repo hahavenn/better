@@ -1,12 +1,16 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
+import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
+
+import ApiHelper from "~~/tests/helpers/api/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 import { test } from "../fixtures/test.js";
 
 const ACCOUNT_SETTINGS_URL_REGEX = /\/en\/settings\/account\/?$/;
 const AUTH_URL_REGEX = /\/en\/auth\/?$/;
+const HOME_URL_REGEX = /\/en\/?$/;
 
 /**
  * Wait until Nuxt has hydrated the server-rendered page.
@@ -80,6 +84,41 @@ async function changeUsername(page: Page, password: string, username: string) {
     })
     .click();
   await expect(page.getByText("Username changed")).toBeVisible();
+}
+
+/**
+ * Open both account-deletion confirmation steps
+ *
+ * @param page - Authenticated account settings page
+ * @return Credentials confirmation dialog
+ */
+async function openAccountDeletionDialog(page: Page) {
+  const deletionSection = page
+    .getByRole("heading", {
+      name: "Delete account",
+    })
+    .locator("xpath=ancestor::section[1]");
+  await deletionSection
+    .getByRole("button", {
+      name: "Delete account",
+    })
+    .click();
+
+  const warningDialog = page.getByRole("alertdialog", {
+    name: "Delete account?",
+  });
+  await expect(warningDialog).toBeVisible();
+  await warningDialog
+    .getByRole("button", {
+      name: "Delete",
+    })
+    .click();
+
+  const credentialsDialog = page.getByRole("dialog", {
+    name: "Confirm your credentials",
+  });
+  await expect(credentialsDialog).toBeVisible();
+  return credentialsDialog;
 }
 
 test("changes username and password while preserving the current session", async ({
@@ -296,6 +335,145 @@ test("invalidates another session after changing the password", async ({
 
     await secondPage.reload();
 
+    await expect(secondPage).toHaveURL(AUTH_URL_REGEX);
+    await expect(
+      secondPage.getByText("The session has ended. Log in again"),
+    ).toBeVisible();
+  } finally {
+    await secondContext.close();
+  }
+});
+
+test("cancels either account-deletion confirmation without deleting", async ({
+  authenticated,
+}) => {
+  const { page, password, user } = authenticated;
+  await page.goto("/en/settings/account");
+  await waitForNuxtHydration(page);
+
+  const deletionSection = page
+    .getByRole("heading", {
+      name: "Delete account",
+    })
+    .locator("xpath=ancestor::section[1]");
+  await deletionSection
+    .getByRole("button", {
+      name: "Delete account",
+    })
+    .click();
+  const warningDialog = page.getByRole("alertdialog", {
+    name: "Delete account?",
+  });
+  await warningDialog
+    .getByRole("button", {
+      name: "Cancel",
+    })
+    .click();
+  await expect(warningDialog).toBeHidden();
+
+  const credentialsDialog = await openAccountDeletionDialog(page);
+  await credentialsDialog
+    .getByRole("button", {
+      name: "Cancel",
+    })
+    .click();
+  await expect(credentialsDialog).toBeHidden();
+  await expect(page).toHaveURL(ACCOUNT_SETTINGS_URL_REGEX);
+
+  await expect(
+    UsersHelper.logIn({
+      password,
+      username: user.username,
+    }),
+  ).resolves.toBeDefined();
+});
+
+test("rejects incorrect credentials and then permanently deletes the account", async ({
+  authenticated,
+}) => {
+  const { page, password, user } = authenticated;
+  await page.goto("/en/settings/account");
+  await waitForNuxtHydration(page);
+
+  const credentialsDialog = await openAccountDeletionDialog(page);
+  await credentialsDialog.getByLabel("Username").fill(user.username);
+  const passwordInput = credentialsDialog.getByLabel("Current password");
+  await passwordInput.fill(`${password}x`);
+  await credentialsDialog
+    .getByRole("button", {
+      name: "Delete",
+    })
+    .click();
+
+  await expect(
+    credentialsDialog.getByText("The username or password is incorrect"),
+  ).toBeVisible();
+  await expect(passwordInput).toHaveValue(`${password}x`);
+
+  await passwordInput.press("End");
+  await passwordInput.press("Backspace");
+  await expect(passwordInput).toHaveValue(password);
+  await credentialsDialog
+    .getByRole("button", {
+      name: "Delete",
+    })
+    .click();
+
+  await expect(page).toHaveURL(HOME_URL_REGEX);
+  await expect(page.getByText("Account successfully deleted")).toBeVisible();
+
+  const loginResponse = await ApiHelper.fetch(USERS_ENDPOINTS.AUTH.LOG_IN, {
+    body: JSON.stringify({
+      password,
+      username: user.username,
+    }),
+    method: "POST",
+  });
+  expect(loginResponse.status).toBe(404);
+});
+
+test("ends another active session after deleting the account", async ({
+  authenticated,
+  browser,
+}, testInfo) => {
+  const { page, password, user } = authenticated;
+  const baseURL = testInfo.project.use.baseURL;
+  if (typeof baseURL !== "string") {
+    throw new TypeError("Playwright baseURL must be configured");
+  }
+
+  const secondSession = await UsersHelper.logIn({
+    password,
+    username: user.username,
+  });
+  const secondContext = await browser.newContext({
+    baseURL,
+    locale: "en-US",
+  });
+
+  try {
+    await installSessionCookie(secondContext, secondSession.Cookie, baseURL);
+    const secondPage = await secondContext.newPage();
+    await secondPage.goto("/en/settings/account");
+    await expect(
+      secondPage.getByRole("heading", {
+        name: "Delete account",
+      }),
+    ).toBeVisible();
+
+    await page.goto("/en/settings/account");
+    await waitForNuxtHydration(page);
+    const credentialsDialog = await openAccountDeletionDialog(page);
+    await credentialsDialog.getByLabel("Username").fill(user.username);
+    await credentialsDialog.getByLabel("Current password").fill(password);
+    await credentialsDialog
+      .getByRole("button", {
+        name: "Delete",
+      })
+      .click();
+    await expect(page).toHaveURL(HOME_URL_REGEX);
+
+    await secondPage.reload();
     await expect(secondPage).toHaveURL(AUTH_URL_REGEX);
     await expect(
       secondPage.getByText("The session has ended. Log in again"),
