@@ -8,6 +8,7 @@ import { test } from "../fixtures/test.js";
 const ACCOUNT_URL_REGEX = /\/en\/settings\/account\/?$/;
 const APPLICATION_URL_REGEX = /\/en\/settings\/application\/?$/;
 const NOTIFICATIONS_URL_REGEX = /\/en\/settings\/notifications\/?$/;
+const DISABLE_ANIMATIONS_NAME_REGEX = /^Disable animations on the site/;
 const DESKTOP_BREAKPOINT = 1280;
 const OUTSIDE_RENDER_SLOT_WARNING =
   'Slot "default" invoked outside of the render function';
@@ -114,8 +115,8 @@ test("navigates between every settings section", async ({ authenticated }) => {
     await applicationLink.click();
     await expect(page).toHaveURL(APPLICATION_URL_REGEX);
     await expect(
-      page.locator(".active_section").getByText("Application", {
-        exact: true,
+      page.getByRole("heading", {
+        name: "Animations",
       }),
     ).toBeVisible();
     await expect(applicationLink).toHaveAttribute("aria-current", "page");
@@ -147,8 +148,8 @@ test("navigates between every settings section", async ({ authenticated }) => {
   await expect(page).toHaveURL(APPLICATION_URL_REGEX);
   await expect(selector).toContainText("Settings: Application");
   await expect(
-    page.locator(".active_section").getByText("Application", {
-      exact: true,
+    page.getByRole("heading", {
+      name: "Animations",
     }),
   ).toBeVisible();
 
@@ -172,13 +173,21 @@ test("persists disabled animations and renders the setting during SSR", async ({
 }) => {
   const { page } = authenticated;
   await page.goto("/en/settings/application");
+  await waitForNuxtHydration(page);
   const checkbox = page.getByRole("checkbox", {
-    name: "Disable animations on the site",
+    name: DISABLE_ANIMATIONS_NAME_REGEX,
   });
 
   await expect(checkbox).toHaveAttribute("aria-checked", "false");
+  const updateResponsePromise = page.waitForResponse(
+    (candidateResponse) =>
+      candidateResponse.request().method() === "PATCH" &&
+      candidateResponse.url().endsWith("/api/users/me/settings"),
+  );
   await checkbox.click();
+  const updateResponse = await updateResponsePromise;
 
+  expect(updateResponse.status()).toBe(200);
   await expect(checkbox).toHaveAttribute("aria-checked", "true");
   await expect(page.locator("html")).toHaveAttribute(
     "data-animations-disabled",
@@ -226,7 +235,7 @@ test("draws the container loading outline over its reserved border", async ({
   const { page } = authenticated;
   await page.goto("/en/settings/account");
 
-  const container = page.locator(".ui_container");
+  const container = page.locator(".settings_page > .ui_container");
   const geometry = await container.evaluate((element) => {
     element.classList.add("loading_outline");
 
