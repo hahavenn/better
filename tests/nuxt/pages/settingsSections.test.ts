@@ -1,0 +1,150 @@
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { flushPromises } from "@vue/test-utils";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import DeleteAccount from "~/components/settings/account/DeleteAccount.vue";
+import PasswordForm from "~/components/settings/account/PasswordForm.vue";
+import UsernameForm from "~/components/settings/account/UsernameForm.vue";
+import AnimationsSettings from "~/components/settings/application/AnimationsSettings.vue";
+import UiAlert from "~/components/ui/Alert/UiAlert.vue";
+import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
+import AccountSettingsPage from "~/pages/settings/account.vue";
+import ApplicationSettingsPage from "~/pages/settings/application.vue";
+import NotificationsSettingsPage from "~/pages/settings/notifications.vue";
+
+const { clearSessionMock, fetchSessionMock, requestMock, showMock } =
+  vi.hoisted(() => ({
+    clearSessionMock: vi.fn(),
+    fetchSessionMock: vi.fn(),
+    requestMock: vi.fn(),
+    showMock: vi.fn(),
+  }));
+
+mockNuxtImport("useUserSession", () => () => ({
+  clear: clearSessionMock,
+  fetch: fetchSessionMock,
+  loggedIn: {
+    __v_isRef: true,
+    value: true,
+  },
+  ready: {
+    __v_isRef: true,
+    value: true,
+  },
+  session: {
+    __v_isRef: true,
+    value: {},
+  },
+  user: {
+    __v_isRef: true,
+    value: {
+      id: "user-id",
+      username: "current_user",
+    },
+  },
+}));
+vi.mock("~/composables/useSafeFetch.ts", () => ({
+  default: () => requestMock,
+}));
+vi.mock("~/composables/useToast.ts", () => ({
+  default: () => ({
+    show: showMock,
+  }),
+}));
+
+describe("settings section pages", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requestMock.mockResolvedValue({
+      data: {
+        animationsDisabled: true,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
+      },
+      ok: true,
+    });
+  });
+
+  it("renders account forms and deletion section separated by dividers", async () => {
+    const wrapper = await mountSuspended(AccountSettingsPage);
+
+    expect(wrapper.findComponent(UsernameForm).exists()).toBe(true);
+    expect(wrapper.findComponent(PasswordForm).exists()).toBe(true);
+    expect(wrapper.findComponent(DeleteAccount).exists()).toBe(true);
+    expect(wrapper.findAllComponents(UiDivider)).toHaveLength(2);
+  });
+
+  it("renders and saves the application motion setting", async () => {
+    const wrapper = await mountSuspended(ApplicationSettingsPage);
+    const checkbox = wrapper.getComponent(UiCheckbox);
+
+    expect(wrapper.findComponent(AnimationsSettings).exists()).toBe(true);
+    expect(checkbox.props("label")).toBe(
+      "Disable animations on the site (transitions and smooth scrolling will be disabled; loading indicators will remain visible but static)",
+    );
+    expect(checkbox.props("modelValue")).toBe(false);
+
+    await checkbox.get("button").trigger("click");
+    await flushPromises();
+
+    expect(requestMock).toHaveBeenCalledWith("/api/users/me/settings", {
+      body: {
+        animationsDisabled: true,
+      },
+      method: "PATCH",
+    });
+    expect(checkbox.props("modelValue")).toBe(true);
+  });
+
+  it("renders and saves the notification settings", async () => {
+    requestMock
+      .mockResolvedValueOnce({
+        data: {
+          animationsDisabled: false,
+          infoToastsEnabled: true,
+          successToastsEnabled: false,
+        },
+        ok: true,
+      })
+      .mockResolvedValueOnce({
+        data: {
+          animationsDisabled: false,
+          infoToastsEnabled: false,
+          successToastsEnabled: false,
+        },
+        ok: true,
+      });
+    const wrapper = await mountSuspended(NotificationsSettingsPage);
+    const checkboxes = wrapper.findAllComponents(UiCheckbox);
+
+    expect(wrapper.getComponent(UiAlert).text()).toBe(
+      "Warnings and error messages are always shown.",
+    );
+    expect(checkboxes).toHaveLength(2);
+    expect(checkboxes[0]?.props("label")).toBe(
+      "Show notifications about successful operations (for example, after creating or deleting a workspace or changing settings)",
+    );
+    expect(checkboxes[1]?.props("label")).toBe(
+      "Show informational notifications (for example, about the application state and background events)",
+    );
+
+    await checkboxes[0]?.get("button").trigger("click");
+    await flushPromises();
+    await checkboxes[1]?.get("button").trigger("click");
+    await flushPromises();
+
+    expect(requestMock).toHaveBeenNthCalledWith(1, "/api/users/me/settings", {
+      body: {
+        successToastsEnabled: false,
+      },
+      method: "PATCH",
+    });
+    expect(requestMock).toHaveBeenNthCalledWith(2, "/api/users/me/settings", {
+      body: {
+        infoToastsEnabled: false,
+      },
+      method: "PATCH",
+    });
+  });
+});

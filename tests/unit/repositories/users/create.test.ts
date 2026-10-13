@@ -25,9 +25,23 @@ const __createBaseUser = (overrides: Partial<DbUser> = {}): DbUser =>
     ...overrides,
   }) as DbUser;
 
+const __createSettings = async () => ({
+  data: {
+    success: true as const,
+  },
+});
+
 describe("users repository create", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    dbMock.transaction.mockImplementation(
+      async (
+        callback: (tx: { insert: typeof dbMock.insert }) => Promise<unknown>,
+      ) =>
+        await callback({
+          insert: dbMock.insert,
+        }),
+    );
 
     // Default "successful" insert: `returning()` resolves to a single row (the
     // repository maps it via `.then((r) => r[0])`). Tests override this to
@@ -49,7 +63,7 @@ describe("users repository create", () => {
       }),
     }));
 
-    const result = await createUser(__createBaseUser());
+    const result = await createUser(__createBaseUser(), __createSettings);
 
     expect(result).toEqual({
       error: {
@@ -71,7 +85,7 @@ describe("users repository create", () => {
       }),
     }));
 
-    const result = await createUser(__createBaseUser());
+    const result = await createUser(__createBaseUser(), __createSettings);
 
     expect(result).toEqual({
       error: customError,
@@ -86,7 +100,7 @@ describe("users repository create", () => {
       }),
     }));
 
-    const result = await createUser(__createBaseUser());
+    const result = await createUser(__createBaseUser(), __createSettings);
 
     expect(result).toEqual({
       error: {
@@ -109,6 +123,7 @@ describe("users repository create", () => {
       __createBaseUser({
         username: "taken",
       }),
+      __createSettings,
     );
 
     expect(result).toEqual({
@@ -127,7 +142,7 @@ describe("users repository create", () => {
       }),
     }));
 
-    const result = await createUser(__createBaseUser());
+    const result = await createUser(__createBaseUser(), __createSettings);
 
     expect(result).toEqual({
       error: {
@@ -148,7 +163,7 @@ describe("users repository create", () => {
       }),
     }));
 
-    const result = await createUser(__createBaseUser());
+    const result = await createUser(__createBaseUser(), __createSettings);
 
     expect(result).toEqual({
       error: {

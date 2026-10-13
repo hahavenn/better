@@ -1,4 +1,4 @@
-import { useNuxtApp } from "#imports";
+import { useNuxtApp, useUserSession } from "#imports";
 
 import type {
   SafeFetchOnError,
@@ -7,6 +7,8 @@ import type {
 
 import resolveErrorToast from "~/utils/fetch/resolveErrorToast.js";
 import safeFetch from "~/utils/fetch/safeFetch.js";
+
+import useSessionLifecycleStore from "~/stores/sessionLifecycle.ts";
 
 import useToast from "~/composables/useToast.ts";
 
@@ -33,7 +35,9 @@ export default function (): <Data = undefined>(
   // `useI18n()` cannot be called while a store creates this composable. Nuxt's
   // injected global composer is available in both component and store setup.
   const { $i18n } = useNuxtApp();
+  const { loggedIn } = useUserSession();
   const toast = useToast();
+  const sessionLifecycleStore = useSessionLifecycleStore();
 
   return async <Data = undefined>(
     url: string,
@@ -42,7 +46,16 @@ export default function (): <Data = undefined>(
       onError?: SafeFetchOnError;
     },
   ): Promise<SafeFetchResult<Data>> => {
+    const wasLoggedIn = loggedIn.value;
     const result = await safeFetch<Data>(url, fetchOptions);
+
+    if (!result.ok && result.error.code === 401 && wasLoggedIn) {
+      if (import.meta.client) {
+        sessionLifecycleStore.end();
+      }
+
+      return result;
+    }
 
     if (!result.ok) {
       const toastContent = resolveErrorToast(

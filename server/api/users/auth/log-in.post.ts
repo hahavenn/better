@@ -3,17 +3,19 @@ import {
   defineEventHandler,
   defineRouteMeta,
   readBody,
-  setUserSession,
 } from "#imports";
 
 import type { User } from "#auth-utils";
 import type { UsersAuthLogInResponse } from "~~/shared/apiResponses/users/auth/logIn.js";
 
+import setAuthenticatedUserSession from "~~/server/utils/session/setAuthenticatedUserSession.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import UsersValidator from "~~/shared/validators/users/index.js";
 
 import UsersService from "~~/server/services/users/index.js";
+
+const INVALID_CREDENTIALS_MESSAGE = "Invalid username or password";
 
 defineRouteMeta({
   openAPI: {
@@ -43,10 +45,7 @@ defineRouteMeta({
         description: "User authenticated and session started",
       },
       401: {
-        description: "Authorization failed. Invalid password",
-      },
-      404: {
-        description: "User with provided username not found",
+        description: "Authorization failed. Invalid username or password",
       },
       422: {
         description: "Invalid user credentials",
@@ -83,8 +82,8 @@ export default defineEventHandler({
     );
     if (findAuthUserFieldsResult.error?.code === CustomError.codes.NOT_FOUND) {
       throw createError({
-        status: 404,
-        statusText: findAuthUserFieldsResult.error.message,
+        status: 401,
+        statusText: INVALID_CREDENTIALS_MESSAGE,
       });
     }
     if (findAuthUserFieldsResult.error?.code === CustomError.codes.RETRY) {
@@ -104,7 +103,8 @@ export default defineEventHandler({
     if (
       user?.id === undefined ||
       user.username === undefined ||
-      user.password === undefined
+      user.password === undefined ||
+      user.sessionVersion === undefined
     ) {
       throw createError({
         status: 500,
@@ -119,7 +119,7 @@ export default defineEventHandler({
     if (passwordCorrectResult.error) {
       throw createError({
         status: 401,
-        statusText: passwordCorrectResult.error.message,
+        statusText: INVALID_CREDENTIALS_MESSAGE,
       });
     }
 
@@ -127,8 +127,10 @@ export default defineEventHandler({
       id: user.id,
       username: user.username,
     };
-    await setUserSession(event, {
-      user: authenticatedUser,
+    await setAuthenticatedUserSession(event, {
+      id: user.id,
+      sessionVersion: user.sessionVersion,
+      username: user.username,
     });
 
     return authenticatedUser;

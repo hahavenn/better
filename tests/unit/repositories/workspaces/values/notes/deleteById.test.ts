@@ -10,29 +10,13 @@ import {
 } from "~~/tests/helpers/repositories/__mockImports.js";
 
 import deleteNoteById from "~~/server/repositories/workspaces/values/notes/__deleteById.js";
-import NotesValuesRepository from "~~/server/repositories/workspaces/values/notes/values/notesValues/index.js";
-
-// Mock notesValues repository so no real notesValues queries run inside the transaction
-vi.mock(
-  "~~/server/repositories/workspaces/values/notes/values/notesValues/index.js",
-  () => ({
-    default: {
-      runDeleteByNoteIdTransaction: vi.fn(async () => ({
-        data: {
-          success: true,
-        },
-      })),
-    },
-  }),
-);
 
 describe("notes repository deleteById", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    // Default "successful" transaction: selects the note (its `afterId` and
-    // `id`), deletes relative notesValues, re-links the next note and deletes
-    // the note. Tests override parts of this to simulate failures
+    // Default "successful" transaction: selects the note, re-links the next
+    // note and deletes the target. Tests override parts to simulate failures
     const tx = {
       delete: vi.fn(() => ({
         where: () => Promise.resolve(undefined),
@@ -58,25 +42,6 @@ describe("notes repository deleteById", () => {
     dbMock.transaction.mockImplementation(
       (callback: (tx: unknown) => Promise<unknown>) => callback(tx),
     );
-  });
-
-  it("returns CustomError as is when notesValues cleanup fails", async () => {
-    const customError = CustomError.create({
-      code: CustomError.codes.RETRY,
-      message: "Custom failure",
-    });
-    vi.mocked(
-      NotesValuesRepository.runDeleteByNoteIdTransaction,
-    ).mockResolvedValueOnce({
-      error: customError,
-    });
-
-    const result = await deleteNoteById("note-id");
-
-    expect(result).toEqual({
-      error: customError,
-    });
-    expect(loggerMock).not.toHaveBeenCalled();
   });
 
   it("returns retry error on SQLITE_BUSY", async () => {

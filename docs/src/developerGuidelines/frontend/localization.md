@@ -12,16 +12,8 @@ Use global messages for generic actions and application concepts such as save, d
 
 ## Component and workspace-type messages
 
-UI owned by a specific workspace type lives in an adjacent `<component>.locales.json` file. The component connects it with:
-
-```vue
-<i18n lang="json" src="./Component.locales.json"></i18n>
-```
-
-It reads those messages through `useI18n({ useScope: "local" })`. Every local file declares messages for all configured locales. Do not move type-owned labels into the global locale files merely because several components of that type use related wording.
+The placement, connection, and locale-completeness requirements for workspace-type-owned messages are centralized in [How to add a new workspace type](../howToAddWorkspaceType.md#10-add-localization).
 
 ## Type names
 
-Workspace type display names are consumed by generic selection UI rather than one type component. They therefore live in `app/constants/workspaces/typeNames/<type>.ts` and are collected in a complete registry. Adding a supported locale requires translating every registered type name.
-
-Unknown runtime locale strings fall back to the English type name, while configured locales should always have an explicit value.
+Workspace type display names are consumed by generic selection UI rather than one type component. Their registration and translation requirements are documented in [How to add a new workspace type](../howToAddWorkspaceType.md#3-register-the-type-identity). Unknown runtime locale strings fall back to the English type name, while configured locales should always have an explicit value.

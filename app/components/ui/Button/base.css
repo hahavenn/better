@@ -22,7 +22,7 @@
   white-space: nowrap;
   flex: 0 0 0;
 
-  @media (min-width: 48rem) {
+  @media (width >= 48rem) {
     --ui-button-size: var(--ui-button-size-desktop);
   }
 

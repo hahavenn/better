@@ -1,0 +1,120 @@
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import PATHS from "~/constants/app/paths";
+import SETTINGS_SECTIONS from "~/constants/settings/sections";
+
+import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
+import UiSelect from "~/components/ui/Select/UiSelect.vue";
+import SettingsPage from "~/pages/settings.vue";
+
+const { navigateToMock, route } = vi.hoisted(() => ({
+  navigateToMock: vi.fn(),
+  route: {
+    path: "/en/settings/account",
+  },
+}));
+
+mockNuxtImport("navigateTo", () => navigateToMock);
+mockNuxtImport("useLocalePath", () => () => (path: string) => `/en${path}`);
+mockNuxtImport("useRoute", () => () => route);
+
+describe("settings page", () => {
+  beforeEach(() => {
+    navigateToMock.mockReset().mockResolvedValue(undefined);
+    route.path = "/en/settings/account";
+  });
+
+  it("renders all sections and marks the current one in both navigations", async () => {
+    const wrapper = await mountSuspended(SettingsPage, {
+      global: {
+        stubs: {
+          NuxtPage: true,
+        },
+      },
+    });
+    const links = wrapper.findAllComponents(UiLinkButton);
+    const select = wrapper.getComponent(UiSelect);
+
+    expect(links).toHaveLength(SETTINGS_SECTIONS.length);
+    expect(links.map((link) => link.text())).toEqual([
+      "Account",
+      "Application",
+      "Notifications",
+    ]);
+    expect(links[0]?.attributes("aria-current")).toBe("page");
+    expect(links[1]?.attributes("aria-current")).toBeUndefined();
+    expect(select.props("modelValue")).toMatchObject({
+      id: "account",
+      name: "Account",
+    });
+    expect(select.props("selectedName")).toBe("Settings: Account");
+    expect(select.props("options")).toEqual([
+      {
+        icon: "manage_accounts",
+        id: "account",
+        name: "Account",
+      },
+      {
+        icon: "settings_applications",
+        id: "application",
+        name: "Application",
+      },
+      {
+        icon: "notifications_settings",
+        id: "notifications",
+        name: "Notifications",
+      },
+    ]);
+  });
+
+  it("navigates from the responsive selector and blocks it while pending", async () => {
+    let resolveNavigation: (() => void) | undefined;
+    navigateToMock.mockReturnValue(
+      new Promise<void>((resolve) => {
+        resolveNavigation = resolve;
+      }),
+    );
+    const wrapper = await mountSuspended(SettingsPage, {
+      global: {
+        stubs: {
+          NuxtPage: true,
+        },
+      },
+    });
+    const select = wrapper.getComponent(UiSelect);
+    const application = select
+      .props("options")
+      .find((option) => option.id === "application");
+
+    select.vm.$emit("selected", application);
+    await wrapper.vm.$nextTick();
+
+    expect(navigateToMock).toHaveBeenCalledWith(
+      `/en${PATHS.SETTINGS.APPLICATION}`,
+    );
+    expect(select.props("disabled")).toBe(true);
+
+    select.vm.$emit("selected", application);
+    expect(navigateToMock).toHaveBeenCalledTimes(1);
+
+    resolveNavigation?.();
+    await vi.waitFor(() => expect(select.props("disabled")).toBe(false));
+  });
+
+  it("does not navigate when the active section is selected again", async () => {
+    const wrapper = await mountSuspended(SettingsPage, {
+      global: {
+        stubs: {
+          NuxtPage: true,
+        },
+      },
+    });
+    const select = wrapper.getComponent(UiSelect);
+
+    select.vm.$emit("selected", select.props("modelValue"));
+    await wrapper.vm.$nextTick();
+
+    expect(navigateToMock).not.toHaveBeenCalled();
+  });
+});

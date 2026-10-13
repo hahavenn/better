@@ -9,6 +9,7 @@ import usernameFromSpec from "../helpers/username.js";
 type AuthenticatedSession = {
   Cookie: string;
   page: Page;
+  password: string;
   user: Awaited<ReturnType<typeof UsersHelper.register>>["user"];
 };
 
@@ -20,8 +21,9 @@ type Fixtures = {
 
 const test = base.extend<Fixtures>({
   authenticated: async ({ context, page }, use, testInfo) => {
+    const password = ApiHelper.generate();
     const { Cookie, user } = await UsersHelper.register({
-      password: ApiHelper.generate(),
+      password,
       username: usernameFromSpec(testInfo.file),
     });
     const [cookiePair] = Cookie.split(";", 1);
@@ -50,6 +52,7 @@ const test = base.extend<Fixtures>({
     await use({
       Cookie,
       page,
+      password,
       user,
     });
   },

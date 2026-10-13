@@ -88,6 +88,12 @@ export type UiInputProps = {
   required?: boolean;
 
   /**
+   * Make the input value immutable while keeping it available to forms and
+   * browser autofill/password managers
+   */
+  readonly?: boolean;
+
+  /**
    * Disabled state for input
    *
    * @description

@@ -122,5 +122,9 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
     link: "/entitiesSchemas.md",
     text: "Entities schemas",
   },
+  {
+    link: "/howToAddWorkspaceType.md",
+    text: "How to add a workspace type",
+  },
 ];
 export default docsDeveloperGuidelines;

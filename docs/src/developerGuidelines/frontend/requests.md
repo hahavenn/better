@@ -17,6 +17,8 @@ All frontend API requests use [`safeFetch`](https://github.com/hahavenn/better/b
 
 [`useSafeFetch`](https://github.com/hahavenn/better/blob/main/app/composables/useSafeFetch.ts) adds localized error toasts while preserving the same result contract. Its `onError` option selects the reaction, including silent or warning behavior for background refreshes.
 
+When a request starts while the client is authenticated and returns `401`, `useSafeFetch` requests centralized session termination instead of showing the ordinary request error. The client clears session-dependent state, navigates to the localized authentication page, and shows one session-ended toast. Concurrent `401` responses are deduplicated. Incorrect current-password responses use `403`, so field errors do not accidentally trigger logout.
+
 ## Local action loading
 
 When an action remains visible while its request runs, the initiating `UiButton` or form control exposes its loading state. The control becomes disabled, shows its spinner or wait treatment, sets `aria-busy` where applicable, and its handler rejects repeated starts.

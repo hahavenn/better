@@ -49,4 +49,12 @@ Use `~~/` for cross-root project imports. Relative imports are appropriate for s
 
 Every endpoint behavior must be covered by API tests under `tests/api/`, mirroring the `server/api/` structure. Cover valid requests, validation failures, authentication, ownership, missing entities, and error mapping relevant to the route.
 
+## User-owned data lifecycle
+
+Every table or feature whose records belong to a user directly through `userId` or transitively through another owned entity participates in account deletion. A child record with no independent lifecycle must declare `ON DELETE CASCADE` on its ownership foreign key so deleting the root user removes the complete ownership tree atomically.
+
+Do not apply cascade automatically to every relation. Ordering links, shared entities, cross-references, and relationships requiring data transformation must explicitly use the appropriate `RESTRICT`/`NO ACTION`, `SET NULL`, or repository transaction logic. Every new foreign key must deliberately choose its parent-deletion behavior.
+
+Add account-deletion API coverage for every new owned domain and verify both that the deleted user's records are gone and that another user's records remain intact. Workspace-type ownership graphs belong in `tests/api/users/me/delete/workspaces/<type>.test.ts`; workspace deletion cascades belong under `tests/api/workspaces/delete/<type>/`, keeping generic endpoint tests independent of type-specific persistence.
+
 See the [API testing guide](/testing/api.html) for file organization, helpers, database lifecycle, and commands.

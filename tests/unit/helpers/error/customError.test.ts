@@ -6,6 +6,10 @@ describe("CustomError", () => {
   describe("check", () => {
     it.each([
       [
+        "CONFLICT",
+        CustomError.codes.CONFLICT,
+      ],
+      [
         "DUPLICATE",
         CustomError.codes.DUPLICATE,
       ],
@@ -120,6 +124,7 @@ describe("CustomError", () => {
   describe("codes", () => {
     it("exposes all error codes", () => {
       expect(CustomError.codes).toStrictEqual({
+        CONFLICT: "conflict",
         DUPLICATE: "duplicate",
         FATAL: "fatal",
         INVALID: "invalid",

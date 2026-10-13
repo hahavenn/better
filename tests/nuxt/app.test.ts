@@ -2,6 +2,7 @@ import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import LINKS from "~/constants/app/links.js";
+import PATHS from "~/constants/app/paths";
 
 import useActionLoggerStore from "~/stores/actionLogger/index.js";
 
@@ -12,36 +13,69 @@ import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
 
-const { isDesktop, isMobile, isPageLoading, isTablet, logoutMock, user } =
-  vi.hoisted(() => ({
-    isDesktop: {
-      __v_isRef: true,
-      value: false,
-    },
-    isMobile: {
-      __v_isRef: true,
-      value: true,
-    },
-    isPageLoading: {
-      __v_isRef: true,
-      value: false,
-    },
-    isTablet: {
-      __v_isRef: true,
-      value: false,
-    },
-    logoutMock: vi.fn(),
-    user: {
-      __v_isRef: true,
-      value: null as {
-        id: string;
-        username: string;
-      } | null,
-    },
-  }));
+const {
+  isDesktop,
+  isMobile,
+  isPageLoading,
+  pageScrollY,
+  isTablet,
+  loggedIn,
+  logoutMock,
+  ready,
+  session,
+  user,
+} = vi.hoisted(() => ({
+  isDesktop: {
+    __v_isRef: true,
+    value: false,
+  },
+  isMobile: {
+    __v_isRef: true,
+    value: true,
+  },
+  isPageLoading: {
+    __v_isRef: true,
+    value: false,
+  },
+  pageScrollY: {
+    __v_isRef: true,
+    value: 0,
+  },
+  isTablet: {
+    __v_isRef: true,
+    value: false,
+  },
+  loggedIn: {
+    __v_isRef: true,
+    value: false,
+  },
+  logoutMock: vi.fn(),
+  ready: {
+    __v_isRef: true,
+    value: true,
+  },
+  session: {
+    __v_isRef: true,
+    value: {},
+  },
+  user: {
+    __v_isRef: true,
+    value: null as {
+      id: string;
+      username: string;
+    } | null,
+  },
+}));
 
 mockNuxtImport("useUserSession", () => () => ({
+  clear: vi.fn(),
+  loggedIn,
+  ready,
+  session,
   user,
+}));
+mockNuxtImport("useWindowScroll", () => () => ({
+  y: pageScrollY,
 }));
 vi.mock("~/composables/usePageLoading.ts", () => ({
   default: () => isPageLoading,
@@ -62,8 +96,10 @@ describe("app", () => {
     isDesktop.value = false;
     isMobile.value = true;
     isPageLoading.value = false;
+    pageScrollY.value = 0;
     isTablet.value = false;
     logoutMock.mockReset();
+    loggedIn.value = false;
     user.value = null;
   });
 
@@ -77,6 +113,30 @@ describe("app", () => {
           name: "UiContainer",
         })
         .props("isLoading"),
+    ).toBe(true);
+  });
+
+  it("adds a header border after the page is scrolled", async () => {
+    const initialWrapper = await mountSuspended(App);
+
+    expect(
+      initialWrapper
+        .getComponent({
+          name: "UiContainer",
+        })
+        .props("withBorder"),
+    ).toBe(false);
+
+    initialWrapper.unmount();
+    pageScrollY.value = 1;
+    const scrolledWrapper = await mountSuspended(App);
+
+    expect(
+      scrolledWrapper
+        .getComponent({
+          name: "UiContainer",
+        })
+        .props("withBorder"),
     ).toBe(true);
   });
 
@@ -130,6 +190,37 @@ describe("app", () => {
     expect(desktopDocumentationLink.attributes("target")).toBe("_blank");
     expect(desktopDocumentationLink.findComponent(UiIcon).props("icon")).toBe(
       "link",
+    );
+  });
+
+  it("links to settings from mobile and desktop header controls", async () => {
+    const wrapper = await mountSuspended(App);
+    await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
+    const mobileSettingsLink = wrapper.get(
+      '.dropdown_panel [data-action-log="settings.open"]',
+    );
+
+    expect(mobileSettingsLink.attributes("href")).toContain(
+      PATHS.SETTINGS.ROOT,
+    );
+    expect(mobileSettingsLink.text()).toContain("Settings");
+    expect(mobileSettingsLink.findComponent(UiIcon).props("icon")).toBe(
+      "settings",
+    );
+
+    isDesktop.value = true;
+    isMobile.value = false;
+    await wrapper.vm.$nextTick();
+
+    const desktopSettingsLink = wrapper.get(
+      '.desktop_controls [data-action-log="settings.open"]',
+    );
+
+    expect(desktopSettingsLink.attributes("href")).toContain(
+      PATHS.SETTINGS.ROOT,
+    );
+    expect(desktopSettingsLink.findComponent(UiIcon).props("icon")).toBe(
+      "settings",
     );
   });
 

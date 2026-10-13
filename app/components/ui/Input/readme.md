@@ -94,6 +94,8 @@ Use `autocomplete` to identify the autofill purpose (for example `username`,
 when Enter should perform the enclosing form's native submit; otherwise Enter
 emits the custom `enter` event.
 
+Set `readonly` when a value must remain part of the form and available to browser autofill or password managers but must not be editable. Unlike `disabled`, a readonly input remains focusable and participates in form semantics.
+
 ## Loading state
 
 `isLoading` shows that a request started from the input (its button) is in

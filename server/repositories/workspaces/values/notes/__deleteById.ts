@@ -13,8 +13,6 @@ import { notesTable } from "~~/server/db/schemas/notes.js";
 
 import db from "~~/server/db/index.js";
 
-import NotesValuesRepository from "./values/notesValues/index.js";
-
 /**
  * Delete note and all relative data by provided `noteId`
  *
@@ -31,8 +29,8 @@ export default async function (
   try {
     await withDbRetry(() =>
       db.transaction(async (tx) => {
-        // Select the note first: its notesValues and 'afterId' references
-        // from other notes must be handled before the note is removed
+        // Select the note first so 'afterId' references from other notes can
+        // be re-linked before the note is removed
         const notesToDelete = await tx
           .select({
             afterId: notesTable.afterId,
@@ -45,15 +43,6 @@ export default async function (
 
         if (!deletedData) {
           return;
-        }
-
-        const valuesDeleteTransactionResult =
-          await NotesValuesRepository.runDeleteByNoteIdTransaction(
-            tx,
-            deletedData.id,
-          );
-        if (valuesDeleteTransactionResult.error) {
-          throw valuesDeleteTransactionResult.error;
         }
 
         // For remaining notes - remove 'afterId' reference for deleted 'afterId'

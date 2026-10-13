@@ -36,6 +36,31 @@ describe("UiContainer", () => {
     expect(container.text()).toContain("Content");
   });
 
+  it.each([
+    "left",
+    "top",
+    "right",
+    "bottom",
+  ] as const)(
+    "shows a border adjusted for its %s attachment",
+    async (attachedTo) => {
+      const wrapper = await mountSuspended(UiContainer, {
+        props: {
+          attachedTo,
+          withBorder: true,
+        },
+      });
+      const container = wrapper.get(".ui_container");
+
+      expect(container.classes()).toEqual(
+        expect.arrayContaining([
+          attachedTo,
+          "with_border",
+        ]),
+      );
+    },
+  );
+
   it("marks and blocks loading content by default", async () => {
     const wrapper = await mountSuspended(UiContainer, {
       props: {

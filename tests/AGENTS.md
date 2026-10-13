@@ -19,6 +19,7 @@ Testing guidelines. These rules apply to the `tests/` directory and complement t
   - `nuxt` → `tests/nuxt/` (nuxt env)
   - `api` → `tests/api/**/*.test.ts` (node env, requires a separately running development server, `fileParallelism: false`)
 - API tests mirror the `server/api/` structure (e.g. `tests/api/workspaces/notes/create.test.ts`)
+- Cross-domain deletion tests keep the generic endpoint contract in its main test file and place workspace-type ownership graphs under type-specific paths. Workspace deletion cascades live in `tests/api/workspaces/delete/<type>/`; account-deletion cascades for workspace-owned data live in `tests/api/users/me/delete/workspaces/<type>.test.ts`. Add new types in their own file or directory instead of extending a generic endpoint test with type-specific tables and values.
 - Inside an API test file, tests are grouped into nested `describe` blocks by test type within the top-level endpoint `describe` (files with a single test are not grouped):
   - `<field>` — one group per entity field the file's tests focus on (e.g. `name`, `description`, `type`, `afterId`, `complete`, `values`, `settings`-specific fields like `progressBar`), with tests placed consecutively inside their group
   - `createdAt & updatedAt` — both timestamps together (they share tests: `updatedAt` without `createdAt`, `set updatedAt to createdAt`, timestamp cascades, forbidden `createdAt` in patch, ordering by `createdAt`)

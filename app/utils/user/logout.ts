@@ -2,7 +2,7 @@ import { navigateTo, useLocaleRoute, useUserSession } from "#imports";
 
 import PATHS from "~/constants/app/paths.js";
 
-import useWorkspacesStore from "~/stores/workspaces/index.js";
+import resetSessionState from "~/utils/user/resetSessionState.js";
 
 /**
  * Logout function, that clears user session, resets all stores with state
@@ -14,8 +14,7 @@ export default async function logout() {
 
   await clearUserSession();
 
-  // Reset all stores with state - extend this list when adding new ones
-  useWorkspacesStore().reset();
+  resetSessionState();
 
   await navigateTo(
     localeRoute({

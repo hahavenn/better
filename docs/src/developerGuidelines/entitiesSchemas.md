@@ -111,7 +111,7 @@ Entities with type-specific shapes use private maps keyed by the type constants.
 
 Each type-specific schema overrides the generic `type` field with `z.literal(...)` and declares the type-owned `settings` and `values` shapes. This creates a discriminated union at the type level while preserving a common workspace base.
 
-When adding a workspace type, add its schemas to every map relevant to that type. A type that does not support a field still declares that field in its full entity schema with `z.null()`.
+The schema registrations and stable-field decisions required when adding a workspace type are centralized in [How to add a new workspace type](./howToAddWorkspaceType.md).
 
 ## Stable entity shapes
 

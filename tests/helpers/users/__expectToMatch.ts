@@ -23,6 +23,7 @@ export default function (
   expect(received.createdAt)._toBeISODate();
   expect(received.id)._toBeUUIDv4();
   expect(received.password).not.toBe(expected.password);
+  expect(received.sessionVersion).toBeGreaterThanOrEqual(1);
   expect(received.updatedAt)._toBeISODate();
   expect(received.username).toBe(expected.username);
 }

@@ -28,6 +28,8 @@ const UserSchema = z.strictObject({
     .nonempty("Password can't be empty")
     .max(MAX_PASSWORD_LENGTH, `Max password length is ${MAX_PASSWORD_LENGTH}`),
 
+  sessionVersion: z.int().positive("Session version must be positive integer"),
+
   createdAt: z.iso.datetime({
     precision: 3,
     error: "User's createdAt property must be ISO date string",

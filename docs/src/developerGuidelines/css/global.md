@@ -6,7 +6,7 @@
 
 The universal rule applies `border-box`, removes default margin and padding, sets the system font stack, establishes the default text color and typography, and uses `--transition__0`. Lists and links also receive a small reset.
 
-Links use the shared focus outline on `:focus-visible`. Smooth scrolling is enabled only when the user has not requested reduced motion.
+Links use the shared focus outline on `:focus-visible`. Smooth scrolling is enabled only when the operating system has not requested reduced motion. The authenticated user's animation setting is rendered during SSR as `data-animations-disabled="true"` on `html`; the corresponding global rule forces instant scrolling and disables transitions and animations on elements and pseudo-elements.
 
 ## Application root
 

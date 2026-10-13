@@ -35,7 +35,9 @@ export const notesTable = sqliteTable("notes", {
    * Relative workspace identifier
    */
   workspaceId: text()
-    .references((): AnySQLiteColumn => workspacesTable.id)
+    .references((): AnySQLiteColumn => workspacesTable.id, {
+      onDelete: "cascade",
+    })
     .notNull(),
   /**
    * Before what note current is must be shown.

@@ -4,11 +4,11 @@ import {
   defineRouteMeta,
   readBody,
   setResponseStatus,
-  setUserSession,
 } from "#imports";
 
 import type { UsersAuthRegisterResponse } from "~~/shared/apiResponses/users/auth/register.js";
 
+import setAuthenticatedUserSession from "~~/server/utils/session/setAuthenticatedUserSession.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import UsersValidator from "~~/shared/validators/users/index.js";
@@ -103,9 +103,7 @@ export default defineEventHandler({
     const authenticatedUser = UsersService.buildAuthenticatedUserEntity(
       createUserResult.data,
     );
-    await setUserSession(event, {
-      user: authenticatedUser,
-    });
+    await setAuthenticatedUserSession(event, createUserResult.data);
 
     setResponseStatus(event, 201);
     return authenticatedUser;

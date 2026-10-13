@@ -34,6 +34,14 @@ export type UiSelectProps = {
   placeholder?: string;
 
   /**
+   * Text shown in the trigger instead of the selected option name
+   *
+   * @description
+   * The option keeps its own `name` inside the listbox
+   */
+  selectedName?: string;
+
+  /**
    * Text inside select label. Used only for a11y techs.
    * Hidden on page, but accessible by screen readers
    *

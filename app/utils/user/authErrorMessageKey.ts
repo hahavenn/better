@@ -8,7 +8,7 @@ export type AuthAction = "logIn" | "register";
  * @return Localized message key safe to show to the user
  */
 export default function (action: AuthAction, code: number): string {
-  if (action === "logIn" && (code === 401 || code === 404)) {
+  if (action === "logIn" && code === 401) {
     return "auth.errors.invalid_credentials";
   }
 

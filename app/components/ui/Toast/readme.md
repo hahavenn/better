@@ -33,7 +33,9 @@ const toast = show({
 });
 
 // Dismiss ahead of the auto-dismiss delay
-dismiss(toast.id);
+if (toast) {
+  dismiss(toast.id);
+}
 ```
 
 ## Showing a toast
@@ -45,6 +47,9 @@ dismiss(toast.id);
   localized type name (`toasts.success`, `toasts.info`, ...)
 - `duration?` — auto-dismiss delay in milliseconds (default `8000`); see
   [Behavior](#behavior)
+
+`show` returns the created or deduplicated toast, or `null` when the user's
+settings suppress its type.
 
 ## Props
 
@@ -66,6 +71,8 @@ For prop types please see [types.ts](./types.ts).
 
 - At most **3 toasts** are rendered at once; the rest wait in the store queue
   and appear as the visible ones are dismissed
+- Authenticated users can independently disable `success` and `info` toasts;
+  `warning` and `error` toasts are always enqueued
 - Each toast auto-dismisses after its `duration`; the countdown is **paused**
   while the toast is hovered or focused and resumes from the remaining time
   when the interaction ends

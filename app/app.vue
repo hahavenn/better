@@ -5,6 +5,7 @@
       :blocking="false"
       :full-height="true"
       :is-loading="isPageLoading"
+      :with-border="isPageScrolled"
     >
       <div class="wrp_main">
         <NuxtLink
@@ -37,10 +38,19 @@
   lang="ts"
   setup
 >
-import type { TransitionProps } from "vue";
-import { useColorMode, useHead, useI18n } from "#imports";
+import { computed, type TransitionProps } from "vue";
+import {
+  useColorMode,
+  useHead,
+  useI18n,
+  useUserSession,
+  useWindowScroll,
+  watch,
+} from "#imports";
 
 import PATHS from "~/constants/app/paths";
+
+import useUserSettingsStore from "~/stores/userSettings/index.js";
 
 import usePageLoading from "~/composables/usePageLoading.ts";
 
@@ -49,6 +59,26 @@ import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
 
 const colorMode = useColorMode();
 const { finalizePendingLocaleChange, t } = useI18n();
+const { loggedIn } = useUserSession();
+const { y: pageScrollY } = useWindowScroll();
+const userSettingsStore = useUserSettingsStore();
+
+if (loggedIn.value && !userSettingsStore.isLoaded) {
+  await userSettingsStore.fetchSettings();
+}
+
+watch(loggedIn, async (isLoggedIn) => {
+  if (isLoggedIn) {
+    await userSettingsStore.fetchSettings();
+  } else {
+    userSettingsStore.reset();
+  }
+});
+
+/**
+ * Whether the page has moved from its initial scroll position
+ */
+const isPageScrolled = computed(() => pageScrollY.value > 0);
 
 /**
  * Whether a page navigation is in flight
@@ -77,6 +107,14 @@ const PAGE_TRANSITION: TransitionProps = {
 };
 
 useHead({
+  htmlAttrs: {
+    "data-animations-disabled": computed(() =>
+      userSettingsStore.settings.animationsDisabled ||
+      (loggedIn.value && !userSettingsStore.isLoaded)
+        ? "true"
+        : undefined,
+    ),
+  },
   link: [
     {
       href:

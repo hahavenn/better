@@ -2,6 +2,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import useToastsStore from "~~/app/stores/toasts/index.js";
+import useUserSettingsStateStore from "~~/app/stores/userSettings/state.js";
 
 describe("toasts store", () => {
   beforeEach(() => {
@@ -91,6 +92,71 @@ describe("toasts store", () => {
     ]);
   });
 
+  it("suppresses disabled success and info toasts independently", () => {
+    const userSettingsStore = useUserSettingsStateStore();
+    userSettingsStore.settings = {
+      ...userSettingsStore.settings,
+      infoToastsEnabled: false,
+    };
+    const store = useToastsStore();
+
+    expect(
+      store.show({
+        description: "Information",
+        type: "info",
+      }),
+    ).toBeNull();
+    expect(
+      store.show({
+        description: "Saved",
+        type: "success",
+      }),
+    ).not.toBeNull();
+
+    userSettingsStore.settings = {
+      ...userSettingsStore.settings,
+      infoToastsEnabled: true,
+      successToastsEnabled: false,
+    };
+
+    expect(
+      store.show({
+        description: "Information",
+        type: "info",
+      }),
+    ).not.toBeNull();
+    expect(
+      store.show({
+        description: "Saved again",
+        type: "success",
+      }),
+    ).toBeNull();
+  });
+
+  it("always enqueues warning and error toasts", () => {
+    const userSettingsStore = useUserSettingsStateStore();
+    userSettingsStore.settings = {
+      ...userSettingsStore.settings,
+      infoToastsEnabled: false,
+      successToastsEnabled: false,
+    };
+    const store = useToastsStore();
+
+    expect(
+      store.show({
+        description: "Warning",
+        type: "warning",
+      }),
+    ).not.toBeNull();
+    expect(
+      store.show({
+        description: "Error",
+        type: "error",
+      }),
+    ).not.toBeNull();
+    expect(store.toasts).toHaveLength(2);
+  });
+
   it("dismisses by id and ignores an unknown id", () => {
     const store = useToastsStore();
     const first = store.show({
@@ -102,7 +168,7 @@ describe("toasts store", () => {
       type: "info",
     });
 
-    store.dismiss(first.id);
+    store.dismiss(first?.id ?? "missing");
     store.dismiss("unknown");
 
     expect(store.toasts).toEqual([
