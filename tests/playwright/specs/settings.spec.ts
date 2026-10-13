@@ -129,8 +129,8 @@ test("navigates between every settings section", async ({ authenticated }) => {
     await notificationsLink.click();
     await expect(page).toHaveURL(NOTIFICATIONS_URL_REGEX);
     await expect(
-      page.locator(".active_section").getByText("Notifications", {
-        exact: true,
+      page.getByRole("heading", {
+        name: "Pop-up notifications",
       }),
     ).toBeVisible();
     await expect(notificationsLink).toHaveAttribute("aria-current", "page");
@@ -164,8 +164,8 @@ test("navigates between every settings section", async ({ authenticated }) => {
   await expect(page).toHaveURL(NOTIFICATIONS_URL_REGEX);
   await expect(selector).toContainText("Settings: Notifications");
   await expect(
-    page.locator(".active_section").getByText("Notifications", {
-      exact: true,
+    page.getByRole("heading", {
+      name: "Pop-up notifications",
     }),
   ).toBeVisible();
 });
