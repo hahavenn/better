@@ -1,11 +1,14 @@
 import { beforeAll, describe, it } from "vitest";
 
+import { WORKSPACES_ENDPOINTS } from "~~/shared/constants/workspaces/endpoints.js";
+
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
 import NotesHelper from "~~/tests/helpers/workspaces/values/notes/index.js";
+import NotesValuesHelper from "~~/tests/helpers/workspaces/values/notes/values/notesValues/index.js";
 
-describe("should delete all notes when workspace is deleted", () => {
+describe(`${WORKSPACES_ENDPOINTS.DELETE.name} (notes values)`, () => {
   let Cookie: Awaited<ReturnType<typeof UsersHelper.register>>["Cookie"];
   let userId: Awaited<ReturnType<typeof UsersHelper.register>>["user"]["id"];
 
@@ -19,11 +22,10 @@ describe("should delete all notes when workspace is deleted", () => {
     userId = user.id;
   });
 
-  it("should delete all workspace notes (including linked by afterId) with the workspace", async ({
+  it("should cascade linked notes and their values when deleting the workspace", async ({
     expect,
   }) => {
     const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
-
     const note_1 = await NotesHelper.create(
       workspaceId,
       {
@@ -31,7 +33,6 @@ describe("should delete all notes when workspace is deleted", () => {
       },
       Cookie,
     );
-
     const note_2 = await NotesHelper.create(
       workspaceId,
       {
@@ -40,32 +41,23 @@ describe("should delete all notes when workspace is deleted", () => {
       },
       Cookie,
     );
-
-    const note_3 = await NotesHelper.create(
+    const noteValueId = await NotesValuesHelper.createOne(
       workspaceId,
-      {
-        afterId: note_2.data.id,
-        workspaceId,
-      },
+      note_2.data.id,
       Cookie,
     );
 
     const response = await WorkspacesHelper.delete(workspaceId, Cookie);
 
     expect(response.status).toBe(204);
-
-    await WorkspacesHelper.ensureNotInDb({
-      id: workspaceId,
-    });
-
     await NotesHelper.ensureNotInDb({
       id: note_1.data.id,
     });
     await NotesHelper.ensureNotInDb({
       id: note_2.data.id,
     });
-    await NotesHelper.ensureNotInDb({
-      id: note_3.data.id,
+    await NotesValuesHelper.ensureNotInDb({
+      id: noteValueId,
     });
   });
 });

@@ -5,7 +5,6 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import UsersRepository from "~~/server/repositories/users/index.js";
 
-import __deleteDataTransactionRunners from "./__deleteDataTransactionRunners.js";
 import verifyCurrentPassword from "./__verifyCurrentPassword.js";
 
 /**
@@ -43,9 +42,5 @@ export default async function (id: DbUser["id"], credentials: UserCredentials) {
     };
   }
 
-  return await UsersRepository.deleteAccount(
-    id,
-    user.sessionVersion,
-    __deleteDataTransactionRunners,
-  );
+  return await UsersRepository.deleteAccount(id, user.sessionVersion);
 }

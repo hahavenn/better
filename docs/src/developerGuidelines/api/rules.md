@@ -51,10 +51,10 @@ Every endpoint behavior must be covered by API tests under `tests/api/`, mirrori
 
 ## User-owned data lifecycle
 
-Every table or feature whose records belong to a user directly through `userId` or transitively through another owned entity participates in account deletion. Provide a transaction-aware repository cleanup handler and register it in `server/services/users/__deleteDataTransactionRunners.ts` in the same change that introduces the data.
+Every table or feature whose records belong to a user directly through `userId` or transitively through another owned entity participates in account deletion. A child record with no independent lifecycle must declare `ON DELETE CASCADE` on its ownership foreign key so deleting the root user removes the complete ownership tree atomically.
 
-Cleanup handlers receive the existing account-deletion transaction and authenticated user ID. They delete only their own domain in foreign-key order, return the standard repository result, and never open a nested transaction. Account deletion runs every registered handler before deleting the user, so any failure rolls back the complete operation.
+Do not apply cascade automatically to every relation. Ordering links, shared entities, cross-references, and relationships requiring data transformation must explicitly use the appropriate `RESTRICT`/`NO ACTION`, `SET NULL`, or repository transaction logic. Every new foreign key must deliberately choose its parent-deletion behavior.
 
-Extend the account-deletion API test with representative records from the new domain and verify both that the deleted user's records are gone and that another user's records remain intact.
+Add account-deletion API coverage for every new owned domain and verify both that the deleted user's records are gone and that another user's records remain intact. Workspace-type ownership graphs belong in `tests/api/users/me/delete/workspaces/<type>.test.ts`; workspace deletion cascades belong under `tests/api/workspaces/delete/<type>/`, keeping generic endpoint tests independent of type-specific persistence.
 
 See the [API testing guide](/testing/api.html) for file organization, helpers, database lifecycle, and commands.

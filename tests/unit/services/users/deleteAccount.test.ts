@@ -4,14 +4,7 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import deleteAccount from "~~/server/services/users/__deleteAccount.js";
 
-const {
-  deleteDataTransactionRunnersMock,
-  usersRepositoryMock,
-  verifyCurrentPasswordMock,
-} = vi.hoisted(() => ({
-  deleteDataTransactionRunnersMock: [
-    vi.fn(),
-  ],
+const { usersRepositoryMock, verifyCurrentPasswordMock } = vi.hoisted(() => ({
   usersRepositoryMock: {
     deleteAccount: vi.fn(),
   },
@@ -20,10 +13,6 @@ const {
 
 vi.mock("~~/server/repositories/users/index.js", () => ({
   default: usersRepositoryMock,
-}));
-
-vi.mock("~~/server/services/users/__deleteDataTransactionRunners.js", () => ({
-  default: deleteDataTransactionRunnersMock,
 }));
 
 vi.mock("~~/server/services/users/__verifyCurrentPassword.js", () => ({
@@ -61,7 +50,6 @@ describe("users service deleteAccount", () => {
     expect(usersRepositoryMock.deleteAccount).toHaveBeenCalledWith(
       "user-id",
       3,
-      deleteDataTransactionRunnersMock,
     );
     expect(result).toEqual({
       data: {

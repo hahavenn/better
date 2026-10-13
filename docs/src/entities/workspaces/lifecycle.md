@@ -30,7 +30,7 @@ Source: [`server/services/workspaces/__updateById.ts`](https://github.com/hahave
 
 ## Delete
 
-`DELETE /api/workspaces/:workspaceId` removes the workspace and owned data. The service determines the stored type and supplies callbacks for base settings and registered type settings. The repository deletes those settings, invokes the type's values-deletion adapter, and deletes the core row in one transaction.
+`DELETE /api/workspaces/:workspaceId` removes the workspace row. Ownership foreign keys with `ON DELETE CASCADE` atomically remove base settings, type settings, and type-owned values without type-specific deletion callbacks.
 
 Source: [`server/repositories/workspaces/__deleteById.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/workspaces/__deleteById.ts)
 

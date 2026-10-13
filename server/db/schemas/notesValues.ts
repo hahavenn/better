@@ -36,7 +36,9 @@ export const notesValuesTable = sqliteTable("notesValues", {
    * Relative note
    */
   noteId: text()
-    .references(() => notesTable.id)
+    .references(() => notesTable.id, {
+      onDelete: "cascade",
+    })
     .notNull(),
 
   /**

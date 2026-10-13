@@ -22,7 +22,7 @@ Settings rows have no timestamps. They share the workspace lifecycle, and changi
 
 ## Server registry
 
-[`server/repositories/workspaces/settings/_.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/workspaces/settings/_.ts) maps each applicable type to a repository providing reads and transaction methods for creation, partial update, and deletion.
+[`server/repositories/workspaces/settings/_.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/workspaces/settings/_.ts) maps each applicable type to a repository providing reads and transaction methods for creation and partial update. Settings rows are deleted through their `ON DELETE CASCADE` ownership foreign keys.
 
 Workspace services select the adapter by `type` and pass its method into the common repository transaction. The workspace repository never imports a type-specific settings repository. The internal `workspaceId` column is removed before settings reach an API response.
 

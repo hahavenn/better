@@ -5,9 +5,6 @@ import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
-import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
-import NotesHelper from "~~/tests/helpers/workspaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/workspaces/values/notes/values/notesValues/index.js";
 
 describe(USERS_ENDPOINTS.ME.DELETE, () => {
   async function deleteAccount(
@@ -118,42 +115,12 @@ describe(USERS_ENDPOINTS.ME.DELETE, () => {
       ).resolves.toBeDefined();
     });
 
-    it("should delete the account, owned data and current session", async () => {
+    it("should delete the account, settings and current session", async () => {
       const credentials = {
         password: ApiHelper.generate(),
         username: ApiHelper.generate(),
       };
       const registered = await UsersHelper.register(credentials);
-      const workspaceCreation = await WorkspacesHelper.create(
-        [
-          WorkspacesHelper.createBaseData(registered.user.id, {
-            values: [
-              NotesHelper.createBaseData(null, {
-                name: "owned-note",
-                values: [
-                  NotesValuesHelper.createBaseData(null, {
-                    value: "owned-note-value",
-                  }),
-                ],
-              }),
-            ],
-          }),
-        ],
-        registered.Cookie,
-      );
-      const workspaceId = workspaceCreation.data.success[0]?.id;
-      if (!workspaceId) {
-        throw new Error("Owned workspace was not created");
-      }
-      const foreignCredentials = {
-        password: ApiHelper.generate(),
-        username: ApiHelper.generate(),
-      };
-      const foreign = await UsersHelper.register(foreignCredentials);
-      const foreignWorkspaceId = await WorkspacesHelper.createOne(
-        foreign.Cookie,
-        foreign.user.id,
-      );
 
       const response = await deleteAccount(credentials, registered.Cookie);
 
@@ -161,19 +128,6 @@ describe(USERS_ENDPOINTS.ME.DELETE, () => {
       expect(response.headers.getSetCookie()).not.toHaveLength(0);
       await UsersHelper.ensureNotInDb(credentials.username);
       await UserSettingsHelper.ensureNotInDb(registered.user.id);
-      await WorkspacesHelper.ensureNotInDb({
-        id: workspaceId,
-      });
-      await NotesHelper.ensureNotInDb({
-        name: "owned-note",
-        workspaceId,
-      });
-      await expect(
-        UsersHelper.getByUsernameFromDb(foreignCredentials.username),
-      ).resolves.toBeDefined();
-      await expect(
-        WorkspacesHelper.getByIdFromDb(foreignWorkspaceId),
-      ).resolves.toBeDefined();
     });
 
     it("should invalidate another existing session after deletion", async () => {

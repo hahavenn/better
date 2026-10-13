@@ -44,7 +44,9 @@ export const workspacesTable = sqliteTable(
      * User that owns workspace
      */
     userId: text()
-      .references(() => usersTable.id)
+      .references(() => usersTable.id, {
+        onDelete: "cascade",
+      })
       .notNull(),
 
     /**

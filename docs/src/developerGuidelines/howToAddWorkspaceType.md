@@ -88,7 +88,7 @@ Add type settings defaults to `shared/constants/workspaces/settings/<type>.ts` a
 
 Create tables in [`server/db/schemas/`](https://github.com/hahavenn/better/tree/main/server/db/schemas). Files in this folder use relative paths with explicit extensions for every non-library import. Follow the project entity key order: identity, content, state/display, relations, then `createdAt` and `updatedAt`.
 
-A settings table is one-to-one with the workspace, uses `workspaceId` as its key, and has a foreign key with `ON DELETE CASCADE`. Type settings share the workspace lifecycle and do not have their own timestamps. Child tables define their ownership foreign keys and cascade behavior explicitly. Timestamped entities store exact `new Date().toISOString()` values: UTC, milliseconds, and a trailing `Z`.
+A settings table is one-to-one with the workspace, uses `workspaceId` as its key, and has a foreign key with `ON DELETE CASCADE`. Type settings share the workspace lifecycle and do not have their own timestamps. Every child table with no independent lifecycle uses `ON DELETE CASCADE` on its ownership foreign key so workspace and account deletion remove the complete ownership tree. Ordering links, shared entities, cross-references, and relations requiring data transformation choose `RESTRICT`/`NO ACTION`, `SET NULL`, or explicit transaction logic instead. Timestamped entities store exact `new Date().toISOString()` values: UTC, milliseconds, and a trailing `Z`.
 
 This repository currently applies the development schema with Drizzle push rather than storing a migrations directory. After changing schemas, recreate the development database only through the existing `npm run scripts:dev:db:init` workflow when that destructive reset is appropriate and explicitly in scope; never modify the ignored `dev.db` directly. If the project introduces versioned migrations, include and review the corresponding migration in the same change.
 
@@ -96,7 +96,7 @@ This repository currently applies the development schema with Drizzle push rathe
 
 ### 6.1. Settings repository
 
-For a type with settings, create `server/repositories/workspaces/settings/<type>/` following the Notes methods: get by workspace ID, optionally get by multiple workspace IDs, and transaction methods for create, partial update, and delete. Export the repository surface through its `index.ts` and register it in [`server/repositories/workspaces/settings/_.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/workspaces/settings/_.ts).
+For a type with settings, create `server/repositories/workspaces/settings/<type>/` following the Notes methods: get by workspace ID, optionally get by multiple workspace IDs, and transaction methods for create and partial update. Export the repository surface through its `index.ts` and register it in [`server/repositories/workspaces/settings/_.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/workspaces/settings/_.ts). Workspace deletion removes the settings row through its ownership foreign key.
 
 The internal `workspaceId` column is removed before settings enter an API response. Common workspace services select the registered adapter and pass its transaction function into the common workspace repository; the common repository does not import the type repository.
 
@@ -110,13 +110,12 @@ Register supported workspace lifecycle operations in these files:
 | --- | --- |
 | Load `values` for a full workspace | [`server/repositories/workspaces/values/__getValuesByWorkspaceId.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/workspaces/values/__getValuesByWorkspaceId.ts) |
 | Create initial `values` in the workspace transaction | [`server/services/workspaces/values/__createTransactionMap.ts`](https://github.com/hahavenn/better/blob/main/server/services/workspaces/values/__createTransactionMap.ts) |
-| Delete owned values in the workspace transaction | [`server/repositories/workspaces/values/__deleteValuesTransactionMap.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/workspaces/values/__deleteValuesTransactionMap.ts) |
 
 The creation map belongs to the service layer because it may prepare IDs, timestamps, and relations through type services before calling the repository with the active transaction.
 
 ### 6.3. Transactions and timestamp propagation
 
-Workspace creation must atomically create the core row, `baseSettings`, type settings, and initial values. Workspace deletion must atomically delete type-owned data, settings, base settings, and the core row. The same registered settings and values deletion handlers are used by account deletion through `WorkspacesRepository.runDeleteByUserIdTransaction`, so a new type is incomplete until both deletion registries contain its cleanup behavior. Operations on descendants update `workspaces.updatedAt`; nested mutations also touch the relevant parent entities. Reuse one ISO timestamp across every entity affected by one operation.
+Workspace creation must atomically create the core row, `baseSettings`, type settings, and initial values. Workspace deletion removes the core row; ownership foreign keys atomically cascade through type-owned data and settings. A new type is incomplete until every strictly owned table forms an unbroken cascade path back to the workspace. Operations on descendants update `workspaces.updatedAt`; nested mutations also touch the relevant parent entities. Reuse one ISO timestamp across every entity affected by one operation.
 
 When a repository needs higher-layer work in its transaction, accept a typed optional `run<Something>Transaction` callback. Build and pass that callback in the service. Never import a service from a repository or place service-aware type registries in the repository layer.
 
@@ -129,7 +128,7 @@ Check each workspace lifecycle operation:
 - Full retrieval uses the settings repository and values getter to assemble `settings` and `values` onto the common workspace.
 - Creation extracts common, base-settings, type-settings, and values data, builds registered callbacks, and persists them in one transaction.
 - Update extracts non-empty nested settings updates, passes transaction callbacks, and updates the workspace timestamp.
-- Deletion supplies the registered settings and values deletion callbacks.
+- Deletion relies on the ownership foreign keys declared by the type's tables; explicit transaction logic is added only for relationships that cannot be expressed by foreign-key actions.
 - Duplication needs an adapter in `server/services/workspaces/__duplicate/<type>.ts`, registered in `server/services/workspaces/__duplicate/_.ts`. It converts a full original into fresh per-type creation data. Omit the entry only when duplication is intentionally unsupported.
 
 The duplicate keeps user-visible type data but receives fresh IDs and timestamps; the common service forces `baseSettings.pinned` to `false`.
@@ -250,7 +249,8 @@ During implementation, run only the focused tests for files being changed. After
 - [ ] The settings base, update schema, defaults, table, and repository are either all implemented or intentionally unsupported; creation and active-workspace settings UI exist where the product contract needs user controls.
 - [ ] Child schemas, shared types, constants, validators, endpoint paths, and response types mirror the entity hierarchy.
 - [ ] Database tables have correct keys, relations, cascades, ordering, and timestamp fields.
-- [ ] Full retrieval, initial-values creation, values deletion, and duplication adapters are registered where supported.
+- [ ] Full retrieval, initial-values creation, and duplication adapters are registered where supported; every strictly owned table has an unbroken `ON DELETE CASCADE` path to the workspace.
+- [ ] Type-specific cascade tests under `tests/api/workspaces/delete/<type>/` and `tests/api/users/me/delete/workspaces/<type>.test.ts` verify workspace and account deletion without adding type-owned persistence details to generic endpoint tests.
 - [ ] Services preserve business rules, transaction boundaries, and timestamp propagation.
 - [ ] Child endpoints include validation, guards, ownership checks, OpenAPI metadata, and response contracts.
 - [ ] Applicable content, controls, more-options, settings, stores, and narrowing composables are registered.

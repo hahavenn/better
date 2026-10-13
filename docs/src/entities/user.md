@@ -51,7 +51,7 @@ The persisted row is defined by `usersTable`:
 
 `DbUser` is inferred from this table with Drizzle's `$inferSelect` in [`server/types/user.ts`](https://github.com/hahavenn/better/blob/main/server/types/user.ts). It is a server-only type used by repositories, services, guards, and test database helpers.
 
-Application preferences live in the one-to-one `user_settings` table. Its `userId` primary key references `users.id` with `ON DELETE CASCADE`; `animationsDisabled` is a non-null boolean with a `false` default. The settings row is created in the same transaction as the user, has no independent ID or timestamps, and is explicitly removed through the account-deletion cleanup registry before the user row is deleted.
+Application preferences live in the one-to-one `user_settings` table. Its `userId` primary key references `users.id` with `ON DELETE CASCADE`; `animationsDisabled` is a non-null boolean with a `false` default. The settings row is created in the same transaction as the user, has no independent ID or timestamps, and is deleted by the database together with the user.
 
 ## Password handling
 
