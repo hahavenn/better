@@ -16,6 +16,21 @@ describe("users settingsUpdate validator", () => {
     });
   });
 
+  it("accepts toast preferences", () => {
+    expect(
+      UsersValidator.settingsUpdate({
+        infoToastsEnabled: false,
+        successToastsEnabled: false,
+      }),
+    ).toMatchObject({
+      data: {
+        infoToastsEnabled: false,
+        successToastsEnabled: false,
+      },
+      success: true,
+    });
+  });
+
   it("rejects an empty update", () => {
     expect(UsersValidator.settingsUpdate({}).success).toBe(false);
   });
@@ -24,6 +39,14 @@ describe("users settingsUpdate validator", () => {
     expect(
       UsersValidator.settingsUpdate({
         animationsDisabled: "true",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects a non-boolean toast preference", () => {
+    expect(
+      UsersValidator.settingsUpdate({
+        infoToastsEnabled: "false",
       }).success,
     ).toBe(false);
   });

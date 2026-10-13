@@ -1,15 +1,14 @@
-import { defineStore } from "pinia";
+import { defineStore, storeToRefs } from "pinia";
 import { shallowRef, useRequestHeaders } from "#imports";
 
 import type { UsersMeSettingsResponse } from "~~/shared/apiResponses/users/me/settings.js";
 import type { UserSettings } from "~~/shared/types/users.js";
 
-import {
-  DEFAULT_USER_SETTINGS,
-  USERS_ENDPOINTS,
-} from "~~/shared/constants/users.js";
+import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
 import useSafeFetch from "~/composables/useSafeFetch.ts";
+
+import useUserSettingsStateStore from "./state.js";
 
 /**
  * Own authenticated user application settings
@@ -22,9 +21,8 @@ const useUserSettingsStore = defineStore("userSettings", () => {
       ])
     : undefined;
 
-  const settings = shallowRef<UserSettings>({
-    ...DEFAULT_USER_SETTINGS,
-  });
+  const userSettingsStateStore = useUserSettingsStateStore();
+  const { settings } = storeToRefs(userSettingsStateStore);
   const isLoaded = shallowRef(false);
   const isLoading = shallowRef(false);
   const isSaving = shallowRef(false);
@@ -67,28 +65,25 @@ const useUserSettingsStore = defineStore("userSettings", () => {
   }
 
   /**
-   * Optimistically update the animation preference
+   * Optimistically update one user setting
    *
-   * @description Restores the previous server-backed value when persistence
-   * fails. Repeated calls are ignored while one update is in flight.
-   *
-   * @param animationsDisabled - Next animation preference
+   * @template Key - User setting key
+   * @param key - Setting to update
+   * @param value - Value matching the selected setting
    * @return Whether the update was persisted successfully
    */
-  async function updateAnimationsDisabled(
-    animationsDisabled: boolean,
+  async function update<Key extends keyof UserSettings>(
+    key: Key,
+    value: UserSettings[Key],
   ): Promise<boolean> {
-    if (
-      isSaving.value ||
-      animationsDisabled === settings.value.animationsDisabled
-    ) {
+    if (isSaving.value || value === settings.value[key]) {
       return false;
     }
 
-    const previousSettings = settings.value;
+    const previousValue = settings.value[key];
     settings.value = {
       ...settings.value,
-      animationsDisabled,
+      [key]: value,
     };
     isSaving.value = true;
 
@@ -97,17 +92,23 @@ const useUserSettingsStore = defineStore("userSettings", () => {
         USERS_ENDPOINTS.ME.SETTINGS,
         {
           body: {
-            animationsDisabled,
+            [key]: value,
           },
           method: "PATCH",
         },
       );
       if (!result.ok) {
-        settings.value = previousSettings;
+        settings.value = {
+          ...settings.value,
+          [key]: previousValue,
+        };
         return false;
       }
 
-      settings.value = result.data;
+      settings.value = {
+        ...settings.value,
+        [key]: result.data[key],
+      };
       isLoaded.value = true;
       return true;
     } finally {
@@ -119,9 +120,7 @@ const useUserSettingsStore = defineStore("userSettings", () => {
    * Clear settings owned by the previous authenticated session
    */
   function reset() {
-    settings.value = {
-      ...DEFAULT_USER_SETTINGS,
-    };
+    userSettingsStateStore.reset();
     isLoaded.value = false;
     isLoading.value = false;
     isSaving.value = false;
@@ -134,7 +133,7 @@ const useUserSettingsStore = defineStore("userSettings", () => {
     isSaving,
     reset,
     settings,
-    updateAnimationsDisabled,
+    update,
   };
 });
 

@@ -3,6 +3,8 @@ import { computed, shallowRef } from "#imports";
 
 import type { Toast, ToastData } from "~/types/toast/toast.ts";
 
+import useUserSettingsStateStore from "~/stores/userSettings/state.ts";
+
 /**
  * Default toast lifetime in milliseconds
  */
@@ -44,9 +46,17 @@ const useToastsStore = defineStore("toasts", () => {
    *
    * @param data - Toast content and options
    *
-   * @return The created toast with the generated id and resolved duration, or the already queued identical toast
+   * @return The created or already queued identical toast, or `null` when disabled by user settings
    */
-  function show(data: ToastData): Toast {
+  function show(data: ToastData): Toast | null {
+    const userSettings = useUserSettingsStateStore().settings;
+    if (
+      (data.type === "info" && !userSettings.infoToastsEnabled) ||
+      (data.type === "success" && !userSettings.successToastsEnabled)
+    ) {
+      return null;
+    }
+
     const title = data.title ?? null;
 
     const existingToast = _toasts.value.find(

@@ -23,10 +23,8 @@ export default async function (
     return result;
   }
 
-  const settings: UserSettings = {
-    animationsDisabled: result.data.animationsDisabled,
-  };
+  const { userId: _userId, ...settings } = result.data;
   return {
-    data: settings,
+    data: settings satisfies UserSettings,
   };
 }

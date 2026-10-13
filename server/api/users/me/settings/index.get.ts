@@ -17,6 +17,8 @@ defineRouteMeta({
           "application/json": {
             example: {
               animationsDisabled: false,
+              infoToastsEnabled: true,
+              successToastsEnabled: true,
             },
           },
         },

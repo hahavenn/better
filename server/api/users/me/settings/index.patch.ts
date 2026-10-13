@@ -22,7 +22,8 @@ defineRouteMeta({
       content: {
         "application/json": {
           example: {
-            animationsDisabled: true,
+            infoToastsEnabled: false,
+            successToastsEnabled: false,
           },
         },
       },
@@ -33,7 +34,9 @@ defineRouteMeta({
         content: {
           "application/json": {
             example: {
-              animationsDisabled: true,
+              animationsDisabled: false,
+              infoToastsEnabled: false,
+              successToastsEnabled: false,
             },
           },
         },

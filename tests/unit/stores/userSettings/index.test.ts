@@ -27,6 +27,8 @@ describe("userSettings store", () => {
     requestMock.mockResolvedValue({
       data: {
         animationsDisabled: true,
+        infoToastsEnabled: false,
+        successToastsEnabled: false,
       },
       ok: true,
     });
@@ -37,6 +39,8 @@ describe("userSettings store", () => {
 
     expect(store.settings).toEqual({
       animationsDisabled: true,
+      infoToastsEnabled: false,
+      successToastsEnabled: false,
     });
     expect(store.isLoaded).toBe(true);
     expect(requestMock).toHaveBeenCalledOnce();
@@ -47,6 +51,8 @@ describe("userSettings store", () => {
       | ((value: {
           data: {
             animationsDisabled: boolean;
+            infoToastsEnabled: boolean;
+            successToastsEnabled: boolean;
           };
           ok: true;
         }) => void)
@@ -57,7 +63,7 @@ describe("userSettings store", () => {
       }),
     );
     const store = useUserSettingsStore();
-    const update = store.updateAnimationsDisabled(true);
+    const update = store.update("animationsDisabled", true);
 
     expect(store.settings.animationsDisabled).toBe(true);
     expect(store.isSaving).toBe(true);
@@ -65,6 +71,8 @@ describe("userSettings store", () => {
     resolveRequest?.({
       data: {
         animationsDisabled: true,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
       },
       ok: true,
     });
@@ -84,26 +92,72 @@ describe("userSettings store", () => {
     });
     const store = useUserSettingsStore();
 
-    await expect(store.updateAnimationsDisabled(true)).resolves.toBe(false);
+    await expect(store.update("animationsDisabled", true)).resolves.toBe(false);
 
     expect(store.settings.animationsDisabled).toBe(false);
     expect(store.isSaving).toBe(false);
   });
 
-  it("ignores repeated updates while saving", async () => {
+  it("ignores another setting update while saving", async () => {
     requestMock.mockReturnValue(new Promise(() => undefined));
     const store = useUserSettingsStore();
 
-    store.updateAnimationsDisabled(true);
-    await expect(store.updateAnimationsDisabled(false)).resolves.toBe(false);
+    store.update("animationsDisabled", true);
+    await expect(store.update("infoToastsEnabled", false)).resolves.toBe(false);
 
     expect(requestMock).toHaveBeenCalledOnce();
+  });
+
+  it("updates settings by key with its matching value", async () => {
+    requestMock
+      .mockResolvedValueOnce({
+        data: {
+          animationsDisabled: false,
+          infoToastsEnabled: false,
+          successToastsEnabled: true,
+        },
+        ok: true,
+      })
+      .mockResolvedValueOnce({
+        data: {
+          animationsDisabled: false,
+          infoToastsEnabled: false,
+          successToastsEnabled: false,
+        },
+        ok: true,
+      });
+    const store = useUserSettingsStore();
+
+    await expect(store.update("infoToastsEnabled", false)).resolves.toBe(true);
+    await expect(store.update("successToastsEnabled", false)).resolves.toBe(
+      true,
+    );
+
+    expect(store.settings).toEqual({
+      animationsDisabled: false,
+      infoToastsEnabled: false,
+      successToastsEnabled: false,
+    });
+    expect(requestMock).toHaveBeenNthCalledWith(1, "/api/users/me/settings", {
+      body: {
+        infoToastsEnabled: false,
+      },
+      method: "PATCH",
+    });
+    expect(requestMock).toHaveBeenNthCalledWith(2, "/api/users/me/settings", {
+      body: {
+        successToastsEnabled: false,
+      },
+      method: "PATCH",
+    });
   });
 
   it("resets session-owned settings", () => {
     const store = useUserSettingsStore();
     store.settings = {
       animationsDisabled: true,
+      infoToastsEnabled: false,
+      successToastsEnabled: false,
     };
     store.isLoaded = true;
 
@@ -111,6 +165,8 @@ describe("userSettings store", () => {
 
     expect(store.settings).toEqual({
       animationsDisabled: false,
+      infoToastsEnabled: true,
+      successToastsEnabled: true,
     });
     expect(store.isLoaded).toBe(false);
   });

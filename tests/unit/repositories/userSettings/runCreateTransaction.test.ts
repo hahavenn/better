@@ -29,6 +29,8 @@ describe("userSettings repository runCreateTransaction", () => {
     await expect(
       runCreateTransaction(createTransaction(error), {
         animationsDisabled: false,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
         userId: "user-id",
       }),
     ).rejects.toBe(error);
@@ -40,6 +42,8 @@ describe("userSettings repository runCreateTransaction", () => {
         createTransaction(__createSQLiteError("SQLITE_READONLY")),
         {
           animationsDisabled: false,
+          infoToastsEnabled: true,
+          successToastsEnabled: true,
           userId: "user-id",
         },
       ),

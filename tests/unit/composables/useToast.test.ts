@@ -39,6 +39,17 @@ describe("useToast", () => {
     expect(showMock).toHaveBeenCalledWith(data);
   });
 
+  it("returns null when the store suppresses a toast", () => {
+    const data = {
+      description: "Saved",
+      type: "success" as const,
+    };
+    showMock.mockReturnValue(null);
+
+    expect(useToast().show(data)).toBeNull();
+    expect(showMock).toHaveBeenCalledWith(data);
+  });
+
   it("delegates dismissal by id", () => {
     useToast().dismiss("toast-id");
 

@@ -24,4 +24,22 @@ export const userSettingsTable = sqliteTable("user_settings", {
   })
     .default(false)
     .notNull(),
+
+  /**
+   * Whether informational toast notifications are shown
+   */
+  infoToastsEnabled: integer({
+    mode: "boolean",
+  })
+    .default(true)
+    .notNull(),
+
+  /**
+   * Whether successful-operation toast notifications are shown
+   */
+  successToastsEnabled: integer({
+    mode: "boolean",
+  })
+    .default(true)
+    .notNull(),
 });

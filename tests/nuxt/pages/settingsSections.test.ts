@@ -6,6 +6,7 @@ import DeleteAccount from "~/components/settings/account/DeleteAccount.vue";
 import PasswordForm from "~/components/settings/account/PasswordForm.vue";
 import UsernameForm from "~/components/settings/account/UsernameForm.vue";
 import AnimationsSettings from "~/components/settings/application/AnimationsSettings.vue";
+import UiAlert from "~/components/ui/Alert/UiAlert.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import AccountSettingsPage from "~/pages/settings/account.vue";
@@ -58,6 +59,8 @@ describe("settings section pages", () => {
     requestMock.mockResolvedValue({
       data: {
         animationsDisabled: true,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
       },
       ok: true,
     });
@@ -94,9 +97,54 @@ describe("settings section pages", () => {
     expect(checkbox.props("modelValue")).toBe(true);
   });
 
-  it("renders the notifications placeholder", async () => {
+  it("renders and saves the notification settings", async () => {
+    requestMock
+      .mockResolvedValueOnce({
+        data: {
+          animationsDisabled: false,
+          infoToastsEnabled: true,
+          successToastsEnabled: false,
+        },
+        ok: true,
+      })
+      .mockResolvedValueOnce({
+        data: {
+          animationsDisabled: false,
+          infoToastsEnabled: false,
+          successToastsEnabled: false,
+        },
+        ok: true,
+      });
     const wrapper = await mountSuspended(NotificationsSettingsPage);
+    const checkboxes = wrapper.findAllComponents(UiCheckbox);
 
-    expect(wrapper.text()).toBe("Notifications");
+    expect(wrapper.getComponent(UiAlert).text()).toBe(
+      "Warnings and error messages are always shown.",
+    );
+    expect(checkboxes).toHaveLength(2);
+    expect(checkboxes[0]?.props("label")).toBe(
+      "Show notifications about successful operations (for example, after creating or deleting a workspace or changing settings)",
+    );
+    expect(checkboxes[1]?.props("label")).toBe(
+      "Show informational notifications (for example, about the application state and background events)",
+    );
+
+    await checkboxes[0]?.get("button").trigger("click");
+    await flushPromises();
+    await checkboxes[1]?.get("button").trigger("click");
+    await flushPromises();
+
+    expect(requestMock).toHaveBeenNthCalledWith(1, "/api/users/me/settings", {
+      body: {
+        successToastsEnabled: false,
+      },
+      method: "PATCH",
+    });
+    expect(requestMock).toHaveBeenNthCalledWith(2, "/api/users/me/settings", {
+      body: {
+        infoToastsEnabled: false,
+      },
+      method: "PATCH",
+    });
   });
 });

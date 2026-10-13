@@ -22,5 +22,11 @@ const props = defineProps<{
   display: flex;
   flex-direction: column;
   gap: var(--s-6);
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+  }
 }
 </style>

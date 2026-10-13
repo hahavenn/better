@@ -113,7 +113,8 @@ All components and HTML markup must be built with accessibility in mind:
 
 ## Toasts (notifications)
 
-- Toast state lives in the Pinia store `app/stores/toasts/` (`useToastsStore`): it holds the queue, generates ids and resolves the default `duration` (5000 ms). Show and dismiss toasts through the stateless `useToast` composable (`app/composables/useToast.ts`) — never keep toast state in a component or composable
+- Toast state lives in the Pinia store `app/stores/toasts/` (`useToastsStore`): it holds the queue, generates ids and resolves the default `duration` (8000 ms). Show and dismiss toasts through the stateless `useToast` composable (`app/composables/useToast.ts`) — never keep toast state in a component or composable
+- `useToastsStore.show()` centrally applies the authenticated user's toast preferences: disabled `success` and `info` toasts are not enqueued and return `null`; `warning` and `error` toasts are always enqueued. Feature callers never duplicate or override this filtering
 - `UiToastHost` (`app/components/ui/Toast/UiToastHost.vue`) is mounted once in `app/app.vue`; it renders at most **3** toasts at a time (the rest wait in the store queue), teleports to `body`, positions itself bottom-right on desktop and bottom-center on mobile/tablet, and animates enter/leave/move
 - `UiToast` (`app/components/ui/Toast/UiToast.vue`) is the toast card: a solid background per type (its own `--toast-<type>-bg` colors), neutral-palette icon and text, a leading type icon, title + description and an icon-only `close` button. It auto-dismisses after its `duration` and pauses the countdown on hover/focus (resuming from the remaining time)
 - Toast types are `success` | `info` | `warning` | `error`; the type picks the background (`--toast-<type>-bg`), the icon and the ARIA role (`alert` for errors, `status` otherwise). The title falls back to the global `toasts.<type>` locale key, the close button is labelled with `toasts.close`

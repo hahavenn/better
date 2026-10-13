@@ -23,6 +23,8 @@ describe("userSettings service updateByUserId", () => {
     userSettingsRepositoryMock.updateByUserId.mockResolvedValue({
       data: {
         animationsDisabled: true,
+        infoToastsEnabled: false,
+        successToastsEnabled: false,
         userId: "user-id",
       },
     });
@@ -34,6 +36,8 @@ describe("userSettings service updateByUserId", () => {
     ).resolves.toEqual({
       data: {
         animationsDisabled: true,
+        infoToastsEnabled: false,
+        successToastsEnabled: false,
       },
     });
     expect(userSettingsRepositoryMock.updateByUserId).toHaveBeenCalledWith(

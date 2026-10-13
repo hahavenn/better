@@ -159,6 +159,18 @@
         "title": "Animations"
       }
     },
+    "notifications": {
+      "required_notice": "Warnings and error messages are always shown.",
+      "toasts": {
+        "info": {
+          "label": "Show informational notifications (for example, about the application state and background events)"
+        },
+        "success": {
+          "label": "Show notifications about successful operations (for example, after creating or deleting a workspace or changing settings)"
+        },
+        "title": "Pop-up notifications"
+      }
+    },
     "current_section": "Settings: {section}",
     "go_to": "Go to settings",
     "navigation": "Settings sections",

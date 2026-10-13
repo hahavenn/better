@@ -48,11 +48,15 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toEqual({
         animationsDisabled: false,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
       });
       await expect(
         UserSettingsHelper.getByUserIdFromDb(registered.user.id),
       ).resolves.toEqual({
         animationsDisabled: false,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
         userId: registered.user.id,
       });
     });
@@ -73,16 +77,22 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toEqual({
         animationsDisabled: true,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
       });
       const persistedResponse = await getSettings(registered.Cookie);
       expect(persistedResponse.status).toBe(200);
       await expect(persistedResponse.json()).resolves.toEqual({
         animationsDisabled: true,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
       });
       await expect(
         UserSettingsHelper.getByUserIdFromDb(registered.user.id),
       ).resolves.toEqual({
         animationsDisabled: true,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
         userId: registered.user.id,
       });
     });
@@ -101,6 +111,94 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       );
 
       expect(response.status).toBe(422);
+    });
+  });
+
+  describe("infoToastsEnabled", () => {
+    it("updates and persists the informational toast preference", async () => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      const response = await updateSettings(
+        {
+          infoToastsEnabled: false,
+        },
+        registered.Cookie,
+      );
+
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({
+        infoToastsEnabled: false,
+      });
+      await expect(
+        UserSettingsHelper.getByUserIdFromDb(registered.user.id),
+      ).resolves.toMatchObject({
+        infoToastsEnabled: false,
+      });
+    });
+
+    it("rejects a non-boolean value", async () => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      expect(
+        (
+          await updateSettings(
+            {
+              infoToastsEnabled: "false",
+            },
+            registered.Cookie,
+          )
+        ).status,
+      ).toBe(422);
+    });
+  });
+
+  describe("successToastsEnabled", () => {
+    it("updates and persists the successful-operation toast preference", async () => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      const response = await updateSettings(
+        {
+          successToastsEnabled: false,
+        },
+        registered.Cookie,
+      );
+
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({
+        successToastsEnabled: false,
+      });
+      await expect(
+        UserSettingsHelper.getByUserIdFromDb(registered.user.id),
+      ).resolves.toMatchObject({
+        successToastsEnabled: false,
+      });
+    });
+
+    it("rejects a non-boolean value", async () => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      expect(
+        (
+          await updateSettings(
+            {
+              successToastsEnabled: "false",
+            },
+            registered.Cookie,
+          )
+        ).status,
+      ).toBe(422);
     });
   });
 

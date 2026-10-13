@@ -24,4 +24,6 @@ export const SESSION_ENDED_COOKIE = "better-session-ended";
 
 export const DEFAULT_USER_SETTINGS = {
   animationsDisabled: false,
+  infoToastsEnabled: true,
+  successToastsEnabled: true,
 } as const;

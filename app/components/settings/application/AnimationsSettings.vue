@@ -24,7 +24,7 @@ const userSettingsStore = useUserSettingsStore();
 const animationsDisabled = computed({
   get: () => userSettingsStore.settings.animationsDisabled,
   set: (value: boolean) => {
-    userSettingsStore.updateAnimationsDisabled(value);
+    userSettingsStore.update("animationsDisabled", value);
   },
 });
 </script>

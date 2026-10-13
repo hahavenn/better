@@ -13,7 +13,7 @@ import useToastsStore from "~/stores/toasts/index.ts";
  * @return `show` - enqueue a toast, `dismiss` - remove a toast by id
  */
 export default function (): {
-  show: (data: ToastData) => Toast;
+  show: (data: ToastData) => Toast | null;
   dismiss: (id: Toast["id"]) => void;
 } {
   const toastsStore = useToastsStore();

@@ -23,6 +23,8 @@ describe("userSettings service getByUserId", () => {
     userSettingsRepositoryMock.getByUserId.mockResolvedValue({
       data: {
         animationsDisabled: true,
+        infoToastsEnabled: false,
+        successToastsEnabled: false,
         userId: "user-id",
       },
     });
@@ -30,6 +32,8 @@ describe("userSettings service getByUserId", () => {
     await expect(getByUserId("user-id")).resolves.toEqual({
       data: {
         animationsDisabled: true,
+        infoToastsEnabled: false,
+        successToastsEnabled: false,
       },
     });
     expect(userSettingsRepositoryMock.getByUserId).toHaveBeenCalledWith(

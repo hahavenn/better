@@ -85,6 +85,8 @@ describe("users service createUser", () => {
       userSettingsRepositoryMock.runCreateTransaction,
     ).toHaveBeenCalledWith(transaction, {
       animationsDisabled: false,
+      infoToastsEnabled: true,
+      successToastsEnabled: true,
       userId: created?.id,
     });
 

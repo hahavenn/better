@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
+import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
 import capture from "../helpers/visual.js";
 
 import { test } from "../fixtures/test.js";
@@ -9,6 +10,7 @@ const ACCOUNT_URL_REGEX = /\/en\/settings\/account\/?$/;
 const APPLICATION_URL_REGEX = /\/en\/settings\/application\/?$/;
 const NOTIFICATIONS_URL_REGEX = /\/en\/settings\/notifications\/?$/;
 const DISABLE_ANIMATIONS_NAME_REGEX = /^Disable animations on the site/;
+const SUCCESS_TOASTS_NAME = "Show notifications about successful operations";
 const DESKTOP_BREAKPOINT = 1280;
 const OUTSIDE_RENDER_SLOT_WARNING =
   'Slot "default" invoked outside of the render function';
@@ -199,6 +201,62 @@ test("persists disabled animations and renders the setting during SSR", async ({
 
   expect(serverHtml).toContain('data-animations-disabled="true"');
   await expect(checkbox).toHaveAttribute("aria-checked", "true");
+});
+
+test("does not show success toasts after they are disabled", async ({
+  authenticated,
+}) => {
+  const { Cookie, page, user } = authenticated;
+  await WorkspacesHelper.create(
+    [
+      WorkspacesHelper.createBaseData(user.id, {
+        name: "Toast settings workspace",
+      }),
+    ],
+    Cookie,
+  );
+  await page.goto("/en/settings/notifications");
+  await waitForNuxtHydration(page);
+  const checkbox = page.getByRole("checkbox", {
+    name: SUCCESS_TOASTS_NAME,
+  });
+
+  await expect(checkbox).toHaveAttribute("aria-checked", "true");
+  const updateResponsePromise = page.waitForResponse(
+    (candidateResponse) =>
+      candidateResponse.request().method() === "PATCH" &&
+      candidateResponse.url().endsWith("/api/users/me/settings"),
+  );
+  await checkbox.click();
+  expect((await updateResponsePromise).status()).toBe(200);
+  await expect(checkbox).toHaveAttribute("aria-checked", "false");
+
+  await page.reload();
+  await expect(checkbox).toHaveAttribute("aria-checked", "false");
+  await page.goto("/en");
+  await page
+    .getByRole("button", {
+      name: "Delete workspace Toast settings workspace",
+    })
+    .click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", {
+      name: "Delete",
+      exact: true,
+    })
+    .click();
+
+  await expect(
+    page.getByRole("heading", {
+      name: "Toast settings workspace",
+    }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText("Workspace deleted", {
+      exact: true,
+    }),
+  ).toHaveCount(0);
 });
 
 test("keeps the responsive settings navigation sticky while scrolling", async ({
