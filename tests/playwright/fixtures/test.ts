@@ -24,7 +24,10 @@ const test = base.extend<Fixtures>({
     const password = ApiHelper.generate();
     const { Cookie, user } = await UsersHelper.register({
       password,
-      username: usernameFromSpec(testInfo.file),
+      username: usernameFromSpec(
+        testInfo.file,
+        String(testInfo.project.metadata["abbreviation"]),
+      ),
     });
     const [cookiePair] = Cookie.split(";", 1);
     const separatorIndex = cookiePair?.indexOf("=") ?? -1;

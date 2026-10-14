@@ -29,6 +29,9 @@ export default defineConfig({
   outputDir: "test-results",
   projects: [
     {
+      metadata: {
+        abbreviation: "dl",
+      },
       name: "desktop-light",
       use: {
         colorScheme: "light",
@@ -36,6 +39,9 @@ export default defineConfig({
       },
     },
     {
+      metadata: {
+        abbreviation: "dd",
+      },
       name: "desktop-dark",
       use: {
         colorScheme: "dark",
@@ -43,6 +49,9 @@ export default defineConfig({
       },
     },
     {
+      metadata: {
+        abbreviation: "tl",
+      },
       name: "tablet-light",
       use: {
         colorScheme: "light",
@@ -50,6 +59,9 @@ export default defineConfig({
       },
     },
     {
+      metadata: {
+        abbreviation: "td",
+      },
       name: "tablet-dark",
       use: {
         colorScheme: "dark",
@@ -57,6 +69,9 @@ export default defineConfig({
       },
     },
     {
+      metadata: {
+        abbreviation: "ml",
+      },
       name: "mobile-light",
       use: {
         colorScheme: "light",
@@ -64,6 +79,9 @@ export default defineConfig({
       },
     },
     {
+      metadata: {
+        abbreviation: "md",
+      },
       name: "mobile-dark",
       use: {
         colorScheme: "dark",
@@ -84,7 +102,7 @@ export default defineConfig({
   ],
   snapshotPathTemplate:
     "{testDir}/../screenshots/{projectName}/{testFilePath}/{arg}{ext}",
-  testDir: "tests/playwright/specs",
+  testDir: "tests/playwright/tests",
   timeout: 60_000,
   use: {
     ...devices["Desktop Chrome"],
