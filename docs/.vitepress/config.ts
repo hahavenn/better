@@ -1,6 +1,5 @@
 import process from "node:process";
 import type { DefaultTheme, UserConfig } from "vitepress";
-import { withMermaid } from "vitepress-plugin-mermaid";
 
 import docsDeveloperGuidelines, {
   docsDeveloperGuidelinesBase,
@@ -142,12 +141,6 @@ const config: UserConfig<DefaultTheme.Config> = {
   title: "better docs",
 
   vite: {
-    optimizeDeps: {
-      include: [
-        "fastdom",
-        "fastdom/extensions/fastdom-promised.js",
-      ],
-    },
     server: {
       hmr: {
         clientPort: 3001,
@@ -157,4 +150,4 @@ const config: UserConfig<DefaultTheme.Config> = {
   },
 };
 
-export default withMermaid(config);
+export default config;
