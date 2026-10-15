@@ -14,7 +14,7 @@
       />
     </div>
 
-    <UiContainer>
+    <UiContainer :is-loading="userSettingsStore.isSaving">
       <div class="settings_layout">
         <nav
           class="desktop_navigation"
@@ -79,6 +79,8 @@ import type { SettingsSection } from "~/types/settings/section";
 
 import SETTINGS_SECTIONS from "~/constants/settings/sections";
 
+import useUserSettingsStore from "~/stores/userSettings/index.js";
+
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiContainer from "~/components/ui/Container/UiContainer.vue";
 import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
@@ -92,6 +94,7 @@ definePageMeta({
 const localePath = useLocalePath();
 const route = useRoute();
 const { t } = useI18n();
+const userSettingsStore = useUserSettingsStore();
 const isNavigating = shallowRef(false);
 
 const activeSection = computed(

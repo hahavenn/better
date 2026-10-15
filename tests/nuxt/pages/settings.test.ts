@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import PATHS from "~/constants/app/paths";
 import SETTINGS_SECTIONS from "~/constants/settings/sections";
 
+import useUserSettingsStore from "~/stores/userSettings/index.js";
+
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
+import UiContainer from "~/components/ui/Container/UiContainer.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 import SettingsPage from "~/pages/settings.vue";
 
@@ -66,6 +69,29 @@ describe("settings page", () => {
         name: "Notifications",
       },
     ]);
+  });
+
+  it("shows the container loading state while user settings are saving", async () => {
+    const wrapper = await mountSuspended(SettingsPage, {
+      global: {
+        stubs: {
+          NuxtPage: true,
+        },
+      },
+    });
+    const userSettingsStore = useUserSettingsStore();
+    const container = wrapper.getComponent(UiContainer);
+
+    expect(container.props("isLoading")).toBe(false);
+
+    userSettingsStore.isSaving = true;
+    await wrapper.vm.$nextTick();
+
+    expect(container.props("isLoading")).toBe(true);
+    expect(container.attributes("aria-busy")).toBe("true");
+    expect(container.get(".content").attributes()).toHaveProperty("inert");
+
+    userSettingsStore.isSaving = false;
   });
 
   it("navigates from the responsive selector and blocks it while pending", async () => {
