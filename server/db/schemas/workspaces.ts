@@ -1,4 +1,4 @@
-import { index, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, pgTable, text, uuid, varchar } from "drizzle-orm/pg-core";
 
 import {
   MAX_WORKSPACE_DESCRIPTION,
@@ -6,16 +6,17 @@ import {
 } from "../../../shared/constants/workspaces/index.js";
 import { WORKSPACE_TYPES_TUPLE } from "../../../shared/constants/workspaces/types.js";
 
+import timestamp from "../customTypes/timestamp.js";
 import { usersTable } from "./users.js";
 
 //#region workspacesTable
-export const workspacesTable = sqliteTable(
+export const workspacesTable = pgTable(
   "workspaces",
   {
     /**
      * Workspace unique identifier in uuid v4 format
      */
-    id: text().primaryKey().unique(),
+    id: uuid().primaryKey(),
 
     /**
      * Workspace type. By workspace type we reference
@@ -30,20 +31,20 @@ export const workspacesTable = sqliteTable(
     /**
      * Name of workspace. Can be null (unnamed workspace)
      */
-    name: text({
+    name: varchar({
       length: MAX_WORKSPACE_NAME,
     }),
     /**
      * Description of workspace. Can be null
      */
-    description: text({
+    description: varchar({
       length: MAX_WORKSPACE_DESCRIPTION,
     }),
 
     /**
      * User that owns workspace
      */
-    userId: text()
+    userId: uuid()
       .references(() => usersTable.id, {
         onDelete: "cascade",
       })
@@ -54,14 +55,14 @@ export const workspacesTable = sqliteTable(
      *
      * Format -> `new Date().toISOString()`
      */
-    createdAt: text().notNull(),
+    createdAt: timestamp().notNull(),
     /**
      * When workspace was updated.
      * When creating workspace - same as `createdAt`
      *
      * Format -> `new Date().toISOString()`
      */
-    updatedAt: text().notNull(),
+    updatedAt: timestamp().notNull(),
   },
   (table) => [
     index("userId").on(table.userId),

@@ -7,7 +7,7 @@ Guidelines for AI coding agents working in this repository.
 **Better** — full-stack web app built with:
 
 - **Nuxt 4** (Vue 3) + **Nitro** server
-- **Drizzle ORM** + SQLite (`@libsql/client`)
+- **Drizzle ORM** + PostgreSQL (`pg`)
 - **Pinia**, **@vueuse/core**, **@nuxtjs/i18n**, **nuxt-auth-utils**
 - **Zod** for validation
 - **Biome** for lint/format, **Vitest** for tests, **VitePress** for docs
@@ -18,11 +18,9 @@ Guidelines for AI coding agents working in this repository.
 > Agents **do have terminal access** in this project. Run any command from the list below yourself (dev, build, tests, lint/format, etc.) — do not ask the user to run commands instead.
 
 ```bash
-npm run test                 # run all Vitest projects
-npm run test:project:api     # run only "api" test project
-npm run test:project:nuxt    # run only "nuxt" component test project
-npm run test:project:unit    # run only "unit" test project
-npm run test:debug           # run tests without timeout
+npm run test:api             # run the API test project
+npm run test:nuxt            # run the Nuxt component test project
+npm run test:unit            # run the unit test project
 npm run test:playwright      # run Playwright E2E and visual tests
 npm run test:playwright:ui   # open Playwright UI mode
 npm run test:playwright:update # update visual snapshots after reviewing diffs
@@ -98,6 +96,7 @@ Markdown prose is written as one logical line per paragraph or list item. Do not
 ### Timestamps
 
 - Entity timestamps (`createdAt` / `updatedAt`) are always ISO strings in the exact `new Date().toISOString()` format — `YYYY-MM-DDTHH:mm:ss.SSSZ`, always with milliseconds, always UTC (`Z`). No offset forms, no second-precision strings
+- Entity timestamp columns are stored as PostgreSQL `timestamp(3) with time zone` through the shared Drizzle custom type in `server/db/customTypes/timestamp.ts`; application, service, repository and API types remain ISO strings rather than `Date`
 - Zod schemas must declare them via `z.iso.datetime({ precision: 3 }, ...)` — never without `precision: 3`
 - For format checks in tests use the shared constants from `shared/constants/regexes.ts` (`ISO_DATETIME_REGEX`, `UUID_V4_REGEX`) — do not declare local regex literals for these formats
 
@@ -130,13 +129,13 @@ Rules:
 ## Verification
 
 - After every completed task (not only test-related ones), run `npm run biome` yourself and fix any failures it reports
-- During work, run only the specific test files that you modify so their failures can be caught and fixed immediately. Do not run broader test suites after each individual task or step. Run `npm run test` for all Vitest projects and `npm run test:playwright` for Playwright separately only once the whole work is fully finished and the developer explicitly asks for them, then fix any failures they report
+- During work, run only the specific test files that you modify so their failures can be caught and fixed immediately. Do not run broader test suites after each individual task or step. Run the complete `test:unit`, `test:nuxt`, `test:api`, and `test:playwright` suites only once the whole work is fully finished and the developer explicitly asks for them, then fix any failures they report
 
 ## Important Restrictions
 
 - **Do not install new dependencies** without explicit user confirmation.
 - Do not modify local environment files such as `.env`, `.env.local`, or any other ignored `.env*` files. The tracked `.env.example` is the exception: update it whenever environment variables are added, renamed, or removed so that it remains the complete configuration template.
-- Do not modify `dev.db` or any files ignored by `.gitignore`.
+- Do not modify the project-local `.postgres/` cluster or any files ignored by `.gitignore`.
 - Do not run `git commit` / `git push` or other git mutations unless explicitly asked.
 - Make minimal changes; follow existing code style and patterns in neighboring files.
 - Do not disable lint rules or tsconfig strictness to make code pass — fix the code instead.

@@ -8,9 +8,9 @@ const LOG_TYPES = {
    */
   ALL: "all",
   /**
-   * Log errors for unhandled sqlite results/errors
+   * Log unhandled database errors
    */
-  SQLITE: "sqlite",
+  DATABASE: "database",
 } as const;
 
 export default LOG_TYPES;

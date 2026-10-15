@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { isSQLiteError, logger, withDbRetry } from "#imports";
+import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { Transaction } from "~~/server/types/transaction.js";
@@ -50,9 +50,10 @@ export default async function (
       };
     }
 
-    if (isSQLiteError(error)) {
+    if (isPostgreSQLError(error)) {
       switch (error.cause.code) {
-        case "SQLITE_BUSY": {
+        case "40001":
+        case "40P01": {
           return {
             error: {
               code: CustomError.codes.RETRY,
@@ -62,7 +63,7 @@ export default async function (
         }
         default: {
           logger(error.cause.code, {
-            type: LOG_TYPES.SQLITE,
+            type: LOG_TYPES.DATABASE,
           });
           return {
             error: {

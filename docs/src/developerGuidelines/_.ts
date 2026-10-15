@@ -123,6 +123,10 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
     text: "Entities schemas",
   },
   {
+    link: "/databaseMigrations.md",
+    text: "Database migrations",
+  },
+  {
     link: "/howToAddWorkspaceType.md",
     text: "How to add a workspace type",
   },

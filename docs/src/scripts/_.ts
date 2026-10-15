@@ -7,8 +7,8 @@ const docsScripts: DefaultTheme.SidebarItem[] = [
     collapsed: true,
     items: [
       {
-        link: "/dev/rmDB.md",
-        text: "rmDB",
+        link: "/dev/postgres.md",
+        text: "PostgreSQL",
       },
     ],
     link: "/dev/_.md",

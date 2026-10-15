@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import withDbRetry from "~~/server/utils/db/withDbRetry.js";
-import __createSQLiteError from "~~/tests/helpers/repositories/__createSQLiteError.js";
+import __createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
 
-// `withDbRetry` imports `isSQLiteError` from `#imports` (Nuxt auto-imports),
+// `withDbRetry` imports `isPostgreSQLError` from `#imports` (Nuxt auto-imports),
 // which is unavailable in the node test environment — provide the real
-// implementation so the SQLITE_BUSY detection works as in production
+// implementation so SQLSTATE detection works as in production
 vi.mock("#imports", async () => {
-  const { default: isSQLiteError } = await import(
-    "~~/server/utils/typeGuards/isSQLiteError.js"
+  const { default: isPostgreSQLError } = await import(
+    "~~/server/utils/typeGuards/isPostgreSQLError.js"
   );
 
   return {
-    isSQLiteError,
+    isPostgreSQLError,
   };
 });
 
@@ -32,8 +32,8 @@ describe("withDbRetry", () => {
     expect(operation).toHaveBeenCalledTimes(1);
   });
 
-  it("retries with exponential backoff on SQLITE_BUSY and returns result when operation succeeds", async () => {
-    const busyError = __createSQLiteError("SQLITE_BUSY");
+  it("retries with exponential backoff on 40001 and returns result when operation succeeds", async () => {
+    const busyError = __createPostgreSQLError("40001");
     const operation = vi
       .fn<() => Promise<string>>()
       .mockRejectedValueOnce(busyError)
@@ -58,8 +58,8 @@ describe("withDbRetry", () => {
     await expect(promise).resolves.toBe("recovered");
   });
 
-  it("throws the original SQLITE_BUSY error after 5 failed attempts", async () => {
-    const busyError = __createSQLiteError("SQLITE_BUSY");
+  it("throws the original 40001 error after 5 failed attempts", async () => {
+    const busyError = __createPostgreSQLError("40001");
     const operation = vi.fn(() => {
       throw busyError;
     });
@@ -80,8 +80,23 @@ describe("withDbRetry", () => {
     expect(operation).toHaveBeenCalledTimes(5);
   });
 
-  it("re-throws non-SQLITE_BUSY sqlite error immediately without retries", async () => {
-    const constraintError = __createSQLiteError("SQLITE_CONSTRAINT");
+  it("retries a 40P01 deadlock", async () => {
+    const deadlockError = __createPostgreSQLError("40P01");
+    const operation = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(deadlockError)
+      .mockResolvedValueOnce("recovered");
+
+    const promise = withDbRetry(operation);
+
+    await vi.advanceTimersByTimeAsync(100);
+
+    await expect(promise).resolves.toBe("recovered");
+    expect(operation).toHaveBeenCalledTimes(2);
+  });
+
+  it("re-throws a non-transient PostgreSQL error immediately", async () => {
+    const constraintError = __createPostgreSQLError("23503");
     const operation = vi.fn(() => {
       throw constraintError;
     });
@@ -90,7 +105,7 @@ describe("withDbRetry", () => {
     expect(operation).toHaveBeenCalledTimes(1);
   });
 
-  it("re-throws non-sqlite error immediately without retries", async () => {
+  it("re-throws a non-database error immediately", async () => {
     const plainError = new Error("unexpected failure");
     const operation = vi.fn(() => {
       throw plainError;

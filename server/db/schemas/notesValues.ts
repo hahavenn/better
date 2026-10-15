@@ -1,15 +1,16 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { boolean, pgTable, text, uuid } from "drizzle-orm/pg-core";
 
 import { NOTES_VALUES_TUPLE } from "../../../shared/constants/workspaces/values/notes/values/notesValues.js";
 
+import timestamp from "../customTypes/timestamp.js";
 import { notesTable } from "./notes.js";
 
 //#region notesValuesTable
-export const notesValuesTable = sqliteTable("notesValues", {
+export const notesValuesTable = pgTable("notesValues", {
   /**
    * Note value unique identifier in uuid v4 format
    */
-  id: text().primaryKey().unique(),
+  id: uuid().primaryKey(),
 
   /**
    * Type of note
@@ -28,14 +29,12 @@ export const notesValuesTable = sqliteTable("notesValues", {
    *
    * @default `false` if cannot be complete (`canBeComplete === false` on the related note)
    */
-  complete: integer({
-    mode: "boolean",
-  }).notNull(),
+  complete: boolean().notNull(),
 
   /**
    * Relative note
    */
-  noteId: text()
+  noteId: uuid()
     .references(() => notesTable.id, {
       onDelete: "cascade",
     })
@@ -49,13 +48,13 @@ export const notesValuesTable = sqliteTable("notesValues", {
    *
    * Format -> `new Date().toISOString()`
    */
-  createdAt: text().notNull(),
+  createdAt: timestamp().notNull(),
   /**
    * When note value was updated.
    * When creating note value - same as `createdAt`.
    *
    * Format -> `new Date().toISOString()`
    */
-  updatedAt: text().notNull(),
+  updatedAt: timestamp().notNull(),
 });
 //#endregion notesValuesTable

@@ -2,7 +2,6 @@ import type { Page } from "@playwright/test";
 import { test as base } from "@playwright/test";
 
 import ApiHelper from "~~/tests/helpers/api/index.js";
-import DbHelper from "~~/tests/helpers/db/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 import usernameFromSpec from "../helpers/username.js";
 
@@ -16,7 +15,6 @@ type AuthenticatedSession = {
 type Fixtures = {
   authenticated: AuthenticatedSession;
   hideNuxtDevtools: undefined;
-  resetDatabase: undefined;
 };
 
 const test = base.extend<Fixtures>({
@@ -78,15 +76,6 @@ const test = base.extend<Fixtures>({
         }
       });
 
-      await use(undefined);
-    },
-    {
-      auto: true,
-    },
-  ],
-  resetDatabase: [
-    async ({ request: _request }, use) => {
-      await DbHelper.reset();
       await use(undefined);
     },
     {

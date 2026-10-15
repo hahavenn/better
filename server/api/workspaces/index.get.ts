@@ -68,7 +68,7 @@ defineRouteMeta({
       },
       503: {
         description:
-          "Database is busy, try again later. Occurs when database is locked (SQLITE_BUSY)",
+          "Temporary database conflict, try again later (SQLSTATE 40001 or 40P01)",
       },
     },
     summary: "Get list of user's workspaces with filters",

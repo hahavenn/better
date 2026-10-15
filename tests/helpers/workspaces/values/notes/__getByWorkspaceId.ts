@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 
@@ -19,7 +19,8 @@ export default async function (workspaceId: WorkspaceBase["id"]) {
   const notesDb = await db
     .select()
     .from(notesTable)
-    .where(eq(notesTable.workspaceId, workspaceId));
+    .where(eq(notesTable.workspaceId, workspaceId))
+    .orderBy(asc(notesTable.createdAt), asc(notesTable.id));
 
   return notesDb;
 }

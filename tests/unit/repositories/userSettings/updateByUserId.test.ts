@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
-import __createSQLiteError from "~~/tests/helpers/repositories/__createSQLiteError.js";
+import __createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
 import {
   dbMock,
   loggerMock,
@@ -26,8 +26,8 @@ describe("userSettings repository updateByUserId", () => {
     }));
   }
 
-  it("returns retry on SQLITE_BUSY", async () => {
-    mockFailure(__createSQLiteError("SQLITE_BUSY"));
+  it("returns retry on 40001", async () => {
+    mockFailure(__createPostgreSQLError("40001"));
 
     await expect(
       updateByUserId("user-id", {
@@ -41,8 +41,8 @@ describe("userSettings repository updateByUserId", () => {
     });
   });
 
-  it("logs and returns fatal on another SQLite error", async () => {
-    mockFailure(__createSQLiteError("SQLITE_READONLY"));
+  it("logs and returns fatal on another PostgreSQL error", async () => {
+    mockFailure(__createPostgreSQLError("25006"));
 
     await expect(
       updateByUserId("user-id", {
@@ -54,8 +54,8 @@ describe("userSettings repository updateByUserId", () => {
         message: "Fatal",
       },
     });
-    expect(loggerMock).toHaveBeenCalledWith("SQLITE_READONLY", {
-      type: LOG_TYPES.SQLITE,
+    expect(loggerMock).toHaveBeenCalledWith("25006", {
+      type: LOG_TYPES.DATABASE,
     });
   });
 });

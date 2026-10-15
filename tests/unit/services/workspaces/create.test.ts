@@ -134,6 +134,21 @@ describe("workspaces service create", () => {
     expect(created?.updatedAt).toBe("2026-01-01T00:00:00.000Z");
   });
 
+  it("generates monotonic timestamps for workspaces created in one batch", async () => {
+    await create([
+      __createBaseWorkspace(),
+      __createBaseWorkspace({
+        tempId: "second-workspace",
+      }),
+    ]);
+
+    const first = workspacesRepositoryMock.create.mock.calls[0]?.[0];
+    const second = workspacesRepositoryMock.create.mock.calls[1]?.[0];
+    expect(Date.parse(second?.createdAt ?? "")).toBeGreaterThan(
+      Date.parse(first?.createdAt ?? ""),
+    );
+  });
+
   it("passes a values creation callback creating workspace values within the workspace transaction", async () => {
     const valuesCreate = vi.fn().mockResolvedValue({
       data: {

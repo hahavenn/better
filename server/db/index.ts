@@ -1,6 +1,14 @@
 import process from "node:process";
-import { drizzle } from "drizzle-orm/libsql";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 
-const db = drizzle(process.env["DB_FILE_NAME"] as string);
+const pool = new Pool({
+  connectionString: process.env["DATABASE_URL"],
+  max: 10,
+});
+const db = drizzle({
+  client: pool,
+});
 
+export { pool };
 export default db;

@@ -9,7 +9,7 @@ The user entity has separate representations for submitted credentials, database
 | Representation | Fields | Purpose |
 | --- | --- | --- |
 | Credentials | `username`, `password` | Input accepted by registration and log-in endpoints. |
-| Database user | `id`, `username`, hashed `password`, `sessionVersion`, `createdAt`, `updatedAt` | Server-only entity persisted in SQLite. |
+| Database user | `id`, `username`, hashed `password`, `sessionVersion`, `createdAt`, `updatedAt` | Server-only entity persisted in PostgreSQL. |
 | Authenticated user | `id`, `username` | Public user stored in the session and returned by authentication endpoints. |
 | User settings | `animationsDisabled`, `infoToastsEnabled`, `successToastsEnabled` | Public per-user application preferences persisted separately from credentials. |
 

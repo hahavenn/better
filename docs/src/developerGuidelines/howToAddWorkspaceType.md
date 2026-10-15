@@ -88,9 +88,9 @@ Add type settings defaults to `shared/constants/workspaces/settings/<type>.ts` a
 
 Create tables in [`server/db/schemas/`](https://github.com/hahavenn/better/tree/main/server/db/schemas). Files in this folder use relative paths with explicit extensions for every non-library import. Follow the project entity key order: identity, content, state/display, relations, then `createdAt` and `updatedAt`.
 
-A settings table is one-to-one with the workspace, uses `workspaceId` as its key, and has a foreign key with `ON DELETE CASCADE`. Type settings share the workspace lifecycle and do not have their own timestamps. Every child table with no independent lifecycle uses `ON DELETE CASCADE` on its ownership foreign key so workspace and account deletion remove the complete ownership tree. Ordering links, shared entities, cross-references, and relations requiring data transformation choose `RESTRICT`/`NO ACTION`, `SET NULL`, or explicit transaction logic instead. Timestamped entities store exact `new Date().toISOString()` values: UTC, milliseconds, and a trailing `Z`.
+A settings table is one-to-one with the workspace, uses `workspaceId` as its key, and has a foreign key with `ON DELETE CASCADE`. Type settings share the workspace lifecycle and do not have their own timestamps. Every child table with no independent lifecycle uses `ON DELETE CASCADE` on its ownership foreign key so workspace and account deletion remove the complete ownership tree. Ordering links, shared entities, cross-references, and relations requiring data transformation choose `RESTRICT`/`NO ACTION`, `SET NULL`, or explicit transaction logic instead. Timestamped entities use the shared Drizzle custom type from `server/db/customTypes/timestamp.ts`, which stores PostgreSQL `timestamp(3) with time zone` while exposing exact `new Date().toISOString()` strings to application code: UTC, milliseconds, and a trailing `Z`.
 
-This repository currently applies the development schema with Drizzle push rather than storing a migrations directory. After changing schemas, recreate the development database only through the existing `npm run scripts:dev:db:init` workflow when that destructive reset is appropriate and explicitly in scope; never modify the ignored `dev.db` directly. If the project introduces versioned migrations, include and review the corresponding migration in the same change.
+After changing tables, follow the shared [database migration workflow](./databaseMigrations.md): generate and review the migration, commit it with the schema change, and apply or reset only the intended local databases.
 
 ## 6. Implement repositories
 
@@ -210,7 +210,7 @@ Mirror the implementation rather than building a separate test-only architecture
 
 ### 11.2. Repositories and services
 
-Repository unit tests are reserved for error behavior that API or end-to-end tests cannot reproduce, such as SQLite retry and fatal mapping; success behavior is covered through the API. Every service method receives a unit test, including pass-through methods, preparation functions, lifecycle adapters, and transaction callback composition. Mock repositories and sibling services; service tests never access the real database.
+Repository unit tests are reserved for error behavior that API or end-to-end tests cannot reproduce, such as PostgreSQL retry and fatal mapping; success behavior is covered through the API. Every service method receives a unit test, including pass-through methods, preparation functions, lifecycle adapters, and transaction callback composition. Mock repositories and sibling services; service tests never access the real database.
 
 ### 11.3. API and helpers
 
@@ -239,7 +239,7 @@ During implementation, run only the focused tests for files being changed. After
 3. Verify every local locale file contains every locale from `nuxt.config.ts`.
 4. Verify full, create, update, duplicate, and deletion representations keep stable keys and preserve transaction boundaries.
 5. Verify documentation and navigation match the implementation.
-6. Run `npm run test` and `npm run test:playwright` only when the developer explicitly requests the full suites.
+6. Run the complete `test:unit`, `test:nuxt`, `test:api`, and `test:playwright` suites only when the developer explicitly requests them.
 
 ## 14. Final checklist
 

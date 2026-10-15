@@ -20,7 +20,9 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
         name: ApiHelper.generate(),
       });
       const toCreate_2 = WorkspacesHelper.createBaseData(user.id, {
+        createdAt: "2026-04-26T15:49:30.473Z",
         name: ApiHelper.generate(),
+        updatedAt: "2026-04-26T15:49:30.473Z",
       });
 
       await WorkspacesHelper.create(
@@ -139,7 +141,9 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
         name: ApiHelper.generate(),
       });
       const toCreate_2 = WorkspacesHelper.createBaseData(user.id, {
+        createdAt: "2026-04-26T15:49:30.473Z",
         name: ApiHelper.generate(),
+        updatedAt: "2026-04-26T15:49:30.473Z",
       });
 
       await WorkspacesHelper.create(

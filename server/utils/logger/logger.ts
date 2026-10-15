@@ -6,13 +6,13 @@ import LOG_TYPES from "../../constants/logs.js";
 
 const LOGS_DIRECTORY = resolve(process.cwd(), "logs");
 
-const sqliteLogger = pino(
+const databaseLogger = pino(
   {
     level: "error",
     nestedKey: "fatalObject",
   },
   pino.destination({
-    dest: resolve(LOGS_DIRECTORY, "sqlite.logs"),
+    dest: resolve(LOGS_DIRECTORY, "database.logs"),
     mkdir: true,
   }),
 );
@@ -47,9 +47,9 @@ type LoggerOptions = {
  *
  * @example
  * ```typescript
- * // Log into specialized log file `sqlite.logs`
+ * // Log into specialized log file `database.logs`
  * logger(handled.value.cause, {
- *   type: LOG_TYPES.SQLITE,
+ *   type: LOG_TYPES.DATABASE,
  * });
  *
  * // Log into `all.logs` file
@@ -70,9 +70,9 @@ export default function logger(
   }
 
   switch (options?.type ?? LOG_TYPES.ALL) {
-    case LOG_TYPES.SQLITE: {
-      sqliteLogger.error({
-        stack: new Error("sqlite error").stack,
+    case LOG_TYPES.DATABASE: {
+      databaseLogger.error({
+        stack: new Error("database error").stack,
         value: toLog,
       });
       break;

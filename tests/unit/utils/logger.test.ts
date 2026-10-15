@@ -30,10 +30,10 @@ vi.mock("pino", () => ({
 }));
 
 // Captured at module load, before `vi.clearAllMocks` resets call history.
-// Logger module creates `sqliteLogger` (and its destination) first
-const sqliteDestination = destinationMock.mock.results[0]?.value;
+// Logger module creates `databaseLogger` (and its destination) first
+const databaseDestination = destinationMock.mock.results[0]?.value;
 const allDestination = destinationMock.mock.results[1]?.value;
-const sqliteLogger = pinoMock.mock.results[0]?.value as {
+const databaseLogger = pinoMock.mock.results[0]?.value as {
   error: Mock;
 };
 const allLogger = pinoMock.mock.results[1]?.value as {
@@ -60,16 +60,16 @@ describe("logger", () => {
         nestedKey: "fatalObject",
       });
       expect([
-        sqliteDestination,
+        databaseDestination,
         allDestination,
       ]).toContain(destination);
     }
   });
 
-  it("creates destinations for sqlite.logs and all.logs", () => {
+  it("creates destinations for database.logs and all.logs", () => {
     expect(destinationCalls).toHaveLength(2);
     expect(destinationCalls[0]?.[0]).toEqual({
-      dest: resolve(process.cwd(), "logs", "sqlite.logs"),
+      dest: resolve(process.cwd(), "logs", "database.logs"),
       mkdir: true,
     });
     expect(destinationCalls[1]?.[0]).toEqual({
@@ -88,7 +88,7 @@ describe("logger", () => {
       stack: expect.stringContaining("fatal"),
       value,
     });
-    expect(sqliteLogger.error).not.toHaveBeenCalled();
+    expect(databaseLogger.error).not.toHaveBeenCalled();
   });
 
   it("logs to all.logs when type is ALL", () => {
@@ -101,22 +101,22 @@ describe("logger", () => {
       stack: expect.stringContaining("fatal"),
       value: "message",
     });
-    expect(sqliteLogger.error).not.toHaveBeenCalled();
+    expect(databaseLogger.error).not.toHaveBeenCalled();
   });
 
-  it("logs to sqlite.logs when type is SQLITE", () => {
+  it("logs to database.logs when type is DATABASE", () => {
     const value = {
-      code: "SQLITE_BUSY",
-      message: "database is locked",
+      code: "40001",
+      message: "serialization failure",
     };
 
     logger(value, {
-      type: LOG_TYPES.SQLITE,
+      type: LOG_TYPES.DATABASE,
     });
 
-    expect(sqliteLogger.error).toHaveBeenCalledTimes(1);
-    expect(sqliteLogger.error).toHaveBeenCalledWith({
-      stack: expect.stringContaining("sqlite error"),
+    expect(databaseLogger.error).toHaveBeenCalledTimes(1);
+    expect(databaseLogger.error).toHaveBeenCalledWith({
+      stack: expect.stringContaining("database error"),
       value,
     });
     expect(allLogger.error).not.toHaveBeenCalled();

@@ -1,10 +1,10 @@
 # Better
 
-Better is a work-in-progress full-stack application built with Nuxt, Vue, Nitro, Drizzle ORM, and SQLite.
+Better is a work-in-progress full-stack application built with Nuxt, Vue, Nitro, Drizzle ORM, and PostgreSQL.
 
 ## Development
 
-Install [Node.js](https://nodejs.org/en/download) and npm before starting. The project does not currently provide a development Docker image.
+Install [Node.js](https://nodejs.org/en/download), npm, and PostgreSQL 16 or newer before starting. The project does not currently provide a development Docker image.
 
 ### Install dependencies
 
@@ -18,13 +18,13 @@ The development command explicitly loads `.env.example` through Nuxt's `--dotenv
 
 To override a value for one launch without changing `.env.example`, pass it through the process environment. For example, enable the user action logger with `NUXT_PUBLIC_ACTION_LOGGER_ENABLED=true npm run dev`.
 
-### Initialize the development database
+### Start the development database
 
 ```sh
-npm run scripts:dev:db:init
+npm run db:dev
 ```
 
-Confirm the Drizzle prompt to apply the current schema. This command reinitializes the development SQLite database, so do not use it to preserve existing local data.
+This creates or starts the project-local PostgreSQL cluster, creates `better_dev` when needed, applies committed Drizzle migrations, and exits. PostgreSQL server binaries, including `pg_config`, must be installed locally.
 
 ### Start the application
 
@@ -42,13 +42,20 @@ Install the Playwright Chromium build once:
 npx playwright install chromium
 ```
 
-Keep the development server running, then run the desktop, tablet, and mobile light and dark E2E and visual tests in another terminal:
+Prepare the test database and then start a separate application instance connected to it:
+
+```sh
+npm run db:test
+npm run dev:test
+```
+
+Then run the desktop, tablet, and mobile light and dark E2E and visual tests in another terminal:
 
 ```sh
 npm run test:playwright
 ```
 
-The tests reset `dev.db` before every scenario and run sequentially. Update the committed Linux visual baselines only after reviewing the image diffs:
+The suite resets `better_test` before and after the run and executes scenario files across four workers. Update the committed Linux visual baselines only after reviewing the image diffs:
 
 ```sh
 npm run test:playwright:update

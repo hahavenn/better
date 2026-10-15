@@ -1,17 +1,26 @@
-import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  doublePrecision,
+  integer,
+  pgTable,
+  text,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
 
 import { MAX_ERROR_REPORT_DESCRIPTION_LENGTH } from "../../../shared/constants/errorReports.js";
 
-export const errorReportsTable = sqliteTable("error_reports", {
+import timestamp from "../customTypes/timestamp.js";
+
+export const errorReportsTable = pgTable("error_reports", {
   /**
    * Error report unique identifier in UUID v4 format
    */
-  id: text().primaryKey().unique(),
+  id: uuid().primaryKey(),
 
   /**
    * User-provided explanation of the problem
    */
-  description: text({
+  description: varchar({
     length: MAX_ERROR_REPORT_DESCRIPTION_LENGTH,
   }).notNull(),
   /**
@@ -26,7 +35,7 @@ export const errorReportsTable = sqliteTable("error_reports", {
   /**
    * Browser device-pixel ratio reported at submission time
    */
-  devicePixelRatio: real().notNull(),
+  devicePixelRatio: doublePrecision().notNull(),
   /**
    * Browser screen height in CSS pixels
    */
@@ -39,5 +48,5 @@ export const errorReportsTable = sqliteTable("error_reports", {
   /**
    * Time when the server received the report in ISO format
    */
-  createdAt: text().notNull(),
+  createdAt: timestamp().notNull(),
 });

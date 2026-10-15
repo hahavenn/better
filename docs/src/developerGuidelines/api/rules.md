@@ -12,7 +12,7 @@ Do not duplicate guard logic inside endpoint handlers.
 
 Throw HTTP errors with `createError`. Provide the appropriate `status`, a stable and useful `statusText`, and `data` only when the client needs structured error context.
 
-Map expected service and repository failures explicitly. Retryable database failures such as `SQLITE_BUSY` use `503 Service Unavailable`; unexpected internal failures use `500 Internal Server Error`.
+Map expected service and repository failures explicitly. Retryable PostgreSQL failures such as serialization failures (`40001`) and deadlocks (`40P01`) use `503 Service Unavailable`; unexpected internal failures use `500 Internal Server Error`.
 
 Unhandled errors are recorded by the project logger. Do not catch an error merely to log and rethrow it unless the catch block also performs meaningful mapping or recovery. See the [logging guide](/logs.html).
 

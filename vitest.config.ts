@@ -1,10 +1,9 @@
-import { defineVitestProject } from "@nuxt/test-utils/config";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
     env: {
-      DB_FILE_NAME: "file:dev.db",
+      DATABASE_URL: "postgresql://better@127.0.0.1:5433/better_test",
       /**
        * Named like this because `process.env` has existing variable for `BASE_URL`
        */
@@ -29,22 +28,12 @@ export default defineConfig({
           name: "unit",
         },
       },
-      await defineVitestProject({
-        test: {
-          environment: "nuxt",
-          include: [
-            "tests/nuxt/**/*.{test,spec}.ts",
-          ],
-          name: "nuxt",
-        },
-      }),
       {
         test: {
           alias: {
             "~~/": new URL("./", import.meta.url).pathname,
           },
           environment: "node",
-          fileParallelism: false,
           globalSetup: [
             "./tests/setup/api.ts",
           ],

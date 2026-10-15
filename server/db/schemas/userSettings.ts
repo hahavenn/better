@@ -1,17 +1,16 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { boolean, pgTable, uuid } from "drizzle-orm/pg-core";
 
 import { usersTable } from "./users.js";
 
-export const userSettingsTable = sqliteTable("user_settings", {
+export const userSettingsTable = pgTable("user_settings", {
   /**
    * User unique identifier in uuid v4 format.
    *
    * Settings are created together with the user and removed with it
    * (ON DELETE CASCADE)
    */
-  userId: text()
+  userId: uuid()
     .primaryKey()
-    .unique()
     .references(() => usersTable.id, {
       onDelete: "cascade",
     }),
@@ -19,27 +18,15 @@ export const userSettingsTable = sqliteTable("user_settings", {
   /**
    * Whether visual animations and smooth scrolling are disabled
    */
-  animationsDisabled: integer({
-    mode: "boolean",
-  })
-    .default(false)
-    .notNull(),
+  animationsDisabled: boolean().default(false).notNull(),
 
   /**
    * Whether informational toast notifications are shown
    */
-  infoToastsEnabled: integer({
-    mode: "boolean",
-  })
-    .default(true)
-    .notNull(),
+  infoToastsEnabled: boolean().default(true).notNull(),
 
   /**
    * Whether successful-operation toast notifications are shown
    */
-  successToastsEnabled: integer({
-    mode: "boolean",
-  })
-    .default(true)
-    .notNull(),
+  successToastsEnabled: boolean().default(true).notNull(),
 });
