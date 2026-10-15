@@ -1,5 +1,5 @@
-import { eq } from "drizzle-orm";
-import { isSQLiteError, logger, withDbRetry } from "#imports";
+import { asc, eq } from "drizzle-orm";
+import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type {
@@ -29,8 +29,14 @@ export default async function (
         .from(notesTable)
         .leftJoin(notesValuesTable, eq(notesTable.id, notesValuesTable.noteId))
         .where(eq(notesTable.workspaceId, workspaceId))
-        // Values are displayed in creation order (new ones go last)
-        .orderBy(notesValuesTable.createdAt),
+        // Notes provide stable arrival order for unlinked heads; values are
+        // displayed in creation order (new ones go last)
+        .orderBy(
+          asc(notesTable.createdAt),
+          asc(notesTable.id),
+          asc(notesValuesTable.createdAt),
+          asc(notesValuesTable.id),
+        ),
     );
 
     const notes: DbNoteWithValues[] = [];
@@ -63,9 +69,10 @@ export default async function (
       };
     }
 
-    if (isSQLiteError(error)) {
+    if (isPostgreSQLError(error)) {
       switch (error.cause.code) {
-        case "SQLITE_BUSY": {
+        case "40001":
+        case "40P01": {
           return {
             error: {
               code: CustomError.codes.RETRY,
@@ -75,7 +82,7 @@ export default async function (
         }
         default: {
           logger(error.cause.code, {
-            type: LOG_TYPES.SQLITE,
+            type: LOG_TYPES.DATABASE,
           });
           return {
             error: {

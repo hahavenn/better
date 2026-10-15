@@ -9,7 +9,7 @@ Tests live in [`tests/unit/`](https://github.com/hahavenn/better/tree/main/tests
 Run the unit project from the repository root:
 
 ```sh
-npm run test:project:unit
+npm run test:unit
 ```
 
 ## What belongs in unit tests
@@ -40,7 +40,7 @@ Every service method has a unit test, including a pure pass-through method. Asse
 
 Repository unit tests cover only behavior that cannot be reproduced reliably through API tests, primarily database error classification and retry or fatal mapping. Success paths and ordinary persistence behavior belong to API tests and should not be duplicated in repository unit tests.
 
-Repository tests use `tests/helpers/repositories/__mockImports.js` for the database, logger, SQLite error detection, and retry wrapper mocks. Service tests do not import this database-oriented helper; they mock their direct collaborators instead.
+Repository tests use `tests/helpers/repositories/__mockImports.js` for the database, logger, PostgreSQL error detection, and retry wrapper mocks. Service tests do not import this database-oriented helper; they mock their direct collaborators instead.
 
 ## File placement
 

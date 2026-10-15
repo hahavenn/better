@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
-import __createSQLiteError from "~~/tests/helpers/repositories/__createSQLiteError.js";
+import __createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
 import {
   dbMock,
   loggerMock,
@@ -43,8 +43,8 @@ describe("users repository deleteAccount", () => {
     });
   });
 
-  it("returns retry on SQLITE_BUSY", async () => {
-    returningMock.mockRejectedValueOnce(__createSQLiteError("SQLITE_BUSY"));
+  it("returns retry on 40001", async () => {
+    returningMock.mockRejectedValueOnce(__createPostgreSQLError("40001"));
 
     const result = await deleteAccount("user-id", 4);
 
@@ -56,10 +56,8 @@ describe("users repository deleteAccount", () => {
     });
   });
 
-  it("logs and returns fatal for another SQLite error", async () => {
-    returningMock.mockRejectedValueOnce(
-      __createSQLiteError("SQLITE_CONSTRAINT"),
-    );
+  it("logs and returns fatal for another PostgreSQL error", async () => {
+    returningMock.mockRejectedValueOnce(__createPostgreSQLError("23503"));
 
     const result = await deleteAccount("user-id", 4);
 
@@ -69,8 +67,8 @@ describe("users repository deleteAccount", () => {
         message: "Fatal",
       },
     });
-    expect(loggerMock).toHaveBeenCalledWith("SQLITE_CONSTRAINT", {
-      type: LOG_TYPES.SQLITE,
+    expect(loggerMock).toHaveBeenCalledWith("23503", {
+      type: LOG_TYPES.DATABASE,
     });
   });
 });

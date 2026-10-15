@@ -1,15 +1,15 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { boolean, pgTable, text, uuid } from "drizzle-orm/pg-core";
 
 import { NOTES_VALUES_TUPLE } from "../../../shared/constants/workspaces/values/notes/values/notesValues.js";
 
 import { notesTable } from "./notes.js";
 
 //#region notesValuesTable
-export const notesValuesTable = sqliteTable("notesValues", {
+export const notesValuesTable = pgTable("notesValues", {
   /**
    * Note value unique identifier in uuid v4 format
    */
-  id: text().primaryKey().unique(),
+  id: uuid().primaryKey(),
 
   /**
    * Type of note
@@ -28,14 +28,12 @@ export const notesValuesTable = sqliteTable("notesValues", {
    *
    * @default `false` if cannot be complete (`canBeComplete === false` on the related note)
    */
-  complete: integer({
-    mode: "boolean",
-  }).notNull(),
+  complete: boolean().notNull(),
 
   /**
    * Relative note
    */
-  noteId: text()
+  noteId: uuid()
     .references(() => notesTable.id, {
       onDelete: "cascade",
     })

@@ -7,7 +7,7 @@ The server uses [Pino](https://getpino.io/) to write structured error logs in JS
 The logger supports two destinations defined by `LOG_TYPES`:
 
 - `LOG_TYPES.ALL` writes general errors to `logs/all.logs`. This is the default when no type is provided.
-- `LOG_TYPES.SQLITE` writes SQLite-specific errors to `logs/sqlite.logs`.
+- `LOG_TYPES.DATABASE` writes database-specific errors to `logs/database.logs`.
 
 Both destinations use the Pino `error` level. Each entry contains the logged value and a stack trace generated at the call site. During development, the value is also written to `console.error`.
 
@@ -27,12 +27,12 @@ Log entries can contain internal errors and application data. Do not commit or e
 ## Usage
 
 ```typescript
-import { isSQLiteError, logger } from "#imports";
+import { isPostgreSQLError, logger } from "#imports";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 logger(error, {
-  type: isSQLiteError(error) ? LOG_TYPES.SQLITE : undefined,
+  type: isPostgreSQLError(error) ? LOG_TYPES.DATABASE : undefined,
 });
 ```
 

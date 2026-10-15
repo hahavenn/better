@@ -6,7 +6,7 @@ import type { DbNotesSettings } from "~~/server/types/workspaces/settings/notes.
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
-import __createSQLiteError from "~~/tests/helpers/repositories/__createSQLiteError.js";
+import __createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
 import { loggerMock } from "~~/tests/helpers/repositories/__mockImports.js";
 
 import __runCreateTransaction from "~~/server/repositories/workspaces/settings/notes/__runCreateTransaction.js";
@@ -63,10 +63,10 @@ describe("NotesSettings repository createTransaction", () => {
     expect(loggerMock).not.toHaveBeenCalled();
   });
 
-  it("rethrows SQLITE_BUSY for the outer transaction to handle", async () => {
+  it("rethrows 40001 for the outer transaction to handle", async () => {
     const tx = {
       insert: vi.fn(() => ({
-        values: vi.fn(() => Promise.reject(__createSQLiteError("SQLITE_BUSY"))),
+        values: vi.fn(() => Promise.reject(__createPostgreSQLError("40001"))),
       })),
     } as unknown as Transaction;
 
@@ -74,18 +74,16 @@ describe("NotesSettings repository createTransaction", () => {
       __runCreateTransaction(tx, __createBaseToCreate()),
     ).rejects.toMatchObject({
       cause: {
-        code: "SQLITE_BUSY",
+        code: "40001",
       },
     });
     expect(loggerMock).not.toHaveBeenCalled();
   });
 
-  it("logs and returns fatal error on other sqlite error codes", async () => {
+  it("logs and returns fatal error on other PostgreSQL error codes", async () => {
     const tx = {
       insert: vi.fn(() => ({
-        values: vi.fn(() =>
-          Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
-        ),
+        values: vi.fn(() => Promise.reject(__createPostgreSQLError("23503"))),
       })),
     } as unknown as Transaction;
 
@@ -97,12 +95,12 @@ describe("NotesSettings repository createTransaction", () => {
         message: "Fatal",
       },
     });
-    expect(loggerMock).toHaveBeenCalledWith("SQLITE_CONSTRAINT", {
-      type: LOG_TYPES.SQLITE,
+    expect(loggerMock).toHaveBeenCalledWith("23503", {
+      type: LOG_TYPES.DATABASE,
     });
   });
 
-  it("logs and returns fatal error on non-sqlite error", async () => {
+  it("logs and returns fatal error on non-database error", async () => {
     const plainError = new Error("unexpected failure");
     const tx = {
       insert: vi.fn(() => ({

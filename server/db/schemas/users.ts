@@ -1,18 +1,18 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, pgTable, text, uuid, varchar } from "drizzle-orm/pg-core";
 
 import { MAX_USERNAME_LENGTH } from "../../../shared/constants/users.js";
 
 //#region usersTable
-export const usersTable = sqliteTable("users", {
+export const usersTable = pgTable("users", {
   /**
    * User id in uuid v4 format
    */
-  id: text().primaryKey().unique(),
+  id: uuid().primaryKey(),
 
   /**
    * Username
    */
-  username: text({
+  username: varchar({
     length: MAX_USERNAME_LENGTH,
   })
     .unique()

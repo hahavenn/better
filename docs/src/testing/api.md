@@ -4,21 +4,24 @@ API tests send real HTTP requests to the running Nitro server and verify endpoin
 
 ## Running API tests
 
-The Vitest API project does not start the application. Start the development server from the repository root:
+The Vitest API project does not start the database or application. Prepare the dedicated test database and start the application against it from the repository root:
 
 ```sh
-npm run dev
+npm run db:test
+npm run dev:test
 ```
+
+`dev:test` uses a dedicated `.nuxt-test-server` build directory, so the running API server can coexist with Nuxt component tests, which use Nuxt's standard `.nuxt` directory.
 
 Then run the API project in another terminal:
 
 ```sh
-npm run test:project:api
+npm run test:api
 ```
 
 Requests use `http://localhost:3000` by default. Set `SERVER_BASE_URL` to target another local address.
 
-Use the project-specific command while developing API tests. The general `npm run test` command runs the unit, Nuxt, and API Vitest projects. It does not run Playwright.
+Unit, Nuxt, API, and Playwright suites have separate commands; there is no aggregate test command.
 
 ## File structure
 
@@ -49,9 +52,11 @@ Authentication failures belong in an `auth` group. Include the cases relevant to
 
 ## Database lifecycle
 
-The API Vitest project runs with `fileParallelism: false` because tests share `dev.db`. Its global setup resets the database before the project, after the project, and before watch-mode reruns.
+API test files run in parallel against `better_test`. Global setup resets the database before the project, after the project, and before watch-mode reruns.
 
-Tests must generate unique data where required and verify their own effects. Do not enable file-level parallelism while the suite uses the shared database.
+Tests must generate unique data where required, avoid depending on execution order, and verify their own effects.
+
+Do not run the API and Playwright suites simultaneously against the same `better_test` database: either suite may reset it during global setup or teardown. Concurrent suite runs require separate databases and application instances.
 
 ## Custom matchers
 

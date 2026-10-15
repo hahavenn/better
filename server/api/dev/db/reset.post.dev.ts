@@ -33,16 +33,22 @@ defineRouteMeta({
 export default defineEventHandler({
   async handler(): Promise<DevResetDbResponse> {
     try {
-      // Internal sqlite tables are excluded from clearing
-      const tables = (
-        await db.all<{
-          name: string;
-        }>(
-          sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`,
-        )
-      ).map((t) => t.name);
+      await db.execute(
+        sql`DO $$
+          DECLARE
+            table_names text;
+          BEGIN
+            SELECT string_agg(format('%I.%I', schemaname, tablename), ', ')
+            INTO table_names
+            FROM pg_tables
+            WHERE schemaname = current_schema();
 
-      await Promise.all(tables.map((t) => db.run(sql.raw(`DELETE FROM ${t}`))));
+            IF table_names IS NOT NULL THEN
+              EXECUTE 'TRUNCATE TABLE ' || table_names || ' RESTART IDENTITY CASCADE';
+            END IF;
+          END
+        $$`,
+      );
     } catch (error) {
       throw createError({
         status: 500,

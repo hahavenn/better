@@ -6,6 +6,7 @@ export default defineNuxtConfig({
       id: "__better",
     },
   },
+  buildDir: process.env["NUXT_BUILD_DIR"] ?? ".nuxt",
   compatibilityDate: "2024-11-01",
 
   css: [

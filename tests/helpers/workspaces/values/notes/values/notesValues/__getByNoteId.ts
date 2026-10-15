@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import type { NoteValueBase } from "~~/shared/types/workspaces/values/notes/values/notesValues.js";
 
@@ -19,7 +19,8 @@ export default async function (noteId: NoteValueBase["noteId"]) {
   const notesValuesDb = await db
     .select()
     .from(notesValuesTable)
-    .where(eq(notesValuesTable.noteId, noteId));
+    .where(eq(notesValuesTable.noteId, noteId))
+    .orderBy(asc(notesValuesTable.createdAt), asc(notesValuesTable.id));
 
   return notesValuesDb;
 }

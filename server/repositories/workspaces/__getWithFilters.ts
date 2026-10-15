@@ -1,5 +1,5 @@
-import { and, eq, getTableColumns } from "drizzle-orm";
-import { isSQLiteError, logger, withDbRetry } from "#imports";
+import { and, asc, eq, getTableColumns } from "drizzle-orm";
+import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbWorkspaceWithBaseSettings } from "~~/server/types/workspaces/index.js";
@@ -52,7 +52,8 @@ export default async function (
             eq(workspacesTable.userId, userId),
             filters?.type ? eq(workspacesTable.type, filters.type) : undefined,
           ),
-        ),
+        )
+        .orderBy(asc(workspacesTable.createdAt), asc(workspacesTable.id)),
     );
 
     return {
@@ -65,9 +66,10 @@ export default async function (
       };
     }
 
-    if (isSQLiteError(error)) {
+    if (isPostgreSQLError(error)) {
       switch (error.cause.code) {
-        case "SQLITE_BUSY": {
+        case "40001":
+        case "40P01": {
           return {
             error: {
               code: CustomError.codes.RETRY,
@@ -77,7 +79,7 @@ export default async function (
         }
         default: {
           logger(error.cause.code, {
-            type: LOG_TYPES.SQLITE,
+            type: LOG_TYPES.DATABASE,
           });
           return {
             error: {

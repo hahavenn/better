@@ -7,7 +7,7 @@ Guidelines for AI coding agents working in this repository.
 **Better** — full-stack web app built with:
 
 - **Nuxt 4** (Vue 3) + **Nitro** server
-- **Drizzle ORM** + SQLite (`@libsql/client`)
+- **Drizzle ORM** + PostgreSQL (`pg`)
 - **Pinia**, **@vueuse/core**, **@nuxtjs/i18n**, **nuxt-auth-utils**
 - **Zod** for validation
 - **Biome** for lint/format, **Vitest** for tests, **VitePress** for docs
@@ -18,11 +18,9 @@ Guidelines for AI coding agents working in this repository.
 > Agents **do have terminal access** in this project. Run any command from the list below yourself (dev, build, tests, lint/format, etc.) — do not ask the user to run commands instead.
 
 ```bash
-npm run test                 # run all Vitest projects
-npm run test:project:api     # run only "api" test project
-npm run test:project:nuxt    # run only "nuxt" component test project
-npm run test:project:unit    # run only "unit" test project
-npm run test:debug           # run tests without timeout
+npm run test:api             # run the API test project
+npm run test:nuxt            # run the Nuxt component test project
+npm run test:unit            # run the unit test project
 npm run test:playwright      # run Playwright E2E and visual tests
 npm run test:playwright:ui   # open Playwright UI mode
 npm run test:playwright:update # update visual snapshots after reviewing diffs
@@ -130,13 +128,13 @@ Rules:
 ## Verification
 
 - After every completed task (not only test-related ones), run `npm run biome` yourself and fix any failures it reports
-- During work, run only the specific test files that you modify so their failures can be caught and fixed immediately. Do not run broader test suites after each individual task or step. Run `npm run test` for all Vitest projects and `npm run test:playwright` for Playwright separately only once the whole work is fully finished and the developer explicitly asks for them, then fix any failures they report
+- During work, run only the specific test files that you modify so their failures can be caught and fixed immediately. Do not run broader test suites after each individual task or step. Run the complete `test:unit`, `test:nuxt`, `test:api`, and `test:playwright` suites only once the whole work is fully finished and the developer explicitly asks for them, then fix any failures they report
 
 ## Important Restrictions
 
 - **Do not install new dependencies** without explicit user confirmation.
 - Do not modify local environment files such as `.env`, `.env.local`, or any other ignored `.env*` files. The tracked `.env.example` is the exception: update it whenever environment variables are added, renamed, or removed so that it remains the complete configuration template.
-- Do not modify `dev.db` or any files ignored by `.gitignore`.
+- Do not modify the project-local `.postgres/` cluster or any files ignored by `.gitignore`.
 - Do not run `git commit` / `git push` or other git mutations unless explicitly asked.
 - Make minimal changes; follow existing code style and patterns in neighboring files.
 - Do not disable lint rules or tsconfig strictness to make code pass — fix the code instead.

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
-import __createSQLiteError from "~~/tests/helpers/repositories/__createSQLiteError.js";
+import __createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
 import {
   dbMock,
   loggerMock,
@@ -51,9 +51,9 @@ describe("notesValues repository deleteById", () => {
     expect(loggerMock).not.toHaveBeenCalled();
   });
 
-  it("returns retry error on SQLITE_BUSY", async () => {
+  it("returns retry error on 40001", async () => {
     deleteMock.mockImplementation(() => ({
-      where: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
+      where: () => Promise.reject(__createPostgreSQLError("40001")),
     }));
 
     const result = await deleteNoteValueById("note-value-id");
@@ -67,9 +67,9 @@ describe("notesValues repository deleteById", () => {
     expect(loggerMock).not.toHaveBeenCalled();
   });
 
-  it("logs and returns fatal error on other sqlite error codes", async () => {
+  it("logs and returns fatal error on other PostgreSQL error codes", async () => {
     deleteMock.mockImplementation(() => ({
-      where: () => Promise.reject(__createSQLiteError("SQLITE_CONSTRAINT")),
+      where: () => Promise.reject(__createPostgreSQLError("23503")),
     }));
 
     const result = await deleteNoteValueById("note-value-id");
@@ -80,12 +80,12 @@ describe("notesValues repository deleteById", () => {
         message: "Fatal",
       },
     });
-    expect(loggerMock).toHaveBeenCalledWith("SQLITE_CONSTRAINT", {
-      type: LOG_TYPES.SQLITE,
+    expect(loggerMock).toHaveBeenCalledWith("23503", {
+      type: LOG_TYPES.DATABASE,
     });
   });
 
-  it("logs and returns fatal error on non-sqlite error", async () => {
+  it("logs and returns fatal error on non-database error", async () => {
     const plainError = new Error("unexpected failure");
     deleteMock.mockImplementation(() => ({
       where: () => Promise.reject(plainError),

@@ -1,25 +1,27 @@
 import {
-  type AnySQLiteColumn,
-  integer,
-  sqliteTable,
+  type AnyPgColumn,
+  boolean,
+  pgTable,
   text,
-} from "drizzle-orm/sqlite-core";
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
 
 import { MAX_NOTE_NAME_LENGTH } from "../../../shared/constants/workspaces/values/notes/index.js";
 
 import { workspacesTable } from "./workspaces.js";
 
 //#region notesTable
-export const notesTable = sqliteTable("notes", {
+export const notesTable = pgTable("notes", {
   /**
    * Note unique identifier in uuid v4 format
    */
-  id: text().primaryKey().unique(),
+  id: uuid().primaryKey(),
 
   /**
    * Note name. Can be null - unnamed note
    */
-  name: text({
+  name: varchar({
     length: MAX_NOTE_NAME_LENGTH,
   }),
 
@@ -27,15 +29,13 @@ export const notesTable = sqliteTable("notes", {
    * Can note values be complete.
    * If yes - add complete state to note's values.
    */
-  canBeComplete: integer({
-    mode: "boolean",
-  }).notNull(),
+  canBeComplete: boolean().notNull(),
 
   /**
    * Relative workspace identifier
    */
-  workspaceId: text()
-    .references((): AnySQLiteColumn => workspacesTable.id, {
+  workspaceId: uuid()
+    .references((): AnyPgColumn => workspacesTable.id, {
       onDelete: "cascade",
     })
     .notNull(),
@@ -49,7 +49,7 @@ export const notesTable = sqliteTable("notes", {
    * @default
    * All new notes are placed before all existing
    */
-  afterId: text().references((): AnySQLiteColumn => notesTable.id),
+  afterId: uuid().references((): AnyPgColumn => notesTable.id),
 
   /**
    * When note was created.

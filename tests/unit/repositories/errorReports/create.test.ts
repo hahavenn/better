@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DbErrorReport } from "~~/server/types/errorReport.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
-import __createSQLiteError from "~~/tests/helpers/repositories/__createSQLiteError.js";
+import __createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
 import {
   dbMock,
   loggerMock,
@@ -30,10 +30,10 @@ describe("error reports repository create", () => {
     vi.clearAllMocks();
   });
 
-  it("returns retry error on SQLITE_BUSY", async () => {
+  it("returns retry error on 40001", async () => {
     dbMock.insert.mockImplementation(() => ({
       values: () => ({
-        returning: () => Promise.reject(__createSQLiteError("SQLITE_BUSY")),
+        returning: () => Promise.reject(__createPostgreSQLError("40001")),
       }),
     }));
 

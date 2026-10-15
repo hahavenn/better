@@ -1,35 +1,36 @@
-type SQLiteResultError = {
+type PostgreSQLResultError = {
   readonly cause: {
     readonly code: string;
-    readonly rawCode: number;
     readonly name: string;
+    readonly severity: string;
   };
 };
 
 /**
- * Checks if provided error is SQLite error
+ * Checks if provided error is a PostgreSQL query error
  *
  * @description
- * Works with both `DrizzleQueryError` (where `cause` is `LibsqlError`)
- * and raw `LibsqlError` (where `cause` is internal `SqliteError`).
+ * Recognizes `DrizzleQueryError` values whose cause is a `node-postgres`
+ * database error with a SQLSTATE code.
  *
- * @param error error to check for SQLite error type
+ * @param error - Error to check for the PostgreSQL error shape
+ * @return Whether the error contains a PostgreSQL cause
  *
  * @example
  * ```typescript
  * try {
  *   // ...some code that throw error
  * } catch (error) {
- *   if(isSQLiteError(error)) {
- *     // now error is typed as SQLite error
+ *   if(isPostgreSQLError(error)) {
+ *     // now error is typed as PostgreSQL error
  *     console.log(error.cause.code);
  *   }
  * }
  * ```
  */
-export default function isSQLiteError(
+export default function isPostgreSQLError(
   error: unknown,
-): error is SQLiteResultError {
+): error is PostgreSQLResultError {
   if (typeof error !== "object" || error === null) {
     return false;
   }
@@ -43,7 +44,7 @@ export default function isSQLiteError(
 
   return [
     "code" in cause && typeof cause["code"] === "string",
-    "rawCode" in cause && typeof cause["rawCode"] === "number",
     "name" in cause && typeof cause["name"] === "string",
+    "severity" in cause && typeof cause["severity"] === "string",
   ].every((condition) => condition === true);
 }

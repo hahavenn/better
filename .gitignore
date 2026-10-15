@@ -1,11 +1,13 @@
 .output
 .data
 .nuxt
+.nuxt-test-server
 .nitro
 .cache
 dist
 
 node_modules
+.postgres
 
 logs
 *.log

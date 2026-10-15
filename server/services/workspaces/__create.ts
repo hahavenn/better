@@ -6,6 +6,8 @@ import type {
   WorkspacesCreationResult,
 } from "~~/shared/types/workspaces/core.js";
 
+import monotonicISOString from "~~/server/utils/dates/monotonicISOString.js";
+
 import BaseSettingsRepository from "~~/server/repositories/workspaces/baseSettings/index.js";
 import WorkspacesRepository from "~~/server/repositories/workspaces/index.js";
 import __settingsRepositoryMap from "../../repositories/workspaces/settings/_.js";
@@ -38,10 +40,16 @@ export default async function (
     failed: [],
     success: [],
   };
+  let lastIssuedCreatedAt: string | null = null;
 
   for (const w of workspaces) {
     const workspaceId = v4();
-    const createdAt = w.createdAt ?? new Date().toISOString();
+    const createdAt: string =
+      w.createdAt ??
+      monotonicISOString(new Date().toISOString(), lastIssuedCreatedAt);
+    if (w.createdAt === undefined || w.createdAt === null) {
+      lastIssuedCreatedAt = createdAt;
+    }
 
     // Settings and values must not leak into the `workspaces` table insert
     const { baseSettings, settings, values, ...workspaceData } = w;

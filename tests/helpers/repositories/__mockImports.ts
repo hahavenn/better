@@ -1,20 +1,28 @@
-import { vi } from "vitest";
+import { type Mock, vi } from "vitest";
+
+type RepositoryDbMock = {
+  delete: Mock;
+  insert: Mock;
+  select: Mock;
+  transaction: Mock;
+  update: Mock;
+};
 
 /**
  * Shared test helpers for repository unit tests.
  *
- * Repositories import `isSQLiteError`, `logger`, `withDbRetry` from `#imports`
+ * Repositories import `isPostgreSQLError`, `logger`, `withDbRetry` from `#imports`
  * (Nuxt auto-imports), which is unavailable in the node test environment.
  * Importing this module registers `vi.mock("#imports")` so the module (the
  * alias resolves to `tests/helpers/imports/__alias.ts`, see `vitest.config.ts`) is
  * replaced with:
- * - `isSQLiteError` — real implementation (needed to test SQLite error shape detection)
+ * - `isPostgreSQLError` — real implementation (needed to test PostgreSQL error shape detection)
  * - `logger` — a shared `vi.fn` (`loggerMock`, asserted in tests)
- * - `withDbRetry` — identity, otherwise SQLITE_BUSY tests would wait ~3s for
+ * - `withDbRetry` — identity, otherwise 40001 tests would wait ~3s for
  *   5 real retry attempts with exponential backoff
  *
  * Also registers `vi.mock("~~/server/db/index.js")`, replacing the real db
- * client (libsql/drizzle connection to `dev.db`) with `dbMock` exposing the
+ * PostgreSQL/Drizzle client with `dbMock` exposing the
  * drizzle entry points used by repositories (`select`, `insert`, `update`,
  * `delete`, `transaction`). Each test configures only the methods it needs.
  *
@@ -25,7 +33,13 @@ import { vi } from "vitest";
  * The `vi.mock` calls are hoisted above test imports automatically,
  * no explicit invocation is needed.
  */
-const { dbMock, loggerMock } = vi.hoisted(() => ({
+const {
+  dbMock,
+  loggerMock,
+}: {
+  dbMock: RepositoryDbMock;
+  loggerMock: Mock;
+} = vi.hoisted(() => ({
   dbMock: {
     delete: vi.fn(),
     insert: vi.fn(),
@@ -37,12 +51,12 @@ const { dbMock, loggerMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("#imports", async () => {
-  const { default: isSQLiteError } = await import(
-    "~~/server/utils/typeGuards/isSQLiteError.js"
+  const { default: isPostgreSQLError } = await import(
+    "~~/server/utils/typeGuards/isPostgreSQLError.js"
   );
 
   return {
-    isSQLiteError,
+    isPostgreSQLError,
     logger: loggerMock,
     withDbRetry: (operation: () => Promise<unknown>): Promise<unknown> =>
       operation(),

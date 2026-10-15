@@ -1,4 +1,4 @@
-import { isSQLiteError, logger, withDbRetry } from "#imports";
+import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { Transaction } from "~~/server/types/transaction.js";
@@ -38,13 +38,18 @@ export default async function (
       };
     }
 
-    if (isSQLiteError(error)) {
-      if (error.cause.code === "SQLITE_BUSY") {
+    if (isPostgreSQLError(error)) {
+      if (
+        [
+          "40001",
+          "40P01",
+        ].includes(error.cause.code)
+      ) {
         throw error;
       }
 
       logger(error.cause.code, {
-        type: LOG_TYPES.SQLITE,
+        type: LOG_TYPES.DATABASE,
       });
       return {
         error: {

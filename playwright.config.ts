@@ -25,7 +25,9 @@ export default defineConfig({
     },
   },
   forbidOnly: true,
-  fullyParallel: false,
+  fullyParallel: true,
+  globalSetup: "./tests/setup/playwrightGlobalSetup.ts",
+  globalTeardown: "./tests/setup/playwrightGlobalTeardown.ts",
   outputDir: "test-results",
   projects: [
     {
@@ -104,6 +106,8 @@ export default defineConfig({
     "{testDir}/../screenshots/{projectName}/{testFilePath}/{arg}{ext}",
   testDir: "tests/playwright/tests",
   timeout: 60_000,
+  repeatEach: 1,
+  retries: 0,
   use: {
     ...devices["Desktop Chrome"],
     baseURL: BASE_URL,
@@ -115,5 +119,5 @@ export default defineConfig({
     trace: "retain-on-failure",
     video: "retain-on-failure",
   },
-  workers: 1,
+  workers: 4,
 });

@@ -9,8 +9,10 @@ Tests live in [`tests/nuxt/`](https://github.com/hahavenn/better/tree/main/tests
 Run the Nuxt Vitest project from the repository root:
 
 ```sh
-npm run test:project:nuxt
+npm run test:nuxt
 ```
+
+The project has a dedicated `vitest.nuxt.config.ts`, runs in a separate Vitest process, and uses a process-specific system temporary build directory, so its Nuxt-aware Vite server and generated modules are isolated from the application, previous test runs, and the Node-based unit and API projects.
 
 ## Components and pages
 
