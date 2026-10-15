@@ -1,6 +1,6 @@
 # Playwright testing
 
-Playwright tests cover complete user flows, browser-specific behavior, and visual regression in real Chromium instances. Scenario files live in [`tests/playwright/tests/`](https://github.com/hahavenn/better/tree/main/tests/playwright/tests), nested by subject area and user scenario. They use the `.test.ts` suffix, and one file normally owns one complete scenario so its path remains a stable scenario identity.
+Playwright tests cover complete user flows, browser-specific behavior, and visual regression in real Chromium instances. Scenario files live in [`tests/playwright/tests/`](https://github.com/hahavenn/better/tree/main/tests/playwright/tests), nested by subject area and user scenario. They use the `.test.ts` suffix. Every file contains exactly one `test()` defining one complete scenario, so its path remains a stable scenario identity and can be used to generate the scenario's unique username.
 
 ## Running Playwright tests
 
