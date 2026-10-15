@@ -96,6 +96,7 @@ Markdown prose is written as one logical line per paragraph or list item. Do not
 ### Timestamps
 
 - Entity timestamps (`createdAt` / `updatedAt`) are always ISO strings in the exact `new Date().toISOString()` format — `YYYY-MM-DDTHH:mm:ss.SSSZ`, always with milliseconds, always UTC (`Z`). No offset forms, no second-precision strings
+- Entity timestamp columns are stored as PostgreSQL `timestamp(3) with time zone` through the shared Drizzle custom type in `server/db/customTypes/timestamp.ts`; application, service, repository and API types remain ISO strings rather than `Date`
 - Zod schemas must declare them via `z.iso.datetime({ precision: 3 }, ...)` — never without `precision: 3`
 - For format checks in tests use the shared constants from `shared/constants/regexes.ts` (`ISO_DATETIME_REGEX`, `UUID_V4_REGEX`) — do not declare local regex literals for these formats
 

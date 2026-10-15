@@ -6,7 +6,7 @@ CREATE TABLE "error_reports" (
 	"devicePixelRatio" double precision NOT NULL,
 	"screenHeight" integer NOT NULL,
 	"screenWidth" integer NOT NULL,
-	"createdAt" text NOT NULL
+	"createdAt" timestamp(3) with time zone NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "notes" (
@@ -15,8 +15,8 @@ CREATE TABLE "notes" (
 	"canBeComplete" boolean NOT NULL,
 	"workspaceId" uuid NOT NULL,
 	"afterId" uuid,
-	"createdAt" text NOT NULL,
-	"updatedAt" text NOT NULL
+	"createdAt" timestamp(3) with time zone NOT NULL,
+	"updatedAt" timestamp(3) with time zone NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "notesValues" (
@@ -25,8 +25,8 @@ CREATE TABLE "notesValues" (
 	"value" text NOT NULL,
 	"complete" boolean NOT NULL,
 	"noteId" uuid NOT NULL,
-	"createdAt" text NOT NULL,
-	"updatedAt" text NOT NULL
+	"createdAt" timestamp(3) with time zone NOT NULL,
+	"updatedAt" timestamp(3) with time zone NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "user_settings" (
@@ -41,8 +41,8 @@ CREATE TABLE "users" (
 	"username" varchar(40) NOT NULL,
 	"password" text NOT NULL,
 	"sessionVersion" integer DEFAULT 1 NOT NULL,
-	"createdAt" text NOT NULL,
-	"updatedAt" text NOT NULL,
+	"createdAt" timestamp(3) with time zone NOT NULL,
+	"updatedAt" timestamp(3) with time zone NOT NULL,
 	CONSTRAINT "users_username_unique" UNIQUE("username")
 );
 --> statement-breakpoint
@@ -64,8 +64,8 @@ CREATE TABLE "workspaces" (
 	"name" varchar(100),
 	"description" varchar(200),
 	"userId" uuid NOT NULL,
-	"createdAt" text NOT NULL,
-	"updatedAt" text NOT NULL
+	"createdAt" timestamp(3) with time zone NOT NULL,
+	"updatedAt" timestamp(3) with time zone NOT NULL
 );
 --> statement-breakpoint
 ALTER TABLE "notes" ADD CONSTRAINT "notes_workspaceId_workspaces_id_fk" FOREIGN KEY ("workspaceId") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

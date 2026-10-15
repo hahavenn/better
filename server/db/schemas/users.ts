@@ -2,6 +2,8 @@ import { integer, pgTable, text, uuid, varchar } from "drizzle-orm/pg-core";
 
 import { MAX_USERNAME_LENGTH } from "../../../shared/constants/users.js";
 
+import timestamp from "../customTypes/timestamp.js";
+
 //#region usersTable
 export const usersTable = pgTable("users", {
   /**
@@ -31,10 +33,10 @@ export const usersTable = pgTable("users", {
   /**
    * Time when user was created in UTC format
    */
-  createdAt: text().notNull(),
+  createdAt: timestamp().notNull(),
   /**
    * Time when happened last update of user data in UTC format
    */
-  updatedAt: text().notNull(),
+  updatedAt: timestamp().notNull(),
 });
 //#endregion usersTable

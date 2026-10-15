@@ -2,13 +2,13 @@ import {
   type AnyPgColumn,
   boolean,
   pgTable,
-  text,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
 
 import { MAX_NOTE_NAME_LENGTH } from "../../../shared/constants/workspaces/values/notes/index.js";
 
+import timestamp from "../customTypes/timestamp.js";
 import { workspacesTable } from "./workspaces.js";
 
 //#region notesTable
@@ -58,7 +58,7 @@ export const notesTable = pgTable("notes", {
    *
    * Format -> `new Date().toISOString()`
    */
-  createdAt: text().notNull(),
+  createdAt: timestamp().notNull(),
   /**
    * When note was updated.
    * When creating note - same as `createdAt`.
@@ -66,6 +66,6 @@ export const notesTable = pgTable("notes", {
    *
    * Format -> `new Date().toISOString()`
    */
-  updatedAt: text().notNull(),
+  updatedAt: timestamp().notNull(),
 });
 //#endregion notesTable

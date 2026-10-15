@@ -9,6 +9,8 @@ import {
 
 import { MAX_ERROR_REPORT_DESCRIPTION_LENGTH } from "../../../shared/constants/errorReports.js";
 
+import timestamp from "../customTypes/timestamp.js";
+
 export const errorReportsTable = pgTable("error_reports", {
   /**
    * Error report unique identifier in UUID v4 format
@@ -46,5 +48,5 @@ export const errorReportsTable = pgTable("error_reports", {
   /**
    * Time when the server received the report in ISO format
    */
-  createdAt: text().notNull(),
+  createdAt: timestamp().notNull(),
 });

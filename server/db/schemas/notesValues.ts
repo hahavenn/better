@@ -2,6 +2,7 @@ import { boolean, pgTable, text, uuid } from "drizzle-orm/pg-core";
 
 import { NOTES_VALUES_TUPLE } from "../../../shared/constants/workspaces/values/notes/values/notesValues.js";
 
+import timestamp from "../customTypes/timestamp.js";
 import { notesTable } from "./notes.js";
 
 //#region notesValuesTable
@@ -47,13 +48,13 @@ export const notesValuesTable = pgTable("notesValues", {
    *
    * Format -> `new Date().toISOString()`
    */
-  createdAt: text().notNull(),
+  createdAt: timestamp().notNull(),
   /**
    * When note value was updated.
    * When creating note value - same as `createdAt`.
    *
    * Format -> `new Date().toISOString()`
    */
-  updatedAt: text().notNull(),
+  updatedAt: timestamp().notNull(),
 });
 //#endregion notesValuesTable

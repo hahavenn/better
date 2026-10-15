@@ -125,6 +125,8 @@ Optional fields remain appropriate when absence has a real operation-level meani
 
 Entity `createdAt` and `updatedAt` values use the exact output of `new Date().toISOString()`: UTC with milliseconds in the form `YYYY-MM-DDTHH:mm:ss.SSSZ`.
 
+Database schemas declare entity timestamp columns with the shared Drizzle custom type from `server/db/customTypes/timestamp.ts`. PostgreSQL stores them as `timestamp(3) with time zone`, while the custom type keeps application and API values as exact ISO strings rather than `Date` objects.
+
 Declare timestamp fields with `z.iso.datetime({ precision: 3 })`. Do not omit `precision: 3`, accept offset variants as substitutes, or define a looser local timestamp schema.
 
 ## Types derived from schemas

@@ -6,6 +6,7 @@ import {
 } from "../../../shared/constants/workspaces/index.js";
 import { WORKSPACE_TYPES_TUPLE } from "../../../shared/constants/workspaces/types.js";
 
+import timestamp from "../customTypes/timestamp.js";
 import { usersTable } from "./users.js";
 
 //#region workspacesTable
@@ -54,14 +55,14 @@ export const workspacesTable = pgTable(
      *
      * Format -> `new Date().toISOString()`
      */
-    createdAt: text().notNull(),
+    createdAt: timestamp().notNull(),
     /**
      * When workspace was updated.
      * When creating workspace - same as `createdAt`
      *
      * Format -> `new Date().toISOString()`
      */
-    updatedAt: text().notNull(),
+    updatedAt: timestamp().notNull(),
   },
   (table) => [
     index("userId").on(table.userId),
