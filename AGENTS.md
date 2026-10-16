@@ -38,6 +38,7 @@ Project docs (run with `npm run dev`) are available through Nuxt at `http://loca
 - `tests/` — Vitest tests plus Playwright E2E/visual tests in `tests/playwright/` (see `tests/AGENTS.md`)
 - `scripts/` — dev/generator scripts
 - `docs/` — VitePress documentation
+- `docs/src/developerGuidelines/workflow/` — canonical task workflow for forming and evaluating an idea, executing its plan, and reviewing the result
 - `i18n/` — locale files (`en.json` is the default/fallback locale). New UI strings must be added to **every** locale file in this folder, not just `en`
 - The list of supported locales is defined by `i18n.locales` in `nuxt.config.ts` — it is the single source of truth. Every locale from that list must be covered everywhere: a messages file in `i18n/locales/` per locale, and every per-type `<component>.locales.json` file must declare strings for every locale from the list. When adding a new locale, update `nuxt.config.ts` and translate the strings in all of these places in the same task
 - When adding a workspace type, follow the centralized localization ownership and registration rules in [`docs/src/developerGuidelines/howToAddWorkspaceType.md`](docs/src/developerGuidelines/howToAddWorkspaceType.md#10-add-localization)
@@ -47,6 +48,16 @@ Subdirectory guidelines live in nested `AGENTS.md` files: `app/AGENTS.md` (front
 When adding a new top-level directory or materially changing the responsibility of an existing architectural directory, update this section and the overview in `docs/src/projectStructure/_.md`. Internal implementation folders do not need their own project-structure documentation page.
 
 When changing behavior, architecture, public contracts or development conventions already described in `docs/src/` or an applicable `AGENTS.md`, update those documents in the same task. Before finishing, check whether the changed area is documented and keep that documentation consistent with the implementation. Do not document incidental implementation details that are not useful as durable project guidance.
+
+## Task Workflow
+
+The canonical task workflow lives in [`docs/src/developerGuidelines/workflow/`](docs/src/developerGuidelines/workflow/_.md) and applies to both developers and AI agents:
+
+- When forming or evaluating a feature or other material change, follow [`idea.md`](docs/src/developerGuidelines/workflow/idea.md) before creating the implementation plan.
+- When preparing and executing an approved implementation plan, follow [`plan.md`](docs/src/developerGuidelines/workflow/plan.md).
+- Before declaring an implementation complete, follow [`review.md`](docs/src/developerGuidelines/workflow/review.md).
+- Scale the depth of each stage to the task's complexity and risk. The checklists are completeness guides rather than questionnaires that require asking every item separately.
+- If planning, implementation or review uncovers a decision that materially changes the product contract, architecture or scope, return to the idea stage and explicitly reconcile the change before continuing.
 
 ## Architecture Rules
 
