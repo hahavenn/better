@@ -18,12 +18,15 @@ An accessible single-select combobox with optional icons. It supports a normal
 Each option has a unique string `id`, a displayed `name`, and an optional
 `icon`. The model is `UiSelectOption | null`.
 
+Pass `icon` to render a persistent icon only in the trigger. It uses the same `UiIconProps` contract as `UiButton`, inherits the select palette by default, and replaces the selected option's icon in the trigger without adding that icon to the listbox.
+
 Pass `without-v-model` to use the list as a menu of actions: choosing an item
 emits `selected` but does not update the model or show a selected checkmark.
 
 ## Props and events
 
 - `options: UiSelectOption[]` (required) — available options
+- `icon?: UiIconProps` — persistent trigger-only icon; its palette defaults to the select palette
 - `placeholder?: string` — text shown without a selection
 - `selectedName?: string` — text shown in the trigger instead of the selected option's `name`; the original option name remains visible in the listbox
 - `label?: string` / `labelVisible?: boolean` — accessible label and optional
@@ -33,6 +36,9 @@ emits `selected` but does not update the model or show a selected checkmark.
 - `required?: boolean` — exposes `aria-required` and shows a visible mark when
   the label is visible
 - `disabled?: boolean` — blocks interaction and exposes `aria-disabled`
+- `noBorder?: boolean` — makes only the trigger border transparent (default `false`)
+- `noBackground?: boolean` — makes only the trigger background transparent in its default state (default `false`)
+- `fitContent?: boolean` — shrinks the select to its content instead of stretching to the container width (default `false`)
 - `highlight?: boolean` — uses the error border and exposes `aria-invalid`
 - `listboxAlign?: "left" | "right"` — listbox alignment (default `"left"`)
 - `withoutVModel?: boolean` — action-list mode
@@ -48,6 +54,18 @@ list. The active option stays visible while navigating.
 
 The list shows at most six rows before scrolling. Its width is capped to the
 viewport and recalculated while open on resize.
+
+`noBorder` and `noBackground` affect only the combobox trigger. The listbox keeps its regular background and border so it remains visually separated from the page.
+
+By default the select stretches to the full width of its container. Pass `fitContent` to make the trigger use only the width required by its selected content while keeping it within the container:
+
+```html
+<UiSelect
+  v-model="selected"
+  fit-content
+  :options="options"
+/>
+```
 
 ## Exposed methods
 

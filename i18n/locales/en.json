@@ -85,6 +85,11 @@
     "max_length": "Maximum length is {maxLength} characters"
   },
 
+  "language": {
+    "_": "Language",
+    "select": "Select language"
+  },
+
   "toasts": {
     "success": "Success",
     "info": "Info",

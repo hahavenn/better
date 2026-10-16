@@ -9,8 +9,10 @@ import useActionLoggerStore from "~/stores/actionLogger/index.js";
 import App from "~/app.vue";
 import AppHeaderControls from "~/components/AppHeaderControls.vue";
 import ErrorReportForm from "~/components/errorReports/ErrorReportForm.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
+import UiSelect from "~/components/ui/Select/UiSelect.vue";
 import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
 
 const {
@@ -19,10 +21,13 @@ const {
   isPageLoading,
   pageScrollY,
   isTablet,
+  locale,
+  locales,
   loggedIn,
   logoutMock,
   ready,
   session,
+  setLocaleMock,
   user,
 } = vi.hoisted(() => ({
   isDesktop: {
@@ -45,6 +50,23 @@ const {
     __v_isRef: true,
     value: false,
   },
+  locale: {
+    __v_isRef: true,
+    value: "en",
+  },
+  locales: {
+    __v_isRef: true,
+    value: [
+      {
+        code: "en",
+        name: "English",
+      },
+      {
+        code: "ru",
+        name: "Русский",
+      },
+    ],
+  },
   loggedIn: {
     __v_isRef: true,
     value: false,
@@ -58,6 +80,7 @@ const {
     __v_isRef: true,
     value: {},
   },
+  setLocaleMock: vi.fn(),
   user: {
     __v_isRef: true,
     value: null as {
@@ -67,6 +90,13 @@ const {
   },
 }));
 
+mockNuxtImport("useI18n", () => () => ({
+  finalizePendingLocaleChange: vi.fn(),
+  locale,
+  locales,
+  setLocale: setLocaleMock,
+  t: (key: string) => key,
+}));
 mockNuxtImport("useUserSession", () => () => ({
   clear: vi.fn(),
   loggedIn,
@@ -98,7 +128,14 @@ describe("app", () => {
     isPageLoading.value = false;
     pageScrollY.value = 0;
     isTablet.value = false;
+    locale.value = "en";
     logoutMock.mockReset();
+    setLocaleMock.mockReset();
+    setLocaleMock.mockImplementation((nextLocale: string) => {
+      locale.value = nextLocale;
+
+      return Promise.resolve();
+    });
     loggedIn.value = false;
     user.value = null;
   });
@@ -221,6 +258,160 @@ describe("app", () => {
     );
     expect(desktopSettingsLink.findComponent(UiIcon).props("icon")).toBe(
       "settings",
+    );
+  });
+
+  it("shows a compact language selector before settings on desktop", async () => {
+    isDesktop.value = true;
+    isMobile.value = false;
+    const wrapper = await mountSuspended(App);
+    const select = wrapper.getComponent(UiSelect);
+    const settingsLink = wrapper.get(
+      '.desktop_controls [data-action-log="settings.open"]',
+    );
+
+    expect(select.props()).toMatchObject({
+      fitContent: true,
+      icon: {
+        icon: "language",
+      },
+      label: "Select language",
+      listboxAlign: "right",
+      modelValue: {
+        id: "en",
+        name: "English",
+      },
+      options: [
+        {
+          id: "en",
+          name: "English",
+        },
+        {
+          id: "ru",
+          name: "Русский",
+        },
+      ],
+    });
+    expect(select.element.nextElementSibling).toBe(settingsLink.element);
+  });
+
+  it("logs a desktop language change without putting the locale in the target", async () => {
+    isDesktop.value = true;
+    isMobile.value = false;
+    const loggerAddMock = vi.fn();
+    const previousActionLogger = globalThis.betterActionLogger;
+    globalThis.betterActionLogger = {
+      add: loggerAddMock,
+      disable: vi.fn(),
+      enable: vi.fn(),
+      getActions: () => [],
+      isEnabled: () => false,
+    };
+    const wrapper = await mountSuspended(App);
+
+    wrapper.getComponent(UiSelect).vm.$emit("selected", {
+      id: "ru",
+      name: "Русский",
+    });
+
+    await vi.waitFor(() => expect(setLocaleMock).toHaveBeenCalledWith("ru"));
+    expect(loggerAddMock).toHaveBeenCalledWith("language.change");
+    expect(loggerAddMock).not.toHaveBeenCalledWith(
+      expect.stringContaining("ru"),
+    );
+
+    if (previousActionLogger) {
+      globalThis.betterActionLogger = previousActionLogger;
+    } else {
+      Reflect.deleteProperty(globalThis, "betterActionLogger");
+    }
+  });
+
+  it("opens and resets the mobile language view", async () => {
+    const wrapper = await mountSuspended(App);
+    const menuTrigger = wrapper.get('[data-action-log="app.menu.toggle"]');
+    await menuTrigger.trigger("click");
+    const languageTrigger = wrapper.get('[data-action-log="language.open"]');
+
+    expect(languageTrigger.text()).toContain("Language · English");
+    expect(languageTrigger.findComponent(UiIcon).props("icon")).toBe(
+      "language",
+    );
+
+    await languageTrigger.trigger("click");
+
+    const languageButtons = wrapper
+      .findAllComponents(UiButton)
+      .filter((button) =>
+        [
+          "English",
+          "Русский",
+        ].includes(button.text().trim()),
+      );
+    const englishButton = languageButtons.find(
+      (button) => button.text().trim() === "English",
+    );
+    const russianButton = languageButtons.find(
+      (button) => button.text().trim() === "Русский",
+    );
+
+    expect(languageButtons).toHaveLength(2);
+    expect(englishButton?.attributes("aria-pressed")).toBe("true");
+    expect(englishButton?.attributes("data-action-log")).toBeUndefined();
+    expect(englishButton?.findComponent(UiIcon).props("icon")).toBe("check");
+    expect(russianButton?.attributes("data-action-log")).toBe(
+      "language.change",
+    );
+    expect(russianButton?.findComponent(UiIcon).exists()).toBe(false);
+
+    await wrapper.get('[data-action-log="language.back"]').trigger("click");
+    expect(wrapper.find('[data-action-log="language.open"]').exists()).toBe(
+      true,
+    );
+
+    await wrapper.get('[data-action-log="language.open"]').trigger("click");
+    await menuTrigger.trigger("click");
+    await menuTrigger.trigger("click");
+
+    expect(wrapper.find('[data-action-log="language.open"]').exists()).toBe(
+      true,
+    );
+    expect(wrapper.find('[data-action-log="language.back"]').exists()).toBe(
+      false,
+    );
+  });
+
+  it("switches locale once and closes the mobile menu after success", async () => {
+    let resolveLocaleChange: (() => void) | undefined;
+    setLocaleMock.mockImplementation(
+      (nextLocale: string) =>
+        new Promise<void>((resolve) => {
+          resolveLocaleChange = () => {
+            locale.value = nextLocale;
+            resolve();
+          };
+        }),
+    );
+    const wrapper = await mountSuspended(App);
+    await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
+    await wrapper.get('[data-action-log="language.open"]').trigger("click");
+    const russianButton = wrapper
+      .findAllComponents(UiButton)
+      .find((button) => button.text().trim() === "Русский");
+
+    expect(russianButton).toBeDefined();
+    await russianButton?.trigger("click");
+
+    expect(setLocaleMock).toHaveBeenCalledOnce();
+    expect(setLocaleMock).toHaveBeenCalledWith("ru");
+    expect(russianButton?.attributes("aria-busy")).toBe("true");
+
+    await russianButton?.trigger("click");
+    expect(setLocaleMock).toHaveBeenCalledOnce();
+
+    resolveLocaleChange?.();
+    await vi.waitFor(() =>
+      expect(wrapper.find(".dropdown_panel").exists()).toBe(false),
     );
   });
 
@@ -355,6 +546,12 @@ describe("app", () => {
 
     expect(wrapper.get("textarea").element.value).toBe("Preserved draft");
     actionLoggerStore.disable();
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.find('[data-action-log="language.open"]').exists()).toBe(
+      true,
+    );
+    expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(false);
   });
 
   it("shows profile and error report controls in a row on desktop", async () => {

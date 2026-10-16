@@ -1,6 +1,9 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 
+import type { UiSelectOption } from "~/components/ui/Select/types";
+
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 
 const OPTIONS = [
@@ -16,6 +19,10 @@ const OPTIONS = [
     id: "third",
     name: "Third",
   },
+] satisfies [
+  UiSelectOption,
+  UiSelectOption,
+  UiSelectOption,
 ];
 
 describe("UiSelect", () => {
@@ -76,6 +83,39 @@ describe("UiSelect", () => {
       "Second",
       "Third",
     ]);
+  });
+
+  it("renders a configured icon only in the trigger", async () => {
+    const wrapper = await mountSuspended(UiSelect, {
+      props: {
+        icon: {
+          icon: "language",
+          scale: 0.75,
+        },
+        modelValue: OPTIONS[0],
+        options: OPTIONS,
+        palette: "blue",
+      },
+    });
+    const trigger = wrapper.get('[role="combobox"]');
+    const triggerIcon = trigger
+      .findAllComponents(UiIcon)
+      .find((icon) => icon.props("icon") === "language");
+
+    expect(triggerIcon?.props()).toMatchObject({
+      icon: "language",
+      palette: "blue",
+      scale: 0.75,
+    });
+
+    await trigger.trigger("click");
+
+    expect(
+      wrapper
+        .get('[role="listbox"]')
+        .findAllComponents(UiIcon)
+        .some((icon) => icon.props("icon") === "language"),
+    ).toBe(false);
   });
 
   it("opens and selects an option with a click", async () => {
@@ -193,6 +233,58 @@ describe("UiSelect", () => {
       key: "ArrowDown",
     });
     expect(combobox.attributes("aria-expanded")).toBe("false");
+  });
+
+  it("shrinks to its content only when requested", async () => {
+    const defaultWrapper = await mountSuspended(UiSelect, {
+      props: {
+        modelValue: OPTIONS[0],
+        options: OPTIONS,
+      },
+    });
+    const fitContentWrapper = await mountSuspended(UiSelect, {
+      props: {
+        fitContent: true,
+        modelValue: OPTIONS[0],
+        options: OPTIONS,
+      },
+    });
+
+    expect(defaultWrapper.get(".ui_select").classes()).not.toContain(
+      "fitContent",
+    );
+    expect(fitContentWrapper.get(".ui_select").classes()).toContain(
+      "fitContent",
+    );
+  });
+
+  it("removes background and border only from the trigger", async () => {
+    const wrapper = await mountSuspended(UiSelect, {
+      props: {
+        modelValue: OPTIONS[0],
+        noBackground: true,
+        noBorder: true,
+        options: OPTIONS,
+      },
+    });
+    const trigger = wrapper.get('[role="combobox"]');
+
+    expect(trigger.classes()).toEqual(
+      expect.arrayContaining([
+        "noBackground",
+        "noBorder",
+      ]),
+    );
+
+    await trigger.trigger("click");
+
+    const listbox = wrapper.get('[role="listbox"]');
+    expect(listbox.classes()).not.toEqual(
+      expect.arrayContaining([
+        "noBackground",
+        "noBorder",
+      ]),
+    );
   });
 
   it("exposes focus and blur methods", async () => {
