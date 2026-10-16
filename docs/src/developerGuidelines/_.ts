@@ -4,6 +4,26 @@ export const docsDeveloperGuidelinesBase = "developerGuidelines";
 
 const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
   {
+    base: `/${docsDeveloperGuidelinesBase}/workflow/`,
+    collapsed: true,
+    items: [
+      {
+        link: "idea.md",
+        text: "Idea",
+      },
+      {
+        link: "plan.md",
+        text: "Plan",
+      },
+      {
+        link: "review.md",
+        text: "Review",
+      },
+    ],
+    link: "_.md",
+    text: "Workflow",
+  },
+  {
     link: "/codeStyle.md",
     text: "Code style",
   },
