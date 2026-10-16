@@ -16,12 +16,11 @@ test("opens the error report form from the responsive header controls", async ({
       ? '[data-action-log="errorReport.open"]'
       : '[data-action-log="app.menu.toggle"]',
   );
-  await trigger.click();
-
   const panelId = await trigger.getAttribute("aria-controls");
   expect(panelId).not.toBeNull();
 
   const panel = page.locator(`#${panelId}`);
+  await trigger.click();
   await expect(panel).toBeVisible();
   if (!isDesktop) {
     await panel.locator('[data-action-log="errorReport.open"]').click();

@@ -7,7 +7,9 @@ import PATHS from "~/constants/app/paths";
 import useActionLoggerStore from "~/stores/actionLogger/index.js";
 
 import App from "~/app.vue";
+import AppHeader from "~/components/AppHeader.vue";
 import AppHeaderControls from "~/components/AppHeaderControls.vue";
+import AppShell from "~/components/AppShell.vue";
 import ErrorReportForm from "~/components/errorReports/ErrorReportForm.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
@@ -144,6 +146,8 @@ describe("app", () => {
     isPageLoading.value = true;
     const wrapper = await mountSuspended(App);
 
+    expect(wrapper.findComponent(AppShell).exists()).toBe(true);
+    expect(wrapper.findComponent(AppHeader).exists()).toBe(true);
     expect(
       wrapper
         .getComponent({

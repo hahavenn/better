@@ -74,6 +74,13 @@
     "refresh_failed": "Changes saved, but the data could not be refreshed. Refresh the page"
   },
 
+  "errorPage": {
+    "generic_title": "Something went wrong :(",
+    "go_home": "Go to the home page",
+    "not_found_title": "Page not found :(",
+    "server_description": "A server error occurred. Contact the administrator so they can review the error logs and, if necessary, pass the details to the developers"
+  },
+
   "errorReport": {
     "description": "Problem description",
     "description_placeholder": "Report a problem or suggest an improvement",
