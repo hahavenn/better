@@ -1,471 +1,471 @@
-# Проверка результата
+# Reviewing the result
 
-## Назначение
+## Purpose
 
-Этот документ — памятка для разработчиков и ИИ при проверке реализации после выполнения [`plan.md`](./plan.md).
+This document is a guide for developers and AI agents when reviewing an implementation after executing [`plan.md`](./plan.md).
 
-Цель этапа — на основании фактов подтвердить, что реализация соответствует утвержденной идее и согласованному плану, сохраняет архитектурные и продуктовые контракты, достаточно проверена и документирована и не содержит необъясненных изменений или рисков.
+The purpose of this stage is to establish from evidence that the implementation matches the approved idea and plan, preserves architectural and product contracts, is sufficiently tested and documented, and contains no unexplained changes or risks.
 
-Review проверяет не только качество измененного кода. Он связывает исходную проблему, acceptance criteria, фактический diff, runtime behavior, данные, tests и документацию в единое доказательство готовности задачи.
+Review covers more than changed-code quality. It connects the original problem, acceptance criteria, actual diff, runtime behavior, data, tests, and documentation into one body of evidence that the task is ready.
 
-## Принципы работы
+## Working principles
 
-- Начинать с утвержденной идеи и фактического результата, а не только с заявленного списка выполненных шагов.
-- Проверять observable behavior и важные внутренние инварианты независимо: успешный интерфейс не доказывает корректность данных, прав доступа или transactions.
-- Считать план ориентиром и журналом решений, но проверять фактическую реализацию по коду, diff, tests и документации.
-- Не считать отсутствие test failures доказательством полноты реализации.
-- Искать не только ошибки в добавленном коде, но и пропущенные consumers, registrations, migrations, deletion paths, locale, tests и documentation updates.
-- Отделять обязательные дефекты от улучшений и новых идей, не расширять scope review незаметно.
-- Для каждого замечания указывать доказательство, последствия и требуемое действие.
-- Не утверждать, что проверка выполнена, если необходимая команда не запускалась или результат невозможно было наблюдать.
-- Не ослаблять assertions, lint rules, types или acceptance criteria ради успешного результата.
-- Сохранять пользовательские изменения в рабочем дереве и не приписывать задаче unrelated diff.
-- Масштабировать глубину review по риску, необратимости и размеру изменения, сохраняя обязательные проверки применимых контрактов.
+- Start from the approved idea and actual result, not only the reported list of completed steps.
+- Verify observable behavior and important internal invariants independently: a successful UI does not prove correct data, permissions, or transactions.
+- Treat the plan as a guide and decision record, but verify the implementation through code, diff, tests, and documentation.
+- Do not treat an absence of test failures as proof of completeness.
+- Look for missing consumers, registrations, migrations, deletion paths, locales, tests, and documentation updates, not only defects in added code.
+- Separate required defects from improvements and new ideas; do not expand review scope implicitly.
+- Give every finding evidence, consequences, and a required action.
+- Do not claim a check ran when its command was not executed or its outcome could not be observed.
+- Do not weaken assertions, lint rules, types, or acceptance criteria to obtain a successful result.
+- Preserve user changes in the worktree and do not attribute unrelated diff to the task.
+- Scale review depth to risk, irreversibility, and change size while retaining every applicable contract check.
 
-## 1. Входные данные и границы review
+## 1. Inputs and review boundaries
 
-Перед проверкой собрать:
+Before review, collect:
 
-- итоговый документ или согласованное описание идеи;
-- scope, non-goals и acceptance criteria;
-- критические пользовательские сценарии;
-- утвержденный и фактически обновленный план;
-- итоговое резюме реализации;
-- список заявленных созданных, измененных, перемещенных и удаленных файлов;
-- сведения о migrations, generated artifacts и registrations;
-- результаты уже выполненных tests и проверок;
-- заявленные отклонения, ограничения, остаточные риски и follow-up tasks;
-- применимые `AGENTS.md` и страницы документации.
+- the final idea document or approved description;
+- scope, non-goals, and acceptance criteria;
+- critical user scenarios;
+- the approved and actually updated plan;
+- the implementation summary;
+- the reported files created, changed, moved, or deleted;
+- migration, generated-artifact, and registration information;
+- results of tests and checks already run;
+- reported deviations, constraints, residual risks, and follow-up tasks;
+- applicable `AGENTS.md` files and documentation pages.
 
-Определить границы фактического изменения:
+Determine the actual change boundaries:
 
-- проверить состояние рабочего дерева;
-- получить полный diff задачи, включая untracked files;
-- отделить изменения пользователя и другие параллельные задачи;
-- найти изменения, отсутствующие в итоговом резюме;
-- найти заявленные изменения, которых нет в рабочем дереве;
-- определить base state, относительно которого оценивается результат.
+- inspect worktree state;
+- obtain the complete task diff, including untracked files;
+- separate user changes and parallel tasks;
+- find changes missing from the summary;
+- find reported changes absent from the worktree;
+- identify the base state used for comparison.
 
-Если невозможно надежно отделить изменения задачи от unrelated work, review не должен делать вывод о полном составе реализации без явного ограничения.
+When task changes cannot be separated reliably from unrelated work, do not claim a complete implementation inventory without stating that limitation.
 
-## 2. Трассировка идеи, плана и реализации
+## 2. Tracing idea, plan, and implementation
 
-Для каждого существенного требования построить связь:
+Build this relationship for every material requirement:
 
 ```text
-Проблема или сценарий
-→ продуктовый контракт
+Problem or scenario
+→ product contract
 → acceptance criterion
-→ шаг плана
-→ фактические файлы и поведение
-→ автоматическая или ручная проверка
-→ документация
+→ plan step
+→ actual files and behavior
+→ automated or manual verification
+→ documentation
 ```
 
-Проверить:
+Check:
 
-- Каждое обязательное требование реализовано?
-- Каждый acceptance criterion имеет наблюдаемое доказательство?
-- Каждый критический сценарий связан с достаточным набором tests?
-- Каждый обязательный шаг выполнен или явно и обоснованно изменен?
-- Все отклонения от плана согласованы и отражены в итоговом результате?
-- Не реализованы ли non-goals или неподтвержденные улучшения?
-- Нет ли кода, который не решает ни одного утвержденного требования?
-- Не потеряны ли важные свойства идеи при техническом упрощении?
-- Не изменился ли публичный contract неявно?
+- Is every required behavior implemented?
+- Does every acceptance criterion have observable evidence?
+- Is every critical scenario connected to sufficient tests?
+- Is every required plan step complete or explicitly and reasonably changed?
+- Are deviations approved and represented in the final result?
+- Were non-goals or unapproved improvements implemented?
+- Is there code that satisfies no approved requirement?
+- Did a technical simplification drop an important idea property?
+- Did a public contract change implicitly?
 
-Удобно вести краткую матрицу:
+For material requirements, a compact matrix can help:
 
-| Требование | Реализация | Проверка | Статус |
+| Requirement | Implementation | Verification | Status |
 | --- | --- | --- | --- |
-| Ссылка на сценарий или criterion | Файлы и observable behavior | Test или ручное доказательство | Выполнено / дефект / не проверено |
+| Scenario or criterion reference | Files and observable behavior | Test or manual evidence | Complete / defect / unverified |
 
-Матрица нужна для значимых требований, а не для каждой строки кода.
+Do not create a matrix row for every line of code.
 
-## 3. Сверка структуры файлов
+## 3. Verifying the file structure
 
-Сопоставить предварительную и уточненную структуру файлов с фактической:
+Compare the preliminary and refined file maps with the actual structure:
 
-- Все необходимые файлы созданы или изменены?
-- Есть ли незапланированные файлы и чем они обоснованы?
-- Соответствует ли каждый новый файл заявленной ответственности?
-- Не осталось ли устаревших файлов после перемещения или замены?
-- Обновлены ли все imports и consumers удаленных или переименованных contracts?
-- Не появились ли дублирующие helpers, schemas, components или business logic?
-- Не создан ли лишний barrel file или ненужная публичная поверхность?
-- Не смешаны ли независимые ответственности?
-- Не раздроблена ли одна ответственность без практической необходимости?
-- Generated artifacts получены из правильного источника истины?
-- Новые documentation pages зарегистрированы в navigation?
+- Were all required files created or changed?
+- Are unplanned files justified?
+- Does every new file match its stated responsibility?
+- Did obsolete files remain after a move or replacement?
+- Were all imports and consumers of removed or renamed contracts updated?
+- Are schemas, helpers, components, or business rules duplicated?
+- Was an unnecessary barrel file or public surface introduced?
+- Are independent responsibilities mixed?
+- Was one responsibility split without practical need?
+- Were generated artifacts produced from the correct source of truth?
+- Are new documentation pages registered in navigation?
 
-Если фактическая структура лучше плановой и не меняет идею, проверить и зафиксировать обоснование. Если она меняет архитектурную ответственность, вернуть решение на этап идеи или планирования.
+When the actual structure improves on the plan without changing the idea, verify and record the rationale. When it changes architectural ownership, return the decision to the idea or planning stage.
 
-## 4. Проверка архитектуры и зависимостей
+## 4. Architecture and dependencies
 
-Проверить применимые архитектурные правила и реальные import/call paths:
+Verify applicable rules and real import and call paths:
 
-- Сохраняется ли направление `api → validators → guards → services → repositories → db`?
-- Обращается ли к database только допустимый production layer?
-- Нет ли зависимости repository от service или другого верхнего слоя?
-- На правильном ли уровне расположены business rules, transactions, validation и request guards?
-- Не дублируется ли logic между endpoint, service, repository и frontend?
-- Не появились ли import cycles?
-- Верно ли выбраны `shared/types/`, `server/types/`, `app/types/` и component-local types?
-- Соблюдены ли alias, relative import и extension rules?
-- Registries, maps и extension points находятся в слое, владеющем соответствующим поведением?
-- Shared abstraction действительно имеет несколько обоснованных consumers?
-- Не усложняет ли новая abstraction изменение, которое остается локальным?
-- Сохраняются ли transaction boundaries и атомарность?
-- Не появилось ли скрытое состояние с неправильным lifecycle?
+- Is `api → validators → guards → services → repositories → db` preserved?
+- Does only the allowed production layer access the database?
+- Does a repository import a service or another higher layer?
+- Do business rules, transactions, validation, and request guards live at the correct level?
+- Is logic duplicated across endpoint, service, repository, and frontend?
+- Were import cycles introduced?
+- Are `shared/types/`, `server/types/`, `app/types/`, and component-local types used correctly?
+- Are alias, relative-import, and extension rules followed?
+- Do registries, maps, and extension points live in the layer that owns their behavior?
+- Does a shared abstraction have genuinely justified consumers?
+- Does a new abstraction make a local change unnecessarily complex?
+- Are transaction boundaries and atomicity preserved?
+- Was hidden state introduced with the wrong lifecycle?
 
-Проверять не только измененные файлы, но и ближайших consumers, потому что нарушение границы часто проявляется вне непосредственного diff.
+Inspect close consumers as well as changed files, because boundary violations often appear outside the immediate diff.
 
-## 5. Проверка общих контрактов
+## 5. Shared contracts
 
-Сопоставить runtime schemas, TypeScript types, persistence и public representations:
+Compare runtime schemas, TypeScript types, persistence, and public representations:
 
-- Совпадают ли Zod schemas, validators и derived types?
-- Не переписана ли schema shape вручную в расходящийся interface?
-- Согласованы ли create, update, query, projection и response shapes?
-- Означает ли отсутствие input key именно то, что утверждено контрактом?
-- Используется ли `null` для отсутствующего значения в стабильном представлении сущности?
-- Нет ли key flickering между сущностями одного типа или вариантами одного representation?
-- Соблюдены ли порядок ключей сущностей и naming conventions?
-- Имеют ли timestamps точность до миллисекунд, UTC и завершающий `Z`?
-- Согласованы ли constants, defaults, enums, tuples и completeness tests?
-- Зарегистрированы ли все обязательные варианты в maps и registries?
-- Соответствует ли serialization публичному контракту и не раскрывает ли внутренние поля?
-- Обновлены ли endpoint constants, API response aliases и consumers?
-- Нет ли неожиданной обратной несовместимости?
+- Do Zod schemas, validators, and derived types agree?
+- Was a schema shape manually duplicated in a divergent interface?
+- Are create, update, query, projection, and response shapes consistent?
+- Does omission of an input key have its approved meaning?
+- Is `null` used for missing values in stable entity representations?
+- Is key flickering absent across entities of one type and variants of one representation?
+- Are entity key order and naming conventions preserved?
+- Do timestamps use millisecond precision, UTC, and a trailing `Z`?
+- Are constants, defaults, enums, tuples, and completeness tests synchronized?
+- Are all required variants registered in maps and registries?
+- Does serialization match the public contract without exposing internal fields?
+- Are endpoint constants, API response aliases, and consumers updated?
+- Was unexpected backward incompatibility introduced?
 
-Если compile-time type совпадает, но runtime validation или serialized response отличается, считать это дефектом контракта.
+A compile-time type that disagrees with runtime validation or serialized output is a contract defect.
 
-## 6. Проверка database и жизненного цикла данных
+## 6. Database and data lifecycle
 
-Если изменение затрагивает данные, проверить:
+When data changes, verify:
 
-- Соответствует ли Drizzle schema утвержденной data model?
-- Корректны ли columns, primary keys, unique constraints, defaults, nullable rules и indexes?
-- Каждый ли foreign key явно выбирает parent-deletion behavior?
-- Образуют ли owned records непрерывный cascade path к workspace или user?
-- Не применяется ли cascade к ordering links, shared entities или relations, требующим другого поведения?
-- Сохраняются ли ownership и parent-child invariants?
-- Корректны ли ordering и cross-reference operations при удалении или перемещении?
-- Используется ли общий timestamp type и единый timestamp для одной операции?
-- Обновляются ли требуемые parent timestamps?
-- Выполняются ли связанные writes атомарно?
-- Не появились ли orphan records или частично сохраненные graphs?
-- Migration соответствует schema change и не содержит случайных операций?
-- Учтены ли existing data, defaults, backfill и rollback limitations?
-- Не редактировались ли generated migration artifacts способом, запрещенным workflow проекта?
-- Workspace deletion и account deletion удаляют только нужные owned data и сохраняют данные других пользователей?
+- Does the Drizzle schema match the approved data model?
+- Are columns, primary keys, unique constraints, defaults, nullable rules, and indexes correct?
+- Does every foreign key explicitly choose parent-deletion behavior?
+- Do owned records have an unbroken cascade path to the workspace or user?
+- Is cascade avoided for ordering links, shared entities, and relations requiring another behavior?
+- Are ownership and parent-child invariants preserved?
+- Do ordering and cross-reference operations behave correctly during deletion or movement?
+- Is the shared timestamp type used, with one timestamp per operation?
+- Are required parent timestamps updated?
+- Are related writes atomic?
+- Can orphan records or partial graphs remain?
+- Does the migration match the schema change without accidental operations?
+- Are existing data, defaults, backfill, and rollback limitations addressed?
+- Were generated migration artifacts handled according to project workflow?
+- Do workspace and account deletion remove only the intended data while preserving other users' data?
 
-Проверить не только happy path migration на пустой базе, но и применимость к ожидаемому существующему состоянию данных, если проектный этап требует их сохранения.
+When existing data must be preserved, do not validate migration behavior only against an empty database.
 
-## 7. Проверка backend и API
+## 7. Backend and API
 
-Для новых и измененных endpoints проверить:
+For new and changed endpoints, verify:
 
-- Соответствуют ли method, route, params, query, body и response утвержденному contract?
-- Определены ли полные OpenAPI metadata, statuses и examples?
-- Начинается ли protected endpoint с `ensureAuth(event)`?
-- Выполняется ли validation до ownership и relationship checks в правильном порядке?
-- Скрывают ли ownership checks существование чужих данных там, где это требуется?
-- Проверяется ли принадлежность nested resource его route parent?
-- Делегирует ли endpoint business logic service layer?
-- Не обращается ли production handler к database напрямую?
-- Корректно ли service координирует repositories и sibling services?
-- Не импортирует ли repository верхний слой?
-- Передаются ли transaction callbacks с правильного слоя?
-- Явно ли mapped ожидаемые repository и service failures?
-- Используются ли `503` только для retryable infrastructure failures, а `500` — для неожиданных?
-- Зарезервирован ли `401` для отсутствующей или недействительной сессии?
-- Стабильны ли success и error responses?
-- Безопасны ли repeated requests и retries?
-- Корректны ли pagination, filtering, sorting, batching и partial results, если они применимы?
-- Нет ли недокументированного изменения существующего endpoint?
+- Do method, route, params, query, body, and response match the approved contract?
+- Are complete OpenAPI metadata, statuses, and examples defined?
+- Does a protected endpoint begin with `ensureAuth(event)`?
+- Do validation, ownership, and relationship guards run in the correct order?
+- Do ownership checks hide another user's resource when required?
+- Is every nested resource verified against its route parent?
+- Does the endpoint delegate business logic to a service?
+- Does production handler code avoid direct database access?
+- Does the service coordinate repositories and sibling services correctly?
+- Does a repository avoid importing a higher layer?
+- Are transaction callbacks supplied from the correct layer?
+- Are expected repository and service failures mapped explicitly?
+- Is `503` reserved for retryable infrastructure failures and `500` for unexpected failures?
+- Is `401` reserved for a missing or invalid session?
+- Are success and error responses stable?
+- Are repeated requests and retries safe?
+- Are pagination, filtering, sorting, batching, and partial results correct where applicable?
+- Did an existing endpoint change without documentation?
 
-Development-only `.dev.ts` endpoints проверять с учетом их явного архитектурного исключения, не перенося его на production API.
+Review development-only `.dev.ts` endpoints under their explicit exception without extending it to production API code.
 
-## 8. Проверка frontend
+## 8. Frontend
 
-Проверить observable behavior и ответственность frontend modules:
+Verify observable behavior and module responsibilities:
 
-- Правильно ли разделены page orchestration, feature components, UI primitives, stores, composables и utilities?
-- Находится ли shared mutable state в Pinia, а invocation-local state — в подходящем owner?
-- Нет ли module-level reactive singleton, способного протечь между SSR requests?
-- Сбрасывается ли session-owned store state при logout и централизованном завершении сессии?
-- Совпадают ли server-rendered и hydrated states?
-- Используются ли существующие UI components и design tokens?
-- Не экспортирует ли `.vue` file types, constants или functions?
-- Согласованы ли component implementation, `types.ts`, public props, models, emits, slots и provide/inject contracts?
-- Выполняются ли API requests через `safeFetch` с явной обработкой success и failure?
-- Не обрабатывает ли feature code session-ending `401` независимо от централизованного lifecycle?
-- Показывает ли control или region корректное loading state?
-- Предотвращаются ли повторные requests и navigation?
-- Корректно ли обновляется или откатывается authoritative state после mutation?
-- Понятны ли empty, loading, success, validation, permission, not-found и error states?
-- Сохраняется ли пользовательский input после исправимой ошибки, если это предусмотрено сценарием?
-- Работает ли функция на mobile, tablet и desktop?
-- Корректны ли light/dark schemes, stacking layers и layout constraints?
-- Учитываются ли reduced motion и пользовательская настройка animations?
-- Имеют ли controls правильную semantics и accessible names?
-- Доступны ли все действия с keyboard?
-- Управляется ли focus после открытия, закрытия, создания и удаления динамического content?
-- Объявляются ли loading, validation errors и динамические результаты assistive technologies?
-- Имеют ли ключевые действия стабильные privacy-safe `data-action-log` targets на feature level?
+- Are page orchestration, feature components, UI primitives, stores, composables, and utilities separated correctly?
+- Is shared mutable state in Pinia and invocation-local state in the appropriate owner?
+- Is there a module-level reactive singleton that can leak between SSR requests?
+- Is session-owned store state reset on logout and centralized session termination?
+- Do server-rendered and hydrated states agree?
+- Are existing UI components and design tokens reused?
+- Does any `.vue` file export types, constants, or functions?
+- Do component implementation, `types.ts`, props, models, emits, slots, and provide/inject contracts agree?
+- Are API requests made through `safeFetch`, with both result branches handled?
+- Does feature code avoid competing handling of session-ending `401` responses?
+- Does the appropriate control or region show loading state?
+- Are repeated requests and navigation prevented?
+- Is authoritative state refreshed or rolled back correctly after mutation?
+- Are empty, loading, success, validation, permission, not-found, and error states clear?
+- Is user input retained after a correctable failure when required?
+- Does the feature work on mobile, tablet, and desktop?
+- Are light/dark schemes, stacking layers, and layout constraints correct?
+- Are reduced motion and the user's animation setting respected?
+- Do controls have correct semantics and accessible names?
+- Are all actions keyboard-operable?
+- Is focus managed after opening, closing, creating, and deleting dynamic content?
+- Are loading, validation errors, and dynamic results announced to assistive technologies?
+- Do key actions have stable, privacy-safe `data-action-log` targets at feature level?
 
-Browser-only behavior не следует считать проверенным по happy-dom test или чтению CSS без запуска подходящего browser test.
+Do not consider browser-only behavior verified by a happy-dom test or by reading CSS without an appropriate browser test.
 
-## 9. Проверка локализации
+## 9. Localization
 
-Проверить:
+Verify:
 
-- На правильном ли уровне находятся global и component/workspace-type messages?
-- Каждая ли locale из `i18n.locales` представлена во всех затрагиваемых message files?
-- Обновлены ли type names и другие централизованные registrations?
-- Нет ли inline user-facing strings, которые должны быть локализованы?
-- Корректны ли interpolation, pluralization, numbers, dates и time?
-- Не собирается ли предложение из непереставляемых translated fragments?
-- Сохраняются ли смысл, tone, accessible names и error guidance во всех locale?
-- Не используется ли localized или user-entered text как technical identifier, action target или test selector?
-- Проходят ли locale completeness tests?
+- Are global and component or workspace-type messages owned at the correct level?
+- Does every locale from `i18n.locales` exist in each affected message file?
+- Are type names and other centralized registrations updated?
+- Are there inline user-facing strings that should be localized?
+- Are interpolation, pluralization, numbers, dates, and time correct?
+- Is a sentence assembled from translated fragments that cannot be reordered naturally?
+- Are meaning, tone, accessible names, and error guidance preserved in every locale?
+- Is localized or user-entered text used as a technical identifier, action target, or test selector?
+- Do locale-completeness tests pass?
 
-Если качество перевода невозможно уверенно оценить, зафиксировать ограничение отдельно от технической полноты locale files.
+When translation quality cannot be evaluated confidently, record that limitation separately from technical locale completeness.
 
-## 10. Проверка безопасности, приватности и наблюдаемости
+## 10. Security, privacy, and observability
 
-Проверить trust boundaries и negative scenarios:
+Verify trust boundaries and negative scenarios:
 
-- Валидируются ли все недоверенные params, query, body и external data?
-- Проверяются ли authentication, ownership и nested relationships на сервере?
-- Может ли пользователь прочитать или изменить чужие данные через прямой запрос?
-- Может ли изменение повысить privileges или обойти business invariant?
-- Возвращает ли API только необходимые данные?
-- Не попадают ли credentials, IDs, input values или другой user content в logs, action targets, telemetry и error reports?
-- Не раскрывают ли status, message или timing существование защищенного resource?
-- Ограничены ли размер, количество, частота и стоимость операций там, где это необходимо?
-- Не появился ли новый abuse path или неограниченный expensive query?
-- Безопасно ли обрабатываются secrets и environment variables?
-- Достаточна ли диагностика для различения validation, access, retryable infrastructure и internal failures?
-- Не добавлено ли избыточное logging, дублирующее automatic error capture?
-- Подтверждают ли negative tests отсутствие доступа и утечки данных?
+- Are all untrusted params, query, body, and external data validated?
+- Are authentication, ownership, and nested relationships enforced on the server?
+- Can a user read or modify another user's data through a direct request?
+- Can the change elevate privileges or bypass a business invariant?
+- Does the API return only necessary data?
+- Can credentials, IDs, input values, or other user content enter logs, action targets, telemetry, or error reports?
+- Can status, message, or timing disclose a protected resource's existence?
+- Are operation size, count, frequency, and cost bounded where necessary?
+- Was a new abuse path or unbounded expensive query introduced?
+- Are secrets and environment variables handled safely?
+- Can diagnostics distinguish validation, access, retryable infrastructure, and internal failures?
+- Was redundant logging added around automatic error capture?
+- Do negative tests prove access denial and absence of data leakage?
 
-Отсутствие известной атаки не заменяет проверку каждого нового пути доступа и потока чувствительных данных.
+The absence of a known attack does not replace review of every new access path and sensitive-data flow.
 
-## 11. Проверка производительности и надежности
+## 11. Performance and reliability
 
-Проверить применимые risks и failure modes:
+Verify applicable risks and failure modes:
 
-- Не появились ли N+1 queries, лишние round trips или повторные загрузки одинаковых данных?
-- Соответствуют ли indexes ожидаемым query patterns?
-- Ограничены ли response size и обработка больших collections?
-- Нужны ли pagination, batching, debounce или caching и корректно ли они реализованы?
-- Не вызывает ли frontend избыточную deep reactivity или rendering?
-- Не ухудшаются ли initial load, SSR, hydration или client bundle без обоснования?
-- Безопасны ли concurrent operations, retries и repeated actions?
-- Не возникают ли lost updates, deadlocks или длительные transactions?
-- Корректны ли timeout, cancellation и cleanup?
-- Что происходит при network failure, partial outage, process restart, navigation или закрытии страницы?
-- Восстанавливается ли согласованное состояние после частичного сбоя?
-- Есть ли понятный fallback, retry или graceful degradation?
-- Можно ли диагностировать замедление и отказ по существующим signals?
+- Were N+1 queries, extra round trips, or repeated loads introduced?
+- Do indexes match expected query patterns?
+- Are response size and large collections bounded?
+- Are pagination, batching, debounce, or caching needed and correct?
+- Does frontend code cause excessive deep reactivity or rendering?
+- Did initial load, SSR, hydration, or client bundle cost worsen without justification?
+- Are concurrent operations, retries, and repeated actions safe?
+- Can lost updates, deadlocks, or long transactions occur?
+- Are timeout, cancellation, and cleanup correct?
+- What happens on network failure, partial outage, process restart, navigation, or page close?
+- Is consistent state restored after partial failure?
+- Is fallback, retry, or graceful degradation clear?
+- Can slowdown and failure be diagnosed from existing signals?
 
-Не требовать synthetic performance test для каждого изменения, но проверять критичные предположения измерением или подходящим сценарием, а не только интуицией.
+Do not require a synthetic performance test for every change, but validate critical assumptions with measurement or a suitable scenario rather than intuition alone.
 
-## 12. Проверка тестов
+## 12. Tests
 
-### 12.1. Полнота и правильный уровень
+### 12.1. Completeness and correct level
 
-Сопоставить tests с contracts и risks:
+Compare tests with contracts and risks:
 
-- Каждый ли новый function или method в покрываемой области имеет требуемый unit test?
-- Обновлены ли tests измененного поведения, signature и errors?
-- Покрывают ли API tests valid data, validation, auth, ownership, missing resources и error mapping?
-- Покрывают ли Nuxt tests observable component/page behavior, loading, events, keyboard и focus?
-- Проверяют ли Playwright tests критические сквозные пользовательские сценарии и browser-only behavior?
-- Проверяются ли data invariants на уровне API/database assertions, а не только через UI?
-- Есть ли regression test, который воспроизводит исправленный defect?
-- Не дублируется ли один и тот же contract без причины на нескольких уровнях?
-- Не привязаны ли tests к incidental DOM structure, Vue internals или implementation details?
-- Нет ли skipped, focused или order-dependent tests?
-- Используются ли существующие test helpers для valid setup, а raw requests — для invalid cases?
-- Корректна ли isolation между tests и очищается ли mounted/teleported state?
-- Не подменяет ли snapshot точечные assertions?
+- Does every new function or method in a covered area have the required unit test?
+- Were tests updated for changed behavior, signatures, and errors?
+- Do API tests cover valid data, validation, auth, ownership, missing resources, and relevant error mapping?
+- Do Nuxt tests cover observable component and page behavior, loading, events, keyboard interaction, and focus?
+- Do Playwright tests cover critical end-to-end user scenarios and browser-only behavior?
+- Are data invariants verified through API or database assertions rather than only through UI?
+- Is there a regression test that reproduces a fixed defect?
+- Is one contract duplicated at multiple levels without reason?
+- Are tests coupled to incidental DOM structure, Vue internals, or implementation details?
+- Are any tests skipped, focused, or order-dependent?
+- Are existing helpers used for valid setup and raw requests for invalid cases?
+- Is isolation preserved, including cleanup of mounted and teleported state?
+- Is a snapshot substituting for focused assertions?
 
-### 12.2. Критические сценарии
+### 12.2. Critical scenarios
 
-Для каждого критического сценария подтвердить:
+For every critical scenario, confirm:
 
-- полный пользовательский путь проверяется Playwright, если он зависит от UI, navigation и backend;
-- permission и data invariants проверяются на достоверном нижнем уровне;
-- failure path не оставляет систему в поврежденном или неопределенном состоянии;
-- repeated action, retry или interruption проверены, если они являются существенным риском;
-- тест действительно падает при нарушении критического свойства;
-- test не подтверждает только внешний success indicator, игнорируя состояние данных.
+- Playwright covers the complete path when it depends on UI, navigation, and backend;
+- permissions and data invariants are covered at a reliable lower level;
+- failure does not leave corrupted or indeterminate state;
+- repeated action, retry, or interruption is covered when it is a material risk;
+- the test fails when the critical property is broken;
+- the test does not verify only a success indicator while ignoring data state.
 
-### 12.3. Выполнение проверок
+### 12.3. Running checks
 
-Во время review:
+During review:
 
-- запустить конкретные измененные test files и tests, необходимые для проверки найденных рисков;
-- запустить `npm run biome` и устранить либо зарегистрировать все diagnostics до положительного заключения;
-- проверить type/build command, если изменение затрагивает compilation, bundling, documentation navigation или generated output;
-- запускать полные `test:unit`, `test:nuxt`, `test:api` и `test:playwright` только по явному запросу разработчика согласно правилам проекта;
-- не заявлять полный suite как пройденный, если выполнялся только focused subset;
-- не обновлять visual snapshots до ручной проверки измененных images;
-- записать точные команды, результат и ограничения environment.
+- run specific changed test files and tests required by identified risks;
+- run `npm run biome` and resolve or record every diagnostic before a positive conclusion;
+- run a type or build command when compilation, bundling, documentation navigation, or generated output is affected;
+- run full `test:unit`, `test:nuxt`, `test:api`, and `test:playwright` suites only when the developer explicitly requests them;
+- do not report a full suite as passed when only a focused subset ran;
+- do not update visual snapshots before manually reviewing changed images;
+- record exact commands, results, and environment limitations.
 
-Failure теста сначала расследовать. Не менять ожидаемое значение только потому, что фактическая реализация отличается.
+Investigate a test failure first. Do not change the expected result merely because implementation differs.
 
-## 13. Проверка документации
+## 13. Documentation
 
-Сопоставить documentation с фактической реализацией:
+Compare documentation with the actual implementation:
 
-- Обновлены ли существующие страницы, описывающие измененное behavior, architecture или public contract?
-- Соответствуют ли examples действующему API?
-- Согласованы ли component README, implementation, `types.ts` и tests?
-- Полны ли OpenAPI metadata, statuses и examples?
-- Обновлены ли `AGENTS.md`, если изменилось development convention или ответственность области?
-- Обновлены ли project structure pages при изменении top-level structure или ответственности directory?
-- Зарегистрированы ли новые pages в sidebar/navigation?
-- Обновлены ли `.env.example`, snippets и generator documentation, если это требуется?
-- Не описывает ли документация неподдерживаемое или еще не реализованное behavior?
-- Не дублирует ли новая страница существующий source of truth?
-- Не попали ли в документацию случайные implementation details без долговременной ценности?
-- Проходит ли documentation build после изменения routes и links?
+- Were pages describing changed behavior, architecture, or public contracts updated?
+- Do examples match the current API?
+- Do component README, implementation, `types.ts`, and tests agree?
+- Are OpenAPI metadata, statuses, and examples complete?
+- Was `AGENTS.md` updated when a convention or area responsibility changed?
+- Were project-structure pages updated when top-level structure or directory responsibility changed?
+- Are new pages registered in sidebar navigation?
+- Were `.env.example`, snippets, and generator documentation updated when required?
+- Does documentation claim unsupported or unimplemented behavior?
+- Does a new page duplicate an existing source of truth?
+- Does documentation expose incidental implementation detail without durable value?
+- Does the documentation build pass after route and link changes?
 
-Если документация не изменена, проверить обоснование, а не принимать отсутствие diff автоматически.
+When documentation did not change, verify the reason rather than accepting an empty diff automatically.
 
-## 14. Поиск незавершенной работы
+## 14. Incomplete-work search
 
-Проверить repository и измененные файлы на признаки незавершенности:
+Search the repository and changed files for:
 
-- TODO, FIXME, temporary fallback или placeholder, добавленные задачей;
-- закомментированный production code;
+- task-added TODO, FIXME, temporary fallback, or placeholder markers;
+- commented-out production code;
 - debug logging;
-- временные feature flags без lifecycle plan;
-- unused files, imports, exports или routes;
+- temporary feature flags without a lifecycle plan;
+- unused files, imports, exports, or routes;
 - partial registrations;
-- compatibility layer без условия удаления;
-- tests, которые только фиксируют текущую реализацию без проверки contract;
-- документация с обещанием еще не реализованной функции;
-- оставшиеся old names после rename;
-- migration или generated output, не включенные в итоговый набор;
-- локальные environment assumptions, отсутствующие в `.env.example` или документации.
+- compatibility layers without removal conditions;
+- tests that freeze current implementation without verifying a contract;
+- documentation promising an unimplemented feature;
+- old names remaining after a rename;
+- missing migrations or generated output;
+- local environment assumptions absent from `.env.example` or documentation.
 
-Каждый осознанно оставленный follow-up должен иметь причину, границу и влияние на текущую готовность.
+Every intentional follow-up needs a reason, boundary, and effect on current readiness.
 
-## 15. Классификация замечаний
+## 15. Finding classification
 
-Каждое замечание должно содержать:
+Every finding should include:
 
 - severity;
-- краткое описание нарушенного contract или risk;
-- точную ссылку на файл и место;
-- сценарий воспроизведения или логическое доказательство;
-- последствия для пользователя, данных, безопасности или сопровождения;
-- требуемое исправление или решение;
-- проверку, которая подтвердит устранение.
+- a concise description of the violated contract or risk;
+- an exact file and location;
+- a reproduction scenario or logical proof;
+- consequences for users, data, security, or maintenance;
+- required remediation or decision;
+- the check that will confirm resolution.
 
-Использовать следующие уровни:
+Use these levels.
 
-### Блокирующее
+### Blocking
 
-Реализация не может считаться готовой: потеря или повреждение данных, нарушение безопасности, невыполненный ключевой сценарий, несовместимая migration, сломанный build или другой критический contract.
+The implementation cannot be considered ready: data loss or corruption, a security violation, an unimplemented key scenario, an incompatible migration, a broken build, or another critical contract failure.
 
-### Существенное
+### Significant
 
-Поведение работает неполно или ненадежно, нарушено обязательное правило архитектуры, отсутствует важная проверка или документация, высок риск регрессии. Требуется исправление до завершения задачи.
+Behavior is incomplete or unreliable, a required architectural rule is violated, or an important check or documentation update is missing. Fix it before completion.
 
-### Незначительное
+### Minor
 
-Локальная проблема качества или сопровождения с ограниченным воздействием. Исправляется в текущей задаче, если относится к ее scope и не требует нового продуктового решения.
+A localized quality or maintenance problem with limited impact. Fix it in the current task when it belongs to scope and requires no new product decision.
 
-### Предложение
+### Suggestion
 
-Возможное улучшение, не необходимое для выполнения утвержденной идеи. Не блокирует завершение и не должно незаметно расширять scope.
+A possible improvement that is not required by the approved idea. It does not block completion and must not expand scope implicitly.
 
-Не завышать severity из-за предпочтения стиля и не занижать ее из-за малого размера diff. Уровень определяется последствиями.
+Do not inflate severity for a style preference or reduce it because the diff is small. Consequences determine severity.
 
-## 16. Исправления после review
+## 16. Remediation after review
 
-Для блокирующих, существенных и применимых незначительных замечаний:
+For blocking, significant, and applicable minor findings:
 
-1. Подтвердить замечание и нарушенное требование.
-2. Определить, является ли исправление частью утвержденного scope.
-3. Вернуться к нужному шагу [`plan.md`](./plan.md) или добавить явно обоснованный corrective step.
-4. Исправить implementation, tests и документацию согласованно.
-5. Повторить focused checks затронутого поведения.
-6. Повторно проверить первоначальное замечание и соседние contracts.
-7. Обновить фактическое резюме реализации.
+1. Confirm the finding and violated requirement.
+2. Determine whether remediation belongs to approved scope.
+3. Return to the appropriate [`plan.md`](./plan.md) step or add an explicitly justified corrective step.
+4. Update implementation, tests, and documentation consistently.
+5. Rerun focused checks for affected behavior.
+6. Recheck the original finding and adjacent contracts.
+7. Update the factual implementation summary.
 
-Вернуться к [`idea.md`](./idea.md), если исправление требует изменения acceptance criteria, product behavior, scope, architecture, data lifecycle или принятия нового значимого риска.
+Return to [`idea.md`](./idea.md) when remediation changes acceptance criteria, product behavior, scope, architecture, data lifecycle, or acceptance of a material new risk.
 
-Не исправлять замечание путем ослабления контракта без согласования. Не закрывать замечание только на основании изменения кода без повторной проверки.
+Do not remediate a finding by weakening the contract without approval. Do not close it based only on a code edit without repeated verification.
 
-## 17. Итоговый отчет review
+## 17. Final review report
 
-Итог должен содержать:
+The result should contain:
 
-1. Решение о готовности.
-2. Проверенный scope и известные ограничения review.
-3. Соответствие идеи, acceptance criteria и фактической реализации.
-4. Обнаруженные замечания в порядке severity.
-5. Статус исправления обязательных замечаний.
-6. Проверенные критические пользовательские сценарии.
-7. Выполненные commands и их результаты.
-8. Незапущенные проверки и причины.
-9. Статус migrations, generated artifacts и documentation.
-10. Остаточные риски и согласованные follow-up tasks.
+1. A readiness decision.
+2. Reviewed scope and known review limitations.
+3. Conformance between idea, acceptance criteria, and implementation.
+4. Findings ordered by severity.
+5. Remediation status of required findings.
+6. Verified critical user scenarios.
+7. Commands run and their results.
+8. Checks not run and the reasons.
+9. Migration, generated-artifact, and documentation status.
+10. Residual risks and accepted follow-up tasks.
 
-Если замечаний нет, это следует указать явно, но также перечислить выполненные проверки и ограничения. Формулировка «все хорошо» без evidence недостаточна.
+When no findings exist, state that explicitly while still listing checks and limitations. “Everything looks good” without evidence is insufficient.
 
-## 18. Возможные решения review
+## 18. Review decisions
 
-### Готово
+### Ready
 
-- идея и acceptance criteria реализованы;
-- обязательные contracts и invariants соблюдены;
-- блокирующих и существенных замечаний нет;
-- применимые проверки пройдены;
-- документация актуальна;
-- остаточные риски явно приняты и не препятствуют использованию функции.
+- the idea and acceptance criteria are implemented;
+- required contracts and invariants hold;
+- no blocking or significant findings remain;
+- applicable checks pass;
+- documentation is current;
+- residual risks are explicit, accepted, and do not prevent use of the feature.
 
-### Требуются исправления
+### Changes required
 
-- найдены блокирующие или существенные замечания;
-- acceptance criterion не реализован или не проверен;
-- tests, migration или документация недостаточны;
-- существует необъясненное отклонение от плана;
-- результат нельзя безопасно считать завершенным.
+- blocking or significant findings exist;
+- an acceptance criterion is not implemented or verified;
+- tests, migration, or documentation are insufficient;
+- an unexplained plan deviation exists;
+- the result cannot safely be considered complete.
 
-После исправлений review повторяется для замечаний и затронутых соседних contracts.
+After remediation, repeat review for the findings and affected neighboring contracts.
 
-### Проверка заблокирована
+### Review blocked
 
-- отсутствует необходимый product decision или authority;
-- невозможно отделить diff задачи от конфликтующих изменений;
-- недоступно обязательное environment или external state;
-- migration или критический сценарий невозможно проверить доступными средствами;
-- отсутствуют входные данные, без которых заключение было бы предположением.
+- a required product decision or authority is missing;
+- task diff cannot be separated from conflicting changes;
+- a required environment or external state is unavailable;
+- a migration or critical scenario cannot be verified with available means;
+- required inputs are missing and a conclusion would be speculative.
 
-Блокировка должна описывать точное недостающее условие и уже выполненные безопасные проверки.
+State the exact missing condition and the safe checks already completed.
 
-## 19. Критерии завершения задачи
+## 19. Task completion criteria
 
-Задача может быть объявлена завершенной, если:
+A task may be declared complete when:
 
-- review вынес решение «Готово»;
-- все обязательные acceptance criteria подтверждены evidence;
-- критические пользовательские сценарии проверены на подходящих уровнях;
-- code, contracts, data model, tests и документация согласованы;
-- применимые focused checks и `npm run biome` прошли;
-- build или documentation build проверены там, где изменения на них влияют;
-- migrations и generated artifacts проверены и включены;
-- нет блокирующих или существенных замечаний;
-- незапущенные полные suites честно указаны и не выдаются за пройденные;
-- остаточные риски, ограничения и follow-up tasks явно зафиксированы;
-- итоговый отчет позволяет другому участнику понять, что именно и как было проверено.
+- review concludes “Ready”;
+- every required acceptance criterion has evidence;
+- critical user scenarios are verified at suitable levels;
+- code, contracts, data model, tests, and documentation agree;
+- applicable focused checks and `npm run biome` pass;
+- build or documentation build was checked where affected;
+- migrations and generated artifacts are verified and included;
+- no blocking or significant findings remain;
+- unrun full suites are stated honestly and not presented as passed;
+- residual risks, limitations, and follow-up tasks are explicit;
+- the final report lets another participant understand exactly what was checked and how.
 
-Завершение задачи не предполагает `git commit`, `git push`, deployment или другое внешнее действие, если оно не было явно запрошено отдельно.
+Task completion does not authorize `git commit`, `git push`, deployment, or another external action unless requested separately.

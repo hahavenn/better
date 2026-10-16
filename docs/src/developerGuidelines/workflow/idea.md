@@ -1,522 +1,519 @@
-# Формирование и оценка идеи
+# Forming and evaluating an idea
 
-## Назначение
+## Purpose
 
-Этот документ — памятка для разработчиков и ИИ при формировании и оценке идеи до составления плана реализации.
+This document is a guide for developers and AI agents when forming and evaluating an idea before creating an implementation plan.
 
-Цель этапа — понять, какую проблему необходимо решить, определить ожидаемое поведение и границы задачи, проверить идею на соответствие существующей архитектуре, выявить риски и подготовить достаточную основу для `plan.md`.
+The purpose of this stage is to understand the problem, define the expected behavior and task boundaries, evaluate the idea against the existing architecture, identify risks, and prepare a sufficient foundation for `plan.md`.
 
-На этом этапе не следует изменять код, документацию или конфигурацию, если реализация или прототипирование не были запрошены отдельно. Исследование репозитория, запуск безопасных диагностических команд и проверка существующего поведения допустимы.
+Do not change code, documentation, or configuration during this stage unless implementation or prototyping was requested separately. Repository investigation, safe diagnostic commands, and verification of existing behavior are allowed.
 
-## Принципы работы
+## Working principles
 
-- Все перечни вопросов в документе являются проверками полноты, а не анкетами. Ответы сначала извлекаются из черновика идеи, кода, документации и тестов. Уточняющие вопросы задаются только по существенным пробелам. К завершению этапа каждый применимый существенный пункт должен быть установлен, принят как явное предположение или зафиксирован как открытый вопрос либо блокер.
-- Сначала исследовать существующее состояние, затем предлагать решение и задавать вопросы.
-- Не задавать вопросы, ответы на которые можно достоверно получить из кода, документации, `AGENTS.md` или тестов.
-- Не считать первоначальную формулировку задачи окончательным контрактом: проверить ее на неоднозначности, противоречия и пропущенные сценарии.
-- Задавать вопросы небольшими тематическими группами и объяснять, на какое решение влияет каждый нетривиальный вопрос.
-- Когда это возможно, предлагать обоснованный вариант по умолчанию и его альтернативы.
-- Не принимать техническое решение только потому, что оно было первым предложенным вариантом.
-- Отделять установленные факты, решения, рекомендации, предположения и открытые вопросы.
-- Не выдавать предварительную оценку затрагиваемых файлов за подтвержденную без исследования репозитория.
-- Не расширять задачу незаметно: соседние улучшения фиксировать отдельно и явно решать, входят ли они в текущий scope.
-- Не переходить к плану реализации, пока остаются вопросы, способные существенно изменить продуктовый контракт, архитектуру или объем задачи.
+- Every list of questions in this document is a completeness check, not a questionnaire. Derive answers from the idea draft, code, documentation, and tests first. Ask follow-up questions only for material gaps. By the end of the stage, every applicable material point must be established, accepted as an explicit assumption, or recorded as an open question or blocker.
+- Investigate the existing state before proposing a solution or asking questions.
+- Do not ask questions that can be answered reliably from code, documentation, `AGENTS.md`, or tests.
+- Do not treat the initial task description as the final contract. Check it for ambiguity, contradictions, and missing scenarios.
+- Ask questions in small thematic groups and explain which decision each nontrivial question affects.
+- When possible, recommend a justified default and describe its alternatives.
+- Do not select a technical solution merely because it was suggested first.
+- Keep established facts, decisions, recommendations, assumptions, and open questions distinct.
+- Do not present a preliminary file-impact estimate as confirmed before investigating the repository.
+- Do not expand the task implicitly. Record adjacent improvements separately and explicitly decide whether they belong to the current scope.
+- Do not proceed to implementation planning while unresolved questions could materially change the product contract, architecture, or task size.
 
-## 1. Исходная формулировка
+## 1. Initial description
 
-В качестве входных данных используется черновик идеи в любой форме и с любым уровнем детализации. Перечень ниже служит проверкой полноты, а не обязательной анкетой: сначала следует извлечь уже известные ответы из черновика, затем дополнить их подтвержденными результатами исследования репозитория и только после этого задать вопросы по оставшимся существенным пробелам. Неприменимые пункты следует кратко отметить как неприменимые.
+The input may be an idea draft in any form and at any level of detail. The list below checks completeness rather than requiring separate answers. Extract known answers from the draft, supplement them with verified repository evidence, and only then ask about remaining material gaps. Briefly mark inapplicable points as such.
 
-На основе исходного черновика сформировать рабочее описание идеи:
+Create a working description of the idea:
 
-- Какую проблему необходимо решить?
-- Кто сталкивается с проблемой?
-- В каком сценарии она возникает?
-- Какой результат ожидается?
-- Почему существующего поведения недостаточно?
-- Почему задачу целесообразно решать сейчас?
+- What problem needs to be solved?
+- Who experiences the problem?
+- In which scenario does it occur?
+- What result is expected?
+- Why is the existing behavior insufficient?
+- Why is it worthwhile to solve the problem now?
 
-Не требуется отдельно запрашивать ответ на каждый пункт, если он уже следует из черновика или подтвержден материалами проекта. Если формулировку можно понять несколькими существенно различающимися способами, описать варианты и уточнить только те различия, которые влияют на поведение, архитектуру или объем задачи.
+Do not request a separate answer when it already follows from the draft or project evidence. If the wording admits materially different interpretations, describe the alternatives and clarify only the differences that affect behavior, architecture, or scope.
 
-## 2. Исследование текущего состояния
+## 2. Investigating the current state
 
-Перед проектированием решения изучить существующую систему:
+Before designing a solution, investigate the existing system:
 
-- Прочитать корневой `AGENTS.md` и все вложенные `AGENTS.md`, применимые к потенциально затрагиваемым областям.
-- Найти относящиеся к идее страницы в `docs/src/` и определить, какие из них описывают действующий контракт или соглашение.
-- Найти текущую реализацию рассматриваемого поведения и похожие функции.
-- Найти связанные схемы, типы, validators, API endpoints, guards, services, repositories, таблицы, компоненты, stores, composables, utilities и тесты.
-- Проверить существующие UI-компоненты, helpers, constants, registries и extension points, чтобы не проектировать дублирующее решение.
-- Определить действующие зависимости, ограничения и направление потока данных.
-- При необходимости воспроизвести текущее поведение безопасным способом и сопоставить код, тесты и документацию.
+- Read the root `AGENTS.md` and every nested `AGENTS.md` applicable to potentially affected areas.
+- Find relevant pages under `docs/src/` and determine which ones define the current contract or convention.
+- Find the current implementation of the behavior and similar features.
+- Find related schemas, types, validators, API endpoints, guards, services, repositories, tables, components, stores, composables, utilities, and tests.
+- Check existing UI components, helpers, constants, registries, and extension points to avoid designing a duplicate solution.
+- Determine current dependencies, constraints, and data-flow direction.
+- When necessary, reproduce the existing behavior safely and compare code, tests, and documentation.
 
-Зафиксировать результаты исследования:
+Record the findings:
 
-- Как система работает сейчас?
-- Какие части уже пригодны для переиспользования?
-- Где находится источник истины для затрагиваемого контракта?
-- Есть ли расхождения между кодом, тестами и документацией?
-- Какие выводы являются фактами, а какие — предположениями?
+- How does the system work now?
+- Which parts are already suitable for reuse?
+- Where is the source of truth for the affected contract?
+- Are code, tests, and documentation inconsistent?
+- Which conclusions are facts and which are assumptions?
 
-## 3. Пользовательские сценарии
+## 3. User scenarios
 
-Описать основной сценарий от начала до наблюдаемого результата:
+Describe the primary scenario from its trigger to an observable result:
 
-- Что запускает сценарий?
-- Какие предварительные условия существуют?
-- Какие шаги выполняет пользователь или вызывающая система?
-- Какие состояния видит пользователь во время выполнения и как понимает, что система приняла действие и продолжает работу: нужен ли loading indicator, progress, текстовый статус или другая обратная связь, где она отображается и блокирует ли дальнейшее взаимодействие?
-- Что считается успешным результатом?
-- Какие данные или состояния изменяются после успеха?
-- Что происходит после обновления страницы, навигации, повторного входа или повторного запроса?
+- What starts the scenario?
+- What preconditions exist?
+- What steps does the user or calling system perform?
+- Which states does the user see while the operation runs, and how do they know the system accepted the action and is still working? Is a loading indicator, progress indicator, text status, or other feedback needed; where is it shown; and does it block further interaction?
+- What constitutes success?
+- Which data or state changes after success?
+- What happens after refresh, navigation, signing in again, or repeating the request?
 
-Использовать следующий перечень как набор направлений для поиска дополнительных сценариев, а не как исчерпывающий каталог. Рассмотреть применимые ситуации и добавить обнаруженные сценарии, если они влияют на контракт, данные, безопасность или пользовательский опыт. Не требуется перечислять все комбинации условий: приоритет отдается вероятным, критичным и дорого исправляемым случаям. Для неизвестных случаев определить безопасное поведение по умолчанию и зафиксировать остаточный риск.
+Use the following list as directions for discovering additional scenarios, not as an exhaustive catalog. Add scenarios that affect the contract, data, security, or user experience. Do not enumerate every combination: prioritize likely, critical, and expensive-to-fix cases. Define safe default behavior for unknown cases and record the residual risk.
 
-- пустое состояние;
-- загрузка и длительная операция;
-- некорректный ввод;
-- отсутствие данных или доступа;
-- ошибка сети, сервера или внешней зависимости;
-- повторное действие во время выполнения;
-- отмена или закрытие интерфейса;
-- частично выполненная операция;
-- устаревшие или одновременно изменяемые данные;
-- восстановление после ошибки;
-- необратимое или опасное действие;
-- взаимодействие с соседними функциями.
+- empty state;
+- loading and long-running operations;
+- invalid input;
+- missing data or access;
+- network, server, or external-dependency failure;
+- repeated action while an operation is running;
+- cancellation or closing the interface;
+- partially completed operation;
+- stale or concurrently modified data;
+- recovery after failure;
+- irreversible or dangerous action;
+- interaction with adjacent features.
 
-## 4. Развитие идеи
+## 4. Developing the idea
 
-После исследования текущего состояния и основных пользовательских сценариев найти возможные доработки и расширения, которые естественно дополняют исходную идею:
+After investigating the current state and primary scenarios, identify enhancements that naturally complement the original idea:
 
-- Какие связанные проблемы проявляются в основном или дополнительных сценариях?
-- Каких возможностей не хватает, чтобы функция была целостной и понятной пользователю?
-- Какие доработки заметно усиливают ценность идеи?
-- Можно ли упростить исходную идею без потери ее цели?
-- Какие связанные изменения выгодно выполнить вместе из-за общего контракта, данных или пользовательского сценария?
-- Какие предложения создают самостоятельную функцию и должны рассматриваться отдельно?
-- Не противоречат ли предложения концепции продукта, существующим контрактам или архитектуре?
-- Не становится ли объем и сложность идеи несоразмерным ожидаемой пользе?
+- Which related problems appear in the primary or additional scenarios?
+- Which capabilities are missing for the feature to feel complete and understandable?
+- Which improvements materially increase the idea's value?
+- Can the original idea be simplified without losing its purpose?
+- Which related changes are beneficial to implement together because they share a contract, data, or user scenario?
+- Which proposals form an independent feature and should be considered separately?
+- Do any proposals conflict with the product concept, existing contracts, or architecture?
+- Is the size and complexity becoming disproportionate to the expected value?
 
-Для каждого значимого предложения кратко описать ценность, связь с исходной проблемой, влияние на объем и основные trade-offs. Затем классифицировать предложение:
+For each meaningful proposal, briefly describe its value, connection to the original problem, effect on scope, and main trade-offs. Then classify it as:
 
-- необходимое — без него основной сценарий неполон, небезопасен или противоречив;
-- естественное — хорошо дополняет идею и дает заметную ценность;
-- опциональное — полезно, но может быть отложено без ущерба основному сценарию;
-- отдельное — связано с идеей, но имеет самостоятельный продуктовый контракт или реализацию;
-- избыточное — усложняет функцию без достаточной пользы.
+- required — the primary scenario would otherwise be incomplete, unsafe, or contradictory;
+- natural — it complements the idea well and provides meaningful value;
+- optional — useful, but safely deferrable;
+- separate — related to the idea but requiring its own product contract or implementation;
+- excessive — adds complexity without sufficient value.
 
-Перечень не является требованием добавить больше функционала. Его задача — обнаружить релевантные возможности до фиксации scope. Окончательное решение о включении каждого предложения принимается в разделе «Границы задачи».
+This step does not require adding more functionality. It discovers relevant opportunities before scope is fixed. Decide whether each proposal is included in the next section.
 
-## 5. Границы задачи
+## 5. Task boundaries
 
-Явно определить:
+Explicitly define:
 
-- Что входит в задачу?
-- Что не входит в задачу?
-- Что обязательно для первой версии?
-- Что можно отложить без нарушения основного сценария?
-- Какие соседние проблемы обнаружены, но должны решаться отдельно?
-- Какие существующие сценарии и контракты должны остаться без изменений?
-- Допустима ли обратная несовместимость и, если да, для каких потребителей?
+- What is in scope?
+- What is out of scope?
+- What is required for the first version?
+- What can be deferred without breaking the primary scenario?
+- Which adjacent problems were discovered but should be solved separately?
+- Which existing scenarios and contracts must remain unchanged?
+- Is backward incompatibility allowed, and for which consumers?
 
-Если полезно, разделить объем на минимальную версию, полную версию и возможные последующие расширения.
+When useful, distinguish a minimum version, a complete version, and possible later extensions.
 
-## 6. Продуктовый контракт
+## 6. Product contract
 
-Сформулировать правила функции независимо от деталей реализации:
+Define the feature rules independently of implementation details:
 
-- Кто может использовать функцию и при каких условиях?
-- Какие действия разрешены и запрещены?
-- Какие данные функция принимает и возвращает?
-- Какие данные обязательны во входных контрактах операций, какие могут не передаваться и что означает их отсутствие: значение по умолчанию, сохранение текущего значения или неподдерживаемое поле?
-- Какие свойства входят в стабильное представление сущности и в каких случаях их значение должно быть `null`? Свойство, применимое не ко всем сущностям одного типа, не должно условно исчезать.
-- Какие ограничения являются бизнес-правилами?
-- Что происходит с зависимыми сущностями и состояниями?
-- Какие ошибки пользователь может исправить?
-- Какие операции требуют подтверждения?
-- Возможны ли повтор, отмена, откат или частичный успех?
-- Должна ли операция быть идемпотентной?
-- Какие свойства поведения являются неизменяемыми инвариантами?
+- Who may use the feature and under which conditions?
+- Which actions are allowed and forbidden?
+- Which data does the feature accept and return?
+- Which data is required in operation input contracts, which may be omitted, and what does omission mean: use a default, preserve the current value, or reject an unsupported field?
+- Which properties belong to the stable entity representation, and when must their value be `null`? A property that applies to only some entities of one type must not disappear conditionally.
+- Which restrictions are business rules?
+- What happens to dependent entities and state?
+- Which errors can the user correct?
+- Which operations require confirmation?
+- Are retry, cancellation, rollback, or partial success possible?
+- Must the operation be idempotent?
+- Which behavioral properties are immutable invariants?
 
-Сформулировать критерии приемки через наблюдаемое поведение, не привязывая их без необходимости к внутреннему устройству реализации.
+Express acceptance criteria through observable behavior without unnecessarily coupling them to implementation details.
 
-## 7. Архитектурное влияние
+## 7. Architectural impact
 
-Проверять только применимые области, но явно отмечать исследованные области, которые не требуют изменений.
+Check only applicable areas, but explicitly record investigated areas that require no changes.
 
-### 7.1. Общие контракты
+### 7.1. Shared contracts
 
-Проверить перечисленные типовые области и найти другие общие контракты через usages, imports, registries и tests. Перечень задает начальную карту поиска и не является исчерпывающим.
+Check the typical areas below and discover other shared contracts through usages, imports, registries, and tests. The list is an initial search map, not an exhaustive catalog.
 
-- Zod schemas в `shared/schemas/`;
-- validators в `shared/validators/`;
-- общие types в `shared/types/`;
-- constants, defaults и helpers;
+- Zod schemas under `shared/schemas/`;
+- validators under `shared/validators/`;
+- shared types under `shared/types/`;
+- constants, defaults, and helpers;
 - endpoint path constants;
-- enums, tuples и проверки их синхронизации;
-- maps, registries и другие точки регистрации вариантов;
-- create, update, query и projection schemas;
-- schema refinements и другие cross-field invariants;
-- формы ответов в `shared/apiResponses/`;
-- serialization и преобразование внутренних данных в публичную форму;
-- общие error contracts;
-- стабильность форм объектов и отсутствие key flickering;
-- расположение типов между `app/types/`, `shared/types/` и `server/types/`;
-- порядок ключей сущностей и точный формат timestamps;
-- test helpers, fixtures и custom matchers, отражающие общий контракт;
-- frontend и backend consumers изменяемого контракта;
-- generated artifacts и их источники истины;
-- публичную поверхность затрагиваемых модулей без создания barrel files.
+- enums, tuples, and their synchronization checks;
+- maps, registries, and other variant registration points;
+- create, update, query, and projection schemas;
+- schema refinements and other cross-field invariants;
+- response shapes under `shared/apiResponses/`;
+- serialization and conversion from internal data to public representations;
+- shared error contracts;
+- stable object shapes and the absence of key flickering;
+- type placement across `app/types/`, `shared/types/`, and `server/types/`;
+- entity key order and exact timestamp format;
+- test helpers, fixtures, and custom matchers that represent the shared contract;
+- frontend and backend consumers of the changed contract;
+- generated artifacts and their sources of truth;
+- the public surface of affected modules without introducing barrel files.
 
-### 7.2. Backend и API
+### 7.2. Backend and API
 
-Проверить перечисленные типовые аспекты и найти дополнительные backend/API dependencies через route consumers, shared contracts, service and repository calls, tests и документацию. Перечень не является исчерпывающим.
+Check the typical concerns below and discover additional backend/API dependencies through route consumers, shared contracts, service and repository calls, tests, and documentation. The list is not exhaustive.
 
-- Нужен ли новый endpoint, изменение существующего или внутреннее изменение без нового публичного контракта?
-- Каковы method, route, params, query, body и response новой или изменяемой операции?
-- Как изменение проходит по цепочке `api → validators → guards → services → repositories → db`?
-- Не пропускает ли production-код обязательный слой и не создает ли обратную зависимость от нижнего слоя к верхнему?
-- Какие authentication, authorization, ownership и relationship checks необходимы?
-- В каком порядке выполняются validation и guards и какую информацию допустимо раскрывать через ошибки?
-- Где должна находиться бизнес-логика?
-- Какие services, repositories, guards, validators, adapters, registries и transaction callbacks потребуется создать или изменить?
-- Какие операции должны быть атомарными?
-- Где проходят transaction boundaries и как обрабатывается rollback?
-- Какие HTTP statuses и структуры ошибок возможны?
-- Какие ожидаемые repository/service failures требуют явного преобразования в HTTP errors, включая retryable database errors?
-- Как обеспечить стабильную форму ответа?
-- Нужны ли новые или измененные response types в `shared/apiResponses/` и их consumers?
-- Требуются ли идемпотентность, защита от повторов или обработка конкурентных изменений?
-- Нужны ли pagination, filtering, sorting, batching или частичный результат?
-- Какие OpenAPI metadata и examples потребуется обновить?
-- Какие родительские timestamps должны изменяться вместе с операцией?
-- Отличается ли рассматриваемый endpoint от production flow как изолированный development-only `.dev.ts` endpoint и применимы ли к нему отдельные ограничения?
-- Не дублируются ли validation, guards, error mapping или business logic в handler?
-- Какие API tests, service tests и редкие repository error tests соответствуют изменяемому поведению?
+- Is a new endpoint needed, should an existing one change, or is this an internal change without a new public contract?
+- What are the method, route, params, query, body, and response?
+- How does the change flow through `api → validators → guards → services → repositories → db`?
+- Does production code skip a required layer or create an upward dependency from a lower layer?
+- Which authentication, authorization, ownership, and relationship checks are required?
+- In what order do validation and guards run, and what information may errors reveal?
+- Where does the business logic belong?
+- Which services, repositories, guards, validators, adapters, registries, and transaction callbacks must be created or changed?
+- Which operations must be atomic, where are transaction boundaries, and how is rollback handled?
+- Which HTTP statuses and error shapes are possible?
+- Which expected repository or service failures require explicit mapping, including retryable database failures?
+- How is a stable response shape maintained?
+- Are new or changed response types and consumers required?
+- Are idempotency, duplicate prevention, or concurrent-change handling required?
+- Are pagination, filtering, sorting, batching, or partial results required?
+- Which OpenAPI metadata and examples must change?
+- Which parent timestamps must change with the operation?
+- Is this an isolated development-only `.dev.ts` endpoint with separate constraints?
+- Are validation, guards, error mapping, or business logic duplicated in the handler?
+- Which API, service, and exceptional repository-error tests correspond to the behavior?
 
-### 7.3. База данных и жизненный цикл данных
+### 7.3. Database and data lifecycle
 
-Если идея затрагивает хранимые данные, проверить перечисленные типовые аспекты и найти дополнительные зависимости через Drizzle schemas, relations, queries, migrations, ownership graphs и tests. Перечень не является исчерпывающим.
+When persisted data is affected, check the typical concerns below and discover additional dependencies through Drizzle schemas, relations, queries, migrations, ownership graphs, and tests. The list is not exhaustive.
 
-- Нужны ли новые таблицы, колонки, индексы, constraints или relations?
-- Какие primary keys, unique constraints, defaults, nullable rules и database-level invariants необходимы?
-- Соответствуют ли названия, типы колонок и порядок ключей правилам сущностей проекта?
-- Совместимы ли существующие данные с новой моделью?
-- Нужны ли migration, backfill или временная совместимость нескольких форматов?
-- Как migration будет создана, проверена и применена без ручного изменения generated artifacts?
-- Какое поведение при удалении должен явно иметь каждый foreign key?
-- Существует ли непрерывный cascade-путь для данных без самостоятельного жизненного цикла?
-- Что происходит при удалении workspace, пользователя или родительской сущности?
-- Какие связи требуют `RESTRICT`, `NO ACTION`, `SET NULL` или явной транзакционной логики вместо cascade?
-- Как ведут себя ordering links, cross-references и shared entities при удалении или перемещении данных?
-- Какие ownership и relationship invariants должны проверяться до записи и обеспечиваться базой данных?
-- Нужны ли новые query patterns или индексы для ожидаемых выборок, сортировки и фильтрации?
-- Не создают ли изменения N+1 queries, длительные transactions, locks или конкурентные аномалии?
-- Используются ли для timestamps общие типы, точность до миллисекунд, UTC и единый timestamp для одной операции?
-- Можно ли безопасно откатить изменение?
-- Не нарушаются ли атомарность и timestamp propagation?
-- Какие workspace-deletion, account-deletion, migration и API tests должны подтвердить полный жизненный цикл данных и сохранность данных других пользователей?
+- Are new tables, columns, indexes, constraints, or relations required?
+- Which primary keys, unique constraints, defaults, nullable rules, and database invariants are required?
+- Do column names, types, and key order follow project entity rules?
+- Is existing data compatible with the new model?
+- Are a migration, backfill, or temporary compatibility between formats required?
+- How will the migration be generated, reviewed, and applied without manually editing generated artifacts?
+- Which parent-deletion behavior must each foreign key explicitly choose?
+- Is there an unbroken cascade path for records without an independent lifecycle?
+- What happens when a workspace, user, or parent entity is deleted?
+- Which relations require `RESTRICT`, `NO ACTION`, `SET NULL`, or explicit transaction logic instead of cascade?
+- How do ordering links, cross-references, and shared entities behave during deletion or movement?
+- Which ownership and relationship invariants must be validated before writing and enforced by the database?
+- Are new query patterns or indexes needed for expected retrieval, sorting, or filtering?
+- Could the change introduce N+1 queries, long transactions, locks, or concurrency anomalies?
+- Do timestamps use the shared type, millisecond precision, UTC, and one timestamp per operation?
+- Can the change be rolled back safely?
+- Are atomicity and timestamp propagation preserved?
+- Which workspace-deletion, account-deletion, migration, and API tests must prove the full lifecycle while preserving other users' data?
 
 ### 7.4. Frontend
 
-Проверить перечисленные типовые аспекты и найти дополнительные frontend dependencies через routes, component usages, stores, composables, UI contracts, browser behavior и tests. Перечень не является исчерпывающим.
+Check the typical concerns below and discover additional frontend dependencies through routes, component usages, stores, composables, UI contracts, browser behavior, and tests. The list is not exhaustive.
 
-- Где проходит граница ответственности между page, feature component, UI component, store, composable и utility?
-- Где должно находиться состояние: в компоненте, composable или Pinia store?
-- Каков жизненный цикл состояния и нужно ли очищать session-owned state при logout или завершении сессии?
-- Есть ли риск утечки состояния между SSR requests или рассинхронизации hydration?
-- Требуется ли initial state получить при SSR, чтобы избежать flicker после hydration?
-- Какие существующие UI-компоненты и design tokens следует переиспользовать?
-- Нужен ли новый общий UI-компонент или поведение остается ответственностью feature component?
-- Какие props, models, emits, slots, exposed methods или provide/inject contracts изменяются?
-- Как выполняются запросы через `safeFetch` и обрабатываются обе ветки результата?
-- Кто отвечает за запрос, обновление state, пользовательскую обратную связь и восстановление после ошибки?
-- Нужен ли loading отдельного control или всего региона?
-- Как предотвращаются повторные запросы и навигации?
-- Нужны ли optimistic update, rollback, debounce, autosave или background refresh?
-- Как обновляются authoritative данные после mutation?
-- Какие empty, loading, success, validation, permission, not-found и error states отображаются?
-- Как обрабатываются session-ending `401`, остальные request errors и повторная попытка?
-- Какие routes, navigation flows, route params и authenticated/anonymous states затрагиваются?
-- Как устроены form validation, связь ошибок с полями и сохранение введенных данных после ошибки?
-- Как функция ведет себя на mobile, tablet и desktop?
-- Как она выглядит в light и dark color schemes?
-- Какие layout constraints, Teleport layers, stacking contexts или fullscreen states применимы?
-- Как учитываются reduced motion и пользовательская настройка animations?
-- Как обеспечиваются семантическая разметка, accessible names, keyboard interaction и focus management?
-- Как динамические состояния объявляются assistive technologies и куда перемещается focus после добавления, удаления, открытия или закрытия интерфейса?
-- Нужны ли browser APIs и существует ли для них SSR-safe и testable integration?
-- Нужен ли стабильный и privacy-safe `data-action-log` для ключевого действия?
-- Какие component README, Nuxt tests, standalone unit tests и Playwright scenarios должны измениться вместе с публичным или пользовательским поведением?
+- Where is the responsibility boundary between page, feature component, UI component, store, composable, and utility?
+- Where should state live, and what is its lifecycle?
+- Must session-owned state be reset on logout or session termination?
+- Is there a risk of state leaking between SSR requests or hydration mismatches?
+- Must initial state be loaded during SSR to prevent post-hydration flicker?
+- Which existing UI components and design tokens should be reused?
+- Is a new shared UI component justified, or does the behavior belong to the feature component?
+- Which props, models, emits, slots, exposed methods, or provide/inject contracts change?
+- How are requests made through `safeFetch`, and how are both result branches handled?
+- Who owns the request, state update, user feedback, and error recovery?
+- Does loading belong to one control or an entire region?
+- How are repeated requests and navigation prevented?
+- Are optimistic updates, rollback, debounce, autosave, or background refresh required?
+- How is authoritative state refreshed after mutation?
+- Which empty, loading, success, validation, permission, not-found, and error states are shown?
+- How are session-ending `401`, other request errors, and retries handled?
+- Which routes, navigation flows, route params, and authenticated or anonymous states are affected?
+- How do form validation, field-error association, and preservation of entered values work?
+- How does the feature behave on mobile, tablet, and desktop and in light and dark color schemes?
+- Which layout constraints, Teleport layers, stacking contexts, or fullscreen states apply?
+- How are reduced motion and the user's animation setting respected?
+- How are semantic markup, accessible names, keyboard interaction, and focus management provided?
+- How are dynamic states announced, and where does focus move after adding, deleting, opening, or closing UI?
+- Are browser APIs required, and is their integration SSR-safe and testable?
+- Is a stable, privacy-safe `data-action-log` needed for a key action?
+- Which component README, Nuxt tests, standalone unit tests, and Playwright scenarios must change with public or user-visible behavior?
 
-### 7.5. Локализация
+### 7.5. Localization
 
-Проверить перечисленные типовые аспекты и найти дополнительные localization dependencies через `nuxt.config.ts`, global messages, component-local messages, workspace-type registrations, usages и tests. Перечень не является исчерпывающим.
+Check the typical concerns below and discover additional localization dependencies through `nuxt.config.ts`, global messages, component-local messages, workspace-type registrations, usages, and tests. The list is not exhaustive.
 
-- Является ли строка глобальной или принадлежит конкретному компоненту либо workspace type?
-- Какие locale перечислены в `i18n.locales` в `nuxt.config.ts`?
-- Где должен находиться каждый набор сообщений?
-- Есть ли перевод для каждой поддерживаемой locale?
-- Нужны ли новые или измененные workspace type names и другие централизованно зарегистрированные переводы?
-- Корректны ли pluralization, interpolation, числа, даты, время и порядок частей предложения для всех locale?
-- Не собирается ли перевод из фрагментов, которые невозможно естественно переставить в другой locale?
-- Имеют ли сообщения достаточно контекста для точного перевода и не дублируют ли существующие ключи без необходимости?
-- Сохраняются ли смысл, тон, accessible name и текст ошибок во всех переводах?
-- Не используются ли локализованный или пользовательский текст в качестве технического идентификатора?
-- Какие locale completeness tests или registries должны быть обновлены?
+- Is a string global or owned by a component or workspace type?
+- Which locales are listed in `i18n.locales`?
+- Where should each message set live?
+- Does every supported locale have a translation?
+- Are new or changed workspace type names or other centrally registered translations required?
+- Are pluralization, interpolation, numbers, dates, time, and sentence-part order correct for every locale?
+- Is a sentence assembled from fragments that cannot be reordered naturally?
+- Do messages provide enough context for accurate translation and avoid unnecessary duplicate keys?
+- Are meaning, tone, accessible names, and error guidance preserved in every locale?
+- Is localized or user-provided text used as a technical identifier?
+- Which locale-completeness tests or registries must be updated?
 
-### 7.6. Безопасность, приватность и наблюдаемость
+### 7.6. Security, privacy, and observability
 
-Проверить перечисленные типовые аспекты и найти дополнительные trust boundaries, sensitive data flows и diagnostic consumers через endpoints, guards, schemas, logs, action logger, error handling и tests. Перечень не является исчерпывающим.
+Check the typical concerns below and discover other trust boundaries, sensitive-data flows, and diagnostic consumers through endpoints, guards, schemas, logs, action logging, error handling, and tests. The list is not exhaustive.
 
-- Может ли функция раскрыть существование или содержимое чужой сущности?
-- Проверяется ли доступ на сервере, а не только скрывается интерфейс?
-- Проверяются ли ownership и parent-child relationships для каждой вложенной сущности и каждого изменяемого ресурса?
-- Валидируются ли все данные, пришедшие от пользователя, route, query, внешней системы или сохраненного ранее недоверенного источника?
-- Может ли изменение расширить права пользователя, обойти business invariant или выполнить действие от имени другого пользователя?
-- Какие данные являются чувствительными и должны ли они вообще возвращаться клиенту, храниться или передаваться дальше?
-- Может ли пользовательский ввод попасть в logs, action-log targets или другой диагностический контекст?
-- Какие действия и ошибки должны быть наблюдаемыми для диагностики?
-- Не содержат ли telemetry и error reports IDs, credentials, input values или другой пользовательский контент?
-- Не раскрывают ли error messages, status differences или timings внутренние детали и существование защищенных данных?
-- Появляются ли новые abuse-сценарии, чрезмерно дорогие запросы или неограниченные операции?
-- Нужны ли ограничения размера, количества, частоты или продолжительности операции?
-- Возникают ли новые secrets, environment variables, external credentials или требования к их rotation и безопасному хранению?
-- Какие события достаточно важны для logs или action logging и как обеспечить стабильные semantic targets без пользовательских данных?
-- Можно ли по имеющейся диагностике отличить validation failure, access denial, ожидаемый infrastructure failure и внутреннюю ошибку?
-- Какие negative tests должны подтверждать запрет доступа, отсутствие утечки данных и безопасную обработку недоверенного ввода?
+- Can the feature reveal the existence or content of another user's entity?
+- Is access enforced on the server rather than merely hidden in the UI?
+- Are ownership and parent-child relationships checked for every nested entity and modified resource?
+- Is all data from users, routes, queries, external systems, or previously stored untrusted sources validated?
+- Can the change expand privileges, bypass a business invariant, or act on behalf of another user?
+- Which data is sensitive, and should it be returned, stored, or forwarded at all?
+- Can user input enter logs, action-log targets, or other diagnostic context?
+- Which actions and errors must be observable for diagnosis?
+- Do telemetry and error reports contain IDs, credentials, input values, or other user content?
+- Can error messages, status differences, or timing expose internal details or protected data existence?
+- Are new abuse scenarios, excessively expensive requests, or unbounded operations introduced?
+- Are size, count, frequency, or duration limits required?
+- Are new secrets, environment variables, external credentials, rotation, or secure-storage requirements introduced?
+- Which events deserve logs or action logging, and how are stable semantic targets kept free of user data?
+- Can diagnostics distinguish validation failure, access denial, expected infrastructure failure, and internal error?
+- Which negative tests prove access denial, absence of leaks, and safe handling of untrusted input?
 
-### 7.7. Производительность и надежность
+### 7.7. Performance and reliability
 
-Проверить перечисленные типовые аспекты и найти дополнительные bottlenecks и failure modes через data flow, query plans, request patterns, rendering, external dependencies, retries и tests. Перечень не является исчерпывающим.
+Check the typical concerns below and discover other bottlenecks and failure modes through data flow, query plans, request patterns, rendering, external dependencies, retries, and tests. The list is not exhaustive.
 
-- Изменяется ли количество запросов, объем ответа или стоимость database queries?
-- Нужны ли index, pagination, batching, debounce или caching?
-- Есть ли N+1 queries, повторная загрузка одинаковых данных или избыточная frontend reactivity/rendering?
-- Как изменение влияет на initial load, SSR, hydration, client bundle и объем передаваемых данных?
-- Каковы ожидаемый и предельный объем данных, частота операции и количество одновременных пользователей или запросов?
-- Возможны ли race conditions, deadlocks или lost updates?
-- Что произойдет при retry одной и той же операции?
-- Является ли retry безопасным и какие ошибки действительно должны повторяться?
-- Нужны ли timeout, cancellation, cleanup или ограничение времени жизни фоновой операции?
-- Есть ли внешняя зависимость или единая точка отказа?
-- Как функция ведет себя при частичной недоступности системы?
-- Что происходит после process restart, interrupted transaction, navigation или закрытия страницы?
-- Может ли система восстановить согласованное состояние после частичного сбоя без ручного исправления данных?
-- Нужны ли fallback, graceful degradation или возможность безопасно повторить действие?
-- Какие показатели, logs или пользовательские сигналы позволят обнаружить замедление и отказ?
-- Какие performance-sensitive или failure-recovery сценарии требуют отдельной проверки и в какой среде их можно достоверно воспроизвести?
+- Does the number of requests, response size, or database query cost change?
+- Are indexes, pagination, batching, debounce, or caching required?
+- Are there N+1 queries, repeated loading of identical data, or excessive frontend reactivity or rendering?
+- How does the change affect initial load, SSR, hydration, the client bundle, and transferred data size?
+- What are the expected and maximum data volumes, operation frequency, and concurrent users or requests?
+- Are race conditions, deadlocks, or lost updates possible?
+- What happens when the same operation is retried, and which errors are genuinely retryable?
+- Are timeout, cancellation, cleanup, or background-operation lifetime limits required?
+- Is there an external dependency or single point of failure?
+- How does the feature behave during partial system unavailability?
+- What happens after a process restart, interrupted transaction, navigation, or page close?
+- Can the system restore a consistent state after partial failure without manual data repair?
+- Are fallback, graceful degradation, or safe retry required?
+- Which metrics, logs, or user-visible signals reveal slowdown or failure?
+- Which performance-sensitive or failure-recovery scenarios require separate verification, and in which environment can they be reproduced reliably?
 
-## 8. Переиспользование и расширяемость
+## 8. Reuse and extensibility
 
-Определить:
+Determine:
 
-- Какое существующее решение можно переиспользовать без изменения его ответственности?
-- Что действительно является общим контрактом, а что относится только к новой функции?
-- Повторяется ли логика в нескольких местах настолько, чтобы требовать общей abstraction?
-- Нужен ли новый registry или extension point?
-- Какие будущие расширения уже подтверждены требованиями?
-- Какие расширения остаются гипотетическими?
-- Не делает ли универсализация публичный API сложнее самой функции?
-- Какие решения будет трудно изменить после выпуска?
+- Which existing solution can be reused without changing its responsibility?
+- What is genuinely a shared contract and what belongs only to the new feature?
+- Does logic repeat enough to justify a shared abstraction?
+- Is a new registry or extension point required?
+- Which future extensions are already confirmed by requirements?
+- Which extensions remain hypothetical?
+- Would generalization make the public API more complex than the feature itself?
+- Which decisions will be difficult to change after release?
 
-Планировать подтвержденную расширяемость, но не создавать абстракции только ради возможного будущего.
+Plan for confirmed extensibility, but do not create abstractions solely for a possible future.
 
-## 9. Альтернативы и целесообразность
+## 9. Alternatives and viability
 
-Рассмотреть применимые варианты:
+Consider applicable options:
 
-- не изменять систему;
-- изменить процесс или документацию без нового функционала;
-- минимально расширить существующее поведение;
-- создать отдельную функцию;
-- изменить общий контракт;
-- временное решение;
-- полноценное долгосрочное решение.
+- make no system change;
+- change the process or documentation without adding functionality;
+- minimally extend existing behavior;
+- create a separate feature;
+- change a shared contract;
+- implement a temporary solution;
+- implement a complete long-term solution.
 
-Сравнить варианты по следующим критериям:
+Compare the options by:
 
-- пользовательская ценность;
-- соответствие исходной проблеме;
-- сложность реализации и сопровождения;
-- влияние на архитектуру и публичные контракты;
-- переиспользование существующего кода;
-- риски для данных, безопасности и UX;
-- обратная совместимость;
-- тестируемость;
-- стоимость последующего изменения.
+- user value;
+- fit to the original problem;
+- implementation and maintenance complexity;
+- impact on architecture and public contracts;
+- reuse of existing code;
+- risks to data, security, and UX;
+- backward compatibility;
+- testability;
+- cost of later change.
 
-Зафиксировать выбранный вариант и причины отказа от значимых альтернатив.
+Record the selected option and why meaningful alternatives were rejected.
 
-## 10. Риски и блокеры
+## 10. Risks and blockers
 
-Для каждого риска указать его причину, вероятность, последствия и способ снижения. Разделять риски по категориям:
+For every risk, record its cause, likelihood, consequences, and mitigation. Distinguish categories:
 
-- продуктовые — неоднозначное, конфликтующее или слишком сложное поведение;
-- архитектурные — нарушение границ слоев, import cycles или неверная ответственность модулей;
-- данные — потеря, повреждение, orphan records или несовместимая migration;
-- конкурентность и транзакции;
-- безопасность и приватность;
-- производительность и надежность;
-- UX и доступность;
+- product — ambiguous, conflicting, or overly complex behavior;
+- architecture — layer-boundary violations, import cycles, or incorrect module responsibility;
+- data — loss, corruption, orphan records, or incompatible migration;
+- concurrency and transactions;
+- security and privacy;
+- performance and reliability;
+- UX and accessibility;
 - localization;
-- тестируемость;
-- документация и сопровождение;
-- зависимости от другой незавершенной работы или внешних систем.
+- testability;
+- documentation and maintenance;
+- dependencies on unfinished work or external systems.
 
-Блокеры фиксировать отдельно от рисков. Для каждого блокера описать, какое решение, данные или предварительная работа необходимы для продолжения.
+Record blockers separately. For each blocker, state which decision, data, or prerequisite work is required to continue.
 
-## 11. Предварительная стратегия тестирования
+## 11. Preliminary testing strategy
 
-До детального плана определить, на каком уровне должно проверяться поведение:
+Before detailed planning, determine the appropriate verification level:
 
-- unit — schemas, validators, services, pure logic, utilities, stores и composables без rendering;
-- Nuxt — components, pages, Nuxt integration, events, loading, keyboard interaction и focus;
-- API — endpoint contracts, validation, authentication, ownership, errors, timestamps и transactional effects;
-- Playwright — полный пользовательский сценарий, browser navigation, реальный layout, responsive и visual behavior;
-- deletion tests — workspace-owned или user-owned data и сохранность данных других пользователей.
+- unit — schemas, validators, services, pure logic, utilities, stores, and composables without rendering;
+- Nuxt — components, pages, Nuxt integration, events, loading, keyboard interaction, and focus;
+- API — endpoint contracts, validation, authentication, ownership, errors, timestamps, and transaction effects;
+- Playwright — complete user scenarios, browser navigation, real layout, responsive behavior, and visual behavior;
+- deletion tests — workspace-owned or user-owned data and preservation of other users' data.
 
-Отдельно выделить критические пользовательские сценарии — сценарии, отказ которых блокирует основную ценность функции, приводит к потере или повреждению данных, нарушает безопасность или права доступа, ломает ключевой путь пользователя, затрагивает необратимое действие либо оставляет систему в невосстановимом состоянии.
+Identify critical user scenarios separately: scenarios whose failure blocks the feature's primary value, loses or corrupts data, violates security or access rights, breaks a key user path, affects an irreversible action, or leaves the system unrecoverable.
 
-Для каждого критического сценария определить минимальный достаточный набор уровней проверки. Критические сквозные сценарии, зависящие от совместной работы интерфейса, навигации и backend, проверять через Playwright. Критические инварианты данных, безопасности и API дополнительно или преимущественно проверять на наиболее достоверном нижнем уровне. Playwright не должен быть единственным доказательством корректности внутреннего состояния, которое надежнее проверить через API, database assertions, Nuxt или unit tests.
+For each critical scenario, choose the minimum sufficient set of verification levels. Test critical end-to-end scenarios that depend on UI, navigation, and backend integration through Playwright. Verify critical data, security, and API invariants additionally or primarily at the most reliable lower level. Playwright must not be the only evidence for internal state that API, database assertions, Nuxt, or unit tests can verify more reliably.
 
-Проверить:
+Check:
 
-- Какие существующие тесты уже описывают затрагиваемый контракт?
-- Какие тесты должны быть изменены?
-- Какие новые observable behaviors требуют новых тестов?
-- Какие пользовательские сценарии являются критическими и какой ущерб вызовет их отказ?
-- Какие критические сценарии необходимо проверить полностью через Playwright?
-- Какие инварианты внутри критического сценария надежнее проверить через API, Nuxt или unit tests?
-- Не подтверждает ли Playwright только успешный интерфейс, оставляя важное состояние данных или правило доступа непроверенным?
-- Нужен ли regression test для исправляемого дефекта?
-- Есть ли поведение, которое невозможно достоверно проверить в выбранной среде?
+- Which existing tests already describe the affected contract?
+- Which tests must change?
+- Which new observable behaviors require new tests?
+- Which user scenarios are critical, and what damage would their failure cause?
+- Which critical scenarios require full Playwright coverage?
+- Which invariants inside a critical scenario are more reliably verified through API, Nuxt, or unit tests?
+- Does Playwright confirm only a successful UI while leaving important data state or access rules unverified?
+- Is a regression test required for a defect?
+- Is any behavior impossible to verify reliably in the selected environment?
 
-Не составлять исчерпывающий перечень низкоуровневых test cases до утверждения контракта, но зафиксировать основные acceptance scenarios и требуемые уровни проверки.
+Do not enumerate every low-level test case before the contract is approved, but record the primary acceptance scenarios and required verification levels.
 
-## 12. Влияние на документацию и инструменты
+## 12. Documentation and tooling impact
 
-Проверить необходимость обновления:
+Check whether the following require updates:
 
-- применимых `AGENTS.md`, если изменяется соглашение или ответственность области;
-- существующих страниц `docs/src/`, если меняется описанное поведение, архитектура или публичный контракт;
-- entity, frontend или developer guide страниц, если появляется новая долговечная концепция;
-- `readme.md` UI-компонента при изменении его public API или user-visible behavior;
-- `docs/src/projectStructure/_.md` и корневого `AGENTS.md` при изменении верхнеуровневой структуры или ответственности директории;
-- `.vscode` snippets при изменении связанных CSS tokens, utilities или breakpoints;
-- `.env.example` при добавлении, переименовании или удалении environment variables;
-- generators и generated artifacts, если источник истины генерирует производные файлы;
-- documentation navigation, если добавляются новые страницы.
+- applicable `AGENTS.md` files when a convention or area responsibility changes;
+- existing `docs/src/` pages when documented behavior, architecture, or a public contract changes;
+- entity, frontend, or developer-guide pages when a durable concept is introduced;
+- a UI component's `readme.md` when its public API or user-visible behavior changes;
+- `docs/src/projectStructure/_.md` and root `AGENTS.md` when top-level structure or directory responsibility changes;
+- `.vscode` snippets when related CSS tokens, utilities, or breakpoints change;
+- `.env.example` when environment variables are added, renamed, or removed;
+- generators and generated artifacts when a source of truth produces derived files;
+- documentation navigation when pages are added.
 
-Если документация не требует изменений, зафиксировать это с краткой причиной. Не документировать случайные implementation details, которые не являются долговечным руководством или контрактом.
+If documentation does not need to change, record that with a brief reason. Do not document incidental implementation details that are not durable guidance or contracts.
 
-## 13. Карта затрагиваемых областей
+## 13. Affected-area map
 
-Распределить исследованные области и файлы по категориям:
+Group investigated areas and files into the following categories.
 
-### Точно затрагиваются
+### Definitely affected
 
-Для каждой области указать:
+For each area, state:
 
-- текущую ответственность;
-- требуемое изменение;
-- зависимых потребителей;
-- связанные тесты;
-- связанную документацию;
-- применимый `AGENTS.md`.
+- current responsibility;
+- required change;
+- dependent consumers;
+- related tests;
+- related documentation;
+- applicable `AGENTS.md`.
 
-### Вероятно затрагиваются
+### Possibly affected
 
-Указать, какое открытое решение определит необходимость изменения.
+State which open decision determines whether the area changes.
 
-### Исследованы, но изменения не требуются
+### Investigated, no change required
 
-Кратко зафиксировать причину, чтобы эта область не проверялась повторно без новых оснований.
+Briefly record why, so the area is not reinvestigated without new evidence.
 
-Если требуется добавить, удалить, переместить или переименовать файл, указать это явно. Не включать файл только потому, что он находится рядом с изменяемой областью.
+Explicitly state when a file must be added, deleted, moved, or renamed. Do not include a file merely because it is adjacent to an affected area.
 
-### Предварительная структура файлов
+### Preliminary file structure
 
-На основе подтвержденной архитектуры составить предварительное дерево новых и существенно изменяемых файлов. Для каждого файла указать:
+From the confirmed architecture, create a preliminary tree of new and materially changed files. For every file, state:
 
-- будет ли он создан, изменен, перемещен или удален;
-- его ответственность и назначение;
-- какое содержимое или публичный контракт в нем предполагается;
-- зачем он нужен и какую часть идеи реализует;
-- от каких файлов или слоев он зависит и кто будет зависеть от него;
-- какие тесты и документация ему соответствуют.
+- whether it will be created, changed, moved, or deleted;
+- its responsibility and purpose;
+- its expected content or public contract;
+- why it is needed and which part of the idea it implements;
+- which files or layers it depends on and which depend on it;
+- corresponding tests and documentation.
 
-Структура должна помогать проверить полноту и корректность разделения ответственности до составления пошагового плана. Она остается предварительной: не следует придумывать файлы без подтвержденной необходимости или фиксировать внутренние детали, которые еще зависят от открытых решений.
+The structure should help verify completeness and separation of responsibilities before a step-by-step plan is written. It remains preliminary: do not invent files without confirmed need or fix internal details that still depend on open decisions.
 
-## 14. Решения и открытые вопросы
+## 14. Decisions and open questions
 
-Вести отдельные списки:
+Maintain separate lists.
 
-### Установленные факты
+### Established facts
 
-Подтвержденное поведение и ограничения существующей системы со ссылками на источники в репозитории.
+Confirmed behavior and constraints of the existing system, with repository sources.
 
-### Принятые решения
+### Accepted decisions
 
-Решения пользователя или команды и причины их принятия.
+User or team decisions and the reasons for them.
 
-### Рекомендации
+### Recommendations
 
-Предложения, которые еще не утверждены, вместе с аргументами и trade-offs.
+Unapproved proposals with their rationale and trade-offs.
 
-### Предположения
+### Assumptions
 
-Временные допущения, использованные для продвижения исследования. Каждое существенное предположение должно быть подтверждено или превращено в открытый вопрос до составления плана.
+Temporary assumptions used to continue the investigation. Confirm every material assumption or turn it into an open question before planning.
 
-### Открытые вопросы
+### Open questions
 
-Вопросы, влияющие на поведение, архитектуру, объем, сроки или риски. Для каждого вопроса желательно указать рекомендуемый ответ по умолчанию и последствия вариантов.
+Questions that affect behavior, architecture, scope, timing, or risk. Where possible, include a recommended default and the consequences of each option.
 
-### Отложенные решения
+### Deferred decisions
 
-Вопросы, которые сознательно не входят в текущую задачу или могут быть безопасно решены во время планирования либо реализации.
+Questions intentionally outside the current task or safe to resolve during planning or implementation.
 
-## 15. Итоговый документ идеи
+## 15. Final idea document
 
-Результат этапа должен содержать:
+The result of this stage should contain:
 
-1. Краткое описание идеи.
-2. Проблему, пользователей и ценность.
-3. Текущее поведение.
-4. Желаемое поведение.
-5. Основные и ошибочные пользовательские сценарии.
-6. Предложенные доработки и результат их оценки.
-7. Scope, non-goals и сохраненные существующие контракты.
-8. Продуктовые правила и acceptance criteria.
-9. Архитектурное влияние.
-10. Переиспользование и расширяемость.
-11. Рассмотренные альтернативы и выбранный подход.
-12. Риски, способы их снижения и блокеры.
-13. Предварительную стратегию тестирования.
-14. Влияние на документацию и инструменты.
-15. Карту затрагиваемых областей и файлов.
-16. Предварительную структуру файлов с назначением и предполагаемым содержимым.
-17. Принятые решения, предположения и открытые вопросы.
-18. Вывод о готовности к составлению плана.
+1. A concise idea summary.
+2. The problem, users, and value.
+3. Current behavior.
+4. Desired behavior.
+5. Primary and failure user scenarios.
+6. Proposed enhancements and their evaluation.
+7. Scope, non-goals, and preserved existing contracts.
+8. Product rules and acceptance criteria.
+9. Architectural impact.
+10. Reuse and extensibility.
+11. Considered alternatives and the selected approach.
+12. Risks, mitigations, and blockers.
+13. Preliminary testing strategy.
+14. Documentation and tooling impact.
+15. A map of affected areas and files.
+16. A preliminary file structure with purposes and expected contents.
+17. Accepted decisions, assumptions, and open questions.
+18. A conclusion about readiness for planning.
 
-Форма итогового документа может адаптироваться к масштабу задачи. Неприменимые разделы можно кратко отметить как неприменимые вместо искусственного наполнения.
+Adapt the form to the task size. Briefly mark inapplicable sections instead of filling them artificially.
 
-## 16. Критерии готовности к планированию
+## 16. Readiness criteria for planning
 
-Идея готова к переносу в `plan.md`, если:
+The idea is ready to move to `plan.md` when:
 
-- проблема, пользователь и ожидаемая ценность понятны;
-- текущее и желаемое поведение исследованы и описаны;
-- релевантные доработки предложены, оценены и распределены между текущей задачей, будущими задачами и отклоненными вариантами;
-- scope, non-goals и совместимость определены;
-- основные сценарии и ошибки не противоречат друг другу;
-- acceptance criteria проверяемы;
-- выбран подход и рассмотрены значимые альтернативы;
-- затрагиваемые слои, контракты, данные, тесты и документация определены с достаточной уверенностью;
-- подготовлена предварительная структура файлов и понятна ответственность каждого нового или существенно изменяемого файла;
-- риски и блокеры известны;
-- нет открытых вопросов, которые способны существенно изменить контракт или архитектуру;
-- существенные предположения подтверждены либо явно приняты ответственным за решение;
-- следующий этап может составить последовательный план без повторного проектирования идеи.
+- the problem, user, and expected value are clear;
+- current and desired behavior have been investigated and described;
+- relevant enhancements have been proposed, evaluated, and assigned to the current task, future tasks, or rejected options;
+- scope, non-goals, and compatibility are defined;
+- primary scenarios and failure behavior do not contradict one another;
+- acceptance criteria are verifiable;
+- an approach is selected and meaningful alternatives were considered;
+- affected layers, contracts, data, tests, and documentation are known with sufficient confidence;
+- a preliminary file structure exists and every new or materially changed file has a clear responsibility;
+- risks and blockers are known;
+- no open question can materially change the contract or architecture;
+- material assumptions are confirmed or explicitly accepted by the decision owner;
+- the next stage can produce a sequential plan without redesigning the idea.
 
-Если критерии не выполнены, итог этапа должен явно перечислять, чего не хватает и кто или что может предоставить необходимую информацию.
+If these criteria are not met, the stage result must explicitly state what is missing and who or what can provide it.
