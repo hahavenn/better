@@ -329,7 +329,36 @@ Before implementation, check:
 
 ## 12. Executing the plan
 
-### 12.1. Preparation
+### 12.1. Creating the task working record
+
+Before the first implementation change, create `/plan.md` at the repository root and transfer the approved implementation plan into it. The workflow page you are reading defines the durable planning method; root `/plan.md` is the local working record for one concrete task and is ignored by Git by default.
+
+At minimum, root `/plan.md` should contain:
+
+- the task title, goal, and desired observable result;
+- the approved product contract, scope, and non-goals needed during implementation;
+- accepted architectural decisions and implementation constraints;
+- numbered implementation steps with their dependencies, completion conditions, and verification methods;
+- the file map, including each file's purpose and expected change;
+- the testing and documentation plan;
+- known risks, blockers, checkpoints, and recovery conditions;
+- sections for findings, plan deviations, command results, and the final implementation summary.
+
+Use the file as the source of truth for execution state:
+
+- update step statuses as work progresses;
+- record newly discovered dependencies, risks, and missing work immediately;
+- record decisions and their rationale rather than leaving them only in chat history;
+- record failed checks, their causes, and the resulting corrective work;
+- record exact verification commands and outcomes;
+- keep the actual file map and later steps synchronized with approved plan changes;
+- preserve unresolved review findings until they are fixed or explicitly accepted.
+
+Chat updates may summarize progress, but they do not replace the working record. Do not store secrets, credentials, personal data, or unnecessary user content in `/plan.md`.
+
+If `/plan.md` already exists, verify that it belongs to the current task before changing it. Do not overwrite another active task's record. Keep the file while any required work remains, including implementation, review, remediation, focused or explicitly requested full verification, documentation, migration work, generated artifacts, and explicitly requested final actions. A review decision of “Ready” is necessary but does not by itself authorize deletion. Transfer every durable decision, convention, limitation, and follow-up item to the appropriate project documentation or tracker, then delete root `/plan.md` only as the final cleanup step after every task-completion criterion is satisfied. Do not retain completed task plans as an undocumented archive in the repository root.
+
+### 12.2. Preparation
 
 Before the first change:
 
@@ -340,7 +369,7 @@ Before the first change:
 - verify required local services and commands;
 - record any initial state needed for comparison or rollback.
 
-### 12.2. Executing a step
+### 12.3. Executing a step
 
 For every step:
 
@@ -355,7 +384,7 @@ For every step:
 
 Make related changes to one file as one coherent edit. Never overwrite or revert another person's changes, even when they are unrelated to the task.
 
-### 12.3. Intermediate verification
+### 12.4. Intermediate verification
 
 After a logical slice, verify:
 
@@ -366,7 +395,7 @@ After a logical slice, verify:
 - focused tests pass;
 - later steps need no adjustment beyond implementation details.
 
-### 12.4. Parallel work
+### 12.5. Parallel work
 
 Run only independent steps with non-overlapping files, contracts, and migration state in parallel. Define owners, fixed shared contracts, prohibited file overlap, integration order, and post-integration checks first.
 
@@ -460,4 +489,4 @@ The implementation is ready for [`review.md`](./review.md) when:
 - remaining limitations and follow-up tasks are explicit;
 - a factual implementation summary is available.
 
-Readiness for review does not mean automatic task completion. The next stage confirms conformance to the idea, implementation completeness, test sufficiency, and documentation accuracy.
+Readiness for review does not mean automatic task completion. The next stage confirms conformance to the idea, implementation completeness, test sufficiency, and documentation accuracy. Root `/plan.md` remains present after review as long as any required remediation, verification, documentation, migration, generated output, or explicitly requested final action remains.

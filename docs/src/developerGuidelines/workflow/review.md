@@ -30,12 +30,15 @@ Before review, collect:
 - scope, non-goals, and acceptance criteria;
 - critical user scenarios;
 - the approved and actually updated plan;
+- the current root `/plan.md` working record with progress, findings, deviations, and verification results;
 - the implementation summary;
 - the reported files created, changed, moved, or deleted;
 - migration, generated-artifact, and registration information;
 - results of tests and checks already run;
 - reported deviations, constraints, residual risks, and follow-up tasks;
 - applicable `AGENTS.md` files and documentation pages.
+
+Use root `/plan.md` to reconstruct what actually happened during implementation, but verify its claims against the diff, code, tests, and documentation. Missing or stale working-record entries are review findings when they prevent reliable traceability; the record itself is not proof that a change is correct.
 
 Determine the actual change boundaries:
 
@@ -432,6 +435,8 @@ When no findings exist, state that explicitly while still listing checks and lim
 - documentation is current;
 - residual risks are explicit, accepted, and do not prevent use of the feature.
 
+This decision is necessary but does not by itself authorize deletion of root `/plan.md`. Keep the working file until all required remediation, verification, documentation, migration, generated output, and explicitly requested final actions are complete. Delete it only during the final task-completion cleanup described below.
+
 ### Changes required
 
 - blocking or significant findings exist;
@@ -466,6 +471,8 @@ A task may be declared complete when:
 - no blocking or significant findings remain;
 - unrun full suites are stated honestly and not presented as passed;
 - residual risks, limitations, and follow-up tasks are explicit;
+- every other completion criterion and explicitly requested final action has been satisfied;
+- every durable item from root `/plan.md` has been transferred to its permanent destination;
 - the final report lets another participant understand exactly what was checked and how.
 
-Task completion does not authorize `git commit`, `git push`, deployment, or another external action unless requested separately.
+After all criteria above are satisfied and no required work remains, delete root `/plan.md` as the final cleanup action. Only then may the task be declared fully complete. Task completion does not authorize `git commit`, `git push`, deployment, or another external action unless requested separately.

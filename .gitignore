@@ -28,6 +28,8 @@ tests/tsconfig.tsbuildinfo
 test-results
 playwright-report
 
+/plan.md
+
 *.db
 !docs/src/**/*.db
 
