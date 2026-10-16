@@ -4,6 +4,7 @@ import { computed, nextTick, shallowRef } from "vue";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
 
 const activeWorkspace = shallowRef<Workspace | null>(null);
@@ -18,6 +19,28 @@ const trackMock = vi.fn(async (operation: () => Promise<unknown>) =>
   operation(),
 );
 const updateMock = vi.fn();
+const { formatTimestampMock } = vi.hoisted(() => ({
+  formatTimestampMock: vi.fn(
+    (
+      timestamp: string,
+    ): {
+      date: string;
+      relative: string;
+      time: string;
+    } =>
+      timestamp === "2026-10-15T13:34:00.000Z"
+        ? {
+            date: "10/15/2026",
+            relative: "yesterday",
+            time: "04:34 PM",
+          }
+        : {
+            date: "09/15/2026",
+            relative: "a month ago",
+            time: "12:20 PM",
+          },
+  ),
+}));
 
 vi.mock("~/stores/workspaces/index.ts", () => ({
   default: () => ({
@@ -49,6 +72,10 @@ vi.mock("~/composables/useToast.ts", () => ({
   default: () => ({
     show: showToastMock,
   }),
+}));
+
+vi.mock("~/utils/date/formatTimestamp.ts", () => ({
+  default: formatTimestampMock,
 }));
 
 vi.mock("~/components/workspaces/content/_.ts", () => ({
@@ -85,6 +112,8 @@ type Workspace = {
   baseSettings: {
     pinned: boolean;
   };
+  createdAt: string;
+  updatedAt: string;
 };
 
 function createWorkspace(): Workspace {
@@ -96,6 +125,8 @@ function createWorkspace(): Workspace {
     baseSettings: {
       pinned: false,
     },
+    createdAt: "2026-09-15T09:20:00.000Z",
+    updatedAt: "2026-10-15T13:34:00.000Z",
   };
 }
 
@@ -120,6 +151,7 @@ describe("ActiveWorkspace", () => {
       ok: true,
     });
     showToastMock.mockReset();
+    formatTimestampMock.mockClear();
     trackMock.mockClear();
     updateMock.mockReset().mockResolvedValue({
       data: undefined,
@@ -144,6 +176,46 @@ describe("ActiveWorkspace", () => {
     );
     expect(wrapper.find('[data-testid="workspace-controls"]').exists()).toBe(
       true,
+    );
+  });
+
+  it("renders creation and modification metadata at the end of the dropdown", async () => {
+    const wrapper = await mountSuspended(ActiveWorkspace);
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    const typeSpecificOptions = wrapper.get('[data-testid="workspace-more"]');
+    const timestamps = wrapper.get(".workspace_timestamps");
+    const timestampRows = timestamps.findAll("p");
+    const dividers = wrapper.findAllComponents(UiDivider);
+
+    expect(timestampRows.map((row) => row.get("strong").text())).toEqual([
+      "Last modified:",
+      "Created:",
+    ]);
+    expect(timestampRows.map((row) => row.get("span").text())).toEqual([
+      "10/15/2026 at 04:34 PM (yesterday)",
+      "09/15/2026 at 12:20 PM (a month ago)",
+    ]);
+    expect(timestampRows.every((row) => row.find("br").exists())).toBe(true);
+    expect(dividers).toHaveLength(3);
+    expect(typeSpecificOptions.element.nextElementSibling).toBe(
+      dividers.at(-1)?.element,
+    );
+    expect(timestamps.element.previousElementSibling).toBe(
+      dividers.at(-1)?.element,
+    );
+    expect(timestamps.find("button, input").exists()).toBe(false);
+    expect(formatTimestampMock).toHaveBeenCalledWith(
+      activeWorkspace.value?.updatedAt,
+      expect.objectContaining({
+        locale: "en",
+        relativeLabels: {
+          monthAgo: "a month ago",
+          today: "today",
+          yearAgo: "a year ago",
+          yesterday: "yesterday",
+        },
+      }),
     );
   });
 

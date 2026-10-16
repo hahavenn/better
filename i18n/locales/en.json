@@ -267,6 +267,19 @@
     "delete_success": "Workspace deleted",
     "duplicate_success": "Workspace duplicated",
 
+    "timestamps": {
+      "created_label": "Created:",
+      "updated_label": "Last modified:",
+      "value": "{date} at {time} ({relative})",
+      "value_without_relative": "{date} at {time}",
+      "relative": {
+        "month_ago": "a month ago",
+        "today": "today",
+        "year_ago": "a year ago",
+        "yesterday": "yesterday"
+      }
+    },
+
     "entities": {
       "name": "name",
       "description": "description"

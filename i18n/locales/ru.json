@@ -267,6 +267,19 @@
     "delete_success": "Рабочее пространство удалено",
     "duplicate_success": "Рабочее пространство продублировано",
 
+    "timestamps": {
+      "created_label": "Дата создания:",
+      "updated_label": "Последнее изменение:",
+      "value": "{date} в {time} ({relative})",
+      "value_without_relative": "{date} в {time}",
+      "relative": {
+        "month_ago": "месяц назад",
+        "today": "сегодня",
+        "year_ago": "год назад",
+        "yesterday": "вчера"
+      }
+    },
+
     "entities": {
       "name": "названия",
       "description": "описания"

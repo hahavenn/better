@@ -122,6 +122,23 @@
           <UiDivider :thickness="'--s-1'" />
 
           <component :is="moreComponent" />
+
+          <template v-if="workspaceTimestamps">
+            <UiDivider :thickness="'--s-1'" />
+
+            <div class="workspace_timestamps">
+              <p class="text_small">
+                <strong>{{ $t("workspaces.timestamps.updated_label") }}</strong>
+                <br>
+                <span>{{ workspaceTimestamps.updatedAt }}</span>
+              </p>
+              <p class="text_small">
+                <strong>{{ $t("workspaces.timestamps.created_label") }}</strong>
+                <br>
+                <span>{{ workspaceTimestamps.createdAt }}</span>
+              </p>
+            </div>
+          </template>
         </UiDropdown>
 
         <UiButton
@@ -194,6 +211,8 @@ import {
   workspaceTabId,
 } from "~/constants/workspaces/domIds.js";
 
+import formatTimestamp from "~/utils/date/formatTimestamp.ts";
+
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
@@ -216,8 +235,44 @@ const workspacesStore = useWorkspacesStore();
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
 const { isDesktop } = useBreakpoints();
-const { t } = useI18n();
+const { locale, t } = useI18n();
 const toast = useToast();
+
+/**
+ * Format a workspace timestamp as a localized metadata value.
+ *
+ * @param timestamp - Workspace ISO timestamp
+ * @return Localized date/time and relative age
+ */
+function __formatWorkspaceTimestamp(timestamp: string): string {
+  const formatted = formatTimestamp(timestamp, {
+    locale: locale.value,
+    relativeLabels: {
+      monthAgo: t("workspaces.timestamps.relative.month_ago"),
+      today: t("workspaces.timestamps.relative.today"),
+      yearAgo: t("workspaces.timestamps.relative.year_ago"),
+      yesterday: t("workspaces.timestamps.relative.yesterday"),
+    },
+  });
+  const messageKey = formatted.relative
+    ? "workspaces.timestamps.value"
+    : "workspaces.timestamps.value_without_relative";
+
+  return t(messageKey, {
+    date: formatted.date,
+    relative: formatted.relative ?? "",
+    time: formatted.time,
+  });
+}
+
+const workspaceTimestamps = computed(() =>
+  activeWorkspace.value
+    ? {
+        createdAt: __formatWorkspaceTimestamp(activeWorkspace.value.createdAt),
+        updatedAt: __formatWorkspaceTimestamp(activeWorkspace.value.updatedAt),
+      }
+    : null,
+);
 
 const contentComponent = computed(() =>
   activeWorkspace.value
@@ -635,6 +690,19 @@ async function onDeleteConfirm() {
     color: var(--plt-neutral-text-default);
     overflow-wrap: break-word;
     cursor: text;
+  }
+
+  .workspace_timestamps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+
+    padding: var(--s-3);
+    color: var(--plt-neutral-text-default);
+
+    p {
+      overflow-wrap: break-word;
+    }
   }
 }
 </style>
