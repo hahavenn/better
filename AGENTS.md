@@ -51,9 +51,21 @@ When changing behavior, architecture, public contracts or development convention
 
 ## Task Workflow
 
+### Starting a new task
+
+When a new request or idea implies file changes, do not begin implementation and do not create `/plan.md` immediately.
+
+First, perform only enough read-only investigation to understand the request. Then ask the developer, in the current conversation language, whether to proceed directly with implementation or to form and agree on the idea first.
+
+Until the developer explicitly chooses an option, do not modify files, run mutating commands, create `/plan.md`, prepare an implementation plan, or begin implementation.
+
+- Choosing direct implementation authorizes creating the required `/plan.md` working record and executing the task without a separate idea-approval round.
+- Choosing idea formation starts the idea workflow. Do not prepare an implementation plan or modify project files until the idea is approved.
+- If the developer already explicitly requests immediate implementation or refers to an approved plan, do not ask again.
+
 The canonical task workflow lives in [`docs/src/developerGuidelines/workflow/`](docs/src/developerGuidelines/workflow/_.md) and applies to both developers and AI agents:
 
-- When forming or evaluating a feature or other material change, follow [`idea.md`](docs/src/developerGuidelines/workflow/idea.md) before creating the implementation plan.
+- When the developer chooses idea formation, follow [`idea.md`](docs/src/developerGuidelines/workflow/idea.md) before creating the implementation plan.
 - When preparing and executing an approved implementation plan, follow [`plan.md`](docs/src/developerGuidelines/workflow/plan.md). Before implementation begins, create the task's local working record at the repository root as `/plan.md`; keep decisions, progress, findings, deviations and verification results there instead of relying on scattered chat messages. Keep it until every required part of the task is complete, including implementation, remediation, verification, documentation and any explicitly requested final actions. Never delete `/plan.md` automatically, including after task completion; delete it only when the developer removes it or explicitly instructs the agent to do so.
 - Before declaring an implementation complete, follow [`review.md`](docs/src/developerGuidelines/workflow/review.md).
 - Scale the depth of each stage to the task's complexity and risk. The checklists are completeness guides rather than questionnaires that require asking every item separately.
