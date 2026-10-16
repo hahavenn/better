@@ -5,7 +5,7 @@
       rel="noopener noreferrer"
       target="_blank"
       :aria-label="$t('documentation.go_to')"
-      :icon="{ icon: 'link' }"
+      :icon="{ icon: 'open_in_tab' }"
       :no-background="true"
       :no-border="true"
       :title="$t('documentation.go_to')"
