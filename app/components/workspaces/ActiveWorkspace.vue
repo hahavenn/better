@@ -98,6 +98,23 @@
             </span>
           </UiButton>
 
+          <UiLinkButton
+            data-action-log="workspace.documentation.open"
+            rel="noopener noreferrer"
+            target="_blank"
+            :aria-label="$t('documentation.workspace_go_to')"
+            :content-align="'left'"
+            :icon="{ icon: 'open_in_tab' }"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            :title="$t('documentation.workspace_go_to')"
+            :to="workspaceDocumentationLink"
+            @click="moreDropdownRef?.toggle()"
+          >
+            <span>{{ $t("documentation._") }}</span>
+          </UiLinkButton>
+
           <UiDivider :thickness="'--s-1'" />
 
           <UiCheckbox
@@ -206,6 +223,7 @@ import {
 
 import type { WorkspaceDataToUpdate } from "~~/shared/types/workspaces/core.js";
 
+import LINKS from "~/constants/app/links.ts";
 import {
   WORKSPACE_PANEL_ID,
   workspaceTabId,
@@ -225,6 +243,7 @@ import __workspaceControlsComponentMap from "./controls/_.ts";
 import __workspaceMoreComponentMap from "./more/_.ts";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
@@ -272,6 +291,12 @@ const workspaceTimestamps = computed(() =>
         updatedAt: __formatWorkspaceTimestamp(activeWorkspace.value.updatedAt),
       }
     : null,
+);
+
+const workspaceDocumentationLink = computed(() =>
+  activeWorkspace.value
+    ? `${LINKS.DOCUMENTATION}entities/workspaces/${activeWorkspace.value.type}/forUsers.html`
+    : LINKS.DOCUMENTATION,
 );
 
 const contentComponent = computed(() =>

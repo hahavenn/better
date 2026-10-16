@@ -6,6 +6,7 @@ import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const activeWorkspace = shallowRef<Workspace | null>(null);
 const isDesktop = shallowRef(true);
@@ -217,6 +218,32 @@ describe("ActiveWorkspace", () => {
         },
       }),
     );
+  });
+
+  it("links to the active workspace type documentation in a new tab", async () => {
+    const wrapper = await mountSuspended(ActiveWorkspace);
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    const documentationLink = wrapper.get(
+      '[data-action-log="workspace.documentation.open"]',
+    );
+
+    expect(documentationLink.attributes("href")).toBe(
+      "http://localhost:3000/docs/entities/workspaces/notes/forUsers.html",
+    );
+    expect(documentationLink.attributes("rel")).toBe("noopener noreferrer");
+    expect(documentationLink.attributes("target")).toBe("_blank");
+    expect(documentationLink.attributes("aria-label")).toBe(
+      "Open documentation for this workspace type",
+    );
+    expect(documentationLink.text()).toContain("Documentation");
+    expect(documentationLink.findComponent(UiIcon).props("icon")).toBe(
+      "open_in_tab",
+    );
+
+    await documentationLink.trigger("click");
+
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
   });
 
   it("toggles fullscreen from the keyboard and cleans it on unmount", async () => {

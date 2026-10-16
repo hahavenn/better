@@ -160,7 +160,7 @@
           :to="LINKS.DOCUMENTATION"
           @click="closeMobileMenu"
         >
-          <UiIcon icon="link" />
+          <UiIcon icon="open_in_tab" />
           <span>{{ $t("documentation._") }}</span>
         </NuxtLink>
 

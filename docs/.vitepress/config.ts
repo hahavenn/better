@@ -1,4 +1,6 @@
+import { dirname, resolve } from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 import type { DefaultTheme, UserConfig } from "vitepress";
 
 import docsDeveloperGuidelines, {
@@ -7,6 +9,13 @@ import docsDeveloperGuidelines, {
 import docsEntities from "../src/entities/_";
 import docsScripts from "../src/scripts/_";
 import docsTesting from "../src/testing/_";
+
+const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const VITE_ALLOWED_DIRECTORIES = [
+  resolve(PROJECT_ROOT, "docs"),
+  resolve(PROJECT_ROOT, "node_modules"),
+  resolve(PROJECT_ROOT, "tests/playwright/screenshots"),
+];
 
 const APP_BASE_URL = (
   process.env["BASE_URL"] ?? "http://localhost:3000"
@@ -142,6 +151,9 @@ const config: UserConfig<DefaultTheme.Config> = {
 
   vite: {
     server: {
+      fs: {
+        allow: VITE_ALLOWED_DIRECTORIES,
+      },
       hmr: {
         clientPort: 3001,
       },

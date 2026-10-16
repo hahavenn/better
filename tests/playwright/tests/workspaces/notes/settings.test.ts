@@ -45,6 +45,13 @@ test("persists notes settings and keeps drag mode session-only", async ({
   };
 
   await openWorkspaceMenu();
+  // Child creation updates the workspace timestamp to the current server
+  // time; keep the visual baseline deterministic without changing behavior.
+  await page.locator(".workspace_timestamps span").evaluateAll((elements) => {
+    for (const element of elements) {
+      element.textContent = "04/26/2026 at 06:49 PM (5 months ago)";
+    }
+  });
   await capture(page, "settings-dropdown.png");
 
   await page

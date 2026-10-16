@@ -228,6 +228,10 @@ Add Playwright coverage for primary end-to-end behavior, responsive interactions
 
 Create `docs/src/entities/workspaces/<type>/_.md` with the type overview, persistence model, settings, values, lifecycle behavior, and links to source files. Add separate child-entity and frontend pages when they carry durable contracts worth documenting. Register the pages in [`docs/src/entities/_.ts`](https://github.com/hahavenn/better/blob/main/docs/src/entities/_.ts).
 
+Every workspace type must also provide an English user guide at `docs/src/entities/workspaces/<type>/forUsers.md` and register it as `For users` inside that type's sidebar group. The common workspace actions menu builds the link from the type identifier, so this exact camelCase file name and location are a stable cross-type contract: the built page must be available at `/docs/entities/workspaces/<type>/forUsers.html`.
+
+Write the guide around the type's real user journeys rather than copying a rigid heading template. Provide a quick-reference map for common goals, then explain the type's purpose and mental model, the primary workflow from an empty workspace to a useful result, all user-visible actions and settings, how changes are saved, persistence and destructive behavior that can surprise a user, relevant desktop/mobile and keyboard differences, at least one practical example, and troubleshooting for likely points of confusion. Include current screenshots for the main interface and any interaction whose placement or visual state is important; annotate the surrounding prose so users can map visible control groups to their responsibilities. Use stable Playwright snapshots as the reviewed source when they already represent the documented state. Import selected snapshot files from `tests/playwright/screenshots/` in the page's `<script setup>` block and render them with bound image sources so Vite processes the same files in development and production; do not create documentation-only copies of those snapshots. Identify behavior that is desktop-only or session-only explicitly. Omit sections that do not apply instead of filling them with boilerplate.
+
 Update existing architecture, entity, or developer documentation when the new type changes a public contract or convention. Do not duplicate this implementation checklist elsewhere; link to this guide instead.
 
 ## 13. Verification
@@ -238,7 +242,7 @@ During implementation, run only the focused tests for files being changed. After
 2. Verify every complete registry and every optional capability registration against the contract decided in section 1.
 3. Verify every local locale file contains every locale from `nuxt.config.ts`.
 4. Verify full, create, update, duplicate, and deletion representations keep stable keys and preserve transaction boundaries.
-5. Verify documentation and navigation match the implementation.
+5. Verify technical and user documentation, sidebar navigation, and the exact `/docs/entities/workspaces/<type>/forUsers.html` route match the implementation.
 6. Run the complete `test:unit`, `test:nuxt`, `test:api`, and `test:playwright` suites only when the developer explicitly requests them.
 
 ## 14. Final checklist
@@ -257,7 +261,7 @@ During implementation, run only the focused tests for files being changed. After
 - [ ] Every type-owned component string is local and translated into every supported locale.
 - [ ] Key user actions have stable, privacy-safe `data-action-log` targets.
 - [ ] Helpers and unit, API, Nuxt, and Playwright tests cover the implemented behavior at the correct layer.
-- [ ] The type overview, child-entity pages, frontend documentation, and sidebar navigation are present.
+- [ ] The type overview, child-entity pages, frontend documentation, English `forUsers.md` guide with examples and screenshots, and sidebar navigation are present; `/docs/entities/workspaces/<type>/forUsers.html` builds successfully.
 - [ ] Focused tests and `npm run biome` pass.
 
 ## 15. Reference implementation

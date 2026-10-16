@@ -34,6 +34,10 @@ const docsEntities: DefaultTheme.SidebarItem[] = [
         collapsed: true,
         items: [
           {
+            link: `/${WORKSPACES_PREFIX}/notes/forUsers.md`,
+            text: "For users",
+          },
+          {
             link: `/${WORKSPACES_PREFIX}/notes/frontend.md`,
             text: "Frontend",
           },

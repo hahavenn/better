@@ -16,7 +16,8 @@
 
   "documentation": {
     "_": "Documentation",
-    "go_to": "Go to documentation"
+    "go_to": "Go to documentation",
+    "workspace_go_to": "Open documentation for this workspace type"
   },
 
   "auth": {

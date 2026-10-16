@@ -207,7 +207,7 @@ describe("app", () => {
     expect(mobileDocumentationLink.attributes("target")).toBe("_blank");
     expect(mobileDocumentationLink.text()).toContain("Documentation");
     expect(mobileDocumentationLink.findComponent(UiIcon).props("icon")).toBe(
-      "link",
+      "open_in_tab",
     );
 
     isDesktop.value = true;
@@ -226,7 +226,7 @@ describe("app", () => {
     );
     expect(desktopDocumentationLink.attributes("target")).toBe("_blank");
     expect(desktopDocumentationLink.findComponent(UiIcon).props("icon")).toBe(
-      "link",
+      "open_in_tab",
     );
   });
 
