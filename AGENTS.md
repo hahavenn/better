@@ -106,10 +106,11 @@ Markdown prose is written as one logical line per paragraph or list item. Do not
 
 ### User action logging
 
-- Every new key user action must expose a stable semantic `data-action-log="<entity>.<action>"` attribute on its feature-level interactive element. Do not add semantic action targets inside generic UI primitives.
+- Every new key user action must expose a stable semantic `<entity>.<action>` target. Put `data-action-log` on the feature-level interactive element when one concrete DOM click represents the action; use `betterActionLogger.add(target)` in the feature handler when the important result has no suitable single click path, such as a keyboard-capable select result. Do not add feature semantics inside generic UI primitives.
+- Do not log every dropdown opening. Log it only when opening the menu, mode, or hidden-action panel is diagnostically meaningful. For ordinary selects, filters, sorting, and settings, log an accepted change instead of opening the list. Never put a target on a dropdown/select container that also contains options or other actions.
 - Action targets never depend on localized labels, user-entered text, entity names, DOM structure or CSS classes.
 - Never put user IDs, entity IDs, usernames, input values or other user content in action-log targets or context. The global logger adds the current route, workspace type and serialized workspace settings automatically.
-- Do not import logger code into a feature component solely to supply context. Use the programmatic logger only for an important action that has no suitable DOM click to mark.
+- Do not import logger code into a feature component solely to supply context. For a programmatic result, call the existing global logger after no-op/pending/invalid guards and before navigation or another contextual state change; do not also mark option clicks for the same action.
 
 ### JSDoc
 

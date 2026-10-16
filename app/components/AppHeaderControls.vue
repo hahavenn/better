@@ -23,9 +23,9 @@
         <template #trigger="{ open, panelId, toggle }">
           <UiButton
             aria-haspopup="true"
-            data-action-log="errorReport.open"
             :aria-controls="panelId"
             :aria-expanded="open"
+            :data-action-log="open ? undefined : 'errorReport.open'"
             :icon="{ icon: 'bug_report' }"
             :no-background="true"
             :no-border="true"
@@ -219,10 +219,10 @@
             isCurrentLocale(option) ? undefined : 'language.change'
           "
           :disabled="isSwitchingLocale"
+          :is-active="isCurrentLocale(option)"
           :is-loading="switchingLocaleCode === option.id"
           :no-background="true"
           :no-border="true"
-          :is-active="isCurrentLocale(option)"
           :size="'--s-13'"
           v-bind="getLocaleOptionButtonIconProps(option)"
           @click="selectLocale(option, 'mobile')"

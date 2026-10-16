@@ -1,6 +1,5 @@
 <template>
   <UiSelect
-    data-action-log="workspace.open"
     style="padding: var(--s-2) var(--s-4); width: 100%;"
     v-if="isMobile"
     v-model="activeWorkspaceModel"
@@ -253,9 +252,11 @@ async function onKeydown(event: KeyboardEvent) {
   }
 
   const nextWorkspace = workspaceList[nextIndex];
-  if (!nextWorkspace) {
+  if (!nextWorkspace || nextWorkspace.id === activeWorkspaceStore.activeId) {
     return;
   }
+
+  globalThis.betterActionLogger?.add("workspace.open");
 
   activeWorkspaceStore.setActive(nextWorkspace.id);
   document.getElementById(workspaceTabId(nextWorkspace.id))?.focus();
@@ -385,6 +386,8 @@ watch(activeWorkspaceModel, (a) => {
   if (!a || a.id === activeWorkspace.value?.id) {
     return;
   }
+
+  globalThis.betterActionLogger?.add("workspace.open");
 
   activeWorkspaceStore.setActive(a.id);
 });

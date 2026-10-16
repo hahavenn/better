@@ -183,7 +183,7 @@ Do not independently handle authenticated `401` responses in feature components 
 
 Use semantic HTML, keyboard-operable controls, accessible names, linked form errors, and explicit focus restoration after dynamic deletion where needed. Reuse the existing dialogs and UI primitives.
 
-Every new key user action exposes a stable `data-action-log="<entity>.<action>"` on the feature-level interactive element. Do not put action targets in generic UI primitives or include IDs, names, labels, input values, or other user content. The logger already adds route, active workspace type, base settings, and type settings.
+Every new key user action exposes a stable `<entity>.<action>` target. Put `data-action-log` on the concrete feature-level interactive element when one DOM click represents the action; use the documented programmatic result path when no suitable single click exists. Do not put action targets in generic UI primitives or multi-action containers, and do not include IDs, names, labels, input values, or other user content. The logger already adds route, active workspace type, base settings, and type settings. See the [action logger guide](./frontend/actionLogger.md) for dropdown and select rules.
 
 ## 10. Add localization
 
@@ -259,7 +259,7 @@ During implementation, run only the focused tests for files being changed. After
 - [ ] Child endpoints include validation, guards, ownership checks, OpenAPI metadata, and response contracts.
 - [ ] Applicable content, controls, more-options, settings, stores, and narrowing composables are registered.
 - [ ] Every type-owned component string is local and translated into every supported locale.
-- [ ] Key user actions have stable, privacy-safe `data-action-log` targets.
+- [ ] Key user actions have stable, privacy-safe targets through the appropriate feature-level DOM attribute or documented programmatic result path.
 - [ ] Helpers and unit, API, Nuxt, and Playwright tests cover the implemented behavior at the correct layer.
 - [ ] The type overview, child-entity pages, frontend documentation, English `forUsers.md` guide with examples and screenshots, and sidebar navigation are present; `/docs/entities/workspaces/<type>/forUsers.html` builds successfully.
 - [ ] Focused tests and `npm run biome` pass.

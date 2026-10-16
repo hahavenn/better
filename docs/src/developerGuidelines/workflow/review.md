@@ -216,7 +216,7 @@ Verify observable behavior and module responsibilities:
 - Are all actions keyboard-operable?
 - Is focus managed after opening, closing, creating, and deleting dynamic content?
 - Are loading, validation errors, and dynamic results announced to assistive technologies?
-- Do key actions have stable, privacy-safe `data-action-log` targets at feature level?
+- Do key actions have stable, privacy-safe targets through a concrete feature-level `data-action-log` attribute or the documented programmatic result path when no suitable single DOM click exists?
 
 Do not consider browser-only behavior verified by a happy-dom test or by reading CSS without an appropriate browser test.
 

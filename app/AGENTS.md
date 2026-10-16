@@ -55,11 +55,13 @@ When adding, removing, renaming or changing a shared CSS token, utility class or
 
 ## User action logger
 
-- Key feature actions opt in through a stable `data-action-log="<entity>.<action>"` attribute. A single document capture listener performs delegated collection; do not add per-component logger handlers.
-- Put the attribute on the feature-level consumer, never inside a generic UI component such as `UiButton` or `UiCheckbox`, because only the feature knows the semantic action.
+- Key feature actions use a stable `<entity>.<action>` target. When one concrete DOM click represents the action, put `data-action-log` on the feature-level consumer; a single document capture listener performs delegated collection, so do not add per-component click listeners for logging.
+- Put DOM attributes on the concrete feature-level interactive element, never inside a generic UI component such as `UiButton` or `UiCheckbox`, because only the feature knows the semantic action. Never put a target on a dropdown/select container that contains several actions.
+- Do not log every dropdown opening. Log the concrete trigger only when opening a specific entity menu, the global mobile menu, a separate mode, or an important hidden-action panel is itself diagnostically meaningful. If opening and closing without choosing anything produces no meaningful event, do not log the opening.
+- For an ordinary `UiSelect`, filter, sort control, or setting, log the accepted result instead of list opening. Because keyboard selection may not create a click on an option, a feature handler may call `globalThis.betterActionLogger?.add(target)` after current-value, pending, and validity guards and before navigation or another contextual change. Do not also mark option clicks for that result.
 - Targets use stable technical names such as `workspace.delete` or `noteValue.complete.toggle`; they do not contain localized text, entity names, IDs, DOM selectors or user-entered content.
 - Components do not import logger utilities merely to provide context. The logger centrally adds the current route, active workspace type, serialized base settings and serialized type-specific settings.
-- User IDs, entity IDs, usernames, field values and other user content must never be added to action logs. Programmatic logging is reserved for important actions with no suitable DOM click and still accepts only a target.
+- User IDs, entity IDs, usernames, field values and other user content must never be added to action logs. Programmatic logging is reserved for important results with no suitable single DOM click and still accepts only a target.
 - See `docs/src/developerGuidelines/frontend/actionLogger.md` for enablement, storage lifetime, the fixed event contract and report submission behavior.
 
 ## Components

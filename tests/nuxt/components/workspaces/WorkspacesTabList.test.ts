@@ -1,5 +1,5 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, reactive, shallowRef } from "vue";
 
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
@@ -14,6 +14,8 @@ const setActiveMock = vi.fn();
 const updateMock = vi.fn();
 const fetchMock = vi.fn();
 const fetchFullMock = vi.fn();
+const loggerAddMock = vi.fn();
+const previousActionLogger = globalThis.betterActionLogger;
 
 const activeStore = reactive({
   activeId: null as string | null,
@@ -126,6 +128,14 @@ describe("WorkspacesTabList", () => {
     ];
     activeWorkspace.value = first;
     activeStore.activeId = first.id;
+    loggerAddMock.mockReset();
+    globalThis.betterActionLogger = {
+      add: loggerAddMock,
+      disable: vi.fn(),
+      enable: vi.fn(),
+      getActions: () => [],
+      isEnabled: () => false,
+    };
     setActiveMock.mockReset();
     updateMock.mockReset().mockResolvedValue({
       data: undefined,
@@ -139,6 +149,14 @@ describe("WorkspacesTabList", () => {
       data: {},
       ok: true,
     });
+  });
+
+  afterEach(() => {
+    if (previousActionLogger) {
+      globalThis.betterActionLogger = previousActionLogger;
+    } else {
+      Reflect.deleteProperty(globalThis, "betterActionLogger");
+    }
   });
 
   it("renders ordered desktop tabs with a divider between groups", async () => {
@@ -187,6 +205,8 @@ describe("WorkspacesTabList", () => {
     });
 
     expect(setActiveMock).toHaveBeenCalledWith("second");
+    expect(loggerAddMock).toHaveBeenCalledOnce();
+    expect(loggerAddMock).toHaveBeenCalledWith("workspace.open");
     expect(document.activeElement).toBe(
       wrapper.findAll('[role="tab"]')[2]?.element,
     );
@@ -230,8 +250,44 @@ describe("WorkspacesTabList", () => {
       id: "first",
       name: "First",
     });
+    expect(select.attributes("data-action-log")).toBeUndefined();
     expect(select.attributes("style")).toContain("max-width: 320px");
     expect(wrapper.find('[role="tablist"]').exists()).toBe(false);
+  });
+
+  it("logs only a real mobile workspace selection", async () => {
+    isMobile.value = true;
+    const wrapper = await mountSuspended(WorkspacesTabList, {
+      props: {
+        mobileMaxWidth: undefined,
+      },
+    });
+    const select = wrapper.getComponent(UiSelect);
+    const currentOption = select.props("modelValue");
+    const secondOption = select
+      .props("options")
+      .find((option) => option.id === "second");
+
+    select.vm.$emit("update:modelValue", currentOption);
+    await wrapper.vm.$nextTick();
+
+    expect(loggerAddMock).not.toHaveBeenCalled();
+    expect(setActiveMock).not.toHaveBeenCalled();
+
+    select.vm.$emit("update:modelValue", secondOption);
+    await wrapper.vm.$nextTick();
+
+    expect(loggerAddMock).toHaveBeenCalledOnce();
+    expect(loggerAddMock).toHaveBeenCalledWith("workspace.open");
+    expect(setActiveMock).toHaveBeenCalledWith("second");
+
+    loggerAddMock.mockClear();
+    setActiveMock.mockClear();
+    activeWorkspace.value = regularWorkspaces.value[1] ?? null;
+    await wrapper.vm.$nextTick();
+
+    expect(loggerAddMock).not.toHaveBeenCalled();
+    expect(setActiveMock).not.toHaveBeenCalled();
   });
 
   it("focuses the active desktop tab through its exposed API", async () => {

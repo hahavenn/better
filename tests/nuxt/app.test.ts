@@ -569,9 +569,21 @@ describe("app", () => {
 
     expect(wrapper.get(".desktop_controls").text()).toContain("tester");
 
-    await wrapper
-      .get('.desktop_controls [data-action-log="errorReport.open"]')
-      .trigger("click");
+    const reportTrigger = wrapper.get(
+      '.desktop_controls [data-action-log="errorReport.open"]',
+    );
+
+    await reportTrigger.trigger("click");
+
+    expect(reportTrigger.attributes("data-action-log")).toBeUndefined();
+
+    await reportTrigger.trigger("click");
+
+    expect(reportTrigger.attributes("data-action-log")).toBe(
+      "errorReport.open",
+    );
+
+    await reportTrigger.trigger("click");
 
     expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(true);
     expect(wrapper.find('[data-action-log="auth.logout"]').exists()).toBe(

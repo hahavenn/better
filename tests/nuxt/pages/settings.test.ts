@@ -1,5 +1,5 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import PATHS from "~/constants/app/paths";
 import SETTINGS_SECTIONS from "~/constants/settings/sections";
@@ -18,6 +18,9 @@ const { navigateToMock, route } = vi.hoisted(() => ({
   },
 }));
 
+const loggerAddMock = vi.fn();
+const previousActionLogger = globalThis.betterActionLogger;
+
 mockNuxtImport("navigateTo", () => navigateToMock);
 mockNuxtImport("useLocalePath", () => () => (path: string) => `/en${path}`);
 mockNuxtImport("useRoute", () => () => route);
@@ -25,7 +28,23 @@ mockNuxtImport("useRoute", () => () => route);
 describe("settings page", () => {
   beforeEach(() => {
     navigateToMock.mockReset().mockResolvedValue(undefined);
+    loggerAddMock.mockReset();
+    globalThis.betterActionLogger = {
+      add: loggerAddMock,
+      disable: vi.fn(),
+      enable: vi.fn(),
+      getActions: () => [],
+      isEnabled: () => false,
+    };
     route.path = "/en/settings/account";
+  });
+
+  afterEach(() => {
+    if (previousActionLogger) {
+      globalThis.betterActionLogger = previousActionLogger;
+    } else {
+      Reflect.deleteProperty(globalThis, "betterActionLogger");
+    }
   });
 
   it("renders all sections and marks the current one in both navigations", async () => {
@@ -119,10 +138,13 @@ describe("settings page", () => {
     expect(navigateToMock).toHaveBeenCalledWith(
       `/en${PATHS.SETTINGS.APPLICATION}`,
     );
+    expect(loggerAddMock).toHaveBeenCalledOnce();
+    expect(loggerAddMock).toHaveBeenCalledWith("settings.section.select");
     expect(select.props("disabled")).toBe(true);
 
     select.vm.$emit("selected", application);
     expect(navigateToMock).toHaveBeenCalledTimes(1);
+    expect(loggerAddMock).toHaveBeenCalledOnce();
 
     resolveNavigation?.();
     await vi.waitFor(() => expect(select.props("disabled")).toBe(false));
@@ -142,5 +164,6 @@ describe("settings page", () => {
     await wrapper.vm.$nextTick();
 
     expect(navigateToMock).not.toHaveBeenCalled();
+    expect(loggerAddMock).not.toHaveBeenCalled();
   });
 });

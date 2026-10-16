@@ -4,7 +4,6 @@
       <h1 class="a11y_visible">{{ $t("settings._") }}</h1>
 
       <UiSelect
-        data-action-log="settings.section.select"
         :disabled="isNavigating"
         :label="$t('settings.navigation')"
         :model-value="activeMobileOption"
@@ -139,6 +138,8 @@ async function selectSection(option: UiSelectOption) {
   if (!section || isActive(section) || isNavigating.value) {
     return;
   }
+
+  globalThis.betterActionLogger?.add("settings.section.select");
 
   isNavigating.value = true;
 
