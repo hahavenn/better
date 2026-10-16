@@ -435,7 +435,7 @@ When no findings exist, state that explicitly while still listing checks and lim
 - documentation is current;
 - residual risks are explicit, accepted, and do not prevent use of the feature.
 
-This decision is necessary but does not by itself authorize deletion of root `/plan.md`. Keep the working file until all required remediation, verification, documentation, migration, generated output, and explicitly requested final actions are complete. Delete it only during the final task-completion cleanup described below.
+This decision does not authorize deletion of root `/plan.md`. Keep the working file after review and task completion unless the developer removes it or explicitly instructs the agent to delete it.
 
 ### Changes required
 
@@ -475,4 +475,4 @@ A task may be declared complete when:
 - every durable item from root `/plan.md` has been transferred to its permanent destination;
 - the final report lets another participant understand exactly what was checked and how.
 
-After all criteria above are satisfied and no required work remains, delete root `/plan.md` as the final cleanup action. Only then may the task be declared fully complete. Task completion does not authorize `git commit`, `git push`, deployment, or another external action unless requested separately.
+After all criteria above are satisfied and no required work remains, the task may be declared fully complete while root `/plan.md` remains in place. Never delete the file automatically; deletion requires the developer to remove it or give an explicit instruction. Task completion does not authorize `git commit`, `git push`, deployment, or another external action unless requested separately.

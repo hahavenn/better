@@ -356,7 +356,7 @@ Use the file as the source of truth for execution state:
 
 Chat updates may summarize progress, but they do not replace the working record. Do not store secrets, credentials, personal data, or unnecessary user content in `/plan.md`.
 
-If `/plan.md` already exists, verify that it belongs to the current task before changing it. Do not overwrite another active task's record. Keep the file while any required work remains, including implementation, review, remediation, focused or explicitly requested full verification, documentation, migration work, generated artifacts, and explicitly requested final actions. A review decision of “Ready” is necessary but does not by itself authorize deletion. Transfer every durable decision, convention, limitation, and follow-up item to the appropriate project documentation or tracker, then delete root `/plan.md` only as the final cleanup step after every task-completion criterion is satisfied. Do not retain completed task plans as an undocumented archive in the repository root.
+If `/plan.md` already exists, verify that it belongs to the current task before changing it. Do not overwrite another active task's record. Keep the file while any required work remains, including implementation, review, remediation, focused or explicitly requested full verification, documentation, migration work, generated artifacts, and explicitly requested final actions. Transfer every durable decision, convention, limitation, and follow-up item to the appropriate project documentation or tracker when required, but do not delete root `/plan.md` automatically when the task or review is complete. Delete it only when the developer removes it or explicitly instructs the agent to do so.
 
 ### 12.2. Preparation
 
@@ -489,4 +489,4 @@ The implementation is ready for [`review.md`](./review.md) when:
 - remaining limitations and follow-up tasks are explicit;
 - a factual implementation summary is available.
 
-Readiness for review does not mean automatic task completion. The next stage confirms conformance to the idea, implementation completeness, test sufficiency, and documentation accuracy. Root `/plan.md` remains present after review as long as any required remediation, verification, documentation, migration, generated output, or explicitly requested final action remains.
+Readiness for review does not mean automatic task completion. The next stage confirms conformance to the idea, implementation completeness, test sufficiency, and documentation accuracy. Root `/plan.md` remains present throughout review and after completion unless the developer removes it or explicitly requests its deletion.
