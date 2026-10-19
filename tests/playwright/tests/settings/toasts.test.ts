@@ -13,7 +13,7 @@ test("does not show success toasts after they are disabled", async ({
   const { Cookie, page, user } = authenticated;
   await WorkspacesHelper.create(
     [
-      WorkspacesHelper.createBaseData(user.id, {
+      WorkspacesHelper.notes.createBaseData(user.id, {
         name: "Toast settings workspace",
       }),
     ],

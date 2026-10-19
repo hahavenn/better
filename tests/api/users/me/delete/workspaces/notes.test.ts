@@ -16,7 +16,7 @@ describe(`${USERS_ENDPOINTS.ME.DELETE} (notes workspaces)`, () => {
       username: ApiHelper.generate(),
     };
     const registered = await UsersHelper.register(credentials);
-    const workspaceId = await WorkspacesHelper.createOne(
+    const workspaceId = await WorkspacesHelper.notes.createOne(
       registered.Cookie,
       registered.user.id,
     );
@@ -37,7 +37,7 @@ describe(`${USERS_ENDPOINTS.ME.DELETE} (notes workspaces)`, () => {
       username: ApiHelper.generate(),
     };
     const foreign = await UsersHelper.register(foreignCredentials);
-    const foreignWorkspaceId = await WorkspacesHelper.createOne(
+    const foreignWorkspaceId = await WorkspacesHelper.notes.createOne(
       foreign.Cookie,
       foreign.user.id,
     );

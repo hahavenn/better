@@ -25,7 +25,10 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
     it("should delete workspace base settings with the workspace (cascade)", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const response = await WorkspacesHelper.delete(workspaceId, Cookie);
 
@@ -40,7 +43,10 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
     it("should keep workspace base settings when deletion fails", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const { Cookie: foreignCookie } = await UsersHelper.register({
         password: ApiHelper.generate(),
@@ -78,7 +84,10 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
     it("should fail when workspace belongs to another user", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
       const { Cookie: foreignCookie } = await UsersHelper.register({
@@ -102,7 +111,10 @@ describe(WORKSPACES_ENDPOINTS.DELETE.name, () => {
 
   describe("other", () => {
     it("should delete workspace", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const response = await WorkspacesHelper.delete(workspaceId, Cookie);
 

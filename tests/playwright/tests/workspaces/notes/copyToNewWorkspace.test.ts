@@ -15,7 +15,7 @@ test("copies a note while creating a notes workspace", async ({
   const { Cookie, page, user } = authenticated;
   const { data } = await WorkspacesHelper.create(
     [
-      WorkspacesHelper.createBaseData(user.id, {
+      WorkspacesHelper.notes.createBaseData(user.id, {
         name: "Source workspace",
       }),
     ],

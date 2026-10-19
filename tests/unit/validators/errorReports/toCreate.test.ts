@@ -49,6 +49,22 @@ describe("ErrorReportsValidator.toCreate", () => {
     });
   });
 
+  it("accepts settings through the workspace type schema registry", () => {
+    const report = createReport({
+      actions: [
+        {
+          ...ACTION,
+          settings:
+            '{"defaultExpanded":true,"deleteWithoutConfirm":false,"progressBar":false}',
+        },
+      ],
+    });
+
+    expect(ErrorReportsValidator.toCreate(report)).toEqual({
+      data: report,
+    });
+  });
+
   it("rejects more than the latest action limit", () => {
     const result = ErrorReportsValidator.toCreate(
       createReport({
@@ -129,6 +145,41 @@ describe("ErrorReportsValidator.toCreate", () => {
           {
             ...ACTION,
             baseSettings: '{"pinned":false,"workspaceId":"forbidden"}',
+          },
+        ],
+      },
+    ],
+    [
+      "settings without a workspace type",
+      {
+        actions: [
+          {
+            ...ACTION,
+            settings:
+              '{"defaultExpanded":true,"deleteWithoutConfirm":false,"progressBar":false}',
+            workspaceType: null,
+          },
+        ],
+      },
+    ],
+    [
+      "malformed settings JSON",
+      {
+        actions: [
+          {
+            ...ACTION,
+            settings: "{",
+          },
+        ],
+      },
+    ],
+    [
+      "settings rejected by the registered schema",
+      {
+        actions: [
+          {
+            ...ACTION,
+            settings: '{"progressBar":"yes"}',
           },
         ],
       },

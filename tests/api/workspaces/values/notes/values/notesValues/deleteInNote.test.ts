@@ -23,7 +23,7 @@ describe("should delete note values when note is deleted", () => {
   });
 
   it("should delete note values with the note", async ({ expect }) => {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+    const workspaceId = await WorkspacesHelper.notes.createOne(Cookie, userId);
 
     const note_1Id = await NotesHelper.createOne(workspaceId, Cookie);
     const note_1Value_1Id = await NotesValuesHelper.createOne(

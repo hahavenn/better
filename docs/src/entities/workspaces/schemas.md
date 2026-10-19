@@ -30,24 +30,6 @@ The map in [`shared/schemas/workspaces/__toCreateMap/`](https://github.com/hahav
 
 An empty update is rejected. A type without a settings schema may update common fields and `baseSettings`, but sending `settings` is an error. The workspace type itself cannot be changed by the patch endpoint.
 
-## Notes shape
-
-The current Notes full schema adds this type-owned shape to the workspace base:
-
-```ts
-{
-  type: "notes";
-  settings: {
-    progressBar: boolean;
-    defaultExpanded: boolean;
-    deleteWithoutConfirm: boolean;
-  };
-  values: NoteBaseWithValues[];
-}
-```
-
-Each note in `values` contains its own `values` array of note values. See [Notes workspace](./notes/_.md), [Note](./notes/note.md), and [Note value](./notes/noteValue.md).
-
 ## Types and validators
 
 Shared workspace types live in [`shared/types/workspaces/`](https://github.com/hahavenn/better/tree/main/shared/types/workspaces) and are derived from Zod outputs. API response aliases live in [`shared/apiResponses/workspaces/`](https://github.com/hahavenn/better/tree/main/shared/apiResponses/workspaces), and thin validation wrappers live in [`shared/validators/workspaces/`](https://github.com/hahavenn/better/tree/main/shared/validators/workspaces).

@@ -32,16 +32,6 @@ Creation requires the complete settings object declared by the type. Update acce
 
 The shared default registry in [`shared/constants/workspaces/settings/_.ts`](https://github.com/hahavenn/better/blob/main/shared/constants/workspaces/settings/_.ts) supplies creation defaults, while [`app/components/workspaces/settings/_.ts`](https://github.com/hahavenn/better/blob/main/app/components/workspaces/settings/_.ts) selects the type-owned creation UI. Active-workspace settings may also appear through the type's `more` component. Common components know neither the fields nor their labels.
 
-## Notes settings
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `progressBar` | `false` | Shows progress calculated from completed values in completable notes. |
-| `defaultExpanded` | `true` | Starts note-value accordions expanded on desktop; mobile starts collapsed. |
-| `deleteWithoutConfirm` | `false` | Deletes notes and note values without a confirmation dialog. |
-
-These fields live in `workspace_notes_settings`. See [Notes workspace](./notes/_.md) for their behavior.
-
 ## Adding a setting
 
 1. Add the non-null column and migration to the type's settings table.

@@ -27,7 +27,10 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     it("should update notes settings row in db", async ({ expect }) => {
       const progressBarAfter: NotesSettings["progressBar"] = true;
 
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const settingsBefore =
         await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
@@ -55,7 +58,10 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     });
 
     it("should fail with non-boolean progressBar", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const settingsBefore =
         await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
@@ -89,7 +95,10 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     it("should update notes settings row in db", async ({ expect }) => {
       const defaultExpandedAfter: NotesSettings["defaultExpanded"] = false;
 
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const settingsBefore =
         await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
@@ -117,7 +126,10 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     });
 
     it("shouldn't overwrite progressBar when patching defaultExpanded only", async () => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       await WorkspacesHelper.patch(
         workspaceId,
@@ -152,7 +164,10 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     });
 
     it("should fail with non-boolean defaultExpanded", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const settingsBefore =
         await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
@@ -188,7 +203,10 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     it("should update notes settings row in db", async ({ expect }) => {
       const deleteWithoutConfirmAfter: NotesSettings["deleteWithoutConfirm"] = true;
 
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const settingsBefore =
         await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
@@ -216,7 +234,10 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     });
 
     it("shouldn't overwrite progressBar when patching deleteWithoutConfirm only", async () => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       await WorkspacesHelper.patch(
         workspaceId,
@@ -253,7 +274,10 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     it("should fail with non-boolean deleteWithoutConfirm", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const settingsBefore =
         await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
@@ -289,7 +313,10 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     it("shouldn't update notes settings when patching other workspace properties", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const settingsBefore =
         await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
@@ -312,7 +339,10 @@ describe(`${WORKSPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     it("should update notes settings together with other workspace properties", async () => {
       const progressBarAfter: NotesSettings["progressBar"] = true;
 
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       await WorkspacesHelper.patch(
         workspaceId,

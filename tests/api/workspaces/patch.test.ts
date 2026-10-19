@@ -31,7 +31,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
   describe("id", () => {
     it("should fail with forbidden id property", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -61,7 +64,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     it("should update workspace name", async ({ expect }) => {
       const nameAfter: WorkspaceBase["name"] = ApiHelper.generate();
 
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -90,7 +96,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail with non-string name", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -116,7 +125,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail with name longer than max", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -149,7 +161,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
       const descriptionAfter: WorkspaceBase["description"] =
         ApiHelper.generate();
 
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -178,7 +193,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail with non-string description", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -204,7 +222,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail with description longer than max", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -234,7 +255,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
   describe("type", () => {
     it("should fail with forbidden type property", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -262,7 +286,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
   describe("baseSettings", () => {
     it("should update workspace pinned", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -295,7 +322,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail with invalid baseSettings", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -323,7 +353,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail with invalid pinned", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -353,7 +386,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
   describe("userId", () => {
     it("should fail with forbidden userId property", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -383,7 +419,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     it("should update workspace with provided updatedAt", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -417,7 +456,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     }) => {
       const nameAfter: WorkspaceBase["name"] = ApiHelper.generate();
 
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -448,7 +490,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail with invalid updatedAt", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -478,7 +523,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     it("should fail with updatedAt without milliseconds", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -506,7 +554,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail with forbidden createdAt property", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -534,7 +585,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
 
   describe("auth", () => {
     it("should fail without auth", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -559,7 +613,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     it("should fail when workspace belongs to another user", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const { Cookie: foreignCookie } = await UsersHelper.register({
         password: ApiHelper.generate(),
@@ -594,7 +651,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     it("should update workspace with all allowed properties", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -674,7 +734,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail without body", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -699,7 +762,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail with empty body", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 
@@ -723,7 +789,10 @@ describe(WORKSPACES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail with unexpected property", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const workspaceBefore = await WorkspacesHelper.getByIdFromDb(workspaceId);
 

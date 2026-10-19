@@ -20,6 +20,16 @@ Answer these questions first:
 
 The core code dispatches through maps keyed by `WorkspaceType`; it must not switch on fields owned by an individual type. An unsupported optional capability is expressed through the contract: use `null` for a stable entity key, an empty collection when that is the declared value shape, or omit an entry from a `Partial<Record<WorkspaceType, ...>>` capability registry.
 
+### 1.1. Preserve the ownership boundary
+
+The common workspace layer owns the stable envelope, cross-type lifecycle and generic contracts. It may carry `settings` and `values` as opaque discriminated data, validate them through a registered schema, and dispatch them to an adapter selected by `WorkspaceType`. Carrying or forwarding the complete type-specific value is not the same as owning its internal shape: common code must not construct it, inspect its fields, normalize it, enforce its business invariants or mutate it directly.
+
+Concrete types own those operations in their schemas, services, repositories, frontend components, state, helpers, tests and documentation. When a capability applies to multiple types, define a generic adapter contract in the layer that invokes it, implement the adapter in each applicable type area, and keep the common registry limited to `type → implementation` wiring. A composition root may import concrete implementations for registration, but it must not contain their preparation or business logic and must not replace dispatch with `if`, `switch` or another direct branch on a concrete type.
+
+Ownership is determined by responsibility and dependency direction rather than folder depth alone. Type-specific guards, composables and database schemas may live in an established flat technical directory when that is the repository convention; their names, imports and consumers must still make their type ownership explicit. Conversely, a file in a common workspace directory is not generic merely because it has a generic path or name.
+
+Generic tests may use a concrete registered type to exercise a common endpoint or dispatcher, but they obtain valid type data from that type's fixture helper and assert only the common contract. Type-specific defaults, invariants, persistence graphs and behavior stay in type-specific tests. Common documentation explains the shared envelope, lifecycle and extension mechanism; concrete behavior belongs under `docs/src/entities/workspaces/<type>/`. A concise, explicitly marked example or reference implementation link is allowed when it clarifies the generic rule without becoming a second source of truth.
+
 ## 2. Implementation map
 
 The package is distributed across the existing architectural layers:

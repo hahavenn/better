@@ -27,7 +27,10 @@ describe(
     async function createWorkspaceWithNoteValue(
       overrides?: Parameters<typeof NotesValuesHelper.createBaseData>[1],
     ) {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
       const noteId = await NotesHelper.createOne(workspaceId, Cookie);
       const noteValueId = await NotesValuesHelper.createOne(
         workspaceId,
@@ -149,7 +152,7 @@ describe(
         expect,
       }) => {
         const { noteId, noteValueId } = await createWorkspaceWithNoteValue();
-        const anotherWorkspaceId = await WorkspacesHelper.createOne(
+        const anotherWorkspaceId = await WorkspacesHelper.notes.createOne(
           Cookie,
           userId,
         );
@@ -196,7 +199,10 @@ describe(
       it("should duplicate note value as a full copy in the same note", async ({
         expect,
       }) => {
-        const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+        const workspaceId = await WorkspacesHelper.notes.createOne(
+          Cookie,
+          userId,
+        );
         const noteId = await NotesHelper.createOne(workspaceId, Cookie, {
           canBeComplete: true,
         });

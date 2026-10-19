@@ -24,7 +24,10 @@ describe(NOTES_ENDPOINTS.COPY(":workspaceId", ":noteId"), () => {
   });
 
   async function createSourceNote() {
-    const sourceWorkspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+    const sourceWorkspaceId = await WorkspacesHelper.notes.createOne(
+      Cookie,
+      userId,
+    );
     const noteId = await NotesHelper.createOne(sourceWorkspaceId, Cookie, {
       canBeComplete: true,
       name: "Source note",
@@ -47,7 +50,7 @@ describe(NOTES_ENDPOINTS.COPY(":workspaceId", ":noteId"), () => {
   describe("auth", () => {
     it("should fail without auth", async ({ expect }) => {
       const { noteId, sourceWorkspaceId } = await createSourceNote();
-      const targetWorkspaceId = await WorkspacesHelper.createOne(
+      const targetWorkspaceId = await WorkspacesHelper.notes.createOne(
         Cookie,
         userId,
       );
@@ -76,7 +79,7 @@ describe(NOTES_ENDPOINTS.COPY(":workspaceId", ":noteId"), () => {
         password: ApiHelper.generate(),
         username: ApiHelper.generate(),
       });
-      const targetWorkspaceId = await WorkspacesHelper.createOne(
+      const targetWorkspaceId = await WorkspacesHelper.notes.createOne(
         foreign.Cookie,
         foreign.user.id,
       );
@@ -103,7 +106,7 @@ describe(NOTES_ENDPOINTS.COPY(":workspaceId", ":noteId"), () => {
       const { noteId, sourceWorkspaceId } = await createSourceNote();
       const sourceBefore = await NotesHelper.getByIdFromDb(noteId);
       const sourceValuesBefore = await NotesValuesHelper.getByNoteId(noteId);
-      const targetWorkspaceId = await WorkspacesHelper.createOne(
+      const targetWorkspaceId = await WorkspacesHelper.notes.createOne(
         Cookie,
         userId,
       );
@@ -238,8 +241,11 @@ describe(NOTES_ENDPOINTS.COPY(":workspaceId", ":noteId"), () => {
       expect,
     }) => {
       const { noteId } = await createSourceNote();
-      const anotherSourceId = await WorkspacesHelper.createOne(Cookie, userId);
-      const targetWorkspaceId = await WorkspacesHelper.createOne(
+      const anotherSourceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
+      const targetWorkspaceId = await WorkspacesHelper.notes.createOne(
         Cookie,
         userId,
       );

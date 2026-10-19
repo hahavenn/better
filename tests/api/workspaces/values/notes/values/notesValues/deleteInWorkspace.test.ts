@@ -23,7 +23,7 @@ describe("should delete all notes and their values when workspace is deleted", (
   it("should delete all workspace notes with their values (including notes linked by afterId) with the workspace", async ({
     expect,
   }) => {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+    const workspaceId = await WorkspacesHelper.notes.createOne(Cookie, userId);
 
     const note_1Id = await NotesHelper.createOne(workspaceId, Cookie);
     const note_1Value_1Id = await NotesValuesHelper.createOne(

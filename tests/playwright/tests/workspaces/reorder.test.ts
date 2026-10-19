@@ -12,19 +12,19 @@ test("keeps workspace and note order after reload", async ({
   const { Cookie, page, user } = authenticated;
   const { data } = await WorkspacesHelper.create(
     [
-      WorkspacesHelper.createBaseData(user.id, {
+      WorkspacesHelper.notes.createBaseData(user.id, {
         createdAt: "2026-04-26T15:49:30.472Z",
         description: "First workspace description",
         name: "First workspace",
         updatedAt: "2026-04-26T15:49:30.472Z",
       }),
-      WorkspacesHelper.createBaseData(user.id, {
+      WorkspacesHelper.notes.createBaseData(user.id, {
         createdAt: "2026-04-26T15:49:30.473Z",
         description: "Second workspace description",
         name: "Second workspace",
         updatedAt: "2026-04-26T15:49:30.473Z",
       }),
-      WorkspacesHelper.createBaseData(user.id, {
+      WorkspacesHelper.notes.createBaseData(user.id, {
         createdAt: "2026-04-26T15:49:30.474Z",
         description: "Third workspace description",
         name: "Third workspace",

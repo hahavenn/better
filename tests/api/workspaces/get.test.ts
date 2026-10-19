@@ -16,10 +16,10 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
         username: ApiHelper.generate(),
       });
 
-      const toCreate_1 = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate_1 = WorkspacesHelper.notes.createBaseData(user.id, {
         name: ApiHelper.generate(),
       });
-      const toCreate_2 = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate_2 = WorkspacesHelper.notes.createBaseData(user.id, {
         createdAt: "2026-04-26T15:49:30.473Z",
         name: ApiHelper.generate(),
         updatedAt: "2026-04-26T15:49:30.473Z",
@@ -90,7 +90,7 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
         username: ApiHelper.generate(),
       });
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         baseSettings: {
           pinned: true,
         },
@@ -137,10 +137,10 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
         username: ApiHelper.generate(),
       });
 
-      const toCreate_1 = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate_1 = WorkspacesHelper.notes.createBaseData(user.id, {
         name: ApiHelper.generate(),
       });
-      const toCreate_2 = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate_2 = WorkspacesHelper.notes.createBaseData(user.id, {
         createdAt: "2026-04-26T15:49:30.473Z",
         name: ApiHelper.generate(),
         updatedAt: "2026-04-26T15:49:30.473Z",
@@ -179,7 +179,7 @@ describe(WORKSPACES_ENDPOINTS.GET, () => {
         username: ApiHelper.generate(),
       });
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name: ApiHelper.generate(),
       });
 

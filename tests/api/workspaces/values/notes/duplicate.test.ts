@@ -26,7 +26,7 @@ describe(NOTES_ENDPOINTS.DUPLICATE(":workspaceId", ":noteId"), () => {
   async function createWorkspaceWithNote(
     noteData?: Parameters<typeof NotesHelper.createOne>[2],
   ) {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+    const workspaceId = await WorkspacesHelper.notes.createOne(Cookie, userId);
     const noteId = await NotesHelper.createOne(workspaceId, Cookie, noteData);
 
     return {
@@ -197,7 +197,7 @@ describe(NOTES_ENDPOINTS.DUPLICATE(":workspaceId", ":noteId"), () => {
       expect,
     }) => {
       const { noteId } = await createWorkspaceWithNote();
-      const anotherWorkspaceId = await WorkspacesHelper.createOne(
+      const anotherWorkspaceId = await WorkspacesHelper.notes.createOne(
         Cookie,
         userId,
       );
@@ -238,34 +238,35 @@ describe(NOTES_ENDPOINTS.DUPLICATE(":workspaceId", ":noteId"), () => {
       const response = await NotesHelper.duplicate(workspaceId, noteId, Cookie);
 
       expect(response.status).toBe(201);
+      if (!response.body) {
+        throw new Error("Duplicate not created");
+      }
 
       // The copy fully repeats the original's content with fresh identity
-      expect(response.body?.afterId).toBeNull();
-      expect(response.body?.canBeComplete).toBe(true);
-      expect(response.body?.name).toBe("Note to duplicate");
-      expect(response.body?.workspaceId).toBe(workspaceId);
-      expect(response.body?.values.length).toBe(2);
+      expect(response.body.afterId).toBeNull();
+      expect(response.body.canBeComplete).toBe(true);
+      expect(response.body.name).toBe("Note to duplicate");
+      expect(response.body.workspaceId).toBe(workspaceId);
+      expect(response.body.values.length).toBe(2);
 
-      const duplicateValue_1 = response.body?.values[0];
-      const duplicateValue_2 = response.body?.values[1];
+      const duplicateValue_1 = response.body.values[0];
+      const duplicateValue_2 = response.body.values[1];
       expect(duplicateValue_1?.complete).toBe(true);
       expect(duplicateValue_1?.value).toBe("Value 1");
-      expect(duplicateValue_1?.noteId).toBe(response.body?.id);
+      expect(duplicateValue_1?.noteId).toBe(response.body.id);
       expect(duplicateValue_2?.complete).toBe(false);
       expect(duplicateValue_2?.value).toBe("Value 2");
-      expect(duplicateValue_2?.noteId).toBe(response.body?.id);
+      expect(duplicateValue_2?.noteId).toBe(response.body.id);
 
       // The response body matches the stored duplicate
-      const duplicateFromDb = await NotesHelper.getByIdFromDb(
-        response.body?.id,
-      );
-      expect(duplicateFromDb.id).toBe(response.body?.id);
-      expect(duplicateFromDb.name).toBe(response.body?.name);
-      expect(duplicateFromDb.canBeComplete).toBe(response.body?.canBeComplete);
-      expect(duplicateFromDb.workspaceId).toBe(response.body?.workspaceId);
+      const duplicateFromDb = await NotesHelper.getByIdFromDb(response.body.id);
+      expect(duplicateFromDb.id).toBe(response.body.id);
+      expect(duplicateFromDb.name).toBe(response.body.name);
+      expect(duplicateFromDb.canBeComplete).toBe(response.body.canBeComplete);
+      expect(duplicateFromDb.workspaceId).toBe(response.body.workspaceId);
 
       const duplicateValuesFromDb = await NotesValuesHelper.getByNoteId(
-        response.body?.id,
+        response.body.id,
       );
       expect(duplicateValuesFromDb.length).toBe(2);
       expect(duplicateValuesFromDb[0]?.value).toBe("Value 1");

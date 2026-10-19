@@ -28,9 +28,12 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     it("shouldn't create workspace without name", async ({ expect }) => {
       const description = ApiHelper.generate();
 
-      const { name, ...toCreate } = WorkspacesHelper.createBaseData(user.id, {
-        description,
-      });
+      const { name, ...toCreate } = WorkspacesHelper.notes.createBaseData(
+        user.id,
+        {
+          description,
+        },
+      );
 
       const createResponse = await ApiHelper.fetch(
         WORKSPACES_ENDPOINTS.CREATE,
@@ -56,7 +59,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const description = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           description,
         }),
         name: 1,
@@ -87,7 +90,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     }) => {
       const name = "n".repeat(MAX_WORKSPACE_NAME + 1);
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name,
       });
 
@@ -119,12 +122,10 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     it("shouldn't create workspace without description", async ({ expect }) => {
       const name = ApiHelper.generate();
 
-      const { description, ...toCreate } = WorkspacesHelper.createBaseData(
-        user.id,
-        {
+      const { description, ...toCreate } =
+        WorkspacesHelper.notes.createBaseData(user.id, {
           name,
-        },
-      );
+        });
 
       const createResponse = await ApiHelper.fetch(
         WORKSPACES_ENDPOINTS.CREATE,
@@ -154,7 +155,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         description: 1,
@@ -187,7 +188,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     }) => {
       const name = ApiHelper.generate();
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         description: "d".repeat(MAX_WORKSPACE_DESCRIPTION + 1),
         name,
       });
@@ -220,9 +221,12 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     it("shouldn't create workspace without type", async ({ expect }) => {
       const name = ApiHelper.generate();
 
-      const { type, ...toCreate } = WorkspacesHelper.createBaseData(user.id, {
-        name,
-      });
+      const { type, ...toCreate } = WorkspacesHelper.notes.createBaseData(
+        user.id,
+        {
+          name,
+        },
+      );
 
       const createResponse = await ApiHelper.fetch(
         WORKSPACES_ENDPOINTS.CREATE,
@@ -248,7 +252,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         type: "_incorrect_type",
@@ -283,7 +287,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: "not_array",
@@ -317,9 +321,12 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     it("shouldn't create workspace without userId", async ({ expect }) => {
       const name = ApiHelper.generate();
 
-      const { userId, ...toCreate } = WorkspacesHelper.createBaseData(user.id, {
-        name,
-      });
+      const { userId, ...toCreate } = WorkspacesHelper.notes.createBaseData(
+        user.id,
+        {
+          name,
+        },
+      );
 
       const createResponse = await ApiHelper.fetch(
         WORKSPACES_ENDPOINTS.CREATE,
@@ -348,7 +355,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     }) => {
       const name = ApiHelper.generate();
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name,
         userId: "1",
       });
@@ -383,12 +390,10 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     }) => {
       const name = ApiHelper.generate();
 
-      const { baseSettings, ...toCreate } = WorkspacesHelper.createBaseData(
-        user.id,
-        {
+      const { baseSettings, ...toCreate } =
+        WorkspacesHelper.notes.createBaseData(user.id, {
           name,
-        },
-      );
+        });
 
       const createResponse = await ApiHelper.fetch(
         WORKSPACES_ENDPOINTS.CREATE,
@@ -419,7 +424,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         baseSettings: 1,
@@ -454,7 +459,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         baseSettings: {
@@ -488,7 +493,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     it("should create workspace with pinned baseSettings", async ({
       expect,
     }) => {
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         baseSettings: {
           pinned: true,
         },
@@ -517,7 +522,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     it("should create workspace with default baseSettings", async ({
       expect,
     }) => {
-      const toCreate = WorkspacesHelper.createBaseData(user.id);
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id);
 
       const { data: body, status } = await WorkspacesHelper.create(
         [
@@ -538,7 +543,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
   describe("tempId", () => {
     it("should create workspace with tempId", async ({ expect }) => {
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         tempId: "temp_1",
       });
 
@@ -563,7 +568,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     });
 
     it("should create workspace without tempId", async ({ expect }) => {
-      const toCreate = WorkspacesHelper.createBaseData(user.id);
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id);
 
       const { data: body, status } = await WorkspacesHelper.create(
         [
@@ -589,7 +594,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     it("shouldn't create workspace without createdAt", async ({ expect }) => {
       const name = ApiHelper.generate();
 
-      const { createdAt, ...toCreate } = WorkspacesHelper.createBaseData(
+      const { createdAt, ...toCreate } = WorkspacesHelper.notes.createBaseData(
         user.id,
         {
           name,
@@ -624,7 +629,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     }) => {
       const name = ApiHelper.generate();
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         createdAt: "123",
         name,
       });
@@ -657,7 +662,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     }) => {
       const name = ApiHelper.generate();
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         createdAt: "2026-04-26T15:49:30Z",
         name,
       });
@@ -690,7 +695,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     }) => {
       const name = ApiHelper.generate();
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         createdAt: null,
         name,
         updatedAt: "2026-04-26T15:49:30.472Z",
@@ -722,7 +727,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     it("shouldn't create workspace without updatedAt", async ({ expect }) => {
       const name = ApiHelper.generate();
 
-      const { updatedAt, ...toCreate } = WorkspacesHelper.createBaseData(
+      const { updatedAt, ...toCreate } = WorkspacesHelper.notes.createBaseData(
         user.id,
         {
           name,
@@ -757,7 +762,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     }) => {
       const name = ApiHelper.generate();
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name,
         updatedAt: "123",
       });
@@ -790,7 +795,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     }) => {
       const name = ApiHelper.generate();
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name,
         updatedAt: "2026-04-26T15:49:30Z",
       });
@@ -825,7 +830,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     }) => {
       const name = ApiHelper.generate();
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         createdAt: null,
         description: null,
         name,
@@ -860,7 +865,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
       const name = ApiHelper.generate();
 
-      const toCreate = WorkspacesHelper.createBaseData(foreignUser.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(foreignUser.id, {
         name,
       });
 
@@ -890,7 +895,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
     it("should create workspace with null optional properties", async ({
       expect,
     }) => {
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         createdAt: null,
         description: null,
         name: null,
@@ -924,7 +929,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         unexpectedProperty: "unexpected",

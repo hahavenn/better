@@ -1,13 +1,12 @@
-import __create from "./__create.js";
+import __create from "../__create.js";
 import __createBaseData from "./__createBaseData.js";
 
 /**
- * Create a single workspace with base data
+ * Create one Notes workspace with default data.
  *
- * @param Cookie auth cookies for authenticated request
- * @param userId id of the workspace owner
- *
- * @returns id of the created workspace
+ * @param Cookie - Authentication cookies
+ * @param userId - Workspace owner id
+ * @return Created workspace id
  */
 export default async function (Cookie: string, userId: string) {
   const { data } = await __create(

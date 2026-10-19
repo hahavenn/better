@@ -11,7 +11,7 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
   const { Cookie, page, user } = authenticated;
   await WorkspacesHelper.create(
     [
-      WorkspacesHelper.createBaseData(user.id, {
+      WorkspacesHelper.notes.createBaseData(user.id, {
         description: "Notes lifecycle description",
         name: "Notes lifecycle",
         settings: {

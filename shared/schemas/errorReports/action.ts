@@ -7,7 +7,7 @@ import {
 import { WORKSPACE_TYPES_TUPLE } from "~~/shared/constants/workspaces/types.js";
 
 import WorkspaceBaseSettingsSchema from "~~/shared/schemas/workspaces/baseSettings/_.js";
-import NotesSettingsSchema from "~~/shared/schemas/workspaces/settings/notes/_.js";
+import __workspaceSettingsSchemaMap from "~~/shared/schemas/workspaces/settings/__schemaMap.js";
 
 import ErrorReportRouteSchema from "./route.js";
 
@@ -23,6 +23,22 @@ function __matchesJsonSchema(value: string, schema: z.ZodType): boolean {
   } catch {
     return false;
   }
+}
+
+function __matchesWorkspaceSettings(
+  value: string,
+  workspaceType: (typeof WORKSPACE_TYPES_TUPLE)[number] | null,
+): boolean {
+  if (value === "") {
+    return true;
+  }
+
+  if (workspaceType === null) {
+    return false;
+  }
+
+  const schema = __workspaceSettingsSchemaMap[workspaceType];
+  return schema ? __matchesJsonSchema(value, schema) : false;
 }
 
 const ActionLogEntrySchema = z
@@ -50,9 +66,7 @@ const ActionLogEntrySchema = z
   })
   .refine(
     ({ settings, workspaceType }) =>
-      settings === "" ||
-      (workspaceType === "notes" &&
-        __matchesJsonSchema(settings, NotesSettingsSchema)),
+      __matchesWorkspaceSettings(settings, workspaceType),
     {
       path: [
         "settings",

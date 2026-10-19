@@ -32,7 +32,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
   async function createWorkspaceWithNote(
     overrides?: Partial<Omit<NoteDataToCreate, "workspaceId">>,
   ) {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+    const workspaceId = await WorkspacesHelper.notes.createOne(Cookie, userId);
     const { data } = await NotesHelper.create(
       workspaceId,
       {
@@ -552,7 +552,10 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
     it("should fail when note belongs to another workspace", async ({
       expect,
     }) => {
-      const workspaceId_1 = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId_1 = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
       const noteBefore = await createWorkspaceWithNote();
 
       const response = await NotesHelper.patch(
@@ -710,7 +713,10 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail with invalid note id", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const response = await NotesHelper.patch(
         workspaceId,
@@ -726,7 +732,10 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
     });
 
     it("should fail when note doesn't exist", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const response = await NotesHelper.patch(
         workspaceId,

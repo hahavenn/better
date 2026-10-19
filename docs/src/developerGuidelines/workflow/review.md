@@ -116,6 +116,7 @@ Verify applicable rules and real import and call paths:
 - Are `shared/types/`, `server/types/`, `app/types/`, and component-local types used correctly?
 - Are alias, relative-import, and extension rules followed?
 - Do registries, maps, and extension points live in the layer that owns their behavior?
+- Does common workspace code limit itself to opaque type data and generic dispatch, with concrete behavior implemented by type-owned adapters rather than branches or inline logic in registries?
 - Does a shared abstraction have genuinely justified consumers?
 - Does a new abstraction make a local change unnecessarily complex?
 - Are transaction boundaries and atomicity preserved?

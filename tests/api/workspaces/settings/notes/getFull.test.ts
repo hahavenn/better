@@ -27,7 +27,7 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes settings)`, () => {
         progressBar: true,
       });
 
-      const toCreate = WorkspacesHelper.createBaseData(userId, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(userId, {
         settings: settingsToCreate,
       });
 
@@ -65,7 +65,7 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes settings)`, () => {
         deleteWithoutConfirm: true,
       });
 
-      const toCreate = WorkspacesHelper.createBaseData(userId, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(userId, {
         settings: settingsToCreate,
       });
 

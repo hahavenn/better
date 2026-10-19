@@ -25,7 +25,7 @@ describe(`${WORKSPACES_ENDPOINTS.DELETE.name} (notes values)`, () => {
   it("should cascade linked notes and their values when deleting the workspace", async ({
     expect,
   }) => {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+    const workspaceId = await WorkspacesHelper.notes.createOne(Cookie, userId);
     const note_1 = await NotesHelper.create(
       workspaceId,
       {

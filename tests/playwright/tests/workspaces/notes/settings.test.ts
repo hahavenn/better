@@ -13,7 +13,7 @@ test("persists notes settings and keeps drag mode session-only", async ({
   const { Cookie, page, user } = authenticated;
   const { data } = await WorkspacesHelper.create(
     [
-      WorkspacesHelper.createBaseData(user.id, {
+      WorkspacesHelper.notes.createBaseData(user.id, {
         description: "Settings workspace description",
         name: "Settings workspace",
       }),

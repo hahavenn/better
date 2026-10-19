@@ -28,7 +28,10 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes values)`, () => {
     it("should return note-values ordered by createdAt (new ones last)", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
       const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
       // Deterministic ascending client-provided timestamps (server-generated
@@ -75,7 +78,10 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes values)`, () => {
     it("should place a value with server-generated createdAt after values with older client-provided ones", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
       const noteId = await NotesHelper.createOne(workspaceId, Cookie);
 
       // An old client-provided timestamp goes first, the server-generated one
@@ -117,7 +123,10 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes values)`, () => {
     it("should return full workspace with notes containing note-values", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const noteId_1 = await NotesHelper.createOne(workspaceId, Cookie, {
         canBeComplete: true,
@@ -201,7 +210,10 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes values)`, () => {
     });
 
     it("should not return note-values of other notes", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const noteId_1 = await NotesHelper.createOne(workspaceId, Cookie);
       await NotesHelper.createOne(workspaceId, Cookie);

@@ -25,7 +25,10 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes)`, () => {
 
   describe("other", () => {
     it("should return full workspace with notes", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const noteToCreate_1 = NotesHelper.createBaseData(null, {
         name: ApiHelper.generate(),
@@ -83,8 +86,14 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes)`, () => {
     });
 
     it("should not return notes of other workspaces", async ({ expect }) => {
-      const workspaceId_1 = await WorkspacesHelper.createOne(Cookie, userId);
-      const workspaceId_2 = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId_1 = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
+      const workspaceId_2 = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       await NotesHelper.createOne(workspaceId_1, Cookie);
 

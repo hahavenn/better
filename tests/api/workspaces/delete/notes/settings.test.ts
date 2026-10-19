@@ -25,7 +25,10 @@ describe(`${WORKSPACES_ENDPOINTS.DELETE.name} (notes settings)`, () => {
     it("should keep notes settings row when deletion fails", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
       const { Cookie: foreignCookie } = await UsersHelper.register({
         password: ApiHelper.generate(),
         username: ApiHelper.generate(),
@@ -52,7 +55,10 @@ describe(`${WORKSPACES_ENDPOINTS.DELETE.name} (notes settings)`, () => {
     it("should cascade notes settings when deleting the workspace", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const response = await WorkspacesHelper.delete(workspaceId, Cookie);
 

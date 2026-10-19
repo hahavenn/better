@@ -33,7 +33,10 @@ describe(
       overrides?: Parameters<typeof NotesValuesHelper.createBaseData>[1],
       noteOverrides?: Parameters<typeof NotesHelper.createOne>[2],
     ) {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
       const noteId = await NotesHelper.createOne(
         workspaceId,
         Cookie,
@@ -448,7 +451,7 @@ describe(
         expect,
       }) => {
         const { noteId, noteValueId } = await createWorkspaceWithNoteValue();
-        const anotherWorkspaceId = await WorkspacesHelper.createOne(
+        const anotherWorkspaceId = await WorkspacesHelper.notes.createOne(
           Cookie,
           userId,
         );

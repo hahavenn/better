@@ -29,7 +29,7 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
         progressBar: true,
       });
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name: ApiHelper.generate(),
         settings: settingsToCreate,
       });
@@ -60,7 +60,7 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         settings: {
@@ -95,7 +95,7 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
         defaultExpanded: false,
       });
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name: ApiHelper.generate(),
         settings: settingsToCreate,
       });
@@ -126,7 +126,7 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         settings: {
@@ -164,7 +164,7 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
         deleteWithoutConfirm: true,
       });
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name: ApiHelper.generate(),
         settings: settingsToCreate,
       });
@@ -195,7 +195,7 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         settings: {
@@ -233,7 +233,7 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         settings: null,

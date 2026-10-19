@@ -29,7 +29,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -77,7 +77,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -126,7 +126,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -171,7 +171,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -219,7 +219,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -264,7 +264,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -327,7 +327,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       };
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name: ApiHelper.generate(),
         }),
         values: [
@@ -405,7 +405,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       };
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name: ApiHelper.generate(),
         }),
         values: [
@@ -470,7 +470,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -520,7 +520,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -567,7 +567,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -617,7 +617,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -665,7 +665,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -714,7 +714,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -772,7 +772,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       };
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name: ApiHelper.generate(),
         }),
         values: [
@@ -855,7 +855,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       };
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name: ApiHelper.generate(),
         }),
         values: [
@@ -963,7 +963,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
         workspaceId: null,
       };
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name: ApiHelper.generate(),
         values: [
           noteToCreate_1,
@@ -1053,7 +1053,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [

@@ -36,7 +36,10 @@ describe(WORKSPACES_ENDPOINTS.GET_FULL.name, () => {
     it("should fail when workspace belongs to another user", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const { Cookie: foreignCookie } = await UsersHelper.register({
         password: ApiHelper.generate(),
@@ -60,7 +63,7 @@ describe(WORKSPACES_ENDPOINTS.GET_FULL.name, () => {
 
   describe("other", () => {
     it("should return full workspace with empty values", async ({ expect }) => {
-      const toCreate = WorkspacesHelper.createBaseData(userId);
+      const toCreate = WorkspacesHelper.notes.createBaseData(userId);
 
       const { data: createBody, status: createStatus } =
         await WorkspacesHelper.create(

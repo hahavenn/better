@@ -31,7 +31,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -76,7 +76,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
         workspaceId: null,
       };
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name: ApiHelper.generate(),
         values: [
           noteToCreate,
@@ -139,7 +139,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
 
       const workspaceName = ApiHelper.generate();
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name: workspaceName,
         values: [
           noteToCreate,
@@ -175,7 +175,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -217,7 +217,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [
@@ -256,7 +256,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
         workspaceId: null,
       };
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name: ApiHelper.generate(),
         values: [
           noteToCreate,
@@ -320,7 +320,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
         workspaceId: null,
       };
 
-      const toCreate = WorkspacesHelper.createBaseData(user.id, {
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
         name: ApiHelper.generate(),
         values: [
           noteToCreate_1,
@@ -391,7 +391,7 @@ describe(WORKSPACES_ENDPOINTS.CREATE, () => {
       const name = ApiHelper.generate();
 
       const toCreate = {
-        ...WorkspacesHelper.createBaseData(user.id, {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
           name,
         }),
         values: [

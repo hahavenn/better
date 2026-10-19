@@ -27,7 +27,7 @@ describe(WORKSPACES_ENDPOINTS.DUPLICATE(":workspaceId"), () => {
   ) {
     const { data } = await WorkspacesHelper.create(
       [
-        WorkspacesHelper.createBaseData(userId, workspaceData),
+        WorkspacesHelper.notes.createBaseData(userId, workspaceData),
       ],
       Cookie,
     );

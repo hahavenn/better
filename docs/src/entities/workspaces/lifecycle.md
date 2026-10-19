@@ -36,9 +36,9 @@ Source: [`server/repositories/workspaces/__deleteById.ts`](https://github.com/ha
 
 ## Duplicate
 
-`POST /api/workspaces/:workspaceId/duplicate` loads the full original and dispatches to the type's duplicate adapter. The copy keeps the name, description, type, type settings, values, and completion state, but receives fresh identity and timestamps. It is always created with `baseSettings.pinned: false`.
+`POST /api/workspaces/:workspaceId/duplicate` loads the full original and dispatches to the type's duplicate adapter. The copy keeps the name, description, type and type-owned data selected by that adapter, but receives fresh identity and timestamps. It is always created with `baseSettings.pinned: false`.
 
-A type without a duplicate adapter does not support duplication. Notes duplication preserves visible note order while replacing workspace, note, and note-value identities.
+A type without a duplicate adapter does not support duplication.
 
 Source: [`server/services/workspaces/__duplicate.ts`](https://github.com/hahavenn/better/blob/main/server/services/workspaces/__duplicate.ts)
 
@@ -47,14 +47,13 @@ Source: [`server/services/workspaces/__duplicate.ts`](https://github.com/hahaven
 `updatedAt` describes the latest change anywhere in the workspace hierarchy:
 
 - Updating common fields or either settings object updates the workspace timestamp.
-- Creating, updating, deleting, or duplicating a note touches its workspace.
-- Mutating a note value touches both its note and workspace.
+- Mutating type-owned descendants touches the workspace and any intermediate owned ancestors required by the type's lifecycle contract.
 - One operation reuses one timestamp across affected entities.
 
-Creation paths accept nullable timestamps for synchronization. Otherwise services generate ISO timestamps; batched notes and values use monotonic timestamps to preserve deterministic order within a millisecond.
+Creation paths accept nullable timestamps for synchronization. Otherwise services generate ISO timestamps, and type adapters preserve any ordering guarantees declared by their contracts.
 
 ## Errors and access
 
-All endpoints require authentication. Specific-resource routes validate UUIDs and ownership; nested Notes routes also verify parent-child relationships. Validation failures produce client errors, retryable database locking maps to `503 Service Unavailable`, and unexpected repository failures map to server errors and are logged.
+All endpoints require authentication. Specific-resource routes validate UUIDs and ownership; nested type-owned routes also verify parent-child relationships. Validation failures produce client errors, retryable database locking maps to `503 Service Unavailable`, and unexpected repository failures map to server errors and are logged.
 
 See the [API architecture guide](../../developerGuidelines/api/architecture.md) and [API rules](../../developerGuidelines/api/rules.md).

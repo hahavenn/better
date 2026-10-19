@@ -22,7 +22,7 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
   });
 
   async function createWorkspaceWithNote() {
-    const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+    const workspaceId = await WorkspacesHelper.notes.createOne(Cookie, userId);
     const { data } = await NotesHelper.create(
       workspaceId,
       {
@@ -38,7 +38,10 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
     it("should set afterId to null for remaining note when deleting linked one", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
       const note_1Id = await NotesHelper.createOne(workspaceId, Cookie);
       const note_2Id = await NotesHelper.createOne(workspaceId, Cookie, {
         afterId: note_1Id,
@@ -62,7 +65,10 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
     it("should re-link afterId of remaining note to deleted one's afterId", async ({
       expect,
     }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
       const note_1Id = await NotesHelper.createOne(workspaceId, Cookie);
       const note_2Id = await NotesHelper.createOne(workspaceId, Cookie, {
         afterId: note_1Id,
@@ -133,7 +139,10 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
     it("should fail when note belongs to another workspace", async ({
       expect,
     }) => {
-      const workspaceId_1 = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId_1 = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
       const noteBefore = await createWorkspaceWithNote();
 
       const response = await NotesHelper.delete(
@@ -217,7 +226,10 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
     });
 
     it("should fail with invalid note id", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const response = await NotesHelper.delete(
         workspaceId,
@@ -230,7 +242,10 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
     });
 
     it("should fail when note doesn't exist", async ({ expect }) => {
-      const workspaceId = await WorkspacesHelper.createOne(Cookie, userId);
+      const workspaceId = await WorkspacesHelper.notes.createOne(
+        Cookie,
+        userId,
+      );
 
       const response = await NotesHelper.delete(
         workspaceId,
