@@ -8,7 +8,7 @@
     "completion_count": "{completed} of {total} values completed",
     "copy_success": "Note copied",
     "move_success": "Note moved",
-    "untitled_workspace": "Untitled workspace",
+    "untitled_workspace": "Untitled",
 
     "actions": {
       "add_value": "Add note value",
@@ -38,7 +38,7 @@
     "completion_count": "Выполнено значений: {completed} из {total}",
     "copy_success": "Заметка скопирована",
     "move_success": "Заметка перемещена",
-    "untitled_workspace": "Рабочее пространство без названия",
+    "untitled_workspace": "Без названия",
 
     "actions": {
       "add_value": "Добавить значение заметки",
