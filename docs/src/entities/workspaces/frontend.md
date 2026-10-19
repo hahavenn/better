@@ -46,11 +46,11 @@ The page owns success navigation: a successful `created` event navigates home. I
 
 The optional `type` query parameter supplies the form's initial workspace type when it exactly matches a registered type. It does not lock the select, and invalid or repeated values are ignored. The page owns query parsing and passes the result to `CreateWorkspace.vue`, so the reusable form does not depend on route state.
 
-`useWorkspaceCreationStore` can carry temporary type-specific initial values across an in-app navigation. It stores a generic `{ type, values }` preset prepared by the owning workspace type and does not know how type values are built. `CreateWorkspace.vue` includes those values only while the selected type matches the preset type; changing the type excludes them without clearing the preset, so returning to the original type before submission restores them. The memory-only preset is cleared after success, on route leave, logout, and session termination. Refresh therefore removes the initial values while retaining an initial type encoded in the URL.
+`useWorkspaceCreationStore` can carry temporary type-specific work across an in-app navigation. It stores either a generic `{ type, values }` preset or a mutually exclusive opaque post-creation action `{ type, data }`; the common store does not know how either type-owned payload is built or interpreted. `CreateWorkspace.vue` includes preset values only while the selected type matches the preset type. After creation, the page selects a registered type component only when the created type matches the action type, keeps the form pending until that component emits completion, and then owns navigation. Changing the type excludes the preset or skips the post-action. Memory-only creation state is cleared after success, on route leave, logout, and session termination. Refresh therefore removes it while retaining an initial type encoded in the URL.
 
 ## Type component registries
 
-Workspace types plug into four optional UI locations:
+Workspace types plug into five optional UI locations:
 
 ```text
 ActiveWorkspace.vue
@@ -59,8 +59,9 @@ ActiveWorkspace.vue
 └── content/_.ts   → main workspace content
 
 create.vue
-└── CreateWorkspace.vue
-    └── settings/_.ts  → type settings form
+├── CreateWorkspace.vue
+│   └── settings/_.ts  → type settings form
+└── creation/_.ts      → post-creation action
 ```
 
 Each registry maps a workspace type to a component. Missing optional UI produces no output; common components do not branch on type-owned settings or values. See [How to add a new workspace type](../../developerGuidelines/howToAddWorkspaceType.md#9-implement-the-frontend) for the centralized implementation and registration rules.

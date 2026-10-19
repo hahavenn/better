@@ -5,8 +5,17 @@
         <CreateWorkspace
           class="form"
           :initial-type="initialType"
+          :post-create-pending="createdWorkspace !== null"
           :preset="creationStore.preset"
           @created="onCreated"
+        />
+
+        <component
+          :is="postActionComponent"
+          v-if="postActionComponent && createdWorkspace && postAction"
+          :data="postAction.data"
+          :workspace-id="createdWorkspace.id"
+          @completed="onPostActionCompleted"
         />
       </div>
     </UiContainer>
@@ -17,13 +26,18 @@
   lang="ts"
   setup
 >
-import { onBeforeUnmount } from "vue";
+import { storeToRefs } from "pinia";
+import { computed, onBeforeUnmount, shallowRef } from "vue";
 import { definePageMeta, navigateTo, useLocalePath, useRoute } from "#imports";
+
+import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 
 import PATHS from "~/constants/app/paths.js";
 import { WORKSPACE_TYPES_TUPLE } from "~~/shared/constants/workspaces/types.js";
 
 import useWorkspaceCreationStore from "~/stores/workspaces/creation.js";
+
+import __workspaceCreationPostActionComponentMap from "~/components/workspaces/creation/_.js";
 
 import UiContainer from "~/components/ui/Container/UiContainer.vue";
 import CreateWorkspace from "~/components/workspaces/CreateWorkspace.vue";
@@ -35,10 +49,46 @@ definePageMeta({
 const localePath = useLocalePath();
 const route = useRoute();
 const creationStore = useWorkspaceCreationStore();
+const { postAction } = storeToRefs(creationStore);
+const createdWorkspace = shallowRef<Pick<WorkspaceBase, "id" | "type"> | null>(
+  null,
+);
 const initialType =
   WORKSPACE_TYPES_TUPLE.find((type) => type === route.query["type"]) ?? null;
+const postActionComponent = computed(() => {
+  if (
+    !(createdWorkspace.value && postAction.value) ||
+    createdWorkspace.value.type !== postAction.value.type
+  ) {
+    return null;
+  }
 
-async function onCreated() {
+  return __workspaceCreationPostActionComponentMap[postAction.value.type];
+});
+
+async function onCreated(workspace: Pick<WorkspaceBase, "id" | "type">) {
+  if (
+    creationStore.postAction?.type === workspace.type &&
+    __workspaceCreationPostActionComponentMap[workspace.type]
+  ) {
+    createdWorkspace.value = workspace;
+    return;
+  }
+
+  await finishCreation();
+}
+
+async function onPostActionCompleted(sessionEnded: boolean) {
+  if (sessionEnded) {
+    creationStore.reset();
+    createdWorkspace.value = null;
+    return;
+  }
+
+  await finishCreation();
+}
+
+async function finishCreation() {
   creationStore.reset();
   await navigateTo(localePath(PATHS.HOME));
 }

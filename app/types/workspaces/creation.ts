@@ -14,3 +14,8 @@ export type WorkspaceCreationPreset = {
     "type" | "values"
   >;
 }[WorkspaceType];
+
+export type WorkspaceCreationPostAction = {
+  data: unknown;
+  type: WorkspaceType;
+};

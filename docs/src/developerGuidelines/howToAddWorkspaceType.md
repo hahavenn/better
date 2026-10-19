@@ -164,7 +164,7 @@ The common workspace UI operates on `WorkspaceBase`. Type content that needs `se
 
 ### 9.1. Register applicable UI extension points
 
-The four component registries under `app/components/workspaces/` are independent and optional:
+The five component registries under `app/components/workspaces/` are independent and optional:
 
 | Registry | Type component | Responsibility |
 | --- | --- | --- |
@@ -172,8 +172,11 @@ The four component registries under `app/components/workspaces/` are independent
 | `controls/_.ts` | `controls/<type>/index.vue` | Controls beside common workspace actions |
 | `more/_.ts` | `more/<type>/index.vue` | Entries inside the common more-options menu |
 | `settings/_.ts` | `settings/<type>/index.vue` | Type settings used during creation |
+| `creation/_.ts` | `creation/<type>/index.vue` | Type-owned action performed after common workspace creation |
 
 Do not add placeholder registrations for unsupported locations. A missing entry renders nothing and is a valid state.
+
+A post-creation action uses the generic `{ type, data: unknown }` envelope in `useWorkspaceCreationStore`. The initiating type builds the opaque `data`; the registered type component narrows and interprets it, owns its requests and localized feedback, and emits completion to the common create page. The page may select the registered component by `WorkspaceType`, but it must not import a concrete type store, inspect the action data, or branch on a concrete type.
 
 ### 9.2. Load and narrow full data
 

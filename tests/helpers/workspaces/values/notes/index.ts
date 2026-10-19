@@ -8,6 +8,7 @@ import __ensureNotInDb from "./__ensureNotInDb.js";
 import __expectToMatch from "./__expectToMatch.js";
 import __getByIdFromDb from "./__getByIdFromDb.js";
 import __getByWorkspaceId from "./__getByWorkspaceId.js";
+import __move from "./__move.js";
 import __patch from "./__patch.js";
 
 const NotesHelper = {
@@ -21,6 +22,7 @@ const NotesHelper = {
   expectToMatch: __expectToMatch,
   getByIdFromDb: __getByIdFromDb,
   getByWorkspaceId: __getByWorkspaceId,
+  move: __move,
   patch: __patch,
 };
 export default NotesHelper;

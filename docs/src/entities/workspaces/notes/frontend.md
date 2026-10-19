@@ -28,7 +28,7 @@ Initial loading reports failures as errors. A refresh after a successful mutatio
 
 ## Stores and refresh
 
-`useNotesStore` and `useNotesValuesStore` expose typed create, update, delete, duplicate, and cross-workspace copy requests. They do not maintain competing entity collections. After an operation that changes the active workspace, components invoke the refresh function provided by the content root so `useWorkspacesStore.fullWorkspace` remains the single rendered full entity. Copying to another workspace leaves the active workspace unchanged and therefore does not replace or refresh the rendered entity.
+`useNotesStore` and `useNotesValuesStore` expose typed create, update, delete, duplicate, cross-workspace copy, and cross-workspace move requests. They do not maintain competing entity collections. After an operation that changes the active workspace, components invoke the refresh function provided by the content root so `useWorkspacesStore.fullWorkspace` remains the single rendered full entity. Copying to another workspace leaves the active workspace unchanged and therefore does not replace or refresh the rendered entity. Moving refreshes the source after success so the moved card disappears only after the server accepts the operation.
 
 The content root provides two descendant contexts:
 
@@ -57,15 +57,17 @@ The controls component enables add-note mode, which mounts `NotePlaceholder.vue`
 
 Deletion uses `UiConfirmDialog` unless `settings.deleteWithoutConfirm` is true. Focus is restored to an appropriate surviving control after dynamic content is removed.
 
-## Copying to another workspace
+## Copying and moving to another workspace
 
-The note actions dropdown switches to an internal copy view following the mobile language-menu pattern. It contains Back, Create, and every other loaded workspace whose type is `notes`, in that order; Create remains available when the target list is empty. Closing the dropdown resets it to the outer actions view.
+The note actions dropdown switches to an internal copy or move view following the mobile language-menu pattern. Both contain Back, Create, and every other loaded workspace whose type is `notes`, in that order; Create remains available when the target list is empty. Closing the dropdown resets it to the outer actions view.
 
-Selecting an existing target calls the dedicated copy endpoint with only `targetWorkspaceId`. The selected button reports loading and all copy choices are blocked until the request finishes. Success closes the dropdown, leaves the source workspace active, and shows a success toast; failure leaves the copy view open for retry.
+Selecting an existing target calls the corresponding dedicated endpoint with only `targetWorkspaceId`. The selected button reports loading and all target choices are blocked until the request finishes. Copy success closes the dropdown and leaves the source workspace unchanged. Move success closes the dropdown and refreshes the source through `notesRefreshKey`; the selected control remains pending through that refresh. Either failure leaves its target view open for retry without optimistic entity changes.
 
 Create uses the Notes-owned `toCreationPreset` mapper to build an independent, normalized snapshot, stores the resulting generic preset in `useWorkspaceCreationStore`, and navigates to `/create?type=notes`. IDs, relations, ordering, and timestamps that must be generated for the new workspace are `null`; content and completion states are preserved.
 
 The query preselects Notes but does not lock the type select. The snapshot is sent through the existing atomic nested creation contract only if Notes is still selected; selecting another type excludes it, while returning to Notes before submission applies it again. The memory-only preset is cleared on success, route leave, logout, and session termination. It does not survive refresh, although the query continues to preselect Notes in the now-empty form.
+
+Move-to-Create stores a mutually exclusive generic post-action envelope whose opaque data is produced by `Note.vue` and interpreted by the registered Notes component. The normal creation request first creates an empty workspace. `CreateWorkspace` reports the created id and selected type to the page; if it still matches the action type, the page mounts the Notes post-creation component from the generic registry and keeps the create control pending. That component calls the normal move endpoint, owns localized success and partial-failure feedback, and reports completion without exposing note semantics to the page or common creation store. Changing the type skips the action and performs ordinary creation. If the move fails after creation, the source remains authoritative, the new active workspace remains empty, and the user can return to the source and retry. The action has the same memory-only reset lifecycle as the copy preset.
 
 ## Note ordering
 

@@ -32,11 +32,13 @@ The client persists drag-and-drop or keyboard reordering as targeted note patche
 
 Cross-workspace copying creates a new head in the target Notes workspace and relinks its previous first note after the copy. Creating the note and values, relinking the target order, and touching the target workspace share one transaction. The source note and workspace are not changed.
 
+Cross-workspace moving preserves the note and value IDs, content, completion state, and creation timestamps. The moved note becomes the target head, the source follower takes the moved note's previous `afterId`, and each previous target head follows the moved note. These link changes, the note's `workspaceId`, and both workspace timestamps share one transaction and operation timestamp. The moved note and every note whose ordering link changed receive that timestamp; child values remain unchanged.
+
 ## Update and deletion
 
 `NoteToUpdateSchema` permits partial changes to `name`, `canBeComplete`, `afterId`, and `updatedAt`. It excludes `id`, `workspaceId`, and `createdAt`.
 
-Deleting a note also deletes its values. Creating, updating, deleting, and duplicating a note touches the parent workspace's `updatedAt`.
+Deleting a note also deletes its values. Creating, updating, deleting, and duplicating a note touches the parent workspace's `updatedAt`; moving touches both source and target workspaces.
 
 ## Endpoints
 
@@ -47,8 +49,11 @@ Deleting a note also deletes its values. Creating, updating, deleting, and dupli
 | Delete | `DELETE /api/workspaces/:workspaceId/notes/:noteId` | `204 No Content`. |
 | Duplicate | `POST /api/workspaces/:workspaceId/notes/:noteId/duplicate` | Created note with its values. |
 | Copy to another workspace | `POST /api/workspaces/:workspaceId/notes/:noteId/copy` with `{ targetWorkspaceId }` | Created note with its values. |
+| Move to another workspace | `POST /api/workspaces/:workspaceId/notes/:noteId/move` with `{ targetWorkspaceId }` | Moved note with its unchanged values. |
 
-Guards validate IDs, require ownership of both workspaces, verify source-note membership, reject an identical source and target, and require the target to be a Notes workspace. The server reads authoritative source content rather than accepting it from the client. The copy receives fresh IDs and timestamps while preserving the name, `canBeComplete`, values, and their completion states.
+Copy and move guards validate IDs, require ownership of both workspaces, verify source-note membership, reject an identical source and target, and require the target to be a Notes workspace. The server reads authoritative source content rather than accepting it from the client. A copy receives fresh IDs and timestamps; a move preserves identity and creation timestamps. Both preserve the name, `canBeComplete`, values, and their completion states.
+
+Moving to a newly created workspace is intentionally a safe two-step client flow rather than one server transaction: the workspace is created empty, then the normal move endpoint runs. If the second request fails, the new workspace remains empty and the source note remains unchanged.
 
 ## Tests
 

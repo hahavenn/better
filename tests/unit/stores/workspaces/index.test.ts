@@ -101,6 +101,28 @@ describe("workspaces store", () => {
     expect(useActiveWorkspaceStore().activeId).toBe("existing");
   });
 
+  it("preserves an active workspace that remains in a refreshed list", async () => {
+    requestMock.mockResolvedValue({
+      data: [
+        {
+          id: "active",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+        {
+          id: "newer",
+          updatedAt: "2026-02-01T00:00:00.000Z",
+        },
+      ],
+      ok: true,
+    });
+    const store = useWorkspacesStore();
+    useActiveWorkspaceStore().setActive("active");
+
+    await store.fetch();
+
+    expect(useActiveWorkspaceStore().activeId).toBe("active");
+  });
+
   it("stores full workspace on success and clears it on failure", async () => {
     const fullWorkspace = {
       id: "workspace-id",

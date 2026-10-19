@@ -1,0 +1,12 @@
+{
+  "en": {
+    "moving": "Moving note to the created workspace",
+    "move_success": "Note moved",
+    "move_failed": "Workspace created, but the note could not be moved. The note remains in its original workspace"
+  },
+  "ru": {
+    "moving": "Перемещение заметки в созданное рабочее пространство",
+    "move_success": "Заметка перемещена",
+    "move_failed": "Рабочее пространство создано, но заметку не удалось переместить. Заметка осталась в исходном рабочем пространстве"
+  }
+}

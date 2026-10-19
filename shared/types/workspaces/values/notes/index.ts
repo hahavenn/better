@@ -2,8 +2,8 @@ import type z from "zod";
 
 import type NoteBaseSchema from "~~/shared/schemas/workspaces/values/notes/_.js";
 import type NoteBaseWithValuesSchema from "~~/shared/schemas/workspaces/values/notes/_withValues.js";
-import type NoteToCopySchema from "~~/shared/schemas/workspaces/values/notes/toCopy.js";
 import type NoteToCreateSchema from "~~/shared/schemas/workspaces/values/notes/toCreate.js";
+import type NoteToTargetWorkspaceSchema from "~~/shared/schemas/workspaces/values/notes/toTargetWorkspace.js";
 import type NoteToUpdateSchema from "~~/shared/schemas/workspaces/values/notes/toUpdate.js";
 
 export type NoteDataToCreate = z.output<typeof NoteToCreateSchema>;
@@ -12,7 +12,9 @@ export type NoteBase = z.output<typeof NoteBaseSchema>;
 
 export type NoteBaseWithValues = z.output<typeof NoteBaseWithValuesSchema>;
 
-export type NoteDataToCopy = z.output<typeof NoteToCopySchema>;
+export type NoteDataToCopy = z.output<typeof NoteToTargetWorkspaceSchema>;
+
+export type NoteDataToMove = z.output<typeof NoteToTargetWorkspaceSchema>;
 
 export type NoteDataToUpdate = z.output<typeof NoteToUpdateSchema>;
 

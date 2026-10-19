@@ -4,6 +4,7 @@ import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
 import type { NotesCopyResponse } from "~~/shared/apiResponses/workspaces/values/notes/copy.js";
 import type { NotesCreateResponse } from "~~/shared/apiResponses/workspaces/values/notes/create.js";
 import type { NotesDuplicateResponse } from "~~/shared/apiResponses/workspaces/values/notes/duplicate.js";
+import type { NotesMoveResponse } from "~~/shared/apiResponses/workspaces/values/notes/move.js";
 import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 import type {
   NoteBase,
@@ -121,6 +122,34 @@ const useNotesStore = defineStore("notes", () => {
   }
 
   /**
+   * Move a note to another workspace.
+   *
+   * @param workspaceId - Source workspace id
+   * @param noteId - Note id to move
+   * @param targetWorkspaceId - Target workspace id
+   * @param options - Error reaction of the request
+   */
+  function move(
+    workspaceId: WorkspaceBase["id"],
+    noteId: NoteBase["id"],
+    targetWorkspaceId: WorkspaceBase["id"],
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request<NotesMoveResponse>(
+      NOTES_ENDPOINTS.MOVE(workspaceId, noteId),
+      {
+        body: {
+          targetWorkspaceId,
+        },
+        method: "POST",
+      },
+      options,
+    );
+  }
+
+  /**
    * Delete note by id with all related note's data
    *
    * @param workspaceId - id of the workspace the note belongs to
@@ -147,6 +176,7 @@ const useNotesStore = defineStore("notes", () => {
     copy,
     create,
     duplicate,
+    move,
     remove,
     update,
   };

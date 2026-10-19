@@ -18,6 +18,12 @@ const PRESET = {
     },
   ],
 };
+const POST_ACTION = {
+  data: {
+    action: "test",
+  },
+  type: "notes" as const,
+};
 
 describe("workspace creation store", () => {
   beforeEach(() => {
@@ -30,14 +36,37 @@ describe("workspace creation store", () => {
     store.setPreset(PRESET);
 
     expect(store.preset).toBe(PRESET);
+    expect(store.postAction).toBeNull();
   });
 
-  it("resets the preset", () => {
+  it("stores an opaque post-creation action and clears the preset", () => {
     const store = useWorkspaceCreationStore();
     store.setPreset(PRESET);
+
+    store.setPostAction(POST_ACTION);
+
+    expect(store.postAction).toBe(POST_ACTION);
+    expect(store.preset).toBeNull();
+  });
+
+  it("clears a post-creation action when setting a preset", () => {
+    const store = useWorkspaceCreationStore();
+    store.setPostAction(POST_ACTION);
+
+    store.setPreset(PRESET);
+
+    expect(store.postAction).toBeNull();
+    expect(store.preset).toBe(PRESET);
+  });
+
+  it("resets the preset and post-creation action", () => {
+    const store = useWorkspaceCreationStore();
+    store.setPreset(PRESET);
+    store.setPostAction(POST_ACTION);
 
     store.reset();
 
     expect(store.preset).toBeNull();
+    expect(store.postAction).toBeNull();
   });
 });

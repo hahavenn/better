@@ -25,7 +25,7 @@ describe("notes store", () => {
     });
   });
 
-  it("forwards copy, create, update, duplicate and remove requests", async () => {
+  it("forwards copy, create, update, duplicate, move and remove requests", async () => {
     const store = useNotesStore();
     const toCreate = [
       {
@@ -47,6 +47,7 @@ describe("notes store", () => {
       options,
     );
     await store.duplicate("workspace-id", "note-id", options);
+    await store.move("workspace-id", "note-id", "target-workspace-id", options);
     await store.remove("workspace-id", "note-id", options);
 
     expect(requestMock.mock.calls).toEqual([
@@ -81,6 +82,16 @@ describe("notes store", () => {
       [
         NOTES_ENDPOINTS.DUPLICATE("workspace-id", "note-id"),
         {
+          method: "POST",
+        },
+        options,
+      ],
+      [
+        NOTES_ENDPOINTS.MOVE("workspace-id", "note-id"),
+        {
+          body: {
+            targetWorkspaceId: "target-workspace-id",
+          },
           method: "POST",
         },
         options,

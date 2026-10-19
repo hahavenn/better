@@ -50,7 +50,7 @@
       data-action-log="workspace.create"
       style="margin-top: var(--s-5)"
       :disabled="!(isNameValid && isDescriptionValid)"
-      :is-loading="isCreating"
+      :is-loading="isCreating || props.postCreatePending"
       :type="'button'"
       @click="handler"
     >
@@ -70,6 +70,7 @@ import type { UiSelectOption } from "~/components/ui/Select/types";
 import type { WorkspaceCreationPreset } from "~/types/workspaces/creation.js";
 import type { WorkspaceBaseSettings } from "~~/shared/types/workspaces/baseSettings.js";
 import type {
+  WorkspaceBase,
   WorkspaceFull,
   WorkspaceType,
 } from "~~/shared/types/workspaces/core.ts";
@@ -91,11 +92,14 @@ import WorkspaceOptions from "./WorkspaceOptions.vue";
 
 const props = defineProps<{
   initialType?: WorkspaceType | null;
+  postCreatePending?: boolean;
   preset?: WorkspaceCreationPreset | null;
 }>();
 
 const emit = defineEmits<{
-  created: [];
+  created: [
+    workspace: Pick<WorkspaceBase, "id" | "type">,
+  ];
 }>();
 
 const { locale, t } = useI18n();
@@ -174,7 +178,7 @@ const isCreateAttempted = shallowRef(false);
 const isCreating = shallowRef(false);
 
 async function handler() {
-  if (isCreating.value) {
+  if (isCreating.value || props.postCreatePending) {
     return;
   }
 
@@ -249,7 +253,10 @@ async function handler() {
   isCreating.value = false;
 
   activeWorkspaceStore.setActive(createdWorkspace.id);
-  emit("created");
+  emit("created", {
+    id: createdWorkspace.id,
+    type: workspaceTypeModel.value.id as WorkspaceType,
+  });
 }
 
 defineExpose({

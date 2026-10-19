@@ -40,9 +40,11 @@ const mocks = vi.hoisted(() => ({
   isMobile: {
     value: false,
   },
+  move: vi.fn(),
   navigateTo: vi.fn(),
   remove: vi.fn(),
   resetCreation: vi.fn(),
+  setPostAction: vi.fn(),
   setPreset: vi.fn(),
   showToast: vi.fn(),
   track: vi.fn(async (operation: () => unknown) => operation()),
@@ -67,6 +69,7 @@ vi.mock("~/stores/workspaces/values/notes/index.ts", () => ({
   default: () => ({
     copy: mocks.copy,
     duplicate: mocks.duplicate,
+    move: mocks.move,
     remove: mocks.remove,
     update: mocks.update,
   }),
@@ -79,6 +82,7 @@ vi.mock("~/stores/workspaces/index.js", () => ({
 vi.mock("~/stores/workspaces/creation.js", () => ({
   default: () => ({
     reset: mocks.resetCreation,
+    setPostAction: mocks.setPostAction,
     setPreset: mocks.setPreset,
   }),
 }));
@@ -130,6 +134,13 @@ describe("Note", () => {
     });
     mocks.copy.mockResolvedValue({
       data: NOTE,
+      ok: true,
+    });
+    mocks.move.mockResolvedValue({
+      data: {
+        ...NOTE,
+        workspaceId: "target-id",
+      },
       ok: true,
     });
     mocks.navigateTo.mockResolvedValue(undefined);
@@ -395,5 +406,99 @@ describe("Note", () => {
     await flushPromises();
 
     expect(mocks.resetCreation).toHaveBeenCalledOnce();
+  });
+
+  it("moves to an existing workspace, refreshes and closes the menu", async () => {
+    const { refresh, wrapper } = await mountNote();
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.move.open"]').trigger("click");
+
+    await wrapper.get('[data-action-log="note.move"]').trigger("click");
+    await flushPromises();
+
+    expect(mocks.move).toHaveBeenCalledWith(
+      "workspace-id",
+      "note-id",
+      "target-id",
+    );
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(mocks.showToast).toHaveBeenCalledWith({
+      description: expect.any(String),
+      type: "success",
+    });
+    expect(wrapper.find('[data-action-log="note.move"]').exists()).toBe(false);
+  });
+
+  it("keeps the move view open after a failed request", async () => {
+    mocks.move.mockResolvedValue({
+      error: {
+        code: 500,
+        message: null,
+      },
+      ok: false,
+    });
+    const { refresh, wrapper } = await mountNote();
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.move.open"]').trigger("click");
+
+    await wrapper.get('[data-action-log="note.move"]').trigger("click");
+    await flushPromises();
+
+    expect(wrapper.find('[data-action-log="note.move"]').exists()).toBe(true);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("blocks repeated moves while the selected target is loading", async () => {
+    let resolveMove:
+      | ((result: { data: typeof NOTE; ok: true }) => void)
+      | undefined;
+    mocks.move.mockReturnValue(
+      new Promise((resolve) => {
+        resolveMove = resolve;
+      }),
+    );
+    const { wrapper } = await mountNote();
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.move.open"]').trigger("click");
+    const target = wrapper.get('[data-action-log="note.move"]');
+
+    await target.trigger("click");
+    await target.trigger("click");
+
+    expect(mocks.move).toHaveBeenCalledOnce();
+    expect(target.attributes("aria-busy")).toBe("true");
+
+    resolveMove?.({
+      data: NOTE,
+      ok: true,
+    });
+    await flushPromises();
+  });
+
+  it("stores a move intent and navigates to workspace creation", async () => {
+    const { wrapper } = await mountNote();
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.move.open"]').trigger("click");
+
+    await wrapper
+      .get('[data-action-log="note.move.createWorkspace"]')
+      .trigger("click");
+    await flushPromises();
+
+    expect(mocks.setPostAction).toHaveBeenCalledWith({
+      data: {
+        action: "moveNote",
+        noteId: "note-id",
+        sourceWorkspaceId: "workspace-id",
+      },
+      type: "notes",
+    });
+    expect(mocks.setPreset).not.toHaveBeenCalled();
+    expect(mocks.navigateTo).toHaveBeenCalledWith({
+      path: "/en/create",
+      query: {
+        type: "notes",
+      },
+    });
   });
 });

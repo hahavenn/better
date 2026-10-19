@@ -7,6 +7,7 @@
     "reorder_hint": "Alt + arrow keys move the note",
     "completion_count": "{completed} of {total} values completed",
     "copy_success": "Note copied",
+    "move_success": "Note moved",
     "untitled_workspace": "Untitled workspace",
 
     "actions": {
@@ -21,6 +22,7 @@
       "drag_note": "Drag note",
       "duplicate_note": "Duplicate note",
       "copy_to": "Copy to…",
+      "move_to": "Move to…",
       "delete_note": "Delete note"
     },
 
@@ -35,6 +37,7 @@
     "reorder_hint": "Alt + стрелки перемещают заметку",
     "completion_count": "Выполнено значений: {completed} из {total}",
     "copy_success": "Заметка скопирована",
+    "move_success": "Заметка перемещена",
     "untitled_workspace": "Рабочее пространство без названия",
 
     "actions": {
@@ -49,6 +52,7 @@
       "drag_note": "Перетащить заметку",
       "duplicate_note": "Дублировать заметку",
       "copy_to": "Копировать в…",
+      "move_to": "Переместить в…",
       "delete_note": "Удалить заметку"
     },
 

@@ -139,7 +139,27 @@ describe("CreateWorkspace", () => {
       onError: "warning",
     });
     expect(setActiveMock).toHaveBeenCalledWith("workspace-id");
-    expect(wrapper.emitted("created")).toHaveLength(1);
+    expect(wrapper.emitted("created")).toEqual([
+      [
+        {
+          id: "workspace-id",
+          type: "notes",
+        },
+      ],
+    ]);
+  });
+
+  it("keeps creation pending while the parent post-create action runs", async () => {
+    const wrapper = await mountSuspended(CreateWorkspace, {
+      props: {
+        postCreatePending: true,
+      },
+    });
+
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(true);
+    expect(createMock).not.toHaveBeenCalled();
   });
 
   it("keeps the form available after a request failure", async () => {

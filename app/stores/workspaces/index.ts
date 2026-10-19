@@ -62,12 +62,18 @@ const useWorkspacesStore = defineStore("workspaces", () => {
     if (fetchResult.ok) {
       _workspaces.value = fetchResult.data;
 
-      // Set the last updated workspace as active
-      const [lastUpdatedWorkspace] = workspaces.value.toSorted((a, b) =>
-        b.updatedAt.localeCompare(a.updatedAt),
+      const activeStillExists = workspaces.value.some(
+        (workspace) => workspace.id === activeWorkspaceStore.activeId,
       );
+      if (!activeStillExists) {
+        // Initial load or the previous active workspace was removed: select
+        // the most recently updated remaining workspace.
+        const [lastUpdatedWorkspace] = workspaces.value.toSorted((a, b) =>
+          b.updatedAt.localeCompare(a.updatedAt),
+        );
 
-      activeWorkspaceStore.setActive(lastUpdatedWorkspace?.id ?? null);
+        activeWorkspaceStore.setActive(lastUpdatedWorkspace?.id ?? null);
+      }
     }
 
     return fetchResult;

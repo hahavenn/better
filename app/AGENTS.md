@@ -35,6 +35,10 @@ When adding, removing, renaming or changing a shared CSS token, utility class or
 
 - `more/_.ts` maps workspace types to optional content rendered inside the common more-options dropdown. See the [new workspace type guide](../docs/src/developerGuidelines/howToAddWorkspaceType.md#91-register-applicable-ui-extension-points) for the component contract and registration rules
 
+## app/components/workspaces/creation/ (type-specific post-creation actions)
+
+- `creation/_.ts` maps workspace types to optional components that interpret opaque type-owned action data after the common workspace form creates a workspace. The common creation page controls pending state and navigation but never inspects or executes concrete type behavior. Type components own requests, feedback, and local translations, then emit whether centralized session-ending navigation took over
+
 ## Frontend API requests
 
 - On the frontend, all requests to the API use `safeFetch` (`app/utils/fetch/safeFetch.js`, imported as `~/utils/fetch/safeFetch.js`) — never `$fetch` directly.

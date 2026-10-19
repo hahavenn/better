@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
 import NotesHelper from "~~/tests/helpers/workspaces/values/notes/index.js";
 import NotesValuesHelper from "~~/tests/helpers/workspaces/values/notes/values/notesValues/index.js";
+import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
@@ -71,6 +72,7 @@ test("copies a note while creating a notes workspace", async ({
   await expect(typeSelect).not.toHaveAttribute("aria-disabled", "true");
 
   await page.reload();
+  await waitForNuxtHydration(page);
   await expect(typeSelect).toContainText("Notes");
   await expect(typeSelect).not.toHaveAttribute("aria-disabled", "true");
   await page.getByLabel("Name").fill("Workspace after refresh");
