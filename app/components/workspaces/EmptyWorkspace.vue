@@ -3,13 +3,12 @@
     <h1 class="a11y_visible">{{ $t("workspaces.empty_title") }}</h1>
     <p>{{ $t("workspaces.empty_create_info") }}</p>
 
-    <UiButton
+    <UiLinkButton
       data-action-log="workspace.create.open"
-      :is-loading="isRedirecting"
-      @click="onCreateClick"
+      :to="$localePath(PATHS.CREATE)"
     >
       {{ $t("action.create") }}
-    </UiButton>
+    </UiLinkButton>
   </div>
 </template>
 
@@ -17,43 +16,9 @@
   lang="ts"
   setup
 >
-import { navigateTo, shallowRef, useUserSession } from "#imports";
+import PATHS from "~/constants/app/paths.js";
 
-import useAuthRedirect from "~/composables/useAuthRedirect.js";
-
-const emit = defineEmits<{
-  create: [];
-}>();
-const { getAuthLocation } = useAuthRedirect();
-
-/**
- * Whether the redirect to the auth page is in flight
- *
- * @description
- * Puts the button into the loading state (loader, native `disabled`, wait
- * cursor) and blocks repeated clicks while the navigation is being resolved —
- * the transition is not instant, so without the flag the button would look
- * unresponsive. The flag is never reset: the page is left right after
- */
-const isRedirecting = shallowRef(false);
-
-async function onCreateClick() {
-  if (isRedirecting.value) {
-    return;
-  }
-
-  const { user } = useUserSession();
-
-  if (!user.value) {
-    isRedirecting.value = true;
-
-    await navigateTo(getAuthLocation());
-
-    return;
-  }
-
-  emit("create");
-}
+import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 </script>
 
 <style scoped>

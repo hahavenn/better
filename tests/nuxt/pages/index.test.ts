@@ -15,7 +15,6 @@ const mocks = vi.hoisted(() => ({
     __v_isRef: true,
     value: false,
   },
-  setActive: vi.fn(),
   user: {
     __v_isRef: true,
     value: null as {
@@ -39,11 +38,6 @@ vi.mock("~/stores/workspaces", () => ({
     workspaces: mocks.workspaces,
   }),
 }));
-vi.mock("~/stores/workspaces/active.ts", () => ({
-  default: () => ({
-    setActive: mocks.setActive,
-  }),
-}));
 vi.mock("~/composables/useActiveWorkspace.ts", () => ({
   default: () => mocks.activeWorkspace,
 }));
@@ -56,19 +50,8 @@ vi.mock("~/composables/useBreakpoints.ts", () => ({
 const GLOBAL = {
   stubs: {
     ActiveWorkspace: true,
-    CreateWorkspace: {
-      methods: {
-        focusHeading: vi.fn(),
-      },
-      template: '<div data-testid="create-workspace" />',
-    },
     EmptyWorkspace: true,
-    WorkspacesActions: {
-      emits: [
-        "create",
-      ],
-      template: '<button data-testid="create" @click="$emit(\'create\')" />',
-    },
+    WorkspacesActions: true,
     WorkspacesTabList: true,
   },
 };
@@ -107,7 +90,7 @@ describe("home page", () => {
     });
   });
 
-  it("opens creation mode and clears the active workspace", async () => {
+  it("does not embed workspace creation in the home page", async () => {
     mocks.workspaces.value = [
       {
         id: "workspace-id",
@@ -120,13 +103,8 @@ describe("home page", () => {
       global: GLOBAL,
     });
 
-    await wrapper.get('[data-testid="create"]').trigger("click");
-
-    expect(mocks.setActive).toHaveBeenCalledWith(null);
-    expect(wrapper.find('[data-testid="create-workspace"]').exists()).toBe(
-      true,
-    );
-    expect(wrapper.find("active-workspace-stub").exists()).toBe(false);
+    expect(wrapper.find("create-workspace-stub").exists()).toBe(false);
+    expect(wrapper.find("active-workspace-stub").exists()).toBe(true);
   });
 
   it("renders the active workspace outside creation mode", async () => {

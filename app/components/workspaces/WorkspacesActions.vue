@@ -1,14 +1,14 @@
 <template>
   <div class="actions_list">
-    <UiButton
+    <UiLinkButton
       data-action-log="workspace.create.open"
       style="width: auto;"
       :aria-label="$t('workspaces.actions.create')"
       :icon="{ icon: 'add' }"
-      @click="emit('create')"
+      :to="$localePath(PATHS.CREATE)"
     >
       {{ $t("action.create") }}
-    </UiButton>
+    </UiLinkButton>
   </div>
 </template>
 
@@ -16,11 +16,9 @@
   lang="ts"
   setup
 >
-import UiButton from "~/components/ui/Button/UiButton.vue";
+import PATHS from "~/constants/app/paths.js";
 
-const emit = defineEmits<{
-  create: [];
-}>();
+import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 </script>
 
 <style scoped>

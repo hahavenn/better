@@ -4,6 +4,8 @@
 const PATHS = {
   HOME: "/",
 
+  CREATE: "/create",
+
   AUTH: "/auth",
 
   PROFILE: "/profile",

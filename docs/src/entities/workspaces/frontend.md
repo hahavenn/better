@@ -30,13 +30,19 @@ useWorkspacesStore ───── workspace list + one full workspace
 | --- | --- |
 | `WorkspacesTabList.vue` | Renders desktop tabs or a mobile select, switches the active workspace, groups pinned and regular workspaces, and coordinates pointer and keyboard reordering. |
 | `ActiveWorkspace.vue` | Renders common name and description editing, pinning, fullscreen mode, duplication, deletion, and the registered type controls, options, and content. |
-| `CreateWorkspace.vue` | Collects common fields, base settings, type, and type settings; creates the workspace and selects the created entity. |
+| `CreateWorkspace.vue` | Collects common fields, base settings, type, and type settings; creates the workspace, refreshes the list, and selects the created entity. |
 | `WorkspaceBaseOptions.vue` | Edits the shared `baseSettings` model, currently `pinned`. |
 | `WorkspaceOptions.vue` | Selects the type settings component and initializes the model from the type's shared defaults. |
-| `WorkspacesActions.vue` | Exposes collection-level actions, currently the action that opens workspace creation. |
-| `EmptyWorkspace.vue` | Displays the empty state and navigates to creation when no workspace exists. |
+| `WorkspacesActions.vue` | Exposes collection-level actions, currently a link to workspace creation. |
+| `EmptyWorkspace.vue` | Displays the empty state and links to workspace creation when no workspace exists. |
 
 Common components live in [`app/components/workspaces/`](https://github.com/hahavenn/better/tree/main/app/components/workspaces).
+
+## Workspace creation route
+
+Workspace creation lives on the localized `/create` page rather than in a temporary mode of the home page. Both the collection action and the empty state link to this route. The route middleware requires an authenticated session and carries the attempted create route through authorization as `backUrl`.
+
+The page owns success navigation: a successful `created` event navigates home. It does not render a dedicated Back control or move focus when mounted. `CreateWorkspace.vue` continues to own field state, validation, the create request, list refresh, error recovery, and activation of the created workspace. A failed request therefore leaves the route and entered values unchanged.
 
 ## Type component registries
 
@@ -48,8 +54,9 @@ ActiveWorkspace.vue
 ├── more/_.ts      → options dropdown content
 └── content/_.ts   → main workspace content
 
-CreateWorkspace.vue
-└── settings/_.ts  → type settings form
+create.vue
+└── CreateWorkspace.vue
+    └── settings/_.ts  → type settings form
 ```
 
 Each registry maps a workspace type to a component. Missing optional UI produces no output; common components do not branch on type-owned settings or values. See [How to add a new workspace type](../../developerGuidelines/howToAddWorkspaceType.md#9-implement-the-frontend) for the centralized implementation and registration rules.

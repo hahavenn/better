@@ -4,6 +4,9 @@ import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
+const CREATE_ROUTE_REGEX = /\/en\/create$/;
+const HOME_ROUTE_REGEX = /\/en\/?$/;
+
 test("shows the empty state and creates a persistent notes workspace", async ({
   authenticated,
 }) => {
@@ -16,15 +19,16 @@ test("shows the empty state and creates a persistent notes workspace", async ({
   await capture(page, "empty-workspace.png");
 
   await page
-    .getByRole("button", {
+    .getByRole("link", {
       name: "Create",
     })
     .click();
+  await expect(page).toHaveURL(CREATE_ROUTE_REGEX);
   await expect(
-    page.getByRole("heading", {
-      name: "Create your workspace",
+    page.getByRole("link", {
+      name: "Back",
     }),
-  ).toBeFocused();
+  ).toHaveCount(0);
   await page.getByLabel("Name").fill("Playwright workspace");
   await page.getByLabel("Description").fill("Stable workspace description");
   await page
@@ -45,6 +49,7 @@ test("shows the empty state and creates a persistent notes workspace", async ({
       exact: true,
     })
     .click();
+  await expect(page).toHaveURL(HOME_ROUTE_REGEX);
   await expect(
     page.getByRole("heading", {
       name: "Playwright workspace",

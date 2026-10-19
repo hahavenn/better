@@ -18,23 +18,14 @@
         >
           <UiDivider :orientation="'vertical'" />
 
-          <WorkspacesActions @create="onCreate" />
+          <WorkspacesActions />
         </div>
       </div>
 
       <UiContainer>
-        <CreateWorkspace
-          v-if="createModeEnabled"
-          ref="createWorkspaceRef"
-          @created="onSelect"
-        />
+        <ActiveWorkspace v-if="activeWorkspace" />
 
-        <ActiveWorkspace v-else-if="activeWorkspace" />
-
-        <EmptyWorkspace
-          v-else
-          @create="onCreate"
-        />
+        <EmptyWorkspace v-else />
       </UiContainer>
     </ClientOnly>
   </div>
@@ -45,30 +36,24 @@
   setup
 >
 import { storeToRefs } from "pinia";
-import { computed, nextTick, onMounted, shallowRef, useTemplateRef } from "vue";
+import { computed, nextTick, onMounted, useTemplateRef } from "vue";
 import { useElementSize, useUserSession } from "#imports";
 
 import useWorkspacesStore from "~/stores/workspaces";
-import useActiveWorkspaceStore from "~/stores/workspaces/active.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 
 import ActiveWorkspace from "~/components/workspaces/ActiveWorkspace.vue";
-import CreateWorkspace from "~/components/workspaces/CreateWorkspace.vue";
 import EmptyWorkspace from "~/components/workspaces/EmptyWorkspace.vue";
 import WorkspacesTabList from "~/components/workspaces/WorkspacesTabList.vue";
 
 const workspacesStore = useWorkspacesStore();
 const { workspaces } = storeToRefs(workspacesStore);
-const activeWorkspaceStore = useActiveWorkspaceStore();
 const activeWorkspace = useActiveWorkspace();
 const { isMobile } = useBreakpoints();
 const { user } = useUserSession();
 
-const createModeEnabled = shallowRef(false);
-const createWorkspaceRef =
-  useTemplateRef<InstanceType<typeof CreateWorkspace>>("createWorkspaceRef");
 const tabListRef =
   useTemplateRef<InstanceType<typeof WorkspacesTabList>>("tabListRef");
 
@@ -105,15 +90,7 @@ const tabListMaxWidth = computed<number | undefined>(() => {
   return wrpWidth.value - wrp2Width.value - gap;
 });
 
-async function onCreate() {
-  createModeEnabled.value = true;
-  activeWorkspaceStore.setActive(null);
-  await nextTick();
-  createWorkspaceRef.value?.focusHeading();
-}
-
 async function onSelect() {
-  createModeEnabled.value = false;
   await nextTick();
   tabListRef.value?.focusActive();
 }
