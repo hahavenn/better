@@ -186,8 +186,10 @@ describe("app", () => {
     const wrapper = await mountSuspended(App);
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
     const userLink = wrapper.get(".user_link");
+    const userUrl = new URL(userLink.attributes("href"), "http://better.local");
 
-    expect(userLink.attributes("href")).toContain("/auth");
+    expect(userUrl.pathname).toContain("/auth");
+    expect(userUrl.searchParams.get("backUrl")).toBe("/en");
     expect(wrapper.findComponent(UiToastHost).exists()).toBe(true);
 
     await userLink.trigger("click");

@@ -60,11 +60,9 @@
   setup
 >
 import {
-  navigateTo,
   nextTick,
   shallowRef,
   useI18n,
-  useLocaleRoute,
   useTemplateRef,
   useUserSession,
   watch,
@@ -73,7 +71,6 @@ import {
 import type { UsersAuthRegisterResponse } from "~~/shared/apiResponses/users/auth/register";
 import type { UserCredentials } from "~~/shared/types/users.js";
 
-import PATHS from "~/constants/app/paths";
 import {
   MAX_PASSWORD_LENGTH,
   MAX_USERNAME_LENGTH,
@@ -86,9 +83,11 @@ import credentialsValidationMessageKey from "~/utils/user/credentialsValidationM
 
 import UsersValidator from "~~/shared/validators/users/index.js";
 
-const localeRoute = useLocaleRoute();
+import useAuthRedirect from "~/composables/useAuthRedirect.js";
+
 const { t } = useI18n();
 const { fetch: fetchUserSession } = useUserSession();
+const { redirectAfterAuth } = useAuthRedirect();
 
 const passwordInputRef = useTemplateRef("passwordInputRef");
 const confirmPasswordInputRef = useTemplateRef("confirmPasswordInputRef");
@@ -112,7 +111,7 @@ const errorMessage = defineModel<string | null>();
  * Puts the submit button into the loading state (loader, native `disabled`,
  * wait cursor) and blocks repeated submits until the request is finished.
  * The flag is not reset on success — it stays on through the redirect to the
- * home page, so the button reports the navigation too
+ * return route, so the button reports the navigation too
  */
 const isSubmitting = shallowRef(false);
 
@@ -206,11 +205,7 @@ async function registerHandler() {
   }
 
   await fetchUserSession();
-  await navigateTo(
-    localeRoute({
-      path: PATHS.HOME,
-    }),
-  );
+  await redirectAfterAuth();
 }
 
 defineExpose({

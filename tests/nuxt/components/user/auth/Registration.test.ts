@@ -6,16 +6,13 @@ import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import Registration from "~/components/user/auth/Registration.vue";
 
-const { fetchUserSessionMock, localeRouteMock, navigateToMock, safeFetchMock } =
+const { fetchUserSessionMock, redirectAfterAuthMock, safeFetchMock } =
   vi.hoisted(() => ({
     fetchUserSessionMock: vi.fn(),
-    localeRouteMock: vi.fn(({ path }: { path: string }) => `/en${path}`),
-    navigateToMock: vi.fn(),
+    redirectAfterAuthMock: vi.fn(),
     safeFetchMock: vi.fn(),
   }));
 
-mockNuxtImport("navigateTo", () => navigateToMock);
-mockNuxtImport("useLocaleRoute", () => () => localeRouteMock);
 mockNuxtImport("useUserSession", () => () => ({
   fetch: fetchUserSessionMock,
 }));
@@ -24,11 +21,16 @@ vi.mock("~/utils/fetch/safeFetch.js", () => ({
   default: safeFetchMock,
 }));
 
+vi.mock("~/composables/useAuthRedirect.js", () => ({
+  default: () => ({
+    redirectAfterAuth: redirectAfterAuthMock,
+  }),
+}));
+
 describe("Registration", () => {
   beforeEach(() => {
     fetchUserSessionMock.mockReset().mockResolvedValue(undefined);
-    localeRouteMock.mockClear();
-    navigateToMock.mockReset().mockResolvedValue(undefined);
+    redirectAfterAuthMock.mockReset().mockResolvedValue(undefined);
     safeFetchMock.mockReset();
   });
 
@@ -91,7 +93,7 @@ describe("Registration", () => {
     expect(wrapper.findAll('[role="alert"]')).toHaveLength(1);
   });
 
-  it("registers, refreshes the session and navigates home", async () => {
+  it("registers, refreshes the session and returns through auth navigation", async () => {
     safeFetchMock.mockResolvedValue({
       data: {},
       ok: true,
@@ -113,7 +115,7 @@ describe("Registration", () => {
       method: "POST",
     });
     expect(fetchUserSessionMock).toHaveBeenCalledTimes(1);
-    expect(navigateToMock).toHaveBeenCalledWith("/en/");
+    expect(redirectAfterAuthMock).toHaveBeenCalledOnce();
     expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(true);
   });
 

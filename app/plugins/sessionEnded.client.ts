@@ -2,19 +2,18 @@ import {
   defineNuxtPlugin,
   navigateTo,
   useCookie,
-  useLocaleRoute,
   useNuxtApp,
   useUserSession,
   watch,
 } from "#imports";
 
-import PATHS from "~/constants/app/paths.js";
 import { SESSION_ENDED_COOKIE } from "~~/shared/constants/users.js";
 
 import resetSessionState from "~/utils/user/resetSessionState.js";
 
 import useSessionLifecycleStore from "~/stores/sessionLifecycle.ts";
 
+import useAuthRedirect from "~/composables/useAuthRedirect.js";
 import useToast from "~/composables/useToast.ts";
 
 /**
@@ -27,10 +26,10 @@ import useToast from "~/composables/useToast.ts";
 export default defineNuxtPlugin(() => {
   const { $i18n } = useNuxtApp();
   const endedCookie = useCookie(SESSION_ENDED_COOKIE);
-  const localeRoute = useLocaleRoute();
   const toast = useToast();
   const { clear, loggedIn, ready, session } = useUserSession();
   const sessionLifecycleStore = useSessionLifecycleStore();
+  const { getAuthLocation } = useAuthRedirect();
 
   async function finishSession() {
     try {
@@ -39,11 +38,9 @@ export default defineNuxtPlugin(() => {
       resetSessionState();
       endedCookie.value = null;
 
-      await navigateTo(
-        localeRoute({
-          path: PATHS.AUTH,
-        }),
-      );
+      await navigateTo(getAuthLocation(), {
+        replace: true,
+      });
 
       toast.show({
         description: $i18n.t("auth.session_ended"),

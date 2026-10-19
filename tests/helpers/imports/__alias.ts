@@ -21,6 +21,7 @@ import {
   toValue as vueToValue,
   watch as vueWatch,
 } from "vue";
+import type { RouteLocationRaw, Router } from "vue-router";
 
 export type ComputedRef<T> = VueComputedRef<T>;
 export type MaybeRefOrGetter<T> = VueMaybeRefOrGetter<T>;
@@ -34,6 +35,18 @@ export const toValue = vueToValue;
 export const useLocalStorage = vueUseLocalStorage;
 export const useTimeoutFn = vueUseTimeoutFn;
 export const watch = vueWatch;
+
+export function navigateTo(..._args: unknown[]): never {
+  throw new Error("navigateTo must be mocked in unit tests");
+}
+
+export function useLocalePath(): (route: RouteLocationRaw) => string {
+  throw new Error("useLocalePath must be mocked in unit tests");
+}
+
+export function useRouter(): Router {
+  throw new Error("useRouter must be mocked in unit tests");
+}
 
 /**
  * Nuxt app placeholder for unit-project type checking.

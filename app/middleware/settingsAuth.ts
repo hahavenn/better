@@ -7,12 +7,15 @@ import {
 
 import PATHS from "~/constants/app/paths";
 
+import useAuthRedirect from "~/composables/useAuthRedirect.js";
+
 export default defineNuxtRouteMiddleware((to) => {
   const localePath = useLocalePath();
   const { user } = useUserSession();
+  const { getAuthLocation } = useAuthRedirect(to.fullPath);
 
   if (!user.value) {
-    return navigateTo(localePath(PATHS.AUTH));
+    return navigateTo(getAuthLocation());
   }
 
   if (to.path === localePath(PATHS.SETTINGS.ROOT)) {

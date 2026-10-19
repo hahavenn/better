@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import EmptyWorkspace from "~/components/workspaces/EmptyWorkspace.vue";
 
-const { localeRouteMock, navigateToMock, user } = vi.hoisted(() => ({
-  localeRouteMock: vi.fn(({ path }: { path: string }) => `/en${path}`),
+const { getAuthLocationMock, navigateToMock, user } = vi.hoisted(() => ({
+  getAuthLocationMock: vi.fn(),
   navigateToMock: vi.fn(),
   user: {
     value: null as {
@@ -15,15 +15,25 @@ const { localeRouteMock, navigateToMock, user } = vi.hoisted(() => ({
 }));
 
 mockNuxtImport("navigateTo", () => navigateToMock);
-mockNuxtImport("useLocaleRoute", () => () => localeRouteMock);
 mockNuxtImport("useUserSession", () => () => ({
   user,
+}));
+
+vi.mock("~/composables/useAuthRedirect.js", () => ({
+  default: () => ({
+    getAuthLocation: getAuthLocationMock,
+  }),
 }));
 
 describe("EmptyWorkspace", () => {
   beforeEach(() => {
     user.value = null;
-    localeRouteMock.mockClear();
+    getAuthLocationMock.mockReset().mockReturnValue({
+      path: "/en/auth",
+      query: {
+        backUrl: "/en/",
+      },
+    });
     navigateToMock.mockReset().mockResolvedValue(undefined);
   });
 
@@ -50,10 +60,13 @@ describe("EmptyWorkspace", () => {
 
     await wrapper.get("button").trigger("click");
 
-    expect(localeRouteMock).toHaveBeenCalledWith({
-      path: "/auth",
+    expect(getAuthLocationMock).toHaveBeenCalledOnce();
+    expect(navigateToMock).toHaveBeenCalledWith({
+      path: "/en/auth",
+      query: {
+        backUrl: "/en/",
+      },
     });
-    expect(navigateToMock).toHaveBeenCalledWith("/en/auth");
     expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(true);
 
     finishNavigation?.();

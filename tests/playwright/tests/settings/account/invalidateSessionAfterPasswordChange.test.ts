@@ -8,8 +8,6 @@ import {
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-const AUTH_URL_REGEX = /\/en\/auth\/?$/;
-
 test("invalidates another session after changing the password", async ({
   authenticated,
   browser,
@@ -67,7 +65,11 @@ test("invalidates another session after changing the password", async ({
     await expect(page.getByText("Password changed")).toBeVisible();
 
     await secondPage.reload();
-    await expect(secondPage).toHaveURL(AUTH_URL_REGEX);
+    await expect(secondPage).toHaveURL(
+      (url) =>
+        url.pathname === "/en/auth" &&
+        url.searchParams.get("backUrl") === "/en/settings/account",
+    );
     await expect(
       secondPage.getByText("The session has ended. Log in again"),
     ).toBeVisible();

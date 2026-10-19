@@ -17,18 +17,14 @@
   lang="ts"
   setup
 >
-import {
-  navigateTo,
-  shallowRef,
-  useLocaleRoute,
-  useUserSession,
-} from "#imports";
+import { navigateTo, shallowRef, useUserSession } from "#imports";
 
-import PATHS from "~/constants/app/paths.js";
+import useAuthRedirect from "~/composables/useAuthRedirect.js";
 
 const emit = defineEmits<{
   create: [];
 }>();
+const { getAuthLocation } = useAuthRedirect();
 
 /**
  * Whether the redirect to the auth page is in flight
@@ -49,15 +45,9 @@ async function onCreateClick() {
   const { user } = useUserSession();
 
   if (!user.value) {
-    const localeRoute = useLocaleRoute();
-
     isRedirecting.value = true;
 
-    await navigateTo(
-      localeRoute({
-        path: PATHS.AUTH,
-      }),
-    );
+    await navigateTo(getAuthLocation());
 
     return;
   }

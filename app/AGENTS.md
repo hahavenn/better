@@ -52,6 +52,7 @@ When adding, removing, renaming or changing a shared CSS token, utility class or
 
 - A control that starts a navigation (`navigateTo`, a redirect after a request, e.g. logout) must report the in-flight state while the transition is being resolved — a `UiButton` (or a component wrapping it) switches to `isLoading`; a non-button control (e.g. `UiSwitcherSlash`) is blocked via its `disabled` prop. The transition is not instant, so without the flag the control looks unresponsive and a repeated click can start the navigation twice
 - The handler exits early while a navigation is already in flight. The flag is **not** reset on success: the page is left right after, and the control unmounts (a request that ends with a navigation keeps the same flag through the redirect — no separate flag is needed)
+- Intermediate frontend routes that must restore the initiating internal route use `useBackUrl`; do not persist return navigation in a store or accept an unvalidated route-query value. Route middleware passes its `to.fullPath` as the composable's invocation-level default instead of reading the router's current route. Authentication flows use the narrower `useAuthRedirect` wrapper so localized auth/home paths, cyclic-route exclusion and post-authentication history replacement stay centralized. A back URL restores location only and never replays an action, request or mutation
 
 ## User action logger
 

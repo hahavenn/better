@@ -9,7 +9,6 @@ import {
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
 const ACCOUNT_SETTINGS_URL_REGEX = /\/en\/settings\/account\/?$/;
-const AUTH_URL_REGEX = /\/en\/auth\/?$/;
 
 test("invalidates another session after changing the username", async ({
   authenticated,
@@ -41,7 +40,8 @@ test("invalidates another session after changing the username", async ({
     ).toBeVisible();
 
     await page.goto("/en/settings/account");
-    await changeUsername(page, password, `${user.username.slice(0, -5)}_next`);
+    const nextUsername = `${user.username.slice(0, -5)}_next`;
+    await changeUsername(page, password, nextUsername);
     await expect(page).toHaveURL(ACCOUNT_SETTINGS_URL_REGEX);
 
     const passwordSection = secondPage
@@ -73,10 +73,31 @@ test("invalidates another session after changing the username", async ({
       })
       .click();
 
-    await expect(secondPage).toHaveURL(AUTH_URL_REGEX);
+    await expect(secondPage).toHaveURL(
+      (url) =>
+        url.pathname === "/en/auth" &&
+        url.searchParams.get("backUrl") === "/en/settings/account",
+    );
     await expect(
       secondPage.getByText("The session has ended. Log in again"),
     ).toBeVisible();
+
+    const logInForm = secondPage.getByRole("form", {
+      name: "Log in",
+    });
+    await logInForm.getByLabel("Username").fill(nextUsername);
+    await logInForm
+      .getByLabel("Password", {
+        exact: true,
+      })
+      .fill(password);
+    await logInForm
+      .getByRole("button", {
+        name: "Log in",
+      })
+      .click();
+
+    await expect(secondPage).toHaveURL(ACCOUNT_SETTINGS_URL_REGEX);
   } finally {
     await secondContext.close();
   }
