@@ -1,4 +1,5 @@
 import useUserSettingsStore from "~/stores/userSettings/index.js";
+import useWorkspaceCreationStore from "~/stores/workspaces/creation.js";
 import useWorkspacesStore from "~/stores/workspaces/index.js";
 
 /**
@@ -8,5 +9,6 @@ import useWorkspacesStore from "~/stores/workspaces/index.js";
  */
 export default function () {
   useUserSettingsStore().reset();
+  useWorkspaceCreationStore().reset();
   useWorkspacesStore().reset();
 }

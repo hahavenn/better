@@ -4,6 +4,8 @@
       <div class="creation_layout">
         <CreateWorkspace
           class="form"
+          :initial-type="initialType"
+          :preset="creationStore.preset"
           @created="onCreated"
         />
       </div>
@@ -15,9 +17,13 @@
   lang="ts"
   setup
 >
-import { definePageMeta, navigateTo, useLocalePath } from "#imports";
+import { onBeforeUnmount } from "vue";
+import { definePageMeta, navigateTo, useLocalePath, useRoute } from "#imports";
 
 import PATHS from "~/constants/app/paths.js";
+import { WORKSPACE_TYPES_TUPLE } from "~~/shared/constants/workspaces/types.js";
+
+import useWorkspaceCreationStore from "~/stores/workspaces/creation.js";
 
 import UiContainer from "~/components/ui/Container/UiContainer.vue";
 import CreateWorkspace from "~/components/workspaces/CreateWorkspace.vue";
@@ -27,10 +33,19 @@ definePageMeta({
 });
 
 const localePath = useLocalePath();
+const route = useRoute();
+const creationStore = useWorkspaceCreationStore();
+const initialType =
+  WORKSPACE_TYPES_TUPLE.find((type) => type === route.query["type"]) ?? null;
 
 async function onCreated() {
+  creationStore.reset();
   await navigateTo(localePath(PATHS.HOME));
 }
+
+onBeforeUnmount(() => {
+  creationStore.reset();
+});
 </script>
 
 <style scoped>

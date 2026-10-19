@@ -30,6 +30,8 @@ A note with `canBeComplete: false` cannot be created with completed child values
 
 The client persists drag-and-drop or keyboard reordering as targeted note patches. Duplicating a note places the copy immediately before the original: the copy takes the original's previous `afterId`, and the original is relinked to the copy in the creation transaction.
 
+Cross-workspace copying creates a new head in the target Notes workspace and relinks its previous first note after the copy. Creating the note and values, relinking the target order, and touching the target workspace share one transaction. The source note and workspace are not changed.
+
 ## Update and deletion
 
 `NoteToUpdateSchema` permits partial changes to `name`, `canBeComplete`, `afterId`, and `updatedAt`. It excludes `id`, `workspaceId`, and `createdAt`.
@@ -44,8 +46,9 @@ Deleting a note also deletes its values. Creating, updating, deleting, and dupli
 | Update | `PATCH /api/workspaces/:workspaceId/notes/:noteId` | `204 No Content`. |
 | Delete | `DELETE /api/workspaces/:workspaceId/notes/:noteId` | `204 No Content`. |
 | Duplicate | `POST /api/workspaces/:workspaceId/notes/:noteId/duplicate` | Created note with its values. |
+| Copy to another workspace | `POST /api/workspaces/:workspaceId/notes/:noteId/copy` with `{ targetWorkspaceId }` | Created note with its values. |
 
-Guards validate IDs, require workspace ownership, and verify note membership.
+Guards validate IDs, require ownership of both workspaces, verify source-note membership, reject an identical source and target, and require the target to be a Notes workspace. The server reads authoritative source content rather than accepting it from the client. The copy receives fresh IDs and timestamps while preserving the name, `canBeComplete`, values, and their completion states.
 
 ## Tests
 

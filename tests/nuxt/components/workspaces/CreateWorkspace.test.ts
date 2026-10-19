@@ -8,6 +8,32 @@ import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 import CreateWorkspace from "~/components/workspaces/CreateWorkspace.vue";
 
+const PRESET = {
+  type: "notes" as const,
+  values: [
+    {
+      afterId: null,
+      canBeComplete: true,
+      createdAt: null,
+      id: null,
+      name: "Copied note",
+      updatedAt: null,
+      values: [
+        {
+          complete: true,
+          createdAt: null,
+          id: null,
+          noteId: null,
+          type: "text" as const,
+          updatedAt: null,
+          value: "Copied value",
+        },
+      ],
+      workspaceId: null,
+    },
+  ],
+};
+
 const { createMock, fetchMock, setActiveMock, showToastMock, user } =
   vi.hoisted(() => ({
     createMock: vi.fn(),
@@ -131,6 +157,58 @@ describe("CreateWorkspace", () => {
 
     expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(false);
     expect(wrapper.emitted("created")).toBeUndefined();
+  });
+
+  it("preselects an editable initial type and sends its preset", async () => {
+    createMock.mockResolvedValue({
+      data: {
+        failed: [],
+        success: [
+          {
+            id: "workspace-id",
+            tempId: null,
+          },
+        ],
+      },
+      ok: true,
+    });
+    const wrapper = await mountSuspended(CreateWorkspace, {
+      props: {
+        initialType: "notes",
+        preset: PRESET,
+      },
+    });
+
+    expect(wrapper.getComponent(UiSelect).props()).toMatchObject({
+      disabled: false,
+      modelValue: expect.objectContaining({
+        id: "notes",
+      }),
+    });
+
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    expect(createMock).toHaveBeenCalledWith([
+      expect.objectContaining({
+        settings: DEFAULT_NOTES_SETTINGS,
+        type: "notes",
+        values: PRESET.values,
+      }),
+    ]);
+  });
+
+  it("does not use a preset as the initial type", async () => {
+    const wrapper = await mountSuspended(CreateWorkspace, {
+      props: {
+        preset: PRESET,
+      },
+    });
+
+    expect(wrapper.getComponent(UiSelect).props("modelValue")).toBeNull();
+
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    expect(createMock).not.toHaveBeenCalled();
   });
 
   it("reports a partial response with no created workspace", async () => {

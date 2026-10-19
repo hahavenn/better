@@ -6,6 +6,8 @@
     "values_list_label": "Note values",
     "reorder_hint": "Alt + arrow keys move the note",
     "completion_count": "{completed} of {total} values completed",
+    "copy_success": "Note copied",
+    "untitled_workspace": "Untitled workspace",
 
     "actions": {
       "add_value": "Add note value",
@@ -18,6 +20,7 @@
       "can_be_complete": "Checklist",
       "drag_note": "Drag note",
       "duplicate_note": "Duplicate note",
+      "copy_to": "Copy to…",
       "delete_note": "Delete note"
     },
 
@@ -31,6 +34,8 @@
     "values_list_label": "Значения заметки",
     "reorder_hint": "Alt + стрелки перемещают заметку",
     "completion_count": "Выполнено значений: {completed} из {total}",
+    "copy_success": "Заметка скопирована",
+    "untitled_workspace": "Рабочее пространство без названия",
 
     "actions": {
       "add_value": "Добавить значение заметки",
@@ -43,6 +48,7 @@
       "can_be_complete": "Чек-лист",
       "drag_note": "Перетащить заметку",
       "duplicate_note": "Дублировать заметку",
+      "copy_to": "Копировать в…",
       "delete_note": "Удалить заметку"
     },
 

@@ -6,6 +6,8 @@ import { API_PREFIX } from "~~/shared/constants/endpoints.ts";
 const notesApiPrefix = `/${API_PREFIX}/workspaces`;
 
 export const NOTES_ENDPOINTS = {
+  COPY: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
+    `${notesApiPrefix}/${workspaceId}/notes/${noteId}/copy`,
   CREATE: (workspaceId: WorkspaceBase["id"]) =>
     `${notesApiPrefix}/${workspaceId}/notes`,
   DELETE: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>

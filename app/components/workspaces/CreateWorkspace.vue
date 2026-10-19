@@ -67,6 +67,7 @@ import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n, useUserSession } from "#imports";
 
 import type { UiSelectOption } from "~/components/ui/Select/types";
+import type { WorkspaceCreationPreset } from "~/types/workspaces/creation.js";
 import type { WorkspaceBaseSettings } from "~~/shared/types/workspaces/baseSettings.js";
 import type {
   WorkspaceFull,
@@ -88,6 +89,11 @@ import useToast from "~/composables/useToast.ts";
 import WorkspaceBaseOptions from "./WorkspaceBaseOptions.vue";
 import WorkspaceOptions from "./WorkspaceOptions.vue";
 
+const props = defineProps<{
+  initialType?: WorkspaceType | null;
+  preset?: WorkspaceCreationPreset | null;
+}>();
+
 const emit = defineEmits<{
   created: [];
 }>();
@@ -107,7 +113,20 @@ const workspaceDescriptionModel = shallowRef("");
  */
 const isNameValid = shallowRef(true);
 const isDescriptionValid = shallowRef(true);
-const workspaceTypeModel = shallowRef<UiSelectOption | null>(null);
+const workspaceTypeOptions = computed<UiSelectOption[]>(() =>
+  typesOptions(locale.value).map((option) => ({
+    id: option.type,
+    name: option.name,
+    icon: option.icon,
+  })),
+);
+const workspaceTypeModel = shallowRef<UiSelectOption | null>(
+  props.initialType
+    ? (workspaceTypeOptions.value.find(
+        (option) => option.id === props.initialType,
+      ) ?? null)
+    : null,
+);
 /**
  * Workspace type-specific settings, filled by `WorkspaceOptions`
  *
@@ -125,14 +144,6 @@ const workspaceSettingsModel = shallowRef<WorkspaceFull["settings"] | null>(
 const workspaceBaseSettingsModel = shallowRef<WorkspaceBaseSettings>({
   ...DEFAULT_BASE_SETTINGS,
 });
-const workspaceTypeOptions = computed<UiSelectOption[]>(() =>
-  typesOptions(locale.value).map((option) => ({
-    id: option.type,
-    name: option.name,
-    icon: option.icon,
-  })),
-);
-
 // Reset settings model if type changed
 watch(workspaceTypeModel, () => {
   workspaceSettingsModel.value = null;
@@ -202,7 +213,10 @@ async function handler() {
           : null,
       type: workspaceTypeModel.value.id as WorkspaceType,
       userId: user.value.id,
-      values: [],
+      values:
+        props.preset?.type === workspaceTypeModel.value.id
+          ? props.preset.values
+          : [],
       settings: workspaceSettingsModel.value,
     },
   ]);

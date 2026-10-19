@@ -44,6 +44,10 @@ Workspace creation lives on the localized `/create` page rather than in a tempor
 
 The page owns success navigation: a successful `created` event navigates home. It does not render a dedicated Back control or move focus when mounted. `CreateWorkspace.vue` continues to own field state, validation, the create request, list refresh, error recovery, and activation of the created workspace. A failed request therefore leaves the route and entered values unchanged.
 
+The optional `type` query parameter supplies the form's initial workspace type when it exactly matches a registered type. It does not lock the select, and invalid or repeated values are ignored. The page owns query parsing and passes the result to `CreateWorkspace.vue`, so the reusable form does not depend on route state.
+
+`useWorkspaceCreationStore` can carry temporary type-specific initial values across an in-app navigation. It stores a generic `{ type, values }` preset prepared by the owning workspace type and does not know how type values are built. `CreateWorkspace.vue` includes those values only while the selected type matches the preset type; changing the type excludes them without clearing the preset, so returning to the original type before submission restores them. The memory-only preset is cleared after success, on route leave, logout, and session termination. Refresh therefore removes the initial values while retaining an initial type encoded in the URL.
+
 ## Type component registries
 
 Workspace types plug into four optional UI locations:

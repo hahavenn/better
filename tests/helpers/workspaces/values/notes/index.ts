@@ -1,3 +1,4 @@
+import __copy from "./__copy.js";
 import __create from "./__create.js";
 import __createBaseData from "./__createBaseData.js";
 import __createOne from "./__createOne.js";
@@ -10,6 +11,7 @@ import __getByWorkspaceId from "./__getByWorkspaceId.js";
 import __patch from "./__patch.js";
 
 const NotesHelper = {
+  copy: __copy,
   create: __create,
   createBaseData: __createBaseData,
   createOne: __createOne,

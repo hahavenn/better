@@ -16,7 +16,7 @@ Sources: [`index.get.ts`](https://github.com/hahavenn/better/blob/main/server/ap
 
 `POST /api/workspaces` accepts an array of creation objects. It returns `201 Created` when every item succeeds and `207 Multi-Status` for a mixed result.
 
-For every valid item, the service generates the ID, resolves timestamps, separates `baseSettings`, `settings`, and `values` from the core row, and builds registered transaction callbacks. The repository creates the core row, base settings, type-specific settings, and initial values in one transaction. Workspaces are processed one by one so the response can report individual successes and failures.
+For every valid item, the service generates the ID, resolves timestamps, separates `baseSettings`, `settings`, and `values` from the core row, and builds registered transaction callbacks. The repository creates the core row, base settings, type-specific settings, and any provided initial values in one transaction. Workspaces are processed one by one so the response can report individual successes and failures.
 
 Source: [`server/services/workspaces/__create.ts`](https://github.com/hahavenn/better/blob/main/server/services/workspaces/__create.ts)
 

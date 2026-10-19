@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 
 import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
+import type { NotesCopyResponse } from "~~/shared/apiResponses/workspaces/values/notes/copy.js";
 import type { NotesCreateResponse } from "~~/shared/apiResponses/workspaces/values/notes/create.js";
 import type { NotesDuplicateResponse } from "~~/shared/apiResponses/workspaces/values/notes/duplicate.js";
 import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
@@ -16,6 +17,34 @@ import useSafeFetch from "~/composables/useSafeFetch.ts";
 
 const useNotesStore = defineStore("notes", () => {
   const request = useSafeFetch();
+
+  /**
+   * Copy a note to another workspace.
+   *
+   * @param workspaceId - Source workspace id
+   * @param noteId - Source note id
+   * @param targetWorkspaceId - Target workspace id
+   * @param options - Error reaction of the request
+   */
+  function copy(
+    workspaceId: WorkspaceBase["id"],
+    noteId: NoteBase["id"],
+    targetWorkspaceId: WorkspaceBase["id"],
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request<NotesCopyResponse>(
+      NOTES_ENDPOINTS.COPY(workspaceId, noteId),
+      {
+        body: {
+          targetWorkspaceId,
+        },
+        method: "POST",
+      },
+      options,
+    );
+  }
 
   /**
    * Create notes with given data for workspace by id.
@@ -115,6 +144,7 @@ const useNotesStore = defineStore("notes", () => {
   }
 
   return {
+    copy,
     create,
     duplicate,
     remove,

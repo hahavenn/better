@@ -59,6 +59,7 @@
         <UiDropdown
           ref="noteDropdownRef"
           :align="'right'"
+          @open-change="onDropdownOpenChange"
         >
           <template #trigger="{ open, panelId, toggle }">
             <UiButton
@@ -75,67 +76,129 @@
             />
           </template>
 
-          <UiButton
-            data-action-log="note.name.edit"
-            :content-align="'left'"
-            :icon="{ icon: props.note.name ? 'edit' : 'add' }"
-            :no-background="true"
-            :no-border="true"
-            :size="'--s-13'"
-            @click="editName(); noteDropdownRef?.toggle();"
-          >
-            <span>
-              {{
-                props.note.name ? t("actions.edit_name") : t("actions.add_name")
-              }}
-            </span>
-          </UiButton>
+          <template v-if="dropdownView === 'actions'">
+            <UiButton
+              data-action-log="note.name.edit"
+              :content-align="'left'"
+              :icon="{ icon: props.note.name ? 'edit' : 'add' }"
+              :no-background="true"
+              :no-border="true"
+              :size="'--s-13'"
+              @click="editName(); noteDropdownRef?.toggle();"
+            >
+              <span>
+                {{
+                  props.note.name
+                    ? t("actions.edit_name")
+                    : t("actions.add_name")
+                }}
+              </span>
+            </UiButton>
 
-          <UiButton
-            data-action-log="noteValue.create.open"
-            :content-align="'left'"
-            :icon="{ icon: 'add' }"
-            :no-background="true"
-            :no-border="true"
-            :size="'--s-13'"
-            @click="addBtnClickHandler(); noteDropdownRef?.toggle();"
-          >
-            <span>{{ t("actions.add_value_short") }}</span>
-          </UiButton>
+            <UiButton
+              data-action-log="noteValue.create.open"
+              :content-align="'left'"
+              :icon="{ icon: 'add' }"
+              :no-background="true"
+              :no-border="true"
+              :size="'--s-13'"
+              @click="addBtnClickHandler(); noteDropdownRef?.toggle();"
+            >
+              <span>{{ t("actions.add_value_short") }}</span>
+            </UiButton>
 
-          <UiButton
-            data-action-log="note.duplicate"
-            :content-align="'left'"
-            :icon="{ icon: 'copy' }"
-            :no-background="true"
-            :no-border="true"
-            :size="'--s-13'"
-            @click="duplicateNote"
-          >
-            <span>{{ t("actions.duplicate_note") }}</span>
-          </UiButton>
+            <UiButton
+              data-action-log="note.duplicate"
+              :content-align="'left'"
+              :icon="{ icon: 'copy' }"
+              :no-background="true"
+              :no-border="true"
+              :size="'--s-13'"
+              @click="duplicateNote"
+            >
+              <span>{{ t("actions.duplicate_note") }}</span>
+            </UiButton>
 
-          <UiButton
-            data-action-log="note.delete.request"
-            :content-align="'left'"
-            :icon="{ icon: 'delete', palette: 'red' }"
-            :no-background="true"
-            :no-border="true"
-            :size="'--s-13'"
-            @click="deleteNoteHandler"
-          >
-            <span>{{ t("actions.delete_note") }}</span>
-          </UiButton>
+            <UiButton
+              data-action-log="note.copy.open"
+              :content-align="'left'"
+              :icon="{ icon: 'copy' }"
+              :no-background="true"
+              :no-border="true"
+              :size="'--s-13'"
+              @click="dropdownView = 'copy'"
+            >
+              <span>{{ t("actions.copy_to") }}</span>
+            </UiButton>
 
-          <UiDivider :thickness="'--s-1'" />
+            <UiButton
+              data-action-log="note.delete.request"
+              :content-align="'left'"
+              :icon="{ icon: 'delete', palette: 'red' }"
+              :no-background="true"
+              :no-border="true"
+              :size="'--s-13'"
+              @click="deleteNoteHandler"
+            >
+              <span>{{ t("actions.delete_note") }}</span>
+            </UiButton>
 
-          <UiCheckbox
-            data-action-log="note.completable.toggle"
-            full-hover
-            style="padding: var(--s-3);"
-            v-model="noteCanBeComplete"
-            :label="t('actions.can_be_complete')"
-          />
+            <UiDivider :thickness="'--s-1'" />
+
+            <UiCheckbox
+              data-action-log="note.completable.toggle"
+              full-hover
+              style="padding: var(--s-3);"
+              v-model="noteCanBeComplete"
+              :label="t('actions.can_be_complete')"
+            />
+          </template>
+
+          <template v-else>
+            <UiButton
+              data-action-log="note.copy.back"
+              :content-align="'left'"
+              :disabled="isCopyPending"
+              :icon="{ icon: 'arrow_back' }"
+              :no-background="true"
+              :no-border="true"
+              :size="'--s-13'"
+              @click="dropdownView = 'actions'"
+            >
+              {{ $t("action.back") }}
+            </UiButton>
+
+            <UiDivider :thickness="'--s-1'" />
+
+            <UiButton
+              data-action-log="note.copy.createWorkspace"
+              :content-align="'left'"
+              :disabled="isCopyPending"
+              :icon="{ icon: 'add' }"
+              :is-loading="isNavigatingToCreate"
+              :no-background="true"
+              :no-border="true"
+              :size="'--s-13'"
+              @click="copyToNewWorkspace"
+            >
+              {{ $t("action.create") }}
+            </UiButton>
+
+            <UiButton
+              data-action-log="note.copy"
+              v-for="workspace in copyTargets"
+              :key="workspace.id"
+              :content-align="'left'"
+              :disabled="isCopyPending"
+              :is-loading="copyingTargetId === workspace.id"
+              :no-background="true"
+              :no-border="true"
+              :size="'--s-13'"
+              @click="copyToWorkspace(workspace.id)"
+            >
+              {{ workspace.name ?? t("untitled_workspace") }}
+            </UiButton>
+          </template>
         </UiDropdown>
       </div>
     </header>
@@ -252,13 +315,20 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { useI18n } from "#imports";
+import { navigateTo, useI18n, useLocalePath } from "#imports";
 
 import type { AutoGeneratedPalettes } from "~/types/color/autoGeneratedPalettes.js";
+import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
 
+import PATHS from "~/constants/app/paths.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 import { NOTES_VALUES_TYPES } from "~~/shared/constants/workspaces/values/notes/values/notesValues.js";
 
+import toCreationPreset from "~/utils/workspaces/values/notes/toCreationPreset.js";
+
+import useWorkspaceCreationStore from "~/stores/workspaces/creation.js";
+import useWorkspacesStore from "~/stores/workspaces/index.js";
 import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
 import useNotesUiStore from "~/stores/workspaces/values/notes/ui.ts";
 import useNotesValuesStore from "~/stores/workspaces/values/notes/values/notesValues.js";
@@ -268,6 +338,7 @@ import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
+import useToast from "~/composables/useToast.js";
 
 import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
 
@@ -284,11 +355,15 @@ import NoteValue from "./NoteValue.vue";
 const { t } = useI18n({
   useScope: "local",
 });
+const localePath = useLocalePath();
 const { isMobile, isDesktop } = useBreakpoints();
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
+const creationStore = useWorkspaceCreationStore();
 const notesStore = useNotesStore();
 const notesValuesStore = useNotesValuesStore();
+const toast = useToast();
+const { workspaces } = storeToRefs(useWorkspacesStore());
 
 const props = defineProps<{
   note: NoteBaseWithValues;
@@ -299,6 +374,21 @@ const emit = defineEmits<{
 }>();
 
 const palette: AutoGeneratedPalettes = "neutral";
+
+const dropdownView = shallowRef<"actions" | "copy">("actions");
+const isDropdownOpen = shallowRef(false);
+const copyingTargetId = shallowRef<WorkspaceBase["id"] | null>(null);
+const isNavigatingToCreate = shallowRef(false);
+const isCopyPending = computed(
+  () => copyingTargetId.value !== null || isNavigatingToCreate.value,
+);
+const copyTargets = computed(() =>
+  workspaces.value.filter(
+    (workspace) =>
+      workspace.type === WORKSPACE_TYPES.NOTES &&
+      workspace.id !== activeWorkspace.value?.id,
+  ),
+);
 
 const refreshInject = inject(notesRefreshKey);
 const notesDnd = inject(notesDragAndDropKey);
@@ -706,6 +796,74 @@ async function duplicateNote() {
 
     await refreshInject?.();
   });
+}
+
+/**
+ * Reset the dropdown to its outer actions when it closes.
+ *
+ * @param open - Current dropdown state
+ */
+function onDropdownOpenChange(open: boolean) {
+  isDropdownOpen.value = open;
+  if (!open) {
+    dropdownView.value = "actions";
+  }
+}
+
+/**
+ * Copy the note to an existing notes workspace.
+ *
+ * @param targetWorkspaceId - Destination workspace id
+ */
+async function copyToWorkspace(targetWorkspaceId: WorkspaceBase["id"]) {
+  const sourceWorkspaceId = activeWorkspace.value?.id;
+  if (!(sourceWorkspaceId && !isCopyPending.value)) {
+    return;
+  }
+
+  copyingTargetId.value = targetWorkspaceId;
+  const result = await notesStore.copy(
+    sourceWorkspaceId,
+    props.note.id,
+    targetWorkspaceId,
+  );
+  copyingTargetId.value = null;
+
+  if (!result.ok) {
+    return;
+  }
+
+  toast.show({
+    description: t("copy_success"),
+    type: "success",
+  });
+
+  if (isDropdownOpen.value) {
+    noteDropdownRef.value?.toggle();
+  }
+}
+
+/**
+ * Store a note snapshot and navigate to creation of a new notes workspace.
+ */
+async function copyToNewWorkspace() {
+  if (isCopyPending.value) {
+    return;
+  }
+
+  isNavigatingToCreate.value = true;
+  creationStore.setPreset(toCreationPreset(props.note));
+
+  const navigationResult = await navigateTo({
+    path: localePath(PATHS.CREATE),
+    query: {
+      type: WORKSPACE_TYPES.NOTES,
+    },
+  });
+  if (navigationResult === false) {
+    creationStore.reset();
+    isNavigatingToCreate.value = false;
+  }
 }
 
 const isDeleteDialogOpen = shallowRef(false);

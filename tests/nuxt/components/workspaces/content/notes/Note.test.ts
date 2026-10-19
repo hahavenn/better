@@ -1,4 +1,4 @@
-import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
       id: "workspace-id",
     },
   },
+  copy: vi.fn(),
   createValue: vi.fn(),
   duplicate: vi.fn(),
   fullWorkspace: {
@@ -39,16 +40,46 @@ const mocks = vi.hoisted(() => ({
   isMobile: {
     value: false,
   },
+  navigateTo: vi.fn(),
   remove: vi.fn(),
+  resetCreation: vi.fn(),
+  setPreset: vi.fn(),
+  showToast: vi.fn(),
   track: vi.fn(async (operation: () => unknown) => operation()),
   update: vi.fn(),
+  workspaces: {
+    __v_isRef: true,
+    value: [],
+  } as {
+    __v_isRef: true;
+    value: Array<{
+      id: string;
+      name: string | null;
+      type: string;
+    }>;
+  },
 }));
+
+mockNuxtImport("navigateTo", () => mocks.navigateTo);
+mockNuxtImport("useLocalePath", () => () => (path: string) => `/en${path}`);
 
 vi.mock("~/stores/workspaces/values/notes/index.ts", () => ({
   default: () => ({
+    copy: mocks.copy,
     duplicate: mocks.duplicate,
     remove: mocks.remove,
     update: mocks.update,
+  }),
+}));
+vi.mock("~/stores/workspaces/index.js", () => ({
+  default: () => ({
+    workspaces: mocks.workspaces,
+  }),
+}));
+vi.mock("~/stores/workspaces/creation.js", () => ({
+  default: () => ({
+    reset: mocks.resetCreation,
+    setPreset: mocks.setPreset,
   }),
 }));
 vi.mock("~/stores/workspaces/values/notes/values/notesValues.js", () => ({
@@ -74,6 +105,11 @@ vi.mock("~/composables/useContainerLoading.ts", () => ({
 vi.mock("~/composables/useNotesFullWorkspace.js", () => ({
   default: () => mocks.fullWorkspace,
 }));
+vi.mock("~/composables/useToast.js", () => ({
+  default: () => ({
+    show: mocks.showToast,
+  }),
+}));
 
 const NOTE = {
   afterId: null,
@@ -92,9 +128,31 @@ describe("Note", () => {
     mocks.createValue.mockResolvedValue({
       ok: true,
     });
+    mocks.copy.mockResolvedValue({
+      data: NOTE,
+      ok: true,
+    });
+    mocks.navigateTo.mockResolvedValue(undefined);
     mocks.update.mockResolvedValue({
       ok: true,
     });
+    mocks.workspaces.value = [
+      {
+        id: "workspace-id",
+        name: "Current workspace",
+        type: "notes",
+      },
+      {
+        id: "target-id",
+        name: "Target workspace",
+        type: "notes",
+      },
+      {
+        id: "other-type-id",
+        name: "Other type",
+        type: "other",
+      },
+    ];
   });
 
   async function mountNote(refresh = vi.fn()) {
@@ -165,5 +223,177 @@ describe("Note", () => {
       }),
     ]);
     expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it("shows Create first and only other notes workspaces in the copy view", async () => {
+    const { wrapper } = await mountNote();
+
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
+
+    const createButton = wrapper.get(
+      '[data-action-log="note.copy.createWorkspace"]',
+    );
+    const targets = wrapper.findAll('[data-action-log="note.copy"]');
+    expect(createButton.text()).toContain("Create");
+    expect(targets).toHaveLength(1);
+    expect(targets[0]?.text()).toContain("Target workspace");
+    expect(wrapper.text()).not.toContain("Current workspace");
+    expect(wrapper.text()).not.toContain("Other type");
+  });
+
+  it("keeps Create when no target workspace exists", async () => {
+    mocks.workspaces.value = [
+      {
+        id: "workspace-id",
+        name: "Current workspace",
+        type: "notes",
+      },
+    ];
+    const { wrapper } = await mountNote();
+
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
+
+    expect(
+      wrapper.get('[data-action-log="note.copy.createWorkspace"]').element
+        .tagName,
+    ).toBe("BUTTON");
+    expect(wrapper.findAll('[data-action-log="note.copy"]')).toHaveLength(0);
+  });
+
+  it("returns to actions with Back and resets the copy view after close", async () => {
+    const { wrapper } = await mountNote();
+    const trigger = wrapper.get('button[aria-haspopup="true"]');
+
+    await trigger.trigger("click");
+    await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
+    await wrapper.get('[data-action-log="note.copy.back"]').trigger("click");
+    expect(wrapper.find('[data-action-log="note.copy"]').exists()).toBe(false);
+    expect(wrapper.find('[data-action-log="note.copy.open"]').exists()).toBe(
+      true,
+    );
+
+    await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
+    await trigger.trigger("click");
+    await trigger.trigger("click");
+
+    expect(wrapper.find('[data-action-log="note.copy"]').exists()).toBe(false);
+    expect(wrapper.find('[data-action-log="note.copy.open"]').exists()).toBe(
+      true,
+    );
+  });
+
+  it("copies to an existing workspace, shows success and closes the menu", async () => {
+    const { wrapper } = await mountNote();
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
+
+    await wrapper.get('[data-action-log="note.copy"]').trigger("click");
+    await flushPromises();
+
+    expect(mocks.copy).toHaveBeenCalledWith(
+      "workspace-id",
+      "note-id",
+      "target-id",
+    );
+    expect(mocks.showToast).toHaveBeenCalledWith({
+      description: expect.any(String),
+      type: "success",
+    });
+    expect(wrapper.find('[data-action-log="note.copy"]').exists()).toBe(false);
+  });
+
+  it("stays in the copy view after a failed request", async () => {
+    mocks.copy.mockResolvedValue({
+      error: {
+        code: 500,
+        message: null,
+      },
+      ok: false,
+    });
+    const { wrapper } = await mountNote();
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
+
+    await wrapper.get('[data-action-log="note.copy"]').trigger("click");
+    await flushPromises();
+
+    expect(wrapper.find('[data-action-log="note.copy"]').exists()).toBe(true);
+    expect(mocks.showToast).not.toHaveBeenCalled();
+  });
+
+  it("shows loading on the selected target and blocks repeated copy", async () => {
+    let resolveCopy:
+      | ((result: { data: typeof NOTE; ok: true }) => void)
+      | undefined;
+    mocks.copy.mockReturnValue(
+      new Promise((resolve) => {
+        resolveCopy = resolve;
+      }),
+    );
+    const { wrapper } = await mountNote();
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
+    const target = wrapper.get('[data-action-log="note.copy"]');
+
+    await target.trigger("click");
+    await target.trigger("click");
+
+    expect(mocks.copy).toHaveBeenCalledOnce();
+    expect(target.attributes("aria-busy")).toBe("true");
+
+    resolveCopy?.({
+      data: NOTE,
+      ok: true,
+    });
+    await flushPromises();
+  });
+
+  it("stores the note snapshot and navigates to workspace creation", async () => {
+    const { wrapper } = await mountNote();
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
+
+    await wrapper
+      .get('[data-action-log="note.copy.createWorkspace"]')
+      .trigger("click");
+    await flushPromises();
+
+    expect(mocks.setPreset).toHaveBeenCalledWith({
+      type: "notes",
+      values: [
+        {
+          afterId: null,
+          canBeComplete: true,
+          createdAt: null,
+          id: null,
+          name: "Tasks",
+          updatedAt: null,
+          values: [],
+          workspaceId: null,
+        },
+      ],
+    });
+    expect(mocks.navigateTo).toHaveBeenCalledWith({
+      path: "/en/create",
+      query: {
+        type: "notes",
+      },
+    });
+  });
+
+  it("clears the preset when creation navigation is cancelled", async () => {
+    mocks.navigateTo.mockResolvedValue(false);
+    const { wrapper } = await mountNote();
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
+
+    await wrapper
+      .get('[data-action-log="note.copy.createWorkspace"]')
+      .trigger("click");
+    await flushPromises();
+
+    expect(mocks.resetCreation).toHaveBeenCalledOnce();
   });
 });
