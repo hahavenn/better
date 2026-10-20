@@ -240,7 +240,8 @@ describe(`${WORKSPACES_ENDPOINTS.DUPLICATE(":workspaceId")} (notes)`, () => {
     }) => {
       const { workspaceId } = await createWorkspaceWithNotes({
         settings: WorkspacesNotesSettingsHelper.createBaseData({
-          deleteWithoutConfirm: true,
+          deleteNoteValuesWithoutConfirm: false,
+          deleteNotesWithoutConfirm: true,
         }),
       });
 
@@ -257,7 +258,8 @@ describe(`${WORKSPACES_ENDPOINTS.DUPLICATE(":workspaceId")} (notes)`, () => {
         await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(
           response.body.id,
         );
-      expect(duplicateSettings?.deleteWithoutConfirm).toBe(true);
+      expect(duplicateSettings?.deleteNoteValuesWithoutConfirm).toBe(false);
+      expect(duplicateSettings?.deleteNotesWithoutConfirm).toBe(true);
 
       const duplicateNotes = SharedNotesHelper.sortByAfterId(
         await NotesHelper.getByWorkspaceId(response.body.id),

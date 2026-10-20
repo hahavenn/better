@@ -55,7 +55,7 @@ describe("ErrorReportsValidator.toCreate", () => {
         {
           ...ACTION,
           settings:
-            '{"defaultExpanded":true,"deleteWithoutConfirm":false,"progressBar":false}',
+            '{"defaultExpanded":true,"deleteNoteValuesWithoutConfirm":false,"deleteNotesWithoutConfirm":false,"progressBar":false}',
         },
       ],
     });
@@ -156,7 +156,7 @@ describe("ErrorReportsValidator.toCreate", () => {
           {
             ...ACTION,
             settings:
-              '{"defaultExpanded":true,"deleteWithoutConfirm":false,"progressBar":false}',
+              '{"defaultExpanded":true,"deleteNoteValuesWithoutConfirm":false,"deleteNotesWithoutConfirm":false,"progressBar":false}',
             workspaceType: null,
           },
         ],

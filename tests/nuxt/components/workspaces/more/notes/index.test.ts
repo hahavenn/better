@@ -18,7 +18,8 @@ const mocks = vi.hoisted(() => ({
     value: {
       settings: {
         defaultExpanded: true,
-        deleteWithoutConfirm: false,
+        deleteNoteValuesWithoutConfirm: false,
+        deleteNotesWithoutConfirm: false,
         progressBar: false,
       },
     },
@@ -84,6 +85,41 @@ describe("NotesMore", () => {
     });
   });
 
+  it("persists each deletion confirmation setting independently", async () => {
+    const wrapper = await mountSuspended(NotesMore);
+    const checkboxes = wrapper.findAllComponents(UiCheckbox);
+
+    checkboxes[2]?.vm.$emit("update:modelValue", true);
+    await flushPromises();
+    checkboxes[3]?.vm.$emit("update:modelValue", true);
+    await flushPromises();
+
+    expect(mocks.update).toHaveBeenNthCalledWith(1, "workspace-id", {
+      settings: {
+        deleteNotesWithoutConfirm: true,
+      },
+    });
+    expect(mocks.update).toHaveBeenNthCalledWith(2, "workspace-id", {
+      settings: {
+        deleteNoteValuesWithoutConfirm: true,
+      },
+    });
+    expect(
+      wrapper
+        .find(
+          '[data-action-log="workspace.settings.deleteNotesWithoutConfirm.toggle"]',
+        )
+        .exists(),
+    ).toBe(true);
+    expect(
+      wrapper
+        .find(
+          '[data-action-log="workspace.settings.deleteNoteValuesWithoutConfirm.toggle"]',
+        )
+        .exists(),
+    ).toBe(true);
+  });
+
   it("does not refresh after a failed settings update", async () => {
     mocks.update.mockResolvedValue({
       ok: false,
@@ -102,7 +138,7 @@ describe("NotesMore", () => {
     const wrapper = await mountSuspended(NotesMore);
 
     wrapper
-      .findAllComponents(UiCheckbox)[3]
+      .findAllComponents(UiCheckbox)[4]
       ?.vm.$emit("update:modelValue", true);
     await wrapper.vm.$nextTick();
 

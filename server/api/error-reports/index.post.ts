@@ -28,7 +28,7 @@ defineRouteMeta({
                 createdAt: "2026-10-06T12:34:56.789Z",
                 route: "/en",
                 settings:
-                  '{"progressBar":true,"defaultExpanded":true,"deleteWithoutConfirm":false}',
+                  '{"defaultExpanded":true,"deleteNoteValuesWithoutConfirm":false,"deleteNotesWithoutConfirm":false,"progressBar":true}',
                 target: "workspace.delete",
                 workspaceType: "notes",
               },

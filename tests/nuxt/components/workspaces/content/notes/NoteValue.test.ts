@@ -24,7 +24,8 @@ const mocks = vi.hoisted(() => ({
   fullWorkspace: {
     value: {
       settings: {
-        deleteWithoutConfirm: false,
+        deleteNoteValuesWithoutConfirm: false,
+        deleteNotesWithoutConfirm: true,
       },
       type: "notes",
       values: [
@@ -83,7 +84,7 @@ const NOTE_VALUE = {
 describe("NoteValue", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.fullWorkspace.value.settings.deleteWithoutConfirm = false;
+    mocks.fullWorkspace.value.settings.deleteNoteValuesWithoutConfirm = false;
     mocks.update.mockResolvedValue({
       ok: true,
     });
@@ -159,7 +160,7 @@ describe("NoteValue", () => {
   });
 
   it("deletes immediately when confirmation is disabled", async () => {
-    mocks.fullWorkspace.value.settings.deleteWithoutConfirm = true;
+    mocks.fullWorkspace.value.settings.deleteNoteValuesWithoutConfirm = true;
     const { wrapper } = await mountValue();
 
     wrapper.findComponent(UiEditableField).vm.$emit("delete");

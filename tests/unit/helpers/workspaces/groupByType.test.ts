@@ -19,9 +19,10 @@ const createWorkspaceToCreate = (name: string): WorkspaceDataToCreate => ({
   id: null,
   name,
   settings: {
-    progressBar: false,
     defaultExpanded: true,
-    deleteWithoutConfirm: false,
+    deleteNoteValuesWithoutConfirm: false,
+    deleteNotesWithoutConfirm: false,
+    progressBar: false,
   },
   type: WORKSPACE_TYPES.NOTES,
   updatedAt: CREATED_AT,

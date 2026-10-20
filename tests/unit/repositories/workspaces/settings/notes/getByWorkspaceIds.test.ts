@@ -142,9 +142,10 @@ describe("NotesSettings repository getByWorkspaceIds", () => {
 // hoisting makes it available
 function __createBaseSettings(): DbNotesSettings {
   return {
-    progressBar: false,
     defaultExpanded: true,
-    deleteWithoutConfirm: false,
+    deleteNoteValuesWithoutConfirm: false,
+    deleteNotesWithoutConfirm: false,
+    progressBar: false,
     workspaceId: "workspace-id",
   } as DbNotesSettings;
 }

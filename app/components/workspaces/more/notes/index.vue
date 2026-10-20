@@ -17,11 +17,19 @@
   />
 
   <UiCheckbox
-    data-action-log="workspace.settings.deleteWithoutConfirm.toggle"
+    data-action-log="workspace.settings.deleteNotesWithoutConfirm.toggle"
     full-hover
     style="padding: var(--s-3);"
-    v-model="workspaceDeleteWithoutConfirm"
-    :label="t('delete_without_confirm')"
+    v-model="workspaceDeleteNotesWithoutConfirm"
+    :label="t('delete_notes_without_confirm')"
+  />
+
+  <UiCheckbox
+    data-action-log="workspace.settings.deleteNoteValuesWithoutConfirm.toggle"
+    full-hover
+    style="padding: var(--s-3);"
+    v-model="workspaceDeleteNoteValuesWithoutConfirm"
+    :label="t('delete_note_values_without_confirm')"
   />
 
   <UiCheckbox
@@ -123,18 +131,37 @@ const workspaceCollapseOnOpen = computed<boolean>({
 });
 
 /**
- * Notes workspace delete-without-confirm setting
+ * Notes workspace delete-notes-without-confirm setting
  *
  * @description
  * Read from the active workspace settings; every toggle is saved right away
  * via the workspaces PATCH endpoint, then the full workspace is re-fetched
  * to update the deletion behavior in the content
  */
-const workspaceDeleteWithoutConfirm = computed<boolean>({
-  get: () => notesFullWorkspace.value?.settings.deleteWithoutConfirm ?? false,
+const workspaceDeleteNotesWithoutConfirm = computed<boolean>({
+  get: () =>
+    notesFullWorkspace.value?.settings.deleteNotesWithoutConfirm ?? false,
   set: (value) => {
     patchSettings({
-      deleteWithoutConfirm: value,
+      deleteNotesWithoutConfirm: value,
+    });
+  },
+});
+
+/**
+ * Notes workspace delete-note-values-without-confirm setting
+ *
+ * @description
+ * Read from the active workspace settings; every toggle is saved right away
+ * via the workspaces PATCH endpoint, then the full workspace is re-fetched
+ * to update the deletion behavior in the content
+ */
+const workspaceDeleteNoteValuesWithoutConfirm = computed<boolean>({
+  get: () =>
+    notesFullWorkspace.value?.settings.deleteNoteValuesWithoutConfirm ?? false,
+  set: (value) => {
+    patchSettings({
+      deleteNoteValuesWithoutConfirm: value,
     });
   },
 });

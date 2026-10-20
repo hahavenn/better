@@ -926,10 +926,10 @@ const isDeleteDialogOpen = shallowRef(false);
 const isDeleting = shallowRef(false);
 
 /**
- * Do notes and their values get deleted without a confirmation dialog
+ * Do notes get deleted without a confirmation dialog
  */
-const isDeleteWithoutConfirm = computed(
-  () => notesFullWorkspace.value?.settings.deleteWithoutConfirm === true,
+const isDeleteNotesWithoutConfirm = computed(
+  () => notesFullWorkspace.value?.settings.deleteNotesWithoutConfirm === true,
 );
 
 /**
@@ -975,7 +975,7 @@ async function deleteNote() {
 
 /**
  * Delete the note — right away or via the confirmation dialog, depending on
- * the workspace's `deleteWithoutConfirm` setting
+ * the workspace's `deleteNotesWithoutConfirm` setting
  *
  * @description
  * The dropdown is closed right away — otherwise it would remain open behind
@@ -984,7 +984,7 @@ async function deleteNote() {
 function deleteNoteHandler() {
   noteDropdownRef.value?.toggle();
 
-  if (isDeleteWithoutConfirm.value) {
+  if (isDeleteNotesWithoutConfirm.value) {
     deleteNote();
     return;
   }

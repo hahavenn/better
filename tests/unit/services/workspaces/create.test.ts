@@ -68,9 +68,10 @@ const __createBaseWorkspace = (
     id: null,
     name: "workspace",
     settings: {
-      progressBar: false,
       defaultExpanded: true,
-      deleteWithoutConfirm: false,
+      deleteNoteValuesWithoutConfirm: false,
+      deleteNotesWithoutConfirm: false,
+      progressBar: false,
     },
     tempId: "temp-workspace",
     type: WORKSPACE_TYPES.NOTES,
@@ -220,9 +221,10 @@ describe("workspaces service create", () => {
       NotesSettingsRepositoryMock.runCreateTransaction,
     ).toHaveBeenCalledWith(tx, {
       workspaceId: created?.id,
-      progressBar: false,
       defaultExpanded: true,
-      deleteWithoutConfirm: false,
+      deleteNoteValuesWithoutConfirm: false,
+      deleteNotesWithoutConfirm: false,
+      progressBar: false,
     });
   });
 

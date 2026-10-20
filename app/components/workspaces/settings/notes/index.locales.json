@@ -2,11 +2,13 @@
   "en": {
     "progress_bar": "Progress bar",
     "default_expanded": "Collapse notes on open",
-    "delete_without_confirm": "Delete notes without confirmation"
+    "delete_notes_without_confirm": "Delete notes without confirmation",
+    "delete_note_values_without_confirm": "Delete note values without confirmation"
   },
   "ru": {
     "progress_bar": "Шкала прогресса",
     "default_expanded": "Сворачивать заметки при открытии",
-    "delete_without_confirm": "Удалять заметки без подтверждения"
+    "delete_notes_without_confirm": "Удалять заметки без подтверждения",
+    "delete_note_values_without_confirm": "Удалять значения заметок без подтверждения"
   }
 }

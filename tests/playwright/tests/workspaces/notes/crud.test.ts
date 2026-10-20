@@ -16,7 +16,8 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
         name: "Notes lifecycle",
         settings: {
           defaultExpanded: true,
-          deleteWithoutConfirm: false,
+          deleteNoteValuesWithoutConfirm: false,
+          deleteNotesWithoutConfirm: false,
           progressBar: true,
         },
       }),

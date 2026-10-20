@@ -90,9 +90,10 @@ describe("workspaces service getFullById", () => {
     });
     NotesSettingsRepositoryMock.getByWorkspaceId.mockResolvedValue({
       data: {
-        progressBar: false,
         defaultExpanded: true,
-        deleteWithoutConfirm: false,
+        deleteNoteValuesWithoutConfirm: false,
+        deleteNotesWithoutConfirm: false,
+        progressBar: false,
         workspaceId: "workspace-id",
       },
     });
@@ -205,9 +206,10 @@ describe("workspaces service getFullById", () => {
           pinned: false,
         },
         settings: {
-          progressBar: false,
           defaultExpanded: true,
-          deleteWithoutConfirm: false,
+          deleteNoteValuesWithoutConfirm: false,
+          deleteNotesWithoutConfirm: false,
+          progressBar: false,
         },
         values: notes,
       },
@@ -228,9 +230,10 @@ describe("workspaces service getFullById", () => {
           pinned: false,
         },
         settings: {
-          progressBar: false,
           defaultExpanded: true,
-          deleteWithoutConfirm: false,
+          deleteNoteValuesWithoutConfirm: false,
+          deleteNotesWithoutConfirm: false,
+          progressBar: false,
         },
         values: [],
       },

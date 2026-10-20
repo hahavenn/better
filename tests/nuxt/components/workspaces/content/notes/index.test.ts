@@ -21,7 +21,8 @@ const mocks = vi.hoisted(() => ({
     value: {
       settings: {
         defaultExpanded: true,
-        deleteWithoutConfirm: false,
+        deleteNoteValuesWithoutConfirm: false,
+        deleteNotesWithoutConfirm: false,
         progressBar: true,
       },
       values: [

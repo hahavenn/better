@@ -7,7 +7,8 @@ import type { NotesSettings } from "~~/shared/types/workspaces/settings/notes.js
  * Applied when a new `notes` workspace is created without explicit settings
  */
 export const DEFAULT_NOTES_SETTINGS: NotesSettings = {
-  progressBar: false,
   defaultExpanded: true,
-  deleteWithoutConfirm: false,
+  deleteNoteValuesWithoutConfirm: false,
+  deleteNotesWithoutConfirm: false,
+  progressBar: false,
 };

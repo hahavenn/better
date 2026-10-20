@@ -44,9 +44,10 @@ defineRouteMeta({
               id: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
               name: "My awesome name",
               settings: {
-                progressBar: false,
                 defaultExpanded: true,
-                deleteWithoutConfirm: false,
+                deleteNoteValuesWithoutConfirm: false,
+                deleteNotesWithoutConfirm: false,
+                progressBar: false,
               },
               type: "notes",
               updatedAt: "2026-04-26T15:49:30.472Z",

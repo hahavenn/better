@@ -21,72 +21,6 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
     Cookie = c;
   });
 
-  describe("progressBar", () => {
-    it("should create notes settings row with provided progressBar", async ({
-      expect,
-    }) => {
-      const settingsToCreate = WorkspacesNotesSettingsHelper.createBaseData({
-        progressBar: true,
-      });
-
-      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
-        name: ApiHelper.generate(),
-        settings: settingsToCreate,
-      });
-
-      const { data } = await WorkspacesHelper.create(
-        [
-          toCreate,
-        ],
-        Cookie,
-      );
-
-      expect(data.failed.length).toBe(0);
-
-      const workspaceId = data.success[0]?.id;
-      if (!workspaceId) {
-        throw new Error("WorkspaceId not defined");
-      }
-
-      const settings =
-        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
-
-      WorkspacesNotesSettingsHelper.expectToMatch(settingsToCreate, settings);
-    });
-
-    it("shouldn't create workspace with incorrect progressBar", async ({
-      expect,
-    }) => {
-      const name = ApiHelper.generate();
-
-      const toCreate = {
-        ...WorkspacesHelper.notes.createBaseData(user.id, {
-          name,
-        }),
-        settings: {
-          progressBar: "_incorrect_type",
-        },
-      };
-
-      const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
-        body: JSON.stringify([
-          toCreate,
-        ]),
-        headers: {
-          Cookie,
-        },
-        method: "POST",
-      });
-
-      expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Workspace progressBar must be boolean");
-
-      await WorkspacesHelper.ensureNotInDb({
-        name,
-      });
-    });
-  });
-
   describe("defaultExpanded", () => {
     it("should create notes settings row with provided defaultExpanded", async ({
       expect,
@@ -156,12 +90,12 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
     });
   });
 
-  describe("deleteWithoutConfirm", () => {
-    it("should create notes settings row with provided deleteWithoutConfirm", async ({
+  describe("deleteNoteValuesWithoutConfirm", () => {
+    it("should create notes settings row with provided deleteNoteValuesWithoutConfirm", async ({
       expect,
     }) => {
       const settingsToCreate = WorkspacesNotesSettingsHelper.createBaseData({
-        deleteWithoutConfirm: true,
+        deleteNoteValuesWithoutConfirm: true,
       });
 
       const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
@@ -189,7 +123,7 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
       WorkspacesNotesSettingsHelper.expectToMatch(settingsToCreate, settings);
     });
 
-    it("shouldn't create workspace with incorrect deleteWithoutConfirm", async ({
+    it("shouldn't create workspace with incorrect deleteNoteValuesWithoutConfirm", async ({
       expect,
     }) => {
       const name = ApiHelper.generate();
@@ -199,9 +133,10 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
           name,
         }),
         settings: {
-          progressBar: true,
           defaultExpanded: true,
-          deleteWithoutConfirm: "_incorrect_type",
+          deleteNoteValuesWithoutConfirm: "_incorrect_type",
+          deleteNotesWithoutConfirm: false,
+          progressBar: true,
         },
       };
 
@@ -217,8 +152,148 @@ describe(`${WORKSPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
 
       expect(response.status).toBe(400);
       expect(response.statusText).toBe(
-        "Workspace deleteWithoutConfirm must be boolean",
+        "Workspace deleteNoteValuesWithoutConfirm must be boolean",
       );
+
+      await WorkspacesHelper.ensureNotInDb({
+        name,
+      });
+    });
+  });
+
+  describe("deleteNotesWithoutConfirm", () => {
+    it("should create notes settings row with provided deleteNotesWithoutConfirm", async ({
+      expect,
+    }) => {
+      const settingsToCreate = WorkspacesNotesSettingsHelper.createBaseData({
+        deleteNotesWithoutConfirm: true,
+      });
+
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+        settings: settingsToCreate,
+      });
+
+      const { data } = await WorkspacesHelper.create(
+        [
+          toCreate,
+        ],
+        Cookie,
+      );
+
+      expect(data.failed.length).toBe(0);
+
+      const workspaceId = data.success[0]?.id;
+      if (!workspaceId) {
+        throw new Error("WorkspaceId not defined");
+      }
+
+      const settings =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      WorkspacesNotesSettingsHelper.expectToMatch(settingsToCreate, settings);
+    });
+
+    it("shouldn't create workspace with incorrect deleteNotesWithoutConfirm", async ({
+      expect,
+    }) => {
+      const name = ApiHelper.generate();
+
+      const toCreate = {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
+          name,
+        }),
+        settings: {
+          defaultExpanded: true,
+          deleteNoteValuesWithoutConfirm: false,
+          deleteNotesWithoutConfirm: "_incorrect_type",
+          progressBar: true,
+        },
+      };
+
+      const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+        body: JSON.stringify([
+          toCreate,
+        ]),
+        headers: {
+          Cookie,
+        },
+        method: "POST",
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe(
+        "Workspace deleteNotesWithoutConfirm must be boolean",
+      );
+
+      await WorkspacesHelper.ensureNotInDb({
+        name,
+      });
+    });
+  });
+
+  describe("progressBar", () => {
+    it("should create notes settings row with provided progressBar", async ({
+      expect,
+    }) => {
+      const settingsToCreate = WorkspacesNotesSettingsHelper.createBaseData({
+        progressBar: true,
+      });
+
+      const toCreate = WorkspacesHelper.notes.createBaseData(user.id, {
+        name: ApiHelper.generate(),
+        settings: settingsToCreate,
+      });
+
+      const { data } = await WorkspacesHelper.create(
+        [
+          toCreate,
+        ],
+        Cookie,
+      );
+
+      expect(data.failed.length).toBe(0);
+
+      const workspaceId = data.success[0]?.id;
+      if (!workspaceId) {
+        throw new Error("WorkspaceId not defined");
+      }
+
+      const settings =
+        await WorkspacesNotesSettingsHelper.getByWorkspaceIdFromDb(workspaceId);
+
+      WorkspacesNotesSettingsHelper.expectToMatch(settingsToCreate, settings);
+    });
+
+    it("shouldn't create workspace with incorrect progressBar", async ({
+      expect,
+    }) => {
+      const name = ApiHelper.generate();
+
+      const toCreate = {
+        ...WorkspacesHelper.notes.createBaseData(user.id, {
+          name,
+        }),
+        settings: {
+          defaultExpanded: true,
+          deleteNoteValuesWithoutConfirm: false,
+          deleteNotesWithoutConfirm: false,
+          progressBar: "_incorrect_type",
+        },
+      };
+
+      const response = await ApiHelper.fetch(WORKSPACES_ENDPOINTS.CREATE, {
+        body: JSON.stringify([
+          toCreate,
+        ]),
+        headers: {
+          Cookie,
+        },
+        method: "POST",
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.statusText).toBe("Workspace progressBar must be boolean");
 
       await WorkspacesHelper.ensureNotInDb({
         name,

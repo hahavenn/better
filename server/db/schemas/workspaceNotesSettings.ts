@@ -16,14 +16,6 @@ export const workspaceNotesSettingsTable = pgTable("workspace_notes_settings", {
     }),
 
   /**
-   * Does workspace have visible progressbar.
-   *
-   * @description
-   * Progressbar for workspace is calculated by children items' complete state
-   */
-  progressBar: boolean().notNull(),
-
-  /**
    * Are notes shown expanded by default
    *
    * @description
@@ -34,12 +26,28 @@ export const workspaceNotesSettingsTable = pgTable("workspace_notes_settings", {
   defaultExpanded: boolean().notNull(),
 
   /**
-   * Does workspace delete notes and their values without a confirmation
-   * dialog
+   * Does workspace delete note values without a confirmation dialog
    *
    * @description
-   * When true, notes and note values are removed right away, skipping
-   * the deletion confirmation dialogs
+   * When true, note values are removed right away, skipping their deletion
+   * confirmation dialog
    */
-  deleteWithoutConfirm: boolean().notNull(),
+  deleteNoteValuesWithoutConfirm: boolean().notNull(),
+
+  /**
+   * Does workspace delete notes without a confirmation dialog
+   *
+   * @description
+   * When true, notes are removed right away, skipping their deletion
+   * confirmation dialog
+   */
+  deleteNotesWithoutConfirm: boolean().notNull(),
+
+  /**
+   * Does workspace have visible progressbar.
+   *
+   * @description
+   * Progressbar for workspace is calculated by children items' complete state
+   */
+  progressBar: boolean().notNull(),
 });

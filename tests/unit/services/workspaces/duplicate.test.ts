@@ -44,9 +44,10 @@ const __createBaseOriginal = (
     id: "workspace-id",
     name: "original name",
     settings: {
-      progressBar: true,
       defaultExpanded: false,
-      deleteWithoutConfirm: true,
+      deleteNoteValuesWithoutConfirm: false,
+      deleteNotesWithoutConfirm: true,
+      progressBar: true,
     },
     type: "notes",
     updatedAt: "2026-01-01T00:00:00.000Z",

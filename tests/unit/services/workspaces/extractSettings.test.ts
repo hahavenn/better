@@ -7,16 +7,18 @@ import extractSettings from "~~/server/services/workspaces/__extractSettings.js"
 describe("workspaces service extractSettings", () => {
   it("returns all settings fields except the service workspaceId key", () => {
     const settings: DbNotesSettings = {
-      progressBar: true,
       defaultExpanded: false,
-      deleteWithoutConfirm: true,
+      deleteNoteValuesWithoutConfirm: false,
+      deleteNotesWithoutConfirm: true,
+      progressBar: true,
       workspaceId: "workspace-id",
     };
 
     expect(extractSettings(settings)).toStrictEqual({
-      progressBar: true,
       defaultExpanded: false,
-      deleteWithoutConfirm: true,
+      deleteNoteValuesWithoutConfirm: false,
+      deleteNotesWithoutConfirm: true,
+      progressBar: true,
     });
   });
 

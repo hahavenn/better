@@ -32,7 +32,8 @@ const mocks = vi.hoisted(() => ({
     value: {
       settings: {
         defaultExpanded: true,
-        deleteWithoutConfirm: false,
+        deleteNoteValuesWithoutConfirm: true,
+        deleteNotesWithoutConfirm: false,
       },
     },
   },
@@ -141,6 +142,7 @@ const NOTE_VALUE = {
 describe("Note", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.fullWorkspace.value.settings.deleteNotesWithoutConfirm = false;
     mocks.createValue.mockResolvedValue({
       ok: true,
     });
@@ -156,6 +158,9 @@ describe("Note", () => {
       ok: true,
     });
     mocks.navigateTo.mockResolvedValue(undefined);
+    mocks.remove.mockResolvedValue({
+      ok: true,
+    });
     mocks.update.mockResolvedValue({
       ok: true,
     });
@@ -254,6 +259,33 @@ describe("Note", () => {
     expect(mocks.update).toHaveBeenCalledWith("workspace-id", "note-id", {
       canBeComplete: false,
     });
+  });
+
+  it("does not delete immediately when note confirmation is required", async () => {
+    const { wrapper } = await mountNote();
+
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    const deleteButton = wrapper.get('[data-action-log="note.delete.request"]');
+    await deleteButton.trigger("pointerdown");
+    await deleteButton.trigger("click");
+    await flushPromises();
+
+    expect(mocks.remove).not.toHaveBeenCalled();
+  });
+
+  it("deletes immediately when note confirmation is disabled", async () => {
+    mocks.fullWorkspace.value.settings.deleteNotesWithoutConfirm = true;
+    const { refresh, wrapper } = await mountNote();
+
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    const deleteButton = wrapper.get('[data-action-log="note.delete.request"]');
+    await deleteButton.trigger("pointerdown");
+    await deleteButton.trigger("click");
+    await flushPromises();
+
+    expect(mocks.remove).toHaveBeenCalledWith("workspace-id", "note-id");
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(wrapper.emitted("removed")).toHaveLength(1);
   });
 
   it("creates a trimmed text value and refreshes", async () => {

@@ -17,7 +17,8 @@ vi.mock("~/composables/useBreakpoints.ts", () => ({
 
 const SETTINGS = {
   defaultExpanded: true,
-  deleteWithoutConfirm: false,
+  deleteNoteValuesWithoutConfirm: false,
+  deleteNotesWithoutConfirm: false,
   progressBar: false,
 };
 
@@ -61,6 +62,35 @@ describe("NotesSettings", () => {
     ]);
   });
 
+  it("updates each deletion confirmation setting independently", async () => {
+    const wrapper = await mountSuspended(NotesSettings, {
+      props: {
+        modelValue: SETTINGS,
+      },
+    });
+    const checkboxes = wrapper.findAllComponents(UiCheckbox);
+
+    checkboxes[2]?.vm.$emit("update:modelValue", true);
+    checkboxes[3]?.vm.$emit("update:modelValue", true);
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.emitted("update:modelValue")).toEqual([
+      [
+        {
+          ...SETTINGS,
+          deleteNotesWithoutConfirm: true,
+        },
+      ],
+      [
+        {
+          ...SETTINGS,
+          deleteNoteValuesWithoutConfirm: true,
+          deleteNotesWithoutConfirm: true,
+        },
+      ],
+    ]);
+  });
+
   it("hides the desktop-only setting on mobile", async () => {
     breakpoints.isDesktop.value = false;
     const wrapper = await mountSuspended(NotesSettings, {
@@ -69,7 +99,7 @@ describe("NotesSettings", () => {
       },
     });
 
-    expect(wrapper.findAllComponents(UiCheckbox)).toHaveLength(2);
+    expect(wrapper.findAllComponents(UiCheckbox)).toHaveLength(3);
     breakpoints.isDesktop.value = true;
   });
 });

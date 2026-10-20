@@ -1,5 +1,5 @@
 {
-  "id": "8d80917d-de33-4142-b658-5a03b8fe80e6",
+  "id": "b7fa31c2-4492-4c44-8867-e04717640ab1",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -377,20 +377,26 @@
           "primaryKey": true,
           "notNull": true
         },
-        "progressBar": {
-          "name": "progressBar",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
         "defaultExpanded": {
           "name": "defaultExpanded",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true
         },
-        "deleteWithoutConfirm": {
-          "name": "deleteWithoutConfirm",
+        "deleteNoteValuesWithoutConfirm": {
+          "name": "deleteNoteValuesWithoutConfirm",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deleteNotesWithoutConfirm": {
+          "name": "deleteNotesWithoutConfirm",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "progressBar": {
+          "name": "progressBar",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true

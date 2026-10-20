@@ -5,14 +5,6 @@ import z from "zod";
  */
 const NotesSettingsSchema = z.strictObject({
   /**
-   * Does workspace have visible progressbar.
-   *
-   * @description
-   * Progressbar for workspace is calculated by children items' complete state
-   */
-  progressBar: z.boolean("Workspace progressBar must be boolean"),
-
-  /**
    * Are notes shown expanded by default
    *
    * @description
@@ -21,10 +13,25 @@ const NotesSettingsSchema = z.strictObject({
   defaultExpanded: z.boolean("Workspace defaultExpanded must be boolean"),
 
   /**
-   * Do notes and their values get deleted without a confirmation dialog
+   * Do note values get deleted without a confirmation dialog
    */
-  deleteWithoutConfirm: z.boolean(
-    "Workspace deleteWithoutConfirm must be boolean",
+  deleteNoteValuesWithoutConfirm: z.boolean(
+    "Workspace deleteNoteValuesWithoutConfirm must be boolean",
   ),
+
+  /**
+   * Do notes get deleted without a confirmation dialog
+   */
+  deleteNotesWithoutConfirm: z.boolean(
+    "Workspace deleteNotesWithoutConfirm must be boolean",
+  ),
+
+  /**
+   * Does workspace have visible progressbar.
+   *
+   * @description
+   * Progressbar for workspace is calculated by children items' complete state
+   */
+  progressBar: z.boolean("Workspace progressBar must be boolean"),
 });
 export default NotesSettingsSchema;

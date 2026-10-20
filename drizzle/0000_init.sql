@@ -53,9 +53,10 @@ CREATE TABLE "workspace_base_settings" (
 --> statement-breakpoint
 CREATE TABLE "workspace_notes_settings" (
 	"workspaceId" uuid PRIMARY KEY NOT NULL,
-	"progressBar" boolean NOT NULL,
 	"defaultExpanded" boolean NOT NULL,
-	"deleteWithoutConfirm" boolean NOT NULL
+	"deleteNoteValuesWithoutConfirm" boolean NOT NULL,
+	"deleteNotesWithoutConfirm" boolean NOT NULL,
+	"progressBar" boolean NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "workspaces" (

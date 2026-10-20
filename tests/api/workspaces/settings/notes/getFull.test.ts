@@ -59,10 +59,11 @@ describe(`${WORKSPACES_ENDPOINTS.GET_FULL.name} (notes settings)`, () => {
     });
   });
 
-  describe("deleteWithoutConfirm", () => {
+  describe("combined", () => {
     it("should return settings matching the settings row in db", async () => {
       const settingsToCreate = WorkspacesNotesSettingsHelper.createBaseData({
-        deleteWithoutConfirm: true,
+        deleteNoteValuesWithoutConfirm: false,
+        deleteNotesWithoutConfirm: true,
       });
 
       const toCreate = WorkspacesHelper.notes.createBaseData(userId, {

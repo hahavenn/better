@@ -15,9 +15,10 @@ const __createBaseToCreate = (
   overrides: Partial<DbNotesSettings> = {},
 ): DbNotesSettings =>
   ({
-    progressBar: false,
     defaultExpanded: true,
-    deleteWithoutConfirm: false,
+    deleteNoteValuesWithoutConfirm: false,
+    deleteNotesWithoutConfirm: false,
+    progressBar: false,
     workspaceId: "workspace-id",
     ...overrides,
   }) as DbNotesSettings;

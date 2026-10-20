@@ -23,9 +23,10 @@ describe("WorkspacesValidator.toUpdate", () => {
       description: "Updated description",
       name: "Updated name",
       settings: {
-        progressBar: true,
         defaultExpanded: false,
-        deleteWithoutConfirm: true,
+        deleteNoteValuesWithoutConfirm: true,
+        deleteNotesWithoutConfirm: false,
+        progressBar: true,
       },
       updatedAt: "2026-09-01T00:00:00.000Z",
     };

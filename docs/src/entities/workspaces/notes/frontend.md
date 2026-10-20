@@ -55,7 +55,7 @@ The controls component enables add-note mode, which mounts `NotePlaceholder.vue`
 
 `Note.vue` edits note fields and creates values. `NoteValue.vue` edits text and completion state. These changes are not treated as authoritative optimistic mutations: after success the full workspace is fetched again; on failure controls restore stored state or reopen editing so the user can retry without losing input.
 
-Deletion uses `UiConfirmDialog` unless `settings.deleteWithoutConfirm` is true. Focus is restored to an appropriate surviving control after dynamic content is removed.
+Note deletion uses `UiConfirmDialog` unless `settings.deleteNotesWithoutConfirm` is true. Note-value deletion, including deletion requested with Backspace from the editable field, uses it unless `settings.deleteNoteValuesWithoutConfirm` is true. Focus is restored to an appropriate surviving control after dynamic content is removed.
 
 ## Copying and moving to another workspace
 

@@ -11,8 +11,13 @@
   />
 
   <UiCheckbox
-    v-model="workspaceDeleteWithoutConfirm"
-    :label="t('delete_without_confirm')"
+    v-model="workspaceDeleteNotesWithoutConfirm"
+    :label="t('delete_notes_without_confirm')"
+  />
+
+  <UiCheckbox
+    v-model="workspaceDeleteNoteValuesWithoutConfirm"
+    :label="t('delete_note_values_without_confirm')"
   />
 </template>
 
@@ -80,13 +85,25 @@ const workspaceCollapseOnOpen = computed<boolean>({
 });
 
 /**
- * Notes workspace delete-without-confirm setting
+ * Notes workspace delete-notes-without-confirm setting
  */
-const workspaceDeleteWithoutConfirm = computed<boolean>({
-  get: () => settingsModel.value?.deleteWithoutConfirm ?? false,
+const workspaceDeleteNotesWithoutConfirm = computed<boolean>({
+  get: () => settingsModel.value?.deleteNotesWithoutConfirm ?? false,
   set: (value) => {
     updateSettings({
-      deleteWithoutConfirm: value,
+      deleteNotesWithoutConfirm: value,
+    });
+  },
+});
+
+/**
+ * Notes workspace delete-note-values-without-confirm setting
+ */
+const workspaceDeleteNoteValuesWithoutConfirm = computed<boolean>({
+  get: () => settingsModel.value?.deleteNoteValuesWithoutConfirm ?? false,
+  set: (value) => {
+    updateSettings({
+      deleteNoteValuesWithoutConfirm: value,
     });
   },
 });
@@ -102,9 +119,12 @@ const workspaceDeleteWithoutConfirm = computed<boolean>({
  */
 function updateSettings(partial: Partial<NotesSettings>) {
   settingsModel.value = {
-    progressBar: settingsModel.value?.progressBar ?? false,
     defaultExpanded: settingsModel.value?.defaultExpanded ?? true,
-    deleteWithoutConfirm: settingsModel.value?.deleteWithoutConfirm ?? false,
+    deleteNoteValuesWithoutConfirm:
+      settingsModel.value?.deleteNoteValuesWithoutConfirm ?? false,
+    deleteNotesWithoutConfirm:
+      settingsModel.value?.deleteNotesWithoutConfirm ?? false,
+    progressBar: settingsModel.value?.progressBar ?? false,
     ...partial,
   };
 }

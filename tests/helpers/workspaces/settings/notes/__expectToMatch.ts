@@ -15,11 +15,19 @@ export default function (
   expected: NotesSettings,
   received: Pick<
     NotesSettings,
-    "progressBar" | "defaultExpanded" | "deleteWithoutConfirm"
+    | "defaultExpanded"
+    | "deleteNoteValuesWithoutConfirm"
+    | "deleteNotesWithoutConfirm"
+    | "progressBar"
   > | null,
 ) {
   expect(received).not.toBeNull();
-  expect(received?.progressBar).toBe(expected.progressBar);
   expect(received?.defaultExpanded).toBe(expected.defaultExpanded);
-  expect(received?.deleteWithoutConfirm).toBe(expected.deleteWithoutConfirm);
+  expect(received?.deleteNoteValuesWithoutConfirm).toBe(
+    expected.deleteNoteValuesWithoutConfirm,
+  );
+  expect(received?.deleteNotesWithoutConfirm).toBe(
+    expected.deleteNotesWithoutConfirm,
+  );
+  expect(received?.progressBar).toBe(expected.progressBar);
 }

@@ -697,10 +697,11 @@ const isDeleting = shallowRef(false);
 const notesFullWorkspace = useNotesFullWorkspace();
 
 /**
- * Do notes and their values get deleted without a confirmation dialog
+ * Do note values get deleted without a confirmation dialog
  */
-const isDeleteWithoutConfirm = computed(
-  () => notesFullWorkspace.value?.settings.deleteWithoutConfirm === true,
+const isDeleteNoteValuesWithoutConfirm = computed(
+  () =>
+    notesFullWorkspace.value?.settings.deleteNoteValuesWithoutConfirm === true,
 );
 
 /**
@@ -750,7 +751,8 @@ async function deleteNoteValue() {
 
 /**
  * Request the deletion of the value — right away or via the confirmation
- * dialog, depending on the workspace's `deleteWithoutConfirm` setting
+ * dialog, depending on the workspace's `deleteNoteValuesWithoutConfirm`
+ * setting
  *
  * @description
  * Shared by the dropdown option and the Backspace request of the editable
@@ -758,7 +760,7 @@ async function deleteNoteValue() {
  * on `UiEditableField`) — so the user is never asked to confirm twice
  */
 function requestDeleteNoteValue() {
-  if (isDeleteWithoutConfirm.value) {
+  if (isDeleteNoteValuesWithoutConfirm.value) {
     deleteNoteValue();
 
     return;

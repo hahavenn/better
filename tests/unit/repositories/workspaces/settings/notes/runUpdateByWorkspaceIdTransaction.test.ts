@@ -28,9 +28,10 @@ describe("NotesSettings repository updateByWorkspaceIdTransaction", () => {
       tx,
       "workspace-id",
       {
-        progressBar: true,
         defaultExpanded: false,
-        deleteWithoutConfirm: true,
+        deleteNoteValuesWithoutConfirm: true,
+        deleteNotesWithoutConfirm: false,
+        progressBar: true,
       },
     );
 

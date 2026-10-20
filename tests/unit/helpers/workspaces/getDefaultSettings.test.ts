@@ -7,9 +7,10 @@ import WorkspacesHelper from "~~/shared/helpers/workspaces/index.js";
 describe("WorkspacesHelper.getDefaultSettings", () => {
   it("returns default settings for type with settings", () => {
     expect(WorkspacesHelper.getDefaultSettings("notes")).toStrictEqual({
-      progressBar: false,
       defaultExpanded: true,
-      deleteWithoutConfirm: false,
+      deleteNoteValuesWithoutConfirm: false,
+      deleteNotesWithoutConfirm: false,
+      progressBar: false,
     });
   });
 
