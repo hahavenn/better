@@ -287,6 +287,7 @@ describe("Note", () => {
       '[data-action-log="note.copy.createWorkspace"]',
     );
     const targets = wrapper.findAll('[data-action-log="note.copy"]');
+    expect(wrapper.text()).toContain("Copy to workspace");
     expect(createButton.classes()).not.toContain("noBorder");
     expect(targets).toHaveLength(1);
     expect(targets[0]?.text()).toContain("Target workspace");
@@ -453,6 +454,7 @@ describe("Note", () => {
     const { refresh, wrapper } = await mountNote();
     await wrapper.get('button[aria-haspopup="true"]').trigger("click");
     await wrapper.get('[data-action-log="note.move.open"]').trigger("click");
+    expect(wrapper.text()).toContain("Move to workspace");
 
     await wrapper.get('[data-action-log="note.move"]').trigger("click");
     await flushPromises();

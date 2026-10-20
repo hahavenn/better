@@ -8,6 +8,8 @@
     "completion_count": "{completed} of {total} values completed",
     "copy_success": "Note copied",
     "move_success": "Note moved",
+    "copy_to_workspace_heading": "Copy to workspace",
+    "move_to_workspace_heading": "Move to workspace",
     "untitled_workspace": "Untitled",
 
     "actions": {
@@ -39,6 +41,8 @@
     "completion_count": "Выполнено значений: {completed} из {total}",
     "copy_success": "Заметка скопирована",
     "move_success": "Заметка перемещена",
+    "copy_to_workspace_heading": "Копировать в рабочее пространство",
+    "move_to_workspace_heading": "Переместить в рабочее пространство",
     "untitled_workspace": "Без названия",
 
     "actions": {

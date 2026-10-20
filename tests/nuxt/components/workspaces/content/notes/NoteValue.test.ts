@@ -185,6 +185,31 @@ describe("NoteValue", () => {
     expect(mocks.remove).not.toHaveBeenCalled();
   });
 
+  it("returns from target workspaces to the value actions", async () => {
+    const { wrapper } = await mountValue();
+
+    await wrapper.get('[aria-label="Note value actions"]').trigger("click");
+    await wrapper
+      .get('[data-action-log="noteValue.copy.open"]')
+      .trigger("click");
+
+    expect(wrapper.text()).toContain("Copy to workspace");
+    const back = wrapper.get(
+      '[data-action-log="noteValue.copy.workspace.back"]',
+    );
+    expect(back.text()).toBe("Back");
+    await back.trigger("click");
+
+    expect(
+      wrapper
+        .find('[data-action-log="noteValue.copy.workspace.back"]')
+        .exists(),
+    ).toBe(false);
+    expect(
+      wrapper.get('[data-action-log="noteValue.copy.open"]').element.tagName,
+    ).toBe("BUTTON");
+  });
+
   it("marks the current workspace and excludes the source note", async () => {
     const { wrapper } = await mountValue();
     mocks.request.mockResolvedValueOnce({
@@ -255,6 +280,7 @@ describe("NoteValue", () => {
     await wrapper
       .get('[data-action-log="noteValue.move.open"]')
       .trigger("click");
+    expect(wrapper.text()).toContain("Move to workspace");
     expect(mocks.request).toHaveBeenCalledTimes(1);
 
     await wrapper

@@ -132,7 +132,19 @@
       </template>
 
       <template v-else-if="dropdownView === 'workspaces'">
-        <strong class="dropdown_heading">{{ t("workspace_heading") }}</strong>
+        <UiButton
+          :content-align="'left'"
+          :data-action-log="`noteValue.${transferOperation}.workspace.back`"
+          :icon="{ icon: 'arrow_back' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="backToActions"
+        >
+          {{ $t("action.back") }}
+        </UiButton>
+
+        <strong class="dropdown_heading">{{ transferWorkspaceHeading }}</strong>
 
         <UiDivider :thickness="'--s-1'" />
 
@@ -355,6 +367,11 @@ const isTransferPending = computed(
     selectedTargetNoteId.value !== null ||
     isNavigatingToCreate.value,
 );
+const transferWorkspaceHeading = computed(() =>
+  transferOperation.value === "move"
+    ? t("move_to_workspace_heading")
+    : t("copy_to_workspace_heading"),
+);
 const transferWorkspaces = computed(() =>
   workspaces.value.filter(
     (workspace) => workspace.type === WORKSPACE_TYPES.NOTES,
@@ -508,6 +525,12 @@ const noteDropdownRef =
 function openTransfer(operation: TransferOperation) {
   transferOperation.value = operation;
   dropdownView.value = "workspaces";
+}
+
+/** Return from target workspaces to the note value actions. */
+function backToActions() {
+  transferOperation.value = null;
+  dropdownView.value = "actions";
 }
 
 /**

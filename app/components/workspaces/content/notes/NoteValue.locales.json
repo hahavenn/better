@@ -1,7 +1,8 @@
 {
   "en": {
     "value_entity": "note value",
-    "workspace_heading": "Workspace",
+    "copy_to_workspace_heading": "Copy to workspace",
+    "move_to_workspace_heading": "Move to workspace",
     "notes_in_workspace": "Notes in “{name}”",
     "current_workspace_a11y": "Current: {name}",
     "untitled_workspace": "Untitled",
@@ -25,7 +26,8 @@
   },
   "ru": {
     "value_entity": "значение заметки",
-    "workspace_heading": "Рабочее пространство",
+    "copy_to_workspace_heading": "Копировать в рабочее пространство",
+    "move_to_workspace_heading": "Переместить в рабочее пространство",
     "notes_in_workspace": "Заметки в «{name}»",
     "current_workspace_a11y": "Текущее: {name}",
     "untitled_workspace": "Без названия",
