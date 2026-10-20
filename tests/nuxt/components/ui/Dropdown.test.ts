@@ -60,7 +60,11 @@ describe("UiDropdown", () => {
     const wrapper = await mountDropdown();
 
     await wrapper.get("#dropdown-trigger").trigger("click");
-    wrapper.get("#panel-action").element.focus();
+    const panelAction = wrapper.get("#panel-action").element;
+    if (!(panelAction instanceof HTMLElement)) {
+      throw new TypeError("Panel action must be an HTML element");
+    }
+    panelAction.focus();
     document.dispatchEvent(
       new KeyboardEvent("keydown", {
         bubbles: true,
@@ -183,6 +187,55 @@ describe("UiDropdown", () => {
 
     wrapper.vm.toggle();
     await nextTick();
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("marks and blocks its panel while loading", async () => {
+    const wrapper = await mountSuspended(UiDropdown, {
+      attachTo: document.body,
+      props: {
+        isLoading: false,
+      },
+      slots: {
+        default: "<button>Action</button>",
+        trigger: ({ toggle }) =>
+          h(
+            "button",
+            {
+              onClick: toggle,
+            },
+            "Toggle",
+          ),
+      },
+    });
+
+    await wrapper.get("button").trigger("click");
+    await wrapper.setProps({
+      isLoading: true,
+    });
+    const panel = wrapper.get(".dropdown_panel");
+
+    expect(panel.attributes("aria-busy")).toBe("true");
+    expect(panel.classes()).toContain("loading_outline");
+    expect(wrapper.get(".content").attributes()).toHaveProperty("inert");
+    expect(wrapper.get('[role="status"]').text()).not.toBe("");
+
+    await wrapper.get("button").trigger("click");
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "Escape",
+      }),
+    );
+    await nextTick();
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(true);
+
+    await wrapper.setProps({
+      isLoading: false,
+    });
+    expect(wrapper.get(".content").attributes()).not.toHaveProperty("inert");
+    await wrapper.get("button").trigger("click");
     expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
     wrapper.unmount();
   });

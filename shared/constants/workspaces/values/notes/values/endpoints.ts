@@ -7,6 +7,12 @@ import { API_PREFIX } from "~~/shared/constants/endpoints.ts";
 const notesValuesApiPrefix = `/${API_PREFIX}/workspaces`;
 
 export const NOTES_VALUES_ENDPOINTS = {
+  COPY: (
+    workspaceId: WorkspaceBase["id"],
+    noteId: NoteBase["id"],
+    noteValueId: NoteValueBase["id"],
+  ) =>
+    `${notesValuesApiPrefix}/${workspaceId}/notes/${noteId}/notes-values/${noteValueId}/copy`,
   CREATE: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
     `${notesValuesApiPrefix}/${workspaceId}/notes/${noteId}/notes-values`,
   DELETE: (
@@ -21,6 +27,12 @@ export const NOTES_VALUES_ENDPOINTS = {
     noteValueId: NoteValueBase["id"],
   ) =>
     `${notesValuesApiPrefix}/${workspaceId}/notes/${noteId}/notes-values/${noteValueId}/duplicate`,
+  MOVE: (
+    workspaceId: WorkspaceBase["id"],
+    noteId: NoteBase["id"],
+    noteValueId: NoteValueBase["id"],
+  ) =>
+    `${notesValuesApiPrefix}/${workspaceId}/notes/${noteId}/notes-values/${noteValueId}/move`,
   PATCH: (
     workspaceId: WorkspaceBase["id"],
     noteId: NoteBase["id"],

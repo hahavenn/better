@@ -3,7 +3,7 @@
     aria-live="polite"
     class="a11y_visible"
   >
-    {{ t("moving") }}
+    {{ t(isMoveNoteValueAction(props.data) ? "moving_value" : "moving_note") }}
   </p>
 </template>
 
@@ -23,6 +23,7 @@ import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 import type { NotesCreationPostAction } from "./types.js";
 
 import useNotesStore from "~/stores/workspaces/values/notes/index.js";
+import useNotesValuesStore from "~/stores/workspaces/values/notes/values/notesValues.js";
 
 import useToast from "~/composables/useToast.js";
 
@@ -41,9 +42,15 @@ const { t } = useI18n({
   useScope: "local",
 });
 const notesStore = useNotesStore();
+const notesValuesStore = useNotesValuesStore();
 const toast = useToast();
 
-function isMoveNoteAction(data: unknown): data is NotesCreationPostAction {
+function isMoveNoteAction(data: unknown): data is Extract<
+  NotesCreationPostAction,
+  {
+    action: "moveNote";
+  }
+> {
   if (!(typeof data === "object" && data)) {
     return false;
   }
@@ -56,29 +63,69 @@ function isMoveNoteAction(data: unknown): data is NotesCreationPostAction {
   );
 }
 
+function isMoveNoteValueAction(data: unknown): data is Extract<
+  NotesCreationPostAction,
+  {
+    action: "moveNoteValue";
+  }
+> {
+  if (!(typeof data === "object" && data)) {
+    return false;
+  }
+
+  const action = data as Partial<
+    Extract<
+      NotesCreationPostAction,
+      {
+        action: "moveNoteValue";
+      }
+    >
+  >;
+  return (
+    action.action === "moveNoteValue" &&
+    typeof action.noteId === "string" &&
+    typeof action.noteValueId === "string" &&
+    typeof action.sourceWorkspaceId === "string"
+  );
+}
+
 onMounted(async () => {
-  if (!isMoveNoteAction(props.data)) {
+  if (!(isMoveNoteAction(props.data) || isMoveNoteValueAction(props.data))) {
     emit("completed", false);
     return;
   }
 
-  const result = await notesStore.move(
-    props.data.sourceWorkspaceId,
-    props.data.noteId,
-    props.workspaceId,
-    {
-      onError: "silent",
-    },
-  );
+  const isValueMove = isMoveNoteValueAction(props.data);
+  const result = isValueMove
+    ? await notesValuesStore.move(
+        props.data.sourceWorkspaceId,
+        props.data.noteId,
+        props.data.noteValueId,
+        {
+          targetNoteId: null,
+          targetWorkspaceId: props.workspaceId,
+        },
+        {
+          onError: "silent",
+        },
+      )
+    : await notesStore.move(
+        props.data.sourceWorkspaceId,
+        props.data.noteId,
+        props.workspaceId,
+        {
+          onError: "silent",
+        },
+      );
 
   if (result.ok) {
     toast.show({
-      description: t("move_success"),
+      description: t(isValueMove ? "move_value_success" : "move_note_success"),
       type: "success",
     });
   } else if (result.error.code !== 401) {
     toast.show({
-      description: t("move_failed"),
+      description: t(isValueMove ? "move_value_failed" : "move_note_failed"),
       type: "error",
     });
   }

@@ -54,6 +54,7 @@ test("moves a note while creating a notes workspace", async ({
   await expect(page.locator('[data-action-log="note.move"]')).toHaveCount(0);
   await page
     .getByRole("button", {
+      exact: true,
       name: "Create",
     })
     .click();

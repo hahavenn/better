@@ -2,6 +2,8 @@ import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
+
 import {
   notesDragAndDropKey,
   notesRefreshKey,
@@ -126,6 +128,16 @@ const NOTE = {
   workspaceId: "workspace-id",
 };
 
+const NOTE_VALUE = {
+  complete: false,
+  createdAt: "2026-01-01T00:00:00.000Z",
+  id: "value-id",
+  noteId: "note-id",
+  type: "text" as const,
+  updatedAt: "2026-01-01T00:00:00.000Z",
+  value: "First value",
+};
+
 describe("Note", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -166,7 +178,7 @@ describe("Note", () => {
     ];
   });
 
-  async function mountNote(refresh = vi.fn()) {
+  async function mountNote(refresh = vi.fn(), note: NoteBaseWithValues = NOTE) {
     const wrapper = await mountSuspended(Note, {
       global: {
         provide: {
@@ -180,7 +192,7 @@ describe("Note", () => {
         },
       },
       props: {
-        note: NOTE,
+        note,
       },
     });
     return {
@@ -188,6 +200,35 @@ describe("Note", () => {
       wrapper,
     };
   }
+
+  it("recalculates the expanded values height after their count changes", async () => {
+    const { wrapper } = await mountNote(vi.fn(), {
+      ...NOTE,
+      values: [
+        NOTE_VALUE,
+      ],
+    });
+    const valuesList = wrapper.get("ul");
+    Object.defineProperty(valuesList.element, "scrollHeight", {
+      configurable: true,
+      value: 64,
+    });
+
+    await wrapper.setProps({
+      note: {
+        ...NOTE,
+        values: [
+          NOTE_VALUE,
+          {
+            ...NOTE_VALUE,
+            id: "second-value-id",
+          },
+        ],
+      },
+    });
+
+    expect((valuesList.element as HTMLElement).style.maxHeight).toBe("4rem");
+  });
 
   it("saves a cleared name as null and refreshes", async () => {
     const { refresh, wrapper } = await mountNote();
@@ -236,7 +277,7 @@ describe("Note", () => {
     expect(refresh).toHaveBeenCalledOnce();
   });
 
-  it("shows Create first and only other notes workspaces in the copy view", async () => {
+  it("shows the bordered create action and only other notes workspaces in the copy view", async () => {
     const { wrapper } = await mountNote();
 
     await wrapper.get('button[aria-haspopup="true"]').trigger("click");
@@ -246,14 +287,14 @@ describe("Note", () => {
       '[data-action-log="note.copy.createWorkspace"]',
     );
     const targets = wrapper.findAll('[data-action-log="note.copy"]');
-    expect(createButton.text()).toContain("Create");
+    expect(createButton.classes()).not.toContain("noBorder");
     expect(targets).toHaveLength(1);
     expect(targets[0]?.text()).toContain("Target workspace");
     expect(wrapper.text()).not.toContain("Current workspace");
     expect(wrapper.text()).not.toContain("Other type");
   });
 
-  it("keeps Create when no target workspace exists", async () => {
+  it("keeps the create action when no target workspace exists", async () => {
     mocks.workspaces.value = [
       {
         id: "workspace-id",

@@ -4,9 +4,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import WorkspaceNotesCreationPostAction from "~/components/workspaces/creation/notes/index.vue";
 
-const { moveMock, showToastMock } = vi.hoisted(() => ({
+const { moveMock, moveValueMock, showToastMock } = vi.hoisted(() => ({
   moveMock: vi.fn(),
+  moveValueMock: vi.fn(),
   showToastMock: vi.fn(),
+}));
+vi.mock("~/stores/workspaces/values/notes/values/notesValues.js", () => ({
+  default: () => ({
+    move: moveValueMock,
+  }),
 }));
 
 vi.mock("~/stores/workspaces/values/notes/index.js", () => ({
@@ -29,6 +35,10 @@ const ACTION = {
 describe("WorkspaceNotesCreationPostAction", () => {
   beforeEach(() => {
     moveMock.mockReset().mockResolvedValue({
+      data: {},
+      ok: true,
+    });
+    moveValueMock.mockReset().mockResolvedValue({
       data: {},
       ok: true,
     });
@@ -79,6 +89,43 @@ describe("WorkspaceNotesCreationPostAction", () => {
       description:
         "Workspace created, but the note could not be moved. The note remains in its original workspace",
       type: "error",
+    });
+    expect(wrapper.emitted("completed")).toEqual([
+      [
+        false,
+      ],
+    ]);
+  });
+
+  it("moves a value into a new untitled note", async () => {
+    const wrapper = await mountSuspended(WorkspaceNotesCreationPostAction, {
+      props: {
+        data: {
+          action: "moveNoteValue",
+          noteId: "note-id",
+          noteValueId: "value-id",
+          sourceWorkspaceId: "source-id",
+        },
+        workspaceId: "target-id",
+      },
+    });
+    await flushPromises();
+
+    expect(moveValueMock).toHaveBeenCalledWith(
+      "source-id",
+      "note-id",
+      "value-id",
+      {
+        targetNoteId: null,
+        targetWorkspaceId: "target-id",
+      },
+      {
+        onError: "silent",
+      },
+    );
+    expect(showToastMock).toHaveBeenCalledWith({
+      description: "Note value moved",
+      type: "success",
     });
     expect(wrapper.emitted("completed")).toEqual([
       [

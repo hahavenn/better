@@ -57,6 +57,7 @@ test("copies a note while creating a notes workspace", async ({
     );
     await page
       .getByRole("button", {
+        exact: true,
         name: "Create",
       })
       .click();

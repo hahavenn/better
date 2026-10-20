@@ -15,10 +15,28 @@
         class="dropdown_panel"
         v-if="open"
         ref="panelRef"
+        :aria-busy="isVisualLoading"
+        :class="{
+          loading_outline: isVisualLoading,
+          [`loading_gradient-${activeGradientType}`]: isVisualLoading,
+        }"
         :id="panelId"
         :style="panelStyle"
       >
-        <slot></slot>
+        <div
+          class="content"
+          :inert="props.isLoading"
+        >
+          <slot></slot>
+        </div>
+
+        <span
+          class="a11y_visible"
+          role="status"
+          >{{
+            isVisualLoading ? $t("common.loading") : ""
+          }}</span
+        >
       </div>
     </UiTransitionFade>
   </div>
@@ -28,10 +46,22 @@
   lang="ts"
   setup
 >
-import { nextTick, onMounted, shallowRef, useTemplateRef, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onMounted,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { onClickOutside, useEventListener, useId } from "#imports";
 
 import type { UiDropdownProps } from "./types.js";
+
+import { LOADING_MIN_DURATION } from "~/constants/loading/minDuration.ts";
+
+import useLoadingGradient from "~/composables/useLoadingGradient.ts";
+import useMinLoadingDuration from "~/composables/useMinLoadingDuration.ts";
 
 import UiTransitionFade from "~/components/ui/TransitionFade/UiTransitionFade.vue";
 
@@ -50,6 +80,10 @@ const panelRef = useTemplateRef<HTMLElement>("panelRef");
 const panelId = useId();
 
 const open = shallowRef(false);
+
+const isLoading = computed(() => props.isLoading);
+const isVisualLoading = useMinLoadingDuration(isLoading, LOADING_MIN_DURATION);
+const activeGradientType = useLoadingGradient(() => isVisualLoading.value);
 
 const panelMaxWidth = shallowRef("var(--s-18)");
 
@@ -285,6 +319,10 @@ watch(open, async (isOpen) => {
  * Toggle the dropdown panel visibility
  */
 function toggle() {
+  if (open.value && props.isLoading) {
+    return;
+  }
+
   if (!open.value) {
     updatePanelMaxWidth();
     updatePanelPosition();
@@ -300,7 +338,7 @@ function toggle() {
  * @param event - Keydown event on the document
  */
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === "Escape" && open.value) {
+  if (event.key === "Escape" && open.value && !props.isLoading) {
     open.value = false;
   }
 }
@@ -334,7 +372,11 @@ useEventListener(
     const isPanelScroll =
       target instanceof Node && panelRef.value?.contains(target);
 
-    if (open.value && !(isPanelScroll || isPanelPointerDown)) {
+    if (
+      open.value &&
+      !props.isLoading &&
+      !(isPanelScroll || isPanelPointerDown)
+    ) {
       open.value = false;
     }
   },
@@ -351,13 +393,13 @@ useEventListener("resize", () => {
   const widthChanged = viewportWidth !== null && currentWidth !== viewportWidth;
   viewportWidth = currentWidth;
 
-  if (open.value && widthChanged) {
+  if (open.value && widthChanged && !props.isLoading) {
     open.value = false;
   }
 });
 
 onClickOutside(rootRef, () => {
-  if (props.outsideClose) {
+  if (props.outsideClose && !props.isLoading) {
     open.value = false;
   }
 });
@@ -380,19 +422,27 @@ defineExpose({
   position: fixed;
   z-index: var(--z-header);
 
+  display: flex;
+  flex-direction: column;
+
   box-sizing: border-box;
   width: v-bind(panelMaxWidth);
   min-width: var(--s-19);
   padding: var(--s-3);
-  overflow-y: auto;
+  overflow: hidden;
   background-color: var(--plt-neutral-bg-default);
 
   border: var(--s-1) solid var(--plt-neutral-border-default);
   border-radius: var(--br-1);
   box-shadow: var(--shadow-1);
 
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 </style>

@@ -21,6 +21,7 @@ The Notes workspace helps you organize related checklists, reference lists, and 
 | Show overall completion | Open **Workspace actions** and enable **Progress bar**. |
 | Reorder notes | On desktop, enable **Drag mode**, then drag a note handle or use <kbd>Alt</kbd> + arrow keys. |
 | Copy or move a note | Open the note's actions menu and select **Copy to…** or **Move to…**. |
+| Copy or move one value | Open the value's actions menu, select **Copy to…** or **Move to…**, then choose a workspace and note. |
 | Open this guide | Open **Workspace actions** and select **Documentation**. |
 | Reduce pop-up notifications | Open application **Settings**, choose **Notifications**, and disable the optional notification types you do not want. |
 
@@ -36,7 +37,9 @@ Select **Add note** in the workspace header, enter a name, and press <kbd>Enter<
 
 Each note card has an **Add note value** control. Enter an item and press <kbd>Enter</kbd>; the input stays open so you can add several items in succession. Press <kbd>Escape</kbd> to close it. Use the note's actions menu to edit its name, add another item, duplicate the complete note, copy or move it to another Notes workspace, delete it, or switch its **Checklist** behavior.
 
-**Copy to…** leaves the original note in place and creates an independent copy. **Move to…** keeps the same note and items but removes the card from the source after the server completes the move. In either view, choose an existing Notes workspace or select **Create** to name and configure a new one.
+**Copy to…** leaves the original note in place and creates an independent copy. **Move to…** keeps the same note and items but removes the card from the source after the server completes the move. In either view, choose an existing Notes workspace or select **Create workspace** to name and configure a new one.
+
+Values use the same actions with a two-step destination picker. Choose a workspace first and then a note; the current workspace is marked and the source note is not offered there. Notes without a name appear as **Untitled**. **Create workspace** opens the normal creation form and places a copy in one untitled note, or safely moves the value after workspace creation. A moved completed value becomes incomplete when its destination note is not a checklist.
 
 Creating a target for a move happens in two safe steps. The application creates an empty workspace first and then moves the note. If the second step fails, the notification explains that the new workspace is empty and the original note remains in its source workspace; return there and retry the move to the workspace that was just created.
 

@@ -143,6 +143,36 @@ describe("workspaces store", () => {
     expect(store.fullWorkspace).toBeNull();
   });
 
+  it("returns another full workspace without replacing the rendered one", async () => {
+    const rendered = {
+      id: "rendered-id",
+      values: [],
+    };
+    const another = {
+      id: "another-id",
+      values: [],
+    };
+    requestMock
+      .mockResolvedValueOnce({
+        data: rendered,
+        ok: true,
+      })
+      .mockResolvedValueOnce({
+        data: another,
+        ok: true,
+      });
+    const store = useWorkspacesStore();
+
+    await store.fetchFull("rendered-id");
+    const result = await store.getFull("another-id");
+
+    expect(result).toEqual({
+      data: another,
+      ok: true,
+    });
+    expect(store.fullWorkspace).toBe(rendered);
+  });
+
   it("stores a successful duplicate and preserves it on a later failure", async () => {
     const duplicate = {
       id: "duplicate-id",

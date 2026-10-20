@@ -8,4 +8,9 @@ export type UiDropdownProps = {
    * Which side of the trigger the dropdown is aligned to
    */
   align?: "left" | "right";
+
+  /**
+   * Whether the open panel shows a blocking loading outline
+   */
+  isLoading?: boolean;
 };

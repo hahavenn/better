@@ -28,7 +28,7 @@ Initial loading reports failures as errors. A refresh after a successful mutatio
 
 ## Stores and refresh
 
-`useNotesStore` and `useNotesValuesStore` expose typed create, update, delete, duplicate, cross-workspace copy, and cross-workspace move requests. They do not maintain competing entity collections. After an operation that changes the active workspace, components invoke the refresh function provided by the content root so `useWorkspacesStore.fullWorkspace` remains the single rendered full entity. Copying to another workspace leaves the active workspace unchanged and therefore does not replace or refresh the rendered entity. Moving refreshes the source after success so the moved card disappears only after the server accepts the operation.
+`useNotesStore` and `useNotesValuesStore` expose typed create, update, delete, duplicate, copy, and move requests. They do not maintain competing entity collections. After an operation that changes the active workspace, components invoke the refresh function provided by the content root so `useWorkspacesStore.fullWorkspace` remains the single rendered full entity. `useWorkspacesStore.getFull()` reads an external full workspace for destination selection without replacing that rendered entity. Copying to an external workspace leaves the active entity unchanged, copying to another note in the active workspace refreshes it so the copy appears immediately, and moving refreshes it only after the server accepts the operation.
 
 The content root provides two descendant contexts:
 
@@ -59,7 +59,7 @@ Deletion uses `UiConfirmDialog` unless `settings.deleteWithoutConfirm` is true. 
 
 ## Copying and moving to another workspace
 
-The note actions dropdown switches to an internal copy or move view following the mobile language-menu pattern. Both contain Back, Create, and every other loaded workspace whose type is `notes`, in that order; Create remains available when the target list is empty. Closing the dropdown resets it to the outer actions view.
+The note actions dropdown switches to an internal copy or move view following the mobile language-menu pattern. Both contain Back, Create workspace, and every other loaded workspace whose type is `notes`, in that order; Create workspace remains available when the target list is empty. Closing the dropdown resets it to the outer actions view.
 
 Selecting an existing target calls the corresponding dedicated endpoint with only `targetWorkspaceId`. The selected button reports loading and all target choices are blocked until the request finishes. Copy success closes the dropdown and leaves the source workspace unchanged. Move success closes the dropdown and refreshes the source through `notesRefreshKey`; the selected control remains pending through that refresh. Either failure leaves its target view open for retry without optimistic entity changes.
 
@@ -68,6 +68,14 @@ Create uses the Notes-owned `toCreationPreset` mapper to build an independent, n
 The query preselects Notes but does not lock the type select. The snapshot is sent through the existing atomic nested creation contract only if Notes is still selected; selecting another type excludes it, while returning to Notes before submission applies it again. The memory-only preset is cleared on success, route leave, logout, and session termination. It does not survive refresh, although the query continues to preselect Notes in the now-empty form.
 
 Move-to-Create stores a mutually exclusive generic post-action envelope whose opaque data is produced by `Note.vue` and interpreted by the registered Notes component. The normal creation request first creates an empty workspace. `CreateWorkspace` reports the created id and selected type to the page; if it still matches the action type, the page mounts the Notes post-creation component from the generic registry and keeps the create control pending. That component calls the normal move endpoint, owns localized success and partial-failure feedback, and reports completion without exposing note semantics to the page or common creation store. Changing the type skips the action and performs ordinary creation. If the move fails after creation, the source remains authoritative, the new active workspace remains empty, and the user can return to the source and retry. The action has the same memory-only reset lifecycle as the copy preset.
+
+## Copying and moving note values
+
+The value actions menu opens a two-level destination picker. Its first level lists every loaded Notes workspace and marks the current one with bold text, a leading chevron and an accessible `Current:` prefix. Selecting the current workspace uses the already rendered full entity; selecting another workspace calls the non-mutating `getFull()` only at that moment. The dropdown panel shows the shared blocking loading outline during this read and during the final mutation; while blocked it cannot be closed through its trigger, Escape, outside interaction, scroll, or viewport-width changes.
+
+The second level names the selected workspace, provides Back, and lists its notes. The source note is omitted only for the current workspace. Null names render as `Untitled` without extra disambiguation, and an empty target list has an explicit empty state. Closing the dropdown resets it to the workspace level; a failed read remains retryable at that level, while a failed mutation remains retryable in the note list.
+
+Copy-to-Create stores a normalized creation preset containing one untitled note with `canBeComplete: false` and a non-completed value copy. Move-to-Create reuses the Notes post-creation component: workspace creation completes first, then the move endpoint creates the untitled target note and moves the value atomically. A second-step failure leaves the new workspace empty and the source unchanged.
 
 ## Note ordering
 

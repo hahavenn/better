@@ -25,7 +25,7 @@ describe("notes values store", () => {
     });
   });
 
-  it("forwards create, update, duplicate and remove requests", async () => {
+  it("forwards create, update, duplicate, copy, move and remove requests", async () => {
     const store = useNotesValuesStore();
     const toCreate = [
       {
@@ -47,6 +47,26 @@ describe("notes values store", () => {
       options,
     );
     await store.duplicate("workspace-id", "note-id", "value-id", options);
+    await store.copy(
+      "workspace-id",
+      "note-id",
+      "value-id",
+      {
+        targetWorkspaceId: "target-workspace-id",
+        targetNoteId: "target-note-id",
+      },
+      options,
+    );
+    await store.move(
+      "workspace-id",
+      "note-id",
+      "value-id",
+      {
+        targetWorkspaceId: "target-workspace-id",
+        targetNoteId: "target-note-id",
+      },
+      options,
+    );
     await store.remove("workspace-id", "note-id", "value-id", options);
 
     expect(requestMock.mock.calls).toEqual([
@@ -71,6 +91,28 @@ describe("notes values store", () => {
       [
         NOTES_VALUES_ENDPOINTS.DUPLICATE("workspace-id", "note-id", "value-id"),
         {
+          method: "POST",
+        },
+        options,
+      ],
+      [
+        NOTES_VALUES_ENDPOINTS.COPY("workspace-id", "note-id", "value-id"),
+        {
+          body: {
+            targetWorkspaceId: "target-workspace-id",
+            targetNoteId: "target-note-id",
+          },
+          method: "POST",
+        },
+        options,
+      ],
+      [
+        NOTES_VALUES_ENDPOINTS.MOVE("workspace-id", "note-id", "value-id"),
+        {
+          body: {
+            targetWorkspaceId: "target-workspace-id",
+            targetNoteId: "target-note-id",
+          },
           method: "POST",
         },
         options,

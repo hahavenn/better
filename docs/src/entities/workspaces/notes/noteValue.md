@@ -24,11 +24,15 @@ Values are displayed in ascending `createdAt` order. They have no `afterId` and 
 
 Duplicating a value creates fresh identity and timestamps while preserving `type`, `value`, and `complete`. The new creation timestamp determines its position.
 
+Copying to another note also creates fresh identity and timestamps, so the copy is displayed last in its destination. Moving preserves identity and `createdAt`; the value therefore keeps its historical position in the destination's `createdAt` order. Both operations preserve completion only when the destination note has `canBeComplete: true`; otherwise the server normalizes `complete` to `false`.
+
 ## Update and deletion
 
 `NoteValueToUpdateSchema` permits partial changes to `type`, `value`, `complete`, and `updatedAt`. It excludes `id`, `noteId`, and `createdAt`.
 
 Updating, deleting, or duplicating a value touches its parent note and workspace using one operation timestamp. Changing the parent note to `canBeComplete: false` resets all its values to `complete: false` without individual client patches.
+
+Copying touches only the target note and workspace. Moving touches the source and target notes and both workspaces atomically with one operation timestamp; a same-workspace move touches that workspace once.
 
 ## Endpoints
 
@@ -38,8 +42,11 @@ Updating, deleting, or duplicating a value touches its parent note and workspace
 | Update | `PATCH /api/workspaces/:workspaceId/notes/:noteId/notes-values/:noteValueId` | `204 No Content`. |
 | Delete | `DELETE /api/workspaces/:workspaceId/notes/:noteId/notes-values/:noteValueId` | `204 No Content`. |
 | Duplicate | `POST /api/workspaces/:workspaceId/notes/:noteId/notes-values/:noteValueId/duplicate` | Created note value. |
+| Copy to another note | `POST /api/workspaces/:workspaceId/notes/:noteId/notes-values/:noteValueId/copy` with `{ targetWorkspaceId, targetNoteId }` | Created note value copy. |
+| Move to another note | `POST /api/workspaces/:workspaceId/notes/:noteId/notes-values/:noteValueId/move` with `{ targetWorkspaceId, targetNoteId }` | Moved note value. |
+| Move to a new untitled note | The same move endpoint with `targetNoteId: null` | Moved value in the created note. |
 
-Guards require authentication and ownership, then verify note-to-workspace and value-to-note membership.
+Guards require authentication and ownership, then verify source and target note-to-workspace and value-to-note membership. Copy and move reject the source note as the target and require the target workspace to be a Notes workspace. A null move target creates an untitled note with `canBeComplete: false` in the target workspace in the same transaction as the move.
 
 ## Tests
 

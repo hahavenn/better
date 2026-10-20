@@ -66,6 +66,7 @@ test("copies a note to an existing notes workspace", async ({
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
+      exact: true,
       name: "Create",
     }),
   ).toBeVisible();

@@ -1,12 +1,18 @@
 {
   "en": {
-    "moving": "Moving note to the created workspace",
-    "move_success": "Note moved",
-    "move_failed": "Workspace created, but the note could not be moved. The note remains in its original workspace"
+    "moving_note": "Moving note to the created workspace",
+    "moving_value": "Moving note value to the created workspace",
+    "move_note_success": "Note moved",
+    "move_value_success": "Note value moved",
+    "move_note_failed": "Workspace created, but the note could not be moved. The note remains in its original workspace",
+    "move_value_failed": "Workspace created, but the note value could not be moved. The workspace remains empty and the value remains in its original note"
   },
   "ru": {
-    "moving": "Перемещение заметки в созданное рабочее пространство",
-    "move_success": "Заметка перемещена",
-    "move_failed": "Рабочее пространство создано, но заметку не удалось переместить. Заметка осталась в исходном рабочем пространстве"
+    "moving_note": "Перемещение заметки в созданное рабочее пространство",
+    "moving_value": "Перемещение значения заметки в созданное рабочее пространство",
+    "move_note_success": "Заметка перемещена",
+    "move_value_success": "Значение заметки перемещено",
+    "move_note_failed": "Рабочее пространство создано, но заметку не удалось переместить. Заметка осталась в исходном рабочем пространстве",
+    "move_value_failed": "Рабочее пространство создано, но значение заметки не удалось переместить. Рабочее пространство осталось пустым, а значение — в исходной заметке"
   }
 }

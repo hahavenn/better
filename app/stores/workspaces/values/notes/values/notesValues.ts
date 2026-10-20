@@ -1,13 +1,17 @@
 import { defineStore } from "pinia";
 
 import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
+import type { NotesValuesCopyResponse } from "~~/shared/apiResponses/workspaces/values/notes/values/notesValues/copy.js";
 import type { NotesValuesCreateResponse } from "~~/shared/apiResponses/workspaces/values/notes/values/notesValues/create.js";
 import type { NotesValuesDuplicateResponse } from "~~/shared/apiResponses/workspaces/values/notes/values/notesValues/duplicate.js";
+import type { NotesValuesMoveResponse } from "~~/shared/apiResponses/workspaces/values/notes/values/notesValues/move.js";
 import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 import type { NoteBase } from "~~/shared/types/workspaces/values/notes/index.ts";
 import type {
   NoteValueBase,
+  NoteValueDataToCopy,
   NoteValueDataToCreate,
+  NoteValueDataToMove,
   NoteValueDataToUpdate,
 } from "~~/shared/types/workspaces/values/notes/values/notesValues.ts";
 
@@ -17,6 +21,34 @@ import useSafeFetch from "~/composables/useSafeFetch.ts";
 
 const useNotesValuesStore = defineStore("notesValues", () => {
   const request = useSafeFetch();
+
+  /**
+   * Copy a note value to another note.
+   *
+   * @param workspaceId - Source workspace id
+   * @param noteId - Source note id
+   * @param noteValueId - Source value id
+   * @param target - Destination workspace and note ids
+   * @param options - Error reaction of the request
+   */
+  function copy(
+    workspaceId: WorkspaceBase["id"],
+    noteId: NoteBase["id"],
+    noteValueId: NoteValueBase["id"],
+    target: NoteValueDataToCopy,
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request<NotesValuesCopyResponse>(
+      NOTES_VALUES_ENDPOINTS.COPY(workspaceId, noteId, noteValueId),
+      {
+        body: target,
+        method: "POST",
+      },
+      options,
+    );
+  }
 
   /**
    * Create notes values with given data for note by id.
@@ -99,6 +131,34 @@ const useNotesValuesStore = defineStore("notesValues", () => {
   }
 
   /**
+   * Move a note value to another or a newly created note.
+   *
+   * @param workspaceId - Source workspace id
+   * @param noteId - Source note id
+   * @param noteValueId - Source value id
+   * @param target - Destination workspace and optional note id
+   * @param options - Error reaction of the request
+   */
+  function move(
+    workspaceId: WorkspaceBase["id"],
+    noteId: NoteBase["id"],
+    noteValueId: NoteValueBase["id"],
+    target: NoteValueDataToMove,
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request<NotesValuesMoveResponse>(
+      NOTES_VALUES_ENDPOINTS.MOVE(workspaceId, noteId, noteValueId),
+      {
+        body: target,
+        method: "POST",
+      },
+      options,
+    );
+  }
+
+  /**
    * Delete note value by id
    *
    * @param workspaceId - id of the workspace the note belongs to
@@ -124,8 +184,10 @@ const useNotesValuesStore = defineStore("notesValues", () => {
   }
 
   return {
+    copy,
     create,
     duplicate,
+    move,
     remove,
     update,
   };

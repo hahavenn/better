@@ -189,11 +189,10 @@
               :icon="{ icon: 'add' }"
               :is-loading="isNavigatingToCreate"
               :no-background="true"
-              :no-border="true"
               :size="'--s-13'"
               @click="transferToNewWorkspace"
             >
-              {{ $t("action.create") }}
+              {{ t("actions.create_workspace") }}
             </UiButton>
 
             <UiButton
@@ -224,9 +223,8 @@
           :note-id="props.note.id"
           :note-value="noteValue"
           :palette="palette"
-          @duplicated="recalculateAccordionHeight"
           @edit-start="recalculateAccordionHeight"
-          @removed="onValueRemoved"
+          @removed="focusAddValueButton"
         />
 
         <form
@@ -460,6 +458,14 @@ const {
   expandToggleEl: noteExpandBtnRef,
 });
 
+watch(
+  () => props.note.values.length,
+  () => recalculateAccordionHeight(),
+  {
+    flush: "post",
+  },
+);
+
 const addValueFormRef = useTemplateRef("addValueFormRef");
 const enterNewValueRef = useTemplateRef("enterNewValueRef");
 const nameFieldRef =
@@ -559,11 +565,8 @@ function cancelAddInputHandler() {
   nextTick(() => addValueBtnRef.value?.focus());
 }
 
-/**
- * Recalculate the values region and move focus after a value is removed
- */
-function onValueRemoved() {
-  recalculateAccordionHeight();
+/** Move focus to the add-value button after a value is removed */
+function focusAddValueButton() {
   nextTick(() => addValueBtnRef.value?.focus());
 }
 
@@ -628,13 +631,12 @@ async function addValueSubmitHandler() {
   newValueValue.value = "";
   await refreshInject?.();
 
-  // The values list grew after the refresh — sync the accordion height
-  // (content-based, without an inner scrollbar), bring the form back to
-  // the center of the screen, then return focus to it: the form stays
-  // open for the next value (focus moved to the submit button on click,
-  // which would otherwise trigger `focusout` and hide the form)
+  // The values list grew after the refresh. The length watcher syncs the
+  // accordion height; bring the form back to the center of the screen, then
+  // return focus to it so the form stays open for the next value (focus moved
+  // to the submit button on click, which would otherwise trigger `focusout`
+  // and hide the form)
   await nextTick();
-  recalculateAccordionHeight();
   addValueFormRef.value?.scrollIntoView({
     behavior: "smooth",
     block: "center",

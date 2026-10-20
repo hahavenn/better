@@ -52,6 +52,7 @@ checks the ancestors and logs a `console.warn` when it finds one.
   `true`)
 - `align?: "left" | "right"` — align the corresponding panel edge with the
   trigger (default `"left"`)
+- `isLoading?: boolean` — show the same animated gradient outline as `UiContainer`, mark the panel busy and make its content inert until loading finishes. The outline does not add scrollbars; a panel that already overflows remains scrollable. An open loading dropdown cannot be closed by its trigger, `Esc`, an outside click, scrolling or a viewport width change (default `false`)
 
 ## Exposed methods
 

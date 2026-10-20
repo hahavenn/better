@@ -1,11 +1,22 @@
 {
   "en": {
     "value_entity": "note value",
+    "workspace_heading": "Workspace",
+    "notes_in_workspace": "Notes in “{name}”",
+    "current_workspace_a11y": "Current: {name}",
+    "untitled_workspace": "Untitled",
+    "untitled_note": "Untitled",
+    "no_target_notes": "No notes available",
+    "copy_success": "Note value copied",
+    "move_success": "Note value moved",
 
     "actions": {
       "menu": "Note value actions",
       "edit_value": "Edit",
       "duplicate_value": "Duplicate",
+      "copy_to": "Copy to…",
+      "move_to": "Move to…",
+      "create_workspace": "Create",
       "delete_value": "Delete"
     },
 
@@ -14,11 +25,22 @@
   },
   "ru": {
     "value_entity": "значение заметки",
+    "workspace_heading": "Рабочее пространство",
+    "notes_in_workspace": "Заметки в «{name}»",
+    "current_workspace_a11y": "Текущее: {name}",
+    "untitled_workspace": "Без названия",
+    "untitled_note": "Без названия",
+    "no_target_notes": "Нет доступных заметок",
+    "copy_success": "Значение заметки скопировано",
+    "move_success": "Значение заметки перемещено",
 
     "actions": {
       "menu": "Действия со значением заметки",
       "edit_value": "Изменить",
       "duplicate_value": "Дублировать",
+      "copy_to": "Копировать в…",
+      "move_to": "Переместить в…",
+      "create_workspace": "Создать",
       "delete_value": "Удалить"
     },
 
