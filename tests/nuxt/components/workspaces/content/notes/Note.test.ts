@@ -206,7 +206,7 @@ describe("Note", () => {
     };
   }
 
-  it("recalculates the expanded values height after their count changes", async () => {
+  it("keeps the expanded values at their natural height after their count changes", async () => {
     const { wrapper } = await mountNote(vi.fn(), {
       ...NOTE,
       values: [
@@ -232,7 +232,7 @@ describe("Note", () => {
       },
     });
 
-    expect((valuesList.element as HTMLElement).style.maxHeight).toBe("4rem");
+    expect((valuesList.element as HTMLElement).style.maxHeight).toBe("none");
   });
 
   it("saves a cleared name as null and refreshes", async () => {

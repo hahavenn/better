@@ -84,7 +84,7 @@ describe("useAccordionElement", () => {
     expect(toggle.attributes.get("aria-expanded")).toBe("true");
   });
 
-  it("uses content height on mobile and reacts to breakpoint changes", async () => {
+  it("uses natural height on mobile and reacts to breakpoint changes", async () => {
     const accordion = createElement(320);
     const result = useAccordionElement({
       accordionEl: shallowRef(accordion),
@@ -99,7 +99,7 @@ describe("useAccordionElement", () => {
     await nextTick();
 
     expect(result.expanded.value).toBe(true);
-    expect(accordion.style.maxHeight).toBe("20rem");
+    expect(accordion.style.maxHeight).toBe("none");
   });
 
   it("recalculates an expanded height and scrolls to the bottom", () => {
@@ -116,8 +116,28 @@ describe("useAccordionElement", () => {
     result.recalculateHeight();
     result.scrollToBottom();
 
-    expect(accordion.style.maxHeight).toBe("30rem");
+    expect(accordion.style.maxHeight).toBe("none");
     expect(result.y.value).toBe(480);
+  });
+
+  it("does not constrain expanded content when no maximum is configured", () => {
+    const accordion = createElement();
+    Object.defineProperty(accordion, "scrollHeight", {
+      configurable: true,
+      get: () => {
+        throw new Error("scrollHeight must not be read while expanding");
+      },
+    });
+    const result = useAccordionElement({
+      accordionEl: shallowRef(accordion),
+      accordionId: "notes",
+      ariaLabel: "Notes",
+      expandToggleEl: shallowRef(createElement()),
+      expanded: true,
+    });
+    result.recalculateHeight();
+
+    expect(accordion.style.maxHeight).toBe("none");
   });
 
   it("safely handles refs whose elements are not mounted", () => {

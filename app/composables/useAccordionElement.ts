@@ -6,8 +6,6 @@ import {
   watch,
 } from "#imports";
 
-import pxToRem from "~/utils/page/pxToRem";
-
 import useBreakpoints from "./useBreakpoints";
 
 type AccordionElementParams = {
@@ -69,12 +67,18 @@ export default function (params: AccordionElementParams) {
       // excluded from tab order and a11y tree until expanded
       el.inert = !expandState;
 
-      const maxHeightValue =
-        active.value === "mobile"
-          ? pxToRem(el.scrollHeight)
-          : (maxHeight ?? pxToRem(el.scrollHeight));
+      if (!expandState) {
+        el.style.maxHeight = "0px";
+        return;
+      }
 
-      el.style.maxHeight = expandState ? `${maxHeightValue}rem` : "0px";
+      // An accordion without an explicit limit should follow its content's
+      // natural height. Deriving an exact max height from `scrollHeight` can
+      // create overflow after flex redistribution or subpixel rounding
+      el.style.maxHeight =
+        active.value === "mobile" || maxHeight === undefined
+          ? "none"
+          : `${maxHeight}rem`;
     }
   }
   function setExpandToggleEl(expandState?: boolean) {
