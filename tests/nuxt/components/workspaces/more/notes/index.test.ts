@@ -67,20 +67,24 @@ describe("NotesMore", () => {
     });
     mocks.isDesktop.value = true;
     useSelectionStore().reset();
-    useNotesUiStore().isNoteDragging = false;
+    useNotesUiStore().reset();
   });
 
   it("labels and separates the note actions and settings sections", async () => {
     const wrapper = await mountSuspended(NotesMore);
     const headings = wrapper.findAll("strong");
     const select = wrapper.get('[data-action-log="note.selection.start"]');
+    const collapseAll = wrapper.get('[data-action-log="note.collapseAll"]');
+    const expandAll = wrapper.get('[data-action-log="note.expandAll"]');
     const divider = wrapper.getComponent(UiDivider);
 
     expect(headings.map((heading) => heading.text())).toEqual([
       "Note actions",
       "Note settings",
     ]);
-    expect(select.element.nextElementSibling).toBe(divider.element);
+    expect(select.element.nextElementSibling).toBe(collapseAll.element);
+    expect(collapseAll.element.nextElementSibling).toBe(expandAll.element);
+    expect(expandAll.element.nextElementSibling).toBe(divider.element);
     expect(divider.element.nextElementSibling).toBe(headings[1]?.element);
   });
 
@@ -96,6 +100,28 @@ describe("NotesMore", () => {
     expect(selectionStore.selectedIds).toEqual([]);
     expect(wrapper.emitted("close")).toHaveLength(1);
     expect(select.attributes()).toHaveProperty("disabled");
+  });
+
+  it("requests collapsing and expanding every note without an API call", async () => {
+    const wrapper = await mountSuspended(NotesMore);
+    const uiStore = useNotesUiStore();
+
+    await wrapper.get('[data-action-log="note.collapseAll"]').trigger("click");
+
+    expect(uiStore.expansionRequest).toEqual({
+      expanded: false,
+      sequence: 1,
+    });
+    expect(wrapper.emitted("close")).toHaveLength(1);
+
+    await wrapper.get('[data-action-log="note.expandAll"]').trigger("click");
+
+    expect(uiStore.expansionRequest).toEqual({
+      expanded: true,
+      sequence: 2,
+    });
+    expect(wrapper.emitted("close")).toHaveLength(2);
+    expect(mocks.update).not.toHaveBeenCalled();
   });
 
   it("persists only the toggled setting and refreshes the workspace", async () => {

@@ -1,6 +1,8 @@
 {
   "en": {
     "select": "Select",
+    "collapse_all": "Collapse all",
+    "expand_all": "Expand all",
     "progress_bar": "Progress bar",
     "default_expanded": "Collapse notes on open",
     "delete_notes_without_confirm": "Delete notes without confirmation",
@@ -13,6 +15,8 @@
   },
   "ru": {
     "select": "Выбрать",
+    "collapse_all": "Свернуть все",
+    "expand_all": "Развернуть все",
     "progress_bar": "Шкала прогресса",
     "default_expanded": "Сворачивать заметки при открытии",
     "delete_notes_without_confirm": "Удалять заметки без подтверждения",

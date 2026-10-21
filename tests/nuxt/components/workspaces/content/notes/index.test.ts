@@ -247,14 +247,16 @@ describe("NotesContent", () => {
     expect(useNotesUiStore().isNoteAdding).toBe(false);
   });
 
-  it("resets Notes UI modes when the content unmounts", async () => {
+  it("resets Notes UI state when the content unmounts", async () => {
     const wrapper = await mountSuspended(NotesContent);
     const uiStore = useNotesUiStore();
     uiStore.isNoteAdding = true;
     uiStore.isNoteDragging = true;
+    uiStore.setAllExpanded(false);
 
     wrapper.unmount();
 
+    expect(uiStore.expansionRequest).toBeNull();
     expect(uiStore.isNoteAdding).toBe(false);
     expect(uiStore.isNoteDragging).toBe(false);
   });

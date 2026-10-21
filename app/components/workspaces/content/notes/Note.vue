@@ -446,7 +446,7 @@ const transferTargets = computed(() =>
 
 const refreshInject = inject(notesRefreshKey);
 const notesDnd = inject(notesDragAndDropKey);
-const { isNoteDragging } = storeToRefs(useNotesUiStore());
+const { expansionRequest, isNoteDragging } = storeToRefs(useNotesUiStore());
 
 /**
  * Is this note card currently being dragged (collapsed into a placeholder)
@@ -517,6 +517,17 @@ const dragHandleRef =
   useTemplateRef<InstanceType<typeof UiButton>>("dragHandleRef");
 const newValueValue = shallowRef("");
 const isEnterNewValueVisible = shallowRef(false);
+
+watch(expansionRequest, (request) => {
+  if (request === null) {
+    return;
+  }
+
+  isValuesExpanded.value = request.expanded;
+  if (!request.expanded) {
+    isEnterNewValueVisible.value = false;
+  }
+});
 
 /**
  * Whether the note value creation request is in flight

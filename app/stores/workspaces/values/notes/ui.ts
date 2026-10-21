@@ -1,6 +1,11 @@
 import { defineStore } from "pinia";
 import { shallowRef } from "vue";
 
+type NotesExpansionRequest = {
+  expanded: boolean;
+  sequence: number;
+};
+
 /**
  * Shared session UI state of the Notes workspace type.
  *
@@ -21,17 +26,44 @@ const useNotesUiStore = defineStore("notesUi", () => {
   const isNoteDragging = shallowRef(false);
 
   /**
+   * Latest request to synchronize every note's expanded state.
+   *
+   * @description
+   * The sequence changes for every request so repeating the same bulk action
+   * still notifies note cards after one of them was toggled individually.
+   */
+  const expansionRequest = shallowRef<NotesExpansionRequest | null>(null);
+  let expansionSequence = 0;
+
+  /**
+   * Request the same expanded state for every rendered note.
+   *
+   * @param expanded - Whether all notes should be expanded
+   */
+  function setAllExpanded(expanded: boolean) {
+    expansionSequence += 1;
+    expansionRequest.value = {
+      expanded,
+      sequence: expansionSequence,
+    };
+  }
+
+  /**
    * Reset Notes UI modes when leaving the current workspace context.
    */
   function reset() {
+    expansionRequest.value = null;
+    expansionSequence = 0;
     isNoteAdding.value = false;
     isNoteDragging.value = false;
   }
 
   return {
+    expansionRequest,
     isNoteAdding,
     isNoteDragging,
     reset,
+    setAllExpanded,
   };
 });
 export default useNotesUiStore;

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
 
 import useSelectionStore from "~/stores/selection/index.js";
+import useNotesUiStore from "~/stores/workspaces/values/notes/ui.js";
 
 import {
   notesDragAndDropKey,
@@ -145,6 +146,7 @@ describe("Note", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useSelectionStore().reset();
+    useNotesUiStore().reset();
     mocks.fullWorkspace.value.settings.deleteNotesWithoutConfirm = false;
     mocks.createValue.mockResolvedValue({
       ok: true,
@@ -268,6 +270,50 @@ describe("Note", () => {
     });
 
     expect((valuesList.element as HTMLElement).style.maxHeight).toBe("none");
+  });
+
+  it("reacts to collapse-all and expand-all UI requests", async () => {
+    const { wrapper } = await mountNote(vi.fn(), {
+      ...NOTE,
+      values: [
+        NOTE_VALUE,
+      ],
+    });
+    const expandButton = wrapper.get('[data-action-log="note.expand.toggle"]');
+    const uiStore = useNotesUiStore();
+
+    expect(expandButton.attributes("aria-expanded")).toBe("true");
+
+    uiStore.setAllExpanded(false);
+    await wrapper.vm.$nextTick();
+
+    expect(expandButton.attributes("aria-expanded")).toBe("false");
+
+    uiStore.setAllExpanded(true);
+    await wrapper.vm.$nextTick();
+
+    expect(expandButton.attributes("aria-expanded")).toBe("true");
+  });
+
+  it("reacts when the same bulk action is repeated after an individual toggle", async () => {
+    const { wrapper } = await mountNote(vi.fn(), {
+      ...NOTE,
+      values: [
+        NOTE_VALUE,
+      ],
+    });
+    const expandButton = wrapper.get('[data-action-log="note.expand.toggle"]');
+    const uiStore = useNotesUiStore();
+
+    uiStore.setAllExpanded(false);
+    await wrapper.vm.$nextTick();
+    await expandButton.trigger("click");
+    expect(expandButton.attributes("aria-expanded")).toBe("true");
+
+    uiStore.setAllExpanded(false);
+    await wrapper.vm.$nextTick();
+
+    expect(expandButton.attributes("aria-expanded")).toBe("false");
   });
 
   it("saves a cleared name as null and refreshes", async () => {

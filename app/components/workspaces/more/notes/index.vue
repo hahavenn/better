@@ -16,6 +16,30 @@
     {{ t("select") }}
   </UiButton>
 
+  <UiButton
+    data-action-log="note.collapseAll"
+    :content-align="'left'"
+    :icon="{ icon: 'collapse' }"
+    :no-background="true"
+    :no-border="true"
+    :size="'--s-13'"
+    @click="setAllExpanded(false)"
+  >
+    {{ t("collapse_all") }}
+  </UiButton>
+
+  <UiButton
+    data-action-log="note.expandAll"
+    :content-align="'left'"
+    :icon="{ icon: 'expand' }"
+    :no-background="true"
+    :no-border="true"
+    :size="'--s-13'"
+    @click="setAllExpanded(true)"
+  >
+    {{ t("expand_all") }}
+  </UiButton>
+
   <UiDivider :thickness="'--s-1'" />
 
   <strong class="dropdown_heading">
@@ -103,6 +127,7 @@ const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
 const { isDesktop } = useBreakpoints();
 const { isActive: isSelectionActive } = storeToRefs(selectionStore);
+const notesUiStore = useNotesUiStore();
 
 const emit = defineEmits<{
   close: [];
@@ -117,6 +142,16 @@ function startSelection() {
 }
 
 /**
+ * Synchronize every note's expanded state and close the actions dropdown.
+ *
+ * @param expanded - Whether all notes should be expanded
+ */
+function setAllExpanded(expanded: boolean) {
+  notesUiStore.setAllExpanded(expanded);
+  emit("close");
+}
+
+/**
  * Notes drag mode (whether the notes' drag handles are shown)
  *
  * @description
@@ -125,7 +160,7 @@ function startSelection() {
  * Never persisted: the mode belongs to the current session only and is
  * reset on workspace change
  */
-const { isNoteDragging } = storeToRefs(useNotesUiStore());
+const { isNoteDragging } = storeToRefs(notesUiStore);
 
 /**
  * Full active workspace (notes with their values and settings), `null`
