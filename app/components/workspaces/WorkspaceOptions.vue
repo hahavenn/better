@@ -1,6 +1,6 @@
 <template>
   <div class="options">
-    <h2>{{ $t("workspaces.options_title") }}</h2>
+    <h2>{{ t("title") }}</h2>
 
     <component
       :is="settingsComponent"
@@ -10,11 +10,17 @@
   </div>
 </template>
 
+<i18n
+  lang="json"
+  src="./WorkspaceOptions.locales.json"
+></i18n>
+
 <script
   lang="ts"
   setup
 >
 import { computed, onMounted } from "vue";
+import { useI18n } from "#imports";
 
 import type {
   WorkspaceFull,
@@ -24,6 +30,10 @@ import type {
 import WorkspacesHelper from "~~/shared/helpers/workspaces/index.ts";
 
 import __workspaceSettingsComponentMap from "./settings/_.ts";
+
+const { t } = useI18n({
+  useScope: "local",
+});
 
 const props = defineProps<{
   /**

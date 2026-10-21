@@ -3,7 +3,7 @@
     <UiLinkButton
       data-action-log="workspace.create.open"
       style="width: auto;"
-      :aria-label="$t('workspaces.actions.create')"
+      :aria-label="t('create')"
       :icon="{ icon: 'add' }"
       :to="$localePath(PATHS.CREATE)"
     >
@@ -12,13 +12,24 @@
   </div>
 </template>
 
+<i18n
+  lang="json"
+  src="./WorkspacesActions.locales.json"
+></i18n>
+
 <script
   lang="ts"
   setup
 >
+import { useI18n } from "#imports";
+
 import PATHS from "~/constants/app/paths.js";
 
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
+
+const { t } = useI18n({
+  useScope: "local",
+});
 </script>
 
 <style scoped>

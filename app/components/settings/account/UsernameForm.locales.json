@@ -1,0 +1,40 @@
+{
+  "en": {
+    "change_notice": {
+      "current_session": "You will remain logged in on this device.",
+      "login": "You will no longer be able to use the previous username to log in to this account.",
+      "other_sessions": "All other active sessions will end.",
+      "release": "Your previous username will be released and may be claimed by another user.",
+      "save": "Be sure to save your new username."
+    },
+    "confirm": "Repeat username",
+    "current": "Your current username",
+    "errors": {
+      "confirmation_mismatch": "Usernames do not match",
+      "confirmation_required": "Repeat the username",
+      "unchanged": "The new username must differ from the current username"
+    },
+    "new": "New username",
+    "success": "Username changed",
+    "title": "Change username"
+  },
+  "ru": {
+    "change_notice": {
+      "current_session": "На этом устройстве авторизация сохранится.",
+      "login": "Использовать прежнее имя для входа в этот аккаунт больше не получится.",
+      "other_sessions": "Все остальные активные сессии будут завершены.",
+      "release": "Прежнее имя освободится и может быть занято другим пользователем.",
+      "save": "Обязательно сохраните новое имя пользователя."
+    },
+    "confirm": "Повторите имя пользователя",
+    "current": "Ваше текущее имя пользователя",
+    "errors": {
+      "confirmation_mismatch": "Имена пользователей не совпадают",
+      "confirmation_required": "Повторите имя пользователя",
+      "unchanged": "Новое имя пользователя должно отличаться от текущего"
+    },
+    "new": "Новое имя пользователя",
+    "success": "Имя пользователя изменено",
+    "title": "Смена имени пользователя"
+  }
+}

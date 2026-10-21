@@ -32,14 +32,14 @@
     ref="confirmPasswordInputRef"
     v-model="confirmPassword"
     :button="{
-      ariaLabel: isConfirmPasswordVisible ? $t('user.password.hide_confirmed') : $t('user.password.show_confirmed'),
+      ariaLabel: isConfirmPasswordVisible ? t('password_hide_confirmed') : t('password_show_confirmed'),
       ariaPressed: isConfirmPasswordVisible,
       type: 'button'
     }"
     :error="confirmPasswordError"
     :icon="{ icon: isConfirmPasswordVisible ? 'visibility' : 'visibility_off' }"
-    :label="$t('user.password.confirm')"
-    :placeholder="$t('user.password.confirm')"
+    :label="t('password_confirm')"
+    :placeholder="t('password_confirm')"
     :required="true"
     :submit-on-enter="true"
     :type="isConfirmPasswordVisible ? 'text' : 'password'"
@@ -51,9 +51,14 @@
     :palette="'neutral'"
     :type="'submit'"
   >
-    {{ $t("auth.register") }}
+    {{ t("register") }}
   </UiButton>
 </template>
+
+<i18n
+  lang="json"
+  src="./Registration.locales.json"
+></i18n>
 
 <script
   lang="ts"
@@ -85,7 +90,9 @@ import UsersValidator from "~~/shared/validators/users/index.js";
 
 import useAuthRedirect from "~/composables/useAuthRedirect.js";
 
-const { t } = useI18n();
+const { t } = useI18n({
+  useScope: "local",
+});
 const { fetch: fetchUserSession } = useUserSession();
 const { redirectAfterAuth } = useAuthRedirect();
 

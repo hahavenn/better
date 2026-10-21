@@ -1,7 +1,7 @@
 <template>
   <div class="options">
     <h2>
-      {{ $t("workspaces.base_options_title") }}
+      {{ t("title") }}
     </h2>
 
     <UiCheckbox
@@ -11,15 +11,25 @@
   </div>
 </template>
 
+<i18n
+  lang="json"
+  src="./WorkspaceBaseOptions.locales.json"
+></i18n>
+
 <script
   lang="ts"
   setup
 >
 import { computed } from "vue";
+import { useI18n } from "#imports";
 
 import type { WorkspaceBaseSettings } from "~~/shared/types/workspaces/baseSettings.js";
 
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
+
+const { t } = useI18n({
+  useScope: "local",
+});
 
 /**
  * Base workspace settings, shared by all workspace types

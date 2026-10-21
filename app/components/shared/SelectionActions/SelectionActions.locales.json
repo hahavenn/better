@@ -1,0 +1,10 @@
+{
+  "en": {
+    "reset": "Clear selection",
+    "selected": "Selected — {count}"
+  },
+  "ru": {
+    "reset": "Сбросить выбор",
+    "selected": "Выбрано — {count}"
+  }
+}

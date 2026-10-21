@@ -5,7 +5,7 @@
 
       <UiSelect
         :disabled="isNavigating"
-        :label="$t('settings.navigation')"
+        :label="t('navigation')"
         :model-value="activeMobileOption"
         :options="mobileOptions"
         :selected-name="activeMobileName"
@@ -17,7 +17,7 @@
       <div class="settings_layout">
         <nav
           class="desktop_navigation"
-          :aria-label="$t('settings.navigation')"
+          :aria-label="t('navigation')"
         >
           <h1>{{ $t("settings._") }}</h1>
 
@@ -59,6 +59,11 @@
   </div>
 </template>
 
+<i18n
+  lang="json"
+  src="./settings.locales.json"
+></i18n>
+
 <script
   lang="ts"
   setup
@@ -92,7 +97,9 @@ definePageMeta({
 
 const localePath = useLocalePath();
 const route = useRoute();
-const { t } = useI18n();
+const { t } = useI18n({
+  useScope: "local",
+});
 const userSettingsStore = useUserSettingsStore();
 const isNavigating = shallowRef(false);
 
@@ -115,7 +122,7 @@ const activeMobileOption = computed(
     ) ?? null,
 );
 const activeMobileName = computed(() =>
-  t("settings.current_section", {
+  t("current_section", {
     section: t(activeSection.value.titleKey),
   }),
 );

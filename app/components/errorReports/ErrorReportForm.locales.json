@@ -1,0 +1,14 @@
+{
+  "en": {
+    "description": "Problem description",
+    "description_placeholder": "Report a problem or suggest an improvement",
+    "submit": "Send",
+    "success": "Problem report sent"
+  },
+  "ru": {
+    "description": "Описание проблемы",
+    "description_placeholder": "Сообщите об ошибке или предложите улучшение",
+    "submit": "Отправить",
+    "success": "Сообщение об ошибке отправлено"
+  }
+}

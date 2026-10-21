@@ -1,0 +1,28 @@
+{
+  "en": {
+    "action": "Delete account",
+    "confirm": {
+      "description": "This will permanently delete your account and all data associated with it. Do you want to continue?",
+      "title": "Delete account?"
+    },
+    "errors": {
+      "credentials": "The username or password is incorrect"
+    },
+    "success": "Account successfully deleted",
+    "title": "Delete account",
+    "warning": "This action cannot be undone. Your account, all associated data and all active sessions will be permanently deleted."
+  },
+  "ru": {
+    "action": "Удалить аккаунт",
+    "confirm": {
+      "description": "Аккаунт и все связанные с ним данные будут удалены безвозвратно. Продолжить?",
+      "title": "Удалить аккаунт?"
+    },
+    "errors": {
+      "credentials": "Неверный логин или пароль"
+    },
+    "success": "Аккаунт успешно удалён",
+    "title": "Удаление аккаунта",
+    "warning": "Это действие нельзя отменить. Ваш аккаунт, все связанные с ним данные и все активные сессии будут удалены безвозвратно."
+  }
+}

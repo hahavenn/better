@@ -1,7 +1,7 @@
 <template>
   <div class="empty">
-    <h1 class="a11y_visible">{{ $t("workspaces.empty_title") }}</h1>
-    <p>{{ $t("workspaces.empty_create_info") }}</p>
+    <h1 class="a11y_visible">{{ t("title") }}</h1>
+    <p>{{ t("create_info") }}</p>
 
     <UiLinkButton
       data-action-log="workspace.create.open"
@@ -12,13 +12,24 @@
   </div>
 </template>
 
+<i18n
+  lang="json"
+  src="./EmptyWorkspace.locales.json"
+></i18n>
+
 <script
   lang="ts"
   setup
 >
+import { useI18n } from "#imports";
+
 import PATHS from "~/constants/app/paths.js";
 
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
+
+const { t } = useI18n({
+  useScope: "local",
+});
 </script>
 
 <style scoped>

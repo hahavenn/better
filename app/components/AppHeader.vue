@@ -9,9 +9,9 @@
     >
       <div class="wrp_main">
         <NuxtLink
-          :aria-label="$t('better.go_to')"
+          :aria-label="t('go_to')"
           :target="'_self'"
-          :title="$t('better.go_to')"
+          :title="t('go_to')"
           :to="$localePath(PATHS.HOME)"
         >
           <span
@@ -28,12 +28,17 @@
   </header>
 </template>
 
+<i18n
+  lang="json"
+  src="./AppHeader.locales.json"
+></i18n>
+
 <script
   lang="ts"
   setup
 >
 import { computed } from "vue";
-import { useWindowScroll } from "#imports";
+import { useI18n, useWindowScroll } from "#imports";
 
 import PATHS from "~/constants/app/paths";
 
@@ -41,6 +46,9 @@ import usePageLoading from "~/composables/usePageLoading.ts";
 
 import AppHeaderControls from "~/components/AppHeaderControls.vue";
 
+const { t } = useI18n({
+  useScope: "local",
+});
 const { y: pageScrollY } = useWindowScroll();
 
 /**

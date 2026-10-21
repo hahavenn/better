@@ -1,7 +1,7 @@
 <template>
-  <SettingsSubsection :title="$t('settings.account.username.title')">
+  <SettingsSubsection :title="t('title')">
     <p class="current_username">
-      {{ $t("settings.account.username.current") }}:
+      {{ t("current") }}:
       <strong>{{ user?.username }}</strong>
     </p>
 
@@ -14,9 +14,9 @@
         ref="usernameInputRef"
         v-model="username"
         :highlight="usernameError !== null"
-        :label="$t('settings.account.username.new')"
+        :label="t('new')"
         :label-visible="true"
-        :placeholder="$t('settings.account.username.new')"
+        :placeholder="t('new')"
         :required="true"
         @enter="confirmationInputRef?.focus"
       />
@@ -26,9 +26,9 @@
         ref="confirmationInputRef"
         v-model="confirmation"
         :highlight="confirmationError !== null"
-        :label="$t('settings.account.username.confirm')"
+        :label="t('confirm')"
         :label-visible="true"
-        :placeholder="$t('settings.account.username.confirm')"
+        :placeholder="t('confirm')"
         :required="true"
         :submit-on-enter="true"
       />
@@ -57,14 +57,14 @@
       type="warning"
     >
       <ul class="notice_list">
-        <li>{{ $t("settings.account.username.change_notice.save") }}</li>
-        <li>{{ $t("settings.account.username.change_notice.release") }}</li>
-        <li>{{ $t("settings.account.username.change_notice.login") }}</li>
+        <li>{{ t("change_notice.save") }}</li>
+        <li>{{ t("change_notice.release") }}</li>
+        <li>{{ t("change_notice.login") }}</li>
         <li>
-          {{ $t("settings.account.username.change_notice.other_sessions") }}
+          {{ t("change_notice.other_sessions") }}
         </li>
         <li>
-          {{ $t("settings.account.username.change_notice.current_session") }}
+          {{ t("change_notice.current_session") }}
         </li>
       </ul>
     </UiAlert>
@@ -75,6 +75,11 @@
     />
   </SettingsSubsection>
 </template>
+
+<i18n
+  lang="json"
+  src="./UsernameForm.locales.json"
+></i18n>
 
 <script
   lang="ts"
@@ -114,7 +119,9 @@ import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 import PasswordConfirmDialog from "~/components/user/PasswordConfirmDialog.vue";
 
-const { t } = useI18n();
+const { t } = useI18n({
+  useScope: "local",
+});
 const request = useSafeFetch();
 const toast = useToast();
 const { fetch: fetchUserSession, user } = useUserSession();
@@ -178,17 +185,13 @@ async function prepareSubmit() {
   }
 
   if (!confirmation.value) {
-    confirmationError.value = t(
-      "settings.account.username.errors.confirmation_required",
-    );
+    confirmationError.value = t("errors.confirmation_required");
   } else if (confirmation.value !== username.value) {
-    confirmationError.value = t(
-      "settings.account.username.errors.confirmation_mismatch",
-    );
+    confirmationError.value = t("errors.confirmation_mismatch");
   }
 
   if (username.value === user.value?.username) {
-    usernameError.value = t("settings.account.username.errors.unchanged");
+    usernameError.value = t("errors.unchanged");
   }
 
   if (usernameError.value || confirmationError.value) {
@@ -240,7 +243,7 @@ async function updateUsername(password: string) {
   confirmation.value = "";
   isSubmitting.value = false;
   toast.show({
-    description: t("settings.account.username.success"),
+    description: t("success"),
     type: "success",
   });
 }

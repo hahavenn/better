@@ -10,7 +10,7 @@
         v-if="activeWorkspace?.name || isNameEditing"
         ref="nameFieldRef"
         v-model:save-dialog-open="isNameSaveDialogOpen"
-        :entity-label="$t('workspaces.entities.name')"
+        :entity-label="t('entities.name')"
         :is-loading="isFieldSaving"
         :value="activeWorkspace?.name ?? null"
         @save="(value) => onFieldSave('name', value)"
@@ -39,7 +39,7 @@
               data-action-log="workspace.menu.toggle"
               :aria-controls="panelId"
               :aria-expanded="open"
-              :aria-label="$t('workspaces.actions.menu')"
+              :aria-label="t('actions.menu')"
               :icon="{ icon: 'more' }"
               :no-background="true"
               :no-border="isDesktop"
@@ -60,8 +60,8 @@
             <span>
               {{
                 activeWorkspace?.name
-                  ? $t("workspaces.actions.edit_name")
-                  : $t("workspaces.actions.add_name")
+                  ? t("actions.edit_name")
+                  : t("actions.add_name")
               }}
             </span>
           </UiButton>
@@ -78,8 +78,8 @@
             <span>
               {{
                 activeWorkspace?.description
-                  ? $t("workspaces.actions.edit_description")
-                  : $t("workspaces.actions.add_description")
+                  ? t("actions.edit_description")
+                  : t("actions.add_description")
               }}
             </span>
           </UiButton>
@@ -94,7 +94,7 @@
             @click="duplicateWorkspace(); moreDropdownRef?.toggle();"
           >
             <span>
-              {{ $t("workspaces.actions.duplicate") }}
+              {{ t("actions.duplicate") }}
             </span>
           </UiButton>
 
@@ -102,13 +102,13 @@
             data-action-log="workspace.documentation.open"
             rel="noopener noreferrer"
             target="_blank"
-            :aria-label="$t('documentation.workspace_go_to')"
+            :aria-label="t('documentation_go_to')"
             :content-align="'left'"
             :icon="{ icon: 'open_in_tab' }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
-            :title="$t('documentation.workspace_go_to')"
+            :title="t('documentation_go_to')"
             :to="workspaceDocumentationLink"
             @click="moreDropdownRef?.toggle()"
           >
@@ -132,7 +132,7 @@
             full-hover
             style="padding: var(--s-3);"
             v-model="isFullscreenModel"
-            :label="$t('workspaces.fullscreen_mode')"
+            :label="t('fullscreen_mode')"
             @toggle="moreDropdownRef?.toggle();"
           />
 
@@ -148,12 +148,12 @@
 
             <div class="workspace_timestamps">
               <p class="text_small">
-                <strong>{{ $t("workspaces.timestamps.updated_label") }}</strong>
+                <strong>{{ t("timestamps.updated_label") }}</strong>
                 <br>
                 <span>{{ workspaceTimestamps.updatedAt }}</span>
               </p>
               <p class="text_small">
-                <strong>{{ $t("workspaces.timestamps.created_label") }}</strong>
+                <strong>{{ t("timestamps.created_label") }}</strong>
                 <br>
                 <span>{{ workspaceTimestamps.createdAt }}</span>
               </p>
@@ -165,7 +165,7 @@
           data-action-log="workspace.delete.request"
           square
           :aria-label="
-            $t('workspaces.actions.delete', {
+            t('actions.delete', {
               name: activeWorkspace?.name ?? $t('workspaces.untitled'),
             })
           "
@@ -181,7 +181,7 @@
       v-if="activeWorkspace?.description || isDescriptionEditing"
       ref="descriptionFieldRef"
       v-model:save-dialog-open="isDescriptionSaveDialogOpen"
-      :entity-label="$t('workspaces.entities.description')"
+      :entity-label="t('entities.description')"
       :is-loading="isFieldSaving"
       :value="activeWorkspace?.description ?? null"
       @save="(value) => onFieldSave('description', value)"
@@ -198,16 +198,21 @@
       :cancel-label="$t('action.cancel')"
       :confirm-label="$t('action.delete')"
       :description="
-        $t('workspaces.delete_confirm_description', {
+        t('delete_confirm_description', {
           name: activeWorkspace?.name ?? $t('workspaces.untitled'),
         })
       "
       :is-loading="isDeleting"
-      :title="$t('workspaces.delete_confirm_title')"
+      :title="t('delete_confirm_title')"
       @confirm="onDeleteConfirm"
     />
   </div>
 </template>
+
+<i18n
+  lang="json"
+  src="./ActiveWorkspace.locales.json"
+></i18n>
 
 <script
   lang="ts"
@@ -259,7 +264,9 @@ const activeWorkspaceStore = useActiveWorkspaceStore();
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
 const { isDesktop } = useBreakpoints();
-const { locale, t } = useI18n();
+const { locale, t } = useI18n({
+  useScope: "local",
+});
 const toast = useToast();
 
 /**
@@ -272,15 +279,15 @@ function __formatWorkspaceTimestamp(timestamp: string): string {
   const formatted = formatTimestamp(timestamp, {
     locale: locale.value,
     relativeLabels: {
-      monthAgo: t("workspaces.timestamps.relative.month_ago"),
-      today: t("workspaces.timestamps.relative.today"),
-      yearAgo: t("workspaces.timestamps.relative.year_ago"),
-      yesterday: t("workspaces.timestamps.relative.yesterday"),
+      monthAgo: t("timestamps.relative.month_ago"),
+      today: t("timestamps.relative.today"),
+      yearAgo: t("timestamps.relative.year_ago"),
+      yesterday: t("timestamps.relative.yesterday"),
     },
   });
   const messageKey = formatted.relative
-    ? "workspaces.timestamps.value"
-    : "workspaces.timestamps.value_without_relative";
+    ? "timestamps.value"
+    : "timestamps.value_without_relative";
 
   return t(messageKey, {
     date: formatted.date,
@@ -558,7 +565,7 @@ async function duplicateWorkspace() {
     }
 
     toast.show({
-      description: t("workspaces.duplicate_success"),
+      description: t("duplicate_success"),
       type: "success",
     });
 
@@ -665,7 +672,7 @@ async function onDeleteConfirm() {
     isDeleted = true;
 
     toast.show({
-      description: t("workspaces.delete_success"),
+      description: t("delete_success"),
       type: "success",
     });
 

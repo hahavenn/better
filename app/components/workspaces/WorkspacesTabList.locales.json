@@ -1,0 +1,14 @@
+{
+  "en": {
+    "not_selected": "Not selected",
+    "reorder_hint": "Alt + arrow keys move the active tab; dragging a tab across the divider pins or unpins it",
+    "tablist_label": "Workspaces",
+    "unpin": "Unpin from list"
+  },
+  "ru": {
+    "not_selected": "Не выбрано",
+    "reorder_hint": "Alt + стрелки перемещают активную вкладку; перетаскивание вкладки через разделитель закрепляет или открепляет её",
+    "tablist_label": "Рабочие пространства",
+    "unpin": "Открепить от списка"
+  }
+}

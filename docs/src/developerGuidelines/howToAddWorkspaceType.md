@@ -200,7 +200,7 @@ Every new key user action exposes a stable `<entity>.<action>` target. Put `data
 
 ## 10. Add localization
 
-The supported locale list in `nuxt.config.ts` is the single source of truth. A workspace type display name lives in `app/constants/workspaces/typeNames/<type>.ts` because generic type-selection UI consumes it. Provide an explicit translation for every configured locale.
+The general ownership, catalog placement, connection and completeness rules live in the [frontend localization guide](./frontend/localization.md). The supported locale list in `nuxt.config.ts` is the single source of truth. A workspace type display name lives in `app/constants/workspaces/typeNames/<type>.ts` because generic type-selection UI consumes it. Provide an explicit translation for every configured locale.
 
 All other UI strings owned by the type live next to their component in `<component>.locales.json`, not inline in Vue files and not in global `i18n/locales/`. Connect each file with:
 
@@ -208,7 +208,7 @@ All other UI strings owned by the type live next to their component in `<compone
 <i18n lang="json" src="./<component>.locales.json"></i18n>
 ```
 
-Read it through `useI18n({ useScope: "local" })`, and declare every configured locale in every local file. Global locale files contain only strings shared across workspace types or unrelated to a specific type.
+Read it through `useI18n({ useScope: "local" })`, and declare every configured locale in every local file. A type-owned message used by several type components follows the general promotion rule rather than being duplicated; global locale files contain only genuinely shared or non-SFC messages.
 
 ## 11. Add tests
 

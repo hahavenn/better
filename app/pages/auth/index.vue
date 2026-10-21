@@ -33,11 +33,16 @@
         v-model="currAuthOption"
         :disabled="isLoggingOut"
         :options="authOptions"
-        :title="$t('auth.action_options')"
+        :title="t('action_options')"
       />
     </div>
   </UiContainer>
 </template>
+
+<i18n
+  lang="json"
+  src="./index.locales.json"
+></i18n>
 
 <script
   lang="ts"
@@ -66,7 +71,9 @@ import { UiInputSizeKey } from "~/components/ui/Input/provideInject.js";
 import Authorization from "~/components/user/auth/Authorization.vue";
 import Registration from "~/components/user/auth/Registration.vue";
 
-const { t } = useI18n();
+const { t } = useI18n({
+  useScope: "local",
+});
 const { user } = useUserSession();
 
 const authFormRef = useTemplateRef<{

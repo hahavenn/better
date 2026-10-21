@@ -27,12 +27,12 @@
       :cancel-label="$t('action.cancel')"
       :confirm-label="$t('action.save')"
       :description="
-        $t('editableField.save_confirm_description', {
+        t('save_confirm_description', {
           entity: props.entityLabel,
         })
       "
       :is-loading="props.isLoading"
-      :title="$t('editableField.save_confirm_title')"
+      :title="t('save_confirm_title')"
       @cancel="onSaveDialogCancel"
       @confirm="onSaveDialogConfirm"
     />
@@ -44,15 +44,20 @@
       :cancel-label="$t('action.cancel')"
       :confirm-label="$t('action.delete')"
       :description="
-        $t('editableField.delete_confirm_description', {
+        t('delete_confirm_description', {
           entity: props.entityLabel,
         })
       "
-      :title="$t('editableField.delete_confirm_title')"
+      :title="t('delete_confirm_title')"
       @confirm="onDeleteDialogConfirm"
     />
   </div>
 </template>
+
+<i18n
+  lang="json"
+  src="./UiEditableField.locales.json"
+></i18n>
 
 <script
   lang="ts"
@@ -60,9 +65,14 @@
 >
 import type { CSSProperties } from "vue";
 import { nextTick, shallowRef, useTemplateRef, watch } from "vue";
+import { useI18n } from "#imports";
 
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
+
+const { t } = useI18n({
+  useScope: "local",
+});
 
 const props = withDefaults(
   defineProps<{

@@ -16,6 +16,12 @@ import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
+import AppHeaderMessages from "~/components/AppHeader.locales.json" with {
+  type: "json",
+};
+import AppHeaderControlsMessages from "~/components/AppHeaderControls.locales.json" with {
+  type: "json",
+};
 
 const {
   isDesktop,
@@ -97,7 +103,12 @@ mockNuxtImport("useI18n", () => () => ({
   locale,
   locales,
   setLocale: setLocaleMock,
-  t: (key: string) => key,
+  t: (key: string) =>
+    AppHeaderControlsMessages.en[
+      key as keyof typeof AppHeaderControlsMessages.en
+    ] ??
+    AppHeaderMessages.en[key as keyof typeof AppHeaderMessages.en] ??
+    key,
 }));
 mockNuxtImport("useUserSession", () => () => ({
   clear: vi.fn(),
@@ -186,7 +197,13 @@ describe("app", () => {
     const wrapper = await mountSuspended(App);
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
     const userLink = wrapper.get(".user_link");
-    const userUrl = new URL(userLink.attributes("href"), "http://better.local");
+    const userHref = userLink.attributes("href");
+
+    if (!userHref) {
+      throw new Error("The anonymous user link must have an href");
+    }
+
+    const userUrl = new URL(userHref, "http://better.local");
 
     expect(userUrl.pathname).toContain("/auth");
     expect(userUrl.searchParams.get("backUrl")).toBe("/en");

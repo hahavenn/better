@@ -8,9 +8,9 @@
       label-visible
       v-model="description"
       :disabled="isSubmitting"
-      :label="$t('errorReport.description')"
+      :label="t('description')"
       :max-length="MAX_ERROR_REPORT_DESCRIPTION_LENGTH"
-      :placeholder="$t('errorReport.description_placeholder')"
+      :placeholder="t('description_placeholder')"
       :rows="5"
     />
 
@@ -21,10 +21,15 @@
       :disabled="description.trim().length === 0"
       :is-loading="isSubmitting"
     >
-      {{ $t("errorReport.submit") }}
+      {{ t("submit") }}
     </UiButton>
   </form>
 </template>
+
+<i18n
+  lang="json"
+  src="./ErrorReportForm.locales.json"
+></i18n>
 
 <script
   lang="ts"
@@ -59,7 +64,9 @@ const description = defineModel<string>({
 const actionLoggerStore = useActionLoggerStore();
 const request = useSafeFetch();
 const route = useRoute();
-const { t } = useI18n();
+const { t } = useI18n({
+  useScope: "local",
+});
 const toast = useToast();
 
 const isSubmitting = shallowRef(false);
@@ -97,7 +104,7 @@ async function submit() {
 
   description.value = "";
   toast.show({
-    description: t("errorReport.success"),
+    description: t("success"),
     type: "success",
   });
   emit("success");

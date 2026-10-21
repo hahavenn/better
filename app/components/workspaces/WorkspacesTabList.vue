@@ -3,9 +3,9 @@
     style="padding: var(--s-2) var(--s-4); width: 100%;"
     v-if="isMobile"
     v-model="activeWorkspaceModel"
-    :label="$t('workspaces.tablist_label')"
+    :label="t('tablist_label')"
     :options="workspacesOptions"
-    :placeholder="$t('common.not_selected')"
+    :placeholder="t('not_selected')"
     :style="{
       maxWidth: props.mobileMaxWidth ? `${props.mobileMaxWidth}px` : ''
     }"
@@ -19,14 +19,14 @@
       class="a11y_visible"
       :id="WORKSPACES_TABLIST_HINT_ID"
     >
-      {{ t("workspaces.reorder_hint") }}
+      {{ t("reorder_hint") }}
     </span>
     <div
       class="tablist"
       role="tablist"
       ref="tablistRef"
       :aria-describedby="WORKSPACES_TABLIST_HINT_ID"
-      :aria-label="$t('workspaces.tablist_label')"
+      :aria-label="t('tablist_label')"
       @dragover="onTablistDragover"
       @drop="onTablistDrop"
     >
@@ -77,7 +77,7 @@
               role="button"
               tabindex="0"
               v-if="w.baseSettings.pinned"
-              :aria-label="t('workspaces.actions.unpin')"
+              :aria-label="t('unpin')"
               @click.stop="onUnpin(w.id)"
               @keydown.enter.stop.prevent="onUnpin(w.id)"
               @keydown.space.stop.prevent="onUnpin(w.id)"
@@ -103,6 +103,11 @@
     </div>
   </UiCustomScroll>
 </template>
+
+<i18n
+  lang="json"
+  src="./WorkspacesTabList.locales.json"
+></i18n>
 
 <script
   lang="ts"
@@ -155,7 +160,9 @@ const { workspaces } = storeToRefs(workspacesStore);
 const activeWorkspaceStore = useActiveWorkspaceStore();
 const activeWorkspace = useActiveWorkspace();
 const { isMobile } = useBreakpoints();
-const { t } = useI18n();
+const { t } = useI18n({
+  useScope: "local",
+});
 
 const { pinnedWorkspaces, regularWorkspaces } = useWorkspacesOrder();
 

@@ -3,6 +3,11 @@
 UI component guidelines. These rules apply to `app/components/ui/` and
 complement the root `AGENTS.md` and `app/AGENTS.md` files.
 
+## Localization
+
+- Internal default text owned only by one UI component lives in `<Component>.locales.json` beside that component and follows the local-catalog contract in `app/AGENTS.md`.
+- Text supplied by consumers remains a prop/slot/model value rather than becoming a UI-component translation. Messages shared by multiple primitives or exposed as a stable application-wide default remain global.
+
 ## Component documentation
 
 - Every UI component group has a `readme.md` next to its component files. A

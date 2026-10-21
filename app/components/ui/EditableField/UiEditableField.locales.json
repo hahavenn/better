@@ -1,0 +1,14 @@
+{
+  "en": {
+    "delete_confirm_description": "Are you sure you want to delete the {entity}? This action cannot be undone",
+    "delete_confirm_title": "Delete",
+    "save_confirm_description": "Do you want to save the changes to the {entity}?",
+    "save_confirm_title": "Save changes"
+  },
+  "ru": {
+    "delete_confirm_description": "Вы уверены, что хотите удалить {entity}? Это действие нельзя отменить",
+    "delete_confirm_title": "Удалить",
+    "save_confirm_description": "Вы хотите сохранить редактирование {entity}?",
+    "save_confirm_title": "Сохранить изменения"
+  }
+}

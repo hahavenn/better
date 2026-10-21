@@ -1,0 +1,26 @@
+{
+  "en": {
+    "required_notice": "Warnings and error messages are always shown.",
+    "toasts": {
+      "info": {
+        "label": "Show informational notifications (for example, about the application state and background events)"
+      },
+      "success": {
+        "label": "Show notifications about successful operations (for example, after creating or deleting a workspace or changing settings)"
+      },
+      "title": "Pop-up notifications"
+    }
+  },
+  "ru": {
+    "required_notice": "Предупреждения и сообщения об ошибках показываются всегда.",
+    "toasts": {
+      "info": {
+        "label": "Показывать информационные уведомления (например, о состоянии приложения и фоновых событиях)"
+      },
+      "success": {
+        "label": "Показывать уведомления об успешных операциях (например, после создания или удаления рабочего пространства либо изменения настроек)"
+      },
+      "title": "Всплывающие уведомления"
+    }
+  }
+}

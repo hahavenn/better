@@ -1,0 +1,8 @@
+{
+  "en": {
+    "max_length": "Maximum length is {maxLength} characters"
+  },
+  "ru": {
+    "max_length": "Максимальная длина — {maxLength} символов"
+  }
+}

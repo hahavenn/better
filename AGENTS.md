@@ -39,8 +39,8 @@ Project docs (run with `npm run dev`) are available through Nuxt at `http://loca
 - `scripts/` — dev/generator scripts
 - `docs/` — VitePress documentation
 - `docs/src/developerGuidelines/workflow/` — canonical task workflow for forming and evaluating an idea, executing its plan, and reviewing the result
-- `i18n/` — locale files (`en.json` is the default/fallback locale). New UI strings must be added to **every** locale file in this folder, not just `en`
-- The list of supported locales is defined by `i18n.locales` in `nuxt.config.ts` — it is the single source of truth. Every locale from that list must be covered everywhere: a messages file in `i18n/locales/` per locale, and every per-type `<component>.locales.json` file must declare strings for every locale from the list. When adding a new locale, update `nuxt.config.ts` and translate the strings in all of these places in the same task
+- `i18n/` — global locale messages (`en.json` is the default/fallback locale); component-owned messages live in `<Component>.locales.json` beside their Vue SFC according to [`docs/src/developerGuidelines/frontend/localization.md`](docs/src/developerGuidelines/frontend/localization.md)
+- The list of supported locales is defined by `i18n.locales` in `nuxt.config.ts` — it is the single source of truth. Every locale from that list must be covered everywhere: a global messages file in `i18n/locales/` per locale, and every `<Component>.locales.json` must declare strings for every configured locale with the same message structure. When adding a new locale, update `nuxt.config.ts` and translate the strings in all of these places in the same task
 - When adding a workspace type, follow the centralized localization ownership and registration rules in [`docs/src/developerGuidelines/howToAddWorkspaceType.md`](docs/src/developerGuidelines/howToAddWorkspaceType.md#10-add-localization)
 
 Subdirectory guidelines live in nested `AGENTS.md` files: `app/AGENTS.md` (frontend), `app/components/ui/AGENTS.md` (UI components), `server/AGENTS.md` (backend), and `tests/AGENTS.md` (testing). Read every applicable file for the area you work in, in addition to this file.

@@ -1,0 +1,14 @@
+{
+  "en": {
+    "generic_title": "Something went wrong :(",
+    "go_home": "Go to the home page",
+    "not_found_title": "Page not found :(",
+    "server_description": "A server error occurred. Contact the administrator so they can review the error logs and, if necessary, pass the details to the developers"
+  },
+  "ru": {
+    "generic_title": "Что-то пошло не так :(",
+    "go_home": "Перейти на главную",
+    "not_found_title": "Страница не найдена :(",
+    "server_description": "Произошла ошибка на сервере. Сообщите администратору — он проверит журналы ошибок и при необходимости передаст информацию разработчикам"
+  }
+}

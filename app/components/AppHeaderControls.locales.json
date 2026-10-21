@@ -1,0 +1,22 @@
+{
+  "en": {
+    "auth_go_to": "Go to authentication page",
+    "documentation_go_to": "Go to documentation",
+    "error_report": "Report/suggest",
+    "language": "Language",
+    "language_select": "Select language",
+    "menu": "Site actions",
+    "profile_go_to": "Go to profile page",
+    "settings_go_to": "Go to settings"
+  },
+  "ru": {
+    "auth_go_to": "Перейти на страницу авторизации",
+    "documentation_go_to": "Перейти к документации",
+    "error_report": "Сообщить/предложить",
+    "language": "Язык",
+    "language_select": "Выбрать язык",
+    "menu": "Действия на сайте",
+    "profile_go_to": "Перейти на страницу профиля",
+    "settings_go_to": "Перейти к настройкам"
+  }
+}

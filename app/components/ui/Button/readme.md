@@ -63,7 +63,7 @@ Use `UiLinkButton` for navigation that must look like a button. It requires `to`
 
 ```html
 <UiLinkButton :icon="{ icon: 'account_circle' }" :to="$localePath(PATHS.PROFILE)">
-  {{ $t("profile.go_to") }}
+  {{ profileLinkLabel }}
 </UiLinkButton>
 ```
 

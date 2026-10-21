@@ -13,12 +13,17 @@
           :is-loading="isNavigatingHome"
           @click="goHome"
         >
-          {{ t("errorPage.go_home") }}
+          {{ t("go_home") }}
         </UiButton>
       </div>
     </UiContainer>
   </AppShell>
 </template>
+
+<i18n
+  lang="json"
+  src="./error.locales.json"
+></i18n>
 
 <script
   lang="ts"
@@ -39,7 +44,9 @@ const props = defineProps<{
   error: NuxtError;
 }>();
 
-const { t } = useI18n();
+const { t } = useI18n({
+  useScope: "local",
+});
 const localePath = useLocalePath();
 const isNavigatingHome = shallowRef(false);
 
@@ -51,10 +58,10 @@ const isServerError = computed(
   () => statusCode.value >= 500 && statusCode.value < 600,
 );
 const heading = computed(() =>
-  t(isNotFound.value ? "errorPage.not_found_title" : "errorPage.generic_title"),
+  t(isNotFound.value ? "not_found_title" : "generic_title"),
 );
 const description = computed(() =>
-  isServerError.value ? t("errorPage.server_description") : null,
+  isServerError.value ? t("server_description") : null,
 );
 
 /**

@@ -7,11 +7,11 @@
   >
     <template #default="{ descriptionId, titleId }">
       <h2 :id="titleId">
-        {{ $t("user.credentials_confirmation.title") }}
+        {{ t("title") }}
       </h2>
 
       <p :id="descriptionId">
-        {{ $t("user.credentials_confirmation.description") }}
+        {{ t("description") }}
       </p>
 
       <form
@@ -83,6 +83,11 @@
   </UiDialog>
 </template>
 
+<i18n
+  lang="json"
+  src="./LoginPasswordConfirmDialog.locales.json"
+></i18n>
+
 <script
   lang="ts"
   setup
@@ -135,7 +140,9 @@ const model = defineModel<boolean>({
   required: true,
 });
 
-const { t } = useI18n();
+const { t } = useI18n({
+  useScope: "local",
+});
 
 const usernameInputRef =
   useTemplateRef<InstanceType<typeof UiInput>>("usernameInputRef");

@@ -4,11 +4,11 @@
       data-action-log="documentation.open"
       rel="noopener noreferrer"
       target="_blank"
-      :aria-label="$t('documentation.go_to')"
+      :aria-label="t('documentation_go_to')"
       :icon="{ icon: 'open_in_tab' }"
       :no-background="true"
       :no-border="true"
-      :title="$t('documentation.go_to')"
+      :title="t('documentation_go_to')"
       :to="LINKS.DOCUMENTATION"
     >
       {{ $t("documentation._") }}
@@ -31,7 +31,7 @@
             :no-border="true"
             @click="toggle"
           >
-            {{ $t("errorReport.open") }}
+            {{ t("error_report") }}
           </UiButton>
         </template>
 
@@ -48,7 +48,7 @@
       :disabled="isSwitchingLocale"
       :fit-content="true"
       :icon="{ icon: 'language' }"
-      :label="$t('language.select')"
+      :label="t('language_select')"
       :listbox-align="'right'"
       :model-value="currentLocaleOption"
       :no-background="true"
@@ -59,11 +59,11 @@
 
     <UiLinkButton
       data-action-log="settings.open"
-      :aria-label="$t('settings.go_to')"
+      :aria-label="t('settings_go_to')"
       :icon="{ icon: 'settings' }"
       :no-background="true"
       :no-border="true"
-      :title="$t('settings.go_to')"
+      :title="t('settings_go_to')"
       :to="$localePath(PATHS.SETTINGS.ROOT)"
     >
       {{ $t("settings._") }}
@@ -98,7 +98,7 @@
           data-action-log="app.menu.toggle"
           :aria-controls="panelId"
           :aria-expanded="open"
-          :aria-label="$t('better.menu')"
+          :aria-label="t('menu')"
           :icon="{ icon: 'menu' }"
           :no-background="true"
           :square="true"
@@ -134,15 +134,15 @@
           :size="'--s-13'"
           @click="view = 'language'"
         >
-          {{ $t("language._") }}
+          {{ t("language") }}
           · {{ currentLocaleOption?.name }}
         </UiButton>
 
         <NuxtLink
           class="menu_link"
           data-action-log="settings.open"
-          :aria-label="$t('settings.go_to')"
-          :title="$t('settings.go_to')"
+          :aria-label="t('settings_go_to')"
+          :title="t('settings_go_to')"
           :to="$localePath(PATHS.SETTINGS.ROOT)"
           @click="closeMobileMenu"
         >
@@ -155,8 +155,8 @@
           data-action-log="documentation.open"
           rel="noopener noreferrer"
           target="_blank"
-          :aria-label="$t('documentation.go_to')"
-          :title="$t('documentation.go_to')"
+          :aria-label="t('documentation_go_to')"
+          :title="t('documentation_go_to')"
           :to="LINKS.DOCUMENTATION"
           @click="closeMobileMenu"
         >
@@ -174,7 +174,7 @@
           :size="'--s-13'"
           @click="view = 'report'"
         >
-          {{ $t("errorReport.open") }}
+          {{ t("error_report") }}
         </UiButton>
 
         <template v-if="user">
@@ -255,6 +255,11 @@
   </ClientOnly>
 </template>
 
+<i18n
+  lang="json"
+  src="./AppHeaderControls.locales.json"
+></i18n>
+
 <script
   lang="ts"
   setup
@@ -291,7 +296,9 @@ import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 
 const actionLoggerStore = useActionLoggerStore();
-const { locale, locales, setLocale, t } = useI18n();
+const { locale, locales, setLocale, t } = useI18n({
+  useScope: "local",
+});
 const localePath = useLocalePath();
 const { user } = useUserSession();
 const { getAuthLocation } = useAuthRedirect();
@@ -336,7 +343,7 @@ const userTo = computed(() =>
   user.value ? localePath(PATHS.PROFILE) : getAuthLocation(),
 );
 const userTitle = computed(() =>
-  user.value ? t("profile.go_to") : t("auth.go_to"),
+  user.value ? t("profile_go_to") : t("auth_go_to"),
 );
 
 function closeDesktopReport() {

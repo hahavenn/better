@@ -1,0 +1,14 @@
+{
+  "en": {
+    "password_confirm": "Confirm password",
+    "password_hide_confirmed": "Hide confirmed password",
+    "password_show_confirmed": "Show confirmed password",
+    "register": "Register"
+  },
+  "ru": {
+    "password_confirm": "Подтвердите пароль",
+    "password_hide_confirmed": "Скрыть пароль подтверждения",
+    "password_show_confirmed": "Показать пароль подтверждения",
+    "register": "Зарегистрироваться"
+  }
+}

@@ -15,8 +15,8 @@ trap, `Esc`, overlay click, scroll lock, focus restore) is inherited from it
 ```html
 <UiConfirmDialog
   v-model="isDeleteDialogOpen"
-  :title="$t('workspaces.delete_confirm_title')"
-  :description="$t('workspaces.delete_confirm_description', { name })"
+  :title="deleteConfirmTitle"
+  :description="deleteConfirmDescription"
   :confirm-label="$t('action.delete')"
   :cancel-label="$t('action.cancel')"
   confirm-action-log="workspace.delete.confirm"

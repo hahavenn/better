@@ -1,7 +1,7 @@
 <template>
-  <SettingsSubsection :title="$t('settings.account.deletion.title')">
+  <SettingsSubsection :title="t('title')">
     <UiAlert type="warning">
-      {{ $t("settings.account.deletion.warning") }}
+      {{ t("warning") }}
     </UiAlert>
 
     <UiButton
@@ -10,7 +10,7 @@
       :palette="'red'"
       @click="isWarningDialogOpen = true"
     >
-      {{ $t("settings.account.deletion.action") }}
+      {{ t("action") }}
     </UiButton>
 
     <UiConfirmDialog
@@ -19,8 +19,8 @@
       v-model="isWarningDialogOpen"
       :cancel-label="$t('action.cancel')"
       :confirm-label="$t('action.delete')"
-      :description="$t('settings.account.deletion.confirm.description')"
-      :title="$t('settings.account.deletion.confirm.title')"
+      :description="t('confirm.description')"
+      :title="t('confirm.title')"
       @confirm="continueToCredentials"
     />
 
@@ -34,6 +34,11 @@
     />
   </SettingsSubsection>
 </template>
+
+<i18n
+  lang="json"
+  src="./DeleteAccount.locales.json"
+></i18n>
 
 <script
   lang="ts"
@@ -65,7 +70,9 @@ import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import LoginPasswordConfirmDialog from "~/components/user/LoginPasswordConfirmDialog.vue";
 
-const { t } = useI18n();
+const { t } = useI18n({
+  useScope: "local",
+});
 const localeRoute = useLocaleRoute();
 const request = useSafeFetch();
 const toast = useToast();
@@ -105,7 +112,7 @@ async function deleteAccount(credentials: UserCredentials) {
     if (result.error.code !== 401) {
       formError.value =
         result.error.code === 403
-          ? t("settings.account.deletion.errors.credentials")
+          ? t("errors.credentials")
           : t(errorMessageKey(result.error.code));
     }
     return;
@@ -114,7 +121,7 @@ async function deleteAccount(credentials: UserCredentials) {
   await clearUserSession();
   workspacesStore.reset();
   toast.show({
-    description: t("settings.account.deletion.success"),
+    description: t("success"),
     type: "success",
   });
   await navigateTo(

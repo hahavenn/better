@@ -10,33 +10,22 @@
   },
 
   "common": {
-    "loading": "Loading",
-    "not_selected": "Not selected"
-  },
-
-  "selectionActions": {
-    "reset": "Clear selection",
-    "selected": "Selected — {count}"
+    "loading": "Loading"
   },
 
   "documentation": {
-    "_": "Documentation",
-    "go_to": "Go to documentation",
-    "workspace_go_to": "Open documentation for this workspace type"
+    "_": "Documentation"
   },
 
   "auth": {
-    "action_options": "Authenticate action options",
     "errors": {
       "invalid_credentials": "Incorrect username or password",
       "invalid_data": "Some entered data is invalid. Check the fields and try again",
       "username_taken": "This username is already taken"
     },
-    "go_to": "Go to authentication page",
     "log_in": "Log in",
     "log_out": "Log out",
     "session_ended": "The session has ended. Log in again",
-    "register": "Register",
     "registration": "Registration",
     "validation": {
       "password": {
@@ -56,9 +45,7 @@
   },
 
   "better": {
-    "_": "Better",
-    "go_to": "Go to main page",
-    "menu": "Site actions"
+    "_": "Better"
   },
 
   "errors": {
@@ -75,32 +62,7 @@
     "unavailable": "The service is temporarily unavailable. Please try again later",
 
     "load_failed": "Failed to load data. Refresh the page or try again later",
-    "create_failed": "Failed to create the workspace. Please try again later",
     "refresh_failed": "Changes saved, but the data could not be refreshed. Refresh the page"
-  },
-
-  "errorPage": {
-    "generic_title": "Something went wrong :(",
-    "go_home": "Go to the home page",
-    "not_found_title": "Page not found :(",
-    "server_description": "A server error occurred. Contact the administrator so they can review the error logs and, if necessary, pass the details to the developers"
-  },
-
-  "errorReport": {
-    "description": "Problem description",
-    "description_placeholder": "Report a problem or suggest an improvement",
-    "open": "Report/suggest",
-    "submit": "Send",
-    "success": "Problem report sent"
-  },
-
-  "input": {
-    "max_length": "Maximum length is {maxLength} characters"
-  },
-
-  "language": {
-    "_": "Language",
-    "select": "Select language"
   },
 
   "toasts": {
@@ -111,87 +73,8 @@
     "close": "Close notification"
   },
 
-  "editableField": {
-    "save_confirm_title": "Save changes",
-    "save_confirm_description": "Do you want to save the changes to the {entity}?",
-    "delete_confirm_title": "Delete",
-    "delete_confirm_description": "Are you sure you want to delete the {entity}? This action cannot be undone"
-  },
-
-  "profile": {
-    "go_to": "Go to profile page"
-  },
-
   "settings": {
     "_": "Settings",
-    "account": {
-      "deletion": {
-        "action": "Delete account",
-        "confirm": {
-          "description": "This will permanently delete your account and all data associated with it. Do you want to continue?",
-          "title": "Delete account?"
-        },
-        "errors": {
-          "credentials": "The username or password is incorrect"
-        },
-        "success": "Account successfully deleted",
-        "title": "Delete account",
-        "warning": "This action cannot be undone. Your account, all associated data and all active sessions will be permanently deleted."
-      },
-      "password": {
-        "change_notice": {
-          "current_session": "You will remain logged in on this device.",
-          "login": "Your current password will no longer work for this account.",
-          "other_sessions": "All other active sessions will end.",
-          "save": "Be sure to save your new password."
-        },
-        "errors": {
-          "unchanged": "The new password must differ from the current password"
-        },
-        "success": "Password changed",
-        "title": "Change password"
-      },
-      "username": {
-        "change_notice": {
-          "current_session": "You will remain logged in on this device.",
-          "login": "You will no longer be able to use the previous username to log in to this account.",
-          "other_sessions": "All other active sessions will end.",
-          "release": "Your previous username will be released and may be claimed by another user.",
-          "save": "Be sure to save your new username."
-        },
-        "confirm": "Repeat username",
-        "current": "Your current username",
-        "errors": {
-          "confirmation_mismatch": "Usernames do not match",
-          "confirmation_required": "Repeat the username",
-          "unchanged": "The new username must differ from the current username"
-        },
-        "new": "New username",
-        "success": "Username changed",
-        "title": "Change username"
-      }
-    },
-    "application": {
-      "motion": {
-        "disable": "Disable animations on the site (transitions and smooth scrolling will be disabled; loading indicators will remain visible but static)",
-        "title": "Animations"
-      }
-    },
-    "notifications": {
-      "required_notice": "Warnings and error messages are always shown.",
-      "toasts": {
-        "info": {
-          "label": "Show informational notifications (for example, about the application state and background events)"
-        },
-        "success": {
-          "label": "Show notifications about successful operations (for example, after creating or deleting a workspace or changing settings)"
-        },
-        "title": "Pop-up notifications"
-      }
-    },
-    "current_section": "Settings: {section}",
-    "go_to": "Go to settings",
-    "navigation": "Settings sections",
     "sections": {
       "account": "Account",
       "application": "Application",
@@ -200,102 +83,20 @@
   },
 
   "user": {
-    "credentials_confirmation": {
-      "description": "Enter your current username and password to confirm this irreversible action",
-      "title": "Confirm your credentials"
-    },
     "errors": {
       "incorrect_current_password": "The current password is incorrect"
     },
     "password": {
       "_": "Password",
-      "confirm": "Confirm password",
-      "confirm_new": "Repeat new password",
       "current": "Current password",
-      "fields": {
-        "confirmation": "new password confirmation",
-        "current": "current password",
-        "new": "new password"
-      },
       "hide": "Hide password",
-      "hide_confirmed": "Hide confirmed password",
-      "hide_field": "Hide {field}",
-      "new": "New password",
-      "show": "Show password",
-      "show_field": "Show {field}",
-      "show_confirmed": "Show confirmed password"
-    },
-    "password_confirmation": {
-      "description": "Enter your current password to continue",
-      "title": "Confirm your password"
+      "show": "Show password"
     },
     "username": "Username"
   },
 
   "workspaces": {
-    "empty_title": "Workspaces",
-    "empty_create_info": "You currently have no active workspaces. You can create a new one",
-
-    "creation_title": "Create your workspace",
-
-    "base_options_title": "Base settings",
-
-    "options_title": "Settings",
-
-    "tablist_label": "Workspaces",
-
-    "reorder_hint": "Alt + arrow keys move the active tab; dragging a tab across the divider pins or unpins it",
-
     "pin_to_list": "Pin to list",
-
-    "fullscreen_mode": "Fullscreen",
-
-    "name": "Name",
-    "name_example": "My awesome name",
-    "untitled": "Untitled",
-
-    "type": "Type",
-    "type_placeholder": "Select a type",
-
-    "description": "Description",
-    "description_example": "My awesome description",
-
-    "actions": {
-      "_": "Actions",
-      "create": "Create workspace",
-      "delete": "Delete workspace {name}",
-      "menu": "Workspace actions",
-      "edit_name": "Edit name",
-      "edit_description": "Edit description",
-      "add_name": "Add name",
-      "add_description": "Add description",
-      "duplicate": "Duplicate",
-      "pin": "Pin to list",
-      "unpin": "Unpin from list"
-    },
-
-    "delete_confirm_title": "Delete workspace",
-    "delete_confirm_description": "Are you sure you want to delete \"{name}\"? This action cannot be undone",
-
-    "delete_success": "Workspace deleted",
-    "duplicate_success": "Workspace duplicated",
-
-    "timestamps": {
-      "created_label": "Created:",
-      "updated_label": "Last modified:",
-      "value": "{date} at {time} ({relative})",
-      "value_without_relative": "{date} at {time}",
-      "relative": {
-        "month_ago": "a month ago",
-        "today": "today",
-        "year_ago": "a year ago",
-        "yesterday": "yesterday"
-      }
-    },
-
-    "entities": {
-      "name": "name",
-      "description": "description"
-    }
+    "untitled": "Untitled"
   }
 }

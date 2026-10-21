@@ -66,6 +66,11 @@
   </div>
 </template>
 
+<i18n
+  lang="json"
+  src="./UiInput.locales.json"
+></i18n>
+
 <script
   lang="ts"
   setup
@@ -116,7 +121,9 @@ const isValid = defineModel<boolean>("isValid");
 const inputRef = useTemplateRef("inputRef");
 const { focused } = useFocus(inputRef);
 
-const { t } = useI18n();
+const { t } = useI18n({
+  useScope: "local",
+});
 
 const id = useId();
 const errorId = useId();
@@ -148,7 +155,7 @@ const effectiveError = computed<string | null>(() => {
     props.maxLength !== undefined &&
     inputModel.value.length > props.maxLength
   ) {
-    return t("input.max_length", {
+    return t("max_length", {
       maxLength: props.maxLength,
     });
   }

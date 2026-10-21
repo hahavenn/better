@@ -1,5 +1,5 @@
 <template>
-  <SettingsSubsection :title="$t('settings.account.password.title')">
+  <SettingsSubsection :title="t('title')">
     <form
       :aria-describedby="displayedError ? formErrorId : undefined"
       @submit.prevent="updatePassword"
@@ -35,9 +35,9 @@
         :button="passwordButton(isNewPasswordVisible, 'new')"
         :highlight="newPasswordError !== null"
         :icon="passwordIcon(isNewPasswordVisible)"
-        :label="$t('user.password.new')"
+        :label="t('new')"
         :label-visible="true"
-        :placeholder="$t('user.password.new')"
+        :placeholder="t('new')"
         :required="true"
         :type="isNewPasswordVisible ? 'text' : 'password'"
         @btnClick="isNewPasswordVisible = !isNewPasswordVisible"
@@ -51,9 +51,9 @@
         :button="passwordButton(isConfirmationVisible, 'confirmation')"
         :highlight="confirmationError !== null"
         :icon="passwordIcon(isConfirmationVisible)"
-        :label="$t('user.password.confirm_new')"
+        :label="t('confirm_new')"
         :label-visible="true"
-        :placeholder="$t('user.password.confirm_new')"
+        :placeholder="t('confirm_new')"
         :required="true"
         :submit-on-enter="true"
         :type="isConfirmationVisible ? 'text' : 'password'"
@@ -84,18 +84,23 @@
       type="warning"
     >
       <ul class="notice_list">
-        <li>{{ $t("settings.account.password.change_notice.save") }}</li>
-        <li>{{ $t("settings.account.password.change_notice.login") }}</li>
+        <li>{{ t("change_notice.save") }}</li>
+        <li>{{ t("change_notice.login") }}</li>
         <li>
-          {{ $t("settings.account.password.change_notice.other_sessions") }}
+          {{ t("change_notice.other_sessions") }}
         </li>
         <li>
-          {{ $t("settings.account.password.change_notice.current_session") }}
+          {{ t("change_notice.current_session") }}
         </li>
       </ul>
     </UiAlert>
   </SettingsSubsection>
 </template>
+
+<i18n
+  lang="json"
+  src="./PasswordForm.locales.json"
+></i18n>
 
 <script
   lang="ts"
@@ -138,7 +143,9 @@ import UiInput from "~/components/ui/Input/UiInput.vue";
 
 type PasswordField = "confirmation" | "current" | "new";
 
-const { t } = useI18n();
+const { t } = useI18n({
+  useScope: "local",
+});
 const request = useSafeFetch();
 const toast = useToast();
 const { fetch: fetchUserSession, user } = useUserSession();
@@ -199,11 +206,11 @@ function passwordButton(
 ): NonNullable<UiInputProps["button"]> {
   return {
     ariaLabel: visible
-      ? t("user.password.hide_field", {
-          field: t(`user.password.fields.${field}`),
+      ? t("hide_field", {
+          field: t(`fields.${field}`),
         })
-      : t("user.password.show_field", {
-          field: t(`user.password.fields.${field}`),
+      : t("show_field", {
+          field: t(`fields.${field}`),
         }),
     ariaPressed: visible,
     type: "button",
@@ -265,7 +272,7 @@ async function validate(): Promise<boolean> {
   }
 
   if (currentPassword.value && currentPassword.value === newPassword.value) {
-    newPasswordError.value = t("settings.account.password.errors.unchanged");
+    newPasswordError.value = t("errors.unchanged");
   }
 
   if (
@@ -314,7 +321,7 @@ async function updatePassword() {
       await nextTick();
       currentPasswordInputRef.value?.focus();
     } else if (result.error.code === 409) {
-      newPasswordError.value = t("settings.account.password.errors.unchanged");
+      newPasswordError.value = t("errors.unchanged");
       await nextTick();
       newPasswordInputRef.value?.focus();
     } else if (result.error.code !== 401) {
@@ -332,7 +339,7 @@ async function updatePassword() {
   isConfirmationVisible.value = false;
   isSubmitting.value = false;
   toast.show({
-    description: t("settings.account.password.success"),
+    description: t("success"),
     type: "success",
   });
 }

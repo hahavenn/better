@@ -29,7 +29,7 @@
             >
               <span class="selected_count">
                 {{
-                  $t("selectionActions.selected", {
+                  t("selected", {
                     count: selectedIds.length,
                   })
                 }}
@@ -42,7 +42,7 @@
             >
               <span class="selected_count">
                 {{
-                  $t("selectionActions.selected", {
+                  t("selected", {
                     count: selectedIds.length,
                   })
                 }}
@@ -58,7 +58,7 @@
               class="selection_reset"
               data-action-log="selection.reset"
               square
-              :aria-label="$t('selectionActions.reset')"
+              :aria-label="t('reset')"
               :disabled="props.isLoading"
               :icon="{ icon: 'close' }"
               :no-border="true"
@@ -73,12 +73,18 @@
   </Teleport>
 </template>
 
+<i18n
+  lang="json"
+  src="./SelectionActions.locales.json"
+></i18n>
+
 <script
   lang="ts"
   setup
 >
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
+import { useI18n } from "#imports";
 
 import type { SelectionActionsProps } from "./types.js";
 
@@ -94,6 +100,9 @@ const props = withDefaults(defineProps<SelectionActionsProps>(), {
   isLoading: false,
 });
 
+const { t } = useI18n({
+  useScope: "local",
+});
 const selectionStore = useSelectionStore();
 const { selectedIds } = storeToRefs(selectionStore);
 

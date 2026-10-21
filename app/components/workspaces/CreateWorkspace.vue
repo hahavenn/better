@@ -4,25 +4,25 @@
       tabindex="-1"
       ref="headingRef"
     >
-      {{ $t("workspaces.creation_title") }}
+      {{ t("creation_title") }}
     </h1>
 
     <UiInput
       v-model="workspaceNameModel"
       v-model:is-valid="isNameValid"
-      :label="$t('workspaces.name')"
+      :label="t('name')"
       :label-visible="true"
       :max-length="MAX_WORKSPACE_NAME"
-      :placeholder="$t('workspaces.name_example')"
+      :placeholder="t('name_example')"
     />
 
     <UiInput
       v-model="workspaceDescriptionModel"
       v-model:is-valid="isDescriptionValid"
-      :label="$t('workspaces.description')"
+      :label="t('description')"
       :label-visible="true"
       :max-length="MAX_WORKSPACE_DESCRIPTION"
-      :placeholder="$t('workspaces.description_example')"
+      :placeholder="t('description_example')"
     />
 
     <WorkspaceBaseOptions v-model="workspaceBaseSettingsModel" />
@@ -30,10 +30,10 @@
     <UiSelect
       v-model="workspaceTypeModel"
       :highlight="isCreateAttempted && workspaceTypeModel === null"
-      :label="$t('workspaces.type')"
+      :label="t('type')"
       :label-visible="true"
       :options="workspaceTypeOptions"
-      :placeholder="$t('workspaces.type_placeholder')"
+      :placeholder="t('type_placeholder')"
       :required="true"
     />
 
@@ -58,6 +58,11 @@
     </UiButton>
   </form>
 </template>
+
+<i18n
+  lang="json"
+  src="./CreateWorkspace.locales.json"
+></i18n>
 
 <script
   lang="ts"
@@ -102,7 +107,9 @@ const emit = defineEmits<{
   ];
 }>();
 
-const { locale, t } = useI18n();
+const { locale, t } = useI18n({
+  useScope: "local",
+});
 const workspaceStore = useWorkspacesStore();
 const activeWorkspaceStore = useActiveWorkspaceStore();
 const { user } = useUserSession();
