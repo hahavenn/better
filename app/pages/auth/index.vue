@@ -33,7 +33,7 @@
         v-model="currAuthOption"
         :disabled="isLoggingOut"
         :options="authOptions"
-        :title="t('action_options')"
+        :title="tLocal('action_options')"
       />
     </div>
   </UiContainer>
@@ -71,7 +71,10 @@ import { UiInputSizeKey } from "~/components/ui/Input/provideInject.js";
 import Authorization from "~/components/user/auth/Authorization.vue";
 import Registration from "~/components/user/auth/Registration.vue";
 
-const { t } = useI18n({
+const { t: tGlobal } = useI18n({
+  useScope: "global",
+});
+const { t: tLocal } = useI18n({
   useScope: "local",
 });
 const { user } = useUserSession();
@@ -84,15 +87,15 @@ const formHeadingRef = useTemplateRef<HTMLElement>("formHeadingRef");
 
 const AUTH_OPTIONS: Record<"logIn" | "register" | "logOut", SwitcherOption> = {
   logIn: {
-    name: t("auth.log_in"),
+    name: tGlobal("auth.log_in"),
     value: "logIn",
   },
   logOut: {
-    name: t("auth.log_out"),
+    name: tGlobal("auth.log_out"),
     value: "logout",
   },
   register: {
-    name: t("auth.registration"),
+    name: tGlobal("auth.registration"),
     value: "registration",
   },
 } as const;
@@ -160,8 +163,8 @@ const currFormComponent = computed(() =>
 );
 const formName = computed(() =>
   currAuthOption.value.name === AUTH_OPTIONS.register.name
-    ? t("auth.registration")
-    : t("auth.log_in"),
+    ? tGlobal("auth.registration")
+    : tGlobal("auth.log_in"),
 );
 const formError = shallowRef<string | null>(null);
 </script>

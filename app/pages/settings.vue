@@ -5,7 +5,7 @@
 
       <UiSelect
         :disabled="isNavigating"
-        :label="t('navigation')"
+        :label="tLocal('navigation')"
         :model-value="activeMobileOption"
         :options="mobileOptions"
         :selected-name="activeMobileName"
@@ -17,7 +17,7 @@
       <div class="settings_layout">
         <nav
           class="desktop_navigation"
-          :aria-label="t('navigation')"
+          :aria-label="tLocal('navigation')"
         >
           <h1>{{ $t("settings._") }}</h1>
 
@@ -97,7 +97,10 @@ definePageMeta({
 
 const localePath = useLocalePath();
 const route = useRoute();
-const { t } = useI18n({
+const { t: tGlobal } = useI18n({
+  useScope: "global",
+});
+const { t: tLocal } = useI18n({
   useScope: "local",
 });
 const userSettingsStore = useUserSettingsStore();
@@ -112,7 +115,7 @@ const mobileOptions = computed<UiSelectOption[]>(() =>
   SETTINGS_SECTIONS.map((section) => ({
     icon: section.icon,
     id: section.id,
-    name: t(section.titleKey),
+    name: tGlobal(section.titleKey),
   })),
 );
 const activeMobileOption = computed(
@@ -122,8 +125,8 @@ const activeMobileOption = computed(
     ) ?? null,
 );
 const activeMobileName = computed(() =>
-  t("current_section", {
-    section: t(activeSection.value.titleKey),
+  tLocal("current_section", {
+    section: tGlobal(activeSection.value.titleKey),
   }),
 );
 

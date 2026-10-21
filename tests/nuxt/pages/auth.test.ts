@@ -1,6 +1,6 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import UiSwitcherSlash from "~/components/ui/Switcher/Slash/UiSwitcherSlash.vue";
 import Authorization from "~/components/user/auth/Authorization.vue";
@@ -30,7 +30,14 @@ describe("auth page", () => {
     user.value = null;
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("shows authorization first and switches to registration", async () => {
+    const warnSpy = vi
+      .spyOn(console, "warn")
+      .mockImplementation(() => undefined);
     const wrapper = await mountSuspended(AuthPage);
     const switcher = wrapper.findComponent(UiSwitcherSlash);
     const registration = switcher
@@ -44,6 +51,7 @@ describe("auth page", () => {
 
     expect(wrapper.findComponent(Registration).exists()).toBe(true);
     expect(wrapper.findComponent(Authorization).exists()).toBe(false);
+    expect(warnSpy.mock.calls.flat().join(" ")).not.toContain("auth.log_in");
   });
 
   it("offers logout only to an authenticated user", async () => {

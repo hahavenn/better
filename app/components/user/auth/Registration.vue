@@ -32,14 +32,14 @@
     ref="confirmPasswordInputRef"
     v-model="confirmPassword"
     :button="{
-      ariaLabel: isConfirmPasswordVisible ? t('password_hide_confirmed') : t('password_show_confirmed'),
+      ariaLabel: isConfirmPasswordVisible ? tLocal('password_hide_confirmed') : tLocal('password_show_confirmed'),
       ariaPressed: isConfirmPasswordVisible,
       type: 'button'
     }"
     :error="confirmPasswordError"
     :icon="{ icon: isConfirmPasswordVisible ? 'visibility' : 'visibility_off' }"
-    :label="t('password_confirm')"
-    :placeholder="t('password_confirm')"
+    :label="tLocal('password_confirm')"
+    :placeholder="tLocal('password_confirm')"
     :required="true"
     :submit-on-enter="true"
     :type="isConfirmPasswordVisible ? 'text' : 'password'"
@@ -51,7 +51,7 @@
     :palette="'neutral'"
     :type="'submit'"
   >
-    {{ t("register") }}
+    {{ tLocal("register") }}
   </UiButton>
 </template>
 
@@ -90,7 +90,10 @@ import UsersValidator from "~~/shared/validators/users/index.js";
 
 import useAuthRedirect from "~/composables/useAuthRedirect.js";
 
-const { t } = useI18n({
+const { t: tGlobal } = useI18n({
+  useScope: "global",
+});
+const { t: tLocal } = useI18n({
   useScope: "local",
 });
 const { fetch: fetchUserSession } = useUserSession();
@@ -154,7 +157,7 @@ async function registerHandler() {
   const userCredentialsParse = UsersValidator.credentials(userCredentials);
   if (userCredentialsParse.error) {
     for (const issue of userCredentialsParse.error.issues) {
-      const message = t(credentialsValidationMessageKey(issue), {
+      const message = tGlobal(credentialsValidationMessageKey(issue), {
         maxLength:
           issue.field === "username"
             ? MAX_USERNAME_LENGTH
@@ -172,11 +175,11 @@ async function registerHandler() {
   }
 
   if (confirmPassword.value.length === 0) {
-    confirmPasswordError.value = t(
+    confirmPasswordError.value = tGlobal(
       "auth.validation.password_confirmation.required",
     );
   } else if (confirmPassword.value !== password.value) {
-    confirmPasswordError.value = t(
+    confirmPasswordError.value = tGlobal(
       "auth.validation.password_confirmation.mismatch",
     );
   }
@@ -205,7 +208,7 @@ async function registerHandler() {
 
   if (!registerResult.ok) {
     isSubmitting.value = false;
-    errorMessage.value = t(
+    errorMessage.value = tGlobal(
       authErrorMessageKey("register", registerResult.error.code),
     );
     return;

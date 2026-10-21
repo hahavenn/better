@@ -40,6 +40,8 @@ describe("settings page", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
+
     if (previousActionLogger) {
       globalThis.betterActionLogger = previousActionLogger;
     } else {
@@ -48,6 +50,9 @@ describe("settings page", () => {
   });
 
   it("renders all sections and marks the current one in both navigations", async () => {
+    const warnSpy = vi
+      .spyOn(console, "warn")
+      .mockImplementation(() => undefined);
     const wrapper = await mountSuspended(SettingsPage, {
       global: {
         stubs: {
@@ -88,6 +93,9 @@ describe("settings page", () => {
         name: "Notifications",
       },
     ]);
+    expect(warnSpy.mock.calls.flat().join(" ")).not.toContain(
+      "settings.sections",
+    );
   });
 
   it("shows the container loading state while user settings are saving", async () => {

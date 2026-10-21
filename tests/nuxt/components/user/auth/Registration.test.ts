@@ -1,5 +1,5 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
@@ -34,6 +34,10 @@ describe("Registration", () => {
     safeFetchMock.mockReset();
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("renders registration credentials with browser autofill metadata", async () => {
     const wrapper = await mountSuspended(Registration);
     const inputs = wrapper.findAll("input");
@@ -64,6 +68,9 @@ describe("Registration", () => {
   });
 
   it("requires password confirmation before requesting registration", async () => {
+    const warnSpy = vi
+      .spyOn(console, "warn")
+      .mockImplementation(() => undefined);
     const wrapper = await mountSuspended(Registration, {
       attachTo: document.body,
     });
@@ -76,6 +83,9 @@ describe("Registration", () => {
     expect(safeFetchMock).not.toHaveBeenCalled();
     expect(wrapper.findAll('[role="alert"]')).toHaveLength(1);
     expect(document.activeElement).toBe(wrapper.findAll("input")[2]?.element);
+    expect(warnSpy.mock.calls.flat().join(" ")).not.toContain(
+      "auth.validation.password_confirmation.required",
+    );
     wrapper.unmount();
   });
 
