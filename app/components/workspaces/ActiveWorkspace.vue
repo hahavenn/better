@@ -234,6 +234,7 @@ import {
 
 import formatTimestamp from "~/utils/date/formatTimestamp.ts";
 
+import useActiveWorkspaceStore from "~/stores/workspaces/active.ts";
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
@@ -254,6 +255,7 @@ import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
 
 const workspacesStore = useWorkspacesStore();
+const activeWorkspaceStore = useActiveWorkspaceStore();
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
 const { isDesktop } = useBreakpoints();
@@ -529,18 +531,19 @@ function onKeydown(event: KeyboardEvent) {
 useEventListener(document, "keydown", onKeydown);
 
 /**
- * Duplicate the active workspace and refresh the workspaces list
+ * Duplicate the active workspace, activate the copy and refresh its data
  *
  * @description
  * The copy repeats the original fully (name, description, settings, notes
- * with their values), but is never pinned. `duplicate` already writes the
- * created duplicate's full data into the store, so only the list is
- * re-fetched — `fetch` activates the copy, which has the freshest
- * `updatedAt` of all workspaces.
+ * with their values), but is never pinned. The created id is activated
+ * explicitly because refreshing the list preserves the previous active id
+ * while that workspace still exists. Activation happens after the list
+ * refresh; the registered workspace content reacts to the new active id and
+ * loads the copy's full data through its normal lifecycle.
  *
- * The whole round trip runs inside `containerLoading.track`, so the workspace
- * area shows the updating outline while it is in flight (and its content is
- * blocked from interaction)
+ * The duplicate and list-refresh round trip runs inside
+ * `containerLoading.track`, so the workspace area shows the updating outline
+ * while it is in flight (and its content is blocked from interaction)
  */
 async function duplicateWorkspace() {
   const workspaceId = activeWorkspace.value?.id;
@@ -562,6 +565,8 @@ async function duplicateWorkspace() {
     await workspacesStore.fetch(undefined, {
       onError: "warning",
     });
+
+    activeWorkspaceStore.setActive(result.data.id);
   });
 }
 

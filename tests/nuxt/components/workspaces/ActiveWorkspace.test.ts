@@ -15,6 +15,7 @@ const duplicateMock = vi.fn();
 const fetchMock = vi.fn();
 const fetchFullMock = vi.fn();
 const removeMock = vi.fn();
+const setActiveMock = vi.fn();
 const showToastMock = vi.fn();
 const trackMock = vi.fn(async (operation: () => Promise<unknown>) =>
   operation(),
@@ -50,6 +51,12 @@ vi.mock("~/stores/workspaces/index.ts", () => ({
     fetchFull: fetchFullMock,
     remove: removeMock,
     update: updateMock,
+  }),
+}));
+
+vi.mock("~/stores/workspaces/active.ts", () => ({
+  default: () => ({
+    setActive: setActiveMock,
   }),
 }));
 
@@ -136,7 +143,9 @@ describe("ActiveWorkspace", () => {
     activeWorkspace.value = createWorkspace();
     isDesktop.value = true;
     duplicateMock.mockReset().mockResolvedValue({
-      data: {},
+      data: {
+        id: "duplicate-id",
+      },
       ok: true,
     });
     fetchMock.mockReset().mockResolvedValue({
@@ -151,6 +160,7 @@ describe("ActiveWorkspace", () => {
       data: undefined,
       ok: true,
     });
+    setActiveMock.mockReset();
     showToastMock.mockReset();
     formatTimestampMock.mockClear();
     trackMock.mockClear();
@@ -265,7 +275,7 @@ describe("ActiveWorkspace", () => {
     expect(document.body.classList).not.toContain("fullscreen-mode");
   });
 
-  it("duplicates the workspace and reports success", async () => {
+  it("activates a duplicate after refreshing the workspace list", async () => {
     const wrapper = await mountSuspended(ActiveWorkspace);
     await wrapper.getComponent(UiButton).trigger("click");
     const buttons = wrapper.findAllComponents(UiButton);
@@ -274,6 +284,7 @@ describe("ActiveWorkspace", () => {
 
     expect(trackMock).toHaveBeenCalledTimes(1);
     expect(duplicateMock).toHaveBeenCalledWith("workspace-id");
+    expect(setActiveMock).toHaveBeenCalledWith("duplicate-id");
     expect(showToastMock).toHaveBeenCalledWith({
       description: expect.any(String),
       type: "success",
@@ -281,6 +292,27 @@ describe("ActiveWorkspace", () => {
     expect(fetchMock).toHaveBeenCalledWith(undefined, {
       onError: "warning",
     });
+    expect(fetchMock.mock.invocationCallOrder[0]).toBeLessThan(
+      setActiveMock.mock.invocationCallOrder[0] ?? 0,
+    );
+  });
+
+  it("keeps the current workspace when duplication fails", async () => {
+    duplicateMock.mockResolvedValue({
+      error: {
+        message: "Duplicate failed",
+      },
+      ok: false,
+    });
+    const wrapper = await mountSuspended(ActiveWorkspace);
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    await wrapper.findAllComponents(UiButton)[3]?.trigger("click");
+
+    expect(setActiveMock).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchFullMock).not.toHaveBeenCalled();
+    expect(showToastMock).not.toHaveBeenCalled();
   });
 
   it("persists pinning and refreshes list and full data", async () => {

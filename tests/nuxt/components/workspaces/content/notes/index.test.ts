@@ -1,6 +1,7 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { type ShallowRef, shallowRef } from "vue";
 
 import useSelectionStore from "~/stores/selection/index.js";
 import useNotesUiStore from "~/stores/workspaces/values/notes/ui.js";
@@ -10,12 +11,11 @@ import NotesContent from "~/components/workspaces/content/notes/index.vue";
 import Note from "~/components/workspaces/content/notes/Note.vue";
 import NotePlaceholder from "~/components/workspaces/content/notes/NotePlaceholder.vue";
 
+const activeWorkspaces: ShallowRef<{
+  id: string;
+}>[] = [];
+
 const mocks = vi.hoisted(() => ({
-  activeWorkspace: {
-    value: {
-      id: "workspace-id",
-    },
-  },
   create: vi.fn(),
   fetchFull: vi.fn(),
   fullWorkspace: {
@@ -75,7 +75,14 @@ vi.mock("~/stores/workspaces/values/notes/index.ts", () => ({
   }),
 }));
 vi.mock("~/composables/useActiveWorkspace.js", () => ({
-  default: () => mocks.activeWorkspace,
+  default: () => {
+    const activeWorkspace = shallowRef({
+      id: "workspace-id",
+    });
+    activeWorkspaces.push(activeWorkspace);
+
+    return activeWorkspace;
+  },
 }));
 vi.mock("~/composables/useContainerLoading.ts", () => ({
   default: () => ({
@@ -86,7 +93,7 @@ vi.mock("~/composables/useNotesFullWorkspace.js", () => ({
   default: () => mocks.fullWorkspace,
 }));
 vi.mock("~/composables/useNotesDragAndDrop.js", async () => {
-  const { computed, shallowRef } = await import("vue");
+  const { computed, shallowRef: createShallowRef } = await import("vue");
 
   return {
     default: ({
@@ -97,7 +104,7 @@ vi.mock("~/composables/useNotesDragAndDrop.js", async () => {
       };
     }) => ({
       displayNotes: computed(() => notes.value),
-      draggedNoteId: shallowRef(null),
+      draggedNoteId: createShallowRef(null),
       moveNote: vi.fn(),
       onDragend: vi.fn(),
       onDragstart: vi.fn(),
@@ -111,6 +118,7 @@ vi.mock("~/composables/useNotesDragAndDrop.js", async () => {
 describe("NotesContent", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    activeWorkspaces.length = 0;
     mocks.fetchFull.mockResolvedValue({
       ok: true,
     });
@@ -139,6 +147,29 @@ describe("NotesContent", () => {
       blocking: false,
     });
     expect(mocks.fetchFull).toHaveBeenCalledWith("workspace-id", {
+      onError: {
+        messageKey: "errors.load_failed",
+        type: "error",
+      },
+    });
+  });
+
+  it("loads full data when another workspace becomes active", async () => {
+    await mountSuspended(NotesContent);
+    await flushPromises();
+    mocks.fetchFull.mockClear();
+
+    const activeWorkspace = activeWorkspaces[0];
+    if (!activeWorkspace) {
+      throw new Error("Notes content active workspace ref was not created");
+    }
+    activeWorkspace.value = {
+      id: "duplicate-id",
+    };
+    await flushPromises();
+
+    expect(mocks.fetchFull).toHaveBeenCalledOnce();
+    expect(mocks.fetchFull).toHaveBeenCalledWith("duplicate-id", {
       onError: {
         messageKey: "errors.load_failed",
         type: "error",
