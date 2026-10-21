@@ -163,6 +163,66 @@ describe("UiDropdown", () => {
     wrapper.unmount();
   });
 
+  it("supports programmatic open model changes", async () => {
+    const wrapper = await mountSuspended(UiDropdown, {
+      attachTo: document.body,
+      props: {
+        open: false,
+      },
+      slots: {
+        default: "<button>Action</button>",
+        trigger: ({ open, toggle }) =>
+          h(
+            "button",
+            {
+              "aria-expanded": String(open),
+              onClick: toggle,
+            },
+            "Toggle",
+          ),
+      },
+    });
+
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
+
+    await wrapper.setProps({
+      open: true,
+    });
+    expect(wrapper.get("button").attributes("aria-expanded")).toBe("true");
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(true);
+
+    await wrapper.setProps({
+      open: false,
+    });
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
+    expect(wrapper.emitted("openChange")).toEqual([
+      [
+        true,
+      ],
+      [
+        false,
+      ],
+    ]);
+    wrapper.unmount();
+  });
+
+  it("emits model updates in local state mode", async () => {
+    const wrapper = await mountDropdown();
+
+    await wrapper.get("#dropdown-trigger").trigger("click");
+    await wrapper.get("#dropdown-trigger").trigger("click");
+
+    expect(wrapper.emitted("update:open")).toEqual([
+      [
+        true,
+      ],
+      [
+        false,
+      ],
+    ]);
+    wrapper.unmount();
+  });
+
   it("honors the outside-close option", async () => {
     const wrapper = await mountDropdown(false);
 

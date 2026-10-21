@@ -2,6 +2,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import useSelectionStore from "~/stores/selection/index.js";
 import useNotesUiStore from "~/stores/workspaces/values/notes/ui.js";
 
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
@@ -64,7 +65,22 @@ describe("NotesMore", () => {
       ok: true,
     });
     mocks.isDesktop.value = true;
+    useSelectionStore().reset();
     useNotesUiStore().isNoteDragging = false;
+  });
+
+  it("starts an empty selection session and asks the menu to close", async () => {
+    const selectionStore = useSelectionStore();
+    selectionStore.select("stale-note");
+    const wrapper = await mountSuspended(NotesMore);
+    const select = wrapper.get('[data-action-log="note.selection.start"]');
+
+    await select.trigger("click");
+
+    expect(selectionStore.isActive).toBe(true);
+    expect(selectionStore.selectedIds).toEqual([]);
+    expect(wrapper.emitted("close")).toHaveLength(1);
+    expect(select.attributes()).toHaveProperty("disabled");
   });
 
   it("persists only the toggled setting and refreshes the workspace", async () => {

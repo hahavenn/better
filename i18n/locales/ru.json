@@ -14,6 +14,11 @@
     "not_selected": "Не выбрано"
   },
 
+  "selectionActions": {
+    "reset": "Сбросить выбор",
+    "selected": "Выбрано — {count}"
+  },
+
   "documentation": {
     "_": "Документация",
     "go_to": "Перейти к документации",

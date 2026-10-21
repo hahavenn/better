@@ -1,4 +1,17 @@
 <template>
+  <UiButton
+    data-action-log="note.selection.start"
+    :content-align="'left'"
+    :disabled="isSelectionActive"
+    :icon="{ icon: 'check_circle' }"
+    :no-background="true"
+    :no-border="true"
+    :size="'--s-13'"
+    @click="startSelection"
+  >
+    {{ t("select") }}
+  </UiButton>
+
   <UiCheckbox
     data-action-log="workspace.settings.progressBar.toggle"
     full-hover
@@ -57,6 +70,7 @@ import { useI18n } from "#imports";
 
 import type { NotesSettings } from "~~/shared/types/workspaces/settings/notes.js";
 
+import useSelectionStore from "~/stores/selection/index.js";
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 import useNotesUiStore from "~/stores/workspaces/values/notes/ui.ts";
 
@@ -65,6 +79,7 @@ import useBreakpoints from "~/composables/useBreakpoints.ts";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
 
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 
 const { t } = useI18n({
@@ -72,9 +87,23 @@ const { t } = useI18n({
 });
 
 const workspacesStore = useWorkspacesStore();
+const selectionStore = useSelectionStore();
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
 const { isDesktop } = useBreakpoints();
+const { isActive: isSelectionActive } = storeToRefs(selectionStore);
+
+const emit = defineEmits<{
+  close: [];
+}>();
+
+/**
+ * Start note selection and close the workspace actions dropdown.
+ */
+function startSelection() {
+  selectionStore.activate();
+  emit("close");
+}
 
 /**
  * Notes drag mode (whether the notes' drag handles are shown)

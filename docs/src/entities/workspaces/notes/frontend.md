@@ -13,7 +13,7 @@ The Notes frontend is the type-specific implementation rendered inside the commo
 | `content/notes/NoteValue.vue` | Renders completion state and editable text and handles value update, duplication, and deletion. |
 | `content/notes/NotePlaceholder.vue` | Renders and focuses the temporary add-note form and restores focus when it closes. |
 | `controls/notes/index.vue` | Toggles the add-note mode from the common workspace header. |
-| `more/notes/index.vue` | Updates Notes settings and toggles the session-only drag mode. |
+| `more/notes/index.vue` | Updates Notes settings and starts the session-only selection or drag modes. |
 | `settings/notes/index.vue` | Edits Notes settings while a workspace is being created. |
 
 Every component owns its strings through an adjacent locale JSON file.
@@ -42,6 +42,12 @@ This avoids threading interaction APIs through every component while keeping own
 `useNotesUiStore` owns `isNoteAdding` and `isNoteDragging`, which are shared by the content, controls, more-options, and note-card component branches. They are siblings under the generic `ActiveWorkspace.vue`, so descendant provide/inject cannot connect all consumers without making the common shell aware of Notes.
 
 The store contains only temporary UI modes, remains separate from the stores that perform Note and NoteValue API operations, and resets both flags whenever the active workspace changes. See [Frontend state](../../../developerGuidelines/frontend/state.md) for the ownership rules that distinguish local refs, composables, provide/inject, and Pinia.
+
+## Note selection prototype
+
+The Select action in the Notes workspace menu starts a selection session through the page-wide `useSelectionStore`. While that session is active, every note card exposes a checkbox whose transparent control covers the full card, so clicking anywhere on the note toggles its selection instead of activating nested actions. Each `Note` reads the active mode and determines its own selected state from the shared store using its note ID; the content root only removes IDs that disappear after a refresh. The workspace page mounts the single teleported shared `SelectionActions` host, including for an empty selection (`Selected — 0`). The component reads the count from the same store and resets the selection directly; the page only controls whether the host is mounted. The store keeps one array of selected entity IDs because only one selectable list can be active at a time.
+
+Selection is temporary: changing workspace, leaving the page, resetting through the indicator, logging out, or ending the session clears it and exits selection mode. Notes currently provide no bulk actions, so the indicator renders its count and reset control without opening a dropdown; actions can be supplied later through the component's default slot.
 
 ## Progress and expansion
 
@@ -89,6 +95,6 @@ New notes are created as list heads. The previous first note is relinked immedia
 
 Mutations affecting the Notes region use the nearest `UiContainer` loading API. Blocking operations prevent conflicting interaction; background reloads keep the content usable. Local submit controls also expose their own loading state when the user is waiting on that specific action.
 
-The notes list has an accessible heading, progress exposes labelled value text, note values use checkbox semantics only when completable, icon-only controls have labels, and reorder is available by keyboard as well as pointer drag-and-drop.
+The notes list has an accessible heading, progress exposes labelled value text, note selection and completable values use checkbox semantics, icon-only controls have labels, and reorder is available by keyboard as well as pointer drag-and-drop.
 
 See [Note](./note.md), [Note value](./noteValue.md), and the [frontend accessibility guide](../../../developerGuidelines/frontend/accessibility.md).

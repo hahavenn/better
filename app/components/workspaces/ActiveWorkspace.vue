@@ -138,7 +138,10 @@
 
           <UiDivider :thickness="'--s-1'" />
 
-          <component :is="moreComponent" />
+          <component
+            :is="moreComponent"
+            @close="moreDropdownRef?.toggle()"
+          />
 
           <template v-if="workspaceTimestamps">
             <UiDivider :thickness="'--s-1'" />

@@ -27,6 +27,8 @@
 
         <EmptyWorkspace v-else />
       </UiContainer>
+
+      <SelectionActions v-if="isSelectionActive" />
     </ClientOnly>
   </div>
 </template>
@@ -36,23 +38,47 @@
   setup
 >
 import { storeToRefs } from "pinia";
-import { computed, nextTick, onMounted, useTemplateRef } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { useElementSize, useUserSession } from "#imports";
 
+import useSelectionStore from "~/stores/selection/index.js";
 import useWorkspacesStore from "~/stores/workspaces";
 
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 
+import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import ActiveWorkspace from "~/components/workspaces/ActiveWorkspace.vue";
 import EmptyWorkspace from "~/components/workspaces/EmptyWorkspace.vue";
 import WorkspacesTabList from "~/components/workspaces/WorkspacesTabList.vue";
 
 const workspacesStore = useWorkspacesStore();
 const { workspaces } = storeToRefs(workspacesStore);
+const selectionStore = useSelectionStore();
+const { isActive: isSelectionActive } = storeToRefs(selectionStore);
 const activeWorkspace = useActiveWorkspace();
 const { isMobile } = useBreakpoints();
 const { user } = useUserSession();
+
+watch(
+  () => activeWorkspace.value?.id,
+  (workspaceId, previousWorkspaceId) => {
+    if (workspaceId === previousWorkspaceId) {
+      return;
+    }
+
+    selectionStore.reset();
+  },
+);
+
+onBeforeUnmount(selectionStore.reset);
 
 const tabListRef =
   useTemplateRef<InstanceType<typeof WorkspacesTabList>>("tabListRef");

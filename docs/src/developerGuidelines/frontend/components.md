@@ -10,9 +10,15 @@ A `.vue` file does not export types, constants, or functions. Types owned by tha
 
 Use props for parent-owned input, emits for child events, `defineModel` for an intentional two-way component contract, and provide/inject for descendant context. Do not use provide/inject to imitate global application state.
 
-## Shared UI components
+## UI components
 
 Build feature UI from existing components under `app/components/ui/`. They centralize accessibility, loading, focus, palettes, sizing, and interaction behavior. Reuse project CSS tokens rather than embedding equivalent colors, spacing, shadows, or transitions.
+
+UI components are reusable visual primitives. Their public inputs come through props, models, slots, and provide/inject contracts; they do not import feature or application-state stores.
+
+## Shared application components
+
+Components under `app/components/shared/` coordinate reusable application-level behavior that does not belong to one workspace type or feature branch. Unlike UI primitives, they may depend on frontend stores when the shared workflow owns that state. Keep feature-specific behavior in its feature component tree rather than moving it into `shared/` merely for reuse.
 
 Prefer VueUse composables for common browser and Vue behavior such as event listeners, click-outside handling, focus, element size, and local storage.
 
@@ -50,4 +56,4 @@ Standalone logic belongs in unit tests. Rendered behavior, emitted events, focus
 
 Every user-facing component must have corresponding Nuxt coverage, while end-to-end scenarios should test the feature rather than repeat every child component case. See the [testing overview](../../testing/_.md).
 
-UI component tests cover the same observable public contract described by the README. Test representative variants rather than duplicating equivalent scenarios, avoid assertions against Vue internals or incidental DOM structure, and add a regression case for every UI bug fix.
+UI and shared application component tests cover the same observable public contract described by their documentation. Test representative variants rather than duplicating equivalent scenarios, avoid assertions against Vue internals or incidental DOM structure, and add a regression case for every component bug fix.

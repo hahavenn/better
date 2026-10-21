@@ -2,6 +2,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import useSelectionStore from "~/stores/selection/index.js";
 import useNotesUiStore from "~/stores/workspaces/values/notes/ui.js";
 
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
@@ -126,6 +127,7 @@ describe("NotesContent", () => {
       },
       ok: true,
     });
+    useSelectionStore().reset();
     useNotesUiStore().reset();
   });
 
@@ -151,6 +153,39 @@ describe("NotesContent", () => {
     expect(wrapper.findAllComponents(Note)).toHaveLength(1);
     expect(progress.props("completed")).toBe(1);
     expect(progress.props("total")).toBe(2);
+  });
+
+  it("connects active note selection to the shared selection store", async () => {
+    const selectionStore = useSelectionStore();
+    const wrapper = await mountSuspended(NotesContent);
+
+    expect(
+      wrapper.find('[data-action-log="note.selection.toggle"]').exists(),
+    ).toBe(false);
+
+    selectionStore.activate();
+    await wrapper.vm.$nextTick();
+
+    const selection = wrapper.get('[data-action-log="note.selection.toggle"]');
+    await selection.trigger("click");
+
+    expect(selectionStore.selectedIds).toEqual([
+      "first-note",
+    ]);
+
+    await selection.trigger("click");
+
+    expect(selectionStore.selectedIds).toEqual([]);
+  });
+
+  it("reconciles stale selected ids on mount", async () => {
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("removed-note");
+
+    await mountSuspended(NotesContent);
+
+    expect(selectionStore.selectedIds).toEqual([]);
   });
 
   it("creates a note at the list head and relinks the former first note", async () => {

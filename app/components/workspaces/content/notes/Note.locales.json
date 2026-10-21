@@ -25,6 +25,7 @@
       "duplicate_note": "Duplicate note",
       "copy_to": "Copy to…",
       "move_to": "Move to…",
+      "select": "Select note {name}",
       "create_workspace": "Create",
       "delete_note": "Delete note"
     },
@@ -58,6 +59,7 @@
       "duplicate_note": "Дублировать заметку",
       "copy_to": "Копировать в…",
       "move_to": "Переместить в…",
+      "select": "Выбрать заметку {name}",
       "create_workspace": "Создать",
       "delete_note": "Удалить заметку"
     },

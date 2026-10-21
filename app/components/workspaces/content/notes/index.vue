@@ -72,6 +72,7 @@ import { ADD_NOTE_CONTROL_ID } from "~/constants/workspaces/domIds.js";
 
 import NotesHelper from "~~/shared/helpers/workspaces/values/notes/index.js";
 
+import useSelectionStore from "~/stores/selection/index.js";
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
 import useNotesUiStore from "~/stores/workspaces/values/notes/ui.ts";
@@ -93,6 +94,7 @@ const { t } = useI18n({
 
 const workspacesStore = useWorkspacesStore();
 const notesStore = useNotesStore();
+const selectionStore = useSelectionStore();
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
 
@@ -217,6 +219,14 @@ provide(notesRefreshKey, refresh);
 
 const notes = computed<NoteBaseWithValues[]>(
   () => notesFullWorkspace.value?.values ?? [],
+);
+
+watch(
+  () => notes.value.map((note) => note.id),
+  (noteIds) => selectionStore.reconcile(noteIds),
+  {
+    immediate: true,
+  },
 );
 
 /**

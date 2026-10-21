@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
 
+import useSelectionStore from "~/stores/selection/index.js";
+
 import {
   notesDragAndDropKey,
   notesRefreshKey,
@@ -142,6 +144,7 @@ const NOTE_VALUE = {
 describe("Note", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useSelectionStore().reset();
     mocks.fullWorkspace.value.settings.deleteNotesWithoutConfirm = false;
     mocks.createValue.mockResolvedValue({
       ok: true,
@@ -205,6 +208,38 @@ describe("Note", () => {
       wrapper,
     };
   }
+
+  it("shows a full-card selection control only in selection mode", async () => {
+    const selectionStore = useSelectionStore();
+    const { wrapper } = await mountNote();
+
+    expect(
+      wrapper.find('[data-action-log="note.selection.toggle"]').exists(),
+    ).toBe(false);
+
+    selectionStore.activate();
+    await wrapper.vm.$nextTick();
+
+    const selection = wrapper.get('[data-action-log="note.selection.toggle"]');
+
+    expect(selection.attributes("role")).toBe("checkbox");
+    expect(selection.attributes("aria-label")).toBe("Select note Tasks");
+    expect(wrapper.get("li").classes()).toContain("selection_active");
+
+    await selection.trigger("click");
+
+    expect(selectionStore.selectedIds).toEqual([
+      "note-id",
+    ]);
+    expect(wrapper.get("li").classes()).toContain("selected");
+
+    selectionStore.reset();
+    await wrapper.vm.$nextTick();
+
+    expect(
+      wrapper.find('[data-action-log="note.selection.toggle"]').exists(),
+    ).toBe(false);
+  });
 
   it("keeps the expanded values at their natural height after their count changes", async () => {
     const { wrapper } = await mountNote(vi.fn(), {

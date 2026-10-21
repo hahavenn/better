@@ -16,7 +16,7 @@ The project has a dedicated `vitest.nuxt.config.ts`, runs in a separate Vitest p
 
 ## Components and pages
 
-UI component tests live in `tests/nuxt/components/ui/` and mirror component groups under `app/components/ui/`. Page tests live in `tests/nuxt/pages/`, while application-shell behavior is covered by `tests/nuxt/app.test.ts`.
+UI component tests live in `tests/nuxt/components/ui/` and mirror component groups under `app/components/ui/`. Shared application component tests similarly live in `tests/nuxt/components/shared/` and mirror `app/components/shared/`. Page tests live in `tests/nuxt/pages/`, while application-shell behavior is covered by `tests/nuxt/app.test.ts`.
 
 Use `mountSuspended` to mount Nuxt components. Explicitly unmount wrappers attached to `document.body`, and clean up teleported nodes so state does not leak into later tests.
 

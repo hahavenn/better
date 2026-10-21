@@ -37,6 +37,10 @@ The dropdown can always be closed with `Esc`; closing on click outside is contro
 
 The component emits `open-change` with the current boolean state after every open or close, including closing through `Esc`, an outside click, scrolling or a viewport width change.
 
+## Model
+
+- `v-model:open` — current panel visibility (default `false`). Without a bound model, the component keeps the same local open state as before. A parent may control the model to close the panel after a successful action or keep it open after a failure. User-driven closing remains blocked while `is-loading` is `true`; programmatic model changes remain the parent's responsibility.
+
 ## Caveats
 
 No ancestor of the trigger may have `transform`, `filter`, `backdrop-filter`,

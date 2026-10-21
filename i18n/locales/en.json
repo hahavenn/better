@@ -14,6 +14,11 @@
     "not_selected": "Not selected"
   },
 
+  "selectionActions": {
+    "reset": "Clear selection",
+    "selected": "Selected — {count}"
+  },
+
   "documentation": {
     "_": "Documentation",
     "go_to": "Go to documentation",

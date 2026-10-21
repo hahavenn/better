@@ -79,7 +79,9 @@ const rootRef = useTemplateRef<HTMLElement>("rootRef");
 const panelRef = useTemplateRef<HTMLElement>("panelRef");
 const panelId = useId();
 
-const open = shallowRef(false);
+const open = defineModel<boolean>("open", {
+  default: false,
+});
 
 const isLoading = computed(() => props.isLoading);
 const isVisualLoading = useMinLoadingDuration(isLoading, LOADING_MIN_DURATION);

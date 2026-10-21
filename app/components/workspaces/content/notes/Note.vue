@@ -2,7 +2,15 @@
   <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: native HTML5 drag-and-drop requires dragover on the drop target card; the keyboard alternative is the drag handle button (Alt + arrows) -->
   <li
     class="note"
-    :class="{ dragging: isDragging }"
+    :class="[
+      {
+        dragging: isDragging,
+        loading_outline: selected,
+        selection_active: isSelectionActive,
+        selected,
+      },
+      selected ? `loading_gradient-${selectionGradientType}` : undefined,
+    ]"
     @dragover="onNoteCardDragover"
   >
     <template v-if="isDesktop && isNoteDragging">
@@ -33,6 +41,19 @@
         marginBottom: props.note.values.length > 0 && isValuesExpanded ? '' :  'var(--s-5)'
       }"
     >
+      <UiCheckbox
+        class="note_selection"
+        data-action-log="note.selection.toggle"
+        v-if="isSelectionActive"
+        v-model="selected"
+        :aria="{
+          label: t('actions.select', {
+            name: props.note.name ?? t('untitled'),
+          }),
+        }"
+        :label-visible="false"
+      />
+
       <UiEditableField
         ref="nameFieldRef"
         v-model:save-dialog-open="isNameSaveDialogOpen"
@@ -342,6 +363,7 @@ import { NOTES_VALUES_TYPES } from "~~/shared/constants/workspaces/values/notes/
 
 import toCreationPreset from "~/utils/workspaces/values/notes/toCreationPreset.js";
 
+import useSelectionStore from "~/stores/selection/index.js";
 import useWorkspaceCreationStore from "~/stores/workspaces/creation.js";
 import useWorkspacesStore from "~/stores/workspaces/index.js";
 import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
@@ -352,6 +374,7 @@ import useAccordionElement from "~/composables/useAccordionElement.js";
 import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
+import useLoadingGradient from "~/composables/useLoadingGradient.ts";
 import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
 import useToast from "~/composables/useToast.js";
 
@@ -379,10 +402,19 @@ const notesStore = useNotesStore();
 const notesValuesStore = useNotesValuesStore();
 const toast = useToast();
 const { workspaces } = storeToRefs(useWorkspacesStore());
+const selectionStore = useSelectionStore();
+const { isActive: isSelectionActive, selectedIds } =
+  storeToRefs(selectionStore);
 
 const props = defineProps<{
   note: NoteBaseWithValues;
 }>();
+
+const selected = computed({
+  get: () => selectedIds.value.includes(props.note.id),
+  set: (value: boolean) => selectionStore.toggle(props.note.id, value),
+});
+const selectionGradientType = useLoadingGradient(selected);
 
 const emit = defineEmits<{
   removed: [];
@@ -999,6 +1031,8 @@ const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
 
 <style scoped>
 .note {
+  position: relative;
+
   display: flex;
   flex-direction: column;
 
@@ -1007,9 +1041,15 @@ const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
 
   color: v-bind(textColorDefault);
   background: v-bind(bgColorDefault);
-  border: none;
+  border: var(--s-2) solid transparent;
 
   border-radius: var(--s-7);
+
+  &.selected {
+    --loader-outline-width: var(--s-2);
+
+    cursor: default;
+  }
 
   .drag_handle {
     align-self: center;
@@ -1074,6 +1114,27 @@ const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
 
     .dropdown_heading {
       padding: var(--s-3);
+    }
+  }
+
+  &.selection_active {
+    header {
+      padding-inline-start: calc(var(--s-6) + var(--s-10) + var(--s-5));
+    }
+
+    .note_selection {
+      position: absolute;
+      inset: var(--s-0);
+      z-index: 1;
+
+      align-items: flex-start;
+
+      width: 100%;
+      max-width: none;
+      padding: var(--s-6);
+
+      cursor: pointer;
+      border-radius: inherit;
     }
   }
 
