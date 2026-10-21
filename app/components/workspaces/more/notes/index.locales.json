@@ -5,7 +5,11 @@
     "default_expanded": "Collapse notes on open",
     "delete_notes_without_confirm": "Delete notes without confirmation",
     "delete_note_values_without_confirm": "Delete note values without confirmation",
-    "drag_mode": "Drag mode"
+    "drag_mode": "Drag mode",
+    "sections": {
+      "actions": "Note actions",
+      "settings": "Note settings"
+    }
   },
   "ru": {
     "select": "Выбрать",
@@ -13,6 +17,10 @@
     "default_expanded": "Сворачивать заметки при открытии",
     "delete_notes_without_confirm": "Удалять заметки без подтверждения",
     "delete_note_values_without_confirm": "Удалять значения заметок без подтверждения",
-    "drag_mode": "Режим перетаскивания"
+    "drag_mode": "Режим перетаскивания",
+    "sections": {
+      "actions": "Действия с заметками",
+      "settings": "Настройки заметок"
+    }
   }
 }

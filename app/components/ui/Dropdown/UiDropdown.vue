@@ -23,12 +23,14 @@
         :id="panelId"
         :style="panelStyle"
       >
-        <div
-          class="content"
-          :inert="props.isLoading"
-        >
-          <slot></slot>
-        </div>
+        <UiCustomScroll palette="neutral">
+          <div
+            class="content"
+            :inert="props.isLoading"
+          >
+            <slot></slot>
+          </div>
+        </UiCustomScroll>
 
         <span
           class="a11y_visible"
@@ -63,6 +65,7 @@ import { LOADING_MIN_DURATION } from "~/constants/loading/minDuration.ts";
 import useLoadingGradient from "~/composables/useLoadingGradient.ts";
 import useMinLoadingDuration from "~/composables/useMinLoadingDuration.ts";
 
+import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiTransitionFade from "~/components/ui/TransitionFade/UiTransitionFade.vue";
 
 const props = withDefaults(defineProps<UiDropdownProps>(), {

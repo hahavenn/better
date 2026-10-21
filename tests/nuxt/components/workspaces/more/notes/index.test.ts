@@ -6,6 +6,7 @@ import useSelectionStore from "~/stores/selection/index.js";
 import useNotesUiStore from "~/stores/workspaces/values/notes/ui.js";
 
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import NotesMore from "~/components/workspaces/more/notes/index.vue";
 
 const mocks = vi.hoisted(() => ({
@@ -67,6 +68,20 @@ describe("NotesMore", () => {
     mocks.isDesktop.value = true;
     useSelectionStore().reset();
     useNotesUiStore().isNoteDragging = false;
+  });
+
+  it("labels and separates the note actions and settings sections", async () => {
+    const wrapper = await mountSuspended(NotesMore);
+    const headings = wrapper.findAll("strong");
+    const select = wrapper.get('[data-action-log="note.selection.start"]');
+    const divider = wrapper.getComponent(UiDivider);
+
+    expect(headings.map((heading) => heading.text())).toEqual([
+      "Note actions",
+      "Note settings",
+    ]);
+    expect(select.element.nextElementSibling).toBe(divider.element);
+    expect(divider.element.nextElementSibling).toBe(headings[1]?.element);
   });
 
   it("starts an empty selection session and asks the menu to close", async () => {

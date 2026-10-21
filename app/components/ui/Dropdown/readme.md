@@ -6,7 +6,8 @@ The panel is `position: fixed` with coordinates computed from the trigger on
 open — it is never clipped by ancestors' `overflow` (e.g. a scrolling list the
 trigger lives in). When there is no room below the trigger, the panel flips
 above it. If it does not fit on either side, it uses the side with more room,
-caps its height at the viewport edge and becomes vertically scrollable.
+caps its height at the viewport edge and becomes vertically scrollable with
+the project's thin neutral scrollbar.
 
 The panel fills its available horizontal width up to `var(--s-18)`. Near a viewport edge it shrinks to preserve a `var(--s-2)` gap instead of sizing itself from its content.
 

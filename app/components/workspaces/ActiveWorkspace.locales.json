@@ -19,6 +19,10 @@
       "name": "name"
     },
     "fullscreen_mode": "Fullscreen",
+    "sections": {
+      "actions": "Actions",
+      "settings": "Settings"
+    },
     "timestamps": {
       "created_label": "Created:",
       "relative": {
@@ -52,6 +56,10 @@
       "name": "названия"
     },
     "fullscreen_mode": "Полноэкранный режим",
+    "sections": {
+      "actions": "Действия",
+      "settings": "Настройки"
+    },
     "timestamps": {
       "created_label": "Дата создания:",
       "relative": {

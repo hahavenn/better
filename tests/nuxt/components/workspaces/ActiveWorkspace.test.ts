@@ -190,6 +190,23 @@ describe("ActiveWorkspace", () => {
     );
   });
 
+  it("labels the generic action and settings sections in the dropdown", async () => {
+    const wrapper = await mountSuspended(ActiveWorkspace);
+
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    const panelText = wrapper.get(".dropdown_panel").text();
+    const actionsHeadingIndex = panelText.indexOf("Actions");
+    const editNameIndex = panelText.indexOf("Edit name");
+    const settingsHeadingIndex = panelText.indexOf("Settings");
+    const pinSettingIndex = panelText.indexOf("Pin to list");
+
+    expect(actionsHeadingIndex).toBeGreaterThanOrEqual(0);
+    expect(actionsHeadingIndex).toBeLessThan(editNameIndex);
+    expect(settingsHeadingIndex).toBeGreaterThan(editNameIndex);
+    expect(settingsHeadingIndex).toBeLessThan(pinSettingIndex);
+  });
+
   it("renders creation and modification metadata at the end of the dropdown", async () => {
     const wrapper = await mountSuspended(ActiveWorkspace);
     await wrapper.getComponent(UiButton).trigger("click");

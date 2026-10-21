@@ -2,6 +2,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick } from "vue";
 
+import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 
 afterEach(() => {
@@ -53,6 +54,17 @@ describe("UiDropdown", () => {
     expect(trigger.attributes("aria-expanded")).toBe("true");
     expect(trigger.attributes("aria-controls")).toBe(panel.attributes("id"));
     expect(panel.text()).toContain("Panel action");
+    wrapper.unmount();
+  });
+
+  it("applies the neutral custom scrollbar to the panel content", async () => {
+    const wrapper = await mountDropdown();
+
+    await wrapper.get("#dropdown-trigger").trigger("click");
+
+    expect(wrapper.getComponent(UiCustomScroll).props("palette")).toBe(
+      "neutral",
+    );
     wrapper.unmount();
   });
 

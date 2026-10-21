@@ -48,6 +48,10 @@
             />
           </template>
 
+          <strong class="dropdown_heading">
+            {{ t("sections.actions") }}
+          </strong>
+
           <UiButton
             data-action-log="workspace.name.edit"
             :content-align="'left'"
@@ -116,6 +120,10 @@
           </UiLinkButton>
 
           <UiDivider :thickness="'--s-1'" />
+
+          <strong class="dropdown_heading">
+            {{ t("sections.settings") }}
+          </strong>
 
           <UiCheckbox
             data-action-log="workspace.pin.toggle"
@@ -730,6 +738,10 @@ async function onDeleteConfirm() {
     color: var(--plt-neutral-text-default);
     overflow-wrap: break-word;
     cursor: text;
+  }
+
+  .dropdown_heading {
+    padding: var(--s-3);
   }
 
   .workspace_timestamps {

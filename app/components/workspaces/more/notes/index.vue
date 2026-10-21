@@ -1,4 +1,8 @@
 <template>
+  <strong class="dropdown_heading">
+    {{ t("sections.actions") }}
+  </strong>
+
   <UiButton
     data-action-log="note.selection.start"
     :content-align="'left'"
@@ -11,6 +15,12 @@
   >
     {{ t("select") }}
   </UiButton>
+
+  <UiDivider :thickness="'--s-1'" />
+
+  <strong class="dropdown_heading">
+    {{ t("sections.settings") }}
+  </strong>
 
   <UiCheckbox
     data-action-log="workspace.settings.progressBar.toggle"
@@ -81,6 +91,7 @@ import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 
 const { t } = useI18n({
   useScope: "local",
@@ -228,3 +239,9 @@ async function patchSettings(partial: Partial<NotesSettings>) {
   });
 }
 </script>
+
+<style scoped>
+.dropdown_heading {
+  padding: var(--s-3);
+}
+</style>
