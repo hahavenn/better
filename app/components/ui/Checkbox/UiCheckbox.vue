@@ -120,7 +120,7 @@ const textColorDisabled = computed(
   background-color: transparent;
 
   border: none;
-  border-radius: var(--br-2);
+  border-radius: var(--br-1);
 
   &.fitContent {
     width: fit-content;
