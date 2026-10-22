@@ -21,6 +21,7 @@ enableAutoUnmount(afterEach);
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
+  duplicateMany: vi.fn(),
   fetchFull: vi.fn(),
   fullWorkspace: {
     value: {
@@ -76,6 +77,7 @@ vi.mock("~/stores/workspaces/index.ts", () => ({
 vi.mock("~/stores/workspaces/values/notes/index.ts", () => ({
   default: () => ({
     create: mocks.create,
+    duplicateMany: mocks.duplicateMany,
     removeMany: mocks.removeMany,
     update: mocks.update,
   }),
@@ -162,6 +164,10 @@ describe("NotesContent", () => {
     ];
     mocks.removeMany.mockResolvedValue({
       data: undefined,
+      ok: true,
+    });
+    mocks.duplicateMany.mockResolvedValue({
+      data: [],
       ok: true,
     });
     mocks.update.mockResolvedValue({
@@ -263,6 +269,134 @@ describe("NotesContent", () => {
     await mountSuspended(NotesContent);
 
     expect(selectionStore.selectedIds).toEqual([]);
+  });
+
+  it("disables selected duplication for an empty selection", async () => {
+    useSelectionStore().activate();
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(
+      document.body.querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.duplicate"]',
+      )?.disabled,
+    ).toBe(true);
+  });
+
+  it("duplicates captured selection, refreshes and ends selection on success", async () => {
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.duplicate"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(mocks.duplicateMany).toHaveBeenCalledWith("workspace-id", [
+      "first-note",
+    ]);
+    expect(mocks.fetchFull).toHaveBeenCalledTimes(2);
+    expect(selectionStore.isActive).toBe(false);
+    expect(selectionStore.selectedIds).toEqual([]);
+  });
+
+  it("keeps selection when selected duplication fails", async () => {
+    mocks.duplicateMany.mockResolvedValue({
+      error: {
+        code: 500,
+        message: "failure",
+      },
+      ok: false,
+    });
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.duplicate"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(selectionStore.isActive).toBe(true);
+    expect(selectionStore.selectedIds).toEqual([
+      "first-note",
+    ]);
+    expect(mocks.fetchFull).toHaveBeenCalledOnce();
+  });
+
+  it("blocks repeated duplication and does not reset a changed workspace selection", async () => {
+    let resolveDuplicate:
+      | ((value: { data: never[]; ok: true }) => void)
+      | undefined;
+    mocks.duplicateMany.mockReturnValue(
+      new Promise((resolve) => {
+        resolveDuplicate = resolve;
+      }),
+    );
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    const duplicateButton = document.body.querySelector<HTMLButtonElement>(
+      '[data-action-log="note.selection.duplicate"]',
+    );
+    duplicateButton?.click();
+    duplicateButton?.click();
+    await flushPromises();
+
+    expect(mocks.duplicateMany).toHaveBeenCalledOnce();
+    const activeWorkspace = activeWorkspaces[0];
+    if (!activeWorkspace) {
+      throw new Error("Notes content active workspace ref was not created");
+    }
+    activeWorkspace.value = {
+      id: "another-workspace-id",
+    };
+    selectionStore.selectAll([
+      "another-note",
+    ]);
+    resolveDuplicate?.({
+      data: [],
+      ok: true,
+    });
+    await flushPromises();
+
+    expect(selectionStore.isActive).toBe(true);
+    expect(selectionStore.selectedIds).toEqual([
+      "another-note",
+    ]);
   });
 
   it("confirms selected deletion, refreshes and ends selection on success", async () => {

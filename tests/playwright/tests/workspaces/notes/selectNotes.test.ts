@@ -5,9 +5,7 @@ import NotesHelper from "~~/tests/helpers/workspaces/values/notes/index.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("selects all notes and deletes the selected notes", async ({
-  authenticated,
-}) => {
+test("selects, duplicates and deletes notes", async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const { data } = await WorkspacesHelper.create(
     [
@@ -166,6 +164,57 @@ test("selects all notes and deletes the selected notes", async ({
   await page
     .getByRole("button", {
       exact: true,
+      name: "Duplicate selected",
+    })
+    .click();
+
+  await expect(
+    page.getByRole("heading", {
+      name: "First selectable note",
+    }),
+  ).toHaveCount(2);
+  await expect(
+    page.getByRole("heading", {
+      name: "Second selectable note",
+    }),
+  ).toHaveCount(2);
+  expect(
+    await page
+      .getByRole("heading", {
+        level: 3,
+      })
+      .allTextContents(),
+  ).toEqual([
+    "First selectable note",
+    "First selectable note",
+    "Second selectable note",
+    "Second selectable note",
+  ]);
+  await expect(
+    page.getByText("Selected — 2", {
+      exact: true,
+    }),
+  ).toHaveCount(0);
+
+  await page
+    .getByRole("button", {
+      name: "Workspace actions",
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      exact: true,
+      name: "Select all",
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Selected — 4",
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      exact: true,
       name: "Delete selected",
     })
     .click();
@@ -173,7 +222,7 @@ test("selects all notes and deletes the selected notes", async ({
   const confirmation = page.getByRole("alertdialog", {
     name: "Delete selected notes",
   });
-  await expect(confirmation).toContainText("Delete selected notes (2)?");
+  await expect(confirmation).toContainText("Delete selected notes (4)?");
   await confirmation
     .getByRole("button", {
       exact: true,

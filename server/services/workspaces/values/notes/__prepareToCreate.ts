@@ -31,6 +31,7 @@ type NoteToPrepare = Omit<DbNote, "id" | "createdAt" | "updatedAt"> & {
 /**
  * Prepare notes and values for creation
  *
+ * @description
  * `tempId` is stripped here (from notes and their values), so it never reaches the database.
  *
  * Timestamps: client-provided `createdAt` / `updatedAt` are kept as is
@@ -38,10 +39,16 @@ type NoteToPrepare = Omit<DbNote, "id" | "createdAt" | "updatedAt"> & {
  * so notes created within one millisecond still keep a deterministic order
  *
  * @param toCreate - data to prepare
+ * @param options - Optional preparation context
+ * @param options.existingNoteIds - Known existing note ids that avoid one
+ * database lookup per `afterId`
  * @returns prepared notes and notesValues to create (same order as `toCreate`)
  */
 export default async function (
   toCreate: NoteToPrepare[],
+  options?: {
+    existingNoteIds?: ReadonlySet<DbNote["id"]>;
+  },
 ): Promise<DbNoteWithValues[]> {
   // For 'afterId' notes order
   let lastNoteId: string | undefined;
@@ -56,12 +63,16 @@ export default async function (
     let afterIdNoteNotExist = false;
     // check for existing note with provided afterId in DB
     if (n.afterId) {
-      // biome-ignore lint/performance/noAwaitInLoops: needed to be checked
-      const isExistResult = await NotesRepository.getById(n.afterId, [
-        "id",
-      ]);
-      if (!isExistResult.data) {
-        afterIdNoteNotExist = true;
+      if (options?.existingNoteIds) {
+        afterIdNoteNotExist = !options.existingNoteIds.has(n.afterId);
+      } else {
+        // biome-ignore lint/performance/noAwaitInLoops: needed to be checked
+        const isExistResult = await NotesRepository.getById(n.afterId, [
+          "id",
+        ]);
+        if (!isExistResult.data) {
+          afterIdNoteNotExist = true;
+        }
       }
     }
 

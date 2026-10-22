@@ -5,6 +5,7 @@ import __createOne from "./__createOne.js";
 import __delete from "./__delete.js";
 import __deleteMany from "./__deleteMany.js";
 import __duplicate from "./__duplicate.js";
+import __duplicateMany from "./__duplicateMany.js";
 import __ensureNotInDb from "./__ensureNotInDb.js";
 import __expectToMatch from "./__expectToMatch.js";
 import __getByIdFromDb from "./__getByIdFromDb.js";
@@ -20,6 +21,7 @@ const NotesHelper = {
   delete: __delete,
   deleteMany: __deleteMany,
   duplicate: __duplicate,
+  duplicateMany: __duplicateMany,
   ensureNotInDb: __ensureNotInDb,
   expectToMatch: __expectToMatch,
   getByIdFromDb: __getByIdFromDb,

@@ -44,8 +44,21 @@
     <SelectionActions
       v-if="isSelectionActive"
       v-model:open="isSelectionActionsOpen"
-      :is-loading="isDeletingSelected"
+      :is-loading="isSelectionMutationPending"
     >
+      <UiButton
+        data-action-log="note.selection.duplicate"
+        :content-align="'left'"
+        :disabled="selectedIds.length === 0"
+        :icon="{ icon: 'copy' }"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="duplicateSelectedNotes"
+      >
+        {{ t("selection.duplicate") }}
+      </UiButton>
+
       <UiButton
         data-action-log="note.selection.delete.request"
         :content-align="'left'"
@@ -74,7 +87,7 @@
           count: pendingDeleteIds.length,
         })
       "
-      :is-loading="isDeletingSelected"
+      :is-loading="isSelectionMutationPending"
       :title="t('selection.delete_confirm_title')"
       @confirm="deleteSelectedNotes"
     />
@@ -272,14 +285,59 @@ const notes = computed<NoteBaseWithValues[]>(
 
 const isSelectionActionsOpen = shallowRef(false);
 const isDeleteSelectedDialogOpen = shallowRef(false);
-const isDeletingSelected = shallowRef(false);
+const isSelectionMutationPending = shallowRef(false);
 const pendingDeleteIds = shallowRef<NoteBase["id"][]>([]);
+
+/**
+ * Duplicate the selected notes atomically and refresh authoritative data.
+ *
+ * @description
+ * Success ends the selection session only when the same workspace remains
+ * active after its refresh. Failure keeps every selected id for retry.
+ */
+async function duplicateSelectedNotes() {
+  const workspaceId = activeWorkspace.value?.id;
+  if (
+    !workspaceId ||
+    selectedIds.value.length === 0 ||
+    isSelectionMutationPending.value
+  ) {
+    return;
+  }
+
+  const noteIds = [
+    ...selectedIds.value,
+  ];
+  isSelectionActionsOpen.value = false;
+  isSelectionMutationPending.value = true;
+  let isDuplicated = false;
+
+  await containerLoading.track(async () => {
+    const result = await notesStore.duplicateMany(workspaceId, noteIds);
+    if (!result.ok) {
+      return;
+    }
+
+    isDuplicated = true;
+    if (activeWorkspace.value?.id === workspaceId) {
+      await __refresh();
+    }
+  });
+
+  isSelectionMutationPending.value = false;
+
+  if (!(isDuplicated && activeWorkspace.value?.id === workspaceId)) {
+    return;
+  }
+
+  selectionStore.reset();
+}
 
 /**
  * Capture the selected ids and either request confirmation or delete directly.
  */
 function requestSelectedDeletion() {
-  if (selectedIds.value.length === 0 || isDeletingSelected.value) {
+  if (selectedIds.value.length === 0 || isSelectionMutationPending.value) {
     return;
   }
 
@@ -308,7 +366,7 @@ async function deleteSelectedNotes() {
   if (
     !workspaceId ||
     pendingDeleteIds.value.length === 0 ||
-    isDeletingSelected.value
+    isSelectionMutationPending.value
   ) {
     return;
   }
@@ -316,7 +374,7 @@ async function deleteSelectedNotes() {
   const noteIds = [
     ...pendingDeleteIds.value,
   ];
-  isDeletingSelected.value = true;
+  isSelectionMutationPending.value = true;
   let isDeleted = false;
 
   await containerLoading.track(async () => {
@@ -331,7 +389,7 @@ async function deleteSelectedNotes() {
     }
   });
 
-  isDeletingSelected.value = false;
+  isSelectionMutationPending.value = false;
 
   if (!isDeleted) {
     return;

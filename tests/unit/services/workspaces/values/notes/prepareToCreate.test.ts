@@ -141,6 +141,24 @@ describe("notes service prepareToCreate", () => {
     expect(result[0]?.afterId).toBe("after-id");
   });
 
+  it("uses provided existing ids without checking the database", async () => {
+    const result = await prepareToCreate(
+      [
+        __createBaseNote({
+          afterId: "after-id",
+        }),
+      ],
+      {
+        existingNoteIds: new Set([
+          "after-id",
+        ]),
+      },
+    );
+
+    expect(notesRepositoryMock.getById).not.toHaveBeenCalled();
+    expect(result[0]?.afterId).toBe("after-id");
+  });
+
   it("falls back to null for the first note and to the first created note id for subsequent notes when afterId doesn't exist", async () => {
     notesRepositoryMock.getById.mockResolvedValue({
       data: undefined,

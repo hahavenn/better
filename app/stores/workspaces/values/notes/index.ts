@@ -4,6 +4,7 @@ import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
 import type { NotesCopyResponse } from "~~/shared/apiResponses/workspaces/values/notes/copy.js";
 import type { NotesCreateResponse } from "~~/shared/apiResponses/workspaces/values/notes/create.js";
 import type { NotesDuplicateResponse } from "~~/shared/apiResponses/workspaces/values/notes/duplicate.js";
+import type { NotesDuplicateManyResponse } from "~~/shared/apiResponses/workspaces/values/notes/duplicateMany.js";
 import type { NotesMoveResponse } from "~~/shared/apiResponses/workspaces/values/notes/move.js";
 import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 import type {
@@ -11,6 +12,7 @@ import type {
   NoteDataToCreate,
   NoteDataToUpdate,
   NoteIdsToDelete,
+  NoteIdsToDuplicate,
 } from "~~/shared/types/workspaces/values/notes/index.ts";
 
 import { NOTES_ENDPOINTS } from "~~/shared/constants/workspaces/values/notes/endpoints.ts";
@@ -123,6 +125,30 @@ const useNotesStore = defineStore("notes", () => {
   }
 
   /**
+   * Duplicate selected notes in one atomic request.
+   *
+   * @param workspaceId - Id of the workspace the notes belong to
+   * @param noteIds - Unique ids of notes to duplicate
+   * @param options - Error reaction of the request (see `SafeFetchOnError`)
+   */
+  function duplicateMany(
+    workspaceId: WorkspaceBase["id"],
+    noteIds: NoteIdsToDuplicate,
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request<NotesDuplicateManyResponse>(
+      NOTES_ENDPOINTS.DUPLICATE_MANY(workspaceId),
+      {
+        body: noteIds,
+        method: "POST",
+      },
+      options,
+    );
+  }
+
+  /**
    * Move a note to another workspace.
    *
    * @param workspaceId - Source workspace id
@@ -201,6 +227,7 @@ const useNotesStore = defineStore("notes", () => {
     copy,
     create,
     duplicate,
+    duplicateMany,
     move,
     remove,
     removeMany,

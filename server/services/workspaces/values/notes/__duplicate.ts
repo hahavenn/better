@@ -4,12 +4,7 @@ import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import WorkspacesRepository from "~~/server/repositories/workspaces/index.js";
-import NotesRepository from "~~/server/repositories/workspaces/values/notes/index.js";
-
-import __getById from "./__getById.js";
-import __prepareToCreate from "./__prepareToCreate.js";
-import NotesValuesService from "./values/notesValues/index.js";
+import duplicateMany from "./__duplicateMany.js";
 
 /**
  * Duplicate note by id in the same workspace
@@ -42,82 +37,28 @@ export default async function (
       error: CustomErrorType;
     }
 > {
-  const originalResult = await __getById(noteId);
-  if (originalResult.error) {
-    return {
-      error: originalResult.error,
-    };
-  }
-
-  const original = originalResult.data;
-  if (!original) {
-    return {
-      error: CustomError.create({
-        code: CustomError.codes.FATAL,
-        message: "Fatal",
-      }),
-    };
-  }
-
-  const originalValuesResult = await NotesValuesService.getByNoteId(noteId);
-  if (originalValuesResult.error) {
-    return {
-      error: originalValuesResult.error,
-    };
-  }
-
-  // The copy takes the original's place in the `afterId` chain (goes right
-  // before it); the original is re-linked to follow the copy within the
-  // creation transaction below
-  const preparedToCreate = await __prepareToCreate([
-    {
-      afterId: original.afterId,
-      canBeComplete: original.canBeComplete,
-      createdAt: null,
-      name: original.name,
-      updatedAt: null,
-      values: originalValuesResult.data.map((v) => ({
-        complete: v.complete,
-        createdAt: null,
-        type: v.type,
-        updatedAt: null,
-        value: v.value,
-      })),
-      workspaceId: original.workspaceId,
-    },
+  const duplicateManyResult = await duplicateMany(workspaceId, [
+    noteId,
   ]);
+  if (duplicateManyResult.error) {
+    return {
+      error:
+        duplicateManyResult.error.code === CustomError.codes.NOT_FOUND
+          ? CustomError.create({
+              code: CustomError.codes.FATAL,
+              message: "Fatal",
+            })
+          : duplicateManyResult.error,
+    };
+  }
 
-  const duplicate = preparedToCreate[0];
+  const duplicate = duplicateManyResult.data[0];
   if (!duplicate) {
     return {
       error: CustomError.create({
         code: CustomError.codes.FATAL,
         message: "Fatal",
       }),
-    };
-  }
-
-  const operationUpdatedAt = duplicate.updatedAt;
-
-  const createResult = await NotesRepository.create(
-    preparedToCreate,
-    async (tx) => {
-      await NotesRepository.runSetAfterIdByIdTransaction(
-        tx,
-        original.id,
-        duplicate.id,
-        operationUpdatedAt,
-      );
-      await WorkspacesRepository.runTouchByIdTransaction(
-        tx,
-        workspaceId,
-        operationUpdatedAt,
-      );
-    },
-  );
-  if (createResult.error) {
-    return {
-      error: createResult.error,
     };
   }
 

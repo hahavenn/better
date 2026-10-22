@@ -3,6 +3,7 @@
     "list_title": "Notes",
     "progress": "{completed} of {total} values completed",
     "selection": {
+      "duplicate": "Duplicate selected",
       "delete": "Delete selected",
       "delete_confirm_description": "Delete selected notes ({count})? This action cannot be undone",
       "delete_confirm_title": "Delete selected notes"
@@ -12,6 +13,7 @@
     "list_title": "Заметки",
     "progress": "Выполнено значений: {completed} из {total}",
     "selection": {
+      "duplicate": "Дублировать выбранные",
       "delete": "Удалить выбранные",
       "delete_confirm_description": "Удалить выбранные заметки ({count})? Это действие нельзя отменить",
       "delete_confirm_title": "Удаление выбранных заметок"

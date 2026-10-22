@@ -28,7 +28,7 @@ A note with `canBeComplete: false` cannot be created with completed child values
 
 `afterId` identifies the note immediately preceding the current one. `null` identifies a head. `NotesHelper.sortByAfterId` reconstructs display order, while `NotesHelper.getAfterIdUpdates` finds links required to linearize a visible order.
 
-The client persists drag-and-drop or keyboard reordering as targeted note patches. Duplicating a note places the copy immediately before the original: the copy takes the original's previous `afterId`, and the original is relinked to the copy in the creation transaction.
+The client persists drag-and-drop or keyboard reordering as targeted note patches. Duplicating a note places the copy immediately before the original: the copy takes the original's display predecessor, and the original is relinked to the copy in the creation transaction. Bulk duplication resolves targets in source display order, creates all complete copies, relinks every affected original, and touches the workspace once in the same retryable transaction. This also preserves the copy-before-original contract when stored links contain several list heads.
 
 Cross-workspace copying creates a new head in the target Notes workspace and relinks its previous first note after the copy. Creating the note and values, relinking the target order, and touching the target workspace share one transaction. The source note and workspace are not changed.
 
@@ -38,7 +38,7 @@ Cross-workspace moving preserves the note and value IDs, content, completion sta
 
 `NoteToUpdateSchema` permits partial changes to `name`, `canBeComplete`, `afterId`, and `updatedAt`. It excludes `id`, `workspaceId`, and `createdAt`.
 
-Deleting a note also deletes its values. Creating, updating, deleting, and duplicating a note touches the parent workspace's `updatedAt`; moving touches both source and target workspaces.
+Deleting a note also deletes its values. Creating, updating, deleting, and duplicating one or more notes touches the parent workspace's `updatedAt`; an explicit duplicate-all operation on an empty workspace is a no-op and does not touch it. Moving touches both source and target workspaces.
 
 ## Endpoints
 
@@ -48,8 +48,11 @@ Deleting a note also deletes its values. Creating, updating, deleting, and dupli
 | Update | `PATCH /api/workspaces/:workspaceId/notes/:noteId` | `204 No Content`. |
 | Delete | `DELETE /api/workspaces/:workspaceId/notes/:noteId` | `204 No Content`. |
 | Duplicate | `POST /api/workspaces/:workspaceId/notes/:noteId/duplicate` | Created note with its values. |
+| Duplicate selected or all | `POST /api/workspaces/:workspaceId/notes/duplicate` with a non-empty unique ID array, or no body and `?duplicateAll=true` | Created notes with their values in source display order. |
 | Copy to another workspace | `POST /api/workspaces/:workspaceId/notes/:noteId/copy` with `{ targetWorkspaceId }` | Created note with its values. |
 | Move to another workspace | `POST /api/workspaces/:workspaceId/notes/:noteId/move` with `{ targetWorkspaceId }` | Moved note with its unchanged values. |
+
+Bulk duplication requires exactly one mode. Selected duplication rejects missing, invalid, empty, repeated, or cross-workspace IDs before creating anything; duplicate-all requires the exact explicit query and no body. The existing single-note endpoint delegates to the same service while retaining its single-object response.
 
 Copy and move guards validate IDs, require ownership of both workspaces, verify source-note membership, reject an identical source and target, and require the target to be a Notes workspace. The server reads authoritative source content rather than accepting it from the client. A copy receives fresh IDs and timestamps; a move preserves identity and creation timestamps. Both preserve the name, `canBeComplete`, values, and their completion states.
 

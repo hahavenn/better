@@ -3,6 +3,7 @@ import __create from "./__create.js";
 import __deleteById from "./__deleteById.js";
 import __deleteMany from "./__deleteMany.js";
 import __duplicate from "./__duplicate.js";
+import __duplicateMany from "./__duplicateMany.js";
 import __getById from "./__getById.js";
 import __move from "./__move.js";
 import __prepareToCreate from "./__prepareToCreate.js";
@@ -14,6 +15,7 @@ const NotesService = {
   deleteById: __deleteById,
   deleteMany: __deleteMany,
   duplicate: __duplicate,
+  duplicateMany: __duplicateMany,
   getById: __getById,
   move: __move,
   prepareToCreate: __prepareToCreate,

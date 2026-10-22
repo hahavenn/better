@@ -47,6 +47,14 @@ describe("notes store", () => {
       options,
     );
     await store.duplicate("workspace-id", "note-id", options);
+    await store.duplicateMany(
+      "workspace-id",
+      [
+        "first-note-id",
+        "second-note-id",
+      ],
+      options,
+    );
     await store.move("workspace-id", "note-id", "target-workspace-id", options);
     await store.remove("workspace-id", "note-id", options);
     await store.removeMany(
@@ -90,6 +98,17 @@ describe("notes store", () => {
       [
         NOTES_ENDPOINTS.DUPLICATE("workspace-id", "note-id"),
         {
+          method: "POST",
+        },
+        options,
+      ],
+      [
+        NOTES_ENDPOINTS.DUPLICATE_MANY("workspace-id"),
+        {
+          body: [
+            "first-note-id",
+            "second-note-id",
+          ],
           method: "POST",
         },
         options,

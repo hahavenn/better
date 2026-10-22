@@ -20,6 +20,7 @@ The Notes workspace helps you organize related checklists, reference lists, and 
 | Use a note as a checklist | Open the note's actions menu and enable **Checklist**. |
 | Show overall completion | Open **Workspace actions** and enable **Progress bar**. |
 | Reorder notes | On desktop, enable **Drag mode**, then drag a note handle or use <kbd>Alt</kbd> + arrow keys. |
+| Duplicate several notes | Open **Workspace actions**, choose **Select**, select the notes, then choose **Duplicate selected** from the selection indicator. |
 | Copy or move a note | Open the note's actions menu and select **Copy to…** or **Move to…**. |
 | Copy or move one value | Open the value's actions menu, select **Copy to…** or **Move to…**, then choose a workspace and note. |
 | Open this guide | Open **Workspace actions** and select **Documentation**. |
@@ -44,6 +45,12 @@ Values use the same actions with a two-step destination picker. Choose a workspa
 Creating a target for a move happens in two safe steps. The application creates an empty workspace first and then moves the note. If the second step fails, the notification explains that the new workspace is empty and the original note remains in its source workspace; return there and retry the move to the workspace that was just created.
 
 Select an item's text to edit it. Its actions menu also supports editing, duplication, and deletion.
+
+## Select and duplicate several notes
+
+Open **Workspace actions** and choose **Select** to show a checkbox on every note. Select individual cards, or use **Select all** in the workspace menu. Open the selection indicator and choose **Duplicate selected**. Each complete copy, including all of its items and completion states, appears immediately before its original. The originals remain unchanged, and selection mode ends after the refreshed list is visible.
+
+Duplicating selected notes does not require confirmation because the originals remain available. If the request fails, the current selection stays active so you can retry. Even when every note is selected, the interface sends the explicit selection rather than invoking the separately protected API operation for all notes.
 
 <img :src="completedNoteDesktopImage" alt="A Notes workspace with one checklist containing two items and a visible progress bar">
 
