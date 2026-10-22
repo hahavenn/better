@@ -13,6 +13,8 @@ export default defineNuxtConfig({
     "~/assets/main.css",
   ],
 
+  debug: false,
+
   devServer: {
     host: process.env["HOST"],
     port: Number.parseInt(process.env["PORT"] ?? "3000", 10),
