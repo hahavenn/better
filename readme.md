@@ -4,7 +4,14 @@ Better is a work-in-progress full-stack application built with Nuxt, Vue, Nitro,
 
 ## Development
 
-Install [Node.js](https://nodejs.org/en/download), npm, and PostgreSQL 16 or newer before starting. The project does not currently provide a development Docker image.
+Install [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/en/download), npm, and PostgreSQL 16 or newer before starting. PostgreSQL server binaries, including `pg_config`, must be available in `PATH`. The project does not currently provide a development Docker image.
+
+### Clone the repository
+
+```sh
+git clone https://github.com/hahavenn/better.git
+cd better
+```
 
 ### Install dependencies
 
@@ -20,13 +27,23 @@ To override a value for one launch without changing `.env.example`, pass it thro
 
 ### Start the development database
 
+In the first terminal, run:
+
 ```sh
 npm run db:dev
 ```
 
-This creates or starts the project-local PostgreSQL cluster, creates `better_dev` when needed, applies committed Drizzle migrations, and exits. PostgreSQL server binaries, including `pg_config`, must be installed locally.
+This creates and starts the project-local PostgreSQL cluster, creates `better_dev` when needed, and applies all committed Drizzle migrations. Keep this process running while developing; press `Ctrl+C` to stop PostgreSQL.
+
+No separate migration command is needed during the initial setup. After pulling new committed migrations while the development database is already running, apply them with:
+
+```sh
+npm run db:migrate:dev
+```
 
 ### Start the application
+
+In a second terminal, run:
 
 ```sh
 npm run dev
