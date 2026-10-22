@@ -55,9 +55,22 @@
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
-          @click="openSelectedCopy"
+          @click="openSelectedTransfer('copy')"
         >
           {{ t("selection.copy_to") }}
+        </UiButton>
+
+        <UiButton
+          data-action-log="note.selection.move.open"
+          :content-align="'left'"
+          :disabled="selectedIds.length === 0"
+          :icon="{ icon: 'move_item' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="openSelectedTransfer('move')"
+        >
+          {{ t("selection.move_to") }}
         </UiButton>
 
         <UiButton
@@ -92,8 +105,8 @@
 
       <template v-else>
         <UiButton
-          data-action-log="note.selection.copy.back"
           :content-align="'left'"
+          :data-action-log="`note.selection.${selectionActionsView}.back`"
           :disabled="isSelectionMutationPending"
           :icon="{ icon: 'arrow_back' }"
           :no-background="true"
@@ -105,35 +118,35 @@
         </UiButton>
 
         <strong class="dropdown_heading">
-          {{ t("selection.copy_to_workspace_heading") }}
+          {{ t(`selection.${selectionActionsView}_to_workspace_heading`) }}
         </strong>
 
         <UiDivider :thickness="'--s-1'" />
 
         <UiButton
-          data-action-log="note.selection.copy.createWorkspace"
           :content-align="'left'"
+          :data-action-log="`note.selection.${selectionActionsView}.createWorkspace`"
           :disabled="isSelectionMutationPending"
           :icon="{ icon: 'add' }"
           :is-loading="isNavigatingToCreate"
           :no-background="true"
           :size="'--s-13'"
-          @click="copySelectedToNewWorkspace"
+          @click="transferSelectedToNewWorkspace"
         >
           {{ t("selection.create_workspace") }}
         </UiButton>
 
         <UiButton
-          data-action-log="note.selection.copy.toWorkspace"
           v-for="workspace in copyTargets"
           :key="workspace.id"
           :content-align="'left'"
+          :data-action-log="`note.selection.${selectionActionsView}.toWorkspace`"
           :disabled="isSelectionMutationPending"
           :is-loading="selectedCopyTargetId === workspace.id"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
-          @click="copySelectedToWorkspace(workspace.id)"
+          @click="transferSelectedToWorkspace(workspace.id)"
         >
           {{ workspace.name ?? t("selection.untitled_workspace") }}
         </UiButton>
@@ -362,7 +375,7 @@ const isSelectionActionsOpen = shallowRef(false);
 const isDeleteSelectedDialogOpen = shallowRef(false);
 const isSelectionMutationPending = shallowRef(false);
 const pendingDeleteIds = shallowRef<NoteBase["id"][]>([]);
-const selectionActionsView = shallowRef<"actions" | "copy">("actions");
+const selectionActionsView = shallowRef<"actions" | "copy" | "move">("actions");
 const pendingCopyNotes = shallowRef<NoteBaseWithValues[]>([]);
 const pendingCopySourceWorkspaceId = shallowRef<WorkspaceBase["id"] | null>(
   null,
@@ -398,7 +411,7 @@ watch(isSelectionActive, (isActive) => {
 /**
  * Capture selected notes in source display order and open the destination view.
  */
-function openSelectedCopy() {
+function openSelectedTransfer(operation: "copy" | "move") {
   const workspaceId = activeWorkspace.value?.id;
   if (
     !workspaceId ||
@@ -418,7 +431,7 @@ function openSelectedCopy() {
 
   pendingCopyNotes.value = selectedNotes;
   pendingCopySourceWorkspaceId.value = workspaceId;
-  selectionActionsView.value = "copy";
+  selectionActionsView.value = operation;
 }
 
 /**
@@ -426,12 +439,16 @@ function openSelectedCopy() {
  *
  * @param targetWorkspaceId - Destination workspace id
  */
-async function copySelectedToWorkspace(targetWorkspaceId: WorkspaceBase["id"]) {
+async function transferSelectedToWorkspace(
+  targetWorkspaceId: WorkspaceBase["id"],
+) {
   const sourceWorkspaceId = pendingCopySourceWorkspaceId.value;
   const noteIds = pendingCopyNotes.value.map((note) => note.id);
+  const operation = selectionActionsView.value;
   if (
     !sourceWorkspaceId ||
     noteIds.length === 0 ||
+    operation === "actions" ||
     isSelectionMutationPending.value
   ) {
     return;
@@ -439,20 +456,23 @@ async function copySelectedToWorkspace(targetWorkspaceId: WorkspaceBase["id"]) {
 
   selectedCopyTargetId.value = targetWorkspaceId;
   isSelectionMutationPending.value = true;
-  const result = await notesStore.copyMany(
-    sourceWorkspaceId,
-    noteIds,
-    targetWorkspaceId,
-  );
-  isSelectionMutationPending.value = false;
+  const result = await notesStore[
+    operation === "copy" ? "copyMany" : "moveMany"
+  ](sourceWorkspaceId, noteIds, targetWorkspaceId);
   selectedCopyTargetId.value = null;
 
   if (!result.ok) {
+    isSelectionMutationPending.value = false;
     return;
   }
 
+  if (operation === "move" && activeWorkspace.value?.id === sourceWorkspaceId) {
+    await __refresh();
+  }
+  isSelectionMutationPending.value = false;
+
   toast.show({
-    description: t("selection.copy_success"),
+    description: t(`selection.${operation}_success`),
     type: "success",
   });
   isSelectionActionsOpen.value = false;
@@ -466,10 +486,12 @@ async function copySelectedToWorkspace(targetWorkspaceId: WorkspaceBase["id"]) {
 /**
  * Store the captured notes as a creation preset and open workspace creation.
  */
-async function copySelectedToNewWorkspace() {
+async function transferSelectedToNewWorkspace() {
+  const operation = selectionActionsView.value;
   if (
     pendingCopyNotes.value.length === 0 ||
     !pendingCopySourceWorkspaceId.value ||
+    operation === "actions" ||
     isSelectionMutationPending.value
   ) {
     return;
@@ -477,7 +499,18 @@ async function copySelectedToNewWorkspace() {
 
   isNavigatingToCreate.value = true;
   isSelectionMutationPending.value = true;
-  creationStore.setPreset(toCreationPreset(pendingCopyNotes.value));
+  if (operation === "copy") {
+    creationStore.setPreset(toCreationPreset(pendingCopyNotes.value));
+  } else {
+    creationStore.setPostAction({
+      data: {
+        action: "moveNotes",
+        noteIds: pendingCopyNotes.value.map((note) => note.id),
+        sourceWorkspaceId: pendingCopySourceWorkspaceId.value,
+      },
+      type: WORKSPACE_TYPES.NOTES,
+    });
+  }
 
   const navigationResult = await navigateTo({
     path: localePath(PATHS.CREATE),

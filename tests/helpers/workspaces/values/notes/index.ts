@@ -12,6 +12,7 @@ import __expectToMatch from "./__expectToMatch.js";
 import __getByIdFromDb from "./__getByIdFromDb.js";
 import __getByWorkspaceId from "./__getByWorkspaceId.js";
 import __move from "./__move.js";
+import __moveMany from "./__moveMany.js";
 import __patch from "./__patch.js";
 
 const NotesHelper = {
@@ -29,6 +30,7 @@ const NotesHelper = {
   getByIdFromDb: __getByIdFromDb,
   getByWorkspaceId: __getByWorkspaceId,
   move: __move,
+  moveMany: __moveMany,
   patch: __patch,
 };
 export default NotesHelper;

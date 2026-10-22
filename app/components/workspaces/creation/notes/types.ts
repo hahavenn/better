@@ -9,6 +9,11 @@ export type NotesCreationPostAction =
       sourceWorkspaceId: WorkspaceBase["id"];
     }
   | {
+      action: "moveNotes";
+      noteIds: NoteBase["id"][];
+      sourceWorkspaceId: WorkspaceBase["id"];
+    }
+  | {
       action: "moveNoteValue";
       noteId: NoteBase["id"];
       noteValueId: NoteValueBase["id"];

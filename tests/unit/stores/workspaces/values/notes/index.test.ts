@@ -65,6 +65,15 @@ describe("notes store", () => {
       options,
     );
     await store.move("workspace-id", "note-id", "target-workspace-id", options);
+    await store.moveMany(
+      "workspace-id",
+      [
+        "first-note-id",
+        "second-note-id",
+      ],
+      "target-workspace-id",
+      options,
+    );
     await store.remove("workspace-id", "note-id", options);
     await store.removeMany(
       "workspace-id",
@@ -140,6 +149,20 @@ describe("notes store", () => {
         NOTES_ENDPOINTS.MOVE("workspace-id", "note-id"),
         {
           body: {
+            targetWorkspaceId: "target-workspace-id",
+          },
+          method: "POST",
+        },
+        options,
+      ],
+      [
+        NOTES_ENDPOINTS.MOVE_MANY("workspace-id"),
+        {
+          body: {
+            noteIds: [
+              "first-note-id",
+              "second-note-id",
+            ],
             targetWorkspaceId: "target-workspace-id",
           },
           method: "POST",

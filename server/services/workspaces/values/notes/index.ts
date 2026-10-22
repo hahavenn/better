@@ -7,6 +7,7 @@ import __duplicate from "./__duplicate.js";
 import __duplicateMany from "./__duplicateMany.js";
 import __getById from "./__getById.js";
 import __move from "./__move.js";
+import __moveMany from "./__moveMany.js";
 import __prepareToCreate from "./__prepareToCreate.js";
 import __updateById from "./__updateById.js";
 
@@ -20,6 +21,7 @@ const NotesService = {
   duplicateMany: __duplicateMany,
   getById: __getById,
   move: __move,
+  moveMany: __moveMany,
   prepareToCreate: __prepareToCreate,
   updateById: __updateById,
 };

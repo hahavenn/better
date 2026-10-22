@@ -9,11 +9,11 @@ import {
   loggerMock,
 } from "~~/tests/helpers/repositories/__mockImports.js";
 
-import moveNote from "~~/server/repositories/workspaces/values/notes/__move.js";
+import moveMany from "~~/server/repositories/workspaces/values/notes/__moveMany.js";
 
 const selectMock = vi.fn();
 
-describe("notes repository move", () => {
+describe("notes repository moveMany", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
@@ -29,15 +29,20 @@ describe("notes repository move", () => {
     selectMock.mockImplementation(() => ({
       from: () => ({
         where: () => ({
-          for: () => Promise.reject(error),
+          orderBy: () => ({
+            for: () => Promise.reject(error),
+          }),
         }),
       }),
     }));
   }
 
   function move() {
-    return moveNote(
-      "note-id",
+    return moveMany(
+      "source-workspace-id",
+      [
+        "note-id",
+      ],
       "target-workspace-id",
       "2026-10-20T00:00:00.000Z",
       vi.fn(),

@@ -32,7 +32,7 @@ The client persists drag-and-drop or keyboard reordering as targeted note patche
 
 Cross-workspace copying creates one source-ordered block at the head of the target Notes workspace and relinks its previous first note after the last copy. Creating every note and value, relinking the target order, and touching the target workspace share one transaction. The source notes and workspace are not changed. The single-note operation delegates to this bulk service while retaining its single-object response.
 
-Cross-workspace moving preserves the note and value IDs, content, completion state, and creation timestamps. The moved note becomes the target head, the source follower takes the moved note's previous `afterId`, and each previous target head follows the moved note. These link changes, the note's `workspaceId`, and both workspace timestamps share one transaction and operation timestamp. The moved note and every note whose ordering link changed receive that timestamp; child values remain unchanged.
+Cross-workspace moving preserves note and value IDs, content, completion state, and creation timestamps. Moving one, selected, or all notes resolves the moved block in source display order, repairs the surviving source chain, and places the block at the target head before its previous content. These link changes, every moved note's `workspaceId`, and both workspace timestamps share one transaction and operation timestamp. Moved notes and every note whose ordering link changed receive that timestamp; child values remain unchanged. The single-note operation delegates to the bulk service while retaining its object response.
 
 ## Update and deletion
 
@@ -52,10 +52,13 @@ Deleting a note also deletes its values. Creating, updating, deleting, and dupli
 | Copy to another workspace | `POST /api/workspaces/:workspaceId/notes/:noteId/copy` with `{ targetWorkspaceId }` | Created note with its values. |
 | Copy selected or all to another workspace | `POST /api/workspaces/:workspaceId/notes/copy` with `{ noteIds, targetWorkspaceId }`, or `{ targetWorkspaceId }` and `?copyAll=true` | Created notes with their values in source display order. |
 | Move to another workspace | `POST /api/workspaces/:workspaceId/notes/:noteId/move` with `{ targetWorkspaceId }` | Moved note with its unchanged values. |
+| Move selected or all to another workspace | `POST /api/workspaces/:workspaceId/notes/move` with `{ noteIds, targetWorkspaceId }`, or `{ targetWorkspaceId }` and `?moveAll=true` | Moved notes with their values in source display order. |
 
 Bulk duplication requires exactly one mode. Selected duplication rejects missing, invalid, empty, repeated, or cross-workspace IDs before creating anything; duplicate-all requires the exact explicit query and no body. The existing single-note endpoint delegates to the same service while retaining its single-object response.
 
 Bulk copy requires exactly one mode. Selected copy uses a strict body with a non-empty unique `noteIds` array and `targetWorkspaceId`, while copy-all requires the strict target-only body and exact `copyAll=true` query. Invalid, repeated, or cross-workspace selected IDs reject the complete operation before a write; copy-all on an empty source returns an empty array without touching the target.
+
+Bulk movement follows the same strict selected/all mode split with `moveAll=true`. Invalid membership rejects the operation before any write, while move-all on an empty source returns an empty array without touching either workspace.
 
 Copy and move guards validate IDs, require ownership of both workspaces, reject an identical source and target, and require the target to be a Notes workspace. Single move and copy also verify source-note membership; bulk copy verifies the complete selected set inside its service. The server reads authoritative source content rather than accepting it from the client. A copy receives fresh IDs and timestamps; a move preserves identity and creation timestamps. Both preserve the name, `canBeComplete`, values, and their completion states.
 

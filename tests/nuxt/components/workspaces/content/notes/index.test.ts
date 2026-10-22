@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
   copyMany: vi.fn(),
   create: vi.fn(),
   duplicateMany: vi.fn(),
+  moveMany: vi.fn(),
   fetchFull: vi.fn(),
   fullWorkspace: {
     value: {
@@ -97,6 +98,7 @@ vi.mock("~/stores/workspaces/values/notes/index.ts", () => ({
     copyMany: mocks.copyMany,
     create: mocks.create,
     duplicateMany: mocks.duplicateMany,
+    moveMany: mocks.moveMany,
     removeMany: mocks.removeMany,
     update: mocks.update,
   }),
@@ -191,6 +193,10 @@ describe("NotesContent", () => {
       ok: true,
     });
     mocks.duplicateMany.mockResolvedValue({
+      data: [],
+      ok: true,
+    });
+    mocks.moveMany.mockResolvedValue({
       data: [],
       ok: true,
     });
@@ -724,5 +730,78 @@ describe("NotesContent", () => {
     expect(uiStore.expansionRequest).toBeNull();
     expect(uiStore.isNoteAdding).toBe(false);
     expect(uiStore.isNoteDragging).toBe(false);
+  });
+
+  it("moves the captured selection to an existing workspace", async () => {
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.move.open"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.move.toWorkspace"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(mocks.moveMany).toHaveBeenCalledWith(
+      "workspace-id",
+      [
+        "first-note",
+      ],
+      "target-workspace-id",
+    );
+    expect(mocks.fetchFull).toHaveBeenCalledTimes(2);
+    expect(selectionStore.isActive).toBe(false);
+  });
+
+  it("stores selected move intent before workspace creation", async () => {
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.move.open"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.move.createWorkspace"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(useWorkspaceCreationStore().postAction).toEqual({
+      data: {
+        action: "moveNotes",
+        noteIds: [
+          "first-note",
+        ],
+        sourceWorkspaceId: "workspace-id",
+      },
+      type: "notes",
+    });
   });
 });

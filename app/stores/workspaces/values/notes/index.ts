@@ -7,11 +7,13 @@ import type { NotesCreateResponse } from "~~/shared/apiResponses/workspaces/valu
 import type { NotesDuplicateResponse } from "~~/shared/apiResponses/workspaces/values/notes/duplicate.js";
 import type { NotesDuplicateManyResponse } from "~~/shared/apiResponses/workspaces/values/notes/duplicateMany.js";
 import type { NotesMoveResponse } from "~~/shared/apiResponses/workspaces/values/notes/move.js";
+import type { NotesMoveManyResponse } from "~~/shared/apiResponses/workspaces/values/notes/moveMany.js";
 import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 import type {
   NoteBase,
   NoteDataToCopyMany,
   NoteDataToCreate,
+  NoteDataToMoveMany,
   NoteDataToUpdate,
   NoteIdsToDelete,
   NoteIdsToDuplicate,
@@ -208,6 +210,35 @@ const useNotesStore = defineStore("notes", () => {
   }
 
   /**
+   * Move selected notes to another workspace in one atomic request.
+   *
+   * @param workspaceId - Source workspace id
+   * @param noteIds - Unique ids of notes to move
+   * @param targetWorkspaceId - Target workspace id
+   * @param options - Error reaction of the request
+   */
+  function moveMany(
+    workspaceId: WorkspaceBase["id"],
+    noteIds: NoteDataToMoveMany["noteIds"],
+    targetWorkspaceId: WorkspaceBase["id"],
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request<NotesMoveManyResponse>(
+      NOTES_ENDPOINTS.MOVE_MANY(workspaceId),
+      {
+        body: {
+          noteIds,
+          targetWorkspaceId,
+        },
+        method: "POST",
+      },
+      options,
+    );
+  }
+
+  /**
    * Delete note by id with all related note's data
    *
    * @param workspaceId - id of the workspace the note belongs to
@@ -261,6 +292,7 @@ const useNotesStore = defineStore("notes", () => {
     duplicate,
     duplicateMany,
     move,
+    moveMany,
     remove,
     removeMany,
     update,

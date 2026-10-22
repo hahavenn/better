@@ -4,10 +4,7 @@ import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import WorkspacesRepository from "~~/server/repositories/workspaces/index.js";
-import NotesRepository from "~~/server/repositories/workspaces/values/notes/index.js";
-
-import NotesValuesService from "./values/notesValues/index.js";
+import moveMany from "./__moveMany.js";
 
 /**
  * Move a note with its values to another workspace.
@@ -35,30 +32,12 @@ export default async function (
       error: CustomErrorType;
     }
 > {
-  const valuesResult = await NotesValuesService.getByNoteId(noteId);
-  if (valuesResult.error) {
-    return {
-      error: valuesResult.error,
-    };
-  }
-
-  const updatedAt = new Date().toISOString();
-  const moveResult = await NotesRepository.move(
-    noteId,
+  const moveResult = await moveMany(
+    sourceWorkspaceId,
+    [
+      noteId,
+    ],
     targetWorkspaceId,
-    updatedAt,
-    async (tx) => {
-      await WorkspacesRepository.runTouchByIdTransaction(
-        tx,
-        sourceWorkspaceId,
-        updatedAt,
-      );
-      await WorkspacesRepository.runTouchByIdTransaction(
-        tx,
-        targetWorkspaceId,
-        updatedAt,
-      );
-    },
   );
   if (moveResult.error) {
     return {
@@ -66,7 +45,8 @@ export default async function (
     };
   }
 
-  if (!moveResult.data) {
+  const moved = moveResult.data[0];
+  if (!moved) {
     return {
       error: CustomError.create({
         code: CustomError.codes.FATAL,
@@ -77,8 +57,7 @@ export default async function (
 
   return {
     data: {
-      ...moveResult.data,
-      values: valuesResult.data,
+      ...moved,
     },
   };
 }

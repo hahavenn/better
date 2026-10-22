@@ -28,6 +28,10 @@ export const NOTES_ENDPOINTS = {
     `${notesApiPrefix}/${workspaceId}/notes/duplicate`,
   MOVE: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
     `${notesApiPrefix}/${workspaceId}/notes/${noteId}/move`,
+  MOVE_ALL: (workspaceId: WorkspaceBase["id"]) =>
+    `${notesApiPrefix}/${workspaceId}/notes/move?moveAll=true`,
+  MOVE_MANY: (workspaceId: WorkspaceBase["id"]) =>
+    `${notesApiPrefix}/${workspaceId}/notes/move`,
   PATCH: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
     `${notesApiPrefix}/${workspaceId}/notes/${noteId}`,
 } as const;

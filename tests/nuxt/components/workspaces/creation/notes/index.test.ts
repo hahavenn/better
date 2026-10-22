@@ -4,11 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import WorkspaceNotesCreationPostAction from "~/components/workspaces/creation/notes/index.vue";
 
-const { moveMock, moveValueMock, showToastMock } = vi.hoisted(() => ({
-  moveMock: vi.fn(),
-  moveValueMock: vi.fn(),
-  showToastMock: vi.fn(),
-}));
+const { moveManyMock, moveMock, moveValueMock, showToastMock } = vi.hoisted(
+  () => ({
+    moveManyMock: vi.fn(),
+    moveMock: vi.fn(),
+    moveValueMock: vi.fn(),
+    showToastMock: vi.fn(),
+  }),
+);
 vi.mock("~/stores/workspaces/values/notes/values/notesValues.js", () => ({
   default: () => ({
     move: moveValueMock,
@@ -18,6 +21,7 @@ vi.mock("~/stores/workspaces/values/notes/values/notesValues.js", () => ({
 vi.mock("~/stores/workspaces/values/notes/index.js", () => ({
   default: () => ({
     move: moveMock,
+    moveMany: moveManyMock,
   }),
 }));
 vi.mock("~/composables/useToast.js", () => ({
@@ -36,6 +40,10 @@ describe("WorkspaceNotesCreationPostAction", () => {
   beforeEach(() => {
     moveMock.mockReset().mockResolvedValue({
       data: {},
+      ok: true,
+    });
+    moveManyMock.mockReset().mockResolvedValue({
+      data: [],
       ok: true,
     });
     moveValueMock.mockReset().mockResolvedValue({
@@ -172,6 +180,44 @@ describe("WorkspaceNotesCreationPostAction", () => {
 
     expect(moveMock).not.toHaveBeenCalled();
     expect(showToastMock).not.toHaveBeenCalled();
+    expect(wrapper.emitted("completed")).toEqual([
+      [
+        false,
+      ],
+    ]);
+  });
+
+  it("moves several notes and reports completion", async () => {
+    const wrapper = await mountSuspended(WorkspaceNotesCreationPostAction, {
+      props: {
+        data: {
+          action: "moveNotes",
+          noteIds: [
+            "first-note-id",
+            "second-note-id",
+          ],
+          sourceWorkspaceId: "source-id",
+        },
+        workspaceId: "target-id",
+      },
+    });
+    await flushPromises();
+
+    expect(moveManyMock).toHaveBeenCalledWith(
+      "source-id",
+      [
+        "first-note-id",
+        "second-note-id",
+      ],
+      "target-id",
+      {
+        onError: "silent",
+      },
+    );
+    expect(showToastMock).toHaveBeenCalledWith({
+      description: "Notes moved",
+      type: "success",
+    });
     expect(wrapper.emitted("completed")).toEqual([
       [
         false,
