@@ -84,9 +84,23 @@ export default defineEventHandler({
 
     const noteDeleteResult = await NotesService.deleteById(noteId, workspaceId);
     if (noteDeleteResult.error) {
+      let status = 500;
+      switch (noteDeleteResult.error.code) {
+        case CustomError.codes.NOT_FOUND: {
+          status = 404;
+          break;
+        }
+        case CustomError.codes.RETRY: {
+          status = 503;
+          break;
+        }
+        default: {
+          break;
+        }
+      }
+
       throw createError({
-        status:
-          noteDeleteResult.error.code === CustomError.codes.RETRY ? 503 : 500,
+        status,
         statusText: noteDeleteResult.error.message,
       });
     }

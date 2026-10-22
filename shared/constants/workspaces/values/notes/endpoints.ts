@@ -12,6 +12,10 @@ export const NOTES_ENDPOINTS = {
     `${notesApiPrefix}/${workspaceId}/notes`,
   DELETE: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
     `${notesApiPrefix}/${workspaceId}/notes/${noteId}`,
+  DELETE_ALL: (workspaceId: WorkspaceBase["id"]) =>
+    `${notesApiPrefix}/${workspaceId}/notes?deleteAll=true`,
+  DELETE_MANY: (workspaceId: WorkspaceBase["id"]) =>
+    `${notesApiPrefix}/${workspaceId}/notes`,
   DUPLICATE: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
     `${notesApiPrefix}/${workspaceId}/notes/${noteId}/duplicate`,
   MOVE: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>

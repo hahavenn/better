@@ -4,7 +4,6 @@ import { nextTick, type ShallowRef } from "vue";
 
 import useSelectionStore from "~/stores/selection/index.js";
 
-import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import HomePage from "~/pages/index.vue";
 
 const mocks = vi.hoisted(() => ({
@@ -140,32 +139,6 @@ describe("home page", () => {
 
     expect(wrapper.find("active-workspace-stub").exists()).toBe(true);
     expect(wrapper.find("empty-workspace-stub").exists()).toBe(false);
-  });
-
-  it("renders one selection indicator from activation through reset", async () => {
-    const selectionStore = useSelectionStore();
-    selectionStore.activate();
-    const wrapper = await mountSuspended(HomePage, {
-      global: GLOBAL,
-    });
-
-    expect(wrapper.findAllComponents(SelectionActions)).toHaveLength(1);
-    expect(document.body.textContent).toContain("Selected — 0");
-
-    selectionStore.select("first-note-id");
-    selectionStore.select("second-note-id");
-    await nextTick();
-
-    expect(document.body.textContent).toContain("Selected — 2");
-
-    document.body
-      .querySelector<HTMLButtonElement>('[data-action-log="selection.reset"]')
-      ?.click();
-    await nextTick();
-
-    expect(selectionStore.isActive).toBe(false);
-    expect(selectionStore.selectedIds).toEqual([]);
-    expect(wrapper.findComponent(SelectionActions).exists()).toBe(false);
   });
 
   it("clears selection when the active workspace changes", async () => {

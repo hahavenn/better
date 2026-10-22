@@ -17,6 +17,25 @@
   </UiButton>
 
   <UiButton
+    :content-align="'left'"
+    :data-action-log="
+      areAllNotesSelected
+        ? 'note.selection.clearAll'
+        : 'note.selection.selectAll'
+    "
+    :disabled="notes.length === 0"
+    :icon="{
+      icon: areAllNotesSelected ? 'close' : 'check_circle',
+    }"
+    :no-background="true"
+    :no-border="true"
+    :size="'--s-13'"
+    @click="toggleAllNotes"
+  >
+    {{ areAllNotesSelected ? t("clear_selection") : t("select_all") }}
+  </UiButton>
+
+  <UiButton
     data-action-log="note.collapseAll"
     :content-align="'left'"
     :icon="{ icon: 'collapse' }"
@@ -126,7 +145,8 @@ const selectionStore = useSelectionStore();
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
 const { isDesktop } = useBreakpoints();
-const { isActive: isSelectionActive } = storeToRefs(selectionStore);
+const { isActive: isSelectionActive, selectedIds } =
+  storeToRefs(selectionStore);
 const notesUiStore = useNotesUiStore();
 
 const emit = defineEmits<{
@@ -138,6 +158,41 @@ const emit = defineEmits<{
  */
 function startSelection() {
   selectionStore.activate();
+  emit("close");
+}
+
+/**
+ * Full active workspace (notes with their values and settings), `null`
+ * while it is not loaded yet
+ */
+const notesFullWorkspace = useNotesFullWorkspace();
+
+const notes = computed(() => notesFullWorkspace.value?.values ?? []);
+
+const areAllNotesSelected = computed(
+  () =>
+    isSelectionActive.value &&
+    notes.value.length > 0 &&
+    notes.value.every((note) => selectedIds.value.includes(note.id)),
+);
+
+/**
+ * Select every current note, or clear the selection and end selection mode.
+ */
+function toggleAllNotes() {
+  if (notes.value.length === 0) {
+    return;
+  }
+
+  if (areAllNotesSelected.value) {
+    selectionStore.reset();
+  } else {
+    if (!isSelectionActive.value) {
+      selectionStore.activate();
+    }
+    selectionStore.selectAll(notes.value.map((note) => note.id));
+  }
+
   emit("close");
 }
 
@@ -161,12 +216,6 @@ function setAllExpanded(expanded: boolean) {
  * reset on workspace change
  */
 const { isNoteDragging } = storeToRefs(notesUiStore);
-
-/**
- * Full active workspace (notes with their values and settings), `null`
- * while it is not loaded yet
- */
-const notesFullWorkspace = useNotesFullWorkspace();
 
 /**
  * Notes workspace progress bar setting

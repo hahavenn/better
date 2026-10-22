@@ -27,8 +27,6 @@
 
         <EmptyWorkspace v-else />
       </UiContainer>
-
-      <SelectionActions v-if="isSelectionActive" />
     </ClientOnly>
   </div>
 </template>
@@ -54,7 +52,6 @@ import useWorkspacesStore from "~/stores/workspaces";
 import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 
-import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import ActiveWorkspace from "~/components/workspaces/ActiveWorkspace.vue";
 import EmptyWorkspace from "~/components/workspaces/EmptyWorkspace.vue";
 import WorkspacesTabList from "~/components/workspaces/WorkspacesTabList.vue";
@@ -62,7 +59,6 @@ import WorkspacesTabList from "~/components/workspaces/WorkspacesTabList.vue";
 const workspacesStore = useWorkspacesStore();
 const { workspaces } = storeToRefs(workspacesStore);
 const selectionStore = useSelectionStore();
-const { isActive: isSelectionActive } = storeToRefs(selectionStore);
 const activeWorkspace = useActiveWorkspace();
 const { isMobile } = useBreakpoints();
 const { user } = useUserSession();

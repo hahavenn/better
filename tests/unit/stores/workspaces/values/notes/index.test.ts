@@ -49,6 +49,14 @@ describe("notes store", () => {
     await store.duplicate("workspace-id", "note-id", options);
     await store.move("workspace-id", "note-id", "target-workspace-id", options);
     await store.remove("workspace-id", "note-id", options);
+    await store.removeMany(
+      "workspace-id",
+      [
+        "first-note-id",
+        "second-note-id",
+      ],
+      options,
+    );
 
     expect(requestMock.mock.calls).toEqual([
       [
@@ -99,6 +107,17 @@ describe("notes store", () => {
       [
         NOTES_ENDPOINTS.DELETE("workspace-id", "note-id"),
         {
+          method: "DELETE",
+        },
+        options,
+      ],
+      [
+        NOTES_ENDPOINTS.DELETE_MANY("workspace-id"),
+        {
+          body: [
+            "first-note-id",
+            "second-note-id",
+          ],
           method: "DELETE",
         },
         options,

@@ -3,10 +3,13 @@ import type z from "zod";
 import type NoteBaseSchema from "~~/shared/schemas/workspaces/values/notes/_.js";
 import type NoteBaseWithValuesSchema from "~~/shared/schemas/workspaces/values/notes/_withValues.js";
 import type NoteToCreateSchema from "~~/shared/schemas/workspaces/values/notes/toCreate.js";
+import type NoteIdsToDeleteSchema from "~~/shared/schemas/workspaces/values/notes/toDelete.js";
 import type NoteToTargetWorkspaceSchema from "~~/shared/schemas/workspaces/values/notes/toTargetWorkspace.js";
 import type NoteToUpdateSchema from "~~/shared/schemas/workspaces/values/notes/toUpdate.js";
 
 export type NoteDataToCreate = z.output<typeof NoteToCreateSchema>;
+
+export type NoteIdsToDelete = z.output<typeof NoteIdsToDeleteSchema>;
 
 export type NoteBase = z.output<typeof NoteBaseSchema>;
 

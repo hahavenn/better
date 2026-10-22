@@ -48,6 +48,17 @@ const useSelectionStore = defineStore("selection", () => {
   }
 
   /**
+   * Replace the selection with every unique id from the active list.
+   *
+   * @param ids - Entity ids to select
+   */
+  function selectAll(ids: readonly string[]) {
+    selectedIds.value = [
+      ...new Set(ids),
+    ];
+  }
+
+  /**
    * Set or invert one entity's selection state.
    *
    * @param id - Entity id to update
@@ -93,6 +104,7 @@ const useSelectionStore = defineStore("selection", () => {
     reconcile,
     reset,
     select,
+    selectAll,
     toggle,
   };
 });

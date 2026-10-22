@@ -5,7 +5,7 @@ import NotesHelper from "~~/tests/helpers/workspaces/values/notes/index.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("selects notes through their full cards and resets selection", async ({
+test("selects all notes and deletes the selected notes", async ({
   authenticated,
 }) => {
   const { Cookie, page, user } = authenticated;
@@ -101,15 +101,101 @@ test("selects notes through their full cards and resets selection", async ({
 
   await page
     .getByRole("button", {
-      name: "Clear selection",
+      name: "Workspace actions",
+    })
+    .click();
+  const disabledSelect = page.getByRole("button", {
+    exact: true,
+    name: "Select",
+  });
+  await expect(disabledSelect).toBeDisabled();
+  const disabledSelectColors = await disabledSelect.evaluate((button) => ({
+    button: getComputedStyle(button).color,
+    icon: getComputedStyle(button.querySelector("svg") as SVGElement).fill,
+    text: getComputedStyle(button.querySelector(".content") as HTMLElement)
+      .color,
+  }));
+  expect(disabledSelectColors.text).toBe(disabledSelectColors.button);
+  expect(disabledSelectColors.icon).toBe(disabledSelectColors.button);
+  await page
+    .getByRole("button", {
+      exact: true,
+      name: "Select all",
+    })
+    .click();
+
+  await expect(firstSelection).toBeChecked();
+  await expect(secondSelection).toBeChecked();
+  await expect(
+    page.getByText("Selected — 2", {
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", {
+      name: "Workspace actions",
+    })
+    .click();
+  await page.locator('[data-action-log="note.selection.clearAll"]').click();
+
+  await expect(firstSelection).toHaveCount(0);
+  await expect(secondSelection).toHaveCount(0);
+  await expect(
+    page.getByText("Selected — 0", {
+      exact: true,
+    }),
+  ).toHaveCount(0);
+
+  await page
+    .getByRole("button", {
+      name: "Workspace actions",
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      exact: true,
+      name: "Select all",
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Selected — 2",
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      exact: true,
+      name: "Delete selected",
+    })
+    .click();
+
+  const confirmation = page.getByRole("alertdialog", {
+    name: "Delete selected notes",
+  });
+  await expect(confirmation).toContainText("Delete selected notes (2)?");
+  await confirmation
+    .getByRole("button", {
+      exact: true,
+      name: "Delete",
     })
     .click();
 
   await expect(
-    page.getByText("Selected — 1", {
-      exact: true,
+    page.getByRole("heading", {
+      name: "First selectable note",
+    }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", {
+      name: "Second selectable note",
     }),
   ).toHaveCount(0);
   await expect(firstSelection).toHaveCount(0);
   await expect(secondSelection).toHaveCount(0);
+  await expect(
+    page.getByText("Selected — 2", {
+      exact: true,
+    }),
+  ).toHaveCount(0);
 });

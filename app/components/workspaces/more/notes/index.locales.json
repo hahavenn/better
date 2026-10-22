@@ -1,6 +1,8 @@
 {
   "en": {
     "select": "Select",
+    "select_all": "Select all",
+    "clear_selection": "Clear selection",
     "collapse_all": "Collapse all",
     "expand_all": "Expand all",
     "progress_bar": "Progress bar",
@@ -15,6 +17,8 @@
   },
   "ru": {
     "select": "Выбрать",
+    "select_all": "Выбрать все",
+    "clear_selection": "Очистить выбор",
     "collapse_all": "Свернуть все",
     "expand_all": "Развернуть все",
     "progress_bar": "Шкала прогресса",

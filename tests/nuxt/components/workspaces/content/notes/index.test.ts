@@ -1,7 +1,9 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { flushPromises } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type ShallowRef, shallowRef } from "vue";
+
+import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
 
 import useSelectionStore from "~/stores/selection/index.js";
 import useNotesUiStore from "~/stores/workspaces/values/notes/ui.js";
@@ -14,6 +16,8 @@ import NotePlaceholder from "~/components/workspaces/content/notes/NotePlacehold
 const activeWorkspaces: ShallowRef<{
   id: string;
 }>[] = [];
+
+enableAutoUnmount(afterEach);
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
@@ -56,9 +60,10 @@ const mocks = vi.hoisted(() => ({
           ],
           workspaceId: "workspace-id",
         },
-      ],
+      ] as NoteBaseWithValues[],
     },
   },
+  removeMany: vi.fn(),
   track: vi.fn(async (operation: () => unknown) => operation()),
   update: vi.fn(),
 }));
@@ -71,6 +76,7 @@ vi.mock("~/stores/workspaces/index.ts", () => ({
 vi.mock("~/stores/workspaces/values/notes/index.ts", () => ({
   default: () => ({
     create: mocks.create,
+    removeMany: mocks.removeMany,
     update: mocks.update,
   }),
 }));
@@ -122,6 +128,42 @@ describe("NotesContent", () => {
     mocks.fetchFull.mockResolvedValue({
       ok: true,
     });
+    mocks.fullWorkspace.value.settings.deleteNotesWithoutConfirm = false;
+    mocks.fullWorkspace.value.values = [
+      {
+        afterId: null,
+        canBeComplete: true,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        id: "first-note",
+        name: "First",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        values: [
+          {
+            complete: true,
+            createdAt: "2026-01-01T00:00:00.000Z",
+            id: "value-1",
+            noteId: "first-note",
+            type: "text",
+            updatedAt: "2026-01-01T00:00:00.000Z",
+            value: "Done",
+          },
+          {
+            complete: false,
+            createdAt: "2026-01-01T00:00:00.000Z",
+            id: "value-2",
+            noteId: "first-note",
+            type: "text",
+            updatedAt: "2026-01-01T00:00:00.000Z",
+            value: "Pending",
+          },
+        ],
+        workspaceId: "workspace-id",
+      },
+    ];
+    mocks.removeMany.mockResolvedValue({
+      data: undefined,
+      ok: true,
+    });
     mocks.update.mockResolvedValue({
       ok: true,
     });
@@ -137,6 +179,10 @@ describe("NotesContent", () => {
     });
     useSelectionStore().reset();
     useNotesUiStore().reset();
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = "";
   });
 
   it("loads the full workspace in the background on mount", async () => {
@@ -217,6 +263,108 @@ describe("NotesContent", () => {
     await mountSuspended(NotesContent);
 
     expect(selectionStore.selectedIds).toEqual([]);
+  });
+
+  it("confirms selected deletion, refreshes and ends selection on success", async () => {
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.delete.request"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(document.body.textContent).toContain("Delete selected notes (1)?");
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.delete.confirm"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(mocks.removeMany).toHaveBeenCalledWith("workspace-id", [
+      "first-note",
+    ]);
+    expect(mocks.fetchFull).toHaveBeenCalledTimes(2);
+    expect(selectionStore.isActive).toBe(false);
+    expect(selectionStore.selectedIds).toEqual([]);
+  });
+
+  it("keeps selection and confirmation open when deletion fails", async () => {
+    mocks.removeMany.mockResolvedValue({
+      error: {
+        code: 500,
+        message: "failure",
+      },
+      ok: false,
+    });
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.delete.request"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.delete.confirm"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(selectionStore.isActive).toBe(true);
+    expect(selectionStore.selectedIds).toEqual([
+      "first-note",
+    ]);
+    expect(document.body.textContent).toContain("Delete selected notes (1)?");
+  });
+
+  it("deletes immediately when confirmation is disabled", async () => {
+    mocks.fullWorkspace.value.settings.deleteNotesWithoutConfirm = true;
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.delete.request"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(mocks.removeMany).toHaveBeenCalledWith("workspace-id", [
+      "first-note",
+    ]);
+    expect(document.body.textContent).not.toContain(
+      "Delete selected notes (1)?",
+    );
   });
 
   it("creates a note at the list head and relinks the former first note", async () => {

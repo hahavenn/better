@@ -1,10 +1,20 @@
 {
   "en": {
     "list_title": "Notes",
-    "progress": "{completed} of {total} values completed"
+    "progress": "{completed} of {total} values completed",
+    "selection": {
+      "delete": "Delete selected",
+      "delete_confirm_description": "Delete selected notes ({count})? This action cannot be undone",
+      "delete_confirm_title": "Delete selected notes"
+    }
   },
   "ru": {
     "list_title": "Заметки",
-    "progress": "Выполнено значений: {completed} из {total}"
+    "progress": "Выполнено значений: {completed} из {total}",
+    "selection": {
+      "delete": "Удалить выбранные",
+      "delete_confirm_description": "Удалить выбранные заметки ({count})? Это действие нельзя отменить",
+      "delete_confirm_title": "Удаление выбранных заметок"
+    }
   }
 }

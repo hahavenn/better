@@ -57,6 +57,8 @@ icon is fully managed from the button — no `UiIcon` inside the slot:
 - the state is exposed to assistive techs via `aria-busy`
 - the rotation is disabled for users with `prefers-reduced-motion: reduce`
 
+The `disabled` prop applies the disabled palette to the button background, border, text and icon. This also applies while `isLoading` disables the native button.
+
 ## Link button
 
 Use `UiLinkButton` for navigation that must look like a button. It requires `to`, supports the shared visual props from [types.ts](./types.ts), and keeps native link semantics.

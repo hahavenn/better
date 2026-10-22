@@ -48,6 +48,21 @@ describe("selection store", () => {
     ]);
   });
 
+  it("selects all unique ids", () => {
+    const store = useSelectionStore();
+    store.activate();
+
+    store.selectAll([
+      "first-id",
+      "first-id",
+      "second-id",
+    ]);
+    expect(store.selectedIds).toEqual([
+      "first-id",
+      "second-id",
+    ]);
+  });
+
   it("reconciles the selection with currently valid ids", () => {
     const store = useSelectionStore();
     store.select("first-id");

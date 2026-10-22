@@ -24,6 +24,14 @@ const mocks = vi.hoisted(() => ({
         deleteNotesWithoutConfirm: false,
         progressBar: false,
       },
+      values: [
+        {
+          id: "first-note",
+        },
+        {
+          id: "second-note",
+        },
+      ],
     },
   },
   isDesktop: {
@@ -74,6 +82,9 @@ describe("NotesMore", () => {
     const wrapper = await mountSuspended(NotesMore);
     const headings = wrapper.findAll("strong");
     const select = wrapper.get('[data-action-log="note.selection.start"]');
+    const selectAll = wrapper.get(
+      '[data-action-log="note.selection.selectAll"]',
+    );
     const collapseAll = wrapper.get('[data-action-log="note.collapseAll"]');
     const expandAll = wrapper.get('[data-action-log="note.expandAll"]');
     const divider = wrapper.getComponent(UiDivider);
@@ -82,7 +93,8 @@ describe("NotesMore", () => {
       "Note actions",
       "Note settings",
     ]);
-    expect(select.element.nextElementSibling).toBe(collapseAll.element);
+    expect(select.element.nextElementSibling).toBe(selectAll.element);
+    expect(selectAll.element.nextElementSibling).toBe(collapseAll.element);
     expect(collapseAll.element.nextElementSibling).toBe(expandAll.element);
     expect(expandAll.element.nextElementSibling).toBe(divider.element);
     expect(divider.element.nextElementSibling).toBe(headings[1]?.element);
@@ -100,6 +112,50 @@ describe("NotesMore", () => {
     expect(selectionStore.selectedIds).toEqual([]);
     expect(wrapper.emitted("close")).toHaveLength(1);
     expect(select.attributes()).toHaveProperty("disabled");
+  });
+
+  it("selects all notes and ends selection mode when clearing them", async () => {
+    const selectionStore = useSelectionStore();
+    const wrapper = await mountSuspended(NotesMore);
+    const selectAll = wrapper.get(
+      '[data-action-log="note.selection.selectAll"]',
+    );
+
+    expect(selectAll.text()).toContain("Select all");
+    await selectAll.trigger("click");
+
+    expect(selectionStore.isActive).toBe(true);
+    expect(selectionStore.selectedIds).toEqual([
+      "first-note",
+      "second-note",
+    ]);
+    expect(wrapper.emitted("close")).toHaveLength(1);
+
+    const clearSelection = wrapper.get(
+      '[data-action-log="note.selection.clearAll"]',
+    );
+    expect(clearSelection.text()).toContain("Clear selection");
+    await clearSelection.trigger("click");
+
+    expect(selectionStore.isActive).toBe(false);
+    expect(selectionStore.selectedIds).toEqual([]);
+    expect(wrapper.emitted("close")).toHaveLength(2);
+  });
+
+  it("fills a partial note selection", async () => {
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    const wrapper = await mountSuspended(NotesMore);
+
+    await wrapper
+      .get('[data-action-log="note.selection.selectAll"]')
+      .trigger("click");
+
+    expect(selectionStore.selectedIds).toEqual([
+      "first-note",
+      "second-note",
+    ]);
   });
 
   it("requests collapsing and expanding every note without an API call", async () => {

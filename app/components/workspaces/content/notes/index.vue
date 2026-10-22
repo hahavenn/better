@@ -40,6 +40,44 @@
         @removed="focusAddNoteControl"
       />
     </ul>
+
+    <SelectionActions
+      v-if="isSelectionActive"
+      v-model:open="isSelectionActionsOpen"
+      :is-loading="isDeletingSelected"
+    >
+      <UiButton
+        data-action-log="note.selection.delete.request"
+        :content-align="'left'"
+        :disabled="selectedIds.length === 0"
+        :icon="{
+          icon: 'delete',
+          palette: 'red',
+        }"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="requestSelectedDeletion"
+      >
+        {{ t("selection.delete") }}
+      </UiButton>
+    </SelectionActions>
+
+    <UiConfirmDialog
+      confirm-action-log="note.selection.delete.confirm"
+      type="danger"
+      v-model="isDeleteSelectedDialogOpen"
+      :cancel-label="$t('action.cancel')"
+      :confirm-label="$t('action.delete')"
+      :description="
+        t('selection.delete_confirm_description', {
+          count: pendingDeleteIds.length,
+        })
+      "
+      :is-loading="isDeletingSelected"
+      :title="t('selection.delete_confirm_title')"
+      @confirm="deleteSelectedNotes"
+    />
   </section>
 </template>
 
@@ -66,7 +104,10 @@ import {
 import { useI18n } from "#imports";
 
 import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
-import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
+import type {
+  NoteBase,
+  NoteBaseWithValues,
+} from "~~/shared/types/workspaces/values/notes/index.js";
 
 import { ADD_NOTE_CONTROL_ID } from "~/constants/workspaces/domIds.js";
 
@@ -85,6 +126,9 @@ import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
 import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
 
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
+import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import Note from "./Note.vue";
 import NotePlaceholder from "./NotePlaceholder.vue";
 
@@ -95,6 +139,8 @@ const { t } = useI18n({
 const workspacesStore = useWorkspacesStore();
 const notesStore = useNotesStore();
 const selectionStore = useSelectionStore();
+const { isActive: isSelectionActive, selectedIds } =
+  storeToRefs(selectionStore);
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
 
@@ -211,6 +257,9 @@ watch(
     // The "add note" and "drag" modes belong to the previous workspace —
     // reset them
     notesUiStore.reset();
+    isSelectionActionsOpen.value = false;
+    isDeleteSelectedDialogOpen.value = false;
+    pendingDeleteIds.value = [];
     load();
   },
 );
@@ -220,6 +269,82 @@ provide(notesRefreshKey, refresh);
 const notes = computed<NoteBaseWithValues[]>(
   () => notesFullWorkspace.value?.values ?? [],
 );
+
+const isSelectionActionsOpen = shallowRef(false);
+const isDeleteSelectedDialogOpen = shallowRef(false);
+const isDeletingSelected = shallowRef(false);
+const pendingDeleteIds = shallowRef<NoteBase["id"][]>([]);
+
+/**
+ * Capture the selected ids and either request confirmation or delete directly.
+ */
+function requestSelectedDeletion() {
+  if (selectedIds.value.length === 0 || isDeletingSelected.value) {
+    return;
+  }
+
+  pendingDeleteIds.value = [
+    ...selectedIds.value,
+  ];
+  isSelectionActionsOpen.value = false;
+
+  if (notesFullWorkspace.value?.settings.deleteNotesWithoutConfirm === true) {
+    deleteSelectedNotes();
+    return;
+  }
+
+  isDeleteSelectedDialogOpen.value = true;
+}
+
+/**
+ * Delete the captured selection atomically and refresh authoritative data.
+ *
+ * @description
+ * Failure keeps the selection and confirmation open for retry. Success closes
+ * selection mode only after the active workspace has been refreshed.
+ */
+async function deleteSelectedNotes() {
+  const workspaceId = activeWorkspace.value?.id;
+  if (
+    !workspaceId ||
+    pendingDeleteIds.value.length === 0 ||
+    isDeletingSelected.value
+  ) {
+    return;
+  }
+
+  const noteIds = [
+    ...pendingDeleteIds.value,
+  ];
+  isDeletingSelected.value = true;
+  let isDeleted = false;
+
+  await containerLoading.track(async () => {
+    const result = await notesStore.removeMany(workspaceId, noteIds);
+    if (!result.ok) {
+      return;
+    }
+
+    isDeleted = true;
+    if (activeWorkspace.value?.id === workspaceId) {
+      await __refresh();
+    }
+  });
+
+  isDeletingSelected.value = false;
+
+  if (!isDeleted) {
+    return;
+  }
+
+  isDeleteSelectedDialogOpen.value = false;
+  pendingDeleteIds.value = [];
+  selectionStore.reset();
+
+  if (activeWorkspace.value?.id === workspaceId) {
+    focusAddNoteControl();
+  }
+}
 
 watch(
   () => notes.value.map((note) => note.id),

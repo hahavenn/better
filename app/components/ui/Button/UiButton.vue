@@ -152,6 +152,12 @@ defineExpose({
   src="./base.css"
 ></style>
 
+<style scoped>
+.ui_button:disabled .icon :deep(svg) {
+  fill: var(--ui-button-text-disabled) !important;
+}
+</style>
+
 <style>
 .ui_button.enableMultiRounded {
   /* Equal share of the container: `flex-basis: 0` overrides `width: 100%`,

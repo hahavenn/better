@@ -10,6 +10,7 @@ import type {
   NoteBase,
   NoteDataToCreate,
   NoteDataToUpdate,
+  NoteIdsToDelete,
 } from "~~/shared/types/workspaces/values/notes/index.ts";
 
 import { NOTES_ENDPOINTS } from "~~/shared/constants/workspaces/values/notes/endpoints.ts";
@@ -172,12 +173,37 @@ const useNotesStore = defineStore("notes", () => {
     );
   }
 
+  /**
+   * Delete selected notes in one atomic request.
+   *
+   * @param workspaceId - Id of the workspace the notes belong to
+   * @param noteIds - Unique ids of notes to delete
+   * @param options - Error reaction of the request (see `SafeFetchOnError`)
+   */
+  function removeMany(
+    workspaceId: WorkspaceBase["id"],
+    noteIds: NoteIdsToDelete,
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request(
+      NOTES_ENDPOINTS.DELETE_MANY(workspaceId),
+      {
+        body: noteIds,
+        method: "DELETE",
+      },
+      options,
+    );
+  }
+
   return {
     copy,
     create,
     duplicate,
     move,
     remove,
+    removeMany,
     update,
   };
 });

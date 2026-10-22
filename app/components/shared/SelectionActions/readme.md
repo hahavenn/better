@@ -4,7 +4,7 @@
 
 The indicator and dropdown panel both expand to their shared maximum width `var(--s-18)`. Near viewport edges they shrink to fit the available width.
 
-The component reads `selectedIds.length` directly from the store but does not decide when it is visible. Mount it with `v-if` according to `isActive`; an empty selection remains visible as `Selected — 0`. When no default-slot actions are provided, the left side is a static selection summary and no empty dropdown can be opened.
+The component reads `selectedIds.length` directly from the store but does not decide when it is visible. The owning selectable feature mounts it with `v-if` according to `isActive`; an empty selection remains visible as `Selected — 0`. When no default-slot actions are provided, the left side is a static selection summary and no empty dropdown can be opened.
 
 ## Usage
 
