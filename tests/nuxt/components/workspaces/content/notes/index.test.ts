@@ -1,4 +1,4 @@
-import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type ShallowRef, shallowRef } from "vue";
@@ -6,6 +6,7 @@ import { type ShallowRef, shallowRef } from "vue";
 import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
 
 import useSelectionStore from "~/stores/selection/index.js";
+import useWorkspaceCreationStore from "~/stores/workspaces/creation.js";
 import useNotesUiStore from "~/stores/workspaces/values/notes/ui.js";
 
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
@@ -20,6 +21,7 @@ const activeWorkspaces: ShallowRef<{
 enableAutoUnmount(afterEach);
 
 const mocks = vi.hoisted(() => ({
+  copyMany: vi.fn(),
   create: vi.fn(),
   duplicateMany: vi.fn(),
   fetchFull: vi.fn(),
@@ -64,18 +66,35 @@ const mocks = vi.hoisted(() => ({
       ] as NoteBaseWithValues[],
     },
   },
+  navigateTo: vi.fn(),
   removeMany: vi.fn(),
   track: vi.fn(async (operation: () => unknown) => operation()),
   update: vi.fn(),
 }));
 
+mockNuxtImport("navigateTo", () => mocks.navigateTo);
+mockNuxtImport("useLocalePath", () => () => (path: string) => `/en${path}`);
+
 vi.mock("~/stores/workspaces/index.ts", () => ({
   default: () => ({
     fetchFull: mocks.fetchFull,
+    workspaces: [
+      {
+        id: "workspace-id",
+        name: "Source workspace",
+        type: "notes",
+      },
+      {
+        id: "target-workspace-id",
+        name: "Target workspace",
+        type: "notes",
+      },
+    ],
   }),
 }));
 vi.mock("~/stores/workspaces/values/notes/index.ts", () => ({
   default: () => ({
+    copyMany: mocks.copyMany,
     create: mocks.create,
     duplicateMany: mocks.duplicateMany,
     removeMany: mocks.removeMany,
@@ -128,6 +147,11 @@ describe("NotesContent", () => {
     vi.clearAllMocks();
     activeWorkspaces.length = 0;
     mocks.fetchFull.mockResolvedValue({
+      ok: true,
+    });
+    mocks.navigateTo.mockReset().mockResolvedValue(undefined);
+    mocks.copyMany.mockResolvedValue({
+      data: [],
       ok: true,
     });
     mocks.fullWorkspace.value.settings.deleteNotesWithoutConfirm = false;
@@ -184,6 +208,7 @@ describe("NotesContent", () => {
       ok: true,
     });
     useSelectionStore().reset();
+    useWorkspaceCreationStore().reset();
     useNotesUiStore().reset();
   });
 
@@ -287,6 +312,164 @@ describe("NotesContent", () => {
         '[data-action-log="note.selection.duplicate"]',
       )?.disabled,
     ).toBe(true);
+  });
+
+  it("copies the captured selection to an existing workspace and ends selection", async () => {
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.copy.open"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.copy.toWorkspace"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(mocks.copyMany).toHaveBeenCalledWith(
+      "workspace-id",
+      [
+        "first-note",
+      ],
+      "target-workspace-id",
+    );
+    expect(mocks.fetchFull).toHaveBeenCalledOnce();
+    expect(selectionStore.isActive).toBe(false);
+    expect(selectionStore.selectedIds).toEqual([]);
+  });
+
+  it("keeps the captured selection and destination view when copying fails", async () => {
+    mocks.copyMany.mockResolvedValue({
+      error: {
+        code: 500,
+        message: "failure",
+      },
+      ok: false,
+    });
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.copy.open"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.copy.toWorkspace"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(selectionStore.isActive).toBe(true);
+    expect(selectionStore.selectedIds).toEqual([
+      "first-note",
+    ]);
+    expect(
+      document.body.querySelector(
+        '[data-action-log="note.selection.copy.toWorkspace"]',
+      ),
+    ).not.toBeNull();
+  });
+
+  it("stores an independent preset before navigating to workspace creation", async () => {
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.copy.open"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.copy.createWorkspace"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(useWorkspaceCreationStore().preset).toMatchObject({
+      type: "notes",
+      values: [
+        {
+          id: null,
+          name: "First",
+          workspaceId: null,
+        },
+      ],
+    });
+    expect(mocks.navigateTo).toHaveBeenCalledWith({
+      path: "/en/create",
+      query: {
+        type: "notes",
+      },
+    });
+  });
+
+  it("restores the copy flow when creation navigation is cancelled", async () => {
+    mocks.navigateTo.mockResolvedValue(false);
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.copy.open"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.copy.createWorkspace"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(useWorkspaceCreationStore().preset).toBeNull();
+    expect(selectionStore.isActive).toBe(true);
+    expect(
+      document.body.querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.copy.createWorkspace"]',
+      )?.disabled,
+    ).toBe(false);
   });
 
   it("duplicates captured selection, refreshes and ends selection on success", async () => {

@@ -37,6 +37,15 @@ describe("notes store", () => {
     };
 
     await store.copy("workspace-id", "note-id", "target-workspace-id", options);
+    await store.copyMany(
+      "workspace-id",
+      [
+        "first-note-id",
+        "second-note-id",
+      ],
+      "target-workspace-id",
+      options,
+    );
     await store.create("workspace-id", toCreate, options);
     await store.update(
       "workspace-id",
@@ -71,6 +80,20 @@ describe("notes store", () => {
         NOTES_ENDPOINTS.COPY("workspace-id", "note-id"),
         {
           body: {
+            targetWorkspaceId: "target-workspace-id",
+          },
+          method: "POST",
+        },
+        options,
+      ],
+      [
+        NOTES_ENDPOINTS.COPY_MANY("workspace-id"),
+        {
+          body: {
+            noteIds: [
+              "first-note-id",
+              "second-note-id",
+            ],
             targetWorkspaceId: "target-workspace-id",
           },
           method: "POST",

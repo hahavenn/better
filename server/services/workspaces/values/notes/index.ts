@@ -1,4 +1,5 @@
 import __copy from "./__copy.js";
+import __copyMany from "./__copyMany.js";
 import __create from "./__create.js";
 import __deleteById from "./__deleteById.js";
 import __deleteMany from "./__deleteMany.js";
@@ -11,6 +12,7 @@ import __updateById from "./__updateById.js";
 
 const NotesService = {
   copy: __copy,
+  copyMany: __copyMany,
   create: __create,
   deleteById: __deleteById,
   deleteMany: __deleteMany,

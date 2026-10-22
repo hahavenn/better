@@ -46,11 +46,13 @@ Creating a target for a move happens in two safe steps. The application creates 
 
 Select an item's text to edit it. Its actions menu also supports editing, duplication, and deletion.
 
-## Select and duplicate several notes
+## Select, copy, or duplicate several notes
 
-Open **Workspace actions** and choose **Select** to show a checkbox on every note. Select individual cards, or use **Select all** in the workspace menu. Open the selection indicator and choose **Duplicate selected**. Each complete copy, including all of its items and completion states, appears immediately before its original. The originals remain unchanged, and selection mode ends after the refreshed list is visible.
+Open **Workspace actions** and choose **Select** to show a checkbox on every note. Select individual cards, or use **Select all** in the workspace menu. Open the selection indicator and choose **Copy selected to…** to place independent copies in an existing Notes workspace or create a new one. The copies form a block at the beginning of the destination in the same order as the source, while the source remains unchanged. A successful copy ends selection; a failure keeps the selection and destination view available for retry.
 
-Duplicating selected notes does not require confirmation because the originals remain available. If the request fails, the current selection stays active so you can retry. Even when every note is selected, the interface sends the explicit selection rather than invoking the separately protected API operation for all notes.
+Choose **Duplicate selected** to create each complete copy, including all of its items and completion states, immediately before its original. The originals remain unchanged, and selection mode ends after the refreshed list is visible.
+
+Copying and duplicating selected notes do not require confirmation because the originals remain available. If a request fails, the current selection stays active so you can retry. Even when every note is selected, the interface sends the explicit selection rather than invoking the separately protected API operation for all notes.
 
 <img :src="completedNoteDesktopImage" alt="A Notes workspace with one checklist containing two items and a visible progress bar">
 

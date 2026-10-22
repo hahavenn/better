@@ -46,34 +46,98 @@
       v-model:open="isSelectionActionsOpen"
       :is-loading="isSelectionMutationPending"
     >
-      <UiButton
-        data-action-log="note.selection.duplicate"
-        :content-align="'left'"
-        :disabled="selectedIds.length === 0"
-        :icon="{ icon: 'copy' }"
-        :no-background="true"
-        :no-border="true"
-        :size="'--s-13'"
-        @click="duplicateSelectedNotes"
-      >
-        {{ t("selection.duplicate") }}
-      </UiButton>
+      <template v-if="selectionActionsView === 'actions'">
+        <UiButton
+          data-action-log="note.selection.copy.open"
+          :content-align="'left'"
+          :disabled="selectedIds.length === 0"
+          :icon="{ icon: 'copy' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="openSelectedCopy"
+        >
+          {{ t("selection.copy_to") }}
+        </UiButton>
 
-      <UiButton
-        data-action-log="note.selection.delete.request"
-        :content-align="'left'"
-        :disabled="selectedIds.length === 0"
-        :icon="{
-          icon: 'delete',
-          palette: 'red',
-        }"
-        :no-background="true"
-        :no-border="true"
-        :size="'--s-13'"
-        @click="requestSelectedDeletion"
-      >
-        {{ t("selection.delete") }}
-      </UiButton>
+        <UiButton
+          data-action-log="note.selection.duplicate"
+          :content-align="'left'"
+          :disabled="selectedIds.length === 0"
+          :icon="{ icon: 'copy' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="duplicateSelectedNotes"
+        >
+          {{ t("selection.duplicate") }}
+        </UiButton>
+
+        <UiButton
+          data-action-log="note.selection.delete.request"
+          :content-align="'left'"
+          :disabled="selectedIds.length === 0"
+          :icon="{
+            icon: 'delete',
+            palette: 'red',
+          }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="requestSelectedDeletion"
+        >
+          {{ t("selection.delete") }}
+        </UiButton>
+      </template>
+
+      <template v-else>
+        <UiButton
+          data-action-log="note.selection.copy.back"
+          :content-align="'left'"
+          :disabled="isSelectionMutationPending"
+          :icon="{ icon: 'arrow_back' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="selectionActionsView = 'actions'"
+        >
+          {{ $t("action.back") }}
+        </UiButton>
+
+        <strong class="dropdown_heading">
+          {{ t("selection.copy_to_workspace_heading") }}
+        </strong>
+
+        <UiDivider :thickness="'--s-1'" />
+
+        <UiButton
+          data-action-log="note.selection.copy.createWorkspace"
+          :content-align="'left'"
+          :disabled="isSelectionMutationPending"
+          :icon="{ icon: 'add' }"
+          :is-loading="isNavigatingToCreate"
+          :no-background="true"
+          :size="'--s-13'"
+          @click="copySelectedToNewWorkspace"
+        >
+          {{ t("selection.create_workspace") }}
+        </UiButton>
+
+        <UiButton
+          data-action-log="note.selection.copy.toWorkspace"
+          v-for="workspace in copyTargets"
+          :key="workspace.id"
+          :content-align="'left'"
+          :disabled="isSelectionMutationPending"
+          :is-loading="selectedCopyTargetId === workspace.id"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="copySelectedToWorkspace(workspace.id)"
+        >
+          {{ workspace.name ?? t("selection.untitled_workspace") }}
+        </UiButton>
+      </template>
     </SelectionActions>
 
     <UiConfirmDialog
@@ -114,19 +178,24 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { useI18n } from "#imports";
+import { navigateTo, useI18n, useLocalePath } from "#imports";
 
 import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
+import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 import type {
   NoteBase,
   NoteBaseWithValues,
 } from "~~/shared/types/workspaces/values/notes/index.js";
 
+import PATHS from "~/constants/app/paths.js";
 import { ADD_NOTE_CONTROL_ID } from "~/constants/workspaces/domIds.js";
+import { WORKSPACE_TYPES } from "~~/shared/constants/workspaces/types.js";
 
+import toCreationPreset from "~/utils/workspaces/values/notes/toCreationPreset.js";
 import NotesHelper from "~~/shared/helpers/workspaces/values/notes/index.js";
 
 import useSelectionStore from "~/stores/selection/index.js";
+import useWorkspaceCreationStore from "~/stores/workspaces/creation.js";
 import useWorkspacesStore from "~/stores/workspaces/index.ts";
 import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
 import useNotesUiStore from "~/stores/workspaces/values/notes/ui.ts";
@@ -135,6 +204,7 @@ import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useNotesDragAndDrop from "~/composables/useNotesDragAndDrop.js";
 import useNotesFullWorkspace from "~/composables/useNotesFullWorkspace.js";
+import useToast from "~/composables/useToast.js";
 
 import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
 
@@ -142,20 +212,24 @@ import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
 import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import Note from "./Note.vue";
 import NotePlaceholder from "./NotePlaceholder.vue";
 
 const { t } = useI18n({
   useScope: "local",
 });
+const localePath = useLocalePath();
 
 const workspacesStore = useWorkspacesStore();
+const creationStore = useWorkspaceCreationStore();
 const notesStore = useNotesStore();
 const selectionStore = useSelectionStore();
 const { isActive: isSelectionActive, selectedIds } =
   storeToRefs(selectionStore);
 const activeWorkspace = useActiveWorkspace();
 const containerLoading = useContainerLoading();
+const toast = useToast();
 
 const notesUiStore = useNotesUiStore();
 const { isNoteAdding } = storeToRefs(notesUiStore);
@@ -271,6 +345,7 @@ watch(
     // reset them
     notesUiStore.reset();
     isSelectionActionsOpen.value = false;
+    resetSelectedCopy();
     isDeleteSelectedDialogOpen.value = false;
     pendingDeleteIds.value = [];
     load();
@@ -287,6 +362,135 @@ const isSelectionActionsOpen = shallowRef(false);
 const isDeleteSelectedDialogOpen = shallowRef(false);
 const isSelectionMutationPending = shallowRef(false);
 const pendingDeleteIds = shallowRef<NoteBase["id"][]>([]);
+const selectionActionsView = shallowRef<"actions" | "copy">("actions");
+const pendingCopyNotes = shallowRef<NoteBaseWithValues[]>([]);
+const pendingCopySourceWorkspaceId = shallowRef<WorkspaceBase["id"] | null>(
+  null,
+);
+const selectedCopyTargetId = shallowRef<WorkspaceBase["id"] | null>(null);
+const isNavigatingToCreate = shallowRef(false);
+
+const copyTargets = computed(() =>
+  workspacesStore.workspaces.filter(
+    (workspace) =>
+      workspace.type === WORKSPACE_TYPES.NOTES &&
+      workspace.id !== pendingCopySourceWorkspaceId.value,
+  ),
+);
+
+/**
+ * Reset the nested selected-copy destination flow.
+ */
+function resetSelectedCopy() {
+  selectionActionsView.value = "actions";
+  pendingCopyNotes.value = [];
+  pendingCopySourceWorkspaceId.value = null;
+  selectedCopyTargetId.value = null;
+  isNavigatingToCreate.value = false;
+}
+
+watch(isSelectionActive, (isActive) => {
+  if (!isActive) {
+    resetSelectedCopy();
+  }
+});
+
+/**
+ * Capture selected notes in source display order and open the destination view.
+ */
+function openSelectedCopy() {
+  const workspaceId = activeWorkspace.value?.id;
+  if (
+    !workspaceId ||
+    selectedIds.value.length === 0 ||
+    isSelectionMutationPending.value
+  ) {
+    return;
+  }
+
+  const selectedIdSet = new Set(selectedIds.value);
+  const selectedNotes = sortedNotes.value.filter((note) =>
+    selectedIdSet.has(note.id),
+  );
+  if (selectedNotes.length !== selectedIdSet.size) {
+    return;
+  }
+
+  pendingCopyNotes.value = selectedNotes;
+  pendingCopySourceWorkspaceId.value = workspaceId;
+  selectionActionsView.value = "copy";
+}
+
+/**
+ * Copy the captured notes into an existing Notes workspace.
+ *
+ * @param targetWorkspaceId - Destination workspace id
+ */
+async function copySelectedToWorkspace(targetWorkspaceId: WorkspaceBase["id"]) {
+  const sourceWorkspaceId = pendingCopySourceWorkspaceId.value;
+  const noteIds = pendingCopyNotes.value.map((note) => note.id);
+  if (
+    !sourceWorkspaceId ||
+    noteIds.length === 0 ||
+    isSelectionMutationPending.value
+  ) {
+    return;
+  }
+
+  selectedCopyTargetId.value = targetWorkspaceId;
+  isSelectionMutationPending.value = true;
+  const result = await notesStore.copyMany(
+    sourceWorkspaceId,
+    noteIds,
+    targetWorkspaceId,
+  );
+  isSelectionMutationPending.value = false;
+  selectedCopyTargetId.value = null;
+
+  if (!result.ok) {
+    return;
+  }
+
+  toast.show({
+    description: t("selection.copy_success"),
+    type: "success",
+  });
+  isSelectionActionsOpen.value = false;
+  resetSelectedCopy();
+
+  if (activeWorkspace.value?.id === sourceWorkspaceId) {
+    selectionStore.reset();
+  }
+}
+
+/**
+ * Store the captured notes as a creation preset and open workspace creation.
+ */
+async function copySelectedToNewWorkspace() {
+  if (
+    pendingCopyNotes.value.length === 0 ||
+    !pendingCopySourceWorkspaceId.value ||
+    isSelectionMutationPending.value
+  ) {
+    return;
+  }
+
+  isNavigatingToCreate.value = true;
+  isSelectionMutationPending.value = true;
+  creationStore.setPreset(toCreationPreset(pendingCopyNotes.value));
+
+  const navigationResult = await navigateTo({
+    path: localePath(PATHS.CREATE),
+    query: {
+      type: WORKSPACE_TYPES.NOTES,
+    },
+  });
+  if (navigationResult === false) {
+    creationStore.reset();
+    isNavigatingToCreate.value = false;
+    isSelectionMutationPending.value = false;
+  }
+}
 
 /**
  * Duplicate the selected notes atomically and refresh authoritative data.

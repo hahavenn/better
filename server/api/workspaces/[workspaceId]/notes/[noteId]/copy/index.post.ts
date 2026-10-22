@@ -143,7 +143,11 @@ export default defineEventHandler({
     await ensureUserOwnWorkspace(userId, targetWorkspaceId);
     await ensureWorkspaceType(targetWorkspaceId, WORKSPACE_TYPES.NOTES);
 
-    const copyResult = await NotesService.copy(noteId, targetWorkspaceId);
+    const copyResult = await NotesService.copy(
+      noteId,
+      sourceWorkspaceId,
+      targetWorkspaceId,
+    );
     if (copyResult.error) {
       throw createError({
         status: copyResult.error.code === CustomError.codes.RETRY ? 503 : 500,

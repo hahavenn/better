@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 
 import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
 import type { NotesCopyResponse } from "~~/shared/apiResponses/workspaces/values/notes/copy.js";
+import type { NotesCopyManyResponse } from "~~/shared/apiResponses/workspaces/values/notes/copyMany.js";
 import type { NotesCreateResponse } from "~~/shared/apiResponses/workspaces/values/notes/create.js";
 import type { NotesDuplicateResponse } from "~~/shared/apiResponses/workspaces/values/notes/duplicate.js";
 import type { NotesDuplicateManyResponse } from "~~/shared/apiResponses/workspaces/values/notes/duplicateMany.js";
@@ -9,6 +10,7 @@ import type { NotesMoveResponse } from "~~/shared/apiResponses/workspaces/values
 import type { WorkspaceBase } from "~~/shared/types/workspaces/core.js";
 import type {
   NoteBase,
+  NoteDataToCopyMany,
   NoteDataToCreate,
   NoteDataToUpdate,
   NoteIdsToDelete,
@@ -42,6 +44,35 @@ const useNotesStore = defineStore("notes", () => {
       NOTES_ENDPOINTS.COPY(workspaceId, noteId),
       {
         body: {
+          targetWorkspaceId,
+        },
+        method: "POST",
+      },
+      options,
+    );
+  }
+
+  /**
+   * Copy selected notes to another workspace in one atomic request.
+   *
+   * @param workspaceId - Source workspace id
+   * @param noteIds - Unique ids of notes to copy
+   * @param targetWorkspaceId - Target workspace id
+   * @param options - Error reaction of the request
+   */
+  function copyMany(
+    workspaceId: WorkspaceBase["id"],
+    noteIds: NoteDataToCopyMany["noteIds"],
+    targetWorkspaceId: WorkspaceBase["id"],
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request<NotesCopyManyResponse>(
+      NOTES_ENDPOINTS.COPY_MANY(workspaceId),
+      {
+        body: {
+          noteIds,
           targetWorkspaceId,
         },
         method: "POST",
@@ -225,6 +256,7 @@ const useNotesStore = defineStore("notes", () => {
 
   return {
     copy,
+    copyMany,
     create,
     duplicate,
     duplicateMany,

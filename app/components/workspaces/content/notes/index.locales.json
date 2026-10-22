@@ -3,20 +3,30 @@
     "list_title": "Notes",
     "progress": "{completed} of {total} values completed",
     "selection": {
+      "copy_to": "Copy selected to…",
+      "copy_to_workspace_heading": "Copy to workspace",
+      "copy_success": "Selected notes copied",
+      "create_workspace": "Create",
       "duplicate": "Duplicate selected",
       "delete": "Delete selected",
       "delete_confirm_description": "Delete selected notes ({count})? This action cannot be undone",
-      "delete_confirm_title": "Delete selected notes"
+      "delete_confirm_title": "Delete selected notes",
+      "untitled_workspace": "Untitled"
     }
   },
   "ru": {
     "list_title": "Заметки",
     "progress": "Выполнено значений: {completed} из {total}",
     "selection": {
+      "copy_to": "Копировать выбранные в…",
+      "copy_to_workspace_heading": "Копировать в рабочее пространство",
+      "copy_success": "Выбранные заметки скопированы",
+      "create_workspace": "Создать",
       "duplicate": "Дублировать выбранные",
       "delete": "Удалить выбранные",
       "delete_confirm_description": "Удалить выбранные заметки ({count})? Это действие нельзя отменить",
-      "delete_confirm_title": "Удаление выбранных заметок"
+      "delete_confirm_title": "Удаление выбранных заметок",
+      "untitled_workspace": "Без названия"
     }
   }
 }

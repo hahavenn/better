@@ -70,4 +70,29 @@ describe("note to workspace creation preset", () => {
     sourceValue.value = "Changed source";
     expect(preset.values[0]?.values[0]?.value).toBe("Source value");
   });
+
+  it("preserves the input order for several independent notes", () => {
+    const second = {
+      ...NOTE,
+      afterId: NOTE.id,
+      id: "second-note-id",
+      name: "Second note",
+      values: [],
+    };
+
+    const preset = toCreationPreset([
+      NOTE,
+      second,
+    ]);
+
+    expect(preset.values.map((note) => note.name)).toEqual([
+      "Source note",
+      "Second note",
+    ]);
+    expect(preset.values.map((note) => note.afterId)).toEqual([
+      null,
+      null,
+    ]);
+    expect(preset.values.every((note) => note.id === null)).toBe(true);
+  });
 });
