@@ -22,7 +22,7 @@ Creating notes and touching the parent workspace happen in one transaction. The 
 
 ## Completion capability
 
-A note with `canBeComplete: false` cannot be created with completed child values. Updating an existing note from completable to non-completable resets every child value to `complete: false`; the resets and hierarchy timestamp changes share one transaction and timestamp.
+A note with `canBeComplete: false` cannot be created with completed child values. Updating one, selected, or all notes from completable to non-completable resets every affected child value to `complete: false`; the note updates, resets, and hierarchy timestamp change share one transaction and timestamp. The bulk checklist endpoint accepts either a non-empty unique selected array with per-note `enabled` values or the exact bodyless `checklistAll=true&enabled=true|false` query. The modes cannot be combined, and all-mode on an empty workspace does not touch it.
 
 ## Ordering
 
@@ -46,6 +46,7 @@ Deleting a note also deletes its values. Creating, updating, deleting, and dupli
 | --- | --- | --- |
 | Create one or more | `POST /api/workspaces/:workspaceId/notes` | Created IDs with optional `tempId`. |
 | Update | `PATCH /api/workspaces/:workspaceId/notes/:noteId` | `204 No Content`. |
+| Set checklist mode for selected or all | `PATCH /api/workspaces/:workspaceId/notes/checklist` with a non-empty unique `{ id, enabled }[]`, or no body and `?checklistAll=true&enabled=true|false` | `204 No Content`. |
 | Delete | `DELETE /api/workspaces/:workspaceId/notes/:noteId` | `204 No Content`. |
 | Duplicate | `POST /api/workspaces/:workspaceId/notes/:noteId/duplicate` | Created note with its values. |
 | Duplicate selected or all | `POST /api/workspaces/:workspaceId/notes/duplicate` with a non-empty unique ID array, or no body and `?duplicateAll=true` | Created notes with their values in source display order. |

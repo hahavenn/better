@@ -50,9 +50,11 @@ export default async function (
     async (tx) => {
       if (toUpdate.canBeComplete === false) {
         const resetResult =
-          await NotesValuesRepository.runResetCompleteByNoteIdTransaction(
+          await NotesValuesRepository.runResetCompleteByNoteIdsTransaction(
             tx,
-            noteId,
+            [
+              noteId,
+            ],
             updatedAt,
           );
         if (resetResult.error) {

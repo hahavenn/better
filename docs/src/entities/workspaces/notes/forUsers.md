@@ -20,7 +20,7 @@ The Notes workspace helps you organize related checklists, reference lists, and 
 | Use a note as a checklist | Open the note's actions menu and enable **Checklist**. |
 | Show overall completion | Open **Workspace actions** and enable **Progress bar**. |
 | Reorder notes | On desktop, enable **Drag mode**, then drag a note handle or use <kbd>Alt</kbd> + arrow keys. |
-| Duplicate or move several notes | Open **Workspace actions**, choose **Select**, select the notes, then choose the required action from the selection indicator. |
+| Change checklist mode, duplicate, or move several notes | Open **Workspace actions**, choose **Select**, select the notes, then choose the required action from the selection indicator. |
 | Copy or move a note | Open the note's actions menu and select **Copy to…** or **Move to…**. |
 | Copy or move one value | Open the value's actions menu, select **Copy to…** or **Move to…**, then choose a workspace and note. |
 | Open this guide | Open **Workspace actions** and select **Documentation**. |
@@ -46,13 +46,15 @@ Creating a target for a move happens in two safe steps. The application creates 
 
 Select an item's text to edit it. Its actions menu also supports editing, duplication, and deletion.
 
-## Select, copy, move, or duplicate several notes
+## Select and change several notes
 
 Open **Workspace actions** and choose **Select** to show a checkbox on every note. Select individual cards, or use **Select all** in the workspace menu. Open the selection indicator and choose **Copy selected to…** to place independent copies in an existing Notes workspace or create a new one. The copies form a block at the beginning of the destination in the same order as the source, while the source remains unchanged. A successful copy ends selection; a failure keeps the selection and destination view available for retry.
 
 Choose **Duplicate selected** to create each complete copy, including all of its items and completion states, immediately before its original. The originals remain unchanged, and selection mode ends after the refreshed list is visible.
 
 Choose **Move selected to…** to move the same notes into an existing Notes workspace or a newly created one. They keep their identities and form a block at the beginning of the destination in their source order. A failed move leaves every selected note in the source and keeps the selection available for retry.
+
+Choose **Enable checklist** or **Disable checklist** to set one explicit mode for every selected note. The unavailable command is disabled when all selected notes already have its target mode; both commands are available for a mixed selection. Disabling requires confirmation because every completed item in the affected notes is reset and cannot be restored. A successful change refreshes the workspace and ends selection, while a failure keeps the selection available for retry.
 
 Copying and duplicating selected notes do not require confirmation because the originals remain available. If a request fails, the current selection stays active so you can retry. Even when every note is selected, the interface sends the explicit selection rather than invoking the separately protected API operation for all notes.
 

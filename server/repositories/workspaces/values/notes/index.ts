@@ -6,6 +6,7 @@ import __moveMany from "./__moveMany.js";
 import __runCreateMultipleWithNotesValuesTransaction from "./__runCreateMultipleWithNotesValuesTransaction.js";
 import __runSetAfterIdByIdTransaction from "./__runSetAfterIdByIdTransaction.js";
 import __runTouchByIdsTransaction from "./__runTouchByIdsTransaction.js";
+import __setChecklist from "./__setChecklist.js";
 import __updateById from "./__updateById.js";
 
 const NotesRepository = {
@@ -18,6 +19,7 @@ const NotesRepository = {
     __runCreateMultipleWithNotesValuesTransaction,
   runSetAfterIdByIdTransaction: __runSetAfterIdByIdTransaction,
   runTouchByIdsTransaction: __runTouchByIdsTransaction,
+  setChecklist: __setChecklist,
   updateById: __updateById,
 };
 export default NotesRepository;

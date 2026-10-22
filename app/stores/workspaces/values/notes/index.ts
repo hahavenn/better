@@ -14,6 +14,7 @@ import type {
   NoteDataToCopyMany,
   NoteDataToCreate,
   NoteDataToMoveMany,
+  NoteDataToSetChecklistMany,
   NoteDataToUpdate,
   NoteIdsToDelete,
   NoteIdsToDuplicate,
@@ -239,6 +240,30 @@ const useNotesStore = defineStore("notes", () => {
   }
 
   /**
+   * Set checklist mode for selected notes in one atomic request.
+   *
+   * @param workspaceId - Workspace containing the notes
+   * @param updates - Unique per-note checklist targets
+   * @param options - Error reaction of the request
+   */
+  function setChecklistMany(
+    workspaceId: WorkspaceBase["id"],
+    updates: NoteDataToSetChecklistMany,
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request(
+      NOTES_ENDPOINTS.SET_CHECKLIST_MANY(workspaceId),
+      {
+        body: updates,
+        method: "PATCH",
+      },
+      options,
+    );
+  }
+
+  /**
    * Delete note by id with all related note's data
    *
    * @param workspaceId - id of the workspace the note belongs to
@@ -295,6 +320,7 @@ const useNotesStore = defineStore("notes", () => {
     moveMany,
     remove,
     removeMany,
+    setChecklistMany,
     update,
   };
 });

@@ -87,6 +87,32 @@
         </UiButton>
 
         <UiButton
+          data-action-log="note.selection.checklist.enable"
+          :content-align="'left'"
+          :disabled="!canEnableSelectedChecklist"
+          :icon="{ icon: 'check_box' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="requestSelectedChecklistUpdate(true)"
+        >
+          {{ t("selection.enable_checklist") }}
+        </UiButton>
+
+        <UiButton
+          data-action-log="note.selection.checklist.disable.request"
+          :content-align="'left'"
+          :disabled="!canDisableSelectedChecklist"
+          :icon="{ icon: 'check_box_outline_blank' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="requestSelectedChecklistUpdate(false)"
+        >
+          {{ t("selection.disable_checklist") }}
+        </UiButton>
+
+        <UiButton
           data-action-log="note.selection.delete.request"
           :content-align="'left'"
           :disabled="selectedIds.length === 0"
@@ -152,6 +178,23 @@
         </UiButton>
       </template>
     </SelectionActions>
+
+    <UiConfirmDialog
+      confirm-action-log="note.selection.checklist.disable.confirm"
+      type="danger"
+      v-model="isDisableSelectedChecklistDialogOpen"
+      :cancel-label="$t('action.cancel')"
+      :confirm-label="t('selection.disable_checklist_confirm')"
+      :description="
+        t('selection.disable_checklist_confirm_description', {
+          count: pendingChecklistNoteIds.length,
+        })
+      "
+      :is-loading="isSelectionMutationPending"
+      :title="t('selection.disable_checklist_confirm_title')"
+      @cancel="resetSelectedChecklist"
+      @confirm="confirmDisableSelectedChecklist"
+    />
 
     <UiConfirmDialog
       confirm-action-log="note.selection.delete.confirm"
@@ -359,6 +402,7 @@ watch(
     notesUiStore.reset();
     isSelectionActionsOpen.value = false;
     resetSelectedCopy();
+    resetSelectedChecklist();
     isDeleteSelectedDialogOpen.value = false;
     pendingDeleteIds.value = [];
     load();
@@ -373,8 +417,13 @@ const notes = computed<NoteBaseWithValues[]>(
 
 const isSelectionActionsOpen = shallowRef(false);
 const isDeleteSelectedDialogOpen = shallowRef(false);
+const isDisableSelectedChecklistDialogOpen = shallowRef(false);
 const isSelectionMutationPending = shallowRef(false);
 const pendingDeleteIds = shallowRef<NoteBase["id"][]>([]);
+const pendingChecklistNoteIds = shallowRef<NoteBase["id"][]>([]);
+const pendingChecklistWorkspaceId = shallowRef<WorkspaceBase["id"] | null>(
+  null,
+);
 const selectionActionsView = shallowRef<"actions" | "copy" | "move">("actions");
 const pendingCopyNotes = shallowRef<NoteBaseWithValues[]>([]);
 const pendingCopySourceWorkspaceId = shallowRef<WorkspaceBase["id"] | null>(
@@ -405,8 +454,115 @@ function resetSelectedCopy() {
 watch(isSelectionActive, (isActive) => {
   if (!isActive) {
     resetSelectedCopy();
+    resetSelectedChecklist();
   }
 });
+
+/**
+ * Clear the captured checklist update and its confirmation state.
+ */
+function resetSelectedChecklist() {
+  isDisableSelectedChecklistDialogOpen.value = false;
+  pendingChecklistNoteIds.value = [];
+  pendingChecklistWorkspaceId.value = null;
+}
+
+/**
+ * Capture selected notes and either apply or confirm their checklist target.
+ *
+ * @param enabled - Checklist target for every selected note
+ */
+function requestSelectedChecklistUpdate(enabled: boolean) {
+  const workspaceId = activeWorkspace.value?.id;
+  if (
+    !(workspaceId && hasValidSelectedNotes.value) ||
+    isSelectionMutationPending.value
+  ) {
+    return;
+  }
+
+  const noteIds = selectedNotes.value.map(({ id }) => id);
+  if (enabled) {
+    setSelectedChecklist(workspaceId, noteIds, true);
+    return;
+  }
+
+  pendingChecklistWorkspaceId.value = workspaceId;
+  pendingChecklistNoteIds.value = noteIds;
+  isSelectionActionsOpen.value = false;
+  isDisableSelectedChecklistDialogOpen.value = true;
+}
+
+/**
+ * Apply the captured destructive checklist disable operation.
+ */
+function confirmDisableSelectedChecklist() {
+  const workspaceId = pendingChecklistWorkspaceId.value;
+  if (!workspaceId) {
+    return;
+  }
+
+  return setSelectedChecklist(
+    workspaceId,
+    pendingChecklistNoteIds.value,
+    false,
+  );
+}
+
+/**
+ * Set checklist mode for the captured selected notes and refresh the source.
+ *
+ * @param workspaceId - Workspace captured with the selection
+ * @param noteIds - Selected note ids
+ * @param enabled - Checklist target for every selected note
+ */
+async function setSelectedChecklist(
+  workspaceId: WorkspaceBase["id"],
+  noteIds: readonly NoteBase["id"][],
+  enabled: boolean,
+) {
+  if (noteIds.length === 0 || isSelectionMutationPending.value) {
+    return;
+  }
+
+  isSelectionMutationPending.value = true;
+  let isUpdated = false;
+
+  await containerLoading.track(async () => {
+    const result = await notesStore.setChecklistMany(
+      workspaceId,
+      noteIds.map((id) => ({
+        enabled,
+        id,
+      })),
+    );
+    if (!result.ok) {
+      return;
+    }
+
+    isUpdated = true;
+    if (activeWorkspace.value?.id === workspaceId) {
+      await __refresh();
+    }
+  });
+
+  isSelectionMutationPending.value = false;
+  if (!(isUpdated && activeWorkspace.value?.id === workspaceId)) {
+    return;
+  }
+
+  toast.show({
+    description: t(
+      enabled
+        ? "selection.enable_checklist_success"
+        : "selection.disable_checklist_success",
+    ),
+    type: "success",
+  });
+  isSelectionActionsOpen.value = false;
+  resetSelectedChecklist();
+  selectionStore.reset();
+}
 
 /**
  * Capture selected notes in source display order and open the destination view.
@@ -655,6 +811,26 @@ watch(
  */
 const sortedNotes = computed<NoteBaseWithValues[]>(() =>
   NotesHelper.sortByAfterId(notes.value),
+);
+
+const selectedNotes = computed(() => {
+  const selectedIdSet = new Set(selectedIds.value);
+  return sortedNotes.value.filter(({ id }) => selectedIdSet.has(id));
+});
+const hasValidSelectedNotes = computed(
+  () =>
+    selectedIds.value.length > 0 &&
+    selectedNotes.value.length === new Set(selectedIds.value).size,
+);
+const canEnableSelectedChecklist = computed(
+  () =>
+    hasValidSelectedNotes.value &&
+    selectedNotes.value.some(({ canBeComplete }) => !canBeComplete),
+);
+const canDisableSelectedChecklist = computed(
+  () =>
+    hasValidSelectedNotes.value &&
+    selectedNotes.value.some(({ canBeComplete }) => canBeComplete),
 );
 
 /**

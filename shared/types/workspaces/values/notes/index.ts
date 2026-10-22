@@ -7,6 +7,7 @@ import type NoteToCreateSchema from "~~/shared/schemas/workspaces/values/notes/t
 import type NoteIdsToDeleteSchema from "~~/shared/schemas/workspaces/values/notes/toDelete.js";
 import type NoteIdsToDuplicateSchema from "~~/shared/schemas/workspaces/values/notes/toDuplicate.js";
 import type NoteDataToMoveManySchema from "~~/shared/schemas/workspaces/values/notes/toMoveMany.js";
+import type NoteDataToSetChecklistManySchema from "~~/shared/schemas/workspaces/values/notes/toSetChecklistMany.js";
 import type NoteToTargetWorkspaceSchema from "~~/shared/schemas/workspaces/values/notes/toTargetWorkspace.js";
 import type NoteToUpdateSchema from "~~/shared/schemas/workspaces/values/notes/toUpdate.js";
 
@@ -27,6 +28,10 @@ export type NoteDataToCopy = z.output<typeof NoteToTargetWorkspaceSchema>;
 export type NoteDataToMove = z.output<typeof NoteToTargetWorkspaceSchema>;
 
 export type NoteDataToMoveMany = z.output<typeof NoteDataToMoveManySchema>;
+
+export type NoteDataToSetChecklistMany = z.output<
+  typeof NoteDataToSetChecklistManySchema
+>;
 
 export type NoteDataToUpdate = z.output<typeof NoteToUpdateSchema>;
 

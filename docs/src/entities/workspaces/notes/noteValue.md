@@ -30,7 +30,7 @@ Copying to another note also creates fresh identity and timestamps, so the copy 
 
 `NoteValueToUpdateSchema` permits partial changes to `type`, `value`, `complete`, and `updatedAt`. It excludes `id`, `noteId`, and `createdAt`.
 
-Updating, deleting, or duplicating a value touches its parent note and workspace using one operation timestamp. Changing the parent note to `canBeComplete: false` resets all its values to `complete: false` without individual client patches.
+Updating, deleting, or duplicating a value touches its parent note and workspace using one operation timestamp. Changing one, selected, or all parent notes to `canBeComplete: false` resets all affected values to `complete: false` without individual client patches; the resets and hierarchy timestamp share the checklist operation transaction.
 
 Copying touches only the target note and workspace. Moving touches the source and target notes and both workspaces atomically with one operation timestamp; a same-workspace move touches that workspace once.
 

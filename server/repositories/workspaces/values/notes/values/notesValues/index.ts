@@ -5,7 +5,7 @@ import __getByNoteId from "./__getByNoteId.js";
 import __move from "./__move.js";
 import __runCreateMultipleTransaction from "./__runCreateMultipleTransaction.js";
 import __runMoveTransaction from "./__runMoveTransaction.js";
-import __runResetCompleteByNoteIdTransaction from "./__runResetCompleteByNoteIdTransaction.js";
+import __runResetCompleteByNoteIdsTransaction from "./__runResetCompleteByNoteIdsTransaction.js";
 import __updateById from "./__updateById.js";
 
 const NotesValuesRepository = {
@@ -16,7 +16,7 @@ const NotesValuesRepository = {
   move: __move,
   runCreateMultipleTransaction: __runCreateMultipleTransaction,
   runMoveTransaction: __runMoveTransaction,
-  runResetCompleteByNoteIdTransaction: __runResetCompleteByNoteIdTransaction,
+  runResetCompleteByNoteIdsTransaction: __runResetCompleteByNoteIdsTransaction,
   updateById: __updateById,
 };
 export default NotesValuesRepository;

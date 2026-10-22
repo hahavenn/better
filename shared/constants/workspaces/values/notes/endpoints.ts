@@ -34,4 +34,8 @@ export const NOTES_ENDPOINTS = {
     `${notesApiPrefix}/${workspaceId}/notes/move`,
   PATCH: (workspaceId: WorkspaceBase["id"], noteId: NoteBase["id"]) =>
     `${notesApiPrefix}/${workspaceId}/notes/${noteId}`,
+  SET_CHECKLIST_ALL: (workspaceId: WorkspaceBase["id"], enabled: boolean) =>
+    `${notesApiPrefix}/${workspaceId}/notes/checklist?checklistAll=true&enabled=${enabled}`,
+  SET_CHECKLIST_MANY: (workspaceId: WorkspaceBase["id"]) =>
+    `${notesApiPrefix}/${workspaceId}/notes/checklist`,
 } as const;

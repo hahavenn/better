@@ -83,6 +83,20 @@ describe("notes store", () => {
       ],
       options,
     );
+    await store.setChecklistMany(
+      "workspace-id",
+      [
+        {
+          enabled: true,
+          id: "first-note-id",
+        },
+        {
+          enabled: false,
+          id: "second-note-id",
+        },
+      ],
+      options,
+    );
 
     expect(requestMock.mock.calls).toEqual([
       [
@@ -184,6 +198,23 @@ describe("notes store", () => {
             "second-note-id",
           ],
           method: "DELETE",
+        },
+        options,
+      ],
+      [
+        NOTES_ENDPOINTS.SET_CHECKLIST_MANY("workspace-id"),
+        {
+          body: [
+            {
+              enabled: true,
+              id: "first-note-id",
+            },
+            {
+              enabled: false,
+              id: "second-note-id",
+            },
+          ],
+          method: "PATCH",
         },
         options,
       ],

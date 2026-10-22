@@ -9,6 +9,7 @@ import __getById from "./__getById.js";
 import __move from "./__move.js";
 import __moveMany from "./__moveMany.js";
 import __prepareToCreate from "./__prepareToCreate.js";
+import __setChecklist from "./__setChecklist.js";
 import __updateById from "./__updateById.js";
 
 const NotesService = {
@@ -23,6 +24,7 @@ const NotesService = {
   move: __move,
   moveMany: __moveMany,
   prepareToCreate: __prepareToCreate,
+  setChecklist: __setChecklist,
   updateById: __updateById,
 };
 export default NotesService;

@@ -8,13 +8,31 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 import __createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
 import { loggerMock } from "~~/tests/helpers/repositories/__mockImports.js";
 
-import runResetCompleteByNoteIdTransaction from "~~/server/repositories/workspaces/values/notes/values/notesValues/__runResetCompleteByNoteIdTransaction.js";
+import runResetCompleteByNoteIdsTransaction from "~~/server/repositories/workspaces/values/notes/values/notesValues/__runResetCompleteByNoteIdsTransaction.js";
 
 const UPDATED_AT = "2026-09-01T00:00:00.000Z";
 
-describe("notesValues repository runResetCompleteByNoteIdTransaction", () => {
+describe("notesValues repository runResetCompleteByNoteIdsTransaction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("returns success without updating for an empty id list", async () => {
+    const update = vi.fn();
+    const result = await runResetCompleteByNoteIdsTransaction(
+      {
+        update,
+      } as unknown as Transaction,
+      [],
+      UPDATED_AT,
+    );
+
+    expect(result).toEqual({
+      data: {
+        success: true,
+      },
+    });
+    expect(update).not.toHaveBeenCalled();
   });
 
   it("returns CustomError as is when thrown inside update chain", async () => {
@@ -30,9 +48,12 @@ describe("notesValues repository runResetCompleteByNoteIdTransaction", () => {
       }),
     } as unknown as Transaction;
 
-    const result = await runResetCompleteByNoteIdTransaction(
+    const result = await runResetCompleteByNoteIdsTransaction(
       tx,
-      "note-id",
+      [
+        "first-note-id",
+        "second-note-id",
+      ],
       UPDATED_AT,
     );
 
@@ -53,7 +74,13 @@ describe("notesValues repository runResetCompleteByNoteIdTransaction", () => {
     } as unknown as Transaction;
 
     await expect(
-      runResetCompleteByNoteIdTransaction(tx, "note-id", UPDATED_AT),
+      runResetCompleteByNoteIdsTransaction(
+        tx,
+        [
+          "note-id",
+        ],
+        UPDATED_AT,
+      ),
     ).rejects.toBe(postgreSQLError);
     expect(loggerMock).not.toHaveBeenCalled();
   });
@@ -67,9 +94,11 @@ describe("notesValues repository runResetCompleteByNoteIdTransaction", () => {
       }),
     } as unknown as Transaction;
 
-    const result = await runResetCompleteByNoteIdTransaction(
+    const result = await runResetCompleteByNoteIdsTransaction(
       tx,
-      "note-id",
+      [
+        "note-id",
+      ],
       UPDATED_AT,
     );
 
@@ -94,9 +123,11 @@ describe("notesValues repository runResetCompleteByNoteIdTransaction", () => {
       }),
     } as unknown as Transaction;
 
-    const result = await runResetCompleteByNoteIdTransaction(
+    const result = await runResetCompleteByNoteIdsTransaction(
       tx,
-      "note-id",
+      [
+        "note-id",
+      ],
       UPDATED_AT,
     );
 

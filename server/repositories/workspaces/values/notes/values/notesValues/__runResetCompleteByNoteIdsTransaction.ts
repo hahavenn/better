@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
@@ -13,25 +13,30 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 import { notesValuesTable } from "~~/server/db/schemas/notesValues.js";
 
 /**
- * Run transaction of resetting `complete` of all note's values by noteId
+ * Reset `complete` for values belonging to the provided notes.
  *
- * @description
- * Used when the note's `canBeComplete` is switched to `false` — all its
- * values lose the complete state within the same transaction as the
- * triggering note update. `updatedAt` of the values is set to the given
- * timestamp of the operation
+ * @description Used when notes switch to `canBeComplete: false`. Every value
+ * reset and timestamp update runs inside the triggering note transaction.
  *
- * @param tx - transaction to run the update in
- * @param noteId - id of note to reset values' `complete` for
- * @param updatedAt - value to set as `updatedAt` of the reset values
+ * @param tx - Transaction that owns the checklist update
+ * @param noteIds - Note ids whose values must become incomplete
+ * @param updatedAt - One timestamp for every reset value
  */
 export default async function (
   tx: Transaction,
-  noteId: DbNote["id"],
+  noteIds: readonly DbNote["id"][],
   updatedAt: DbNoteValue["updatedAt"],
 ): RepositoryResult<{
   success: true;
 }> {
+  if (noteIds.length === 0) {
+    return {
+      data: {
+        success: true,
+      },
+    };
+  }
+
   try {
     await withDbRetry(() =>
       tx
@@ -40,7 +45,7 @@ export default async function (
           complete: false,
           updatedAt,
         })
-        .where(eq(notesValuesTable.noteId, noteId)),
+        .where(inArray(notesValuesTable.noteId, noteIds)),
     );
 
     return {

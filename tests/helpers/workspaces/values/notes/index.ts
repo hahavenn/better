@@ -14,6 +14,7 @@ import __getByWorkspaceId from "./__getByWorkspaceId.js";
 import __move from "./__move.js";
 import __moveMany from "./__moveMany.js";
 import __patch from "./__patch.js";
+import __setChecklist from "./__setChecklist.js";
 
 const NotesHelper = {
   copy: __copy,
@@ -32,5 +33,6 @@ const NotesHelper = {
   move: __move,
   moveMany: __moveMany,
   patch: __patch,
+  setChecklist: __setChecklist,
 };
 export default NotesHelper;

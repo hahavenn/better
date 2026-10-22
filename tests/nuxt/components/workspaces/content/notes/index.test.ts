@@ -69,6 +69,7 @@ const mocks = vi.hoisted(() => ({
   },
   navigateTo: vi.fn(),
   removeMany: vi.fn(),
+  setChecklistMany: vi.fn(),
   track: vi.fn(async (operation: () => unknown) => operation()),
   update: vi.fn(),
 }));
@@ -100,6 +101,7 @@ vi.mock("~/stores/workspaces/values/notes/index.ts", () => ({
     duplicateMany: mocks.duplicateMany,
     moveMany: mocks.moveMany,
     removeMany: mocks.removeMany,
+    setChecklistMany: mocks.setChecklistMany,
     update: mocks.update,
   }),
 }));
@@ -154,6 +156,10 @@ describe("NotesContent", () => {
     mocks.navigateTo.mockReset().mockResolvedValue(undefined);
     mocks.copyMany.mockResolvedValue({
       data: [],
+      ok: true,
+    });
+    mocks.setChecklistMany.mockResolvedValue({
+      data: undefined,
       ok: true,
     });
     mocks.fullWorkspace.value.settings.deleteNotesWithoutConfirm = false;
@@ -318,6 +324,158 @@ describe("NotesContent", () => {
         '[data-action-log="note.selection.duplicate"]',
       )?.disabled,
     ).toBe(true);
+  });
+
+  it("disables checklist enable when every selected note is a checklist", async () => {
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    const enable = document.body.querySelector<HTMLButtonElement>(
+      '[data-action-log="note.selection.checklist.enable"]',
+    );
+    const disable = document.body.querySelector<HTMLButtonElement>(
+      '[data-action-log="note.selection.checklist.disable.request"]',
+    );
+    expect(enable?.textContent).toContain("Enable checklist");
+    expect(enable?.disabled).toBe(true);
+    expect(disable?.textContent).toContain("Disable checklist");
+    expect(disable?.disabled).toBe(false);
+  });
+
+  it("disables checklist disable when every selected note is a plain list", async () => {
+    mocks.fullWorkspace.value.values = [
+      {
+        ...mocks.fullWorkspace.value.values[0],
+        canBeComplete: false,
+      } as NoteBaseWithValues,
+    ];
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    const enable = document.body.querySelector<HTMLButtonElement>(
+      '[data-action-log="note.selection.checklist.enable"]',
+    );
+    const disable = document.body.querySelector<HTMLButtonElement>(
+      '[data-action-log="note.selection.checklist.disable.request"]',
+    );
+    expect(enable?.disabled).toBe(false);
+    expect(disable?.disabled).toBe(true);
+  });
+
+  it("enables checklist mode for a mixed selection and ends selection after refresh", async () => {
+    mocks.fullWorkspace.value.values.push({
+      afterId: "first-note",
+      canBeComplete: false,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      id: "second-note",
+      name: "Second",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      values: [],
+      workspaceId: "workspace-id",
+    });
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    selectionStore.select("second-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    const enable = document.body.querySelector<HTMLButtonElement>(
+      '[data-action-log="note.selection.checklist.enable"]',
+    );
+    const disable = document.body.querySelector<HTMLButtonElement>(
+      '[data-action-log="note.selection.checklist.disable.request"]',
+    );
+    expect(enable?.disabled).toBe(false);
+    expect(disable?.disabled).toBe(false);
+
+    enable?.click();
+    await flushPromises();
+
+    expect(mocks.setChecklistMany).toHaveBeenCalledWith("workspace-id", [
+      {
+        enabled: true,
+        id: "first-note",
+      },
+      {
+        enabled: true,
+        id: "second-note",
+      },
+    ]);
+    expect(mocks.fetchFull).toHaveBeenCalledTimes(2);
+    expect(selectionStore.isActive).toBe(false);
+  });
+
+  it("confirms checklist disable and keeps the selection when it fails", async () => {
+    mocks.setChecklistMany.mockResolvedValue({
+      error: {
+        code: 500,
+        message: "failure",
+      },
+      ok: false,
+    });
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    await mountSuspended(NotesContent);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.checklist.disable.request"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(mocks.setChecklistMany).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain(
+      "Disable checklist mode for selected notes (1)?",
+    );
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.checklist.disable.confirm"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(mocks.setChecklistMany).toHaveBeenCalledWith("workspace-id", [
+      {
+        enabled: false,
+        id: "first-note",
+      },
+    ]);
+    expect(selectionStore.isActive).toBe(true);
+    expect(document.body.textContent).toContain(
+      "Disable checklist mode for selected notes (1)?",
+    );
   });
 
   it("copies the captured selection to an existing workspace and ends selection", async () => {

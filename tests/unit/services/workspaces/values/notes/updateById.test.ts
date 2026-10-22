@@ -17,7 +17,7 @@ const {
     updateById: vi.fn(),
   },
   notesValuesRepositoryMock: {
-    runResetCompleteByNoteIdTransaction: vi.fn(),
+    runResetCompleteByNoteIdsTransaction: vi.fn(),
   },
   workspacesRepositoryMock: {
     runTouchByIdTransaction: vi.fn(),
@@ -145,7 +145,7 @@ describe("notes service updateById", () => {
         success: true,
       },
     });
-    notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction.mockResolvedValue(
+    notesValuesRepositoryMock.runResetCompleteByNoteIdsTransaction.mockResolvedValue(
       {
         data: {
           success: true,
@@ -169,16 +169,22 @@ describe("notes service updateById", () => {
     expect(typeof cascade).toBe("function");
 
     const tx = {} as Parameters<
-      typeof notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction
+      typeof notesValuesRepositoryMock.runResetCompleteByNoteIdsTransaction
     >[0];
     await cascade?.(tx);
 
     expect(
-      notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction,
+      notesValuesRepositoryMock.runResetCompleteByNoteIdsTransaction,
     ).toHaveBeenCalledTimes(1);
     expect(
-      notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction,
-    ).toHaveBeenCalledWith(tx, "note-id", passedToUpdate?.updatedAt);
+      notesValuesRepositoryMock.runResetCompleteByNoteIdsTransaction,
+    ).toHaveBeenCalledWith(
+      tx,
+      [
+        "note-id",
+      ],
+      passedToUpdate?.updatedAt,
+    );
 
     expect(result).toEqual({
       data: {
@@ -204,12 +210,12 @@ describe("notes service updateById", () => {
 
     const cascade = notesRepositoryMock.updateById.mock.calls[0]?.[2];
     const tx = {} as Parameters<
-      typeof notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction
+      typeof notesValuesRepositoryMock.runResetCompleteByNoteIdsTransaction
     >[0];
     await cascade?.(tx);
 
     expect(
-      notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction,
+      notesValuesRepositoryMock.runResetCompleteByNoteIdsTransaction,
     ).not.toHaveBeenCalled();
   });
 
@@ -223,7 +229,7 @@ describe("notes service updateById", () => {
       code: CustomError.codes.FATAL,
       message: "Fatal",
     };
-    notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction.mockResolvedValue(
+    notesValuesRepositoryMock.runResetCompleteByNoteIdsTransaction.mockResolvedValue(
       {
         error,
       },
@@ -239,7 +245,7 @@ describe("notes service updateById", () => {
 
     const cascade = notesRepositoryMock.updateById.mock.calls[0]?.[2];
     const tx = {} as Parameters<
-      typeof notesValuesRepositoryMock.runResetCompleteByNoteIdTransaction
+      typeof notesValuesRepositoryMock.runResetCompleteByNoteIdsTransaction
     >[0];
     await expect(cascade?.(tx)).rejects.toEqual(error);
   });
