@@ -102,7 +102,7 @@ describe("UiInput", () => {
         },
         icon: {
           icon: "search",
-          scale: 0.8,
+          scale: 0.6,
         },
         modelValue: "query",
         palette: "green",
@@ -117,7 +117,7 @@ describe("UiInput", () => {
     expect(wrapper.getComponent(UiIcon).props()).toMatchObject({
       icon: "search",
       palette: "green",
-      scale: 0.8,
+      scale: 0.6,
     });
 
     await button.trigger("click");
@@ -141,6 +141,7 @@ describe("UiInput", () => {
     expect(wrapper.getComponent(UiIcon).props("icon")).toBe(
       "progress_activity",
     );
+    expect(wrapper.getComponent(UiIcon).props("scale")).toBe(0.8);
     expect(wrapper.getComponent(UiIcon).classes()).toContain("loading_spinner");
   });
 

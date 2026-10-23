@@ -1,7 +1,6 @@
 # Checkbox
 
-A controlled checkbox with an optional label. It renders a button with
-`role="checkbox"`, so the whole label area is clickable and keyboard-accessible.
+A controlled checkbox with an optional label. It renders a button with `role="checkbox"`, so the whole label area is clickable and keyboard-accessible. The clickable area has built-in `var(--s-4) calc(var(--s-4) + var(--s-1))` padding. The checkbox box uses `--s-9` for both dimensions.
 
 ## Usage
 

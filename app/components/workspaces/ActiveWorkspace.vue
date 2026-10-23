@@ -128,7 +128,6 @@
           <UiCheckbox
             data-action-log="workspace.pin.toggle"
             full-hover
-            style="padding: var(--s-3);"
             v-model="isPinnedModel"
             :label="$t('workspaces.pin_to_list')"
             @toggle="onPinnedToggle($event); moreDropdownRef?.toggle();"
@@ -138,7 +137,6 @@
             aria-keyshortcuts="f"
             data-action-log="workspace.fullscreen.toggle"
             full-hover
-            style="padding: var(--s-3);"
             v-model="isFullscreenModel"
             :label="t('fullscreen_mode')"
             @toggle="moreDropdownRef?.toggle();"

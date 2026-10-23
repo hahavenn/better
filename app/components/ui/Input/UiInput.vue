@@ -178,7 +178,8 @@ watch(
  *
  * @description
  * The palette is inherited from the input (overridable via `icon.palette`),
- * the loader replaces the configured icon while loading
+ * the scale defaults to `0.8`, and the loader replaces the configured icon
+ * while loading
  */
 const iconProps = computed<UiIconProps>(() => {
   const icon = props.icon;
@@ -187,7 +188,7 @@ const iconProps = computed<UiIconProps>(() => {
     icon: props.isLoading || icon === undefined ? LOADING_ICON : icon.icon,
     palette: icon?.palette ?? props.palette,
     rotateTurn: icon?.rotateTurn ?? 0,
-    scale: icon?.scale ?? 1,
+    scale: icon?.scale ?? 0.8,
   };
 });
 

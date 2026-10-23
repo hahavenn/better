@@ -2,7 +2,7 @@
 
 `UiButton` renders a native button for actions. `UiLinkButton` renders a native Nuxt link with the same dimensions, palette states and content layout for navigation. Text content comes through the default slot and the icon is configured with the `icon` prop.
 
-Without an explicit `size`, both controls use `--s-13` below `48rem` and `--s-16` from `48rem`; the responsive choice is made by CSS and is safe during SSR hydration. An explicit `size` or an injected `UiButtonSizeKey` applies at every breakpoint.
+Without an explicit `size`, both controls use `--s-13` below `48rem` and `--s-16` from `48rem`; the responsive choice is made by CSS and is safe during SSR hydration. An explicit `size` or an injected `UiButtonSizeKey` applies at every breakpoint. The default icon scale follows the effective button size proportionally, with `--s-16` normalized to scale `1`.
 
 - [Usage](#usage)
 - [Icon](#icon)
@@ -39,7 +39,8 @@ icon is fully managed from the button — no `UiIcon` inside the slot:
 
 - the icon is rendered before the slot content, with the same `gap` as the content itself
 - `icon.palette` defaults to the control palette, so a single palette is enough for the whole control — override it only when the icon has to differ
-- `icon.rotateTurn` and `icon.scale` are passed to `UiIcon` as is (e.g. a rotating `add` icon that turns into a cross)
+- `icon.rotateTurn` is passed to `UiIcon` as is
+- when `icon.scale` is omitted, the icon scale follows the effective button size proportionally (`--s-16` gives `1`); an explicit `icon.scale` overrides this default (e.g. for a rotating `add` icon that turns into a cross)
 - when the slot is empty the control becomes icon-only — pair it with `square` and an accessible name (`aria-label`)
 
 ## Loading state

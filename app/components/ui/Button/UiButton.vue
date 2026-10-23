@@ -23,7 +23,10 @@
       <UiIcon
         class="icon"
         v-if="isIconVisible"
-        :class="{ loading_spinner: props.isLoading }"
+        :class="{
+          autoScale: iconProps.scale === undefined,
+          loading_spinner: props.isLoading,
+        }"
         :icon="iconProps.icon"
         :palette="iconProps.palette"
         :rotate-turn="iconProps.rotateTurn"
@@ -88,7 +91,7 @@ const iconProps = computed<UiIconProps>(() => {
     icon: props.isLoading || icon === undefined ? LOADING_ICON : icon.icon,
     palette: icon?.palette ?? props.palette,
     rotateTurn: icon?.rotateTurn ?? 0,
-    scale: icon?.scale ?? 1,
+    scale: icon?.scale,
   };
 });
 

@@ -55,13 +55,11 @@ The input button is configured with the `icon` prop — an object of
 />
 ```
 
-- the button is rendered only when `icon` is set — without it the input has no
-  button
-- `icon.palette` defaults to the input palette, so a single palette is enough
-  for the whole input — override it only when the icon has to differ
-- `icon.rotateTurn` and `icon.scale` are passed to `UiIcon` as is
-- the button label and type are set through `button` (`ariaLabel`, `type`) —
-  an icon-only control always needs an accessible name
+- the button is rendered only when `icon` is set — without it the input has no button
+- `icon.palette` defaults to the input palette, so a single palette is enough for the whole input — override it only when the icon has to differ
+- `icon.rotateTurn` is passed to `UiIcon` as is
+- `icon.scale` defaults to `0.8` and can be overridden explicitly; the loading icon uses the same effective scale
+- the button label and type are set through `button` (`ariaLabel`, `type`) — an icon-only control always needs an accessible name
 
 ## Props
 

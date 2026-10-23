@@ -81,6 +81,10 @@
 
     color: inherit;
 
+    .icon.autoScale {
+      scale: calc(var(--ui-button-size) / var(--s-16));
+    }
+
     .maxWidth & {
       overflow: hidden;
       text-overflow: ellipsis;

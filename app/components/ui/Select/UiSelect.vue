@@ -61,7 +61,7 @@
       <UiIcon
         :icon="open ? 'collapse' : 'expand'"
         :palette="props.palette"
-        :scale="0.75"
+        :scale="0.8"
       />
 
       <UiCustomScroll :palette="props.palette">

@@ -68,7 +68,6 @@
   <UiCheckbox
     data-action-log="workspace.settings.progressBar.toggle"
     full-hover
-    style="padding: var(--s-3);"
     v-model="workspaceProgressBar"
     :label="t('progress_bar')"
   />
@@ -76,7 +75,6 @@
   <UiCheckbox
     data-action-log="workspace.settings.defaultExpanded.toggle"
     full-hover
-    style="padding: var(--s-3);"
     v-if="isDesktop"
     v-model="workspaceCollapseOnOpen"
     :label="t('default_expanded')"
@@ -85,7 +83,6 @@
   <UiCheckbox
     data-action-log="workspace.settings.deleteNotesWithoutConfirm.toggle"
     full-hover
-    style="padding: var(--s-3);"
     v-model="workspaceDeleteNotesWithoutConfirm"
     :label="t('delete_notes_without_confirm')"
   />
@@ -93,7 +90,6 @@
   <UiCheckbox
     data-action-log="workspace.settings.deleteNoteValuesWithoutConfirm.toggle"
     full-hover
-    style="padding: var(--s-3);"
     v-model="workspaceDeleteNoteValuesWithoutConfirm"
     :label="t('delete_note_values_without_confirm')"
   />
@@ -101,7 +97,6 @@
   <UiCheckbox
     data-action-log="note.dragMode.toggle"
     full-hover
-    style="padding: var(--s-3);"
     v-if="isDesktop"
     v-model="isNoteDragging"
     :label="t('drag_mode')"

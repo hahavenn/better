@@ -22,6 +22,7 @@
         icon="check"
         v-if="checked"
         :palette="props.palette"
+        :scale="5 / 7"
       />
     </span>
 
@@ -114,7 +115,7 @@ const textColorDisabled = computed(
 
   max-width: 100%;
   width: 100%;
-  padding: 0;
+  padding: var(--s-4) calc(var(--s-4) + var(--s-1));
 
   cursor: pointer;
   background-color: transparent;
@@ -152,8 +153,11 @@ const textColorDisabled = computed(
     align-items: center;
     justify-content: center;
 
-    width: calc(var(--s-10));
-    height: calc(var(--s-10));
+    margin-top: var(--s-2);
+
+    --size: var(--s-9);
+    width: calc(var(--size));
+    height: calc(var(--size));
     background-color: v-bind(bgColorDefault);
 
     border: var(--s-1) solid v-bind(borderColorDefault);

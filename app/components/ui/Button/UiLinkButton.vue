@@ -14,7 +14,9 @@
   >
     <span class="content">
       <UiIcon
+        class="icon"
         v-if="props.icon"
+        :class="{ autoScale: props.icon.scale === undefined }"
         :icon="props.icon.icon"
         :palette="props.icon.palette ?? props.palette"
         :rotate-turn="props.icon.rotateTurn"

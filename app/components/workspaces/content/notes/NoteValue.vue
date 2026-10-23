@@ -6,6 +6,7 @@
   >
     <UiCheckbox
       data-action-log="noteValue.complete.toggle"
+      style="padding: 0;"
       v-if="props.canBeComplete"
       v-model="completeState"
       :aria="{ label: props.noteValue.value }"
@@ -59,7 +60,7 @@
           :aria-controls="panelId"
           :aria-expanded="open"
           :aria-label="t('actions.menu')"
-          :icon="{ icon: 'more', palette: props.palette }"
+          :icon="{ icon: 'more', palette: props.palette, scale: 0.8 }"
           :is-active="open"
           :no-background="true"
           :no-border="true"
