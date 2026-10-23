@@ -9,7 +9,7 @@ An accessible single-select combobox with optional icons. It supports a normal
 <UiSelect
   v-model="selected"
   :options="options"
-  label="Workspace type"
+  label="Space type"
   placeholder="Choose a type"
   @selected="onSelected"
 />

@@ -59,7 +59,7 @@ import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
 import errorMessageKey from "~/utils/errors/errorMessageKey.js";
 
-import useWorkspacesStore from "~/stores/workspaces/index.js";
+import useSpacesStore from "~/stores/spaces/index.js";
 
 import useSafeFetch from "~/composables/useSafeFetch.ts";
 import useToast from "~/composables/useToast.ts";
@@ -77,7 +77,7 @@ const localeRoute = useLocaleRoute();
 const request = useSafeFetch();
 const toast = useToast();
 const { clear: clearUserSession } = useUserSession();
-const workspacesStore = useWorkspacesStore();
+const spacesStore = useSpacesStore();
 
 const isWarningDialogOpen = shallowRef(false);
 const isCredentialsDialogOpen = shallowRef(false);
@@ -119,7 +119,7 @@ async function deleteAccount(credentials: UserCredentials) {
   }
 
   await clearUserSession();
-  workspacesStore.reset();
+  spacesStore.reset();
   toast.show({
     description: t("success"),
     type: "success",

@@ -25,7 +25,7 @@ Unit, Nuxt, API, and Playwright suites have separate commands; there is no aggre
 
 ## File structure
 
-API tests mirror the structure under `server/api/`. For example, tests for workspace note creation belong in `tests/api/workspaces/notes/create.test.ts`.
+API tests mirror the structure under `server/api/`. For example, tests for space note creation belong in `tests/api/spaces/notes/create.test.ts`.
 
 Each file has a top-level `describe` for the endpoint. Within it, group tests by the field or behavior they verify:
 
@@ -48,7 +48,7 @@ Use preparation and verification helpers such as `createBaseData`, `getByIdFromD
 
 Protected endpoint tests register a user through `UsersHelper` and pass the returned `Cookie` header with subsequent requests. Shared users and cookies may be created in a top-level `beforeAll` hook.
 
-Authentication failures belong in an `auth` group. Include the cases relevant to the endpoint, such as a missing cookie, access to another user's workspace, or a related entity from another workspace.
+Authentication failures belong in an `auth` group. Include the cases relevant to the endpoint, such as a missing cookie, access to another user's space, or a related entity from another space.
 
 ## Database lifecycle
 

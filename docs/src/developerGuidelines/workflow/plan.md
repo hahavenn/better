@@ -205,7 +205,7 @@ Use this section as a completeness check rather than creating one step for every
 - migration and possible backfill;
 - transaction boundaries, ordering links, and timestamp propagation;
 - existing-data compatibility and rollback;
-- workspace and account deletion coverage.
+- space and account deletion coverage.
 
 ### Backend and API
 

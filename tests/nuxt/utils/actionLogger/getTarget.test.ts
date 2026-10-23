@@ -6,10 +6,10 @@ describe("get action-log target", () => {
   it("resolves a trimmed target from the closest marked ancestor", () => {
     const button = document.createElement("button");
     const icon = document.createElement("span");
-    button.dataset["actionLog"] = "  workspace.delete  ";
+    button.dataset["actionLog"] = "  space.delete  ";
     button.append(icon);
 
-    expect(getTarget(icon)).toBe("workspace.delete");
+    expect(getTarget(icon)).toBe("space.delete");
   });
 
   it("returns null for unmarked and non-element targets", () => {

@@ -12,7 +12,7 @@ Use global messages for generic actions and application concepts such as save, d
 
 ## Component-owned messages
 
-A message whose meaning and lifecycle belong to one Vue SFC lives beside that component in `<Component>.locales.json`. This applies equally to pages, feature components, shared application components, UI primitives with internal default text, the global error component, and workspace-type components.
+A message whose meaning and lifecycle belong to one Vue SFC lives beside that component in `<Component>.locales.json`. This applies equally to pages, feature components, shared application components, UI primitives with internal default text, the global error component, and space-type components.
 
 Each local file contains every configured locale in one JSON object and gives every locale the same key structure. Do not create separate per-locale files beside a component. Connect the catalog to its sibling SFC and select the local composer:
 
@@ -36,8 +36,8 @@ When a local message gains a second independent owner, promote it to the global 
 
 [`tests/unit/i18n/locales.test.ts`](https://github.com/hahavenn/better/blob/main/tests/unit/i18n/locales.test.ts) verifies the configured global files, identical key structures, every component-local locale set, and the connection between a local catalog and its sibling SFC. The check guarantees structural completeness, not translation quality or whether every key is used; review meaning, tone, interpolation and accessible labels when messages change.
 
-Workspace-type localization follows the same component rule, with type registration details documented in [How to add a new workspace type](../howToAddWorkspaceType.md#10-add-localization).
+Space-type localization follows the same component rule, with type registration details documented in [How to add a new space type](../howToAddSpaceType.md#10-add-localization).
 
 ## Type names
 
-Workspace type display names are consumed by generic selection UI rather than one type component. Their registration and translation requirements are documented in [How to add a new workspace type](../howToAddWorkspaceType.md#3-register-the-type-identity). Unknown runtime locale strings fall back to the English type name, while configured locales should always have an explicit value.
+Space type display names are consumed by generic selection UI rather than one type component. Their registration and translation requirements are documented in [How to add a new space type](../howToAddSpaceType.md#3-register-the-type-identity). Unknown runtime locale strings fall back to the English type name, while configured locales should always have an explicit value.

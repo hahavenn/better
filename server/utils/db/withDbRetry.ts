@@ -16,7 +16,7 @@ import CustomError from "~~/shared/helpers/error/customError.js";
  * @example
  * ```typescript
  * const result = await withDbRetry(() =>
- *   db.select().from(workspacesTable).where(eq(workspacesTable.id, id))
+ *   db.select().from(spacesTable).where(eq(spacesTable.id, id))
  * );
  * ```
  */

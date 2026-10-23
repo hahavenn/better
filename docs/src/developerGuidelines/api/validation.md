@@ -20,6 +20,6 @@ Endpoint handlers use validators rather than duplicating Zod parsing or validati
 
 Do not make an entity key conditionally disappear when it exists only for some variants of that entity. Keep the key present and use `null` when there is no value.
 
-The schemas must encode this contract explicitly. For example, every full workspace contains `settings`: workspace types with settings provide the settings object, while types without settings declare and return `settings: null`.
+The schemas must encode this contract explicitly. For example, every full space contains `settings`: space types with settings provide the settings object, while types without settings declare and return `settings: null`.
 
 See [Entity schemas](../entitiesSchemas.md) for the wider schema organization conventions.

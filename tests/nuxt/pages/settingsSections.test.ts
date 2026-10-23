@@ -123,7 +123,7 @@ describe("settings section pages", () => {
     );
     expect(checkboxes).toHaveLength(2);
     expect(checkboxes[0]?.props("label")).toBe(
-      "Show notifications about successful operations (for example, after creating or deleting a workspace or changing settings)",
+      "Show notifications about successful operations (for example, after creating or deleting a space or changing settings)",
     );
     expect(checkboxes[1]?.props("label")).toBe(
       "Show informational notifications (for example, about the application state and background events)",

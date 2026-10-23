@@ -34,7 +34,7 @@ If any client code needs a type, it cannot live in `server/types/`.
 - Files and directories use `camelCase`.
 - Constants use `SNAKE_UPPER_CASE`.
 - Exported functions normally use an anonymous `export default`; the file supplies the public name.
-- Module-private helpers use the `__` prefix, for example `server/services/workspaces/__create.ts`.
+- Module-private helpers use the `__` prefix, for example `server/services/spaces/__create.ts`.
 - In entity schema folders, `_.ts` contains the base description and reusable property schemas use a single prefix such as `_id.ts`.
 - Private schema machinery and maps use the `__` prefix, such as `__fullMap/` and `__toCreateMap/`.
 

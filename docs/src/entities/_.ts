@@ -1,6 +1,6 @@
 import type { DefaultTheme } from "vitepress";
 
-const WORKSPACES_PREFIX = "workspaces";
+const SPACES_PREFIX = "spaces";
 
 const docsEntities: DefaultTheme.SidebarItem[] = [
   {
@@ -11,51 +11,51 @@ const docsEntities: DefaultTheme.SidebarItem[] = [
     collapsed: true,
     items: [
       {
-        link: `/${WORKSPACES_PREFIX}/schemas.md`,
+        link: `/${SPACES_PREFIX}/schemas.md`,
         text: "Schemas and data shapes",
       },
       {
-        link: `/${WORKSPACES_PREFIX}/lifecycle.md`,
+        link: `/${SPACES_PREFIX}/lifecycle.md`,
         text: "Lifecycle",
       },
       {
-        link: `/${WORKSPACES_PREFIX}/settings.md`,
+        link: `/${SPACES_PREFIX}/settings.md`,
         text: "Settings",
       },
       {
-        link: `/${WORKSPACES_PREFIX}/workspaceTypes.md`,
-        text: "Workspace types",
+        link: `/${SPACES_PREFIX}/spaceTypes.md`,
+        text: "Space types",
       },
       {
-        link: `/${WORKSPACES_PREFIX}/frontend.md`,
+        link: `/${SPACES_PREFIX}/frontend.md`,
         text: "Frontend",
       },
       {
         collapsed: true,
         items: [
           {
-            link: `/${WORKSPACES_PREFIX}/notes/forUsers.md`,
+            link: `/${SPACES_PREFIX}/notes/forUsers.md`,
             text: "For users",
           },
           {
-            link: `/${WORKSPACES_PREFIX}/notes/frontend.md`,
+            link: `/${SPACES_PREFIX}/notes/frontend.md`,
             text: "Frontend",
           },
           {
-            link: `/${WORKSPACES_PREFIX}/notes/note.md`,
+            link: `/${SPACES_PREFIX}/notes/note.md`,
             text: "Note",
           },
           {
-            link: `/${WORKSPACES_PREFIX}/notes/noteValue.md`,
+            link: `/${SPACES_PREFIX}/notes/noteValue.md`,
             text: "Note value",
           },
         ],
-        link: `/${WORKSPACES_PREFIX}/notes/_.md`,
+        link: `/${SPACES_PREFIX}/notes/_.md`,
         text: "Notes",
       },
     ],
-    link: `/${WORKSPACES_PREFIX}/_.md`,
-    text: "Workspaces",
+    link: `/${SPACES_PREFIX}/_.md`,
+    text: "Spaces",
   },
 ];
 export default docsEntities;

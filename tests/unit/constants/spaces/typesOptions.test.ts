@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+
+import spaceTypesOptions from "~~/app/constants/spaces/typesOptions.js";
+import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
+
+describe("spaceTypesOptions", () => {
+  it("returns an option for every space type", () => {
+    const options = spaceTypesOptions("en");
+
+    expect(options.map((option) => option.type)).toStrictEqual(
+      Object.values(SPACE_TYPES),
+    );
+  });
+
+  it("returns names for en locale", () => {
+    const options = spaceTypesOptions("en");
+
+    expect(
+      options.find((option) => option.type === SPACE_TYPES.NOTES),
+    ).toMatchObject({
+      name: "Notes",
+    });
+  });
+
+  it("returns names for ru locale", () => {
+    const options = spaceTypesOptions("ru");
+
+    expect(
+      options.find((option) => option.type === SPACE_TYPES.NOTES),
+    ).toMatchObject({
+      name: "Заметки",
+    });
+  });
+
+  it("returns icons for types that have one", () => {
+    const options = spaceTypesOptions("en");
+
+    expect(
+      options.find((option) => option.type === SPACE_TYPES.NOTES),
+    ).toMatchObject({
+      icon: "notes",
+    });
+  });
+
+  it("falls back to en for unknown locale", () => {
+    const options = spaceTypesOptions("fr");
+
+    expect(
+      options.find((option) => option.type === SPACE_TYPES.NOTES),
+    ).toMatchObject({
+      name: "Notes",
+    });
+  });
+});

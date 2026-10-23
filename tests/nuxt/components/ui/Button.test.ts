@@ -14,12 +14,12 @@ describe("UiButton", () => {
   it("renders slot content and uses button type by default", async () => {
     const wrapper = await mountSuspended(UiButton, {
       slots: {
-        default: "Create workspace",
+        default: "Create space",
       },
     });
     const button = wrapper.get("button");
 
-    expect(button.text()).toBe("Create workspace");
+    expect(button.text()).toBe("Create space");
     expect(button.attributes("type")).toBe("button");
     expect(button.attributes()).not.toHaveProperty("disabled");
   });

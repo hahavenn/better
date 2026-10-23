@@ -21,7 +21,7 @@ import useToast from "~/composables/useToast.ts";
  *
  * @description Watches the server-provided session-ended signals and the
  * shared session lifecycle state, then clears local authentication and
- * workspace data, redirects to authorization and informs the user once.
+ * space data, redirects to authorization and informs the user once.
  */
 export default defineNuxtPlugin(() => {
   const { $i18n } = useNuxtApp();

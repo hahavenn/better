@@ -9,9 +9,7 @@ describe("sanitize action-log route", () => {
 
   it("replaces UUID path segments", () => {
     expect(
-      sanitizeRoute(
-        "/en/workspaces/3fa85f64-5717-4562-b3fc-2c963f66afa6/settings",
-      ),
-    ).toBe("/en/workspaces/:entity/settings");
+      sanitizeRoute("/en/spaces/3fa85f64-5717-4562-b3fc-2c963f66afa6/settings"),
+    ).toBe("/en/spaces/:entity/settings");
   });
 });

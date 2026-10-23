@@ -116,7 +116,7 @@ Verify applicable rules and real import and call paths:
 - Are `shared/types/`, `server/types/`, `app/types/`, and component-local types used correctly?
 - Are alias, relative-import, and extension rules followed?
 - Do registries, maps, and extension points live in the layer that owns their behavior?
-- Does common workspace code limit itself to opaque type data and generic dispatch, with concrete behavior implemented by type-owned adapters rather than branches or inline logic in registries?
+- Does common space code limit itself to opaque type data and generic dispatch, with concrete behavior implemented by type-owned adapters rather than branches or inline logic in registries?
 - Does a shared abstraction have genuinely justified consumers?
 - Does a new abstraction make a local change unnecessarily complex?
 - Are transaction boundaries and atomicity preserved?
@@ -151,7 +151,7 @@ When data changes, verify:
 - Does the Drizzle schema match the approved data model?
 - Are columns, primary keys, unique constraints, defaults, nullable rules, and indexes correct?
 - Does every foreign key explicitly choose parent-deletion behavior?
-- Do owned records have an unbroken cascade path to the workspace or user?
+- Do owned records have an unbroken cascade path to the space or user?
 - Is cascade avoided for ordering links, shared entities, and relations requiring another behavior?
 - Are ownership and parent-child invariants preserved?
 - Do ordering and cross-reference operations behave correctly during deletion or movement?
@@ -162,7 +162,7 @@ When data changes, verify:
 - Does the migration match the schema change without accidental operations?
 - Are existing data, defaults, backfill, and rollback limitations addressed?
 - Were generated migration artifacts handled according to project workflow?
-- Do workspace and account deletion remove only the intended data while preserving other users' data?
+- Do space and account deletion remove only the intended data while preserving other users' data?
 
 When existing data must be preserved, do not validate migration behavior only against an empty database.
 
@@ -225,7 +225,7 @@ Do not consider browser-only behavior verified by a happy-dom test or by reading
 
 Verify:
 
-- Are global and component or workspace-type messages owned at the correct level?
+- Are global and component or space-type messages owned at the correct level?
 - Does every locale from `i18n.locales` exist in each affected message file?
 - Are type names and other centralized registrations updated?
 - Are there inline user-facing strings that should be localized?

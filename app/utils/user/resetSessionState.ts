@@ -1,7 +1,7 @@
 import useSelectionStore from "~/stores/selection/index.js";
+import useSpaceCreationStore from "~/stores/spaces/creation.js";
+import useSpacesStore from "~/stores/spaces/index.js";
 import useUserSettingsStore from "~/stores/userSettings/index.js";
-import useWorkspaceCreationStore from "~/stores/workspaces/creation.js";
-import useWorkspacesStore from "~/stores/workspaces/index.js";
 
 /**
  * Reset all client state owned by the current user session.
@@ -11,6 +11,6 @@ import useWorkspacesStore from "~/stores/workspaces/index.js";
 export default function () {
   useSelectionStore().reset();
   useUserSettingsStore().reset();
-  useWorkspaceCreationStore().reset();
-  useWorkspacesStore().reset();
+  useSpaceCreationStore().reset();
+  useSpacesStore().reset();
 }

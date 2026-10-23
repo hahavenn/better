@@ -1,0 +1,16 @@
+import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
+
+import SpaceNotesContent from "./notes/index.vue";
+
+/**
+ * Space type-specific content components registry
+ *
+ * @description
+ * Maps space type to its content UI component. A type without content
+ * has no entry in this map — absence of an entry is a valid state, not an
+ * error
+ */
+const __spaceContentComponentMap = {
+  [SPACE_TYPES.NOTES]: SpaceNotesContent,
+};
+export default __spaceContentComponentMap;

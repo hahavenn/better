@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, shallowRef, watch } from "vue";
 
-import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
+import type { NoteBaseWithValues } from "~~/shared/types/spaces/values/notes/index.js";
 
-const { activeWorkspace, containerLoading, getUpdatesMock, notesStore } =
+const { activeSpace, containerLoading, getUpdatesMock, notesStore } =
   vi.hoisted(() => ({
-    activeWorkspace: {
+    activeSpace: {
       value: {
-        id: "workspace-id",
+        id: "space-id",
       } as {
         id: string;
       } | null,
@@ -27,18 +27,18 @@ vi.mock("#imports", () => ({
   watch,
 }));
 
-vi.mock("~~/shared/helpers/workspaces/values/notes/index.js", () => ({
+vi.mock("~~/shared/helpers/spaces/values/notes/index.js", () => ({
   default: {
     getAfterIdUpdates: getUpdatesMock,
   },
 }));
 
-vi.mock("~~/app/stores/workspaces/values/notes/index.ts", () => ({
+vi.mock("~~/app/stores/spaces/values/notes/index.ts", () => ({
   default: () => notesStore,
 }));
 
-vi.mock("~~/app/composables/useActiveWorkspace.js", () => ({
-  default: () => activeWorkspace,
+vi.mock("~~/app/composables/useActiveSpace.js", () => ({
+  default: () => activeSpace,
 }));
 
 vi.mock("~~/app/composables/useContainerLoading.ts", () => ({
@@ -55,8 +55,8 @@ function note(id: string): NoteBaseWithValues {
 
 describe("useNotesDragAndDrop", () => {
   beforeEach(() => {
-    activeWorkspace.value = {
-      id: "workspace-id",
+    activeSpace.value = {
+      id: "space-id",
     };
     containerLoading.track.mockClear();
     getUpdatesMock.mockReset();
@@ -93,7 +93,7 @@ describe("useNotesDragAndDrop", () => {
       note("a"),
       note("c"),
     ]);
-    expect(notesStore.update).toHaveBeenCalledWith("workspace-id", "a", {
+    expect(notesStore.update).toHaveBeenCalledWith("space-id", "a", {
       afterId: "b",
     });
     expect(refresh).toHaveBeenCalledTimes(1);

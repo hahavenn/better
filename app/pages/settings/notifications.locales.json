@@ -6,7 +6,7 @@
         "label": "Show informational notifications (for example, about the application state and background events)"
       },
       "success": {
-        "label": "Show notifications about successful operations (for example, after creating or deleting a workspace or changing settings)"
+        "label": "Show notifications about successful operations (for example, after creating or deleting a space or changing settings)"
       },
       "title": "Pop-up notifications"
     }
@@ -18,7 +18,7 @@
         "label": "Показывать информационные уведомления (например, о состоянии приложения и фоновых событиях)"
       },
       "success": {
-        "label": "Показывать уведомления об успешных операциях (например, после создания или удаления рабочего пространства либо изменения настроек)"
+        "label": "Показывать уведомления об успешных операциях (например, после создания или удаления пространства либо изменения настроек)"
       },
       "title": "Всплывающие уведомления"
     }

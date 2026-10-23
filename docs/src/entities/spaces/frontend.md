@@ -1,0 +1,104 @@
+# Space frontend
+
+The space frontend separates collection state, active selection, local display order, common space UI, and type-specific UI. Common components operate on `SpaceBase`; a type content component loads and consumes `SpaceFull` when its nested settings and values are needed.
+
+[[toc]]
+
+## Data flow
+
+```text
+space API
+     ↓
+useSpacesStore ───── space list + one full space
+     │                              │
+     │                    useActiveSpaceStore
+     │                         active ID
+     └──────────────┬───────────────┘
+                    ↓
+           useActiveSpace()
+                    ↓
+            ActiveSpace.vue
+                    ↓
+       type component registries
+```
+
+`useActiveSpace()` returns the loaded full space when its ID matches the active ID. Otherwise it falls back to the matching base item from the list. Consumers that require type settings or values use a type-specific narrowing composable, such as `useNotesFullSpace()`.
+
+## Common components
+
+| Component | Responsibility |
+| --- | --- |
+| `SpacesTabList.vue` | Renders desktop tabs or a mobile select, switches the active space, groups pinned and regular spaces, and coordinates pointer and keyboard reordering. |
+| `ActiveSpace.vue` | Renders common name and description editing, pinning, fullscreen mode, duplication, deletion, and the registered type controls, options, and content. |
+| `CreateSpace.vue` | Collects common fields, base settings, type, and type settings; creates the space, refreshes the list, and selects the created entity. |
+| `SpaceBaseOptions.vue` | Edits the shared `baseSettings` model, currently `pinned`. |
+| `SpaceOptions.vue` | Selects the type settings component and initializes the model from the type's shared defaults. |
+| `SpacesActions.vue` | Exposes collection-level actions, currently a link to space creation. |
+| `EmptySpace.vue` | Displays the empty state and links to space creation when no space exists. |
+
+Common components live in [`app/components/spaces/`](https://github.com/hahavenn/better/tree/main/app/components/spaces).
+
+## Space creation route
+
+Space creation lives on the localized `/create` page rather than in a temporary mode of the home page. Both the collection action and the empty state link to this route. The route middleware requires an authenticated session and carries the attempted create route through authorization as `backUrl`.
+
+The page owns success navigation: a successful `created` event navigates home. It does not render a dedicated Back control or move focus when mounted. `CreateSpace.vue` continues to own field state, validation, the create request, list refresh, error recovery, and activation of the created space. A failed request therefore leaves the route and entered values unchanged.
+
+The optional `type` query parameter supplies the form's initial space type when it exactly matches a registered type. It does not lock the select, and invalid or repeated values are ignored. The page owns query parsing and passes the result to `CreateSpace.vue`, so the reusable form does not depend on route state.
+
+`useSpaceCreationStore` can carry temporary type-specific work across an in-app navigation. It stores either a generic `{ type, values }` preset or a mutually exclusive opaque post-creation action `{ type, data }`; the common store does not know how either type-owned payload is built or interpreted. `CreateSpace.vue` includes preset values only while the selected type matches the preset type. After creation, the page selects a registered type component only when the created type matches the action type, keeps the form pending until that component emits completion, and then owns navigation. Changing the type excludes the preset or skips the post-action. Memory-only creation state is cleared after success, on route leave, logout, and session termination. Refresh therefore removes it while retaining an initial type encoded in the URL.
+
+## Type component registries
+
+Space types plug into five optional UI locations:
+
+```text
+ActiveSpace.vue
+├── controls/_.ts  → header controls
+├── more/_.ts      → options dropdown content
+└── content/_.ts   → main space content
+
+create.vue
+├── CreateSpace.vue
+│   └── settings/_.ts  → type settings form
+└── creation/_.ts      → post-creation action
+```
+
+Each registry maps a space type to a component. Missing optional UI produces no output; common components do not branch on type-owned settings or values. See [How to add a new space type](../../developerGuidelines/howToAddSpaceType.md#9-implement-the-frontend) for the centralized implementation and registration rules.
+
+## Stores
+
+### Space data
+
+[`useSpacesStore`](https://github.com/hahavenn/better/blob/main/app/stores/spaces/index.ts) owns the space list and at most one loaded full space. It provides list and full fetches plus create, update, delete, and duplicate requests. A successful initial list fetch selects the most recently updated space.
+
+The store does not optimistically rewrite every representation after a mutation. Feature components refetch the list or full entity when they need authoritative data.
+
+### Active selection
+
+[`useActiveSpaceStore`](https://github.com/hahavenn/better/blob/main/app/stores/spaces/active.ts) owns only the active ID. Keeping selection separate avoids a store cycle; `useActiveSpace()` performs the join with space data.
+
+### Display order
+
+[`useSpacesOrderStore`](https://github.com/hahavenn/better/blob/main/app/stores/spaces/order.ts) persists two ID arrays in local storage: `pinned` and `regular`. The server owns the `baseSettings.pinned` classification, while this client store owns the order within each group.
+
+`useSpacesOrder()` reconciles stored IDs with the current list: it removes deleted spaces, appends new ones, and moves IDs between groups when the server-side pinned state changes. An empty list before the first fetch does not erase stored order.
+
+## Reordering and pinning
+
+`useSpacesTabsDragAndDrop()` supports pointer drag-and-drop and keyboard reordering. Moving within a group changes only local order. Moving across the pinned/regular boundary also patches `baseSettings.pinned`; if that request fails, the local move is not allowed to become authoritative.
+
+`SpacesTabList.vue` provides tab keyboard navigation and accessible selected state. `ActiveSpace.vue` and the tab list both expose pin controls backed by the same server setting and then refresh affected state.
+
+## Loading and errors
+
+Space stores use `useSafeFetch`, which returns explicit results and produces consistent localized error toasts. Components wrap region changes with `useContainerLoading`; initial loads and user-blocking changes may block the container, while background full-space refreshes use a non-blocking outline.
+
+Local actions such as create, duplicate, or delete keep their triggering controls or dialogs in a loading state and guard against repeated calls. See [Frontend requests and loading](../../developerGuidelines/frontend/requests.md).
+
+## Related documentation
+
+- [Space lifecycle](./lifecycle.md) describes the matching server operations.
+- [Space settings](./settings.md) describes base and type-specific settings.
+- [Notes frontend](./notes/frontend.md) describes the current type implementation.
+- [Frontend state](../../developerGuidelines/frontend/state.md) explains the general store and composable rules.

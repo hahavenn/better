@@ -34,8 +34,8 @@ describe("error reports service create", () => {
         createdAt: "2026-10-06T12:34:56.789Z",
         route: "/en",
         settings: "",
-        target: "workspace.open",
-        workspaceType: "notes" as const,
+        target: "space.open",
+        spaceType: "notes" as const,
       },
     ];
 

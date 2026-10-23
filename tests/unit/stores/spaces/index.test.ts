@@ -1,0 +1,281 @@
+import { createPinia, setActivePinia } from "pinia";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { computed, shallowRef } from "vue";
+
+import type { SpaceDataToCreate } from "~~/shared/types/spaces/core.js";
+
+import { SPACES_ENDPOINTS } from "~~/shared/constants/spaces/endpoints.js";
+
+const { requestMock } = vi.hoisted(() => ({
+  requestMock: vi.fn(),
+}));
+
+vi.mock("#imports", () => ({
+  computed,
+  shallowRef,
+}));
+
+vi.mock("~~/app/composables/useSafeFetch.ts", () => ({
+  default: () => requestMock,
+}));
+
+import useActiveSpaceStore from "~~/app/stores/spaces/active.js";
+import useSpacesStore from "~~/app/stores/spaces/index.js";
+
+const FAILURE = {
+  error: {
+    code: 500,
+    message: "failure",
+  },
+  ok: false,
+} as const;
+
+describe("spaces store", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    requestMock.mockReset();
+  });
+
+  it("fetches spaces with filters and activates the latest updated one", async () => {
+    const older = {
+      id: "older",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+    const newer = {
+      id: "newer",
+      updatedAt: "2026-02-01T00:00:00.000Z",
+    };
+    requestMock.mockResolvedValue({
+      data: [
+        older,
+        newer,
+      ],
+      ok: true,
+    });
+    const store = useSpacesStore();
+    const options = {
+      onError: "silent" as const,
+    };
+
+    await store.fetch(
+      {
+        type: "notes",
+      },
+      options,
+    );
+
+    expect(requestMock).toHaveBeenCalledWith(
+      SPACES_ENDPOINTS.GET,
+      {
+        query: {
+          type: "notes",
+        },
+      },
+      options,
+    );
+    expect(store.spaces).toEqual([
+      older,
+      newer,
+    ]);
+    expect(useActiveSpaceStore().activeId).toBe("newer");
+  });
+
+  it("does not replace spaces or active id when fetching fails", async () => {
+    requestMock
+      .mockResolvedValueOnce({
+        data: [
+          {
+            id: "existing",
+            updatedAt: "2026-01-01T00:00:00.000Z",
+          },
+        ],
+        ok: true,
+      })
+      .mockResolvedValueOnce(FAILURE);
+    const store = useSpacesStore();
+    await store.fetch();
+
+    await store.fetch();
+
+    expect(store.spaces).toHaveLength(1);
+    expect(useActiveSpaceStore().activeId).toBe("existing");
+  });
+
+  it("preserves an active space that remains in a refreshed list", async () => {
+    requestMock.mockResolvedValue({
+      data: [
+        {
+          id: "active",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+        {
+          id: "newer",
+          updatedAt: "2026-02-01T00:00:00.000Z",
+        },
+      ],
+      ok: true,
+    });
+    const store = useSpacesStore();
+    useActiveSpaceStore().setActive("active");
+
+    await store.fetch();
+
+    expect(useActiveSpaceStore().activeId).toBe("active");
+  });
+
+  it("stores full space on success and clears it on failure", async () => {
+    const fullSpace = {
+      id: "space-id",
+      values: [],
+    };
+    requestMock
+      .mockResolvedValueOnce({
+        data: fullSpace,
+        ok: true,
+      })
+      .mockResolvedValueOnce(FAILURE);
+    const store = useSpacesStore();
+
+    await store.fetchFull("space-id");
+    expect(store.fullSpace).toBe(fullSpace);
+
+    await store.fetchFull("space-id");
+    expect(store.fullSpace).toBeNull();
+  });
+
+  it("returns another full space without replacing the rendered one", async () => {
+    const rendered = {
+      id: "rendered-id",
+      values: [],
+    };
+    const another = {
+      id: "another-id",
+      values: [],
+    };
+    requestMock
+      .mockResolvedValueOnce({
+        data: rendered,
+        ok: true,
+      })
+      .mockResolvedValueOnce({
+        data: another,
+        ok: true,
+      });
+    const store = useSpacesStore();
+
+    await store.fetchFull("rendered-id");
+    const result = await store.getFull("another-id");
+
+    expect(result).toEqual({
+      data: another,
+      ok: true,
+    });
+    expect(store.fullSpace).toBe(rendered);
+  });
+
+  it("stores a successful duplicate and preserves it on a later failure", async () => {
+    const duplicate = {
+      id: "duplicate-id",
+      values: [],
+    };
+    requestMock
+      .mockResolvedValueOnce({
+        data: duplicate,
+        ok: true,
+      })
+      .mockResolvedValueOnce(FAILURE);
+    const store = useSpacesStore();
+
+    await store.duplicate("source-id");
+    await store.duplicate("source-id");
+
+    expect(store.fullSpace).toBe(duplicate);
+  });
+
+  it("forwards create, full fetch, update and remove requests", async () => {
+    requestMock.mockResolvedValue({
+      data: undefined,
+      ok: true,
+    });
+    const store = useSpacesStore();
+    const toCreate = [
+      {
+        tempId: "temp-id",
+      } as SpaceDataToCreate,
+    ];
+    const options = {
+      onError: "warning" as const,
+    };
+
+    await store.create(toCreate, options);
+    await store.fetchFull("space-id", options);
+    await store.update(
+      "space-id",
+      {
+        name: "Updated",
+      },
+      options,
+    );
+    await store.remove("space-id", options);
+
+    expect(requestMock.mock.calls).toEqual([
+      [
+        SPACES_ENDPOINTS.CREATE,
+        {
+          body: toCreate,
+          method: "POST",
+        },
+        options,
+      ],
+      [
+        SPACES_ENDPOINTS.GET_FULL("space-id"),
+        undefined,
+        options,
+      ],
+      [
+        SPACES_ENDPOINTS.PATCH("space-id"),
+        {
+          body: {
+            name: "Updated",
+          },
+          method: "PATCH",
+        },
+        options,
+      ],
+      [
+        SPACES_ENDPOINTS.DELETE("space-id"),
+        {
+          method: "DELETE",
+        },
+        options,
+      ],
+    ]);
+  });
+
+  it("resets list and full space state", async () => {
+    requestMock
+      .mockResolvedValueOnce({
+        data: [
+          {
+            id: "space-id",
+            updatedAt: "2026-01-01T00:00:00.000Z",
+          },
+        ],
+        ok: true,
+      })
+      .mockResolvedValueOnce({
+        data: {
+          id: "space-id",
+        },
+        ok: true,
+      });
+    const store = useSpacesStore();
+    await store.fetch();
+    await store.fetchFull("space-id");
+
+    store.reset();
+
+    expect(store.spaces).toEqual([]);
+    expect(store.fullSpace).toBeNull();
+  });
+});

@@ -41,7 +41,7 @@ Project docs (run with `npm run dev`) are available through Nuxt at `http://loca
 - `docs/src/developerGuidelines/workflow/` — canonical task workflow for forming and evaluating an idea, executing its plan, and reviewing the result
 - `i18n/` — global locale messages (`en.json` is the default/fallback locale); component-owned messages live in `<Component>.locales.json` beside their Vue SFC according to [`docs/src/developerGuidelines/frontend/localization.md`](docs/src/developerGuidelines/frontend/localization.md)
 - The list of supported locales is defined by `i18n.locales` in `nuxt.config.ts` — it is the single source of truth. Every locale from that list must be covered everywhere: a global messages file in `i18n/locales/` per locale, and every `<Component>.locales.json` must declare strings for every configured locale with the same message structure. When adding a new locale, update `nuxt.config.ts` and translate the strings in all of these places in the same task
-- When adding a workspace type, follow the centralized localization ownership and registration rules in [`docs/src/developerGuidelines/howToAddWorkspaceType.md`](docs/src/developerGuidelines/howToAddWorkspaceType.md#10-add-localization)
+- When adding a space type, follow the centralized localization ownership and registration rules in [`docs/src/developerGuidelines/howToAddSpaceType.md`](docs/src/developerGuidelines/howToAddSpaceType.md#10-add-localization)
 
 Subdirectory guidelines live in nested `AGENTS.md` files: `app/AGENTS.md` (frontend), `app/components/ui/AGENTS.md` (UI components), `server/AGENTS.md` (backend), and `tests/AGENTS.md` (testing). Read every applicable file for the area you work in, in addition to this file.
 
@@ -73,15 +73,15 @@ The canonical task workflow lives in [`docs/src/developerGuidelines/workflow/`](
 
 ## Architecture Rules
 
-- Workspace types are vertical feature packages. The common workspace layer owns the stable workspace envelope, cross-type lifecycle and generic contracts; it may transport type-specific `settings` and `values` as opaque discriminated data and select registered schemas, adapters or UI components by `WorkspaceType`. Construction, inspection, invariants and operations for a concrete type stay in that type's area. Composition roots may import concrete implementations only to register them — they must not implement type-specific behavior or branch directly on a concrete type. Add a generic adapter contract and registry before making a new capability cross-type; follow [`docs/src/developerGuidelines/howToAddWorkspaceType.md`](docs/src/developerGuidelines/howToAddWorkspaceType.md) for the complete ownership rules.
+- Space types are vertical feature packages. The common space layer owns the stable space envelope, cross-type lifecycle and generic contracts; it may transport type-specific `settings` and `values` as opaque discriminated data and select registered schemas, adapters or UI components by `SpaceType`. Construction, inspection, invariants and operations for a concrete type stay in that type's area. Composition roots may import concrete implementations only to register them — they must not implement type-specific behavior or branch directly on a concrete type. Add a generic adapter contract and registry before making a new capability cross-type; follow [`docs/src/developerGuidelines/howToAddSpaceType.md`](docs/src/developerGuidelines/howToAddSpaceType.md) for the complete ownership rules.
 - Production API endpoint flow: `server/api/` → validators (from `shared/validators/`) → guards (`server/guards/`) → services (`server/services/`) → repositories (`server/repositories/`) → db. Repositories are the only production application layer touching the database directly. Development-only `.dev.ts` endpoints under `server/api/dev/` are isolated tooling and may perform narrowly scoped database or application operations directly in the handler; do not create production services or repositories solely to support a dev endpoint.
 - Layer dependencies are strictly one-way: a repository never imports a service (or anything from a higher layer) — `noImportCycles` enforces this. When a repository must run higher-layer work inside its transaction (type-specific preparation, creating related entities through their services, etc.), it accepts an optional `run<Something>Transaction` callback and the service builds and passes it. Type registries that need service logic live in `server/services/`, not `server/repositories/`.
 - Every foreign key must explicitly choose its parent-deletion behavior. A child record that has no independent lifecycle and cannot exist without its parent must use `ON DELETE CASCADE`, including transitively user-owned data. Ordering links, shared entities, cross-references, and relationships requiring data transformation must instead use the appropriate `RESTRICT`/`NO ACTION`, `SET NULL`, or explicit transaction logic. Add or update deletion tests in the same task so no owned data can be orphaned.
 - Zod schemas live in `shared/schemas/`, thin wrappers using them live in `shared/validators/`.
 - API response shapes are described in `shared/apiResponses/`.
-- No key flickering: an object property that can be absent for *some* entities of a type but present for others is never optional or conditionally absent — it is always present, `null` when there is nothing to put in it. Declare the property as `z.null()` in the per-entity/per-type schemas (types with a value override it with the real schema, types without declare `z.null()` themselves). Example: workspace settings always travel under the `settings` key of full workspace objects — an object of the type's settings for types that have them, `null` for types without.
+- No key flickering: an object property that can be absent for *some* entities of a type but present for others is never optional or conditionally absent — it is always present, `null` when there is nothing to put in it. Declare the property as `z.null()` in the per-entity/per-type schemas (types with a value override it with the real schema, types without declare `z.null()` themselves). Example: space settings always travel under the `settings` key of full space objects — an object of the type's settings for types that have them, `null` for types without.
 - Every endpoint defines OpenAPI metadata via `defineRouteMeta({ openAPI: { ... } })` — description, summary, tags, request/response examples, status codes (see any file in `server/api/` for the pattern).
-- Protected endpoints start with `ensureAuth(event)` from `server/guards/` (returns `userId` or throws 401); ownership checks use guards like `ensureUserOwnWorkspace` (throws 404).
+- Protected endpoints start with `ensureAuth(event)` from `server/guards/` (returns `userId` or throws 401); ownership checks use guards like `ensureUserOwnSpace` (throws 404).
 
 ### Where to put types
 
@@ -110,7 +110,7 @@ Markdown prose is written as one logical line per paragraph or list item. Do not
 - Every new key user action must expose a stable semantic `<entity>.<action>` target. Put `data-action-log` on the feature-level interactive element when one concrete DOM click represents the action; use `betterActionLogger.add(target)` in the feature handler when the important result has no suitable single click path, such as a keyboard-capable select result. Do not add feature semantics inside generic UI primitives.
 - Do not log every dropdown opening. Log it only when opening the menu, mode, or hidden-action panel is diagnostically meaningful. For ordinary selects, filters, sorting, and settings, log an accepted change instead of opening the list. Never put a target on a dropdown/select container that also contains options or other actions.
 - Action targets never depend on localized labels, user-entered text, entity names, DOM structure or CSS classes.
-- Never put user IDs, entity IDs, usernames, input values or other user content in action-log targets or context. The global logger adds the current route, workspace type and serialized workspace settings automatically.
+- Never put user IDs, entity IDs, usernames, input values or other user content in action-log targets or context. The global logger adds the current route, space type and serialized space settings automatically.
 - Do not import logger code into a feature component solely to supply context. For a programmatic result, call the existing global logger after no-op/pending/invalid guards and before navigation or another contextual state change; do not also mark option clicks for the same action.
 
 ### JSDoc
@@ -132,7 +132,7 @@ Keys of entity objects (Drizzle table columns in `server/db/schemas/`, Zod schem
 1. **Identity** — `id` (and other unique identifiers)
 2. **Content** — `name`, `description`, `value`, `type` (what the entity *is*)
 3. **State / display** — `complete`, `canBeComplete`, `progressBar`, and similar flags
-4. **Relations** — foreign keys (`userId`, `workspaceId`, `noteId`, ...) and ordering references (`afterId`)
+4. **Relations** — foreign keys (`userId`, `spaceId`, `noteId`, ...) and ordering references (`afterId`)
 5. **Timestamps** — `createdAt`, `updatedAt` (in this order)
 
 Rules:
@@ -146,8 +146,8 @@ Rules:
 ### Naming
 
 - Files/folders: `camelCase`
-- Module-private helpers (not part of the public module surface) are prefixed with `__` (e.g. `server/services/workspaces/__create.ts`, `tests/helpers/workspaces/__create.ts`) — follow this pattern
-- A single `_` prefix in entity folders denotes the entity's internal description (e.g. `shared/schemas/workspaces/_.ts` — the base workspace schema, `shared/schemas/workspaces/_id.ts` — its id schema); core/private functionality inside those folders uses the double `__` prefix (e.g. `shared/schemas/workspaces/__fullMap.ts`, `__toCreateMap.ts`)
+- Module-private helpers (not part of the public module surface) are prefixed with `__` (e.g. `server/services/spaces/__create.ts`, `tests/helpers/spaces/__create.ts`) — follow this pattern
+- A single `_` prefix in entity folders denotes the entity's internal description (e.g. `shared/schemas/spaces/_.ts` — the base space schema, `shared/schemas/spaces/_id.ts` — its id schema); core/private functionality inside those folders uses the double `__` prefix (e.g. `shared/schemas/spaces/__fullMap.ts`, `__toCreateMap.ts`)
 - Exported functions are as a rule anonymous and exported via `export default` — their name comes from the file name
 - Constants are named in `SNAKE_UPPER_CASE`
 

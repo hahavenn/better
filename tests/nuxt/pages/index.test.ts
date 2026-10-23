@@ -7,7 +7,7 @@ import useSelectionStore from "~/stores/selection/index.js";
 import HomePage from "~/pages/index.vue";
 
 const mocks = vi.hoisted(() => ({
-  activeWorkspace: {
+  activeSpace: {
     __v_isRef: true,
     value: null as {
       id: string;
@@ -26,7 +26,7 @@ const mocks = vi.hoisted(() => ({
       id: string;
     } | null,
   },
-  workspaces: {
+  spaces: {
     __v_isRef: true,
     value: [] as Array<{
       id: string;
@@ -37,18 +37,18 @@ const mocks = vi.hoisted(() => ({
 mockNuxtImport("useUserSession", () => () => ({
   user: mocks.user,
 }));
-vi.mock("~/stores/workspaces", () => ({
+vi.mock("~/stores/spaces", () => ({
   default: () => ({
     fetch: mocks.fetch,
-    workspaces: mocks.workspaces,
+    spaces: mocks.spaces,
   }),
 }));
-vi.mock("~/composables/useActiveWorkspace.ts", async () => {
+vi.mock("~/composables/useActiveSpace.ts", async () => {
   const { shallowRef } = await vi.importActual<typeof import("vue")>("vue");
-  mocks.activeWorkspace = shallowRef(null);
+  mocks.activeSpace = shallowRef(null);
 
   return {
-    default: () => mocks.activeWorkspace,
+    default: () => mocks.activeSpace,
   };
 });
 vi.mock("~/composables/useBreakpoints.ts", () => ({
@@ -59,19 +59,19 @@ vi.mock("~/composables/useBreakpoints.ts", () => ({
 
 const GLOBAL = {
   stubs: {
-    ActiveWorkspace: true,
-    EmptyWorkspace: true,
-    WorkspacesActions: true,
-    WorkspacesTabList: true,
+    ActiveSpace: true,
+    EmptySpace: true,
+    SpacesActions: true,
+    SpacesTabList: true,
   },
 };
 
 describe("home page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.activeWorkspace.value = null;
+    mocks.activeSpace.value = null;
     mocks.user.value = null;
-    mocks.workspaces.value = [];
+    mocks.spaces.value = [];
     useSelectionStore().reset();
   });
 
@@ -80,16 +80,16 @@ describe("home page", () => {
     vi.restoreAllMocks();
   });
 
-  it("does not request workspaces for an anonymous visitor", async () => {
+  it("does not request spaces for an anonymous visitor", async () => {
     const wrapper = await mountSuspended(HomePage, {
       global: GLOBAL,
     });
 
     expect(mocks.fetch).not.toHaveBeenCalled();
-    expect(wrapper.find("empty-workspace-stub").exists()).toBe(true);
+    expect(wrapper.find("empty-space-stub").exists()).toBe(true);
   });
 
-  it("loads workspaces for an authenticated visitor", async () => {
+  it("loads spaces for an authenticated visitor", async () => {
     mocks.user.value = {
       id: "user-id",
     };
@@ -106,44 +106,44 @@ describe("home page", () => {
     });
   });
 
-  it("does not embed workspace creation in the home page", async () => {
-    mocks.workspaces.value = [
+  it("does not embed space creation in the home page", async () => {
+    mocks.spaces.value = [
       {
-        id: "workspace-id",
+        id: "space-id",
       },
     ];
-    mocks.activeWorkspace.value = {
-      id: "workspace-id",
+    mocks.activeSpace.value = {
+      id: "space-id",
     };
     const wrapper = await mountSuspended(HomePage, {
       global: GLOBAL,
     });
 
-    expect(wrapper.find("create-workspace-stub").exists()).toBe(false);
-    expect(wrapper.find("active-workspace-stub").exists()).toBe(true);
+    expect(wrapper.find("create-space-stub").exists()).toBe(false);
+    expect(wrapper.find("active-space-stub").exists()).toBe(true);
   });
 
-  it("renders the active workspace outside creation mode", async () => {
-    mocks.workspaces.value = [
+  it("renders the active space outside creation mode", async () => {
+    mocks.spaces.value = [
       {
-        id: "workspace-id",
+        id: "space-id",
       },
     ];
-    mocks.activeWorkspace.value = {
-      id: "workspace-id",
+    mocks.activeSpace.value = {
+      id: "space-id",
     };
 
     const wrapper = await mountSuspended(HomePage, {
       global: GLOBAL,
     });
 
-    expect(wrapper.find("active-workspace-stub").exists()).toBe(true);
-    expect(wrapper.find("empty-workspace-stub").exists()).toBe(false);
+    expect(wrapper.find("active-space-stub").exists()).toBe(true);
+    expect(wrapper.find("empty-space-stub").exists()).toBe(false);
   });
 
-  it("clears selection when the active workspace changes", async () => {
-    mocks.activeWorkspace.value = {
-      id: "first-workspace-id",
+  it("clears selection when the active space changes", async () => {
+    mocks.activeSpace.value = {
+      id: "first-space-id",
     };
     const wrapper = await mountSuspended(HomePage, {
       global: GLOBAL,
@@ -152,8 +152,8 @@ describe("home page", () => {
     selectionStore.activate();
     selectionStore.select("note-id");
 
-    mocks.activeWorkspace.value = {
-      id: "second-workspace-id",
+    mocks.activeSpace.value = {
+      id: "second-space-id",
     };
     await nextTick();
 

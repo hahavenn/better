@@ -4,12 +4,12 @@ const {
   creationResetMock,
   selectionResetMock,
   userSettingsResetMock,
-  workspacesResetMock,
+  spacesResetMock,
 } = vi.hoisted(() => ({
   creationResetMock: vi.fn(),
   selectionResetMock: vi.fn(),
   userSettingsResetMock: vi.fn(),
-  workspacesResetMock: vi.fn(),
+  spacesResetMock: vi.fn(),
 }));
 
 vi.mock("~~/app/stores/selection/index.js", () => ({
@@ -24,13 +24,13 @@ vi.mock("~~/app/stores/userSettings/index.js", () => ({
   }),
 }));
 
-vi.mock("~~/app/stores/workspaces/index.js", () => ({
+vi.mock("~~/app/stores/spaces/index.js", () => ({
   default: () => ({
-    reset: workspacesResetMock,
+    reset: spacesResetMock,
   }),
 }));
 
-vi.mock("~~/app/stores/workspaces/creation.js", () => ({
+vi.mock("~~/app/stores/spaces/creation.js", () => ({
   default: () => ({
     reset: creationResetMock,
   }),
@@ -49,6 +49,6 @@ describe("resetSessionState", () => {
     expect(creationResetMock).toHaveBeenCalledTimes(1);
     expect(selectionResetMock).toHaveBeenCalledTimes(1);
     expect(userSettingsResetMock).toHaveBeenCalledTimes(1);
-    expect(workspacesResetMock).toHaveBeenCalledTimes(1);
+    expect(spacesResetMock).toHaveBeenCalledTimes(1);
   });
 });

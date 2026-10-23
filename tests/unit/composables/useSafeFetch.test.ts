@@ -81,7 +81,7 @@ describe("useSafeFetch", () => {
   it("passes request arguments through and returns a successful result", async () => {
     const result = {
       data: {
-        id: "workspace-id",
+        id: "space-id",
       },
       ok: true,
     } as const;
@@ -90,10 +90,10 @@ describe("useSafeFetch", () => {
     };
     safeFetchMock.mockResolvedValue(result);
 
-    await expect(useSafeFetch()("/api/workspaces", fetchOptions)).resolves.toBe(
+    await expect(useSafeFetch()("/api/spaces", fetchOptions)).resolves.toBe(
       result,
     );
-    expect(safeFetchMock).toHaveBeenCalledWith("/api/workspaces", fetchOptions);
+    expect(safeFetchMock).toHaveBeenCalledWith("/api/spaces", fetchOptions);
     expect(showMock).not.toHaveBeenCalled();
   });
 
@@ -107,7 +107,7 @@ describe("useSafeFetch", () => {
     } as const;
     safeFetchMock.mockResolvedValue(result);
 
-    await expect(useSafeFetch()("/api/workspaces")).resolves.toBe(result);
+    await expect(useSafeFetch()("/api/spaces")).resolves.toBe(result);
 
     expect(showMock).not.toHaveBeenCalled();
   });
@@ -121,7 +121,7 @@ describe("useSafeFetch", () => {
       ok: false,
     });
 
-    await useSafeFetch()("/api/workspaces", undefined, {
+    await useSafeFetch()("/api/spaces", undefined, {
       onError: "silent",
     });
 

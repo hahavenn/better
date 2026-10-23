@@ -18,7 +18,7 @@ UI components are reusable visual primitives. Their public inputs come through p
 
 ## Shared application components
 
-Components under `app/components/shared/` coordinate reusable application-level behavior that does not belong to one workspace type or feature branch. Unlike UI primitives, they may depend on frontend stores when the shared workflow owns that state. Keep feature-specific behavior in its feature component tree rather than moving it into `shared/` merely for reuse.
+Components under `app/components/shared/` coordinate reusable application-level behavior that does not belong to one space type or feature branch. Unlike UI primitives, they may depend on frontend stores when the shared workflow owns that state. Keep feature-specific behavior in its feature component tree rather than moving it into `shared/` merely for reuse.
 
 Prefer VueUse composables for common browser and Vue behavior such as event listeners, click-outside handling, focus, element size, and local storage.
 

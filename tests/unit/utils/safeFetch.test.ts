@@ -13,11 +13,11 @@ describe("safeFetch", () => {
 
   it("returns the response data on success", async () => {
     const data = {
-      id: "workspace-id",
+      id: "space-id",
     };
     fetchMock.mockResolvedValue(data);
 
-    await expect(safeFetch("/api/workspaces")).resolves.toEqual({
+    await expect(safeFetch("/api/spaces")).resolves.toEqual({
       data,
       ok: true,
     });
@@ -32,10 +32,10 @@ describe("safeFetch", () => {
       method: "POST" as const,
     };
 
-    await safeFetch("/api/workspaces", options);
+    await safeFetch("/api/spaces", options);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith("/api/workspaces", {
+    expect(fetchMock).toHaveBeenCalledWith("/api/spaces", {
       ...options,
       retry: 3,
       retryStatusCodes: [
@@ -56,7 +56,7 @@ describe("safeFetch", () => {
     });
     fetchMock.mockRejectedValue(error);
 
-    await expect(safeFetch("/api/workspaces")).resolves.toEqual({
+    await expect(safeFetch("/api/spaces")).resolves.toEqual({
       error: {
         code: 503,
         message: "Service Unavailable",
@@ -68,7 +68,7 @@ describe("safeFetch", () => {
   it("uses safe fallbacks when a FetchError has no response", async () => {
     fetchMock.mockRejectedValue(new FetchError("Network failure"));
 
-    await expect(safeFetch("/api/workspaces")).resolves.toEqual({
+    await expect(safeFetch("/api/spaces")).resolves.toEqual({
       error: {
         code: 0,
         message: null,
@@ -80,7 +80,7 @@ describe("safeFetch", () => {
   it("does not expose details from an unexpected error", async () => {
     fetchMock.mockRejectedValue(new Error("Sensitive internal error"));
 
-    await expect(safeFetch("/api/workspaces")).resolves.toEqual({
+    await expect(safeFetch("/api/spaces")).resolves.toEqual({
       error: {
         code: 0,
         message: null,

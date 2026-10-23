@@ -19,7 +19,7 @@ const createAction = (target: string) => ({
   baseSettings: "",
   route: "/en",
   settings: "",
-  workspaceType: null,
+  spaceType: null,
 
   createdAt: "2026-10-06T12:34:56.789Z",
 });
@@ -51,14 +51,14 @@ describe("action logger store", () => {
     storage.set(
       "better.actionLogger.actions",
       JSON.stringify([
-        createAction("workspace.open"),
+        createAction("space.open"),
       ]),
     );
 
     const store = useActionLoggerStore();
     store.hydrate(false);
     expect(store.actions).toEqual([
-      createAction("workspace.open"),
+      createAction("space.open"),
     ]);
 
     storage.set("better.actionLogger.actions", "not-json");

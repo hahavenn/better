@@ -18,7 +18,7 @@ Pinia is also appropriate for temporary UI modes when independent sibling branch
 
 ## Composables
 
-A selector composable can join multiple stores without duplicating their data. For example, `useActiveWorkspace()` combines the active workspace ID with the workspace list and currently loaded full workspace.
+A selector composable can join multiple stores without duplicating their data. For example, `useActiveSpace()` combines the active space ID with the space list and currently loaded full space.
 
 Behavior composables can own state scoped to each invocation, such as a drag-and-drop interaction or loading controller. They may inject state owned by an ancestor component or return computed views over stores.
 
@@ -33,7 +33,7 @@ Behavior composables can own state scoped to each invocation, such as a drag-and
 
 A composable is a way to organize Vue logic, not a separate storage lifetime. A ref declared inside the composable function is local to each invocation; a ref declared at module scope is shared by every invocation and behaves like an implicit store without Pinia's lifecycle, SSR isolation, or devtools visibility. Do not use the latter pattern.
 
-The Notes controls, options, content, and note cards are sibling branches rendered by the common workspace shell. Their add-note and drag modes therefore live in `useNotesUiStore`, while descendant-only refresh and drag-and-drop context remains in provide/inject. See [Notes frontend](../../entities/workspaces/notes/frontend.md).
+The Notes controls, options, content, and note cards are sibling branches rendered by the common space shell. Their add-note and drag modes therefore live in `useNotesUiStore`, while descendant-only refresh and drag-and-drop context remains in provide/inject. See [Notes frontend](../../entities/spaces/notes/frontend.md).
 
 ## Reactivity
 

@@ -47,8 +47,8 @@ Repository tests use `tests/helpers/repositories/__mockImports.js` for the datab
 Place each test according to the responsibility being tested. Examples:
 
 - `server/guards/ensureAuth.ts` → `tests/unit/guards/ensureAuth.test.ts`
-- `server/services/workspaces/values/notes/__prepareToCreate.ts` → `tests/unit/services/workspaces/values/notes/prepareToCreate.test.ts`
-- `shared/validators/workspaces/__toCreate.ts` → `tests/unit/validators/workspaces/toCreate.test.ts`
+- `server/services/spaces/values/notes/__prepareToCreate.ts` → `tests/unit/services/spaces/values/notes/prepareToCreate.test.ts`
+- `shared/validators/spaces/__toCreate.ts` → `tests/unit/validators/spaces/toCreate.test.ts`
 - `scripts/generators/icons.ts` → `tests/unit/generators/icons.test.ts`
 
 When an area already has test coverage, every new or changed function in that area must have its unit tests added or updated in the same task.

@@ -9,8 +9,8 @@ const ACTION = {
   createdAt: "2026-10-06T12:34:56.789Z",
   route: "/en",
   settings: "",
-  target: "workspace.open",
-  workspaceType: "notes",
+  target: "space.open",
+  spaceType: "notes",
 };
 
 const createReport = (overrides: Record<string, unknown> = {}) => ({
@@ -49,7 +49,7 @@ describe("ErrorReportsValidator.toCreate", () => {
     });
   });
 
-  it("accepts settings through the workspace type schema registry", () => {
+  it("accepts settings through the space type schema registry", () => {
     const report = createReport({
       actions: [
         {
@@ -124,7 +124,7 @@ describe("ErrorReportsValidator.toCreate", () => {
     [
       "route entity id",
       {
-        route: "/en/workspaces/3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        route: "/en/spaces/3fa85f64-5717-4562-b3fc-2c963f66afa6",
       },
     ],
     [
@@ -133,7 +133,7 @@ describe("ErrorReportsValidator.toCreate", () => {
         actions: [
           {
             ...ACTION,
-            workspaceId: "forbidden",
+            spaceId: "forbidden",
           },
         ],
       },
@@ -144,20 +144,20 @@ describe("ErrorReportsValidator.toCreate", () => {
         actions: [
           {
             ...ACTION,
-            baseSettings: '{"pinned":false,"workspaceId":"forbidden"}',
+            baseSettings: '{"pinned":false,"spaceId":"forbidden"}',
           },
         ],
       },
     ],
     [
-      "settings without a workspace type",
+      "settings without a space type",
       {
         actions: [
           {
             ...ACTION,
             settings:
               '{"defaultExpanded":true,"deleteNoteValuesWithoutConfirm":false,"deleteNotesWithoutConfirm":false,"progressBar":false}',
-            workspaceType: null,
+            spaceType: null,
           },
         ],
       },

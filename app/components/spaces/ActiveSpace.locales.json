@@ -1,0 +1,76 @@
+{
+  "en": {
+    "actions": {
+      "add_description": "Add description",
+      "add_name": "Add name",
+      "delete": "Delete space {name}",
+      "duplicate": "Duplicate",
+      "edit_description": "Edit description",
+      "edit_name": "Edit name",
+      "menu": "Space actions"
+    },
+    "delete_confirm_description": "Are you sure you want to delete \"{name}\"? This action cannot be undone",
+    "delete_confirm_title": "Delete space",
+    "delete_success": "Space deleted",
+    "documentation_go_to": "Open documentation for this space type",
+    "duplicate_success": "Space duplicated",
+    "entities": {
+      "description": "description",
+      "name": "name"
+    },
+    "fullscreen_mode": "Fullscreen",
+    "sections": {
+      "actions": "Actions",
+      "settings": "Settings"
+    },
+    "timestamps": {
+      "created_label": "Created:",
+      "relative": {
+        "month_ago": "a month ago",
+        "today": "today",
+        "year_ago": "a year ago",
+        "yesterday": "yesterday"
+      },
+      "updated_label": "Last modified:",
+      "value": "{date} at {time} ({relative})",
+      "value_without_relative": "{date} at {time}"
+    }
+  },
+  "ru": {
+    "actions": {
+      "add_description": "Добавить описание",
+      "add_name": "Добавить название",
+      "delete": "Удалить пространство {name}",
+      "duplicate": "Дублировать",
+      "edit_description": "Изменить описание",
+      "edit_name": "Изменить название",
+      "menu": "Действия с пространством"
+    },
+    "delete_confirm_description": "Вы уверены, что хотите удалить \"{name}\"? Это действие нельзя отменить",
+    "delete_confirm_title": "Удаление пространства",
+    "delete_success": "Пространство удалено",
+    "documentation_go_to": "Открыть документацию для этого типа пространства",
+    "duplicate_success": "Пространство продублировано",
+    "entities": {
+      "description": "описания",
+      "name": "названия"
+    },
+    "fullscreen_mode": "Полноэкранный режим",
+    "sections": {
+      "actions": "Действия",
+      "settings": "Настройки"
+    },
+    "timestamps": {
+      "created_label": "Дата создания:",
+      "relative": {
+        "month_ago": "месяц назад",
+        "today": "сегодня",
+        "year_ago": "год назад",
+        "yesterday": "вчера"
+      },
+      "updated_label": "Последнее изменение:",
+      "value": "{date} в {time} ({relative})",
+      "value_without_relative": "{date} в {time}"
+    }
+  }
+}

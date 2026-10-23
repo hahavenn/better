@@ -147,8 +147,8 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
     text: "Database migrations",
   },
   {
-    link: "/howToAddWorkspaceType.md",
-    text: "How to add a workspace type",
+    link: "/howToAddSpaceType.md",
+    text: "How to add a space type",
   },
 ];
 export default docsDeveloperGuidelines;

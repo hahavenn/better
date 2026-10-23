@@ -205,7 +205,7 @@ When persisted data is affected, check the typical concerns below and discover a
 - How will the migration be generated, reviewed, and applied without manually editing generated artifacts?
 - Which parent-deletion behavior must each foreign key explicitly choose?
 - Is there an unbroken cascade path for records without an independent lifecycle?
-- What happens when a workspace, user, or parent entity is deleted?
+- What happens when a space, user, or parent entity is deleted?
 - Which relations require `RESTRICT`, `NO ACTION`, `SET NULL`, or explicit transaction logic instead of cascade?
 - How do ordering links, cross-references, and shared entities behave during deletion or movement?
 - Which ownership and relationship invariants must be validated before writing and enforced by the database?
@@ -214,7 +214,7 @@ When persisted data is affected, check the typical concerns below and discover a
 - Do timestamps use the shared type, millisecond precision, UTC, and one timestamp per operation?
 - Can the change be rolled back safely?
 - Are atomicity and timestamp propagation preserved?
-- Which workspace-deletion, account-deletion, migration, and API tests must prove the full lifecycle while preserving other users' data?
+- Which space-deletion, account-deletion, migration, and API tests must prove the full lifecycle while preserving other users' data?
 
 ### 7.4. Frontend
 
@@ -249,13 +249,13 @@ Check the typical concerns below and discover additional frontend dependencies t
 
 ### 7.5. Localization
 
-Check the typical concerns below and discover additional localization dependencies through `nuxt.config.ts`, global messages, component-local messages, workspace-type registrations, usages, and tests. The list is not exhaustive.
+Check the typical concerns below and discover additional localization dependencies through `nuxt.config.ts`, global messages, component-local messages, space-type registrations, usages, and tests. The list is not exhaustive.
 
-- Is a string global or owned by a component or workspace type?
+- Is a string global or owned by a component or space type?
 - Which locales are listed in `i18n.locales`?
 - Where should each message set live?
 - Does every supported locale have a translation?
-- Are new or changed workspace type names or other centrally registered translations required?
+- Are new or changed space type names or other centrally registered translations required?
 - Are pluralization, interpolation, numbers, dates, time, and sentence-part order correct for every locale?
 - Is a sentence assembled from fragments that cannot be reordered naturally?
 - Do messages provide enough context for accurate translation and avoid unnecessary duplicate keys?
@@ -371,7 +371,7 @@ Before detailed planning, determine the appropriate verification level:
 - Nuxt — components, pages, Nuxt integration, events, loading, keyboard interaction, and focus;
 - API — endpoint contracts, validation, authentication, ownership, errors, timestamps, and transaction effects;
 - Playwright — complete user scenarios, browser navigation, real layout, responsive behavior, and visual behavior;
-- deletion tests — workspace-owned or user-owned data and preservation of other users' data.
+- deletion tests — space-owned or user-owned data and preservation of other users' data.
 
 Identify critical user scenarios separately: scenarios whose failure blocks the feature's primary value, loses or corrupts data, violates security or access rights, breaks a key user path, affects an irreversible action, or leaves the system unrecoverable.
 

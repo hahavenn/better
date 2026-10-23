@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import WorkspacesHelper from "~~/tests/helpers/workspaces/index.js";
+import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
@@ -11,10 +11,10 @@ test("does not show success toasts after they are disabled", async ({
   authenticated,
 }) => {
   const { Cookie, page, user } = authenticated;
-  await WorkspacesHelper.create(
+  await SpacesHelper.create(
     [
-      WorkspacesHelper.notes.createBaseData(user.id, {
-        name: "Toast settings workspace",
+      SpacesHelper.notes.createBaseData(user.id, {
+        name: "Toast settings space",
       }),
     ],
     Cookie,
@@ -38,7 +38,7 @@ test("does not show success toasts after they are disabled", async ({
   await page.goto("/en");
   await page
     .getByRole("button", {
-      name: "Delete workspace Toast settings workspace",
+      name: "Delete space Toast settings space",
     })
     .click();
   await page
@@ -50,11 +50,11 @@ test("does not show success toasts after they are disabled", async ({
     .click();
   await expect(
     page.getByRole("heading", {
-      name: "Toast settings workspace",
+      name: "Toast settings space",
     }),
   ).toHaveCount(0);
   await expect(
-    page.getByText("Workspace deleted", {
+    page.getByText("Space deleted", {
       exact: true,
     }),
   ).toHaveCount(0);

@@ -1,3 +1,0 @@
-export const MAX_WORKSPACE_DESCRIPTION = 200;
-
-export const MAX_WORKSPACE_NAME = 100;

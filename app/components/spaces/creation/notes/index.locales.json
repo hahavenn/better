@@ -1,0 +1,24 @@
+{
+  "en": {
+    "moving_note": "Moving note to the created space",
+    "moving_notes": "Moving notes to the created space",
+    "moving_value": "Moving note value to the created space",
+    "move_note_success": "Note moved",
+    "move_notes_success": "Notes moved",
+    "move_value_success": "Note value moved",
+    "move_note_failed": "Space created, but the note could not be moved. The note remains in its original space",
+    "move_notes_failed": "Space created, but the notes could not be moved. The notes remain in their original space",
+    "move_value_failed": "Space created, but the note value could not be moved. The space remains empty and the value remains in its original note"
+  },
+  "ru": {
+    "moving_note": "Перемещение заметки в созданное пространство",
+    "moving_notes": "Перемещение заметок в созданное пространство",
+    "moving_value": "Перемещение значения заметки в созданное пространство",
+    "move_note_success": "Заметка перемещена",
+    "move_notes_success": "Заметки перемещены",
+    "move_value_success": "Значение заметки перемещено",
+    "move_note_failed": "Пространство создано, но заметку не удалось переместить. Заметка осталась в исходном пространстве",
+    "move_notes_failed": "Пространство создано, но заметки не удалось переместить. Заметки остались в исходном пространстве",
+    "move_value_failed": "Пространство создано, но значение заметки не удалось переместить. Пространство осталось пустым, а значение — в исходной заметке"
+  }
+}

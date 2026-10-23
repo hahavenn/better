@@ -63,7 +63,7 @@ html[data-animations-disabled="true"] {
   background-color: var(--plt-neutral-bg-default);
 }
 
-/* Workspace fullscreen mode: hide the app header and the workspaces tab bar */
+/* Space fullscreen mode: hide the app header and the spaces tab bar */
 body.fullscreen-mode {
   #__better {
     padding-top: var(--s-6);

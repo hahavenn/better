@@ -1,5 +1,5 @@
 {
-  "id": "b7fa31c2-4492-4c44-8867-e04717640ab1",
+  "id": "75a846ba-a454-4f12-8639-fabf5c0fc172",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -87,8 +87,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "workspaceId": {
-          "name": "workspaceId",
+        "spaceId": {
+          "name": "spaceId",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -114,12 +114,12 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "notes_workspaceId_workspaces_id_fk": {
-          "name": "notes_workspaceId_workspaces_id_fk",
+        "notes_spaceId_spaces_id_fk": {
+          "name": "notes_spaceId_spaces_id_fk",
           "tableFrom": "notes",
-          "tableTo": "workspaces",
+          "tableTo": "spaces",
           "columnsFrom": [
-            "workspaceId"
+            "spaceId"
           ],
           "columnsTo": [
             "id"
@@ -202,6 +202,187 @@
           "tableTo": "notes",
           "columnsFrom": [
             "noteId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.space_base_settings": {
+      "name": "space_base_settings",
+      "schema": "",
+      "columns": {
+        "spaceId": {
+          "name": "spaceId",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "pinned": {
+          "name": "pinned",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "space_base_settings_spaceId_spaces_id_fk": {
+          "name": "space_base_settings_spaceId_spaces_id_fk",
+          "tableFrom": "space_base_settings",
+          "tableTo": "spaces",
+          "columnsFrom": [
+            "spaceId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.space_notes_settings": {
+      "name": "space_notes_settings",
+      "schema": "",
+      "columns": {
+        "spaceId": {
+          "name": "spaceId",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "defaultExpanded": {
+          "name": "defaultExpanded",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deleteNoteValuesWithoutConfirm": {
+          "name": "deleteNoteValuesWithoutConfirm",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deleteNotesWithoutConfirm": {
+          "name": "deleteNotesWithoutConfirm",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "progressBar": {
+          "name": "progressBar",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "space_notes_settings_spaceId_spaces_id_fk": {
+          "name": "space_notes_settings_spaceId_spaces_id_fk",
+          "tableFrom": "space_notes_settings",
+          "tableTo": "spaces",
+          "columnsFrom": [
+            "spaceId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.spaces": {
+      "name": "spaces",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "userId": {
+          "name": "userId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "userId": {
+          "name": "userId",
+          "columns": [
+            {
+              "expression": "userId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "spaces_userId_users_id_fk": {
+          "name": "spaces_userId_users_id_fk",
+          "tableFrom": "spaces",
+          "tableTo": "users",
+          "columnsFrom": [
+            "userId"
           ],
           "columnsTo": [
             "id"
@@ -324,187 +505,6 @@
           ]
         }
       },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.workspace_base_settings": {
-      "name": "workspace_base_settings",
-      "schema": "",
-      "columns": {
-        "workspaceId": {
-          "name": "workspaceId",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "pinned": {
-          "name": "pinned",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "workspace_base_settings_workspaceId_workspaces_id_fk": {
-          "name": "workspace_base_settings_workspaceId_workspaces_id_fk",
-          "tableFrom": "workspace_base_settings",
-          "tableTo": "workspaces",
-          "columnsFrom": [
-            "workspaceId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.workspace_notes_settings": {
-      "name": "workspace_notes_settings",
-      "schema": "",
-      "columns": {
-        "workspaceId": {
-          "name": "workspaceId",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "defaultExpanded": {
-          "name": "defaultExpanded",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "deleteNoteValuesWithoutConfirm": {
-          "name": "deleteNoteValuesWithoutConfirm",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "deleteNotesWithoutConfirm": {
-          "name": "deleteNotesWithoutConfirm",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "progressBar": {
-          "name": "progressBar",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "workspace_notes_settings_workspaceId_workspaces_id_fk": {
-          "name": "workspace_notes_settings_workspaceId_workspaces_id_fk",
-          "tableFrom": "workspace_notes_settings",
-          "tableTo": "workspaces",
-          "columnsFrom": [
-            "workspaceId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.workspaces": {
-      "name": "workspaces",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "type": {
-          "name": "type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar(100)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "description": {
-          "name": "description",
-          "type": "varchar(200)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "userId": {
-          "name": "userId",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "updatedAt": {
-          "name": "updatedAt",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "userId": {
-          "name": "userId",
-          "columns": [
-            {
-              "expression": "userId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "workspaces_userId_users_id_fk": {
-          "name": "workspaces_userId_users_id_fk",
-          "tableFrom": "workspaces",
-          "tableTo": "users",
-          "columnsFrom": [
-            "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

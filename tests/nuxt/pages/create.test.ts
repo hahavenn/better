@@ -5,7 +5,7 @@ import { markRaw, reactive } from "vue";
 
 import PATHS from "~/constants/app/paths.js";
 
-import CreateWorkspace from "~/components/workspaces/CreateWorkspace.vue";
+import CreateSpace from "~/components/spaces/CreateSpace.vue";
 import CreatePage from "~/pages/create.vue";
 
 const {
@@ -30,10 +30,10 @@ const {
     emits: [
       "completed",
     ],
-    name: "TestWorkspaceCreationPostAction",
+    name: "TestSpaceCreationPostAction",
     props: [
       "data",
-      "workspaceId",
+      "spaceId",
     ],
     template: '<div data-testid="post-action" />',
   },
@@ -51,7 +51,7 @@ mockNuxtImport("navigateTo", () => navigateToMock);
 mockNuxtImport("useLocalePath", () => () => (path: string) => `/en${path}`);
 mockNuxtImport("useRoute", () => () => route);
 
-vi.mock("~/stores/workspaces/creation.js", () => ({
+vi.mock("~/stores/spaces/creation.js", () => ({
   default: () =>
     reactive({
       postAction: creationState.postAction,
@@ -59,7 +59,7 @@ vi.mock("~/stores/workspaces/creation.js", () => ({
       reset: resetMock,
     }),
 }));
-vi.mock("~/components/workspaces/creation/_.js", () => ({
+vi.mock("~/components/spaces/creation/_.js", () => ({
   default: {
     notes: postActionComponent,
   },
@@ -67,7 +67,7 @@ vi.mock("~/components/workspaces/creation/_.js", () => ({
 
 const GLOBAL = {
   stubs: {
-    CreateWorkspace: {
+    CreateSpace: {
       emits: [
         "created",
       ],
@@ -76,7 +76,7 @@ const GLOBAL = {
         "postCreatePending",
         "preset",
       ],
-      template: '<form data-testid="create-workspace" />',
+      template: '<form data-testid="create-space" />',
     },
   },
 };
@@ -94,16 +94,14 @@ describe("create page", () => {
       global: GLOBAL,
     });
 
-    expect(
-      wrapper.get('[data-testid="create-workspace"]').element.tagName,
-    ).toBe("FORM");
-    expect(
-      wrapper.find('[data-action-log="workspace.create.back"]').exists(),
-    ).toBe(false);
-    expect(wrapper.getComponent(CreateWorkspace).props("preset")).toBe(preset);
-    expect(wrapper.getComponent(CreateWorkspace).props("initialType")).toBe(
-      null,
+    expect(wrapper.get('[data-testid="create-space"]').element.tagName).toBe(
+      "FORM",
     );
+    expect(wrapper.find('[data-action-log="space.create.back"]').exists()).toBe(
+      false,
+    );
+    expect(wrapper.getComponent(CreateSpace).props("preset")).toBe(preset);
+    expect(wrapper.getComponent(CreateSpace).props("initialType")).toBe(null);
     expect(navigateToMock).not.toHaveBeenCalled();
   });
 
@@ -116,7 +114,7 @@ describe("create page", () => {
       global: GLOBAL,
     });
 
-    expect(wrapper.getComponent(CreateWorkspace).props("initialType")).toBe(
+    expect(wrapper.getComponent(CreateSpace).props("initialType")).toBe(
       "notes",
     );
   });
@@ -141,9 +139,7 @@ describe("create page", () => {
       global: GLOBAL,
     });
 
-    expect(wrapper.getComponent(CreateWorkspace).props("initialType")).toBe(
-      null,
-    );
+    expect(wrapper.getComponent(CreateSpace).props("initialType")).toBe(null);
   });
 
   it("returns to the localized home page after creation", async () => {
@@ -151,8 +147,8 @@ describe("create page", () => {
       global: GLOBAL,
     });
 
-    wrapper.getComponent(CreateWorkspace).vm.$emit("created", {
-      id: "workspace-id",
+    wrapper.getComponent(CreateSpace).vm.$emit("created", {
+      id: "space-id",
       type: "notes",
     });
     await flushPromises();
@@ -173,22 +169,22 @@ describe("create page", () => {
       global: GLOBAL,
     });
 
-    wrapper.getComponent(CreateWorkspace).vm.$emit("created", {
+    wrapper.getComponent(CreateSpace).vm.$emit("created", {
       id: "target-id",
       type: "notes",
     });
     await flushPromises();
 
     const action = wrapper.getComponent({
-      name: "TestWorkspaceCreationPostAction",
+      name: "TestSpaceCreationPostAction",
     });
     expect(action.props()).toMatchObject({
       data,
-      workspaceId: "target-id",
+      spaceId: "target-id",
     });
-    expect(
-      wrapper.getComponent(CreateWorkspace).props("postCreatePending"),
-    ).toBe(true);
+    expect(wrapper.getComponent(CreateSpace).props("postCreatePending")).toBe(
+      true,
+    );
     expect(resetMock).not.toHaveBeenCalled();
     expect(navigateToMock).not.toHaveBeenCalled();
 
@@ -210,7 +206,7 @@ describe("create page", () => {
       global: GLOBAL,
     });
 
-    wrapper.getComponent(CreateWorkspace).vm.$emit("created", {
+    wrapper.getComponent(CreateSpace).vm.$emit("created", {
       id: "target-id",
       type: "notes",
     });
@@ -218,7 +214,7 @@ describe("create page", () => {
 
     wrapper
       .getComponent({
-        name: "TestWorkspaceCreationPostAction",
+        name: "TestSpaceCreationPostAction",
       })
       .vm.$emit("completed", true);
     await flushPromises();
@@ -227,7 +223,7 @@ describe("create page", () => {
     expect(navigateToMock).not.toHaveBeenCalled();
   });
 
-  it("skips an action when another workspace type is created", async () => {
+  it("skips an action when another space type is created", async () => {
     creationState.postAction.value = {
       data: {
         action: "test",
@@ -238,7 +234,7 @@ describe("create page", () => {
       global: GLOBAL,
     });
 
-    wrapper.getComponent(CreateWorkspace).vm.$emit("created", {
+    wrapper.getComponent(CreateSpace).vm.$emit("created", {
       id: "target-id",
       type: "other",
     });

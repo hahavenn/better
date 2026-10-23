@@ -35,7 +35,7 @@ Scenario files run fully parallel across four workers. Global setup resets `bett
 
 Do not run Playwright and the API suite simultaneously against the same `better_test` database: either suite may reset it during global setup or teardown. Concurrent suite runs require separate databases and application instances.
 
-Each generated username combines the Playwright project abbreviation, the complete scenario path relative to `tests/playwright/tests/`, and the first eight characters of that path's SHA-256 hash. For example, desktop-light running `tests/workspaces/notes/reorder.test.ts` uses `pw_dl_workspaces_notes_reorder_c2709300`. The readable path is truncated when necessary so the username never exceeds `MAX_USERNAME_LENGTH`; the hash keeps normalized or truncated paths distinct.
+Each generated username combines the Playwright project abbreviation, the complete scenario path relative to `tests/playwright/tests/`, and the first eight characters of that path's SHA-256 hash. For example, desktop-light running `tests/spaces/notes/reorder.test.ts` uses `pw_dl_spaces_notes_reorder_c2709300`. The readable path is truncated when necessary so the username never exceeds `MAX_USERNAME_LENGTH`; the hash keeps normalized or truncated paths distinct.
 
 Use the existing helpers from `tests/helpers/` directly for API data preparation. Add helpers to `tests/playwright/helpers/` only for genuinely browser-specific shared behavior.
 

@@ -13,14 +13,14 @@ const {
   fetchSessionMock,
   navigateToMock,
   requestMock,
-  resetWorkspacesMock,
+  resetSpacesMock,
   showMock,
 } = vi.hoisted(() => ({
   clearSessionMock: vi.fn(),
   fetchSessionMock: vi.fn(),
   navigateToMock: vi.fn(),
   requestMock: vi.fn(),
-  resetWorkspacesMock: vi.fn(),
+  resetSpacesMock: vi.fn(),
   showMock: vi.fn(),
 }));
 
@@ -50,9 +50,9 @@ vi.mock("~/composables/useToast.ts", () => ({
     show: showMock,
   }),
 }));
-vi.mock("~/stores/workspaces/index.js", () => ({
+vi.mock("~/stores/spaces/index.js", () => ({
   default: () => ({
-    reset: resetWorkspacesMock,
+    reset: resetSpacesMock,
   }),
 }));
 
@@ -114,7 +114,7 @@ describe("DeleteAccount", () => {
       },
     );
     expect(clearSessionMock).toHaveBeenCalledTimes(1);
-    expect(resetWorkspacesMock).toHaveBeenCalledTimes(1);
+    expect(resetSpacesMock).toHaveBeenCalledTimes(1);
     expect(showMock).toHaveBeenCalledWith(
       expect.objectContaining({
         type: "success",

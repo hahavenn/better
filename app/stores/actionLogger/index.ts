@@ -97,7 +97,7 @@ const useActionLoggerStore = defineStore("actionLogger", () => {
   /**
    * Append a validated action and keep only the latest configured amount.
    *
-   * @param action - Fully constructed action with automatic route and workspace context
+   * @param action - Fully constructed action with automatic route and space context
    */
   function add(action: ActionLogEntry) {
     const validation = ActionLogEntrySchema.safeParse(action);

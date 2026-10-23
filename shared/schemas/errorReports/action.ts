@@ -4,10 +4,10 @@ import {
   MAX_ACTION_LOG_SETTINGS_LENGTH,
   MAX_ACTION_LOG_TARGET_LENGTH,
 } from "~~/shared/constants/errorReports.js";
-import { WORKSPACE_TYPES_TUPLE } from "~~/shared/constants/workspaces/types.js";
+import { SPACE_TYPES_TUPLE } from "~~/shared/constants/spaces/types.js";
 
-import WorkspaceBaseSettingsSchema from "~~/shared/schemas/workspaces/baseSettings/_.js";
-import __workspaceSettingsSchemaMap from "~~/shared/schemas/workspaces/settings/__schemaMap.js";
+import SpaceBaseSettingsSchema from "~~/shared/schemas/spaces/baseSettings/_.js";
+import __spaceSettingsSchemaMap from "~~/shared/schemas/spaces/settings/__schemaMap.js";
 
 import ErrorReportRouteSchema from "./route.js";
 
@@ -25,19 +25,19 @@ function __matchesJsonSchema(value: string, schema: z.ZodType): boolean {
   }
 }
 
-function __matchesWorkspaceSettings(
+function __matchesSpaceSettings(
   value: string,
-  workspaceType: (typeof WORKSPACE_TYPES_TUPLE)[number] | null,
+  spaceType: (typeof SPACE_TYPES_TUPLE)[number] | null,
 ): boolean {
   if (value === "") {
     return true;
   }
 
-  if (workspaceType === null) {
+  if (spaceType === null) {
     return false;
   }
 
-  const schema = __workspaceSettingsSchemaMap[workspaceType];
+  const schema = __spaceSettingsSchemaMap[spaceType];
   return schema ? __matchesJsonSchema(value, schema) : false;
 }
 
@@ -53,20 +53,17 @@ const ActionLogEntrySchema = z
     baseSettings: z
       .string()
       .max(MAX_ACTION_LOG_SETTINGS_LENGTH)
-      .refine((value) =>
-        __matchesJsonSchema(value, WorkspaceBaseSettingsSchema),
-      ),
+      .refine((value) => __matchesJsonSchema(value, SpaceBaseSettingsSchema)),
     route: ErrorReportRouteSchema,
     settings: z.string().max(MAX_ACTION_LOG_SETTINGS_LENGTH),
-    workspaceType: z.enum(WORKSPACE_TYPES_TUPLE).nullable(),
+    spaceType: z.enum(SPACE_TYPES_TUPLE).nullable(),
 
     createdAt: z.iso.datetime({
       precision: 3,
     }),
   })
   .refine(
-    ({ settings, workspaceType }) =>
-      __matchesWorkspaceSettings(settings, workspaceType),
+    ({ settings, spaceType }) => __matchesSpaceSettings(settings, spaceType),
     {
       path: [
         "settings",

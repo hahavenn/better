@@ -1,6 +1,6 @@
 import { boolean, pgTable, text, uuid } from "drizzle-orm/pg-core";
 
-import { NOTES_VALUES_TUPLE } from "../../../shared/constants/workspaces/values/notes/values/notesValues.js";
+import { NOTES_VALUES_TUPLE } from "../../../shared/constants/spaces/values/notes/values/notesValues.js";
 
 import timestamp from "../customTypes/timestamp.js";
 import { notesTable } from "./notes.js";

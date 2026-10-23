@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+
+import type { SpaceType } from "~~/shared/types/spaces/core.js";
+
+import SpacesHelper from "~~/shared/helpers/spaces/index.js";
+
+describe("SpacesHelper.getDefaultSettings", () => {
+  it("returns default settings for type with settings", () => {
+    expect(SpacesHelper.getDefaultSettings("notes")).toStrictEqual({
+      defaultExpanded: true,
+      deleteNoteValuesWithoutConfirm: false,
+      deleteNotesWithoutConfirm: false,
+      progressBar: false,
+    });
+  });
+
+  it("returns null for unknown type", () => {
+    expect(SpacesHelper.getDefaultSettings("unknown" as SpaceType)).toBe(null);
+  });
+});

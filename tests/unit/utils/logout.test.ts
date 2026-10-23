@@ -35,7 +35,7 @@ describe("logout", () => {
     navigateToMock.mockResolvedValue(undefined);
   });
 
-  it("clears the session, resets workspace state and navigates home", async () => {
+  it("clears the session, resets space state and navigates home", async () => {
     await logout();
 
     expect(clearUserSessionMock).toHaveBeenCalledTimes(1);

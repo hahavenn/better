@@ -6,10 +6,10 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
-import { MAX_NOTE_NAME_LENGTH } from "../../../shared/constants/workspaces/values/notes/index.js";
+import { MAX_NOTE_NAME_LENGTH } from "../../../shared/constants/spaces/values/notes/index.js";
 
 import timestamp from "../customTypes/timestamp.js";
-import { workspacesTable } from "./workspaces.js";
+import { spacesTable } from "./spaces.js";
 
 //#region notesTable
 export const notesTable = pgTable("notes", {
@@ -32,10 +32,10 @@ export const notesTable = pgTable("notes", {
   canBeComplete: boolean().notNull(),
 
   /**
-   * Relative workspace identifier
+   * Relative space identifier
    */
-  workspaceId: uuid()
-    .references((): AnyPgColumn => workspacesTable.id, {
+  spaceId: uuid()
+    .references((): AnyPgColumn => spacesTable.id, {
       onDelete: "cascade",
     })
     .notNull(),

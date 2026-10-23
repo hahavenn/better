@@ -31,7 +31,7 @@ test("renders and recovers from an unknown route", async ({ page }) => {
   await expect(page).toHaveURL(HOME_URL_REGEX);
   await expect(
     page.getByRole("heading", {
-      name: "Workspaces",
+      name: "Spaces",
     }),
   ).toBeVisible();
 });

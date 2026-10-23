@@ -1,0 +1,10 @@
+{
+  "en": {
+    "create_info": "You currently have no active spaces. You can create a new one",
+    "title": "Spaces"
+  },
+  "ru": {
+    "create_info": "У вас сейчас нет активных пространств. Вы можете создать новое",
+    "title": "Пространства"
+  }
+}

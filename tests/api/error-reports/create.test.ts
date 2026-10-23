@@ -18,8 +18,8 @@ const REPORT = {
       createdAt: "2026-10-06T12:34:56.789Z",
       route: "/en",
       settings: "",
-      target: "workspace.open",
-      workspaceType: "notes",
+      target: "space.open",
+      spaceType: "notes",
     },
   ],
   description: "Something went wrong",
@@ -65,7 +65,7 @@ describe(ERROR_REPORTS_ENDPOINT, () => {
         actions: [
           {
             ...REPORT.actions[0],
-            workspaceId: "forbidden",
+            spaceId: "forbidden",
           },
         ],
       }),

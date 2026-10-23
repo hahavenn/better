@@ -35,7 +35,7 @@ describe("create auth middleware", () => {
     getAuthLocationMock.mockReset().mockReturnValue({
       path: "/en/auth",
       query: {
-        backUrl: "/en/create?source=workspace#form",
+        backUrl: "/en/create?source=space#form",
       },
     });
     useAuthRedirectMock.mockReset().mockReturnValue({
@@ -46,17 +46,17 @@ describe("create auth middleware", () => {
 
   it("redirects an anonymous visitor to authorization with the create route", () => {
     middleware({
-      fullPath: "/en/create?source=workspace#form",
+      fullPath: "/en/create?source=space#form",
     });
 
     expect(useAuthRedirectMock).toHaveBeenCalledWith(
-      "/en/create?source=workspace#form",
+      "/en/create?source=space#form",
     );
     expect(getAuthLocationMock).toHaveBeenCalledWith();
     expect(navigateToMock).toHaveBeenCalledWith({
       path: "/en/auth",
       query: {
-        backUrl: "/en/create?source=workspace#form",
+        backUrl: "/en/create?source=space#form",
       },
     });
   });

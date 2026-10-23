@@ -3,10 +3,10 @@
     <ClientOnly>
       <div
         class="wrp fullscreen-mode-bound"
-        v-show="workspaces.length > 0"
+        v-show="spaces.length > 0"
         ref="wrpRef"
       >
-        <WorkspacesTabList
+        <SpacesTabList
           ref="tabListRef"
           :mobile-max-width="tabListMaxWidth"
           @select="onSelect"
@@ -18,14 +18,14 @@
         >
           <UiDivider :orientation="'vertical'" />
 
-          <WorkspacesActions />
+          <SpacesActions />
         </div>
       </div>
 
       <UiContainer>
-        <ActiveWorkspace v-if="activeWorkspace" />
+        <ActiveSpace v-if="activeSpace" />
 
-        <EmptyWorkspace v-else />
+        <EmptySpace v-else />
       </UiContainer>
     </ClientOnly>
   </div>
@@ -47,26 +47,26 @@ import {
 import { useElementSize, useUserSession } from "#imports";
 
 import useSelectionStore from "~/stores/selection/index.js";
-import useWorkspacesStore from "~/stores/workspaces";
+import useSpacesStore from "~/stores/spaces";
 
-import useActiveWorkspace from "~/composables/useActiveWorkspace.ts";
+import useActiveSpace from "~/composables/useActiveSpace";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 
-import ActiveWorkspace from "~/components/workspaces/ActiveWorkspace.vue";
-import EmptyWorkspace from "~/components/workspaces/EmptyWorkspace.vue";
-import WorkspacesTabList from "~/components/workspaces/WorkspacesTabList.vue";
+import ActiveSpace from "~/components/spaces/ActiveSpace.vue";
+import EmptySpace from "~/components/spaces/EmptySpace.vue";
+import SpacesTabList from "~/components/spaces/SpacesTabList.vue";
 
-const workspacesStore = useWorkspacesStore();
-const { workspaces } = storeToRefs(workspacesStore);
+const spacesStore = useSpacesStore();
+const { spaces } = storeToRefs(spacesStore);
 const selectionStore = useSelectionStore();
-const activeWorkspace = useActiveWorkspace();
+const activeSpace = useActiveSpace();
 const { isMobile } = useBreakpoints();
 const { user } = useUserSession();
 
 watch(
-  () => activeWorkspace.value?.id,
-  (workspaceId, previousWorkspaceId) => {
-    if (workspaceId === previousWorkspaceId) {
+  () => activeSpace.value?.id,
+  (spaceId, previousSpaceId) => {
+    if (spaceId === previousSpaceId) {
       return;
     }
 
@@ -77,14 +77,14 @@ watch(
 onBeforeUnmount(selectionStore.reset);
 
 const tabListRef =
-  useTemplateRef<InstanceType<typeof WorkspacesTabList>>("tabListRef");
+  useTemplateRef<InstanceType<typeof SpacesTabList>>("tabListRef");
 
 const wrpRef = useTemplateRef<HTMLElement>("wrpRef");
 const wrp2Ref = useTemplateRef<HTMLElement>("wrp2Ref");
 const { width: wrpWidth } = useElementSize(wrpRef);
 const { width: wrp2Width } = useElementSize(wrp2Ref);
 /**
- * Remaining width (px) of the header row available for WorkspacesTabList
+ * Remaining width (px) of the header row available for SpacesTabList
  *
  * @description
  * Computed only on mobile: the width of `.wrp_2` (divider + actions) plus
@@ -118,14 +118,14 @@ async function onSelect() {
 }
 
 onMounted(() => {
-  // Unauthenticated visitors have no workspaces to load: the request would
+  // Unauthenticated visitors have no spaces to load: the request would
   // return 401 and only produce an error toast. The list is fetched when the
   // user logs in and the page is mounted again
   if (!user.value) {
     return;
   }
 
-  workspacesStore.fetch(undefined, {
+  spacesStore.fetch(undefined, {
     onError: {
       messageKey: "errors.load_failed",
       type: "error",

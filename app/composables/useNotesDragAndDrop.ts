@@ -6,13 +6,13 @@ import {
   watch,
 } from "#imports";
 
-import type { NoteBaseWithValues } from "~~/shared/types/workspaces/values/notes/index.js";
+import type { NoteBaseWithValues } from "~~/shared/types/spaces/values/notes/index.js";
 
-import NotesHelper from "~~/shared/helpers/workspaces/values/notes/index.js";
+import NotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
 
-import useNotesStore from "~/stores/workspaces/values/notes/index.ts";
+import useNotesStore from "~/stores/spaces/values/notes/index.ts";
 
-import useActiveWorkspace from "~/composables/useActiveWorkspace.js";
+import useActiveSpace from "~/composables/useActiveSpace.js";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 
 type UseNotesDragAndDropOptions = {
@@ -32,7 +32,7 @@ type UseNotesDragAndDropOptions = {
   notes: ComputedRef<NoteBaseWithValues[]>;
 
   /**
-   * Re-fetch the full workspace data and normalize the notes order
+   * Re-fetch the full space data and normalize the notes order
    */
   refresh: () => Promise<void>;
 };
@@ -47,7 +47,7 @@ type UseNotesDragAndDropOptions = {
  * drag only builds a local order override (a live preview — the dragged
  * card collapses and takes the target position, the rest shift), which is
  * persisted on drop by patching the diverging `afterId` links (see
- * `NotesHelper.getAfterIdUpdates`) and then refreshing the full workspace.
+ * `NotesHelper.getAfterIdUpdates`) and then refreshing the full space.
  * A failed PATCH rolls the preview back to the server order
  *
  * @param options - `notes` (server display order) and `refresh`, see the
@@ -62,7 +62,7 @@ export default function (options: UseNotesDragAndDropOptions) {
   const { notesListRef, notes, refresh } = options;
 
   const notesStore = useNotesStore();
-  const activeWorkspace = useActiveWorkspace();
+  const activeSpace = useActiveSpace();
   const containerLoading = useContainerLoading();
 
   /**
@@ -199,14 +199,14 @@ export default function (options: UseNotesDragAndDropOptions) {
    * order. On a failed PATCH the chain is aborted and the override is
    * dropped right away — the refresh then restores the actual server order.
    *
-   * The whole persist runs inside `containerLoading.track`, so the workspace
+   * The whole persist runs inside `containerLoading.track`, so the space
    * area shows the updating outline while the order is saved
    */
   async function __persistOrder() {
-    const workspaceId = activeWorkspace.value?.id;
+    const spaceId = activeSpace.value?.id;
     draggedNoteId.value = null;
 
-    if (!workspaceId || orderOverride.value === null) {
+    if (!spaceId || orderOverride.value === null) {
       orderOverride.value = null;
       return;
     }
@@ -223,7 +223,7 @@ export default function (options: UseNotesDragAndDropOptions) {
       let failed = false;
       for (const { noteId, afterId } of updates) {
         // biome-ignore lint/performance/noAwaitInLoops: updates are sequential by design — a chain is re-linked in order
-        const result = await notesStore.update(workspaceId, noteId, {
+        const result = await notesStore.update(spaceId, noteId, {
           afterId,
         });
         if (!result.ok) {
@@ -248,7 +248,7 @@ export default function (options: UseNotesDragAndDropOptions) {
   }
 
   // The server order may change while an override is held (e.g. the
-  // workspace switched mid-drag) — drop the override when it no longer
+  // space switched mid-drag) — drop the override when it no longer
   // matches the actual notes, so `displayNotes` never goes stale
   watch(notes, (serverNotes) => {
     if (orderOverride.value === null || isPersisting.value) {

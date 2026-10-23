@@ -29,11 +29,11 @@ defineRouteMeta({
                 route: "/en",
                 settings:
                   '{"defaultExpanded":true,"deleteNoteValuesWithoutConfirm":false,"deleteNotesWithoutConfirm":false,"progressBar":true}',
-                target: "workspace.delete",
-                workspaceType: "notes",
+                target: "space.delete",
+                spaceType: "notes",
               },
             ],
-            description: "The workspace did not disappear after deletion.",
+            description: "The space did not disappear after deletion.",
             route: "/en",
             screen: {
               devicePixelRatio: 1,

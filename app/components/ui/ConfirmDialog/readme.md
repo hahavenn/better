@@ -19,7 +19,7 @@ trap, `Esc`, overlay click, scroll lock, focus restore) is inherited from it
   :description="deleteConfirmDescription"
   :confirm-label="$t('action.delete')"
   :cancel-label="$t('action.cancel')"
-  confirm-action-log="workspace.delete.confirm"
+  confirm-action-log="space.delete.confirm"
   type="danger"
   @confirm="onDelete"
 />

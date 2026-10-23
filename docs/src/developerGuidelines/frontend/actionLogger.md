@@ -19,12 +19,12 @@ The console override and collected actions are stored in `sessionStorage`. They 
 Action logging is for key diagnostic actions, not every click, field edit or list opening. Feature components mark a concrete interactive element with a stable semantic target when one DOM click represents the action:
 
 ```html
-<UiButton data-action-log="workspace.delete" @click="deleteWorkspace" />
+<UiButton data-action-log="space.delete" @click="deleteSpace" />
 ```
 
-A single document-level `click` listener runs in capture phase and finds the closest `[data-action-log]` element. Capture-phase collection records the source workspace and its settings before the feature handler deletes data, navigates or changes a setting. Generic UI primitives do not declare action targets; their feature consumers do.
+A single document-level `click` listener runs in capture phase and finds the closest `[data-action-log]` element. Capture-phase collection records the source space and its settings before the feature handler deletes data, navigates or changes a setting. Generic UI primitives do not declare action targets; their feature consumers do.
 
-Targets use the `<entity>.<action>` convention and must not depend on labels, localization, entity names, DOM structure or CSS classes. Important non-click actions may call `window.betterActionLogger.add(target)`; route and workspace context are still added centrally.
+Targets use the `<entity>.<action>` convention and must not depend on labels, localization, entity names, DOM structure or CSS classes. Important non-click actions may call `window.betterActionLogger.add(target)`; route and space context are still added centrally.
 
 ### Dropdowns and selects
 
@@ -60,12 +60,12 @@ type UserActionLogEntry = {
   baseSettings: string;
   route: string;
   settings: string;
-  workspaceType: WorkspaceType | null;
+  spaceType: SpaceType | null;
   createdAt: string;
 };
 ```
 
-`baseSettings` and `settings` are JSON strings captured from the active workspace. An unavailable base-settings object or unavailable/type-absent custom settings are represented by an empty string. `workspaceType` is `null` when no workspace is active. `route` is the localized path without query or hash; UUID path segments are replaced with `:entity` so entity identifiers are never stored.
+`baseSettings` and `settings` are JSON strings captured from the active space. An unavailable base-settings object or unavailable/type-absent custom settings are represented by an empty string. `spaceType` is `null` when no space is active. `route` is the localized path without query or hash; UUID path segments are replaced with `:entity` so entity identifiers are never stored.
 
 The array contains at most 20 entries, ordered oldest to newest. New entries are appended and overflow removes entries from the beginning.
 

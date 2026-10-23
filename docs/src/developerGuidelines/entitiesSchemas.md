@@ -8,11 +8,11 @@ Entity schemas are the runtime source of truth for data shared between the clien
 
 Each entity folder uses the following naming conventions:
 
-- `_.ts` contains the entity's base schema, for example `shared/schemas/workspaces/_.ts`.
+- `_.ts` contains the entity's base schema, for example `shared/schemas/spaces/_.ts`.
 - `_<property>.ts` contains a reusable part of the entity description, for example `_id.ts` or `_withValues.ts`.
 - Purpose-specific public schemas use descriptive names such as `credentials.ts`, `getQuery.ts`, `toCreate.ts`, and `toUpdate.ts`.
 - Private schema machinery uses the `__` prefix, for example `__fullMap/`, `__toCreateMap/`, and `__toUpdateMap/`.
-- Nested entities and owned structures follow the same rules inside their parent folder, for example `workspaces/values/notes/values/` and `workspaces/settings/notes/`.
+- Nested entities and owned structures follow the same rules inside their parent folder, for example `spaces/values/notes/values/` and `spaces/settings/notes/`.
 
 Do not create barrel files. Import the exact schema module required by the consumer.
 
@@ -28,7 +28,7 @@ const NoteBaseSchema = z.strictObject({
 
   canBeComplete: z.boolean("Note 'canBeComplete' must be boolean"),
 
-  workspaceId: WorkspaceIdSchema,
+  spaceId: SpaceIdSchema,
   afterId: NoteIdSchema.nullable(),
 
   createdAt: z.iso.datetime({ precision: 3 }),
@@ -45,7 +45,7 @@ Keys in base entity schemas are grouped by meaning in this order:
 1. Identity, such as `id` and other unique identifiers.
 2. Content, such as `name`, `description`, `type`, and `value`.
 3. State or display, such as `complete`, `canBeComplete`, and `progressBar`.
-4. Relations, such as `userId`, `workspaceId`, `noteId`, and `afterId`.
+4. Relations, such as `userId`, `spaceId`, `noteId`, and `afterId`.
 5. Timestamps, with `createdAt` before `updatedAt`.
 
 Keep keys in the same group together and alphabetically ordered, with one blank line between groups. Derived schemas created with `pick`, `omit`, `partial`, or shape spreads inherit the base order and do not need manual reordering.
@@ -55,8 +55,8 @@ Keep keys in the same group together and alphabetically ordered, with one blank 
 Move a field into `_<property>.ts` when other schemas need to reference the exact same validation. Entity IDs are the common example:
 
 ```ts
-const WorkspaceIdSchema = z.uuid({
-  error: "Workspace's id must be uuid v4 string",
+const SpaceIdSchema = z.uuid({
+  error: "Space's id must be uuid v4 string",
   version: "v4",
 });
 ```
@@ -91,7 +91,7 @@ A `toUpdate.ts` schema contains only mutable fields and makes them optional with
 const NoteToUpdateSchema = NoteBaseSchema.omit({
   createdAt: true,
   id: true,
-  workspaceId: true,
+  spaceId: true,
 }).partial();
 ```
 
@@ -103,21 +103,21 @@ Use descriptive names for other public shapes. For example, `getQuery.ts` valida
 
 ## Variant entities
 
-Entities with type-specific shapes use private maps keyed by the type constants. Workspaces currently use:
+Entities with type-specific shapes use private maps keyed by the type constants. Spaces currently use:
 
 - `__fullMap/` for complete response schemas.
 - `__toCreateMap/` for type-specific create data.
 - `__toUpdateMap/` for type-specific settings updates.
 
-Each type-specific schema overrides the generic `type` field with `z.literal(...)` and declares the type-owned `settings` and `values` shapes. This creates a discriminated union at the type level while preserving a common workspace base.
+Each type-specific schema overrides the generic `type` field with `z.literal(...)` and declares the type-owned `settings` and `values` shapes. This creates a discriminated union at the type level while preserving a common space base.
 
-The schema registrations and stable-field decisions required when adding a workspace type are centralized in [How to add a new workspace type](./howToAddWorkspaceType.md).
+The schema registrations and stable-field decisions required when adding a space type are centralized in [How to add a new space type](./howToAddSpaceType.md).
 
 ## Stable entity shapes
 
 Do not make keys flicker between variants of the same entity. If a property has a value for some variants and no value for others, keep it present everywhere and use `null` where it does not apply.
 
-For example, a full workspace always contains `settings`: a workspace type with settings returns its settings object, while a type without settings returns `settings: null`. The corresponding per-type Zod schema must explicitly declare the same contract.
+For example, a full space always contains `settings`: a space type with settings returns its settings object, while a type without settings returns `settings: null`. The corresponding per-type Zod schema must explicitly declare the same contract.
 
 Optional fields remain appropriate when absence has a real operation-level meaning, such as an omitted field in a partial update or an optional batch-correlation `tempId`.
 

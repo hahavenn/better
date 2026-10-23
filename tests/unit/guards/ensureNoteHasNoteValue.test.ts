@@ -14,7 +14,7 @@ vi.mock("#imports", () => ({
 }));
 
 vi.mock(
-  "~~/server/services/workspaces/values/notes/values/notesValues/index.js",
+  "~~/server/services/spaces/values/notes/values/notesValues/index.js",
   () => ({
     default: notesValuesServiceMock,
   }),

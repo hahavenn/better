@@ -27,7 +27,7 @@ Keep the same loading flag active through a successful navigation. The component
 
 ## Region loading
 
-Use [`useContainerLoading`](https://github.com/hahavenn/better/blob/main/app/composables/useContainerLoading.ts) when an operation updates a whole workspace area, list, or panel. It controls the nearest `UiContainer` and safely becomes a no-op outside one.
+Use [`useContainerLoading`](https://github.com/hahavenn/better/blob/main/app/composables/useContainerLoading.ts) when an operation updates a whole space area, list, or panel. It controls the nearest `UiContainer` and safely becomes a no-op outside one.
 
 `track(operation)` shows the container loading outline and blocks interaction by default. Pass `{ blocking: false }` for background refreshes that should keep content interactive. Operations are counted, so overlapping work keeps the indicator active until the last operation releases it.
 

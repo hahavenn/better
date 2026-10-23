@@ -1,8 +1,8 @@
 import type { PiniaPluginContext } from "pinia";
 import { defineNuxtPlugin, useRuntimeConfig } from "#imports";
 
-import type useActiveWorkspaceStore from "~/stores/workspaces/active.js";
-import type useWorkspacesStore from "~/stores/workspaces/index.js";
+import type useActiveSpaceStore from "~/stores/spaces/active.js";
+import type useSpacesStore from "~/stores/spaces/index.js";
 import type { ActionLogEntry } from "~~/shared/types/errorReports.js";
 
 import getActionLogTarget from "~/utils/actionLogger/getTarget.ts";
@@ -16,39 +16,38 @@ import useActionLoggerStore from "~/stores/actionLogger/index.ts";
  * @description
  * This client-only plugin hydrates the per-tab store, captures marked clicks
  * before feature handlers run and enriches every action with sanitized route
- * and active-workspace context. Feature components only provide a stable
+ * and active-space context. Feature components only provide a stable
  * `data-action-log` target.
  */
 export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig();
   const actionLoggerStore = useActionLoggerStore();
 
-  let activeWorkspaceStore: ReturnType<typeof useActiveWorkspaceStore> | null =
-    null;
-  let workspacesStore: ReturnType<typeof useWorkspacesStore> | null = null;
+  let activeSpaceStore: ReturnType<typeof useActiveSpaceStore> | null = null;
+  let spacesStore: ReturnType<typeof useSpacesStore> | null = null;
 
   /**
-   * Capture workspace stores when feature components create them.
+   * Capture space stores when feature components create them.
    *
    * @description
-   * The logger must not create `workspaces` during Nuxt plugin initialization:
+   * The logger must not create `spaces` during Nuxt plugin initialization:
    * that store owns request composables which require a Vue component setup
    * context. A Pinia plugin observes normal store creation without changing its
    * timing or introducing logger imports into feature components.
    *
    * @param context - Pinia store creation context
    */
-  function captureWorkspaceStores(context: PiniaPluginContext) {
-    if (context.store.$id === "activeWorkspace") {
-      activeWorkspaceStore = context.store as ReturnType<
-        typeof useActiveWorkspaceStore
+  function captureSpaceStores(context: PiniaPluginContext) {
+    if (context.store.$id === "activeSpace") {
+      activeSpaceStore = context.store as ReturnType<
+        typeof useActiveSpaceStore
       >;
-    } else if (context.store.$id === "workspaces") {
-      workspacesStore = context.store as ReturnType<typeof useWorkspacesStore>;
+    } else if (context.store.$id === "spaces") {
+      spacesStore = context.store as ReturnType<typeof useSpacesStore>;
     }
   }
 
-  nuxtApp.$pinia.use(captureWorkspaceStores);
+  nuxtApp.$pinia.use(captureSpaceStores);
 
   const configuredValue = config.public["actionLoggerEnabled"];
   actionLoggerStore.hydrate(String(configuredValue) === "true");
@@ -60,29 +59,26 @@ export default defineNuxtPlugin((nuxtApp) => {
    * @return Complete action-log entry ready for validation and storage
    */
   function buildAction(target: string): ActionLogEntry {
-    const activeWorkspaceId = activeWorkspaceStore?.activeId ?? null;
-    const fullWorkspace = workspacesStore?.fullWorkspace ?? null;
-    const activeWorkspace =
-      fullWorkspace?.id === activeWorkspaceId
-        ? fullWorkspace
-        : (workspacesStore?.workspaces.find(
-            (workspace) => workspace.id === activeWorkspaceId,
-          ) ?? null);
+    const activeSpaceId = activeSpaceStore?.activeId ?? null;
+    const fullSpace = spacesStore?.fullSpace ?? null;
+    const activeSpace =
+      fullSpace?.id === activeSpaceId
+        ? fullSpace
+        : (spacesStore?.spaces.find((space) => space.id === activeSpaceId) ??
+          null);
 
     return {
       target,
 
-      baseSettings: activeWorkspace
-        ? JSON.stringify(activeWorkspace.baseSettings)
-        : "",
+      baseSettings: activeSpace ? JSON.stringify(activeSpace.baseSettings) : "",
       route: sanitizeRoute(nuxtApp.$router.currentRoute.value.path),
       settings:
-        activeWorkspace &&
-        "settings" in activeWorkspace &&
-        activeWorkspace.settings !== null
-          ? JSON.stringify(activeWorkspace.settings)
+        activeSpace &&
+        "settings" in activeSpace &&
+        activeSpace.settings !== null
+          ? JSON.stringify(activeSpace.settings)
           : "",
-      workspaceType: activeWorkspace?.type ?? null,
+      spaceType: activeSpace?.type ?? null,
 
       createdAt: new Date().toISOString(),
     };
@@ -119,7 +115,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   }
 
   document.addEventListener("click", clickHandler, {
-    // Capture the source workspace before the feature handler mutates state.
+    // Capture the source space before the feature handler mutates state.
     capture: true,
   });
 

@@ -30,21 +30,21 @@ When adding, removing, renaming or changing a shared CSS token, utility class or
 - Every local catalog contains every locale configured by `i18n.locales` in `nuxt.config.ts`, with the same key structure for each locale. The local composer may use global fallback for shared messages; do not copy global messages into a component catalog.
 - Ownership follows meaning and lifecycle rather than the current number of literal usages. See [`docs/src/developerGuidelines/frontend/localization.md`](../docs/src/developerGuidelines/frontend/localization.md) for the complete decision rules and examples.
 
-## app/components/workspaces/content/ (type-specific workspace content)
+## app/components/spaces/content/ (type-specific space content)
 
-- `content/_.ts` maps workspace types to optional main content components rendered by `ActiveWorkspace.vue`. The complete registration, loading, narrowing, state, and testing requirements for a new type live in [`docs/src/developerGuidelines/howToAddWorkspaceType.md`](../docs/src/developerGuidelines/howToAddWorkspaceType.md#9-implement-the-frontend)
+- `content/_.ts` maps space types to optional main content components rendered by `ActiveSpace.vue`. The complete registration, loading, narrowing, state, and testing requirements for a new type live in [`docs/src/developerGuidelines/howToAddSpaceType.md`](../docs/src/developerGuidelines/howToAddSpaceType.md#9-implement-the-frontend)
 
-## app/components/workspaces/controls/ (type-specific workspace controls)
+## app/components/spaces/controls/ (type-specific space controls)
 
-- `controls/_.ts` maps workspace types to optional controls rendered in the active-workspace header. See the [new workspace type guide](../docs/src/developerGuidelines/howToAddWorkspaceType.md#91-register-applicable-ui-extension-points) for the component contract and registration rules
+- `controls/_.ts` maps space types to optional controls rendered in the active-space header. See the [new space type guide](../docs/src/developerGuidelines/howToAddSpaceType.md#91-register-applicable-ui-extension-points) for the component contract and registration rules
 
-## app/components/workspaces/more/ (type-specific "more" dropdown options)
+## app/components/spaces/more/ (type-specific "more" dropdown options)
 
-- `more/_.ts` maps workspace types to optional content rendered inside the common more-options dropdown. See the [new workspace type guide](../docs/src/developerGuidelines/howToAddWorkspaceType.md#91-register-applicable-ui-extension-points) for the component contract and registration rules
+- `more/_.ts` maps space types to optional content rendered inside the common more-options dropdown. See the [new space type guide](../docs/src/developerGuidelines/howToAddSpaceType.md#91-register-applicable-ui-extension-points) for the component contract and registration rules
 
-## app/components/workspaces/creation/ (type-specific post-creation actions)
+## app/components/spaces/creation/ (type-specific post-creation actions)
 
-- `creation/_.ts` maps workspace types to optional components that interpret opaque type-owned action data after the common workspace form creates a workspace. The common creation page controls pending state and navigation but never inspects or executes concrete type behavior. Type components own requests, feedback, and local translations, then emit whether centralized session-ending navigation took over
+- `creation/_.ts` maps space types to optional components that interpret opaque type-owned action data after the common space form creates a space. The common creation page controls pending state and navigation but never inspects or executes concrete type behavior. Type components own requests, feedback, and local translations, then emit whether centralized session-ending navigation took over
 
 ## Frontend API requests
 
@@ -57,7 +57,7 @@ When adding, removing, renaming or changing a shared CSS token, utility class or
 - When a request starts while the client is authenticated, `useSafeFetch` treats a `401` response as a centrally managed session-ending signal. Feature components must not independently clear the session, navigate to authorization or show a competing generic error for that response; `sessionLifecycle` deduplicates concurrent failures, clears session-dependent state, navigates and shows the session-ended toast.
 - Reserve `401` for a missing, expired or invalidated session. A valid session with an incorrect current password uses `403`, so credential field errors never trigger centralized session termination. Authentication requests made while the client is anonymous may still receive `401` without entering the session-ending flow.
 - A control that triggers an API request and stays on screen while it runs must report the in-flight state: a `UiButton` (or a component wrapping it) rendering the request switches to `isLoading` — spinner, native `disabled`, `wait` cursor, `aria-busy` (see `app/components/ui/Button/readme.md`) — and its handler exits early while a request is already in flight, so a repeated click cannot start a second one. The exception is requests the user does not wait for (debounced autosave, background refetch), where a loader would only flicker
-- A request that updates a whole region (workspace area, list, panel) must not be tracked with a local `isLoading` flag in the component — mark the nearest `UiContainer` through `useContainerLoading` (`app/composables/useContainerLoading.ts`), whose gradient outline shows that the region is being updated. Register the operation with `track` (released in `finally`) or manually with `start`; operations are counted, so overlapping requests keep the outline until the last one finishes. The default `blocking: true` also blocks the region content (`inert`, `wait` cursor); pass `blocking: false` for background requests the user does not wait for (see `app/components/ui/Container/readme.md`)
+- A request that updates a whole region (space area, list, panel) must not be tracked with a local `isLoading` flag in the component — mark the nearest `UiContainer` through `useContainerLoading` (`app/composables/useContainerLoading.ts`), whose gradient outline shows that the region is being updated. Register the operation with `track` (released in `finally`) or manually with `start`; operations are counted, so overlapping requests keep the outline until the last one finishes. The default `blocking: true` also blocks the region content (`inert`, `wait` cursor); pass `blocking: false` for background requests the user does not wait for (see `app/components/ui/Container/readme.md`)
 
 ## Frontend navigation
 
@@ -71,18 +71,18 @@ When adding, removing, renaming or changing a shared CSS token, utility class or
 - Put DOM attributes on the concrete feature-level interactive element, never inside a generic UI component such as `UiButton` or `UiCheckbox`, because only the feature knows the semantic action. Never put a target on a dropdown/select container that contains several actions.
 - Do not log every dropdown opening. Log the concrete trigger only when opening a specific entity menu, the global mobile menu, a separate mode, or an important hidden-action panel is itself diagnostically meaningful. If opening and closing without choosing anything produces no meaningful event, do not log the opening.
 - For an ordinary `UiSelect`, filter, sort control, or setting, log the accepted result instead of list opening. Because keyboard selection may not create a click on an option, a feature handler may call `globalThis.betterActionLogger?.add(target)` after current-value, pending, and validity guards and before navigation or another contextual change. Do not also mark option clicks for that result.
-- Targets use stable technical names such as `workspace.delete` or `noteValue.complete.toggle`; they do not contain localized text, entity names, IDs, DOM selectors or user-entered content.
-- Components do not import logger utilities merely to provide context. The logger centrally adds the current route, active workspace type, serialized base settings and serialized type-specific settings.
+- Targets use stable technical names such as `space.delete` or `noteValue.complete.toggle`; they do not contain localized text, entity names, IDs, DOM selectors or user-entered content.
+- Components do not import logger utilities merely to provide context. The logger centrally adds the current route, active space type, serialized base settings and serialized type-specific settings.
 - User IDs, entity IDs, usernames, field values and other user content must never be added to action logs. Programmatic logging is reserved for important results with no suitable single DOM click and still accepts only a target.
 - See `docs/src/developerGuidelines/frontend/actionLogger.md` for enablement, storage lifetime, the fixed event contract and report submission behavior.
 
 ## Components
 
 - `app/components/ui/` contains reusable visual primitives whose public inputs come through props, models, slots, and provide/inject contracts. They do not import feature or application-state stores.
-- `app/components/shared/` contains reusable application components that may coordinate frontend stores or application-level behavior but are not owned by one workspace type or feature branch.
+- `app/components/shared/` contains reusable application components that may coordinate frontend stores or application-level behavior but are not owned by one space type or feature branch.
 - Vue components (`.vue` files) must not export anything — no exported types, constants or functions
 - A component's own types (its props, emit payloads, unions used by them, the provide/inject contract) live in a `types.ts` file next to the component — e.g. `app/components/ui/Button/types.ts` declares `UiButtonProps`, which both `UiButton.vue` and its `provideInject.ts` import from `./types`. Name them after the component: `UiButtonProps`, `UiDialogRole`, `UiContainerLoading`
-- Such a `types.ts` is the home of *that* component's types, and other components may import from it (e.g. `UiSelectOption` from `app/components/ui/Select/types.ts` is used by `WorkspacesTabList.vue`). A type not owned by a single component — shared across several of them, or needed on both client and server — belongs in `app/types/` (frontend) or `shared/types/` (both client and server) instead
+- Such a `types.ts` is the home of *that* component's types, and other components may import from it (e.g. `UiSelectOption` from `app/components/ui/Select/types.ts` is used by `SpacesTabList.vue`). A type not owned by a single component — shared across several of them, or needed on both client and server — belongs in `app/types/` (frontend) or `shared/types/` (both client and server) instead
 - Trivial types not referenced outside the component (e.g. a union used only in a local `defineProps` / `defineEmits`) may be declared inline directly in it
 
 ## Reactivity
@@ -92,7 +92,7 @@ When adding, removing, renaming or changing a shared CSS token, utility class or
 ## State management (Pinia vs composables)
 
 - Shared mutable state lives in Pinia stores (`app/stores/<domain>/`), including feature-local UI modes shared across sibling component branches. Never keep shared state in module-level variables of composables: it can leak between SSR requests, persists implicitly across consumers and tests, and is invisible to Pinia devtools
-- Composables (`app/composables/`) are selectors or reusable behavior: they may compute derived values from stores (e.g. `useActiveWorkspace` joins the active id from `useActiveWorkspaceStore` with the workspaces list from the workspaces store) and may own state scoped to one invocation, but they must not create an implicit shared singleton through module-level refs
+- Composables (`app/composables/`) are selectors or reusable behavior: they may compute derived values from stores (e.g. `useActiveSpace` joins the active id from `useActiveSpaceStore` with the spaces list from the spaces store) and may own state scoped to one invocation, but they must not create an implicit shared singleton through module-level refs
 - Stores within one domain folder must not import each other in a way that creates cycles: a sub-store (e.g. `active.ts`) holds only its own state; cross-store composition happens in the parent store (`index.ts`) or in a composable — `noImportCycles` enforces this
 - Every store that contains data owned by the current authenticated session must expose a reset operation and be registered in `app/utils/user/resetSessionState.ts`. Logout and centralized session termination call this utility so session-dependent state cannot leak to the next user; do not duplicate store reset lists at individual session-ending call sites
 

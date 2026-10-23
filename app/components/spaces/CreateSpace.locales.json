@@ -1,0 +1,26 @@
+{
+  "en": {
+    "creation_title": "Create your space",
+    "description": "Description",
+    "description_example": "My awesome description",
+    "errors": {
+      "create_failed": "Failed to create the space. Please try again later"
+    },
+    "name": "Name",
+    "name_example": "My awesome name",
+    "type": "Type",
+    "type_placeholder": "Select a type"
+  },
+  "ru": {
+    "creation_title": "Создайте своё пространство",
+    "description": "Описание",
+    "description_example": "Моё классное описание",
+    "errors": {
+      "create_failed": "Не удалось создать пространство. Попробуйте позже"
+    },
+    "name": "Название",
+    "name_example": "Моё классное название",
+    "type": "Тип",
+    "type_placeholder": "Выберите тип"
+  }
+}

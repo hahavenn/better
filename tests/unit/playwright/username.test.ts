@@ -44,9 +44,9 @@ describe("Playwright username", () => {
   });
 
   test("uses the complete nested scenario path and stays stable", () => {
-    const file = testFile("workspaces/notes/reorder.test.ts");
+    const file = testFile("spaces/notes/reorder.test.ts");
     expect(usernameFromTest(file, "dl")).toBe(
-      "pw_dl_workspaces_notes_reorder_c2709300",
+      "pw_dl_spaces_notes_reorder_f65c043e",
     );
     expect(usernameFromTest(file, "dl")).toBe(usernameFromTest(file, "dl"));
   });
