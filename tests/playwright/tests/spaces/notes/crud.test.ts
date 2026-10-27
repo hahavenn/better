@@ -53,6 +53,12 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
     name: "Checklist",
   });
   await expect(checklist).toBeChecked();
+  await page.keyboard.press("Tab");
+  const editNameButton = page.getByRole("button", {
+    name: "Edit name",
+  });
+  await expect(editNameButton).toBeFocused();
+  await expect(editNameButton).toHaveCSS("outline-offset", "-2px");
   await page.keyboard.press("Escape");
 
   await note
@@ -84,11 +90,7 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
       name: "Note actions",
     })
     .click();
-  await page
-    .getByRole("button", {
-      name: "Edit name",
-    })
-    .click();
+  await editNameButton.click();
   const noteNameInput = page.getByRole("textbox");
   await noteNameInput.fill("Renamed note");
   await noteNameInput.press("Enter");

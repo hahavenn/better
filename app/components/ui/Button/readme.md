@@ -4,6 +4,8 @@
 
 Without an explicit `size`, both controls use `--s-13` below `48rem` and `--s-16` from `48rem`; the responsive choice is made by CSS and is safe during SSR hydration. An explicit `size` or an injected `UiButtonSizeKey` applies at every breakpoint. The default icon scale follows the effective button size proportionally, with `--s-16` normalized to scale `1`.
 
+Keyboard focus uses an inset `--outline-1` outline so the complete focus indicator remains visible when a control is rendered inside a container that clips overflow.
+
 - [Usage](#usage)
 - [Icon](#icon)
 - [Loading state](#loading-state)
