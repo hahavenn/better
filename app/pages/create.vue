@@ -2,6 +2,17 @@
   <div class="create_page">
     <UiContainer>
       <div class="creation_layout">
+        <UiLinkButton
+          class="back"
+          data-action-log="space.create.back"
+          :icon="{ icon: 'arrow_back' }"
+          :no-background="true"
+          :no-border="true"
+          :to="localePath(PATHS.HOME)"
+        >
+          {{ $t("action.back") }}
+        </UiLinkButton>
+
         <CreateSpace
           class="form"
           :initial-type="initialType"
@@ -40,6 +51,7 @@ import useSpaceCreationStore from "~/stores/spaces/creation.js";
 import __spaceCreationPostActionComponentMap from "~/components/spaces/creation/_.js";
 
 import CreateSpace from "~/components/spaces/CreateSpace.vue";
+import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiContainer from "~/components/ui/Container/UiContainer.vue";
 
 definePageMeta({
@@ -108,13 +120,32 @@ onBeforeUnmount(() => {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
+    gap: var(--s-3);
+    justify-content: center;
 
     align-self: center;
 
     width: 100%;
     max-width: 320px;
 
+    @media (width < 80rem) {
+      justify-content: flex-start;
+    }
+
+    .back {
+      align-self: flex-start;
+      width: auto;
+      padding-inline: var(--s-0);
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: transparent;
+        }
+      }
+    }
+
     .form {
+      flex-grow: 0;
       width: 100%;
     }
   }

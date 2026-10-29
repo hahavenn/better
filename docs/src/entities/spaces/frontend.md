@@ -42,7 +42,7 @@ Common components live in [`app/components/spaces/`](https://github.com/hahavenn
 
 Space creation lives on the localized `/create` page rather than in a temporary mode of the home page. Both the collection action and the empty state link to this route. The route middleware requires an authenticated session and carries the attempted create route through authorization as `backUrl`.
 
-The page owns success navigation: a successful `created` event navigates home. It does not render a dedicated Back control or move focus when mounted. `CreateSpace.vue` continues to own field state, validation, the create request, list refresh, error recovery, and activation of the created space. A failed request therefore leaves the route and entered values unchanged.
+The page owns navigation: its Back link returns to the localized home page, while a successful `created` event also navigates home. It does not move focus when mounted. `CreateSpace.vue` continues to own field state, validation, the create request, list refresh, error recovery, and activation of the created space. A failed request therefore leaves the route and entered values unchanged.
 
 The optional `type` query parameter supplies the form's initial space type when it exactly matches a registered type. It does not lock the select, and invalid or repeated values are ignored. The page owns query parsing and passes the result to `CreateSpace.vue`, so the reusable form does not depend on route state.
 

@@ -24,11 +24,24 @@ test("shows the empty state and creates a persistent notes space", async ({
     })
     .click();
   await expect(page).toHaveURL(CREATE_ROUTE_REGEX);
-  await expect(
-    page.getByRole("link", {
-      name: "Back",
-    }),
-  ).toHaveCount(0);
+  const backLink = page.getByRole("link", {
+    name: "Back",
+  });
+  await expect(backLink).toBeVisible();
+  const backgroundColor = await backLink.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+  await backLink.hover();
+  await expect(backLink).toHaveCSS("background-color", backgroundColor);
+  await backLink.click();
+  await expect(page).toHaveURL(HOME_ROUTE_REGEX);
+  await page
+    .getByRole("link", {
+      name: "Create",
+    })
+    .click();
+  await expect(page).toHaveURL(CREATE_ROUTE_REGEX);
+  await capture(page, "space-creation-empty-form.png");
   await page.getByLabel("Name").fill("Playwright space");
   await page.getByLabel("Description").fill("Stable space description");
   await page

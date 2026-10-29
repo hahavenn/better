@@ -6,6 +6,7 @@ import { markRaw, reactive } from "vue";
 import PATHS from "~/constants/app/paths.js";
 
 import CreateSpace from "~/components/spaces/CreateSpace.vue";
+import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import CreatePage from "~/pages/create.vue";
 
 const {
@@ -89,17 +90,26 @@ describe("create page", () => {
     creationState.postAction.value = null;
   });
 
-  it("renders the creation form without navigating", async () => {
+  it("renders the creation form with a Back link to the localized home page", async () => {
     const wrapper = await mountSuspended(CreatePage, {
       global: GLOBAL,
     });
 
+    const backLink = wrapper.getComponent(UiLinkButton);
+
     expect(wrapper.get('[data-testid="create-space"]').element.tagName).toBe(
       "FORM",
     );
-    expect(wrapper.find('[data-action-log="space.create.back"]').exists()).toBe(
-      false,
-    );
+    expect(backLink.attributes("data-action-log")).toBe("space.create.back");
+    expect(backLink.props()).toMatchObject({
+      icon: {
+        icon: "arrow_back",
+      },
+      noBackground: true,
+      noBorder: true,
+      to: `/en${PATHS.HOME}`,
+    });
+    expect(backLink.text()).toBe("Back");
     expect(wrapper.getComponent(CreateSpace).props("preset")).toBe(preset);
     expect(wrapper.getComponent(CreateSpace).props("initialType")).toBe(null);
     expect(navigateToMock).not.toHaveBeenCalled();
