@@ -33,7 +33,7 @@ export default async function (
     id: null,
     name: ApiHelper.generate(),
     updatedAt: null,
-    values: [],
+    items: [],
     ...noteData,
     spaceId,
   };

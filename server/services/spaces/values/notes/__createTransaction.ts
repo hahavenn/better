@@ -15,7 +15,7 @@ type NotesToCreate = Extract<
 >;
 
 /**
- * Create initial Notes values inside a space transaction.
+ * Create initial Notes items inside a space transaction.
  *
  * @param tx - Active space creation transaction
  * @param spaceId - Generated parent space id
@@ -34,7 +34,7 @@ export default async function (
     })),
   );
 
-  return NotesRepository.runCreateMultipleWithNotesValuesTransaction(
+  return NotesRepository.runCreateMultipleWithNoteItemsTransaction(
     tx,
     prepared,
   );

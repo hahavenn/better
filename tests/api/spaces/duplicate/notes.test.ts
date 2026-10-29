@@ -9,7 +9,7 @@ import ApiHelper from "~~/tests/helpers/api/index.js";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import SpacesNotesSettingsHelper from "~~/tests/helpers/spaces/settings/notes/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(`${SPACES_ENDPOINTS.DUPLICATE(":spaceId")} (notes)`, () => {
@@ -47,11 +47,11 @@ describe(`${SPACES_ENDPOINTS.DUPLICATE(":spaceId")} (notes)`, () => {
         canBeComplete: true,
         name: `Note ${i}`,
       });
-      await NotesValuesHelper.createOne(spaceId, noteId, Cookie, {
+      await NoteItemsHelper.createOne(spaceId, noteId, Cookie, {
         complete: true,
         value: "Value 1",
       });
-      await NotesValuesHelper.createOne(spaceId, noteId, Cookie, {
+      await NoteItemsHelper.createOne(spaceId, noteId, Cookie, {
         complete: false,
         value: "Value 2",
       });
@@ -152,7 +152,7 @@ describe(`${SPACES_ENDPOINTS.DUPLICATE(":spaceId")} (notes)`, () => {
       expect(originalNotes[1]?.id).toBe(noteIds[1]);
     });
 
-    it("should copy the notes' values with their complete states", async ({
+    it("should copy the notes' items with their complete states", async ({
       expect,
     }) => {
       const { noteIds, spaceId } = await createSpaceWithNotes();
@@ -175,7 +175,7 @@ describe(`${SPACES_ENDPOINTS.DUPLICATE(":spaceId")} (notes)`, () => {
         throw new Error("Duplicate notes not created");
       }
 
-      const duplicateNote_1Values = await NotesValuesHelper.getByNoteId(
+      const duplicateNote_1Values = await NoteItemsHelper.getByNoteId(
         duplicateNote_1.id,
       );
       expect(duplicateNote_1Values.length).toBe(2);
@@ -185,7 +185,7 @@ describe(`${SPACES_ENDPOINTS.DUPLICATE(":spaceId")} (notes)`, () => {
       expect(duplicateNote_1Values[1]?.value).toBe("Value 2");
       expect(duplicateNote_1Values[1]?.complete).toBe(false);
 
-      const duplicateNote_2Values = await NotesValuesHelper.getByNoteId(
+      const duplicateNote_2Values = await NoteItemsHelper.getByNoteId(
         duplicateNote_2.id,
       );
       expect(duplicateNote_2Values.length).toBe(2);
@@ -198,7 +198,7 @@ describe(`${SPACES_ENDPOINTS.DUPLICATE(":spaceId")} (notes)`, () => {
         throw new Error("Original note not created");
       }
       const originalNote_1Values =
-        await NotesValuesHelper.getByNoteId(originalNote_1Id);
+        await NoteItemsHelper.getByNoteId(originalNote_1Id);
       expect(originalNote_1Values.length).toBe(2);
       expect(originalNote_1Values[0]?.value).toBe("Value 1");
       expect(originalNote_1Values[1]?.value).toBe("Value 2");
@@ -234,7 +234,7 @@ describe(`${SPACES_ENDPOINTS.DUPLICATE(":spaceId")} (notes)`, () => {
     }) => {
       const { spaceId } = await createSpaceWithNotes({
         settings: SpacesNotesSettingsHelper.createBaseData({
-          deleteNoteValuesWithoutConfirm: false,
+          deleteNoteItemsWithoutConfirm: false,
           deleteNotesWithoutConfirm: true,
         }),
       });
@@ -250,7 +250,7 @@ describe(`${SPACES_ENDPOINTS.DUPLICATE(":spaceId")} (notes)`, () => {
 
       const duplicateSettings =
         await SpacesNotesSettingsHelper.getBySpaceIdFromDb(response.body.id);
-      expect(duplicateSettings?.deleteNoteValuesWithoutConfirm).toBe(false);
+      expect(duplicateSettings?.deleteNoteItemsWithoutConfirm).toBe(false);
       expect(duplicateSettings?.deleteNotesWithoutConfirm).toBe(true);
 
       const duplicateNotes = SharedNotesHelper.sortByAfterId(

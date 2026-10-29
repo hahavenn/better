@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
-import { NOTES_VALUES_TYPES } from "~~/shared/constants/spaces/values/notes/values/notesValues.js";
+import { NOTE_ITEMS_TYPES } from "~~/shared/constants/spaces/values/notes/items/noteItems.js";
 
 import SpacesValidator from "~~/shared/validators/spaces/index.js";
 
@@ -11,7 +11,7 @@ const CREATED_AT = "2026-09-01T00:00:00.000Z";
 const createSpaceToCreate = (
   overrides: Partial<Record<string, unknown>> = {},
   noteOverrides: Partial<Record<string, unknown>> = {},
-  noteValueOverrides: Partial<Record<string, unknown>> = {},
+  noteItemOverrides: Partial<Record<string, unknown>> = {},
 ) => ({
   baseSettings: {
     pinned: false,
@@ -22,7 +22,7 @@ const createSpaceToCreate = (
   name: "Space",
   settings: {
     defaultExpanded: true,
-    deleteNoteValuesWithoutConfirm: false,
+    deleteNoteItemsWithoutConfirm: false,
     deleteNotesWithoutConfirm: false,
     progressBar: false,
   },
@@ -37,16 +37,16 @@ const createSpaceToCreate = (
       id: null,
       name: "Note",
       updatedAt: null,
-      values: [
+      items: [
         {
           complete: false,
           createdAt: null,
           id: null,
           noteId: null,
-          type: NOTES_VALUES_TYPES.TEXT,
+          type: NOTE_ITEMS_TYPES.TEXT,
           updatedAt: null,
-          value: "Note value",
-          ...noteValueOverrides,
+          value: "Note item",
+          ...noteItemOverrides,
         },
       ],
       spaceId: null,
@@ -134,7 +134,7 @@ describe("SpacesValidator.toCreate", () => {
     });
   });
 
-  it("returns error when note value 'complete' is true while note's 'canBeComplete' is false", () => {
+  it("returns error when note item 'complete' is true while note's 'canBeComplete' is false", () => {
     const space = createSpaceToCreate(
       {},
       {},
@@ -145,11 +145,11 @@ describe("SpacesValidator.toCreate", () => {
 
     expect(SpacesValidator.toCreate(space)).toStrictEqual({
       error:
-        "Note value 'complete' can't be true when note's 'canBeComplete' is false",
+        "Note item 'complete' can't be true when note's 'canBeComplete' is false",
     });
   });
 
-  it("allows note value 'complete' true when note's 'canBeComplete' is true", () => {
+  it("allows note item 'complete' true when note's 'canBeComplete' is true", () => {
     const space = createSpaceToCreate(
       {},
       {

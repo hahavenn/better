@@ -5,7 +5,7 @@ import { NOTES_ENDPOINTS } from "~~/shared/constants/spaces/values/notes/endpoin
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(NOTES_ENDPOINTS.SET_CHECKLIST_MANY.name, () => {
@@ -35,7 +35,7 @@ describe(NOTES_ENDPOINTS.SET_CHECKLIST_MANY.name, () => {
       const preservedId = await NotesHelper.createOne(spaceId, Cookie, {
         canBeComplete: true,
       });
-      const disabledValueId = await NotesValuesHelper.createOne(
+      const disabledItemId = await NoteItemsHelper.createOne(
         spaceId,
         disabledId,
         Cookie,
@@ -43,7 +43,7 @@ describe(NOTES_ENDPOINTS.SET_CHECKLIST_MANY.name, () => {
           complete: true,
         },
       );
-      const preservedValueId = await NotesValuesHelper.createOne(
+      const preservedItemId = await NoteItemsHelper.createOne(
         spaceId,
         preservedId,
         Cookie,
@@ -71,19 +71,18 @@ describe(NOTES_ENDPOINTS.SET_CHECKLIST_MANY.name, () => {
       const enabled = await NotesHelper.getByIdFromDb(enabledId);
       const disabled = await NotesHelper.getByIdFromDb(disabledId);
       const preserved = await NotesHelper.getByIdFromDb(preservedId);
-      const disabledValue =
-        await NotesValuesHelper.getByIdFromDb(disabledValueId);
-      const preservedValue =
-        await NotesValuesHelper.getByIdFromDb(preservedValueId);
+      const disabledItem = await NoteItemsHelper.getByIdFromDb(disabledItemId);
+      const preservedItem =
+        await NoteItemsHelper.getByIdFromDb(preservedItemId);
       const space = await SpacesHelper.getByIdFromDb(spaceId);
 
       expect(enabled.canBeComplete).toBe(true);
       expect(disabled.canBeComplete).toBe(false);
-      expect(disabledValue.complete).toBe(false);
+      expect(disabledItem.complete).toBe(false);
       expect(preserved.canBeComplete).toBe(true);
-      expect(preservedValue.complete).toBe(true);
+      expect(preservedItem.complete).toBe(true);
       expect(enabled.updatedAt).toBe(disabled.updatedAt);
-      expect(disabledValue.updatedAt).toBe(disabled.updatedAt);
+      expect(disabledItem.updatedAt).toBe(disabled.updatedAt);
       expect(space.updatedAt).toBe(disabled.updatedAt);
     });
 

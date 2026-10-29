@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, shallowRef, watch } from "vue";
 
-import type { NoteBaseWithValues } from "~~/shared/types/spaces/values/notes/index.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 const { activeSpace, containerLoading, getUpdatesMock, notesStore } =
   vi.hoisted(() => ({
@@ -47,10 +47,10 @@ vi.mock("~~/app/composables/useContainerLoading.ts", () => ({
 
 import useNotesDragAndDrop from "~~/app/composables/useNotesDragAndDrop.js";
 
-function note(id: string): NoteBaseWithValues {
+function note(id: string): NoteBaseWithItems {
   return {
     id,
-  } as NoteBaseWithValues;
+  } as NoteBaseWithItems;
 }
 
 describe("useNotesDragAndDrop", () => {

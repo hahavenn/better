@@ -143,7 +143,7 @@ describe("NotesSettings repository getBySpaceIds", () => {
 function __createBaseSettings(): DbNotesSettings {
   return {
     defaultExpanded: true,
-    deleteNoteValuesWithoutConfirm: false,
+    deleteNoteItemsWithoutConfirm: false,
     deleteNotesWithoutConfirm: false,
     progressBar: false,
     spaceId: "space-id",

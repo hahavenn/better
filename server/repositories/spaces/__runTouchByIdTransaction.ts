@@ -9,7 +9,7 @@ import { spacesTable } from "~~/server/db/schemas/spaces.js";
  * Touch space by id - set `updatedAt` to the given value
  *
  * @description
- * Used for cascading `updatedAt` updates up the hierarchy (note or note value
+ * Used for cascading `updatedAt` updates up the hierarchy (note or note item
  * mutations) within the same transaction as the triggering operation
  *
  * @param tx - transaction to run the update in

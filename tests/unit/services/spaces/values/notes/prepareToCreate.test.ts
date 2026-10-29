@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DbNote } from "~~/server/types/spaces/values/notes/index.js";
-import type { DbNoteValue } from "~~/server/types/spaces/values/notes/values/notesValues.js";
+import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
 
 import {
   ISO_DATETIME_REGEX,
@@ -10,11 +10,11 @@ import {
 
 import prepareToCreate from "~~/server/services/spaces/values/notes/__prepareToCreate.js";
 
-const { notesRepositoryMock, notesValuesServiceMock } = vi.hoisted(() => ({
+const { notesRepositoryMock, noteItemsServiceMock } = vi.hoisted(() => ({
   notesRepositoryMock: {
     getById: vi.fn(),
   },
-  notesValuesServiceMock: {
+  noteItemsServiceMock: {
     prepareToCreate: vi.fn(),
   },
 }));
@@ -24,14 +24,14 @@ vi.mock("~~/server/repositories/spaces/values/notes/index.js", () => ({
 }));
 
 vi.mock(
-  "~~/server/services/spaces/values/notes/values/notesValues/index.js",
+  "~~/server/services/spaces/values/notes/items/noteItems/index.js",
   () => ({
-    default: notesValuesServiceMock,
+    default: noteItemsServiceMock,
   }),
 );
 
-type NoteValueToPrepare = Omit<
-  DbNoteValue,
+type NoteItemToPrepare = Omit<
+  DbNoteItem,
   "id" | "noteId" | "createdAt" | "updatedAt"
 > & {
   tempId?: string | undefined;
@@ -43,19 +43,19 @@ type NoteToPrepare = Omit<DbNote, "id" | "createdAt" | "updatedAt"> & {
   tempId?: string | undefined;
   createdAt?: string | null;
   updatedAt?: string | null;
-  values: NoteValueToPrepare[];
+  items: NoteItemToPrepare[];
 };
 
-const __createBaseNoteValue = (
-  overrides: Partial<NoteValueToPrepare> = {},
-): NoteValueToPrepare =>
+const __createBaseNoteItem = (
+  overrides: Partial<NoteItemToPrepare> = {},
+): NoteItemToPrepare =>
   ({
     complete: false,
     tempId: "temp-value",
     type: "text",
     value: "value",
     ...overrides,
-  }) as NoteValueToPrepare;
+  }) as NoteItemToPrepare;
 
 const __createBaseNote = (
   overrides: Partial<NoteToPrepare> = {},
@@ -65,8 +65,8 @@ const __createBaseNote = (
     canBeComplete: true,
     name: "note",
     tempId: "temp-note",
-    values: [
-      __createBaseNoteValue(),
+    items: [
+      __createBaseNoteItem(),
     ],
     spaceId: "space-id",
     ...overrides,
@@ -76,12 +76,12 @@ describe("notes service prepareToCreate", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    // Default notesValues preparation: mimics the real service —
-    // strips tempId and assigns a predictable id per value
-    notesValuesServiceMock.prepareToCreate.mockImplementation(
-      (values: NoteValueToPrepare[]) =>
-        values.map((v: NoteValueToPrepare, i: number) => {
-          const { tempId: _tempId, ...rest } = v;
+    // Default note items preparation: mimics the real service —
+    // strips tempId and assigns a predictable id per item
+    noteItemsServiceMock.prepareToCreate.mockImplementation(
+      (items: NoteItemToPrepare[]) =>
+        items.map((item: NoteItemToPrepare, i: number) => {
+          const { tempId: _tempId, ...rest } = item;
           return {
             ...rest,
             id: `value-id-${i}`,
@@ -90,7 +90,7 @@ describe("notes service prepareToCreate", () => {
     );
   });
 
-  it("strips tempId, generates note id and prepares values with generated noteId", async () => {
+  it("strips tempId, generates note id and prepares items with generated noteId", async () => {
     const result = await prepareToCreate([
       __createBaseNote(),
     ]);
@@ -102,7 +102,7 @@ describe("notes service prepareToCreate", () => {
     expect(note?.spaceId).toBe("space-id");
     expect(note?.afterId).toBeNull();
 
-    expect(notesValuesServiceMock.prepareToCreate).toHaveBeenCalledWith([
+    expect(noteItemsServiceMock.prepareToCreate).toHaveBeenCalledWith([
       {
         complete: false,
         noteId: note?.id,
@@ -111,7 +111,7 @@ describe("notes service prepareToCreate", () => {
         value: "value",
       },
     ]);
-    expect(note?.values).toEqual([
+    expect(note?.items).toEqual([
       {
         complete: false,
         id: "value-id-0",
@@ -170,7 +170,7 @@ describe("notes service prepareToCreate", () => {
       }),
       __createBaseNote({
         afterId: "missing-2",
-        values: [],
+        items: [],
       }),
     ]);
 
@@ -183,7 +183,7 @@ describe("notes service prepareToCreate", () => {
     const result = await prepareToCreate([
       __createBaseNote(),
       __createBaseNote({
-        values: [],
+        items: [],
       }),
     ]);
 
@@ -204,13 +204,13 @@ describe("notes service prepareToCreate", () => {
   it("generates monotonic (strictly ascending) timestamps within one call", async () => {
     const result = await prepareToCreate([
       __createBaseNote({
-        values: [],
+        items: [],
       }),
       __createBaseNote({
-        values: [],
+        items: [],
       }),
       __createBaseNote({
-        values: [],
+        items: [],
       }),
     ]);
 
@@ -232,14 +232,14 @@ describe("notes service prepareToCreate", () => {
       __createBaseNote({
         createdAt,
         updatedAt,
-        values: [],
+        items: [],
       }),
       __createBaseNote({
         // Equal to the previous one: the client is responsible for
         // uniqueness of its timestamps (they are not adjusted)
         createdAt,
         updatedAt,
-        values: [],
+        items: [],
       }),
     ]);
 
@@ -255,7 +255,7 @@ describe("notes service prepareToCreate", () => {
     const result = await prepareToCreate([
       __createBaseNote({
         createdAt,
-        values: [],
+        items: [],
       }),
     ]);
 

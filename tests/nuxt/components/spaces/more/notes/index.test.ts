@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
     value: {
       settings: {
         defaultExpanded: true,
-        deleteNoteValuesWithoutConfirm: false,
+        deleteNoteItemsWithoutConfirm: false,
         deleteNotesWithoutConfirm: false,
         progressBar: false,
       },
@@ -214,7 +214,7 @@ describe("NotesMore", () => {
     });
     expect(mocks.update).toHaveBeenNthCalledWith(2, "space-id", {
       settings: {
-        deleteNoteValuesWithoutConfirm: true,
+        deleteNoteItemsWithoutConfirm: true,
       },
     });
     expect(
@@ -227,7 +227,7 @@ describe("NotesMore", () => {
     expect(
       wrapper
         .find(
-          '[data-action-log="space.settings.deleteNoteValuesWithoutConfirm.toggle"]',
+          '[data-action-log="space.settings.deleteNoteItemsWithoutConfirm.toggle"]',
         )
         .exists(),
     ).toBe(true);

@@ -1,7 +1,7 @@
 {
   "en": {
     "list_title": "Notes",
-    "progress": "{completed} of {total} values completed",
+    "progress": "{completed} of {total} items completed",
     "selection": {
       "copy_to": "Copy selected to…",
       "copy_to_space_heading": "Copy to space",
@@ -26,7 +26,7 @@
   },
   "ru": {
     "list_title": "Заметки",
-    "progress": "Выполнено значений: {completed} из {total}",
+    "progress": "Выполнено пунктов: {completed} из {total}",
     "selection": {
       "copy_to": "Копировать выбранные в…",
       "copy_to_space_heading": "Копировать в пространство",

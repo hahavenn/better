@@ -64,7 +64,7 @@ defineRouteMeta({
                   noteId: "8a1c2e3f-4b5d-6e7f-8a9b-0c1d2e3f4a5b",
                   type: "text",
                   updatedAt: "2026-09-28T12:00:00.000Z",
-                  value: "My note value",
+                  value: "My note item",
                 },
               ],
               spaceId: "9dde9c41-1ace-4534-925f-e18badd7a5ce",

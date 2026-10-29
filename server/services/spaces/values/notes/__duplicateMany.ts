@@ -1,7 +1,7 @@
 import type { DbSpace } from "~~/server/types/spaces/index.js";
 import type {
   DbNote,
-  DbNoteWithValues,
+  DbNoteWithItems,
 } from "~~/server/types/spaces/values/notes/index.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
 
@@ -32,7 +32,7 @@ export default async function (
   noteIds: readonly DbNote["id"][] | null,
 ): Promise<
   | {
-      data: DbNoteWithValues[];
+      data: DbNoteWithItems[];
       error?: never;
     }
   | {
@@ -83,12 +83,12 @@ export default async function (
       createdAt: null,
       name: original.name,
       updatedAt: null,
-      values: original.values.map((value) => ({
-        complete: value.complete,
+      items: original.items.map((item) => ({
+        complete: item.complete,
         createdAt: null,
-        type: value.type,
+        type: item.type,
         updatedAt: null,
-        value: value.value,
+        value: item.value,
       })),
       spaceId: original.spaceId,
     })),

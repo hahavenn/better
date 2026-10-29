@@ -117,21 +117,21 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
     });
   });
 
-  describe("deleteNoteValuesWithoutConfirm", () => {
+  describe("deleteNoteItemsWithoutConfirm", () => {
     it("should update notes settings row in db", async ({ expect }) => {
-      const deleteNoteValuesWithoutConfirmAfter: NotesSettings["deleteNoteValuesWithoutConfirm"] = true;
+      const deleteNoteItemsWithoutConfirmAfter: NotesSettings["deleteNoteItemsWithoutConfirm"] = true;
 
       const spaceId = await SpacesHelper.notes.createOne(Cookie, userId);
 
       const settingsBefore =
         await SpacesNotesSettingsHelper.getBySpaceIdFromDb(spaceId);
-      expect(settingsBefore?.deleteNoteValuesWithoutConfirm).toBe(false);
+      expect(settingsBefore?.deleteNoteItemsWithoutConfirm).toBe(false);
 
       await SpacesHelper.patch(
         spaceId,
         {
           settings: {
-            deleteNoteValuesWithoutConfirm: deleteNoteValuesWithoutConfirmAfter,
+            deleteNoteItemsWithoutConfirm: deleteNoteItemsWithoutConfirmAfter,
           },
         },
         Cookie,
@@ -142,13 +142,13 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
 
       SpacesNotesSettingsHelper.expectToMatch(
         SpacesNotesSettingsHelper.createBaseData({
-          deleteNoteValuesWithoutConfirm: deleteNoteValuesWithoutConfirmAfter,
+          deleteNoteItemsWithoutConfirm: deleteNoteItemsWithoutConfirmAfter,
         }),
         settingsAfter,
       );
     });
 
-    it("shouldn't overwrite other settings when patching deleteNoteValuesWithoutConfirm only", async () => {
+    it("shouldn't overwrite other settings when patching deleteNoteItemsWithoutConfirm only", async () => {
       const spaceId = await SpacesHelper.notes.createOne(Cookie, userId);
 
       await SpacesHelper.patch(
@@ -166,7 +166,7 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
         spaceId,
         {
           settings: {
-            deleteNoteValuesWithoutConfirm: true,
+            deleteNoteItemsWithoutConfirm: true,
           },
         },
         Cookie,
@@ -177,7 +177,7 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
 
       SpacesNotesSettingsHelper.expectToMatch(
         SpacesNotesSettingsHelper.createBaseData({
-          deleteNoteValuesWithoutConfirm: true,
+          deleteNoteItemsWithoutConfirm: true,
           deleteNotesWithoutConfirm: true,
           progressBar: true,
         }),
@@ -185,7 +185,7 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
       );
     });
 
-    it("should fail with non-boolean deleteNoteValuesWithoutConfirm", async ({
+    it("should fail with non-boolean deleteNoteItemsWithoutConfirm", async ({
       expect,
     }) => {
       const spaceId = await SpacesHelper.notes.createOne(Cookie, userId);
@@ -196,7 +196,7 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
       const response = await ApiHelper.fetch(SPACES_ENDPOINTS.PATCH(spaceId), {
         body: JSON.stringify({
           settings: {
-            deleteNoteValuesWithoutConfirm: "1",
+            deleteNoteItemsWithoutConfirm: "1",
           },
         }),
         headers: {
@@ -207,7 +207,7 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
 
       expect(response.status).toBe(400);
       expect(response.statusText).toBe(
-        "Space deleteNoteValuesWithoutConfirm must be boolean",
+        "Space deleteNoteItemsWithoutConfirm must be boolean",
       );
 
       const settingsAfter =
@@ -255,7 +255,7 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
         spaceId,
         {
           settings: {
-            deleteNoteValuesWithoutConfirm: true,
+            deleteNoteItemsWithoutConfirm: true,
             progressBar: true,
           },
         },
@@ -277,7 +277,7 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
 
       SpacesNotesSettingsHelper.expectToMatch(
         SpacesNotesSettingsHelper.createBaseData({
-          deleteNoteValuesWithoutConfirm: true,
+          deleteNoteItemsWithoutConfirm: true,
           deleteNotesWithoutConfirm: true,
           progressBar: true,
         }),

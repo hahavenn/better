@@ -3,7 +3,7 @@ import __deleteMany from "./__deleteMany.js";
 import __getById from "./__getById.js";
 import __getBySpaceId from "./__getBySpaceId.js";
 import __moveMany from "./__moveMany.js";
-import __runCreateMultipleWithNotesValuesTransaction from "./__runCreateMultipleWithNotesValuesTransaction.js";
+import __runCreateMultipleWithNoteItemsTransaction from "./__runCreateMultipleWithNoteItemsTransaction.js";
 import __runSetAfterIdByIdTransaction from "./__runSetAfterIdByIdTransaction.js";
 import __runTouchByIdsTransaction from "./__runTouchByIdsTransaction.js";
 import __setChecklist from "./__setChecklist.js";
@@ -15,8 +15,8 @@ const NotesRepository = {
   getById: __getById,
   getBySpaceId: __getBySpaceId,
   moveMany: __moveMany,
-  runCreateMultipleWithNotesValuesTransaction:
-    __runCreateMultipleWithNotesValuesTransaction,
+  runCreateMultipleWithNoteItemsTransaction:
+    __runCreateMultipleWithNoteItemsTransaction,
   runSetAfterIdByIdTransaction: __runSetAfterIdByIdTransaction,
   runTouchByIdsTransaction: __runTouchByIdsTransaction,
   setChecklist: __setChecklist,

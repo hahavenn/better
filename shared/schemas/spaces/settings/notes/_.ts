@@ -13,10 +13,10 @@ const NotesSettingsSchema = z.strictObject({
   defaultExpanded: z.boolean("Space defaultExpanded must be boolean"),
 
   /**
-   * Do note values get deleted without a confirmation dialog
+   * Do note items get deleted without a confirmation dialog
    */
-  deleteNoteValuesWithoutConfirm: z.boolean(
-    "Space deleteNoteValuesWithoutConfirm must be boolean",
+  deleteNoteItemsWithoutConfirm: z.boolean(
+    "Space deleteNoteItemsWithoutConfirm must be boolean",
   ),
 
   /**

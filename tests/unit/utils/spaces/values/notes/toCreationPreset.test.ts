@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { NoteBaseWithValues } from "~~/shared/types/spaces/values/notes/index.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import toCreationPreset from "~~/app/utils/spaces/values/notes/toCreationPreset.js";
 
@@ -11,26 +11,26 @@ const NOTE = {
   id: "note-id",
   name: "Source note",
   updatedAt: "2026-01-02T00:00:00.000Z",
-  values: [
+  items: [
     {
       complete: true,
       createdAt: "2026-01-01T00:00:00.000Z",
-      id: "value-id",
+      id: "item-id",
       noteId: "note-id",
       type: "text",
       updatedAt: "2026-01-02T00:00:00.000Z",
-      value: "Source value",
+      value: "Source item",
     },
   ],
   spaceId: "space-id",
-} as NoteBaseWithValues;
+} as NoteBaseWithItems;
 
 describe("note to space creation preset", () => {
   it("creates an independent normalized Notes preset", () => {
     const source = {
       ...NOTE,
-      values: NOTE.values.map((value) => ({
-        ...value,
+      items: NOTE.items.map((item) => ({
+        ...item,
       })),
     };
 
@@ -46,7 +46,7 @@ describe("note to space creation preset", () => {
           id: null,
           name: "Source note",
           updatedAt: null,
-          values: [
+          items: [
             {
               complete: true,
               createdAt: null,
@@ -54,7 +54,7 @@ describe("note to space creation preset", () => {
               noteId: null,
               type: "text",
               updatedAt: null,
-              value: "Source value",
+              value: "Source item",
             },
           ],
           spaceId: null,
@@ -62,13 +62,13 @@ describe("note to space creation preset", () => {
       ],
     });
 
-    const sourceValue = source.values[0];
-    expect(sourceValue).toBeDefined();
-    if (!sourceValue) {
+    const sourceItem = source.items[0];
+    expect(sourceItem).toBeDefined();
+    if (!sourceItem) {
       return;
     }
-    sourceValue.value = "Changed source";
-    expect(preset.values[0]?.values[0]?.value).toBe("Source value");
+    sourceItem.value = "Changed source";
+    expect(preset.values[0]?.items[0]?.value).toBe("Source item");
   });
 
   it("preserves the input order for several independent notes", () => {
@@ -77,7 +77,7 @@ describe("note to space creation preset", () => {
       afterId: NOTE.id,
       id: "second-note-id",
       name: "Second note",
-      values: [],
+      items: [],
     };
 
     const preset = toCreationPreset([

@@ -56,7 +56,7 @@ describe(`${SPACES_ENDPOINTS.GET_FULL.name} (notes settings)`, () => {
   describe("combined", () => {
     it("should return settings matching the settings row in db", async () => {
       const settingsToCreate = SpacesNotesSettingsHelper.createBaseData({
-        deleteNoteValuesWithoutConfirm: false,
+        deleteNoteItemsWithoutConfirm: false,
         deleteNotesWithoutConfirm: true,
       });
 

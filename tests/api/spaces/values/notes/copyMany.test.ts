@@ -6,7 +6,7 @@ import SharedNotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(NOTES_ENDPOINTS.COPY_MANY.name, () => {
@@ -61,13 +61,13 @@ describe(NOTES_ENDPOINTS.COPY_MANY.name, () => {
       afterId: secondId,
       name: "Third",
     });
-    const sourceValueId = await NotesValuesHelper.createOne(
+    const sourceItemId = await NoteItemsHelper.createOne(
       sourceSpaceId,
       firstId,
       Cookie,
       {
         complete: true,
-        value: "Completed value",
+        value: "Completed item",
       },
     );
     const sourceBefore = await NotesHelper.getBySpaceId(sourceSpaceId);
@@ -107,14 +107,14 @@ describe(NOTES_ENDPOINTS.COPY_MANY.name, () => {
     });
     expect(firstCopy?.id).not.toBe(firstId);
     expect(firstCopy?.createdAt)._toBeISODate();
-    expect(firstCopy?.values).toEqual([
+    expect(firstCopy?.items).toEqual([
       expect.objectContaining({
         complete: true,
         noteId: firstCopy?.id,
-        value: "Completed value",
+        value: "Completed item",
       }),
     ]);
-    expect(firstCopy?.values[0]?.id).not.toBe(sourceValueId);
+    expect(firstCopy?.items[0]?.id).not.toBe(sourceItemId);
     expect(thirdCopy?.afterId).toBe(firstCopy?.id);
 
     const targetNotes = await NotesHelper.getBySpaceId(targetSpaceId);

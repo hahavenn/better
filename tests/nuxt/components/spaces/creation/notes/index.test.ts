@@ -4,17 +4,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import SpaceNotesCreationPostAction from "~/components/spaces/creation/notes/index.vue";
 
-const { moveManyMock, moveMock, moveValueMock, showToastMock } = vi.hoisted(
+const { moveItemMock, moveManyMock, moveMock, showToastMock } = vi.hoisted(
   () => ({
+    moveItemMock: vi.fn(),
     moveManyMock: vi.fn(),
     moveMock: vi.fn(),
-    moveValueMock: vi.fn(),
     showToastMock: vi.fn(),
   }),
 );
-vi.mock("~/stores/spaces/values/notes/values/notesValues.js", () => ({
+vi.mock("~/stores/spaces/values/notes/items/noteItems.js", () => ({
   default: () => ({
-    move: moveValueMock,
+    move: moveItemMock,
   }),
 }));
 
@@ -46,7 +46,7 @@ describe("SpaceNotesCreationPostAction", () => {
       data: [],
       ok: true,
     });
-    moveValueMock.mockReset().mockResolvedValue({
+    moveItemMock.mockReset().mockResolvedValue({
       data: {},
       ok: true,
     });
@@ -105,13 +105,13 @@ describe("SpaceNotesCreationPostAction", () => {
     ]);
   });
 
-  it("moves a value into a new untitled note", async () => {
+  it("moves an item into a new untitled note", async () => {
     const wrapper = await mountSuspended(SpaceNotesCreationPostAction, {
       props: {
         data: {
-          action: "moveNoteValue",
+          action: "moveNoteItem",
           noteId: "note-id",
-          noteValueId: "value-id",
+          noteItemId: "item-id",
           sourceSpaceId: "source-id",
         },
         spaceId: "target-id",
@@ -119,10 +119,10 @@ describe("SpaceNotesCreationPostAction", () => {
     });
     await flushPromises();
 
-    expect(moveValueMock).toHaveBeenCalledWith(
+    expect(moveItemMock).toHaveBeenCalledWith(
       "source-id",
       "note-id",
-      "value-id",
+      "item-id",
       {
         targetNoteId: null,
         targetSpaceId: "target-id",
@@ -132,7 +132,7 @@ describe("SpaceNotesCreationPostAction", () => {
       },
     );
     expect(showToastMock).toHaveBeenCalledWith({
-      description: "Note value moved",
+      description: "Note item moved",
       type: "success",
     });
     expect(wrapper.emitted("completed")).toEqual([

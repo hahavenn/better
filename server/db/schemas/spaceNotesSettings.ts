@@ -26,13 +26,13 @@ export const spaceNotesSettingsTable = pgTable("space_notes_settings", {
   defaultExpanded: boolean().notNull(),
 
   /**
-   * Does space delete note values without a confirmation dialog
+   * Does space delete note items without a confirmation dialog
    *
    * @description
-   * When true, note values are removed right away, skipping their deletion
+   * When true, note items are removed right away, skipping their deletion
    * confirmation dialog
    */
-  deleteNoteValuesWithoutConfirm: boolean().notNull(),
+  deleteNoteItemsWithoutConfirm: boolean().notNull(),
 
   /**
    * Does space delete notes without a confirmation dialog

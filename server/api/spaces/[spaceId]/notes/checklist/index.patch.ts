@@ -22,7 +22,7 @@ import NotesService from "~~/server/services/spaces/values/notes/index.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Atomically set checklist mode for selected notes using a non-empty JSON array of unique { id, enabled } objects without query parameters, or for every note only when the request has no body and query is exactly checklistAll=true&enabled=true|false. Disabling checklist mode resets every affected note value to incomplete.",
+      "Atomically set checklist mode for selected notes using a non-empty JSON array of unique { id, enabled } objects without query parameters, or for every note only when the request has no body and query is exactly checklistAll=true&enabled=true|false. Disabling checklist mode resets every affected note item to incomplete.",
     parameters: [
       {
         description: "Id of related space",

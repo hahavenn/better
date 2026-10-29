@@ -5,8 +5,8 @@ export const API_ROUTER_PARAMETERS = {
   NOTES: {
     ID: "noteId",
   },
-  NOTES_VALUES: {
-    ID: "noteValueId",
+  NOTE_ITEMS: {
+    ID: "noteItemId",
   },
   SPACES: {
     ID: "spaceId",

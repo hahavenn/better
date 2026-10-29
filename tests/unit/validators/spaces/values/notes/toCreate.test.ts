@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { NOTES_VALUES_TYPES } from "~~/shared/constants/spaces/values/notes/values/notesValues.js";
+import { NOTE_ITEMS_TYPES } from "~~/shared/constants/spaces/values/notes/items/noteItems.js";
 
 import NotesValidator from "~~/shared/validators/spaces/values/notes/index.js";
 
@@ -8,7 +8,7 @@ const SPACE_ID = "0b9287fc-6fab-4d05-a30d-259fc7b7e98d";
 
 const createNoteToCreate = (
   overrides: Partial<Record<string, unknown>> = {},
-  noteValueOverrides: Partial<Record<string, unknown>> = {},
+  noteItemOverrides: Partial<Record<string, unknown>> = {},
 ) => ({
   afterId: null,
   canBeComplete: false,
@@ -16,16 +16,16 @@ const createNoteToCreate = (
   id: null,
   name: "Note",
   updatedAt: null,
-  values: [
+  items: [
     {
       complete: false,
       createdAt: null,
       id: null,
       noteId: null,
-      type: NOTES_VALUES_TYPES.TEXT,
+      type: NOTE_ITEMS_TYPES.TEXT,
       updatedAt: null,
-      value: "Note value",
-      ...noteValueOverrides,
+      value: "Note item",
+      ...noteItemOverrides,
     },
   ],
   spaceId: SPACE_ID,
@@ -80,7 +80,7 @@ describe("NotesValidator.toCreate", () => {
     });
   });
 
-  it("returns error when note value 'complete' is true while note's 'canBeComplete' is false", () => {
+  it("returns error when note item 'complete' is true while note's 'canBeComplete' is false", () => {
     const note = createNoteToCreate(
       {},
       {
@@ -90,11 +90,11 @@ describe("NotesValidator.toCreate", () => {
 
     expect(NotesValidator.toCreate(note)).toStrictEqual({
       error:
-        "Note value 'complete' can't be true when note's 'canBeComplete' is false",
+        "Note item 'complete' can't be true when note's 'canBeComplete' is false",
     });
   });
 
-  it("allows note value 'complete' true when note's 'canBeComplete' is true", () => {
+  it("allows note item 'complete' true when note's 'canBeComplete' is true", () => {
     const note = createNoteToCreate(
       {
         canBeComplete: true,

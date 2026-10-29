@@ -85,7 +85,7 @@ describe("spaces service getFullById", () => {
     NotesSettingsRepositoryMock.getBySpaceId.mockResolvedValue({
       data: {
         defaultExpanded: true,
-        deleteNoteValuesWithoutConfirm: false,
+        deleteNoteItemsWithoutConfirm: false,
         deleteNotesWithoutConfirm: false,
         progressBar: false,
         spaceId: "space-id",
@@ -199,7 +199,7 @@ describe("spaces service getFullById", () => {
         },
         settings: {
           defaultExpanded: true,
-          deleteNoteValuesWithoutConfirm: false,
+          deleteNoteItemsWithoutConfirm: false,
           deleteNotesWithoutConfirm: false,
           progressBar: false,
         },
@@ -223,7 +223,7 @@ describe("spaces service getFullById", () => {
         },
         settings: {
           defaultExpanded: true,
-          deleteNoteValuesWithoutConfirm: false,
+          deleteNoteItemsWithoutConfirm: false,
           deleteNotesWithoutConfirm: false,
           progressBar: false,
         },

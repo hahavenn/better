@@ -1,3 +1,3 @@
-import type { NoteBaseWithValues } from "~~/shared/types/spaces/values/notes/index.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
-export type NotesCopyResponse = NoteBaseWithValues;
+export type NotesCopyResponse = NoteBaseWithItems;

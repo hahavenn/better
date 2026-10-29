@@ -26,7 +26,7 @@ describe("NotesSettings repository updateBySpaceIdTransaction", () => {
 
     const result = await __runUpdateBySpaceIdTransaction(tx, "space-id", {
       defaultExpanded: false,
-      deleteNoteValuesWithoutConfirm: true,
+      deleteNoteItemsWithoutConfirm: true,
       deleteNotesWithoutConfirm: false,
       progressBar: true,
     });

@@ -8,7 +8,7 @@ import type { NotesSettings } from "~~/shared/types/spaces/settings/notes.js";
  */
 export const DEFAULT_NOTES_SETTINGS: NotesSettings = {
   defaultExpanded: true,
-  deleteNoteValuesWithoutConfirm: false,
+  deleteNoteItemsWithoutConfirm: false,
   deleteNotesWithoutConfirm: false,
   progressBar: false,
 };

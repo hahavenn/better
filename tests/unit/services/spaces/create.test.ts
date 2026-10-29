@@ -66,7 +66,7 @@ const __createBaseSpace = (
     name: "space",
     settings: {
       defaultExpanded: true,
-      deleteNoteValuesWithoutConfirm: false,
+      deleteNoteItemsWithoutConfirm: false,
       deleteNotesWithoutConfirm: false,
       progressBar: false,
     },
@@ -218,7 +218,7 @@ describe("spaces service create", () => {
     ).toHaveBeenCalledWith(tx, {
       spaceId: created?.id,
       defaultExpanded: true,
-      deleteNoteValuesWithoutConfirm: false,
+      deleteNoteItemsWithoutConfirm: false,
       deleteNotesWithoutConfirm: false,
       progressBar: false,
     });

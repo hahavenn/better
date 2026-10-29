@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNoteWithValues } from "~~/server/types/spaces/values/notes/index.js";
+import type { DbNoteWithItems } from "~~/server/types/spaces/values/notes/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -12,11 +12,11 @@ import {
 } from "~~/tests/helpers/repositories/__mockImports.js";
 
 import createNotes from "~~/server/repositories/spaces/values/notes/__create.js";
-import __runCreateMultipleWithNotesValuesTransaction from "~~/server/repositories/spaces/values/notes/__runCreateMultipleWithNotesValuesTransaction.js";
+import __runCreateMultipleWithNoteItemsTransaction from "~~/server/repositories/spaces/values/notes/__runCreateMultipleWithNoteItemsTransaction.js";
 
 // Mock create-multiple transaction so no real notes queries run inside the transaction
 vi.mock(
-  "~~/server/repositories/spaces/values/notes/__runCreateMultipleWithNotesValuesTransaction.js",
+  "~~/server/repositories/spaces/values/notes/__runCreateMultipleWithNoteItemsTransaction.js",
   () => ({
     default: vi.fn(async () => ({
       data: {
@@ -26,11 +26,11 @@ vi.mock(
   }),
 );
 
-// Build a minimal valid `DbNoteWithValues` list for tests,
+// Build a minimal valid `DbNoteWithItems` list for tests,
 // with optional overrides per test case
 const __createBaseToCreate = (
-  overrides: Partial<DbNoteWithValues> = {},
-): DbNoteWithValues[] => [
+  overrides: Partial<DbNoteWithItems> = {},
+): DbNoteWithItems[] => [
   {
     afterId: null,
     canBeComplete: true,
@@ -41,7 +41,7 @@ const __createBaseToCreate = (
     values: [],
     spaceId: "space-id",
     ...overrides,
-  } as DbNoteWithValues,
+  } as DbNoteWithItems,
 ];
 
 describe("notes repository create", () => {
@@ -68,7 +68,7 @@ describe("notes repository create", () => {
       message: "Custom failure",
     });
     vi.mocked(
-      __runCreateMultipleWithNotesValuesTransaction,
+      __runCreateMultipleWithNoteItemsTransaction,
     ).mockResolvedValueOnce({
       error: customError,
     });

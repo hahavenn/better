@@ -1,7 +1,7 @@
 import type z from "zod";
 
 import type NoteBaseSchema from "~~/shared/schemas/spaces/values/notes/_.js";
-import type NoteBaseWithValuesSchema from "~~/shared/schemas/spaces/values/notes/_withValues.js";
+import type NoteBaseWithItemsSchema from "~~/shared/schemas/spaces/values/notes/_withItems.js";
 import type NoteDataToCopyManySchema from "~~/shared/schemas/spaces/values/notes/toCopyMany.js";
 import type NoteToCreateSchema from "~~/shared/schemas/spaces/values/notes/toCreate.js";
 import type NoteIdsToDeleteSchema from "~~/shared/schemas/spaces/values/notes/toDelete.js";
@@ -21,7 +21,7 @@ export type NoteIdsToDuplicate = z.output<typeof NoteIdsToDuplicateSchema>;
 
 export type NoteBase = z.output<typeof NoteBaseSchema>;
 
-export type NoteBaseWithValues = z.output<typeof NoteBaseWithValuesSchema>;
+export type NoteBaseWithItems = z.output<typeof NoteBaseWithItemsSchema>;
 
 export type NoteDataToCopy = z.output<typeof NoteToTargetSpaceSchema>;
 

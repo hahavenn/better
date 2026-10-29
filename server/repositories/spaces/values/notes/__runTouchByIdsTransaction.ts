@@ -9,7 +9,7 @@ import { notesTable } from "~~/server/db/schemas/notes.js";
  * Touch notes by ids - set `updatedAt` to the given value
  *
  * @description
- * Used for cascading `updatedAt` updates up the hierarchy (note value
+ * Used for cascading `updatedAt` updates up the hierarchy (note item
  * mutations) within the same transaction as the triggering operation
  *
  * @param tx - transaction to run the update in

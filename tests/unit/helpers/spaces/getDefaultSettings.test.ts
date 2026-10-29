@@ -8,7 +8,7 @@ describe("SpacesHelper.getDefaultSettings", () => {
   it("returns default settings for type with settings", () => {
     expect(SpacesHelper.getDefaultSettings("notes")).toStrictEqual({
       defaultExpanded: true,
-      deleteNoteValuesWithoutConfirm: false,
+      deleteNoteItemsWithoutConfirm: false,
       deleteNotesWithoutConfirm: false,
       progressBar: false,
     });

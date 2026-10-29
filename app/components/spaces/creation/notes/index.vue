@@ -5,8 +5,8 @@
   >
     {{
       t(
-        isMoveNoteValueAction(props.data)
-          ? "moving_value"
+        isMoveNoteItemAction(props.data)
+          ? "moving_item"
           : isMoveNotesAction(props.data)
             ? "moving_notes"
             : "moving_note",
@@ -31,7 +31,7 @@ import type { SpaceBase } from "~~/shared/types/spaces/core.js";
 import type { NotesCreationPostAction } from "./types.js";
 
 import useNotesStore from "~/stores/spaces/values/notes/index.js";
-import useNotesValuesStore from "~/stores/spaces/values/notes/values/notesValues.js";
+import useNoteItemsStore from "~/stores/spaces/values/notes/items/noteItems.js";
 
 import useToast from "~/composables/useToast.js";
 
@@ -50,7 +50,7 @@ const { t } = useI18n({
   useScope: "local",
 });
 const notesStore = useNotesStore();
-const notesValuesStore = useNotesValuesStore();
+const noteItemsStore = useNoteItemsStore();
 const toast = useToast();
 
 function isMoveNoteAction(data: unknown): data is Extract<
@@ -71,10 +71,10 @@ function isMoveNoteAction(data: unknown): data is Extract<
   );
 }
 
-function isMoveNoteValueAction(data: unknown): data is Extract<
+function isMoveNoteItemAction(data: unknown): data is Extract<
   NotesCreationPostAction,
   {
-    action: "moveNoteValue";
+    action: "moveNoteItem";
   }
 > {
   if (!(typeof data === "object" && data)) {
@@ -85,14 +85,14 @@ function isMoveNoteValueAction(data: unknown): data is Extract<
     Extract<
       NotesCreationPostAction,
       {
-        action: "moveNoteValue";
+        action: "moveNoteItem";
       }
     >
   >;
   return (
-    action.action === "moveNoteValue" &&
+    action.action === "moveNoteItem" &&
     typeof action.noteId === "string" &&
-    typeof action.noteValueId === "string" &&
+    typeof action.noteItemId === "string" &&
     typeof action.sourceSpaceId === "string"
   );
 }
@@ -130,20 +130,20 @@ onMounted(async () => {
     !(
       isMoveNoteAction(props.data) ||
       isMoveNotesAction(props.data) ||
-      isMoveNoteValueAction(props.data)
+      isMoveNoteItemAction(props.data)
     )
   ) {
     emit("completed", false);
     return;
   }
 
-  const isValueMove = isMoveNoteValueAction(props.data);
+  const isItemMove = isMoveNoteItemAction(props.data);
   const isNotesMove = isMoveNotesAction(props.data);
-  const result = isValueMove
-    ? await notesValuesStore.move(
+  const result = isItemMove
+    ? await noteItemsStore.move(
         props.data.sourceSpaceId,
         props.data.noteId,
-        props.data.noteValueId,
+        props.data.noteItemId,
         {
           targetNoteId: null,
           targetSpaceId: props.spaceId,
@@ -173,8 +173,8 @@ onMounted(async () => {
   if (result.ok) {
     toast.show({
       description: t(
-        isValueMove
-          ? "move_value_success"
+        isItemMove
+          ? "move_item_success"
           : isNotesMove
             ? "move_notes_success"
             : "move_note_success",
@@ -184,8 +184,8 @@ onMounted(async () => {
   } else if (result.error.code !== 401) {
     toast.show({
       description: t(
-        isValueMove
-          ? "move_value_failed"
+        isItemMove
+          ? "move_item_failed"
           : isNotesMove
             ? "move_notes_failed"
             : "move_note_failed",

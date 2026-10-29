@@ -17,7 +17,7 @@ vi.mock("~/composables/useBreakpoints.ts", () => ({
 
 const SETTINGS = {
   defaultExpanded: true,
-  deleteNoteValuesWithoutConfirm: false,
+  deleteNoteItemsWithoutConfirm: false,
   deleteNotesWithoutConfirm: false,
   progressBar: false,
 };
@@ -84,7 +84,7 @@ describe("NotesSettings", () => {
       [
         {
           ...SETTINGS,
-          deleteNoteValuesWithoutConfirm: true,
+          deleteNoteItemsWithoutConfirm: true,
           deleteNotesWithoutConfirm: true,
         },
       ],

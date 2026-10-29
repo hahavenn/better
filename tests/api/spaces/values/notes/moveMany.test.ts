@@ -6,7 +6,7 @@ import SharedNotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(NOTES_ENDPOINTS.MOVE_MANY.name, () => {
@@ -37,7 +37,7 @@ describe(NOTES_ENDPOINTS.MOVE_MANY.name, () => {
       afterId: secondId,
       name: "Third",
     });
-    await NotesValuesHelper.createOne(sourceId, firstId, Cookie, {
+    await NoteItemsHelper.createOne(sourceId, firstId, Cookie, {
       value: "Preserved",
     });
     const targetId = await SpacesHelper.notes.createOne(Cookie, userId);
@@ -62,7 +62,7 @@ describe(NOTES_ENDPOINTS.MOVE_MANY.name, () => {
       firstId,
       thirdId,
     ]);
-    expect(response.body?.[0]?.values[0]?.value).toBe("Preserved");
+    expect(response.body?.[0]?.items[0]?.value).toBe("Preserved");
     expect(
       SharedNotesHelper.sortByAfterId(
         await NotesHelper.getBySpaceId(sourceId),

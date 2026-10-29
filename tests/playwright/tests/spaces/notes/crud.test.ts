@@ -16,7 +16,7 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
         name: "Notes lifecycle",
         settings: {
           defaultExpanded: true,
-          deleteNoteValuesWithoutConfirm: false,
+          deleteNoteItemsWithoutConfirm: false,
           deleteNotesWithoutConfirm: false,
           progressBar: true,
         },
@@ -63,27 +63,27 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
 
   await note
     .getByRole("button", {
-      name: "Add note value",
+      name: "Add note item",
     })
     .click();
-  const valueInput = note.getByLabel("Enter new note value");
-  await valueInput.fill("First value");
-  await valueInput.press("Enter");
+  const itemInput = note.getByLabel("Enter new note item");
+  await itemInput.fill("First item");
+  await itemInput.press("Enter");
   await expect(
     note.getByRole("checkbox", {
-      name: "First value",
+      name: "First item",
     }),
   ).toBeVisible();
-  await valueInput.fill("Second value");
-  await valueInput.press("Enter");
+  await itemInput.fill("Second item");
+  await itemInput.press("Enter");
   await expect(
     note.getByRole("checkbox", {
-      name: "Second value",
+      name: "Second item",
     }),
   ).toBeVisible();
   await expect(page.locator("[aria-busy='true']")).toHaveCount(0);
-  await valueInput.press("Escape");
-  await expect(valueInput).toBeHidden();
+  await itemInput.press("Escape");
+  await expect(itemInput).toBeHidden();
 
   await note
     .getByRole("button", {
@@ -107,12 +107,12 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
     .locator("xpath=ancestor::li[1]");
   await note
     .getByRole("checkbox", {
-      name: "First value",
+      name: "First item",
     })
     .click();
   await expect(
     note.getByRole("checkbox", {
-      name: "First value",
+      name: "First item",
     }),
   ).toBeChecked();
   await expect(page.getByRole("progressbar")).toHaveAttribute(
@@ -128,30 +128,30 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
   await expect(reloadedNoteHeading).toBeVisible();
   note = reloadedNoteHeading.locator("xpath=ancestor::li[1]");
   const expand = note.getByRole("button", {
-    name: "Expand note values",
+    name: "Expand note items",
   });
   if (await expand.isVisible()) {
     await expand.click();
   }
   await expect(
     note.getByRole("checkbox", {
-      name: "First value",
+      name: "First item",
     }),
   ).toBeChecked();
   await expect(
-    note.getByText("Second value", {
+    note.getByText("Second item", {
       exact: true,
     }),
   ).toBeVisible();
 
-  const secondValue = note
-    .getByText("Second value", {
+  const secondItem = note
+    .getByText("Second item", {
       exact: true,
     })
     .locator("xpath=ancestor::li[1]");
-  await secondValue
+  await secondItem
     .getByRole("button", {
-      name: "Note value actions",
+      name: "Note item actions",
     })
     .click();
   await page
@@ -160,23 +160,23 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
       exact: true,
     })
     .click();
-  const noteValueInput = page.getByRole("textbox");
-  await noteValueInput.fill("Edited value");
-  await noteValueInput.press("Enter");
+  const noteItemInput = page.getByRole("textbox");
+  await noteItemInput.fill("Edited item");
+  await noteItemInput.press("Enter");
   await expect(
-    note.getByText("Edited value", {
+    note.getByText("Edited item", {
       exact: true,
     }),
   ).toBeVisible();
 
-  const editedValue = note
-    .getByText("Edited value", {
+  const editedItem = note
+    .getByText("Edited item", {
       exact: true,
     })
     .locator("xpath=ancestor::li[1]");
-  await editedValue
+  await editedItem
     .getByRole("button", {
-      name: "Note value actions",
+      name: "Note item actions",
     })
     .click();
   await page
@@ -185,17 +185,17 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
       exact: true,
     })
     .click();
-  const valueDialog = page.getByRole("alertdialog", {
-    name: "Delete note value",
+  const itemDialog = page.getByRole("alertdialog", {
+    name: "Delete note item",
   });
-  await capture(page, "note-value-confirmation-dialog.png");
-  await valueDialog
+  await capture(page, "note-item-confirmation-dialog.png");
+  await itemDialog
     .getByRole("button", {
       name: "Delete",
     })
     .click();
   await expect(
-    note.getByText("Edited value", {
+    note.getByText("Edited item", {
       exact: true,
     }),
   ).toHaveCount(0);

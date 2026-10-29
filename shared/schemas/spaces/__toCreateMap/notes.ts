@@ -34,12 +34,11 @@ const SpacesNotesToCreateSchema = z
     (data) =>
       !data.values.some(
         (n) =>
-          n.canBeComplete === false &&
-          n.values.some((v) => v.complete === true),
+          n.canBeComplete === false && n.items.some((v) => v.complete === true),
       ),
     {
       error:
-        "Note value 'complete' can't be true when note's 'canBeComplete' is false",
+        "Note item 'complete' can't be true when note's 'canBeComplete' is false",
     },
   );
 export default SpacesNotesToCreateSchema;

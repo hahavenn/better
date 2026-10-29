@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
@@ -33,13 +33,13 @@ test("copies a note to an existing notes space", async ({
     canBeComplete: true,
     name: "Note to copy",
   });
-  await NotesValuesHelper.createOne(sourceSpace.id, sourceNoteId, Cookie, {
+  await NoteItemsHelper.createOne(sourceSpace.id, sourceNoteId, Cookie, {
     complete: true,
-    value: "Completed copied value",
+    value: "Completed copied item",
   });
-  await NotesValuesHelper.createOne(sourceSpace.id, sourceNoteId, Cookie, {
+  await NoteItemsHelper.createOne(sourceSpace.id, sourceNoteId, Cookie, {
     complete: false,
-    value: "Pending copied value",
+    value: "Pending copied item",
   });
 
   await page.goto("/en");
@@ -123,18 +123,18 @@ test("copies a note to an existing notes space", async ({
     })
     .locator("xpath=ancestor::li[1]");
   const expand = copiedNote.getByRole("button", {
-    name: "Expand note values",
+    name: "Expand note items",
   });
   if (await expand.isVisible()) {
     await expand.click();
   }
   await expect(
     copiedNote.getByRole("checkbox", {
-      name: "Completed copied value",
+      name: "Completed copied item",
     }),
   ).toBeChecked();
   await expect(
-    copiedNote.getByText("Pending copied value", {
+    copiedNote.getByText("Pending copied item", {
       exact: true,
     }),
   ).toBeVisible();

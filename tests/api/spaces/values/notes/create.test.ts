@@ -8,7 +8,7 @@ import { MAX_NOTE_NAME_LENGTH } from "~~/shared/constants/spaces/values/notes/in
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
@@ -198,21 +198,23 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
   });
 
   describe("values", () => {
-    it("shouldn't create note without values", async ({ expect }) => {
+    it("shouldn't create note without items", async ({ expect }) => {
       const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id);
 
       const noteName = ApiHelper.generate();
-      const { values: _values, ...noteWithoutValues } =
-        NotesHelper.createBaseData(spaceId, {
+      const { items: _items, ...noteWithoutItems } = NotesHelper.createBaseData(
+        spaceId,
+        {
           name: noteName,
-        });
+        },
+      );
 
       const createResponse = await createNotes(spaceId, [
-        noteWithoutValues,
+        noteWithoutItems,
       ]);
       expect(createResponse.status).toBe(400);
       expect(createResponse.statusText).toBe(
-        "Note's values must be NotesValues to create",
+        "Note's items must be NoteItems to create",
       );
 
       await NotesHelper.ensureNotInDb({
@@ -669,7 +671,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
   });
 
   describe("combined", () => {
-    it("should create note with canBeComplete: true and completed values", async ({
+    it("should create note with canBeComplete: true and completed items", async ({
       expect,
     }) => {
       const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id);
@@ -677,9 +679,9 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
       const noteToCreate = NotesHelper.createBaseData(spaceId, {
         canBeComplete: true,
         name: ApiHelper.generate(),
-        values: [
+        items: [
           {
-            ...NotesValuesHelper.createBaseData(null, {
+            ...NoteItemsHelper.createBaseData(null, {
               complete: true,
             }),
             noteId: null,
@@ -702,7 +704,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
       NotesHelper.expectToMatch(noteToCreate, note);
     });
 
-    it("shouldn't create note with completed value when note's canBeComplete is false", async ({
+    it("shouldn't create note with completed item when note's canBeComplete is false", async ({
       expect,
     }) => {
       const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id);
@@ -711,9 +713,9 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
       const noteToCreate = NotesHelper.createBaseData(spaceId, {
         canBeComplete: false,
         name: noteName,
-        values: [
+        items: [
           {
-            ...NotesValuesHelper.createBaseData(null, {
+            ...NoteItemsHelper.createBaseData(null, {
               complete: true,
             }),
             noteId: null,
@@ -726,7 +728,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
       ]);
       expect(createResponse.status).toBe(400);
       expect(createResponse.statusText).toBe(
-        "Note value 'complete' can't be true when note's 'canBeComplete' is false",
+        "Note item 'complete' can't be true when note's 'canBeComplete' is false",
       );
 
       await NotesHelper.ensureNotInDb({

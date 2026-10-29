@@ -5,7 +5,7 @@ import type { NoteDataToUpdate } from "~~/shared/types/spaces/values/notes/index
 
 import SpacesRepository from "~~/server/repositories/spaces/index.js";
 import NotesRepository from "~~/server/repositories/spaces/values/notes/index.js";
-import NotesValuesRepository from "~~/server/repositories/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsRepository from "~~/server/repositories/spaces/values/notes/items/noteItems/index.js";
 
 /**
  * Update note by id
@@ -15,7 +15,7 @@ import NotesValuesRepository from "~~/server/repositories/spaces/values/notes/va
  * cascades it up the hierarchy: the parent space gets the same timestamp
  * (one timestamp per operation)
  *
- * When `canBeComplete` is updated to `false` — all the note's values lose
+ * When `canBeComplete` is updated to `false` — all the note's items lose
  * their complete state (`complete` is reset to `false`) within the same
  * transaction, their `updatedAt` set to the same timestamp
  *
@@ -50,7 +50,7 @@ export default async function (
     async (tx) => {
       if (toUpdate.canBeComplete === false) {
         const resetResult =
-          await NotesValuesRepository.runResetCompleteByNoteIdsTransaction(
+          await NoteItemsRepository.runResetCompleteByNoteIdsTransaction(
             tx,
             [
               noteId,

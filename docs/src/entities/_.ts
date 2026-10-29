@@ -46,8 +46,8 @@ const docsEntities: DefaultTheme.SidebarItem[] = [
             text: "Note",
           },
           {
-            link: `/${SPACES_PREFIX}/notes/noteValue.md`,
-            text: "Note value",
+            link: `/${SPACES_PREFIX}/notes/noteItem.md`,
+            text: "Note item",
           },
         ],
         link: `/${SPACES_PREFIX}/notes/_.md`,

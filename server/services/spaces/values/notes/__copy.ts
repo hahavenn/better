@@ -1,5 +1,5 @@
 import type { DbSpace } from "~~/server/types/spaces/index.js";
-import type { DbNoteWithValues } from "~~/server/types/spaces/values/notes/index.js";
+import type { DbNoteWithItems } from "~~/server/types/spaces/values/notes/index.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
@@ -7,7 +7,7 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 import copyMany from "./__copyMany.js";
 
 /**
- * Copy a note with its values into another space.
+ * Copy a note with its items into another space.
  *
  * @description
  * Delegates to the atomic multi-copy operation while retaining the existing
@@ -19,12 +19,12 @@ import copyMany from "./__copyMany.js";
  * @return Created copy or repository error
  */
 export default async function (
-  noteId: DbNoteWithValues["id"],
+  noteId: DbNoteWithItems["id"],
   sourceSpaceId: DbSpace["id"],
   targetSpaceId: DbSpace["id"],
 ): Promise<
   | {
-      data: DbNoteWithValues;
+      data: DbNoteWithItems;
       error?: never;
     }
   | {

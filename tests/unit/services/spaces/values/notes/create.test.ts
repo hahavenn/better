@@ -39,13 +39,13 @@ const __createBaseNote = (
     name: "note",
     tempId: "temp-note",
     updatedAt: null,
-    values: [
+    items: [
       {
         complete: false,
         createdAt: null,
         id: null,
         noteId: null,
-        tempId: "temp-value",
+        tempId: "temp-item",
         type: "text",
         updatedAt: null,
         value: "value",
@@ -88,14 +88,14 @@ describe("notes service create", () => {
       expect(note.createdAt).toMatch(ISO_DATETIME_REGEX);
       expect(note.updatedAt).toBe(note.createdAt);
 
-      // Values are prepared by NotesValuesService: generated ids and
+      // Items are prepared by NoteItemsService: generated ids and
       // noteId pointing to the created note
-      expect(note.values).toHaveLength(1);
-      expect(note.values[0]?.id).toMatch(UUID_V4_REGEX);
-      expect(note.values[0]?.noteId).toBe(note.id);
-      expect(note.values[0]?.createdAt).toMatch(ISO_DATETIME_REGEX);
-      expect(note.values[0]?.updatedAt).toBe(note.values[0]?.createdAt);
-      expect("tempId" in (note.values[0] ?? {})).toBe(false);
+      expect(note.items).toHaveLength(1);
+      expect(note.items[0]?.id).toMatch(UUID_V4_REGEX);
+      expect(note.items[0]?.noteId).toBe(note.id);
+      expect(note.items[0]?.createdAt).toMatch(ISO_DATETIME_REGEX);
+      expect(note.items[0]?.updatedAt).toBe(note.items[0]?.createdAt);
+      expect("tempId" in (note.items[0] ?? {})).toBe(false);
     }
 
     // Server timestamps within one call are monotonic (strictly ascending)

@@ -8,7 +8,7 @@ describe("spaces service extractSettings", () => {
   it("returns all settings fields except the service spaceId key", () => {
     const settings: DbNotesSettings = {
       defaultExpanded: false,
-      deleteNoteValuesWithoutConfirm: false,
+      deleteNoteItemsWithoutConfirm: false,
       deleteNotesWithoutConfirm: true,
       progressBar: true,
       spaceId: "space-id",
@@ -16,7 +16,7 @@ describe("spaces service extractSettings", () => {
 
     expect(extractSettings(settings)).toStrictEqual({
       defaultExpanded: false,
-      deleteNoteValuesWithoutConfirm: false,
+      deleteNoteItemsWithoutConfirm: false,
       deleteNotesWithoutConfirm: true,
       progressBar: true,
     });

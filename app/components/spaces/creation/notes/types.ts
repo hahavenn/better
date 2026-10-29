@@ -1,6 +1,6 @@
 import type { SpaceBase } from "~~/shared/types/spaces/core.js";
 import type { NoteBase } from "~~/shared/types/spaces/values/notes/index.js";
-import type { NoteValueBase } from "~~/shared/types/spaces/values/notes/values/notesValues.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 export type NotesCreationPostAction =
   | {
@@ -14,8 +14,8 @@ export type NotesCreationPostAction =
       sourceSpaceId: SpaceBase["id"];
     }
   | {
-      action: "moveNoteValue";
+      action: "moveNoteItem";
       noteId: NoteBase["id"];
-      noteValueId: NoteValueBase["id"];
+      noteItemId: NoteItemBase["id"];
       sourceSpaceId: SpaceBase["id"];
     };

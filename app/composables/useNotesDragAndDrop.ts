@@ -6,7 +6,7 @@ import {
   watch,
 } from "#imports";
 
-import type { NoteBaseWithValues } from "~~/shared/types/spaces/values/notes/index.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import NotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
 
@@ -29,7 +29,7 @@ type UseNotesDragAndDropOptions = {
   /**
    * Notes in display order (the server order, e.g. from `sortByAfterId`)
    */
-  notes: ComputedRef<NoteBaseWithValues[]>;
+  notes: ComputedRef<NoteBaseWithItems[]>;
 
   /**
    * Re-fetch the full space data and normalize the notes order
@@ -68,7 +68,7 @@ export default function (options: UseNotesDragAndDropOptions) {
   /**
    * Id of the note currently being dragged
    */
-  const draggedNoteId = shallowRef<NoteBaseWithValues["id"] | null>(null);
+  const draggedNoteId = shallowRef<NoteBaseWithItems["id"] | null>(null);
 
   /**
    * Local notes order during a drag / persist (ids in preview order)
@@ -79,7 +79,7 @@ export default function (options: UseNotesDragAndDropOptions) {
    * until the `afterId` patches and the refresh finish, so the list does
    * not flicker back to the (stale) server order mid-persist
    */
-  const orderOverride = shallowRef<NoteBaseWithValues["id"][] | null>(null);
+  const orderOverride = shallowRef<NoteBaseWithItems["id"][] | null>(null);
 
   /**
    * Is an `afterId` persist (patch chain + refresh) currently running
@@ -106,7 +106,7 @@ export default function (options: UseNotesDragAndDropOptions) {
    * Notes in the current display order: the preview order during a drag /
    * persist, the server order otherwise
    */
-  const displayNotes = computed<NoteBaseWithValues[]>(() => {
+  const displayNotes = computed<NoteBaseWithItems[]>(() => {
     const override = orderOverride.value;
     if (override === null) {
       return notes.value;
@@ -162,7 +162,7 @@ export default function (options: UseNotesDragAndDropOptions) {
    * @param position - Side of the target note the drop would land on
    */
   function __applyPreview(
-    targetId: NoteBaseWithValues["id"],
+    targetId: NoteBaseWithItems["id"],
     position: "before" | "after",
   ) {
     const draggedId = draggedNoteId.value;
@@ -329,7 +329,7 @@ export default function (options: UseNotesDragAndDropOptions) {
    * @param noteId - Id of the note being dragged
    * @param event - Dragstart event on the handle button
    */
-  function onDragstart(noteId: NoteBaseWithValues["id"], event: DragEvent) {
+  function onDragstart(noteId: NoteBaseWithItems["id"], event: DragEvent) {
     draggedNoteId.value = noteId;
 
     if (event.dataTransfer === null) {
@@ -346,7 +346,7 @@ export default function (options: UseNotesDragAndDropOptions) {
    * @param target - Note whose card is under the cursor
    * @param event - Dragover event on the note card
    */
-  function onNoteDragover(target: NoteBaseWithValues, event: DragEvent) {
+  function onNoteDragover(target: NoteBaseWithItems, event: DragEvent) {
     if (draggedNoteId.value === null) {
       return;
     }
@@ -461,7 +461,7 @@ export default function (options: UseNotesDragAndDropOptions) {
    * `ArrowUp` / `ArrowDown` pressed with Alt)
    */
   async function moveNote(
-    noteId: NoteBaseWithValues["id"],
+    noteId: NoteBaseWithItems["id"],
     direction: "up" | "down" | "left" | "right",
   ) {
     const offset =

@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
@@ -31,9 +31,9 @@ test("copies a note while creating a notes space", async ({
     canBeComplete: true,
     name: "Note for new space",
   });
-  await NotesValuesHelper.createOne(sourceSpaceId, sourceNoteId, Cookie, {
+  await NoteItemsHelper.createOne(sourceSpaceId, sourceNoteId, Cookie, {
     complete: true,
-    value: "Copied creation value",
+    value: "Copied creation item",
   });
 
   const openCopyCreation = async (targetCount: number) => {
@@ -131,14 +131,14 @@ test("copies a note while creating a notes space", async ({
 
   await page.reload();
   const expand = copiedNote.getByRole("button", {
-    name: "Expand note values",
+    name: "Expand note items",
   });
   if (await expand.isVisible()) {
     await expand.click();
   }
   await expect(
     copiedNote.getByRole("checkbox", {
-      name: "Copied creation value",
+      name: "Copied creation item",
     }),
   ).toBeChecked();
 });

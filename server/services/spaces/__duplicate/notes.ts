@@ -19,7 +19,7 @@ type NotesPerTypeDataToCreate = z.output<typeof SpacesNotesToCreateSchema>;
  * The type-specific `settings` are copied as is. The notes (space
  * values) are sorted into their display order and their `afterId` is reset,
  * so the creation rebuilds the `afterId` chain in the same order. Each
- * note's values are full copies with their `complete` states, but with
+ * note's items are full copies with their `complete` states, but with
  * fresh identity — ids, links and timestamps are `null` and get generated
  * by the server during the creation
  *
@@ -38,14 +38,14 @@ export default function (original: SpaceFull): NotesPerTypeDataToCreate {
       id: null,
       name: n.name,
       updatedAt: null,
-      values: n.values.map((v) => ({
-        complete: v.complete,
+      items: n.items.map((item) => ({
+        complete: item.complete,
         createdAt: null,
         id: null,
         noteId: null,
-        type: v.type,
+        type: item.type,
         updatedAt: null,
-        value: v.value,
+        value: item.value,
       })),
       spaceId: null,
     })),

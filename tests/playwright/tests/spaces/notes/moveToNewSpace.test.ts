@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
@@ -30,9 +30,9 @@ test("moves a note while creating a notes space", async ({
     canBeComplete: true,
     name: "Note for created target",
   });
-  await NotesValuesHelper.createOne(sourceSpace.id, sourceNoteId, Cookie, {
+  await NoteItemsHelper.createOne(sourceSpace.id, sourceNoteId, Cookie, {
     complete: true,
-    value: "Moved creation value",
+    value: "Moved creation item",
   });
 
   await page.goto("/en");
@@ -103,14 +103,14 @@ test("moves a note while creating a notes space", async ({
       .click();
   }
   const expand = movedNote.getByRole("button", {
-    name: "Expand note values",
+    name: "Expand note items",
   });
   if (await expand.isVisible()) {
     await expand.click();
   }
   await expect(
     movedNote.getByRole("checkbox", {
-      name: "Moved creation value",
+      name: "Moved creation item",
     }),
   ).toBeChecked();
 });

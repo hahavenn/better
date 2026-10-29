@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
@@ -28,10 +28,10 @@ test("persists notes settings and keeps drag mode session-only", async ({
     canBeComplete: true,
     name: "Settings note",
   });
-  await NotesValuesHelper.createOne(space.id, noteId, Cookie, {
+  await NoteItemsHelper.createOne(space.id, noteId, Cookie, {
     complete: false,
     type: "text",
-    value: "Settings value",
+    value: "Settings item",
   });
   await page.goto("/en");
 
@@ -112,7 +112,7 @@ test("persists notes settings and keeps drag mode session-only", async ({
   if (testInfo.project.name.startsWith("desktop")) {
     await expect(
       page.getByRole("button", {
-        name: "Expand note values",
+        name: "Expand note items",
       }),
     ).toBeVisible();
   }

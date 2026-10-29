@@ -45,7 +45,7 @@ defineRouteMeta({
               name: "My awesome name",
               settings: {
                 defaultExpanded: true,
-                deleteNoteValuesWithoutConfirm: false,
+                deleteNoteItemsWithoutConfirm: false,
                 deleteNotesWithoutConfirm: false,
                 progressBar: false,
               },

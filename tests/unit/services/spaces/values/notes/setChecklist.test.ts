@@ -6,12 +6,12 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import setChecklist from "~~/server/services/spaces/values/notes/__setChecklist.js";
 
-const { notesRepositoryMock, notesValuesRepositoryMock, spacesRepositoryMock } =
+const { notesRepositoryMock, noteItemsRepositoryMock, spacesRepositoryMock } =
   vi.hoisted(() => ({
     notesRepositoryMock: {
       setChecklist: vi.fn(),
     },
-    notesValuesRepositoryMock: {
+    noteItemsRepositoryMock: {
       runResetCompleteByNoteIdsTransaction: vi.fn(),
     },
     spacesRepositoryMock: {
@@ -24,9 +24,9 @@ vi.mock("~~/server/repositories/spaces/values/notes/index.js", () => ({
 }));
 
 vi.mock(
-  "~~/server/repositories/spaces/values/notes/values/notesValues/index.js",
+  "~~/server/repositories/spaces/values/notes/items/noteItems/index.js",
   () => ({
-    default: notesValuesRepositoryMock,
+    default: noteItemsRepositoryMock,
   }),
 );
 
@@ -42,7 +42,7 @@ describe("notes service setChecklist", () => {
         success: true,
       },
     });
-    notesValuesRepositoryMock.runResetCompleteByNoteIdsTransaction.mockResolvedValue(
+    noteItemsRepositoryMock.runResetCompleteByNoteIdsTransaction.mockResolvedValue(
       {
         data: {
           success: true,
@@ -51,7 +51,7 @@ describe("notes service setChecklist", () => {
     );
   });
 
-  it("passes selected mixed updates and resets only disabled note values", async () => {
+  it("passes selected mixed updates and resets only disabled note items", async () => {
     const mode = {
       type: "selected" as const,
       updates: [
@@ -79,7 +79,7 @@ describe("notes service setChecklist", () => {
     ]);
 
     expect(
-      notesValuesRepositoryMock.runResetCompleteByNoteIdsTransaction,
+      noteItemsRepositoryMock.runResetCompleteByNoteIdsTransaction,
     ).toHaveBeenCalledWith(
       tx,
       [
@@ -118,7 +118,7 @@ describe("notes service setChecklist", () => {
       code: CustomError.codes.FATAL,
       message: "Fatal",
     });
-    notesValuesRepositoryMock.runResetCompleteByNoteIdsTransaction.mockResolvedValue(
+    noteItemsRepositoryMock.runResetCompleteByNoteIdsTransaction.mockResolvedValue(
       {
         error,
       },

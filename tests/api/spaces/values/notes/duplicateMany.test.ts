@@ -6,7 +6,7 @@ import SharedNotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(NOTES_ENDPOINTS.DUPLICATE_MANY.name, () => {
@@ -81,17 +81,12 @@ describe(NOTES_ENDPOINTS.DUPLICATE_MANY.name, () => {
         canBeComplete: true,
         name: "Original",
       });
-      const valueId = await NotesValuesHelper.createOne(
-        spaceId,
-        noteId,
-        Cookie,
-        {
-          complete: true,
-          value: "Completed value",
-        },
-      );
+      const itemId = await NoteItemsHelper.createOne(spaceId, noteId, Cookie, {
+        complete: true,
+        value: "Completed value",
+      });
       const original = await NotesHelper.getByIdFromDb(noteId);
-      const originalValue = await NotesValuesHelper.getByIdFromDb(valueId);
+      const originalItem = await NoteItemsHelper.getByIdFromDb(itemId);
 
       const response = await NotesHelper.duplicateMany(
         spaceId,
@@ -103,14 +98,14 @@ describe(NOTES_ENDPOINTS.DUPLICATE_MANY.name, () => {
 
       expect(response.status).toBe(201);
       const duplicate = response.body?.[0];
-      const duplicateValue = duplicate?.values[0];
+      const duplicateItem = duplicate?.items[0];
       expect(duplicate?.id).not.toBe(original.id);
       expect(duplicate?.createdAt)._toBeISODate();
       expect(duplicate?.createdAt).not.toBe(original.createdAt);
-      expect(duplicateValue?.id).not.toBe(originalValue.id);
-      expect(duplicateValue?.noteId).toBe(duplicate?.id);
-      expect(duplicateValue?.createdAt)._toBeISODate();
-      expect(duplicateValue?.createdAt).not.toBe(originalValue.createdAt);
+      expect(duplicateItem?.id).not.toBe(originalItem.id);
+      expect(duplicateItem?.noteId).toBe(duplicate?.id);
+      expect(duplicateItem?.createdAt)._toBeISODate();
+      expect(duplicateItem?.createdAt).not.toBe(originalItem.createdAt);
 
       const space = await SpacesHelper.getByIdFromDb(spaceId);
       expect(space.updatedAt).toBe(duplicate?.updatedAt);
@@ -209,7 +204,7 @@ describe(NOTES_ENDPOINTS.DUPLICATE_MANY.name, () => {
       const preservedId = await NotesHelper.createOne(spaceId, Cookie, {
         name: "Preserved",
       });
-      await NotesValuesHelper.createOne(spaceId, selectedId, Cookie, {
+      await NoteItemsHelper.createOne(spaceId, selectedId, Cookie, {
         complete: true,
         value: "Selected value",
       });
@@ -227,7 +222,7 @@ describe(NOTES_ENDPOINTS.DUPLICATE_MANY.name, () => {
       expect(response.body?.[0]).toMatchObject({
         canBeComplete: true,
         name: "Selected",
-        values: [
+        items: [
           {
             complete: true,
             type: "text",

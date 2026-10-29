@@ -2,18 +2,18 @@ import { v4 } from "uuid";
 
 import type {
   DbNote,
-  DbNoteWithValues,
+  DbNoteWithItems,
 } from "~~/server/types/spaces/values/notes/index.js";
-import type { DbNoteValue } from "~~/server/types/spaces/values/notes/values/notesValues.js";
+import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
 
 import monotonicISOString from "~~/server/utils/dates/monotonicISOString.js";
 
 import NotesRepository from "~~/server/repositories/spaces/values/notes/index.js";
 
-import NotesValuesService from "~~/server/services/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsService from "~~/server/services/spaces/values/notes/items/noteItems/index.js";
 
 /**
- * Note data to prepare with optional `tempId` (on note and its values) and
+ * Note data to prepare with optional `tempId` (on note and its items) and
  * optional client-provided timestamps (`null` when the client has nothing
  * to put in them)
  */
@@ -21,7 +21,7 @@ type NoteToPrepare = Omit<DbNote, "id" | "createdAt" | "updatedAt"> & {
   tempId?: string | undefined;
   createdAt?: string | null;
   updatedAt?: string | null;
-  values: (Omit<DbNoteValue, "id" | "noteId" | "createdAt" | "updatedAt"> & {
+  items: (Omit<DbNoteItem, "id" | "noteId" | "createdAt" | "updatedAt"> & {
     tempId?: string | undefined;
     createdAt?: string | null;
     updatedAt?: string | null;
@@ -29,10 +29,10 @@ type NoteToPrepare = Omit<DbNote, "id" | "createdAt" | "updatedAt"> & {
 };
 
 /**
- * Prepare notes and values for creation
+ * Prepare notes and their items for creation
  *
  * @description
- * `tempId` is stripped here (from notes and their values), so it never reaches the database.
+ * `tempId` is stripped here (from notes and their items), so it never reaches the database.
  *
  * Timestamps: client-provided `createdAt` / `updatedAt` are kept as is
  * (e.g. for offline sync); otherwise a monotonic server timestamp is issued,
@@ -42,20 +42,20 @@ type NoteToPrepare = Omit<DbNote, "id" | "createdAt" | "updatedAt"> & {
  * @param options - Optional preparation context
  * @param options.existingNoteIds - Known existing note ids that avoid one
  * database lookup per `afterId`
- * @returns prepared notes and notesValues to create (same order as `toCreate`)
+ * @returns prepared notes and note items to create (same order as `toCreate`)
  */
 export default async function (
   toCreate: NoteToPrepare[],
   options?: {
     existingNoteIds?: ReadonlySet<DbNote["id"]>;
   },
-): Promise<DbNoteWithValues[]> {
+): Promise<DbNoteWithItems[]> {
   // For 'afterId' notes order
   let lastNoteId: string | undefined;
   // Locally issued timestamp to keep server-generated ones monotonic
   let lastIssuedCreatedAt: string | null = null;
 
-  const notesToInsert: DbNoteWithValues[] = [];
+  const notesToInsert: DbNoteWithItems[] = [];
 
   for (const n of toCreate) {
     const { tempId: _tempId, ...noteData } = n;
@@ -95,9 +95,9 @@ export default async function (
       id: noteId,
       createdAt,
       updatedAt: n.updatedAt ?? createdAt,
-      values: NotesValuesService.prepareToCreate(
-        n.values.map((v) => ({
-          ...v,
+      items: NoteItemsService.prepareToCreate(
+        n.items.map((item) => ({
+          ...item,
           noteId,
         })),
       ),

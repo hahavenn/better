@@ -6,7 +6,7 @@ import SharedNotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(NOTES_ENDPOINTS.COPY(":spaceId", ":noteId"), () => {
@@ -29,11 +29,11 @@ describe(NOTES_ENDPOINTS.COPY(":spaceId", ":noteId"), () => {
       canBeComplete: true,
       name: "Source note",
     });
-    await NotesValuesHelper.createOne(sourceSpaceId, noteId, Cookie, {
+    await NoteItemsHelper.createOne(sourceSpaceId, noteId, Cookie, {
       complete: true,
       value: "Completed value",
     });
-    await NotesValuesHelper.createOne(sourceSpaceId, noteId, Cookie, {
+    await NoteItemsHelper.createOne(sourceSpaceId, noteId, Cookie, {
       complete: false,
       value: "Pending value",
     });
@@ -95,7 +95,7 @@ describe(NOTES_ENDPOINTS.COPY(":spaceId", ":noteId"), () => {
     }) => {
       const { noteId, sourceSpaceId } = await createSourceNote();
       const sourceBefore = await NotesHelper.getByIdFromDb(noteId);
-      const sourceValuesBefore = await NotesValuesHelper.getByNoteId(noteId);
+      const sourceItemsBefore = await NoteItemsHelper.getByNoteId(noteId);
       const targetSpaceId = await SpacesHelper.notes.createOne(Cookie, userId);
       const previousFirstId = await NotesHelper.createOne(
         targetSpaceId,
@@ -131,8 +131,8 @@ describe(NOTES_ENDPOINTS.COPY(":spaceId", ":noteId"), () => {
       expect(response.body?.id).not.toBe(noteId);
       expect(response.body?.createdAt)._toBeISODate();
       expect(response.body?.updatedAt).toBe(response.body?.createdAt);
-      expect(response.body?.values).toHaveLength(2);
-      expect(response.body?.values).toEqual([
+      expect(response.body?.items).toHaveLength(2);
+      expect(response.body?.items).toEqual([
         expect.objectContaining({
           complete: true,
           noteId: response.body?.id,
@@ -144,7 +144,7 @@ describe(NOTES_ENDPOINTS.COPY(":spaceId", ":noteId"), () => {
           value: "Pending value",
         }),
       ]);
-      expect(response.body?.values[0]?.id).not.toBe(sourceValuesBefore[0]?.id);
+      expect(response.body?.items[0]?.id).not.toBe(sourceItemsBefore[0]?.id);
 
       const targetNotes = await NotesHelper.getBySpaceId(targetSpaceId);
       expect(
@@ -162,8 +162,8 @@ describe(NOTES_ENDPOINTS.COPY(":spaceId", ":noteId"), () => {
       expect(targetAfter.updatedAt).not.toBe(targetBefore.updatedAt);
 
       expect(await NotesHelper.getByIdFromDb(noteId)).toEqual(sourceBefore);
-      expect(await NotesValuesHelper.getByNoteId(noteId)).toEqual(
-        sourceValuesBefore,
+      expect(await NoteItemsHelper.getByNoteId(noteId)).toEqual(
+        sourceItemsBefore,
       );
     });
   });

@@ -46,7 +46,7 @@ defineRouteMeta({
               name: "My awesome name",
               settings: {
                 defaultExpanded: true,
-                deleteNoteValuesWithoutConfirm: false,
+                deleteNoteItemsWithoutConfirm: false,
                 deleteNotesWithoutConfirm: false,
                 progressBar: false,
               },
@@ -69,7 +69,7 @@ defineRouteMeta({
                       noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
                       type: "text",
                       updatedAt: "2026-09-28T12:00:00.000Z",
-                      value: "My note value",
+                      value: "My note item",
                     },
                   ],
                   spaceId: "8a1c2e3f-4b5d-6e7f-8a9b-0c1d2e3f4a5b",

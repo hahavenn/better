@@ -35,7 +35,7 @@ defineRouteMeta({
               name: "My awesome name",
               settings: {
                 defaultExpanded: true,
-                deleteNoteValuesWithoutConfirm: false,
+                deleteNoteItemsWithoutConfirm: false,
                 deleteNotesWithoutConfirm: false,
                 progressBar: false,
               },
@@ -54,7 +54,7 @@ defineRouteMeta({
                   updatedAt: null,
                   values: [
                     {
-                      // Note value
+                      // Note item
                       complete: false,
                       createdAt: null,
                       id: null,
@@ -132,7 +132,7 @@ defineRouteMeta({
                   name: "My awesome name",
                   settings: {
                     defaultExpanded: true,
-                    deleteNoteValuesWithoutConfirm: false,
+                    deleteNoteItemsWithoutConfirm: false,
                     deleteNotesWithoutConfirm: false,
                     progressBar: false,
                   },
@@ -151,7 +151,7 @@ defineRouteMeta({
                       updatedAt: null,
                       values: [
                         {
-                          // Note value
+                          // Note item
                           complete: false,
                           createdAt: null,
                           id: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",

@@ -26,8 +26,8 @@ export const notesTable = pgTable("notes", {
   }),
 
   /**
-   * Can note values be complete.
-   * If yes - add complete state to note's values.
+   * Can note items be complete.
+   * If yes - add complete state to note's items.
    */
   canBeComplete: boolean().notNull(),
 
@@ -62,7 +62,7 @@ export const notesTable = pgTable("notes", {
   /**
    * When note was updated.
    * When creating note - same as `createdAt`.
-   * Also updated when note's values are mutated (cascades up from notesValues).
+   * Also updated when note's items are mutated (cascades up from noteItems).
    *
    * Format -> `new Date().toISOString()`
    */

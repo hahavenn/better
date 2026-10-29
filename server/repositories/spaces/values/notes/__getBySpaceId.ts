@@ -4,15 +4,15 @@ import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type {
   DbNote,
-  DbNoteWithValues,
+  DbNoteWithItems,
 } from "~~/server/types/spaces/values/notes/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
+import { noteItemsTable } from "~~/server/db/schemas/noteItems.js";
 import { notesTable } from "~~/server/db/schemas/notes.js";
-import { notesValuesTable } from "~~/server/db/schemas/notesValues.js";
 
 import db from "~~/server/db/index.js";
 
@@ -21,42 +21,42 @@ import db from "~~/server/db/index.js";
  */
 export default async function (
   spaceId: DbNote["spaceId"],
-): RepositoryResult<DbNoteWithValues[]> {
+): RepositoryResult<DbNoteWithItems[]> {
   try {
     const dbResult = await withDbRetry(() =>
       db
         .select()
         .from(notesTable)
-        .leftJoin(notesValuesTable, eq(notesTable.id, notesValuesTable.noteId))
+        .leftJoin(noteItemsTable, eq(notesTable.id, noteItemsTable.noteId))
         .where(eq(notesTable.spaceId, spaceId))
-        // Notes provide stable arrival order for unlinked heads; values are
+        // Notes provide stable arrival order for unlinked heads; items are
         // displayed in creation order (new ones go last)
         .orderBy(
           asc(notesTable.createdAt),
           asc(notesTable.id),
-          asc(notesValuesTable.createdAt),
-          asc(notesValuesTable.id),
+          asc(noteItemsTable.createdAt),
+          asc(noteItemsTable.id),
         ),
     );
 
-    const notes: DbNoteWithValues[] = [];
+    const notes: DbNoteWithItems[] = [];
 
     for (const r of dbResult) {
       let note = notes.find((n) => n.id === r.notes?.id);
       if (!note) {
         notes.push({
           ...r.notes,
-          values: [],
+          items: [],
         });
         note = notes.find((n) => n.id === r.notes?.id);
       }
 
-      const noteValue = r.notesValues;
-      if (!noteValue) {
+      const noteItem = r.noteItems;
+      if (!noteItem) {
         continue;
       }
 
-      note?.values.push(noteValue);
+      note?.items.push(noteItem);
     }
 
     return {

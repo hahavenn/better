@@ -282,7 +282,7 @@ During implementation, run only the focused tests for files being changed. After
 Use the [`notes` documentation](../entities/spaces/notes/_.md) and these roots as the concrete file map:
 
 - Shared contract: `shared/{constants,schemas,types,validators,apiResponses}/spaces/**/notes/`
-- Database: `server/db/schemas/{spaceNotesSettings,notes,notesValues}.ts`
+- Database: `server/db/schemas/{spaceNotesSettings,notes,noteItems}.ts`
 - Server: `server/{repositories,services}/spaces/{settings,values}/notes/` and `server/api/spaces/[spaceId]/notes/`
 - Frontend: `app/components/spaces/{content,controls,more,settings}/notes/`, `app/stores/spaces/values/notes/`, and `app/composables/useNotesFullSpace.ts`
 - Tests: `tests/helpers/spaces/**/notes/`, `tests/unit/services/spaces/**/notes/`, `tests/api/spaces/**/notes/`, and `tests/nuxt/components/spaces/**/notes/`

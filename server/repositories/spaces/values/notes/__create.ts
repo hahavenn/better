@@ -9,7 +9,7 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import db from "~~/server/db/index.js";
 
-import __runCreateMultipleWithNotesValuesTransaction from "./__runCreateMultipleWithNotesValuesTransaction.js";
+import __runCreateMultipleWithNoteItemsTransaction from "./__runCreateMultipleWithNoteItemsTransaction.js";
 
 /**
  * Create notes
@@ -19,7 +19,7 @@ import __runCreateMultipleWithNotesValuesTransaction from "./__runCreateMultiple
  * up the hierarchy (e.g. touch the parent space) within the same transaction
  */
 export default async function (
-  toCreate: Parameters<typeof __runCreateMultipleWithNotesValuesTransaction>[1],
+  toCreate: Parameters<typeof __runCreateMultipleWithNoteItemsTransaction>[1],
   runCascadeUpdateTransaction?: (tx: Transaction) => Promise<void>,
 ): RepositoryResult<{
   success: true;
@@ -28,7 +28,7 @@ export default async function (
     await withDbRetry(() =>
       db.transaction(async (tx) => {
         const createTransactionResult =
-          await __runCreateMultipleWithNotesValuesTransaction(tx, toCreate);
+          await __runCreateMultipleWithNoteItemsTransaction(tx, toCreate);
         if (createTransactionResult.error) {
           throw createTransactionResult.error;
         }

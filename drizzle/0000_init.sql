@@ -9,22 +9,22 @@ CREATE TABLE "error_reports" (
 	"createdAt" timestamp(3) with time zone NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "noteItems" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"type" text NOT NULL,
+	"value" text NOT NULL,
+	"complete" boolean NOT NULL,
+	"noteId" uuid NOT NULL,
+	"createdAt" timestamp(3) with time zone NOT NULL,
+	"updatedAt" timestamp(3) with time zone NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "notes" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"name" varchar(60),
 	"canBeComplete" boolean NOT NULL,
 	"spaceId" uuid NOT NULL,
 	"afterId" uuid,
-	"createdAt" timestamp(3) with time zone NOT NULL,
-	"updatedAt" timestamp(3) with time zone NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE "notesValues" (
-	"id" uuid PRIMARY KEY NOT NULL,
-	"type" text NOT NULL,
-	"value" text NOT NULL,
-	"complete" boolean NOT NULL,
-	"noteId" uuid NOT NULL,
 	"createdAt" timestamp(3) with time zone NOT NULL,
 	"updatedAt" timestamp(3) with time zone NOT NULL
 );
@@ -37,7 +37,7 @@ CREATE TABLE "space_base_settings" (
 CREATE TABLE "space_notes_settings" (
 	"spaceId" uuid PRIMARY KEY NOT NULL,
 	"defaultExpanded" boolean NOT NULL,
-	"deleteNoteValuesWithoutConfirm" boolean NOT NULL,
+	"deleteNoteItemsWithoutConfirm" boolean NOT NULL,
 	"deleteNotesWithoutConfirm" boolean NOT NULL,
 	"progressBar" boolean NOT NULL
 );
@@ -69,9 +69,9 @@ CREATE TABLE "users" (
 	CONSTRAINT "users_username_unique" UNIQUE("username")
 );
 --> statement-breakpoint
+ALTER TABLE "noteItems" ADD CONSTRAINT "noteItems_noteId_notes_id_fk" FOREIGN KEY ("noteId") REFERENCES "public"."notes"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "notes" ADD CONSTRAINT "notes_spaceId_spaces_id_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "notes" ADD CONSTRAINT "notes_afterId_notes_id_fk" FOREIGN KEY ("afterId") REFERENCES "public"."notes"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "notesValues" ADD CONSTRAINT "notesValues_noteId_notes_id_fk" FOREIGN KEY ("noteId") REFERENCES "public"."notes"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "space_base_settings" ADD CONSTRAINT "space_base_settings_spaceId_spaces_id_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "space_notes_settings" ADD CONSTRAINT "space_notes_settings_spaceId_spaces_id_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "spaces" ADD CONSTRAINT "spaces_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

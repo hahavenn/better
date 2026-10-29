@@ -3,7 +3,7 @@ import type { NoteChecklistUpdateMode } from "~~/server/types/spaces/values/note
 
 import SpacesRepository from "~~/server/repositories/spaces/index.js";
 import NotesRepository from "~~/server/repositories/spaces/values/notes/index.js";
-import NotesValuesRepository from "~~/server/repositories/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsRepository from "~~/server/repositories/spaces/values/notes/items/noteItems/index.js";
 
 /**
  * Set checklist mode for selected notes or every note atomically.
@@ -23,7 +23,7 @@ export default async function (
     updatedAt,
     async (tx, disabledIds) => {
       const resetResult =
-        await NotesValuesRepository.runResetCompleteByNoteIdsTransaction(
+        await NoteItemsRepository.runResetCompleteByNoteIdsTransaction(
           tx,
           disabledIds,
           updatedAt,

@@ -16,8 +16,8 @@
   />
 
   <UiCheckbox
-    v-model="spaceDeleteNoteValuesWithoutConfirm"
-    :label="t('delete_note_values_without_confirm')"
+    v-model="spaceDeleteNoteItemsWithoutConfirm"
+    :label="t('delete_note_items_without_confirm')"
   />
 </template>
 
@@ -97,13 +97,13 @@ const spaceDeleteNotesWithoutConfirm = computed<boolean>({
 });
 
 /**
- * Notes space delete-note-values-without-confirm setting
+ * Notes space delete-note-items-without-confirm setting
  */
-const spaceDeleteNoteValuesWithoutConfirm = computed<boolean>({
-  get: () => settingsModel.value?.deleteNoteValuesWithoutConfirm ?? false,
+const spaceDeleteNoteItemsWithoutConfirm = computed<boolean>({
+  get: () => settingsModel.value?.deleteNoteItemsWithoutConfirm ?? false,
   set: (value) => {
     updateSettings({
-      deleteNoteValuesWithoutConfirm: value,
+      deleteNoteItemsWithoutConfirm: value,
     });
   },
 });
@@ -120,8 +120,8 @@ const spaceDeleteNoteValuesWithoutConfirm = computed<boolean>({
 function updateSettings(partial: Partial<NotesSettings>) {
   settingsModel.value = {
     defaultExpanded: settingsModel.value?.defaultExpanded ?? true,
-    deleteNoteValuesWithoutConfirm:
-      settingsModel.value?.deleteNoteValuesWithoutConfirm ?? false,
+    deleteNoteItemsWithoutConfirm:
+      settingsModel.value?.deleteNoteItemsWithoutConfirm ?? false,
     deleteNotesWithoutConfirm:
       settingsModel.value?.deleteNotesWithoutConfirm ?? false,
     progressBar: settingsModel.value?.progressBar ?? false,

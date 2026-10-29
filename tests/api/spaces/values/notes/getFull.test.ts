@@ -69,7 +69,7 @@ describe(`${SPACES_ENDPOINTS.GET_FULL.name} (notes)`, () => {
         },
         note_1,
       );
-      expect(note_1.values).toHaveLength(0);
+      expect(note_1.items).toHaveLength(0);
 
       expect(note_2.afterId).toBeNull();
       NotesHelper.expectToMatch(
@@ -79,7 +79,7 @@ describe(`${SPACES_ENDPOINTS.GET_FULL.name} (notes)`, () => {
         },
         note_2,
       );
-      expect(note_2.values).toHaveLength(0);
+      expect(note_2.items).toHaveLength(0);
     });
 
     it("should not return notes of other spaces", async ({ expect }) => {

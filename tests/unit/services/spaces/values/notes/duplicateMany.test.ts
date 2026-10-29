@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNoteWithValues } from "~~/server/types/spaces/values/notes/index.js";
+import type { DbNoteWithItems } from "~~/server/types/spaces/values/notes/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -32,8 +32,8 @@ vi.mock("~~/server/repositories/spaces/index.js", () => ({
 }));
 
 const __createNote = (
-  overrides: Partial<DbNoteWithValues> = {},
-): DbNoteWithValues =>
+  overrides: Partial<DbNoteWithItems> = {},
+): DbNoteWithItems =>
   ({
     afterId: null,
     canBeComplete: true,
@@ -41,14 +41,14 @@ const __createNote = (
     id: "first-note-id",
     name: "First note",
     updatedAt: "2026-01-01T00:00:00.000Z",
-    values: [],
+    items: [],
     spaceId: "space-id",
     ...overrides,
-  }) as DbNoteWithValues;
+  }) as DbNoteWithItems;
 
 const __createDuplicate = (
-  overrides: Partial<DbNoteWithValues> = {},
-): DbNoteWithValues =>
+  overrides: Partial<DbNoteWithItems> = {},
+): DbNoteWithItems =>
   __createNote({
     createdAt: "2026-10-22T10:00:00.000Z",
     id: "first-duplicate-id",
@@ -67,7 +67,7 @@ describe("notes service duplicateMany", () => {
 
   it("duplicates selected notes in source display order and builds one transaction callback", async () => {
     const first = __createNote({
-      values: [
+      items: [
         {
           complete: true,
           createdAt: "2026-01-01T00:00:00.000Z",
@@ -128,7 +128,7 @@ describe("notes service duplicateMany", () => {
           createdAt: null,
           name: "First note",
           updatedAt: null,
-          values: [
+          items: [
             {
               complete: true,
               createdAt: null,
@@ -145,7 +145,7 @@ describe("notes service duplicateMany", () => {
           createdAt: null,
           name: "Third note",
           updatedAt: null,
-          values: [],
+          items: [],
           spaceId: "space-id",
         },
       ],

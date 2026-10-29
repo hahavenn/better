@@ -169,7 +169,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
           {
             afterId: null,
             id: null,
-            values: [],
+            items: [],
             spaceId: null,
           },
         ],

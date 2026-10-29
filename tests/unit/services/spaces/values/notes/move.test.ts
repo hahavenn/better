@@ -19,7 +19,7 @@ const MOVED_NOTE = {
   id: "note-id",
   name: "Moved note",
   updatedAt: "2026-10-20T00:00:00.000Z",
-  values: [],
+  items: [],
   spaceId: "target-space-id",
 };
 

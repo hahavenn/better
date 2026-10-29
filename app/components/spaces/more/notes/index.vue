@@ -88,10 +88,10 @@
   />
 
   <UiCheckbox
-    data-action-log="space.settings.deleteNoteValuesWithoutConfirm.toggle"
+    data-action-log="space.settings.deleteNoteItemsWithoutConfirm.toggle"
     full-hover
-    v-model="spaceDeleteNoteValuesWithoutConfirm"
-    :label="t('delete_note_values_without_confirm')"
+    v-model="spaceDeleteNoteItemsWithoutConfirm"
+    :label="t('delete_note_items_without_confirm')"
   />
 
   <UiCheckbox
@@ -267,19 +267,19 @@ const spaceDeleteNotesWithoutConfirm = computed<boolean>({
 });
 
 /**
- * Notes space delete-note-values-without-confirm setting
+ * Notes space delete-note-items-without-confirm setting
  *
  * @description
  * Read from the active space settings; every toggle is saved right away
  * via the spaces PATCH endpoint, then the full space is re-fetched
  * to update the deletion behavior in the content
  */
-const spaceDeleteNoteValuesWithoutConfirm = computed<boolean>({
+const spaceDeleteNoteItemsWithoutConfirm = computed<boolean>({
   get: () =>
-    notesFullSpace.value?.settings.deleteNoteValuesWithoutConfirm ?? false,
+    notesFullSpace.value?.settings.deleteNoteItemsWithoutConfirm ?? false,
   set: (value) => {
     patchSettings({
-      deleteNoteValuesWithoutConfirm: value,
+      deleteNoteItemsWithoutConfirm: value,
     });
   },
 });

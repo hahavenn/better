@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNoteWithValues } from "~~/server/types/spaces/values/notes/index.js";
+import type { DbNoteWithItems } from "~~/server/types/spaces/values/notes/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -21,9 +21,9 @@ const COPY = {
   id: "copy-id",
   name: "Source note",
   updatedAt: "2026-10-22T10:00:00.000Z",
-  values: [],
+  items: [],
   spaceId: "target-space-id",
-} as DbNoteWithValues;
+} as DbNoteWithItems;
 
 describe("notes service copy", () => {
   beforeEach(() => {

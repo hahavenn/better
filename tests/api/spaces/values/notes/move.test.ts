@@ -6,7 +6,7 @@ import SharedNotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(NOTES_ENDPOINTS.MOVE(":spaceId", ":noteId"), () => {
@@ -45,11 +45,11 @@ describe(NOTES_ENDPOINTS.MOVE(":spaceId", ":noteId"), () => {
         name: "Source follower",
       },
     );
-    await NotesValuesHelper.createOne(sourceSpaceId, noteId, Cookie, {
+    await NoteItemsHelper.createOne(sourceSpaceId, noteId, Cookie, {
       complete: true,
       value: "Preserved completed value",
     });
-    await NotesValuesHelper.createOne(sourceSpaceId, noteId, Cookie, {
+    await NoteItemsHelper.createOne(sourceSpaceId, noteId, Cookie, {
       complete: false,
       value: "Preserved pending value",
     });
@@ -135,7 +135,7 @@ describe(NOTES_ENDPOINTS.MOVE(":spaceId", ":noteId"), () => {
     }) => {
       const data = await createMoveData();
       const noteBefore = await NotesHelper.getByIdFromDb(data.noteId);
-      const valuesBefore = await NotesValuesHelper.getByNoteId(data.noteId);
+      const itemsBefore = await NoteItemsHelper.getByNoteId(data.noteId);
 
       const response = await NotesHelper.move(
         data.sourceSpaceId,
@@ -153,7 +153,7 @@ describe(NOTES_ENDPOINTS.MOVE(":spaceId", ":noteId"), () => {
         name: noteBefore.name,
         spaceId: data.targetSpaceId,
       });
-      expect(response.body?.values).toEqual(valuesBefore);
+      expect(response.body?.items).toEqual(itemsBefore);
 
       const moved = await NotesHelper.getByIdFromDb(data.noteId);
       expect(moved).toEqual({
@@ -162,8 +162,8 @@ describe(NOTES_ENDPOINTS.MOVE(":spaceId", ":noteId"), () => {
         updatedAt: response.body?.updatedAt,
         spaceId: data.targetSpaceId,
       });
-      expect(await NotesValuesHelper.getByNoteId(data.noteId)).toEqual(
-        valuesBefore,
+      expect(await NoteItemsHelper.getByNoteId(data.noteId)).toEqual(
+        itemsBefore,
       );
 
       const sourceNotes = await NotesHelper.getBySpaceId(data.sourceSpaceId);

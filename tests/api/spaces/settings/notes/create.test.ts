@@ -88,12 +88,12 @@ describe(`${SPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
     });
   });
 
-  describe("deleteNoteValuesWithoutConfirm", () => {
-    it("should create notes settings row with provided deleteNoteValuesWithoutConfirm", async ({
+  describe("deleteNoteItemsWithoutConfirm", () => {
+    it("should create notes settings row with provided deleteNoteItemsWithoutConfirm", async ({
       expect,
     }) => {
       const settingsToCreate = SpacesNotesSettingsHelper.createBaseData({
-        deleteNoteValuesWithoutConfirm: true,
+        deleteNoteItemsWithoutConfirm: true,
       });
 
       const toCreate = SpacesHelper.notes.createBaseData(user.id, {
@@ -121,7 +121,7 @@ describe(`${SPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
       SpacesNotesSettingsHelper.expectToMatch(settingsToCreate, settings);
     });
 
-    it("shouldn't create space with incorrect deleteNoteValuesWithoutConfirm", async ({
+    it("shouldn't create space with incorrect deleteNoteItemsWithoutConfirm", async ({
       expect,
     }) => {
       const name = ApiHelper.generate();
@@ -132,7 +132,7 @@ describe(`${SPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
         }),
         settings: {
           defaultExpanded: true,
-          deleteNoteValuesWithoutConfirm: "_incorrect_type",
+          deleteNoteItemsWithoutConfirm: "_incorrect_type",
           deleteNotesWithoutConfirm: false,
           progressBar: true,
         },
@@ -150,7 +150,7 @@ describe(`${SPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
 
       expect(response.status).toBe(400);
       expect(response.statusText).toBe(
-        "Space deleteNoteValuesWithoutConfirm must be boolean",
+        "Space deleteNoteItemsWithoutConfirm must be boolean",
       );
 
       await SpacesHelper.ensureNotInDb({
@@ -203,7 +203,7 @@ describe(`${SPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
         }),
         settings: {
           defaultExpanded: true,
-          deleteNoteValuesWithoutConfirm: false,
+          deleteNoteItemsWithoutConfirm: false,
           deleteNotesWithoutConfirm: "_incorrect_type",
           progressBar: true,
         },
@@ -274,7 +274,7 @@ describe(`${SPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
         }),
         settings: {
           defaultExpanded: true,
-          deleteNoteValuesWithoutConfirm: false,
+          deleteNoteItemsWithoutConfirm: false,
           deleteNotesWithoutConfirm: false,
           progressBar: "_incorrect_type",
         },

@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
@@ -33,13 +33,13 @@ test("moves a note to an existing notes space", async ({
     canBeComplete: true,
     name: "Note to move",
   });
-  await NotesValuesHelper.createOne(sourceSpace.id, sourceNoteId, Cookie, {
+  await NoteItemsHelper.createOne(sourceSpace.id, sourceNoteId, Cookie, {
     complete: true,
-    value: "Completed moved value",
+    value: "Completed moved item",
   });
-  await NotesValuesHelper.createOne(sourceSpace.id, sourceNoteId, Cookie, {
+  await NoteItemsHelper.createOne(sourceSpace.id, sourceNoteId, Cookie, {
     complete: false,
-    value: "Pending moved value",
+    value: "Pending moved item",
   });
 
   await page.goto("/en");
@@ -128,18 +128,18 @@ test("moves a note to an existing notes space", async ({
     })
     .locator("xpath=ancestor::li[1]");
   const expand = movedNote.getByRole("button", {
-    name: "Expand note values",
+    name: "Expand note items",
   });
   if (await expand.isVisible()) {
     await expand.click();
   }
   await expect(
     movedNote.getByRole("checkbox", {
-      name: "Completed moved value",
+      name: "Completed moved item",
     }),
   ).toBeChecked();
   await expect(
-    movedNote.getByText("Pending moved value", {
+    movedNote.getByText("Pending moved item", {
       exact: true,
     }),
   ).toBeVisible();

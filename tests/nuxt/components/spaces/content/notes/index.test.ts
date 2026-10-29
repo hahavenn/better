@@ -3,7 +3,7 @@ import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type ShallowRef, shallowRef } from "vue";
 
-import type { NoteBaseWithValues } from "~~/shared/types/spaces/values/notes/index.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import useSelectionStore from "~/stores/selection/index.js";
 import useSpaceCreationStore from "~/stores/spaces/creation.js";
@@ -30,7 +30,7 @@ const mocks = vi.hoisted(() => ({
     value: {
       settings: {
         defaultExpanded: true,
-        deleteNoteValuesWithoutConfirm: false,
+        deleteNoteItemsWithoutConfirm: false,
         deleteNotesWithoutConfirm: false,
         progressBar: true,
       },
@@ -42,11 +42,11 @@ const mocks = vi.hoisted(() => ({
           id: "first-note",
           name: "First",
           updatedAt: "2026-01-01T00:00:00.000Z",
-          values: [
+          items: [
             {
               complete: true,
               createdAt: "2026-01-01T00:00:00.000Z",
-              id: "value-1",
+              id: "item-1",
               noteId: "first-note",
               type: "text",
               updatedAt: "2026-01-01T00:00:00.000Z",
@@ -55,7 +55,7 @@ const mocks = vi.hoisted(() => ({
             {
               complete: false,
               createdAt: "2026-01-01T00:00:00.000Z",
-              id: "value-2",
+              id: "item-2",
               noteId: "first-note",
               type: "text",
               updatedAt: "2026-01-01T00:00:00.000Z",
@@ -64,7 +64,7 @@ const mocks = vi.hoisted(() => ({
           ],
           spaceId: "space-id",
         },
-      ] as NoteBaseWithValues[],
+      ] as NoteBaseWithItems[],
     },
   },
   navigateTo: vi.fn(),
@@ -171,11 +171,11 @@ describe("NotesContent", () => {
         id: "first-note",
         name: "First",
         updatedAt: "2026-01-01T00:00:00.000Z",
-        values: [
+        items: [
           {
             complete: true,
             createdAt: "2026-01-01T00:00:00.000Z",
-            id: "value-1",
+            id: "item-1",
             noteId: "first-note",
             type: "text",
             updatedAt: "2026-01-01T00:00:00.000Z",
@@ -184,7 +184,7 @@ describe("NotesContent", () => {
           {
             complete: false,
             createdAt: "2026-01-01T00:00:00.000Z",
-            id: "value-2",
+            id: "item-2",
             noteId: "first-note",
             type: "text",
             updatedAt: "2026-01-01T00:00:00.000Z",
@@ -266,7 +266,7 @@ describe("NotesContent", () => {
     });
   });
 
-  it("renders notes and progress over completable values", async () => {
+  it("renders notes and progress over completable items", async () => {
     const wrapper = await mountSuspended(NotesContent);
     const progress = wrapper.findComponent(ProgressBar);
 
@@ -356,7 +356,7 @@ describe("NotesContent", () => {
       {
         ...mocks.fullSpace.value.values[0],
         canBeComplete: false,
-      } as NoteBaseWithValues,
+      } as NoteBaseWithItems,
     ];
     const selectionStore = useSelectionStore();
     selectionStore.activate();
@@ -388,7 +388,7 @@ describe("NotesContent", () => {
       id: "second-note",
       name: "Second",
       updatedAt: "2026-01-01T00:00:00.000Z",
-      values: [],
+      items: [],
       spaceId: "space-id",
     });
     const selectionStore = useSelectionStore();

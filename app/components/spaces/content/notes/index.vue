@@ -12,12 +12,12 @@
       :aria="{
         labelledBy: notesHeadingId,
         valueText: t('progress', {
-          completed: completedValuesCount,
-          total: completableValuesCount,
+          completed: completedItemsCount,
+          total: completableItemsCount,
         }),
       }"
-      :completed="completedValuesCount"
-      :total="completableValuesCount"
+      :completed="completedItemsCount"
+      :total="completableItemsCount"
     />
 
     <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: native HTML5 drag-and-drop requires dragover/drop on the container element; the keyboard alternative is the drag handle button (Alt + arrows) -->
@@ -240,7 +240,7 @@ import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
 import type { SpaceBase } from "~~/shared/types/spaces/core.js";
 import type {
   NoteBase,
-  NoteBaseWithValues,
+  NoteBaseWithItems,
 } from "~~/shared/types/spaces/values/notes/index.js";
 
 import PATHS from "~/constants/app/paths.js";
@@ -297,13 +297,13 @@ function focusAddNoteControl() {
 }
 
 /**
- * Full active space (notes with their values and settings), `null`
+ * Full active space (notes with their items and settings), `null`
  * while it is not loaded yet
  */
 const notesFullSpace = useNotesFullSpace();
 
 /**
- * Re-fetch the full space data (notes with their values) and normalize
+ * Re-fetch the full space data (notes with their items) and normalize
  * the notes order
  *
  * @description
@@ -411,7 +411,7 @@ watch(
 
 provide(notesRefreshKey, refresh);
 
-const notes = computed<NoteBaseWithValues[]>(
+const notes = computed<NoteBaseWithItems[]>(
   () => notesFullSpace.value?.values ?? [],
 );
 
@@ -423,7 +423,7 @@ const pendingDeleteIds = shallowRef<NoteBase["id"][]>([]);
 const pendingChecklistNoteIds = shallowRef<NoteBase["id"][]>([]);
 const pendingChecklistSpaceId = shallowRef<SpaceBase["id"] | null>(null);
 const selectionActionsView = shallowRef<"actions" | "copy" | "move">("actions");
-const pendingCopyNotes = shallowRef<NoteBaseWithValues[]>([]);
+const pendingCopyNotes = shallowRef<NoteBaseWithItems[]>([]);
 const pendingCopySourceSpaceId = shallowRef<SpaceBase["id"] | null>(null);
 const selectedCopyTargetId = shallowRef<SpaceBase["id"] | null>(null);
 const isNavigatingToCreate = shallowRef(false);
@@ -799,7 +799,7 @@ watch(
  * Notes in display order: without `afterId` first (in arrival order),
  * then the notes linked via `afterId` to their predecessors
  */
-const sortedNotes = computed<NoteBaseWithValues[]>(() =>
+const sortedNotes = computed<NoteBaseWithItems[]>(() =>
   NotesHelper.sortByAfterId(notes.value),
 );
 
@@ -837,17 +837,19 @@ const { displayNotes, onListDragover, onListDrop } = notesDragAndDrop;
 
 provide(notesDragAndDropKey, notesDragAndDrop);
 
-const completableValuesCount = computed(() =>
+const completableItemsCount = computed(() =>
   notes.value.reduce(
-    (acc, note) => acc + (note.canBeComplete ? note.values.length : 0),
+    (acc, note) => acc + (note.canBeComplete ? note.items.length : 0),
     0,
   ),
 );
-const completedValuesCount = computed(() =>
+const completedItemsCount = computed(() =>
   notes.value.reduce(
     (acc, note) =>
       acc +
-      (note.canBeComplete ? note.values.filter((v) => v.complete).length : 0),
+      (note.canBeComplete
+        ? note.items.filter((item) => item.complete).length
+        : 0),
     0,
   ),
 );
@@ -905,7 +907,7 @@ async function createNote(name: string) {
           // them) — this is the online path
           createdAt: null,
           updatedAt: null,
-          values: [],
+          items: [],
         },
       ]);
 

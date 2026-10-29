@@ -2,7 +2,7 @@ import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { NoteBaseWithValues } from "~~/shared/types/spaces/values/notes/index.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import useSelectionStore from "~/stores/selection/index.js";
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.js";
@@ -29,13 +29,13 @@ const mocks = vi.hoisted(() => ({
     },
   },
   copy: vi.fn(),
-  createValue: vi.fn(),
+  createItem: vi.fn(),
   duplicate: vi.fn(),
   fullSpace: {
     value: {
       settings: {
         defaultExpanded: true,
-        deleteNoteValuesWithoutConfirm: true,
+        deleteNoteItemsWithoutConfirm: true,
         deleteNotesWithoutConfirm: false,
       },
     },
@@ -92,9 +92,9 @@ vi.mock("~/stores/spaces/creation.js", () => ({
     setPreset: mocks.setPreset,
   }),
 }));
-vi.mock("~/stores/spaces/values/notes/values/notesValues.js", () => ({
+vi.mock("~/stores/spaces/values/notes/items/noteItems.js", () => ({
   default: () => ({
-    create: mocks.createValue,
+    create: mocks.createItem,
   }),
 }));
 vi.mock("~/composables/useActiveSpace.js", () => ({
@@ -128,18 +128,18 @@ const NOTE = {
   id: "note-id",
   name: "Tasks",
   updatedAt: "2026-01-01T00:00:00.000Z",
-  values: [],
+  items: [],
   spaceId: "space-id",
 };
 
-const NOTE_VALUE = {
+const NOTE_ITEM = {
   complete: false,
   createdAt: "2026-01-01T00:00:00.000Z",
-  id: "value-id",
+  id: "item-id",
   noteId: "note-id",
   type: "text" as const,
   updatedAt: "2026-01-01T00:00:00.000Z",
-  value: "First value",
+  value: "First item",
 };
 
 describe("Note", () => {
@@ -148,7 +148,7 @@ describe("Note", () => {
     useSelectionStore().reset();
     useNotesUiStore().reset();
     mocks.fullSpace.value.settings.deleteNotesWithoutConfirm = false;
-    mocks.createValue.mockResolvedValue({
+    mocks.createItem.mockResolvedValue({
       ok: true,
     });
     mocks.copy.mockResolvedValue({
@@ -188,7 +188,7 @@ describe("Note", () => {
     ];
   });
 
-  async function mountNote(refresh = vi.fn(), note: NoteBaseWithValues = NOTE) {
+  async function mountNote(refresh = vi.fn(), note: NoteBaseWithItems = NOTE) {
     const wrapper = await mountSuspended(Note, {
       global: {
         provide: {
@@ -243,15 +243,15 @@ describe("Note", () => {
     ).toBe(false);
   });
 
-  it("keeps the expanded values at their natural height after their count changes", async () => {
+  it("keeps the expanded items at their natural height after their count changes", async () => {
     const { wrapper } = await mountNote(vi.fn(), {
       ...NOTE,
-      values: [
-        NOTE_VALUE,
+      items: [
+        NOTE_ITEM,
       ],
     });
-    const valuesList = wrapper.get("ul");
-    Object.defineProperty(valuesList.element, "scrollHeight", {
+    const itemsList = wrapper.get("ul");
+    Object.defineProperty(itemsList.element, "scrollHeight", {
       configurable: true,
       value: 64,
     });
@@ -259,24 +259,24 @@ describe("Note", () => {
     await wrapper.setProps({
       note: {
         ...NOTE,
-        values: [
-          NOTE_VALUE,
+        items: [
+          NOTE_ITEM,
           {
-            ...NOTE_VALUE,
-            id: "second-value-id",
+            ...NOTE_ITEM,
+            id: "second-item-id",
           },
         ],
       },
     });
 
-    expect((valuesList.element as HTMLElement).style.maxHeight).toBe("none");
+    expect((itemsList.element as HTMLElement).style.maxHeight).toBe("none");
   });
 
   it("reacts to collapse-all and expand-all UI requests", async () => {
     const { wrapper } = await mountNote(vi.fn(), {
       ...NOTE,
-      values: [
-        NOTE_VALUE,
+      items: [
+        NOTE_ITEM,
       ],
     });
     const expandButton = wrapper.get('[data-action-log="note.expand.toggle"]');
@@ -298,8 +298,8 @@ describe("Note", () => {
   it("reacts when the same bulk action is repeated after an individual toggle", async () => {
     const { wrapper } = await mountNote(vi.fn(), {
       ...NOTE,
-      values: [
-        NOTE_VALUE,
+      items: [
+        NOTE_ITEM,
       ],
     });
     const expandButton = wrapper.get('[data-action-log="note.expand.toggle"]');
@@ -369,22 +369,22 @@ describe("Note", () => {
     expect(wrapper.emitted("removed")).toHaveLength(1);
   });
 
-  it("creates a trimmed text value and refreshes", async () => {
+  it("creates a trimmed text item and refreshes", async () => {
     const { refresh, wrapper } = await mountNote();
     const addButton = wrapper.findAll("button").at(-1);
 
     await addButton?.trigger("click");
     const input = wrapper.findComponent(UiInput);
-    input.vm.$emit("update:modelValue", "  New value  ");
+    input.vm.$emit("update:modelValue", "  New item  ");
     input.vm.$emit("enter");
     await flushPromises();
 
-    expect(mocks.createValue).toHaveBeenCalledWith("space-id", "note-id", [
+    expect(mocks.createItem).toHaveBeenCalledWith("space-id", "note-id", [
       expect.objectContaining({
         complete: false,
         noteId: "note-id",
         type: "text",
-        value: "New value",
+        value: "New item",
       }),
     ]);
     expect(refresh).toHaveBeenCalledOnce();
@@ -531,7 +531,7 @@ describe("Note", () => {
           id: null,
           name: "Tasks",
           updatedAt: null,
-          values: [],
+          items: [],
           spaceId: null,
         },
       ],

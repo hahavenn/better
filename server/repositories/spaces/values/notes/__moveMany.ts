@@ -5,7 +5,7 @@ import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbSpace } from "~~/server/types/spaces/index.js";
 import type {
   DbNote,
-  DbNoteWithValues,
+  DbNoteWithItems,
 } from "~~/server/types/spaces/values/notes/index.js";
 import type { Transaction } from "~~/server/types/transaction.js";
 
@@ -14,8 +14,8 @@ import LOG_TYPES from "~~/server/constants/logs.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 import NotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
 
+import { noteItemsTable } from "~~/server/db/schemas/noteItems.js";
 import { notesTable } from "~~/server/db/schemas/notes.js";
-import { notesValuesTable } from "~~/server/db/schemas/notesValues.js";
 
 import db from "~~/server/db/index.js";
 
@@ -39,7 +39,7 @@ export default async function (
   targetSpaceId: DbSpace["id"],
   updatedAt: DbNote["updatedAt"],
   runCascadeUpdateTransaction: (tx: Transaction) => Promise<void>,
-): RepositoryResult<DbNoteWithValues[]> {
+): RepositoryResult<DbNoteWithItems[]> {
   try {
     const moved = await withDbRetry(() =>
       db.transaction(async (tx) => {
@@ -144,19 +144,19 @@ export default async function (
 
         await runCascadeUpdateTransaction(tx);
 
-        const values = await tx
+        const items = await tx
           .select()
-          .from(notesValuesTable)
+          .from(noteItemsTable)
           .where(
-            inArray(notesValuesTable.noteId, [
+            inArray(noteItemsTable.noteId, [
               ...movedIds,
             ]),
           )
-          .orderBy(asc(notesValuesTable.createdAt), asc(notesValuesTable.id));
+          .orderBy(asc(noteItemsTable.createdAt), asc(noteItemsTable.id));
 
         return movedRows.map((note) => ({
           ...note,
-          values: values.filter((value) => value.noteId === note.id),
+          items: items.filter((item) => item.noteId === note.id),
         }));
       }),
     );

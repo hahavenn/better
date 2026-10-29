@@ -1,5 +1,5 @@
 import type { SpaceCreationPreset } from "~/types/spaces/creation.js";
-import type { NoteBaseWithValues } from "~~/shared/types/spaces/values/notes/index.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
@@ -10,12 +10,12 @@ import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
  * @return Normalized Notes space creation preset
  */
 export default function (
-  noteOrNotes: NoteBaseWithValues | readonly NoteBaseWithValues[],
+  noteOrNotes: NoteBaseWithItems | readonly NoteBaseWithItems[],
 ): SpaceCreationPreset {
-  const notes: readonly NoteBaseWithValues[] = Array.isArray(noteOrNotes)
+  const notes: readonly NoteBaseWithItems[] = Array.isArray(noteOrNotes)
     ? noteOrNotes
     : [
-        noteOrNotes as NoteBaseWithValues,
+        noteOrNotes as NoteBaseWithItems,
       ];
 
   return {
@@ -27,14 +27,14 @@ export default function (
       id: null,
       name: note.name,
       updatedAt: null,
-      values: note.values.map((value) => ({
-        complete: value.complete,
+      items: note.items.map((item) => ({
+        complete: item.complete,
         createdAt: null,
         id: null,
         noteId: null,
-        type: value.type,
+        type: item.type,
         updatedAt: null,
-        value: value.value,
+        value: item.value,
       })),
       spaceId: null,
     })),

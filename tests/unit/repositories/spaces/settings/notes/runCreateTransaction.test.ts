@@ -16,7 +16,7 @@ const __createBaseToCreate = (
 ): DbNotesSettings =>
   ({
     defaultExpanded: true,
-    deleteNoteValuesWithoutConfirm: false,
+    deleteNoteItemsWithoutConfirm: false,
     deleteNotesWithoutConfirm: false,
     progressBar: false,
     spaceId: "space-id",

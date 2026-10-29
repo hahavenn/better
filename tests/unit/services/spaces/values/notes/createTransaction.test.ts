@@ -8,7 +8,7 @@ import createTransaction from "~~/server/services/spaces/values/notes/__createTr
 
 const { notesRepositoryMock, prepareToCreateMock } = vi.hoisted(() => ({
   notesRepositoryMock: {
-    runCreateMultipleWithNotesValuesTransaction: vi.fn(),
+    runCreateMultipleWithNoteItemsTransaction: vi.fn(),
   },
   prepareToCreateMock: vi.fn(),
 }));
@@ -29,7 +29,7 @@ const VALUES = [
     id: null,
     name: "Note",
     updatedAt: null,
-    values: [],
+    items: [],
     spaceId: null,
   },
 ];
@@ -39,7 +39,7 @@ describe("notes space values create transaction adapter", () => {
     vi.clearAllMocks();
   });
 
-  it("prepares Notes values for the generated space and creates them in the transaction", async () => {
+  it("prepares Note items for the generated space and creates them in the transaction", async () => {
     const prepared = [
       {
         id: "note-id",
@@ -51,7 +51,7 @@ describe("notes space values create transaction adapter", () => {
       },
     };
     prepareToCreateMock.mockResolvedValue(prepared);
-    notesRepositoryMock.runCreateMultipleWithNotesValuesTransaction.mockResolvedValue(
+    notesRepositoryMock.runCreateMultipleWithNoteItemsTransaction.mockResolvedValue(
       repositoryResult,
     );
     const tx = {} as Transaction;
@@ -65,7 +65,7 @@ describe("notes space values create transaction adapter", () => {
       },
     ]);
     expect(
-      notesRepositoryMock.runCreateMultipleWithNotesValuesTransaction,
+      notesRepositoryMock.runCreateMultipleWithNoteItemsTransaction,
     ).toHaveBeenCalledWith(tx, prepared);
     expect(result).toBe(repositoryResult);
   });
@@ -76,7 +76,7 @@ describe("notes space values create transaction adapter", () => {
       message: "Fatal",
     });
     prepareToCreateMock.mockResolvedValue([]);
-    notesRepositoryMock.runCreateMultipleWithNotesValuesTransaction.mockResolvedValue(
+    notesRepositoryMock.runCreateMultipleWithNoteItemsTransaction.mockResolvedValue(
       {
         error,
       },

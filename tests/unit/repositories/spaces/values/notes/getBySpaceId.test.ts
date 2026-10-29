@@ -39,12 +39,12 @@ describe("notes repository getBySpaceId", () => {
       from: () => ({
         leftJoin: () => ({
           where: () => ({
-            // Values are ordered by createdAt (ascending)
+            // Items are ordered by createdAt (ascending)
             orderBy: () =>
               Promise.resolve([
                 {
                   notes: __createBaseNote(),
-                  notesValues: null,
+                  noteItems: null,
                 },
               ]),
           }),

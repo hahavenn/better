@@ -24,7 +24,7 @@ describe("SpacesValidator.toUpdate", () => {
       name: "Updated name",
       settings: {
         defaultExpanded: false,
-        deleteNoteValuesWithoutConfirm: true,
+        deleteNoteItemsWithoutConfirm: true,
         deleteNotesWithoutConfirm: false,
         progressBar: true,
       },

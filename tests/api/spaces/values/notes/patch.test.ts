@@ -12,7 +12,7 @@ import { MAX_NOTE_NAME_LENGTH } from "~~/shared/constants/spaces/values/notes/in
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(NOTES_ENDPOINTS.PATCH.name, () => {
@@ -190,20 +190,20 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
     });
 
-    it("should reset complete of note's values when canBeComplete is updated to false", async ({
+    it("should reset complete of note's items when canBeComplete is updated to false", async ({
       expect,
     }) => {
       const noteBefore = await createSpaceWithNote({
         canBeComplete: true,
-        values: [
+        items: [
           {
-            ...NotesValuesHelper.createBaseData(null, {
+            ...NoteItemsHelper.createBaseData(null, {
               complete: true,
             }),
             noteId: null,
           },
           {
-            ...NotesValuesHelper.createBaseData(null, {
+            ...NoteItemsHelper.createBaseData(null, {
               complete: false,
             }),
             noteId: null,
@@ -211,8 +211,8 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
         ],
       });
 
-      const valuesBefore = await NotesValuesHelper.getByNoteId(noteBefore.id);
-      expect(valuesBefore.length).toBe(2);
+      const itemsBefore = await NoteItemsHelper.getByNoteId(noteBefore.id);
+      expect(itemsBefore.length).toBe(2);
 
       const response = await NotesHelper.patch(
         noteBefore.spaceId,
@@ -228,12 +228,12 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
       expect(noteAfter.canBeComplete).toBe(false);
 
-      // All the note's values lose their complete state within the same
+      // All the note's items lose their complete state within the same
       // operation (their updatedAt is set to the note's new timestamp)
-      const valuesAfter = await NotesValuesHelper.getByNoteId(noteBefore.id);
-      for (const value of valuesAfter) {
-        expect(value.complete).toBe(false);
-        expect(value.updatedAt).toBe(noteAfter.updatedAt);
+      const itemsAfter = await NoteItemsHelper.getByNoteId(noteBefore.id);
+      for (const item of itemsAfter) {
+        expect(item.complete).toBe(false);
+        expect(item.updatedAt).toBe(noteAfter.updatedAt);
       }
     });
 
@@ -258,7 +258,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
     });
   });
 
-  describe("values", () => {
+  describe("items", () => {
     it("should fail with forbidden values property", async ({ expect }) => {
       const noteBefore = await createSpaceWithNote();
 
@@ -267,12 +267,12 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
         noteBefore.id,
         Cookie,
         {
-          values: [],
+          items: [],
         },
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe('Unrecognized key: "values"');
+      expect(response.statusText).toBe('Unrecognized key: "items"');
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 

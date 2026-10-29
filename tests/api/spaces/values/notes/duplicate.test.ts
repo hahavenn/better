@@ -6,7 +6,7 @@ import SharedNotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
 import ApiHelper from "~~/tests/helpers/api/index.js";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(NOTES_ENDPOINTS.DUPLICATE(":spaceId", ":noteId"), () => {
@@ -107,13 +107,13 @@ describe(NOTES_ENDPOINTS.DUPLICATE(":spaceId", ":noteId"), () => {
       expect,
     }) => {
       const { noteId, spaceId } = await createSpaceWithNote();
-      const noteValueId = await NotesValuesHelper.createOne(
+      const noteItemId = await NoteItemsHelper.createOne(
         spaceId,
         noteId,
         Cookie,
       );
       const original = await NotesHelper.getByIdFromDb(noteId);
-      const originalValue = await NotesValuesHelper.getByIdFromDb(noteValueId);
+      const originalItem = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
       const response = await NotesHelper.duplicate(spaceId, noteId, Cookie);
 
@@ -122,10 +122,10 @@ describe(NOTES_ENDPOINTS.DUPLICATE(":spaceId", ":noteId"), () => {
       expect(response.body?.updatedAt).toBe(response.body?.createdAt);
       expect(response.body?.createdAt).not.toBe(original.createdAt);
 
-      const duplicateValue = response.body?.values[0];
-      expect(duplicateValue?.createdAt)._toBeISODate();
-      expect(duplicateValue?.updatedAt).toBe(duplicateValue?.createdAt);
-      expect(duplicateValue?.createdAt).not.toBe(originalValue.createdAt);
+      const duplicateItem = response.body?.items[0];
+      expect(duplicateItem?.createdAt)._toBeISODate();
+      expect(duplicateItem?.updatedAt).toBe(duplicateItem?.createdAt);
+      expect(duplicateItem?.createdAt).not.toBe(originalItem.createdAt);
     });
 
     it("should cascade updatedAt to the parent space", async ({ expect }) => {
@@ -212,11 +212,11 @@ describe(NOTES_ENDPOINTS.DUPLICATE(":spaceId", ":noteId"), () => {
         canBeComplete: true,
         name: "Note to duplicate",
       });
-      await NotesValuesHelper.createOne(spaceId, noteId, Cookie, {
+      await NoteItemsHelper.createOne(spaceId, noteId, Cookie, {
         complete: true,
         value: "Value 1",
       });
-      await NotesValuesHelper.createOne(spaceId, noteId, Cookie, {
+      await NoteItemsHelper.createOne(spaceId, noteId, Cookie, {
         complete: false,
         value: "Value 2",
       });
@@ -233,16 +233,16 @@ describe(NOTES_ENDPOINTS.DUPLICATE(":spaceId", ":noteId"), () => {
       expect(response.body.canBeComplete).toBe(true);
       expect(response.body.name).toBe("Note to duplicate");
       expect(response.body.spaceId).toBe(spaceId);
-      expect(response.body.values.length).toBe(2);
+      expect(response.body.items.length).toBe(2);
 
-      const duplicateValue_1 = response.body.values[0];
-      const duplicateValue_2 = response.body.values[1];
-      expect(duplicateValue_1?.complete).toBe(true);
-      expect(duplicateValue_1?.value).toBe("Value 1");
-      expect(duplicateValue_1?.noteId).toBe(response.body.id);
-      expect(duplicateValue_2?.complete).toBe(false);
-      expect(duplicateValue_2?.value).toBe("Value 2");
-      expect(duplicateValue_2?.noteId).toBe(response.body.id);
+      const duplicateItem_1 = response.body.items[0];
+      const duplicateItem_2 = response.body.items[1];
+      expect(duplicateItem_1?.complete).toBe(true);
+      expect(duplicateItem_1?.value).toBe("Value 1");
+      expect(duplicateItem_1?.noteId).toBe(response.body.id);
+      expect(duplicateItem_2?.complete).toBe(false);
+      expect(duplicateItem_2?.value).toBe("Value 2");
+      expect(duplicateItem_2?.noteId).toBe(response.body.id);
 
       // The response body matches the stored duplicate
       const duplicateFromDb = await NotesHelper.getByIdFromDb(response.body.id);
@@ -251,23 +251,23 @@ describe(NOTES_ENDPOINTS.DUPLICATE(":spaceId", ":noteId"), () => {
       expect(duplicateFromDb.canBeComplete).toBe(response.body.canBeComplete);
       expect(duplicateFromDb.spaceId).toBe(response.body.spaceId);
 
-      const duplicateValuesFromDb = await NotesValuesHelper.getByNoteId(
+      const duplicateItemsFromDb = await NoteItemsHelper.getByNoteId(
         response.body.id,
       );
-      expect(duplicateValuesFromDb.length).toBe(2);
-      expect(duplicateValuesFromDb[0]?.value).toBe("Value 1");
-      expect(duplicateValuesFromDb[0]?.complete).toBe(true);
-      expect(duplicateValuesFromDb[1]?.value).toBe("Value 2");
-      expect(duplicateValuesFromDb[1]?.complete).toBe(false);
+      expect(duplicateItemsFromDb.length).toBe(2);
+      expect(duplicateItemsFromDb[0]?.value).toBe("Value 1");
+      expect(duplicateItemsFromDb[0]?.complete).toBe(true);
+      expect(duplicateItemsFromDb[1]?.value).toBe("Value 2");
+      expect(duplicateItemsFromDb[1]?.complete).toBe(false);
 
       // The original keeps its content and values
       const originalFromDb = await NotesHelper.getByIdFromDb(noteId);
       expect(originalFromDb.name).toBe("Note to duplicate");
       expect(originalFromDb.canBeComplete).toBe(true);
-      const originalValuesFromDb = await NotesValuesHelper.getByNoteId(noteId);
-      expect(originalValuesFromDb.length).toBe(2);
-      expect(originalValuesFromDb[0]?.value).toBe("Value 1");
-      expect(originalValuesFromDb[1]?.value).toBe("Value 2");
+      const originalItemsFromDb = await NoteItemsHelper.getByNoteId(noteId);
+      expect(originalItemsFromDb.length).toBe(2);
+      expect(originalItemsFromDb[0]?.value).toBe("Value 1");
+      expect(originalItemsFromDb[1]?.value).toBe("Value 2");
     });
 
     it("should fail with invalid space id", async ({ expect }) => {

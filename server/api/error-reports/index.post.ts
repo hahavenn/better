@@ -28,7 +28,7 @@ defineRouteMeta({
                 createdAt: "2026-10-06T12:34:56.789Z",
                 route: "/en",
                 settings:
-                  '{"defaultExpanded":true,"deleteNoteValuesWithoutConfirm":false,"deleteNotesWithoutConfirm":false,"progressBar":true}',
+                  '{"defaultExpanded":true,"deleteNoteItemsWithoutConfirm":false,"deleteNotesWithoutConfirm":false,"progressBar":true}',
                 target: "space.delete",
                 spaceType: "notes",
               },

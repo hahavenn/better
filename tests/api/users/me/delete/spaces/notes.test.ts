@@ -6,7 +6,7 @@ import ApiHelper from "~~/tests/helpers/api/index.js";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import SpacesNotesSettingsHelper from "~~/tests/helpers/spaces/settings/notes/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
-import NotesValuesHelper from "~~/tests/helpers/spaces/values/notes/values/notesValues/index.js";
+import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(`${USERS_ENDPOINTS.ME.DELETE} (notes spaces)`, () => {
@@ -27,7 +27,7 @@ describe(`${USERS_ENDPOINTS.ME.DELETE} (notes spaces)`, () => {
       },
       registered.Cookie,
     );
-    const noteValueId = await NotesValuesHelper.createOne(
+    const noteItemId = await NoteItemsHelper.createOne(
       spaceId,
       note.data.id,
       registered.Cookie,
@@ -48,7 +48,7 @@ describe(`${USERS_ENDPOINTS.ME.DELETE} (notes spaces)`, () => {
       },
       foreign.Cookie,
     );
-    const foreignNoteValueId = await NotesValuesHelper.createOne(
+    const foreignNoteItemId = await NoteItemsHelper.createOne(
       foreignSpaceId,
       foreignNote.data.id,
       foreign.Cookie,
@@ -70,8 +70,8 @@ describe(`${USERS_ENDPOINTS.ME.DELETE} (notes spaces)`, () => {
     await NotesHelper.ensureNotInDb({
       id: note.data.id,
     });
-    await NotesValuesHelper.ensureNotInDb({
-      id: noteValueId,
+    await NoteItemsHelper.ensureNotInDb({
+      id: noteItemId,
     });
     await expect(
       SpacesHelper.getByIdFromDb(foreignSpaceId),
@@ -83,7 +83,7 @@ describe(`${USERS_ENDPOINTS.ME.DELETE} (notes spaces)`, () => {
       NotesHelper.getByIdFromDb(foreignNote.data.id),
     ).resolves.toBeDefined();
     await expect(
-      NotesValuesHelper.getByIdFromDb(foreignNoteValueId),
+      NoteItemsHelper.getByIdFromDb(foreignNoteItemId),
     ).resolves.toBeDefined();
   });
 });

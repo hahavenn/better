@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { SpaceDataToCreate } from "~~/shared/types/spaces/core.js";
 
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
-import { NOTES_VALUES_TYPES } from "~~/shared/constants/spaces/values/notes/values/notesValues.js";
+import { NOTE_ITEMS_TYPES } from "~~/shared/constants/spaces/values/notes/items/noteItems.js";
 
 import SpacesHelper from "~~/shared/helpers/spaces/index.js";
 
@@ -20,7 +20,7 @@ const createSpaceToCreate = (name: string): SpaceDataToCreate => ({
   name,
   settings: {
     defaultExpanded: true,
-    deleteNoteValuesWithoutConfirm: false,
+    deleteNoteItemsWithoutConfirm: false,
     deleteNotesWithoutConfirm: false,
     progressBar: false,
   },
@@ -41,9 +41,9 @@ const createSpaceToCreate = (name: string): SpaceDataToCreate => ({
           createdAt: null,
           id: null,
           noteId: null,
-          type: NOTES_VALUES_TYPES.TEXT,
+          type: NOTE_ITEMS_TYPES.TEXT,
           updatedAt: null,
-          value: "Note value",
+          value: "Note item",
         },
       ],
       spaceId: null,

@@ -15,7 +15,7 @@ const __createBaseOriginal = (overrides: Partial<SpaceFull> = {}): SpaceFull =>
     name: "original name",
     settings: {
       defaultExpanded: false,
-      deleteNoteValuesWithoutConfirm: false,
+      deleteNoteItemsWithoutConfirm: false,
       deleteNotesWithoutConfirm: true,
       progressBar: true,
     },
@@ -32,15 +32,15 @@ const __createBaseOriginal = (overrides: Partial<SpaceFull> = {}): SpaceFull =>
         id: "note-2-id",
         name: "note 2",
         updatedAt: "2026-01-01T00:00:00.000Z",
-        values: [
+        items: [
           {
             complete: false,
             createdAt: "2026-01-01T00:00:00.000Z",
-            id: "note-2-value-id",
+            id: "note-2-item-id",
             noteId: "note-2-id",
             type: "text",
             updatedAt: "2026-01-01T00:00:00.000Z",
-            value: "note 2 value",
+            value: "note 2 item",
           },
         ],
         spaceId: "space-id",
@@ -52,7 +52,7 @@ const __createBaseOriginal = (overrides: Partial<SpaceFull> = {}): SpaceFull =>
         id: "note-1-id",
         name: "note 1",
         updatedAt: "2026-01-01T00:00:00.000Z",
-        values: [],
+        items: [],
         spaceId: "space-id",
       },
     ],
@@ -76,7 +76,7 @@ describe("spaces service duplicate notes adapter", () => {
           id: null,
           name: "note 1",
           updatedAt: null,
-          values: [],
+          items: [],
           spaceId: null,
         },
         {
@@ -86,7 +86,7 @@ describe("spaces service duplicate notes adapter", () => {
           id: null,
           name: "note 2",
           updatedAt: null,
-          values: [
+          items: [
             {
               complete: false,
               createdAt: null,
@@ -94,7 +94,7 @@ describe("spaces service duplicate notes adapter", () => {
               noteId: null,
               type: "text",
               updatedAt: null,
-              value: "note 2 value",
+              value: "note 2 item",
             },
           ],
           spaceId: null,
@@ -107,7 +107,7 @@ describe("spaces service duplicate notes adapter", () => {
     const original = __createBaseOriginal({
       settings: {
         defaultExpanded: true,
-        deleteNoteValuesWithoutConfirm: false,
+        deleteNoteItemsWithoutConfirm: false,
         deleteNotesWithoutConfirm: false,
         progressBar: false,
       },
@@ -117,7 +117,7 @@ describe("spaces service duplicate notes adapter", () => {
 
     expect(result.settings).toEqual({
       defaultExpanded: true,
-      deleteNoteValuesWithoutConfirm: false,
+      deleteNoteItemsWithoutConfirm: false,
       deleteNotesWithoutConfirm: false,
       progressBar: false,
     });
