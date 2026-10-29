@@ -252,7 +252,7 @@ describe("ActiveSpace", () => {
     );
 
     expect(documentationLink.attributes("href")).toBe(
-      "http://localhost:3000/docs/entities/spaces/notes/forUsers.html",
+      "/docs/entities/spaces/notes/forUsers.html",
     );
     expect(documentationLink.attributes("rel")).toBe("noopener noreferrer");
     expect(documentationLink.attributes("target")).toBe("_blank");

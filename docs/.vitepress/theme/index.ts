@@ -1,4 +1,11 @@
-// biome-ignore lint/style/noExportedImports: due to vitepress docs
+import type { Theme } from "vitepress";
 import DefaultTheme from "vitepress/theme";
 
-export default DefaultTheme;
+import AppNavLink from "./AppNavLink.vue";
+
+export default {
+  enhanceApp({ app }) {
+    app.component("AppNavLink", AppNavLink);
+  },
+  extends: DefaultTheme,
+} satisfies Theme;

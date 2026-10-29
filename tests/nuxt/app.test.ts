@@ -1,7 +1,6 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import LINKS from "~/constants/app/links.js";
 import PATHS from "~/constants/app/paths";
 
 import useActionLoggerStore from "~/stores/actionLogger/index.js";
@@ -221,9 +220,7 @@ describe("app", () => {
       '.dropdown_panel [data-action-log="documentation.open"]',
     );
 
-    expect(mobileDocumentationLink.attributes("href")).toBe(
-      LINKS.DOCUMENTATION,
-    );
+    expect(mobileDocumentationLink.attributes("href")).toBe("/docs/");
     expect(mobileDocumentationLink.attributes("rel")).toBe(
       "noopener noreferrer",
     );
@@ -241,9 +238,7 @@ describe("app", () => {
       '.desktop_controls [data-action-log="documentation.open"]',
     );
 
-    expect(desktopDocumentationLink.attributes("href")).toBe(
-      LINKS.DOCUMENTATION,
-    );
+    expect(desktopDocumentationLink.attributes("href")).toBe("/docs/");
     expect(desktopDocumentationLink.attributes("rel")).toBe(
       "noopener noreferrer",
     );

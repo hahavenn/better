@@ -5,9 +5,9 @@ const LINKS = {
   /**
    * Project documentation.
    *
-   * @description Documentation website served separately from the Nuxt application.
+   * @description Documentation website served under the Nuxt application origin.
    */
-  DOCUMENTATION: "http://localhost:3000/docs/",
+  DOCUMENTATION: "/docs/",
 } as const;
 
 export default LINKS;

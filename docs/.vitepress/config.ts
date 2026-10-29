@@ -1,5 +1,4 @@
 import { dirname, resolve } from "node:path";
-import process from "node:process";
 import { fileURLToPath } from "node:url";
 import type { DefaultTheme, UserConfig } from "vitepress";
 
@@ -16,10 +15,6 @@ const VITE_ALLOWED_DIRECTORIES = [
   resolve(PROJECT_ROOT, "node_modules"),
   resolve(PROJECT_ROOT, "tests/playwright/screenshots"),
 ];
-
-const APP_BASE_URL = (
-  process.env["BASE_URL"] ?? "http://localhost:3000"
-).replace(/\/$/u, "");
 
 const config: UserConfig<DefaultTheme.Config> = {
   base: "/docs/",
@@ -68,14 +63,18 @@ const config: UserConfig<DefaultTheme.Config> = {
 
     nav: [
       {
-        link: APP_BASE_URL,
-        target: "_self",
-        text: "Back to better",
+        component: "AppNavLink",
+        props: {
+          href: "/",
+          text: "Back to better",
+        },
       },
       {
-        link: `${APP_BASE_URL}/swagger`,
-        target: "_self",
-        text: "Endpoints OpenAPI",
+        component: "AppNavLink",
+        props: {
+          href: "/swagger",
+          text: "Endpoints OpenAPI",
+        },
       },
     ],
 
