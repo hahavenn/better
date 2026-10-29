@@ -1,8 +1,10 @@
 {
   "en": {
+    "defaults_notice": "You can keep the default settings and change them later if needed.",
     "title": "Settings"
   },
   "ru": {
+    "defaults_notice": "Можно оставить настройки по умолчанию и изменить их позже, если потребуется.",
     "title": "Настройки"
   }
 }

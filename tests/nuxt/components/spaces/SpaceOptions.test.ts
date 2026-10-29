@@ -5,6 +5,7 @@ import { DEFAULT_NOTES_SETTINGS } from "~~/shared/constants/spaces/settings/note
 
 import SpaceOptions from "~/components/spaces/SpaceOptions.vue";
 import SpaceNotesSettings from "~/components/spaces/settings/notes/index.vue";
+import UiAlert from "~/components/ui/Alert/UiAlert.vue";
 
 describe("SpaceOptions", () => {
   it("renders the settings component registered for the space type", async () => {
@@ -16,6 +17,22 @@ describe("SpaceOptions", () => {
     });
 
     expect(wrapper.findComponent(SpaceNotesSettings).exists()).toBe(true);
+  });
+
+  it("explains that the default settings can be changed later", async () => {
+    const wrapper = await mountSuspended(SpaceOptions, {
+      props: {
+        modelValue: null,
+        type: "notes",
+      },
+    });
+
+    const alert = wrapper.getComponent(UiAlert);
+
+    expect(alert.props("type")).toBe("info");
+    expect(alert.text()).toBe(
+      "You can keep the default settings and change them later if needed.",
+    );
   });
 
   it("initializes the type's default settings on mount", async () => {

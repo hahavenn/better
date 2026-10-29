@@ -2,6 +2,10 @@
   <div class="options">
     <h2>{{ t("title") }}</h2>
 
+    <UiAlert type="info">
+      {{ t("defaults_notice") }}
+    </UiAlert>
+
     <component
       :is="settingsComponent"
       v-if="settingsComponent"
@@ -27,6 +31,8 @@ import type { SpaceFull, SpaceType } from "~~/shared/types/spaces/core.ts";
 import SpacesHelper from "~~/shared/helpers/spaces/index.ts";
 
 import __spaceSettingsComponentMap from "./settings/_.ts";
+
+import UiAlert from "~/components/ui/Alert/UiAlert.vue";
 
 const { t } = useI18n({
   useScope: "local",
