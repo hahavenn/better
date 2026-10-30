@@ -59,7 +59,7 @@ The content root displays progress only when `settings.progressBar` is true. It 
 
 The controls component enables add-note mode, which mounts `NotePlaceholder.vue` at the top of the list and focuses its input. The placeholder rejects empty names, shows input loading during creation, and restores focus to the add control when cancelled or removed.
 
-`Note.vue` edits note fields and creates items. `NoteItem.vue` edits text and completion state. These changes are not treated as authoritative optimistic mutations: after success the full space is fetched again; on failure controls restore stored state or reopen editing so the user can retry without losing input.
+`Note.vue` edits note fields and creates items. After a successful item creation, its add form stays open, returns focus to the cleared input, waits for focus-driven viewport changes such as the mobile on-screen keyboard, and then minimally scrolls the form back into view; explicit smooth scrolling follows the effective reduced-motion preference. `NoteItem.vue` edits text and completion state. These changes are not treated as authoritative optimistic mutations: after success the full space is fetched again; on failure controls restore stored state or reopen editing so the user can retry without losing input.
 
 Note deletion uses `UiConfirmDialog` unless `settings.deleteNotesWithoutConfirm` is true. Note-item deletion, including deletion requested with Backspace from the editable field, uses it unless `settings.deleteNoteItemsWithoutConfirm` is true. Focus is restored to an appropriate surviving control after dynamic content is removed.
 

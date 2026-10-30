@@ -375,6 +375,7 @@ import useBreakpoints from "~/composables/useBreakpoints.ts";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useLoadingGradient from "~/composables/useLoadingGradient.ts";
 import useNotesFullSpace from "~/composables/useNotesFullSpace.js";
+import useReducedMotion from "~/composables/useReducedMotion.ts";
 import useToast from "~/composables/useToast.js";
 
 import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
@@ -399,6 +400,7 @@ const containerLoading = useContainerLoading();
 const creationStore = useSpaceCreationStore();
 const notesStore = useNotesStore();
 const noteItemsStore = useNoteItemsStore();
+const reducedMotion = useReducedMotion();
 const toast = useToast();
 const { spaces } = storeToRefs(useSpacesStore());
 const selectionStore = useSelectionStore();
@@ -535,23 +537,55 @@ watch(expansionRequest, (request) => {
  * blocked input) and blocks repeated submits until the creation is finished
  */
 const isAddingItem = shallowRef(false);
-watch(isEnterNewItemVisible, (v) => {
-  if (!v) {
+watch(isEnterNewItemVisible, async (isVisible) => {
+  if (!isVisible) {
     newItemValue.value = "";
     return;
   }
 
-  // The shown form grows the accordion's content — sync the height, so
-  // the input fits without an inner scrollbar, then bring the form to the
-  // center of the screen, so it appears right in front of the user
-  nextTick(() => {
-    recalculateAccordionHeight();
-    addItemFormRef.value?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-  });
+  await focusAndRevealAddItemInput();
 });
+
+/**
+ * Wait until the browser can apply layout changes after focus
+ *
+ * @description Vue's `nextTick` covers the DOM update, while the following
+ * animation frame lets the browser account for focus-driven viewport changes,
+ * including the mobile on-screen keyboard, before the final scroll.
+ */
+function __waitForBrowserLayout() {
+  return new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve());
+  });
+}
+
+/**
+ * Focus the add-item input and keep its form in the visible viewport
+ *
+ * @description Focus comes before the final scroll because mobile browsers
+ * may shrink the visual viewport when the on-screen keyboard opens. The form
+ * is checked after every asynchronous boundary so closing it cannot restore
+ * stale focus or trigger a late scroll.
+ */
+async function focusAndRevealAddItemInput() {
+  await nextTick();
+  if (!isEnterNewItemVisible.value) {
+    return;
+  }
+
+  recalculateAccordionHeight();
+  enterNewItemRef.value?.focus();
+
+  await __waitForBrowserLayout();
+  if (!isEnterNewItemVisible.value) {
+    return;
+  }
+
+  addItemFormRef.value?.scrollIntoView({
+    behavior: reducedMotion.value ? "auto" : "smooth",
+    block: "nearest",
+  });
+}
 
 /**
  * Hide the add-item form when focus leaves it
@@ -595,19 +629,6 @@ function addBtnClickHandler() {
 
   if (!isItemsExpanded.value) {
     isItemsExpanded.value = true;
-  }
-
-  if (isEnterNewItemVisible.value) {
-    setTimeout(() => {
-      recalculateAccordionHeight();
-      addItemFormRef.value?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-      enterNewItemRef.value?.focus({
-        preventScroll: true,
-      });
-    }, 50);
   }
 }
 function cancelAddInputHandler() {
@@ -681,19 +702,10 @@ async function addItemSubmitHandler() {
   newItemValue.value = "";
   await refreshInject?.();
 
-  // The items list grew after the refresh. The length watcher syncs the
-  // accordion height; bring the form back to the center of the screen, then
-  // return focus to it so the form stays open for the next item (focus moved
-  // to the submit button on click, which would otherwise trigger `focusout`
-  // and hide the form)
-  await nextTick();
-  addItemFormRef.value?.scrollIntoView({
-    behavior: "smooth",
-    block: "center",
-  });
-  enterNewItemRef.value?.focus({
-    preventScroll: true,
-  });
+  // The items list grew after the refresh. Return focus first, so a mobile
+  // keyboard can update the visual viewport, then reveal the form in its
+  // final position for the next item.
+  await focusAndRevealAddItemInput();
 }
 
 /**

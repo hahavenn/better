@@ -372,9 +372,13 @@ describe("Note", () => {
   it("creates a trimmed text item and refreshes", async () => {
     const { refresh, wrapper } = await mountNote();
     const addButton = wrapper.findAll("button").at(-1);
+    const inputElement = wrapper.get("input").element as HTMLInputElement;
+    const focusSpy = vi.spyOn(inputElement, "focus");
 
     await addButton?.trigger("click");
     const input = wrapper.findComponent(UiInput);
+    await vi.waitFor(() => expect(focusSpy).toHaveBeenCalled());
+    focusSpy.mockClear();
     input.vm.$emit("update:modelValue", "  New item  ");
     input.vm.$emit("enter");
     await flushPromises();
@@ -388,6 +392,28 @@ describe("Note", () => {
       }),
     ]);
     expect(refresh).toHaveBeenCalledOnce();
+    expect(focusSpy).toHaveBeenCalled();
+  });
+
+  it("focuses the add-item input before scrolling its form into view", async () => {
+    const { wrapper } = await mountNote();
+    const addButton = wrapper.findAll("button").at(-1);
+    const inputElement = wrapper.get("input").element as HTMLInputElement;
+    const formElement = wrapper.get("ul form").element as HTMLFormElement;
+    const focusSpy = vi.spyOn(inputElement, "focus");
+    const scrollSpy = vi.spyOn(formElement, "scrollIntoView");
+
+    await addButton?.trigger("click");
+    await vi.waitFor(() => expect(scrollSpy).toHaveBeenCalledOnce());
+
+    expect(focusSpy).toHaveBeenCalled();
+    expect(focusSpy.mock.invocationCallOrder[0]).toBeLessThan(
+      scrollSpy.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY,
+    );
+    expect(scrollSpy).toHaveBeenCalledWith({
+      behavior: expect.any(String),
+      block: "nearest",
+    });
   });
 
   it("shows the bordered create action and only other notes spaces in the copy view", async () => {
