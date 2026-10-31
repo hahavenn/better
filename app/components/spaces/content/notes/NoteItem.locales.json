@@ -18,7 +18,7 @@
       "copy_to": "Copy to…",
       "move_to": "Move to…",
       "create_space": "Create",
-      "delete_item": "Delete"
+      "delete_item": "Delete note item"
     },
 
     "delete_confirm_title": "Delete note item",
@@ -43,7 +43,7 @@
       "copy_to": "Копировать в…",
       "move_to": "Переместить в…",
       "create_space": "Создать",
-      "delete_item": "Удалить"
+      "delete_item": "Удалить пункт"
     },
 
     "delete_confirm_title": "Удалить пункт",

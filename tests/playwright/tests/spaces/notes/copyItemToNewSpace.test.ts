@@ -39,11 +39,11 @@ test("copies a note item while creating a space", async ({
   if (testInfo.project.name.startsWith("mobile")) {
     await sourceExpand.click();
   }
-  await source
-    .getByRole("button", {
-      name: "Note item actions",
-    })
-    .click();
+  const itemActions = source.getByRole("button", {
+    name: "Note item actions",
+  });
+  await itemActions.locator("xpath=ancestor::li[1]").hover();
+  await itemActions.click();
   await page
     .getByRole("button", {
       name: "Copy to…",

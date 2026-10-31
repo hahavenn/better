@@ -159,18 +159,37 @@ describe("NoteItem", () => {
     );
   });
 
-  it("deletes immediately when confirmation is disabled", async () => {
+  it("deletes immediately from the quick action when confirmation is disabled", async () => {
     mocks.fullSpace.value.settings.deleteNoteItemsWithoutConfirm = true;
     const { wrapper } = await mountItem();
 
-    wrapper.findComponent(UiEditableField).vm.$emit("delete");
+    await wrapper
+      .get('[data-action-log="noteItem.delete.request"]')
+      .trigger("click");
     await flushPromises();
 
     expect(mocks.remove).toHaveBeenCalledWith("space-id", "note-id", "item-id");
     expect(wrapper.emitted("removed")).toHaveLength(1);
   });
 
-  it("opens a confirmation dialog when required", async () => {
+  it("opens a confirmation dialog from the quick action when required", async () => {
+    const { wrapper } = await mountItem();
+
+    const deleteAction = wrapper.get(
+      '[data-action-log="noteItem.delete.request"]',
+    );
+    expect(deleteAction.attributes("aria-label")).toBe("Delete note item");
+
+    await deleteAction.trigger("click");
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.findComponent(UiConfirmDialog).props("modelValue")).toBe(
+      true,
+    );
+    expect(mocks.remove).not.toHaveBeenCalled();
+  });
+
+  it("keeps the editable-field deletion on the same confirmation flow", async () => {
     const { wrapper } = await mountItem();
 
     wrapper.findComponent(UiEditableField).vm.$emit("delete");
@@ -180,6 +199,42 @@ describe("NoteItem", () => {
       true,
     );
     expect(mocks.remove).not.toHaveBeenCalled();
+  });
+
+  it("shows loading and blocks repeated quick deletion requests", async () => {
+    mocks.fullSpace.value.settings.deleteNoteItemsWithoutConfirm = true;
+    const removeRequest = Promise.withResolvers<{
+      ok: true;
+    }>();
+    mocks.remove.mockReturnValueOnce(removeRequest.promise);
+    const { wrapper } = await mountItem();
+    const deleteAction = wrapper.get(
+      '[data-action-log="noteItem.delete.request"]',
+    );
+
+    await deleteAction.trigger("click");
+    await wrapper.vm.$nextTick();
+
+    expect(deleteAction.attributes("aria-busy")).toBe("true");
+    expect(deleteAction.attributes("disabled")).toBeDefined();
+
+    await deleteAction.trigger("click");
+    expect(mocks.remove).toHaveBeenCalledOnce();
+
+    removeRequest.resolve({
+      ok: true,
+    });
+    await flushPromises();
+  });
+
+  it("keeps deletion out of the item actions menu", async () => {
+    const { wrapper } = await mountItem();
+
+    await wrapper.get('[aria-label="Note item actions"]').trigger("click");
+
+    expect(
+      wrapper.findAll('[data-action-log="noteItem.delete.request"]'),
+    ).toHaveLength(1);
   });
 
   it("returns from target spaces to the item actions", async () => {

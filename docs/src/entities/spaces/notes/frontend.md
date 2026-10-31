@@ -61,7 +61,7 @@ After the full entity loads, a space without notes shows a card-shaped empty-sta
 
 `Note.vue` edits note fields and creates items. After a successful item creation, its add form stays open, returns focus to the cleared input, waits for focus-driven viewport changes such as the mobile on-screen keyboard, and then minimally scrolls the form back into view; explicit smooth scrolling follows the effective reduced-motion preference. `NoteItem.vue` edits text and completion state. These changes are not treated as authoritative optimistic mutations: after success the full space is fetched again; on failure controls restore stored state or reopen editing so the user can retry without losing input.
 
-Note deletion uses `UiConfirmDialog` unless `settings.deleteNotesWithoutConfirm` is true. Note-item deletion, including deletion requested with Backspace from the editable field, uses it unless `settings.deleteNoteItemsWithoutConfirm` is true. Focus is restored to an appropriate surviving control after dynamic content is removed.
+Note deletion uses `UiConfirmDialog` unless `settings.deleteNotesWithoutConfirm` is true. Every note item exposes a dedicated trash button before its actions dropdown; the dropdown no longer duplicates deletion. The trash and actions controls stay visible on devices without hover and reserve their layout width while hidden until row hover, keyboard focus, or an open dropdown on devices with hover. The trash button and deletion requested with Backspace from the editable field share the same flow: they use `UiConfirmDialog` unless `settings.deleteNoteItemsWithoutConfirm` is true. Focus is restored to an appropriate surviving control after dynamic content is removed.
 
 ## Copying and moving to another space
 

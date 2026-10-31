@@ -49,8 +49,9 @@ test("moves one of two note items to another note without list overflow", async 
   const movedItem = source.getByText("Moved item", {
     exact: true,
   });
-  await movedItem
-    .locator("xpath=ancestor::li[1]")
+  const movedItemRow = movedItem.locator("xpath=ancestor::li[1]");
+  await movedItemRow.hover();
+  await movedItemRow
     .getByRole("button", {
       name: "Note item actions",
     })

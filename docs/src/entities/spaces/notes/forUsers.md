@@ -17,6 +17,7 @@ The Notes space helps you organize related checklists, reference lists, and shor
 | Create a note | Select **Add note** in the space header. |
 | Add an item | Select the plus button at the bottom of a note or **Add item** in its actions menu. |
 | Edit an item | Select the item's text or use **Edit** in its actions menu. |
+| Delete an item | Select the item's trash button. |
 | Use a note as a checklist | Open the note's actions menu and enable **Checklist**. |
 | Show overall completion | Open **Space actions** and enable **Progress bar**. |
 | Reorder notes | On desktop, enable **Drag mode**, then drag a note handle or use <kbd>Alt</kbd> + arrow keys. |
@@ -44,7 +45,7 @@ Items use the same actions with a two-step destination picker. Choose a space fi
 
 Creating a target for a move happens in two safe steps. The application creates an empty space first and then moves the note. If the second step fails, the notification explains that the new space is empty and the original note remains in its source space; return there and retry the move to the space that was just created.
 
-Select an item's text to edit it. Its actions menu also supports editing, duplication, and deletion.
+Select an item's text to edit it. Its actions menu also supports editing, duplication, copying, and moving. Delete the item with the adjacent trash button: it is always visible on touch devices and appears with the actions button when you hover over or move keyboard focus into the item on devices with hover.
 
 ## Select and change several notes
 
@@ -140,7 +141,7 @@ The **Delete without confirmation** setting applies only to notes and their item
 
 ## Desktop, tablet, and mobile
 
-The core actions—creating, editing, completing, duplicating, and deleting notes and items—are available at every supported screen size. On narrow screens, space and note controls become compact icon buttons, and note cards use fewer columns.
+The core actions—creating, editing, completing, duplicating, and deleting notes and items—are available at every supported screen size. On touch devices, an item's trash and actions buttons stay visible; on devices with hover, they appear when the item is hovered or receives keyboard focus. On narrow screens, space and note controls become compact icon buttons, and note cards use fewer columns.
 
 Notes always start collapsed on mobile. **Collapse notes on open** and **Drag mode** are desktop-only controls, so note reordering is not available on tablet or mobile.
 

@@ -67,6 +67,12 @@ test("persists notes settings and keeps drag mode session-only", async ({
       name: "Delete notes without confirmation",
     })
     .click();
+  await openSpaceMenu();
+  await page
+    .getByRole("checkbox", {
+      name: "Delete note items without confirmation",
+    })
+    .click();
 
   if (testInfo.project.name.startsWith("desktop")) {
     await openSpaceMenu();
@@ -128,11 +134,40 @@ test("persists notes settings and keeps drag mode session-only", async ({
   await page.reload();
   await expect(page.getByRole("progressbar")).toHaveCount(0);
 
-  const note = page
-    .getByRole("heading", {
-      name: "Settings note",
+  const noteHeading = page.getByRole("heading", {
+    name: "Settings note",
+  });
+  await expect(noteHeading).toBeVisible();
+  const note = noteHeading.locator("xpath=ancestor::li[1]");
+  const expand = note.getByRole("button", {
+    name: "Expand note items",
+  });
+  if (await expand.isVisible()) {
+    await expand.click();
+  }
+  const item = note
+    .getByText("Settings item", {
+      exact: true,
     })
     .locator("xpath=ancestor::li[1]");
+  await item.hover();
+  await item
+    .getByRole("button", {
+      name: "Delete note item",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByRole("alertdialog", {
+      name: "Delete note item",
+    }),
+  ).toHaveCount(0);
+  await expect(
+    note.getByText("Settings item", {
+      exact: true,
+    }),
+  ).toHaveCount(0);
+
   await note
     .getByRole("button", {
       name: "Note actions",
@@ -140,6 +175,7 @@ test("persists notes settings and keeps drag mode session-only", async ({
     .click();
   await page
     .getByRole("button", {
+      exact: true,
       name: "Delete note",
     })
     .click();

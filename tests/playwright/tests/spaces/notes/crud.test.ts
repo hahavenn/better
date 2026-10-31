@@ -149,6 +149,7 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
       exact: true,
     })
     .locator("xpath=ancestor::li[1]");
+  await secondItem.hover();
   await secondItem
     .getByRole("button", {
       name: "Note item actions",
@@ -174,14 +175,10 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
       exact: true,
     })
     .locator("xpath=ancestor::li[1]");
+  await editedItem.hover();
   await editedItem
     .getByRole("button", {
-      name: "Note item actions",
-    })
-    .click();
-  await page
-    .getByRole("button", {
-      name: "Delete",
+      name: "Delete note item",
       exact: true,
     })
     .click();
@@ -207,6 +204,7 @@ test("creates, edits, completes, reloads, and deletes a note", async ({
     .click();
   await page
     .getByRole("button", {
+      exact: true,
       name: "Delete note",
     })
     .click();

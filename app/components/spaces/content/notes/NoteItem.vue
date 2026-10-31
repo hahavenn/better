@@ -1,8 +1,9 @@
 <template>
   <li
     :class="{
-    noComplete: !props.canBeComplete
-  }"
+      actionsOpen: isActionsOpen,
+      noComplete: !props.canBeComplete,
+    }"
   >
     <UiCheckbox
       data-action-log="noteItem.complete.toggle"
@@ -46,9 +47,23 @@
       </button>
     </UiEditableField>
 
+    <UiButton
+      class="delete_action"
+      data-action-log="noteItem.delete.request"
+      :aria-label="t('actions.delete_item')"
+      :icon="{ icon: 'delete', palette: 'neutral', scale: 0.8 }"
+      :is-loading="isDeleting"
+      :no-background="true"
+      :no-border="true"
+      :size="'--s-10'"
+      :square="true"
+      @click="requestDeleteNoteItem"
+    />
+
     <UiDropdown
       class="item_actions"
       ref="noteDropdownRef"
+      v-model:open="isActionsOpen"
       :align="'right'"
       :is-loading="isTransferPending"
       @open-change="onDropdownOpenChange"
@@ -117,18 +132,6 @@
           @click="openTransfer('move')"
         >
           <span>{{ t("actions.move_to") }}</span>
-        </UiButton>
-
-        <UiButton
-          data-action-log="noteItem.delete.request"
-          :content-align="'left'"
-          :icon="{ icon: 'delete', palette: 'red' }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="deleteNoteItemHandler"
-        >
-          <span>{{ t("actions.delete_item") }}</span>
         </UiButton>
       </template>
 
@@ -356,6 +359,7 @@ const borderColorFocus = computed(
 type TransferOperation = "copy" | "move";
 
 const dropdownView = shallowRef<"actions" | "notes" | "spaces">("actions");
+const isActionsOpen = shallowRef(false);
 const transferOperation = shallowRef<TransferOperation | null>(null);
 const targetNotes = shallowRef<NoteBaseWithItems[]>([]);
 const selectedSpaceId = shallowRef<SpaceBase["id"] | null>(null);
@@ -760,18 +764,6 @@ function requestDeleteNoteItem() {
   isDeleteDialogOpen.value = true;
 }
 
-/**
- * Delete the note item via the dropdown option
- *
- * @description
- * The dropdown is closed right away — otherwise it would remain open behind
- * the dialog after the latter is dismissed
- */
-function deleteNoteItemHandler() {
-  noteDropdownRef.value?.toggle();
-  requestDeleteNoteItem();
-}
-
 watch(
   () => props.noteItem.complete,
   (v, o) => {
@@ -835,6 +827,17 @@ li {
     }
   }
 
+  .delete_action {
+    flex-shrink: 0;
+
+    &:not(:disabled):hover,
+    &:not(:disabled):focus-visible {
+      :deep(.ui_icon svg) {
+        fill: var(--plt-red-icon-default) !important;
+      }
+    }
+  }
+
   .item_actions {
     flex-shrink: 0;
 
@@ -859,6 +862,25 @@ li {
 
       &.current {
         font-weight: 700;
+      }
+    }
+  }
+
+  @media (hover: hover) {
+    .delete_action,
+    .item_actions {
+      pointer-events: none;
+      opacity: 0;
+      transition: var(--transition__0);
+    }
+
+    &:hover,
+    &:focus-within,
+    &.actionsOpen {
+      .delete_action,
+      .item_actions {
+        pointer-events: auto;
+        opacity: 1;
       }
     }
   }
