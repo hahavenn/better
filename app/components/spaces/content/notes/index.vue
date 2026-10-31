@@ -17,6 +17,7 @@
         }),
       }"
       :completed="completedItemsCount"
+      :confetti="true"
       :total="completableItemsCount"
     />
 

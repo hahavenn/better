@@ -1,37 +1,51 @@
 <template>
-  <div
-    class="progressbar"
-    role="progressbar"
-    :aria-labelledby="props.aria?.labelledBy"
-    :aria-valuemax="100"
-    :aria-valuemin="0"
-    :aria-valuenow="(progressValue * 100).toFixed(2)"
-    :aria-valuetext="props.aria?.valueText"
-  >
+  <div class="progressbar_shell">
     <div
-      aria-hidden="true"
-      class="progress"
-      :style="{
-        width: `${progressValue * 100}%`,
-      }"
-    ></div>
-
-    <template v-if="total !== 0">
+      class="progressbar"
+      role="progressbar"
+      :aria-labelledby="props.aria?.labelledBy"
+      :aria-valuemax="100"
+      :aria-valuemin="0"
+      :aria-valuenow="(progressValue * 100).toFixed(2)"
+      :aria-valuetext="props.aria?.valueText"
+    >
       <div
         aria-hidden="true"
-        class="cell"
-        v-for="i in total - 1"
-        :key="i"
+        class="progress"
         :style="{
-          left: `calc(${(i / total) * 100}% - var(--s-3))`,
+          width: `${progressValue * 100}%`,
         }"
-      >
+      ></div>
+
+      <template v-if="normalizedTotal !== 0">
         <div
-          class="separator"
-          v-if="i !== total"
-        ></div>
-      </div>
-    </template>
+          aria-hidden="true"
+          class="cell"
+          v-for="i in normalizedTotal - 1"
+          :key="i"
+          :style="{
+            left: `calc(${(i / normalizedTotal) * 100}% - var(--s-3))`,
+          }"
+        >
+          <div class="separator"></div>
+        </div>
+      </template>
+    </div>
+
+    <div
+      aria-hidden="true"
+      class="confetti"
+      v-if="isConfettiVisible"
+      :key="confettiBurstId"
+    >
+      <i
+        class="confetti_particle"
+        v-for="particle in confettiParticles"
+        :key="particle.id"
+        :class="`confetti_particle-${particle.density}`"
+        :style="particle.style"
+      ></i>
+    </div>
   </div>
 </template>
 
@@ -39,23 +53,118 @@
   lang="ts"
   setup
 >
-import { computed } from "vue";
+import { computed, shallowRef, useTimeoutFn, watch } from "#imports";
 
-const props = defineProps<{
-  total: number;
-  completed: number;
-  aria?: {
-    labelledBy?: string;
-    valueText?: string;
-  };
-}>();
+import type { ProgressBarProps } from "./types.js";
+
+import useReducedMotion from "~/composables/useReducedMotion.ts";
+
+import createConfettiParticles from "./__createConfettiParticles.js";
+
+const CONFETTI_DURATION = 1400;
+
+const props = withDefaults(defineProps<ProgressBarProps>(), {
+  confetti: false,
+});
+
+const reducedMotion = useReducedMotion();
+
+const areValuesValid = computed(
+  () =>
+    Number.isInteger(props.total) &&
+    props.total >= 0 &&
+    Number.isInteger(props.completed) &&
+    props.completed >= 0 &&
+    props.completed <= props.total,
+);
+
+const normalizedTotal = computed(() =>
+  Number.isInteger(props.total) && props.total > 0 ? props.total : 0,
+);
+
+const normalizedCompleted = computed(() =>
+  Number.isFinite(props.completed)
+    ? Math.min(Math.max(props.completed, 0), normalizedTotal.value)
+    : 0,
+);
 
 const progressValue = computed(() =>
-  props.total === 0 ? 0 : props.completed / props.total,
+  normalizedTotal.value === 0
+    ? 0
+    : normalizedCompleted.value / normalizedTotal.value,
 );
+
+const isComplete = computed(
+  () =>
+    areValuesValid.value && props.total > 0 && props.completed === props.total,
+);
+
+const isConfettiVisible = shallowRef(false);
+const confettiBurstId = shallowRef(0);
+const confettiParticles = shallowRef<
+  ReturnType<typeof createConfettiParticles>
+>([]);
+
+const { start: startConfettiCleanup, stop: stopConfettiCleanup } = useTimeoutFn(
+  () => {
+    isConfettiVisible.value = false;
+    confettiParticles.value = [];
+  },
+  CONFETTI_DURATION,
+  {
+    immediate: false,
+  },
+);
+
+watch(
+  [
+    () => props.total,
+    () => props.completed,
+  ],
+  () => {
+    if (areValuesValid.value) {
+      return;
+    }
+
+    console.error(
+      "[ProgressBar] Invalid progress values. Expected finite non-negative integers with completed less than or equal to total.",
+      {
+        completed: props.completed,
+        total: props.total,
+      },
+    );
+  },
+  {
+    immediate: true,
+  },
+);
+
+watch(isComplete, (complete, wasComplete) => {
+  if (
+    !complete ||
+    wasComplete !== false ||
+    !props.confetti ||
+    reducedMotion.value
+  ) {
+    return;
+  }
+
+  stopConfettiCleanup();
+  confettiBurstId.value += 1;
+  confettiParticles.value = createConfettiParticles();
+  isConfettiVisible.value = true;
+  startConfettiCleanup();
+});
 </script>
 
 <style scoped>
+.progressbar_shell {
+  position: relative;
+  z-index: var(--z-sticky);
+  isolation: isolate;
+  width: 100%;
+}
+
 .progressbar {
   position: relative;
   width: 100%;
@@ -87,6 +196,84 @@ const progressValue = computed(() =>
       height: 100%;
       background-color: var(--plt-neutral-border-default);
     }
+  }
+}
+
+.confetti {
+  position: absolute;
+  z-index: var(--z-sticky);
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+
+  .confetti_particle {
+    position: absolute;
+    top: 50%;
+    left: var(--confetti-origin-x);
+    width: var(--confetti-size);
+    height: calc(var(--confetti-size) / 2);
+    background-color: var(--plt-amber-border-default);
+    border-radius: var(--s-1);
+    opacity: 0;
+    animation: confetti_burst 0.9s cubic-bezier(0.12, 0.72, 0.28, 1)
+      var(--confetti-delay) forwards;
+
+    &:nth-child(5n + 2) {
+      background-color: var(--plt-magenta-border-default);
+    }
+
+    &:nth-child(5n + 3) {
+      background-color: var(--plt-cyan-border-default);
+    }
+
+    &:nth-child(5n + 4) {
+      background-color: var(--plt-green-border-default);
+    }
+
+    &:nth-child(5n + 5) {
+      background-color: var(--plt-violet-border-default);
+    }
+
+    &:nth-child(3n) {
+      height: var(--confetti-size);
+      border-radius: 50%;
+    }
+  }
+
+  .confetti_particle-tablet {
+    display: none;
+  }
+
+  @media (width >= 48rem) {
+    .confetti_particle-tablet {
+      display: block;
+    }
+  }
+}
+
+@keyframes confetti_burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(-50% + var(--confetti-x)),
+        calc(-50% + var(--confetti-y))
+      )
+      scale(0.85) rotate(var(--confetti-rotate));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti_particle {
+    animation: none;
   }
 }
 </style>

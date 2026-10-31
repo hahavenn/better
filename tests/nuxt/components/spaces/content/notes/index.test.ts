@@ -272,6 +272,7 @@ describe("NotesContent", () => {
 
     expect(wrapper.findAllComponents(Note)).toHaveLength(1);
     expect(progress.props("completed")).toBe(1);
+    expect(progress.props("confetti")).toBe(true);
     expect(progress.props("total")).toBe(2);
   });
 

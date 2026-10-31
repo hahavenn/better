@@ -64,7 +64,7 @@ Copying and duplicating selected notes do not require confirmation because the o
 
 Enable **Checklist** in a note's actions menu when its items represent work that can be completed. Checklist items receive checkboxes and the note header shows the completed and total counts. Plain-list items use bullets instead and do not contribute to progress.
 
-The space-level **Progress bar** setting displays combined completion across all checklist notes. Plain-list notes are excluded. Turning a checklist note into a plain list resets its completed items, so confirm that the completion history is no longer needed before switching the behavior off.
+The space-level **Progress bar** setting displays combined completion across all checklist notes. Plain-list notes are excluded. Reaching full completion launches a brief confetti celebration around the progress bar; completing an already finished space on initial load does not replay it. The celebration is omitted when **Disable animations on the site** or operating-system reduced motion is enabled. Turning a checklist note into a plain list resets its completed items, so confirm that the completion history is no longer needed before switching the behavior off.
 
 ### Example
 
