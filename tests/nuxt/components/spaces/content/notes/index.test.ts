@@ -275,6 +275,31 @@ describe("NotesContent", () => {
     expect(progress.props("total")).toBe(2);
   });
 
+  it("opens the focused creation form from the loaded empty state", async () => {
+    mocks.fullSpace.value.values = [];
+    const wrapper = await mountSuspended(NotesContent, {
+      attachTo: document.body,
+    });
+    const emptyStateAction = wrapper.get(
+      '[data-action-log="note.create.open"]',
+    );
+
+    expect(emptyStateAction.text()).toContain("Nothing here yet");
+    expect(emptyStateAction.text()).toContain("Create your first note");
+    expect(wrapper.findComponent(NotePlaceholder).exists()).toBe(false);
+
+    await emptyStateAction.trigger("click");
+    await flushPromises();
+
+    const placeholder = wrapper.getComponent(NotePlaceholder);
+    expect(useNotesUiStore().isNoteAdding).toBe(true);
+    expect(wrapper.find('[data-action-log="note.create.open"]').exists()).toBe(
+      false,
+    );
+    expect(document.activeElement).toBe(placeholder.get("input").element);
+    wrapper.unmount();
+  });
+
   it("connects active note selection to the shared selection store", async () => {
     const selectionStore = useSelectionStore();
     const wrapper = await mountSuspended(NotesContent);

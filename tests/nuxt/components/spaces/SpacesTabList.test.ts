@@ -92,7 +92,7 @@ type Space = {
   userId: string;
 };
 
-function space(id: string, pinned: boolean, name = id): Space {
+function space(id: string, pinned: boolean, name: string | null = id): Space {
   return {
     id,
     name,
@@ -152,6 +152,7 @@ describe("SpacesTabList", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     if (previousActionLogger) {
       globalThis.betterActionLogger = previousActionLogger;
     } else {
@@ -253,6 +254,33 @@ describe("SpacesTabList", () => {
     expect(select.attributes("data-action-log")).toBeUndefined();
     expect(select.attributes("style")).toContain("max-width: 320px");
     expect(wrapper.find('[role="tablist"]').exists()).toBe(false);
+  });
+
+  it("uses the global untitled-space message without an i18n fallback warning", async () => {
+    const untitled = space("untitled", false, null);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    isMobile.value = true;
+    pinnedSpaces.value = [];
+    regularSpaces.value = [
+      untitled,
+    ];
+    spaces.value = [
+      untitled,
+    ];
+    activeSpace.value = untitled;
+
+    const wrapper = await mountSuspended(SpacesTabList, {
+      props: {
+        mobileMaxWidth: undefined,
+      },
+    });
+    const select = wrapper.getComponent(UiSelect);
+
+    expect(select.props("modelValue")).toMatchObject({
+      id: "untitled",
+      name: "Untitled",
+    });
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it("logs only a real mobile space selection", async () => {

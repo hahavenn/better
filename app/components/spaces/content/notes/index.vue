@@ -24,11 +24,30 @@
     <ul
       ref="notesListRef"
       :aria-labelledby="notesHeadingId"
+      :class="{ empty: isNotesEmpty }"
       @dragover="onListDragover"
       @drop="onListDrop"
     >
+      <li
+        class="empty_note_item"
+        v-if="isNotesEmpty && !isNoteAdding"
+      >
+        <UiButton
+          class="empty_note_button"
+          data-action-log="note.create.open"
+          :icon="{ icon: 'add', scale: 1.5 }"
+          @click="openAddNote"
+        >
+          <span class="empty_note_text">
+            <strong>{{ t("empty.title") }}</strong>
+            <span>{{ t("empty.action") }}</span>
+          </span>
+        </UiButton>
+      </li>
+
       <NotePlaceholder
         v-if="isNoteAdding"
+        :class="{ empty_note_item: isNotesEmpty }"
         :is-loading="isCreating"
         @create="createNote"
       />
@@ -294,6 +313,13 @@ const notesHeadingId = computed(() => `notes_${activeSpace.value?.id}`);
 
 function focusAddNoteControl() {
   nextTick(() => document.getElementById(ADD_NOTE_CONTROL_ID)?.focus());
+}
+
+/**
+ * Open the existing add-note form from the empty-state card.
+ */
+function openAddNote() {
+  isNoteAdding.value = true;
 }
 
 /**
@@ -835,6 +861,17 @@ const notesDragAndDrop = useNotesDragAndDrop({
 });
 const { displayNotes, onListDragover, onListDrop } = notesDragAndDrop;
 
+/**
+ * Whether the loaded active space has no notes to render.
+ *
+ * @description
+ * Waiting for the full entity prevents a false empty state while the initial
+ * request is still in flight.
+ */
+const isNotesEmpty = computed(
+  () => notesFullSpace.value !== null && displayNotes.value.length === 0,
+);
+
 provide(notesDragAndDropKey, notesDragAndDrop);
 
 const completableItemsCount = computed(() =>
@@ -950,8 +987,11 @@ async function createNote(name: string) {
 <style scoped>
 .notes {
   display: flex;
+  flex-grow: 1;
   flex-direction: column;
   gap: var(--s-8);
+
+  min-height: 0;
 
   ul {
     display: grid;
@@ -972,6 +1012,44 @@ async function createNote(name: string) {
     @media (width >= 80rem) {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
+
+    &.empty {
+      grid-template-columns: minmax(0, 1fr);
+
+      @media (width >= 48rem) {
+        flex-grow: 1;
+        grid-template-columns: minmax(0, var(--s-18));
+        align-content: center;
+        justify-content: center;
+      }
+    }
+
+    .empty_note_item {
+      width: 100%;
+    }
+  }
+
+  .empty_note_button {
+    height: auto;
+    min-height: var(--s-21);
+    padding: var(--s-10);
+
+    border-style: dashed;
+    border-radius: var(--s-7);
+    white-space: normal;
+
+    & :deep(.content) {
+      flex-direction: column;
+      gap: var(--s-6);
+    }
+  }
+
+  .empty_note_text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+
+    text-align: center;
   }
 }
 </style>

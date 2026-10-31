@@ -1,5 +1,9 @@
 {
   "en": {
+    "empty": {
+      "action": "Create your first note",
+      "title": "Nothing here yet"
+    },
     "list_title": "Notes",
     "progress": "{completed} of {total} items completed",
     "selection": {
@@ -25,6 +29,10 @@
     }
   },
   "ru": {
+    "empty": {
+      "action": "Создать первую заметку",
+      "title": "Здесь пока пусто"
+    },
     "list_title": "Заметки",
     "progress": "Выполнено пунктов: {completed} из {total}",
     "selection": {

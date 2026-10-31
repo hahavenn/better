@@ -71,7 +71,16 @@ test("shows the empty state and creates a persistent notes space", async ({
   await expect(
     page.getByText("You currently have no active spaces"),
   ).toHaveCount(0);
+  const emptyNoteAction = page.getByRole("button", {
+    name: "Nothing here yet Create your first note",
+  });
+  await expect(emptyNoteAction).toBeVisible();
   await capture(page, "created-empty-space.png");
+
+  await emptyNoteAction.click();
+  const noteNameInput = page.getByLabel("New note name");
+  await expect(noteNameInput).toBeVisible();
+  await expect(noteNameInput).toBeFocused();
 
   await page.reload();
   await expect(

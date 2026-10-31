@@ -702,8 +702,11 @@ async function onDeleteConfirm() {
 <style scoped>
 .space {
   display: flex;
+  flex-grow: 1;
   flex-direction: column;
   gap: var(--s-6);
+
+  min-height: 0;
 
   header {
     display: flex;

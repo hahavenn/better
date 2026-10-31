@@ -160,6 +160,9 @@ const { isMobile } = useBreakpoints();
 const { t } = useI18n({
   useScope: "local",
 });
+const { t: tGlobal } = useI18n({
+  useScope: "global",
+});
 
 const { pinnedSpaces, regularSpaces } = useSpacesOrder();
 
@@ -361,7 +364,7 @@ const spacesOptions = computed<UiSelectOption[]>(() =>
   orderedSpaces.value.map((w) => ({
     id: w.id,
     icon: w.baseSettings.pinned ? "keep" : undefined,
-    name: w.name ?? t("spaces.untitled"),
+    name: w.name ?? tGlobal("spaces.untitled"),
   })),
 );
 watch(
@@ -379,7 +382,7 @@ watch(
     activeSpaceModel.value = {
       id: a.id,
       icon: a.baseSettings.pinned ? "keep" : undefined,
-      name: a.name ?? t("spaces.untitled"),
+      name: a.name ?? tGlobal("spaces.untitled"),
     };
   },
   {
