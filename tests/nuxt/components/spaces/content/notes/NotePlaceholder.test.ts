@@ -37,6 +37,36 @@ describe("NotePlaceholder", () => {
     expect(wrapper.emitted("create")).toBeUndefined();
   });
 
+  it("keeps add mode when an internal pointer action has no related focus target", async () => {
+    const wrapper = await mountSuspended(NotePlaceholder);
+    const input = wrapper.get("input");
+    const createButton = wrapper.get("button");
+
+    await input.setValue("Shopping");
+
+    createButton.element.dispatchEvent(
+      new Event("pointerdown", {
+        bubbles: true,
+      }),
+    );
+    input.element.dispatchEvent(
+      new FocusEvent("focusout", {
+        bubbles: true,
+        relatedTarget: null,
+      }),
+    );
+
+    expect(useNotesUiStore().isNoteAdding).toBe(true);
+
+    await createButton.trigger("click");
+
+    expect(wrapper.emitted("create")).toEqual([
+      [
+        "Shopping",
+      ],
+    ]);
+  });
+
   it("leaves add mode when focus moves outside the form", async () => {
     const wrapper = await mountSuspended(NotePlaceholder);
 

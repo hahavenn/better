@@ -3,6 +3,7 @@
     <form
       ref="formRef"
       @focusout="formFocusoutHandler"
+      @pointerdown.capture="formPointerdownHandler"
       @submit.prevent="submitHandler"
     >
       <UiInput
@@ -84,6 +85,7 @@ const { isNoteAdding } = storeToRefs(useNotesUiStore());
 const formRef = useTemplateRef("formRef");
 const inputRef = useTemplateRef("inputRef");
 const nameValue = shallowRef("");
+let isPointerInteractionInside = false;
 
 // The placeholder is mounted only when shown (v-if), so mounting is the
 // show moment — focus the input right away
@@ -123,6 +125,21 @@ function hide(restoreFocus = false) {
 }
 
 /**
+ * Mark a pointer interaction that started inside the form
+ *
+ * @description Safari may blur the input without focusing a clicked button,
+ * so the resulting `focusout` has no `relatedTarget`. Keep the marker through
+ * that synchronous focus transition, then clear it before later interactions.
+ */
+function formPointerdownHandler() {
+  isPointerInteractionInside = true;
+
+  requestAnimationFrame(() => {
+    isPointerInteractionInside = false;
+  });
+}
+
+/**
  * Hide the placeholder when focus leaves its form
  *
  * @description
@@ -133,7 +150,7 @@ function hide(restoreFocus = false) {
 function formFocusoutHandler(event: FocusEvent) {
   // While loading the input is `inert`, which blurs it programmatically —
   // the user has not left the form, so it must stay open
-  if (props.isLoading) {
+  if (props.isLoading || isPointerInteractionInside) {
     return;
   }
 
