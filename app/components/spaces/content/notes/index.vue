@@ -25,7 +25,10 @@
     <ul
       ref="notesListRef"
       :aria-labelledby="notesHeadingId"
-      :class="{ empty: isNotesEmpty }"
+      :class="{
+        empty: isNotesEmpty,
+        masonry: isMasonryActive,
+      }"
       @dragover="onListDragover"
       @drop="onListDrop"
     >
@@ -292,6 +295,7 @@ import useActiveSpace from "~/composables/useActiveSpace.js";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useNotesDragAndDrop from "~/composables/useNotesDragAndDrop.js";
 import useNotesFullSpace from "~/composables/useNotesFullSpace.js";
+import useNotesMasonry from "~/composables/useNotesMasonry.ts";
 import useSelection from "~/composables/useSelection.ts";
 import useToast from "~/composables/useToast.js";
 
@@ -935,6 +939,9 @@ const canDisableSelectedChecklist = computed(
  * preview order (`displayNotes`), persisted as `afterId` links on drop
  */
 const notesListRef = useTemplateRef<HTMLElement>("notesListRef");
+const { isActive: isMasonryActive } = useNotesMasonry({
+  listRef: notesListRef,
+});
 const notesDragAndDrop = useNotesDragAndDrop({
   notes: sortedNotes,
   notesListRef,
@@ -1075,26 +1082,37 @@ async function createNote(name: string | null) {
   min-height: 0;
 
   ul {
+    --notes-column-count: 1;
+    --notes-gap: var(--s-5);
+
     display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--notes-column-count), minmax(0, 1fr));
     grid-auto-flow: row dense;
-    gap: var(--s-5);
+    gap: var(--notes-gap);
     width: 100%;
 
+    &.masonry {
+      grid-auto-rows: var(--s-1);
+      row-gap: var(--s-0);
+      align-items: start;
+    }
+
     @media (width >= 32rem) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      --notes-column-count: 2;
     }
     @media (width >= 48rem) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      --notes-column-count: 3;
     }
     @media (width >= 60rem) {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      --notes-column-count: 4;
     }
     @media (width >= 80rem) {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      --notes-column-count: 5;
     }
 
     &.empty {
+      --notes-column-count: 1;
+
       grid-template-columns: minmax(0, 1fr);
 
       @media (width >= 48rem) {

@@ -429,10 +429,10 @@ export default function (options: UseNotesDragAndDropOptions) {
    * Column count of the rendered notes grid
    *
    * @description
-   * Read from the actual `grid-template-columns` of the list element, so
-   * the count always matches the CSS media queries (no duplicated
-   * breakpoint knowledge in JS). Falls back to a single column when the
-   * element is not rendered yet
+   * Read from the list's `--notes-column-count` CSS source of truth, so the
+   * count always matches the media queries without treating masonry's
+   * temporary implicit tracks as real columns. Falls back to a single column
+   * when the element is not rendered or the custom property is unavailable
    *
    * @return Number of grid columns (at least 1)
    */
@@ -442,9 +442,11 @@ export default function (options: UseNotesDragAndDropOptions) {
       return 1;
     }
 
-    const template = globalThis.getComputedStyle(listEl).gridTemplateColumns;
-    const columns = template.split(" ").filter((track) => track.length > 0);
-    return Math.max(columns.length, 1);
+    const value = globalThis
+      .getComputedStyle(listEl)
+      .getPropertyValue("--notes-column-count");
+    const count = Number.parseInt(value, 10);
+    return Number.isInteger(count) && count > 0 ? count : 1;
   }
 
   /**
@@ -452,9 +454,11 @@ export default function (options: UseNotesDragAndDropOptions) {
    * and persist the new order
    *
    * @description
-   * The display order is linear (row-major: left to right, top to bottom),
-   * so left/right move by one position and up/down by one grid row (the
-   * actual column count). A move beyond the list boundaries is a no-op
+   * The display order is linear: items fill each logical row from left to
+   * right, while masonry lets the rendered columns stack independently.
+   * Left/right therefore move by one position and up/down by one logical
+   * row (the actual column count). A move beyond the list boundaries is a
+   * no-op
    *
    * @param noteId - Id of the note to move
    * @param direction - Direction of the move (`ArrowLeft` / `ArrowRight` /

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, shallowRef, watch } from "vue";
 
 import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
@@ -61,6 +61,10 @@ describe("useNotesDragAndDrop", () => {
     containerLoading.track.mockClear();
     getUpdatesMock.mockReset();
     notesStore.update.mockReset();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("moves a note by keyboard, persists updates and refreshes", async () => {
@@ -155,5 +159,31 @@ describe("useNotesDragAndDrop", () => {
     expect(getUpdatesMock).not.toHaveBeenCalled();
     expect(notesStore.update).not.toHaveBeenCalled();
     expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("moves down by the responsive CSS column count", async () => {
+    const notes = shallowRef([
+      note("a"),
+      note("b"),
+      note("c"),
+    ]);
+    getUpdatesMock.mockReturnValue([]);
+    vi.stubGlobal("getComputedStyle", () => ({
+      getPropertyValue: (property: string) =>
+        property === "--notes-column-count" ? "2" : "",
+    }));
+    const drag = useNotesDragAndDrop({
+      notes: computed(() => notes.value),
+      notesListRef: shallowRef({} as HTMLElement),
+      refresh: vi.fn(async () => undefined),
+    });
+
+    await drag.moveNote("a", "down");
+
+    expect(getUpdatesMock).toHaveBeenCalledWith([
+      note("b"),
+      note("c"),
+      note("a"),
+    ]);
   });
 });

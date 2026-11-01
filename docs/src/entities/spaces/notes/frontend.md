@@ -101,7 +101,9 @@ Selected-item copy and move reuse the same destination model but send the captur
 
 The content root derives display order with `NotesHelper.sortByAfterId`. After fetching, it calculates and silently applies any updates needed to turn divergent `afterId` links into the displayed linear chain.
 
-`useNotesDragAndDrop()` manages pointer preview and keyboard movement. Reorder controls appear when drag mode is enabled. Dropping persists the resulting predecessor links, then refreshes the full space to confirm server state.
+`useNotesMasonry()` keeps that linear DOM order while assigning cards to the rendered responsive columns from left to right. It measures each card and gives it a CSS Grid row span, so later cards in the same logical column sit directly below it instead of inheriting empty space from a taller card in a neighboring column. Resize and child-list observers recalculate the layout when a card expands, the viewport crosses a column breakpoint, or notes are created, removed, or reordered. The ordinary row grid remains the progressive fallback when the required browser observers are unavailable.
+
+`useNotesDragAndDrop()` manages pointer preview and keyboard movement. Reorder controls appear when drag mode is enabled. Left and right move by one linear position; up and down move by one logical row, using the rendered column count even though masonry columns can have different accumulated heights. Dropping persists the resulting predecessor links, then refreshes the full space to confirm server state.
 
 New notes are created as list heads. The previous first note is relinked immediately so the newly created note stays visually first before the later normalization pass.
 
