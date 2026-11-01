@@ -36,17 +36,12 @@
         class="empty_note_item"
         v-if="isNotesEmpty && !isNoteAdding"
       >
-        <UiButton
-          class="empty_note_button"
+        <EmptyStateAction
           data-action-log="note.create.open"
-          :icon="{ icon: 'add', scale: 1.5 }"
-          @click="openAddNote"
-        >
-          <span class="empty_note_text">
-            <strong>{{ t("empty.title") }}</strong>
-            <span>{{ t("empty.action") }}</span>
-          </span>
-        </UiButton>
+          :action="t('empty.action')"
+          :title="t('empty.title')"
+          @activate="openAddNote"
+        />
       </li>
 
       <NotePlaceholder
@@ -301,6 +296,7 @@ import useToast from "~/composables/useToast.js";
 
 import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
 
+import EmptyStateAction from "~/components/shared/EmptyStateAction/EmptyStateAction.vue";
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
 import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
@@ -1126,29 +1122,6 @@ async function createNote(name: string | null) {
     .empty_note_item {
       width: 100%;
     }
-  }
-
-  .empty_note_button {
-    height: auto;
-    min-height: var(--s-21);
-    padding: var(--s-10);
-
-    border-style: dashed;
-    border-radius: var(--s-7);
-    white-space: normal;
-
-    & :deep(.content) {
-      flex-direction: column;
-      gap: var(--s-6);
-    }
-  }
-
-  .empty_note_text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-
-    text-align: center;
   }
 }
 </style>

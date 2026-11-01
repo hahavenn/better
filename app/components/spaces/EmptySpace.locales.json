@@ -1,10 +1,16 @@
 {
   "en": {
-    "create_info": "You currently have no active spaces. You can create a new one",
+    "empty": {
+      "action": "Create your first space",
+      "title": "You currently have no active spaces"
+    },
     "title": "Spaces"
   },
   "ru": {
-    "create_info": "У вас сейчас нет активных пространств. Вы можете создать новое",
+    "empty": {
+      "action": "Создать первое пространство",
+      "title": "У вас сейчас нет активных пространств"
+    },
     "title": "Пространства"
   }
 }

@@ -34,13 +34,13 @@ useSpacesStore ───── space list + one full space
 | `SpaceBaseOptions.vue` | Edits the shared `baseSettings` model, currently `pinned`. |
 | `SpaceOptions.vue` | Selects the type settings component and initializes the model from the type's shared defaults. |
 | `SpacesActions.vue` | Exposes collection-level actions, currently a link to space creation. |
-| `EmptySpace.vue` | Displays the empty state and links to space creation when no space exists. |
+| `EmptySpace.vue` | Displays the shared card-shaped empty-state action and links to space creation when no space exists. |
 
 Common components live in [`app/components/spaces/`](https://github.com/hahavenn/better/tree/main/app/components/spaces).
 
 ## Space creation route
 
-Space creation lives on the localized `/create` page rather than in a temporary mode of the home page. Both the collection action and the empty state link to this route. The route middleware requires an authenticated session and carries the attempted create route through authorization as `backUrl`.
+Space creation lives on the localized `/create` page rather than in a temporary mode of the home page. Both the collection action and the empty state link to this route. When no active space exists, `EmptySpace.vue` renders the shared `EmptyStateAction` as a prominent dashed card with an add icon, a primary empty-state message and a creation prompt; it retains native link semantics and the stable `space.create.open` action target. The route middleware requires an authenticated session and carries the attempted create route through authorization as `backUrl`.
 
 The page owns navigation: its Back link returns to the localized home page, while a successful `created` event also navigates home. It does not move focus when mounted. `CreateSpace.vue` continues to own field state, validation, the create request, list refresh, error recovery, and activation of the created space. A failed request therefore leaves the route and entered values unchanged.
 

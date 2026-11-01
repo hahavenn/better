@@ -20,7 +20,7 @@ test("shows the empty state and creates a persistent notes space", async ({
 
   await page
     .getByRole("link", {
-      name: "Create",
+      name: "You currently have no active spaces Create your first space",
     })
     .click();
   await expect(page).toHaveURL(CREATE_ROUTE_REGEX);
@@ -37,7 +37,7 @@ test("shows the empty state and creates a persistent notes space", async ({
   await expect(page).toHaveURL(HOME_ROUTE_REGEX);
   await page
     .getByRole("link", {
-      name: "Create",
+      name: "You currently have no active spaces Create your first space",
     })
     .click();
   await expect(page).toHaveURL(CREATE_ROUTE_REGEX);
