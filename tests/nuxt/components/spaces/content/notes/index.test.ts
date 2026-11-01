@@ -10,6 +10,7 @@ import useSpaceCreationStore from "~/stores/spaces/creation.js";
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.js";
 
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
+import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import NotesContent from "~/components/spaces/content/notes/index.vue";
 import Note from "~/components/spaces/content/notes/Note.vue";
 import NotePlaceholder from "~/components/spaces/content/notes/NotePlaceholder.vue";
@@ -805,19 +806,14 @@ describe("NotesContent", () => {
     const selectionStore = useSelectionStore();
     selectionStore.activate();
     selectionStore.select("first-note");
-    await mountSuspended(NotesContent);
-
-    document.body
-      .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
-      )
-      ?.click();
-    await flushPromises();
-    document.body
-      .querySelector<HTMLButtonElement>(
-        '[data-action-log="note.selection.delete.request"]',
-      )
-      ?.click();
+    const wrapper = await mountSuspended(NotesContent);
+    const deleteAction = wrapper
+      .getComponent(SelectionActions)
+      .props("deleteAction");
+    if (typeof deleteAction !== "function") {
+      throw new Error("Note selection must expose its Delete action");
+    }
+    deleteAction();
     await flushPromises();
 
     expect(document.body.textContent).toContain("Delete selected notes (1)?");

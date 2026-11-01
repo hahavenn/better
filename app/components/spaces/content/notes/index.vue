@@ -69,9 +69,11 @@
     </ul>
 
     <SelectionActions
+      delete-action-log="note.selection.delete.request"
       reset-action-log="note.selection.reset"
       v-if="isSelectionActive"
       v-model:open="isSelectionActionsOpen"
+      :delete-action="requestSelectedDeletion"
       :is-loading="isSelectionMutationPending"
       :selected-count="selectedIds.length"
       @reset="selectionStore.reset"

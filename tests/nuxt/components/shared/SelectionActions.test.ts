@@ -1,18 +1,29 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
+
+import { SelectionActionsDeleteActionRegistrationKey } from "~/components/shared/SelectionActions/provideInject.js";
 
 import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 
+const previousActionLogger = globalThis.betterActionLogger;
+
 afterEach(() => {
   document.body.innerHTML = "";
+  if (previousActionLogger) {
+    globalThis.betterActionLogger = previousActionLogger;
+  } else {
+    Reflect.deleteProperty(globalThis, "betterActionLogger");
+  }
 });
 
 const LOADING_GRADIENT_CLASS_REGEX = /^loading_gradient-\d+$/;
 
 function mountSelectionActions(
   props: {
+    deleteAction?: () => void;
+    deleteActionLog?: string;
     isLoading?: boolean;
     open?: boolean;
     resetActionLog?: string;
@@ -50,6 +61,82 @@ function getTriggerButtons() {
 }
 
 describe("SelectionActions", () => {
+  it("registers Delete ownership and delegates to the optional feature action", async () => {
+    const deleteAction = vi.fn();
+    const loggerAdd = vi.fn();
+    globalThis.betterActionLogger = {
+      add: loggerAdd,
+      disable: vi.fn(),
+      enable: vi.fn(),
+      getActions: () => [],
+      isEnabled: () => true,
+    };
+    const unregister = vi.fn();
+    let registeredDeleteAction: (() => void) | undefined;
+    const registerDeleteAction = vi.fn((action: () => void) => {
+      registeredDeleteAction = action;
+      return unregister;
+    });
+    const wrapper = await mountSuspended(SelectionActions, {
+      global: {
+        provide: {
+          [SelectionActionsDeleteActionRegistrationKey as symbol]:
+            registerDeleteAction,
+        },
+      },
+      props: {
+        deleteAction,
+        deleteActionLog: "entity.selection.delete.request",
+        resetActionLog: "entity.selection.reset",
+        selectedCount: 1,
+      },
+    });
+
+    expect(registerDeleteAction).toHaveBeenCalledOnce();
+    registeredDeleteAction?.();
+    expect(deleteAction).toHaveBeenCalledOnce();
+    expect(loggerAdd).toHaveBeenCalledWith("entity.selection.delete.request");
+
+    await wrapper.setProps({
+      isLoading: true,
+    });
+    registeredDeleteAction?.();
+    await wrapper.setProps({
+      isLoading: false,
+      selectedCount: 0,
+    });
+    registeredDeleteAction?.();
+    expect(deleteAction).toHaveBeenCalledOnce();
+    expect(loggerAdd).toHaveBeenCalledOnce();
+
+    wrapper.unmount();
+    expect(unregister).toHaveBeenCalledOnce();
+  });
+
+  it("registers Delete ownership as a no-op without a delete action", async () => {
+    let registeredDeleteAction: (() => void) | undefined;
+    const registerDeleteAction = vi.fn((action: () => void) => {
+      registeredDeleteAction = action;
+      return vi.fn();
+    });
+    const wrapper = await mountSuspended(SelectionActions, {
+      global: {
+        provide: {
+          [SelectionActionsDeleteActionRegistrationKey as symbol]:
+            registerDeleteAction,
+        },
+      },
+      props: {
+        resetActionLog: "entity.selection.reset",
+        selectedCount: 1,
+      },
+    });
+
+    expect(registerDeleteAction).toHaveBeenCalledOnce();
+    expect(() => registeredDeleteAction?.()).not.toThrow();
+    wrapper.unmount();
+  });
+
   it("renders a static summary without opening an empty dropdown", async () => {
     const wrapper = await mountSuspended(SelectionActions, {
       attachTo: document.body,

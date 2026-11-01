@@ -22,6 +22,8 @@ Pass actions when the consumer has real bulk operations:
 ```html
 <SelectionActions
   v-if="selectionActive"
+  :delete-action="requestSelectedDeletion"
+  delete-action-log="item.selection.delete.request"
   reset-action-log="item.selection.reset"
   v-model:open="actionsOpen"
   :is-loading="isActionPending"
@@ -32,15 +34,23 @@ Pass actions when the consumer has real bulk operations:
 </SelectionActions>
 ```
 
+## Delete keyboard action
+
+While mounted below an active-space shortcut owner, `SelectionActions` owns the `Delete` key. Pass the optional `delete-action` callback when the selected entity supports bulk deletion. The callback is invoked only while at least one entity is selected and the component is not loading. It should use the same feature handler as the visible delete action so feature-specific guards, confirmation settings, pending state, and feedback stay centralized. Pass the same stable semantic target used by the visible delete control through `delete-action-log`, so keyboard and pointer activation produce one equivalent action log each.
+
+When `delete-action` is omitted, the active selection still consumes the shortcut as a no-op. It never falls through to deletion of the surrounding space or another parent entity. Outside an active `SelectionActions`, the surrounding owner retains its normal `Delete` behavior.
+
 ## Active outline
 
 The indicator always shows the existing animated gradient outline with a random variant while it is mounted. This means that selection mode is active; it does not mark the component as busy, set `aria-busy`, or use a wait cursor. Existing global reduced-motion behavior applies to the animation.
 
 ## Props
 
+- `delete-action?: () => void` — feature-owned action invoked by the `Delete` key while `selected-count` is positive and the component is not loading. Omit it when selected entities do not support deletion; the active selection still blocks parent deletion.
+- `delete-action-log?: string` — stable feature-level action-log target recorded before an available Delete shortcut runs. Use the visible delete control's target; omit it together with `delete-action` when deletion is unsupported.
 - `selected-count: number` — number displayed by the selection indicator.
 - `reset-action-log: string` — stable feature-level action-log target placed on the reset button.
-- `is-loading?: boolean` — an action is in flight (default `false`). It makes the dropdown content inert, marks the panel busy, disables both trigger controls, and blocks user-driven closing through the trigger, reset, `Escape`, outside click, external scroll, or viewport-width changes. It does not control the persistent active outline.
+- `is-loading?: boolean` — an action is in flight (default `false`). It makes the dropdown content inert, marks the panel busy, disables both trigger controls, and blocks the Delete shortcut and user-driven closing through the trigger, reset, `Escape`, outside click, external scroll, or viewport-width changes. It does not control the persistent active outline.
 
 ## Model and events
 

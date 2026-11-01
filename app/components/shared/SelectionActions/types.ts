@@ -1,4 +1,22 @@
+export type SelectionActionsDeleteAction = () => void;
+
+export type SelectionActionsDeleteActionRegistration = (
+  deleteAction: SelectionActionsDeleteAction,
+) => () => void;
+
 export type SelectionActionsProps = {
+  /**
+   * Feature-owned action for deleting the current selection
+   *
+   * @description When omitted, an active `SelectionActions` still owns the
+   * Delete key but handles it as a no-op instead of falling through to a
+   * surrounding entity action
+   */
+  deleteAction?: SelectionActionsDeleteAction;
+
+  /** Stable feature-level action-log target for the Delete shortcut */
+  deleteActionLog?: string;
+
   /**
    * Whether an action from the dropdown is in flight
    *

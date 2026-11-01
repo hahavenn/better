@@ -10,6 +10,8 @@ import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const activeSpace = shallowRef<Space | null>(null);
 const isDesktop = shallowRef(true);
+const isSelectionActive = shallowRef(false);
+const selectionSupportsDelete = shallowRef(false);
 
 const duplicateMock = vi.fn();
 const fetchMock = vi.fn();
@@ -17,6 +19,7 @@ const fetchFullMock = vi.fn();
 const removeMock = vi.fn();
 const setActiveMock = vi.fn();
 const showToastMock = vi.fn();
+const selectionDeleteActionMock = vi.fn();
 const trackMock = vi.fn(async (operation: () => Promise<unknown>) =>
   operation(),
 );
@@ -86,13 +89,39 @@ vi.mock("~/utils/date/formatTimestamp.ts", () => ({
   default: formatTimestampMock,
 }));
 
-vi.mock("~/components/spaces/content/_.ts", () => ({
-  default: {
-    notes: {
-      template: '<div data-testid="space-content">Content</div>',
+vi.mock("~/components/spaces/content/_.ts", async () => {
+  const SelectionActions = await import(
+    "~/components/shared/SelectionActions/SelectionActions.vue"
+  );
+
+  return {
+    default: {
+      notes: {
+        components: {
+          SelectionActions: SelectionActions.default,
+        },
+        setup() {
+          return {
+            isSelectionActive,
+            selectionDeleteActionMock,
+            selectionSupportsDelete,
+          };
+        },
+        template: `
+          <div data-testid="space-content">
+            Content
+            <SelectionActions
+              v-if="isSelectionActive"
+              :delete-action="selectionSupportsDelete ? selectionDeleteActionMock : undefined"
+              reset-action-log="entity.selection.reset"
+              :selected-count="1"
+            />
+          </div>
+        `,
+      },
     },
-  },
-}));
+  };
+});
 
 vi.mock("~/components/spaces/controls/_.ts", () => ({
   default: {
@@ -142,6 +171,8 @@ describe("ActiveSpace", () => {
   beforeEach(() => {
     activeSpace.value = createSpace();
     isDesktop.value = true;
+    isSelectionActive.value = false;
+    selectionSupportsDelete.value = false;
     duplicateMock.mockReset().mockResolvedValue({
       data: {
         id: "duplicate-id",
@@ -162,6 +193,7 @@ describe("ActiveSpace", () => {
     });
     setActiveMock.mockReset();
     showToastMock.mockReset();
+    selectionDeleteActionMock.mockReset();
     formatTimestampMock.mockClear();
     trackMock.mockClear();
     updateMock.mockReset().mockResolvedValue({
@@ -286,6 +318,68 @@ describe("ActiveSpace", () => {
 
     wrapper.unmount();
     expect(document.body.classList).not.toContain("fullscreen-mode");
+  });
+
+  it("opens space deletion from Delete without an active selection", async () => {
+    const wrapper = await mountSuspended(ActiveSpace, {
+      attachTo: document.body,
+    });
+
+    document.body.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "Delete",
+      }),
+    );
+    await nextTick();
+
+    expect(
+      document.body.querySelector('[data-action-log="space.delete.confirm"]'),
+    ).not.toBeNull();
+    wrapper.unmount();
+  });
+
+  it("routes Delete to an active selection delete action", async () => {
+    isSelectionActive.value = true;
+    selectionSupportsDelete.value = true;
+    const wrapper = await mountSuspended(ActiveSpace, {
+      attachTo: document.body,
+    });
+
+    document.body.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "Delete",
+      }),
+    );
+    await nextTick();
+
+    expect(selectionDeleteActionMock).toHaveBeenCalledOnce();
+    expect(
+      document.body.querySelector('[data-action-log="space.delete.confirm"]'),
+    ).toBeNull();
+    wrapper.unmount();
+  });
+
+  it("does nothing on Delete when the active selection cannot be deleted", async () => {
+    isSelectionActive.value = true;
+    const wrapper = await mountSuspended(ActiveSpace, {
+      attachTo: document.body,
+    });
+
+    document.body.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "Delete",
+      }),
+    );
+    await nextTick();
+
+    expect(selectionDeleteActionMock).not.toHaveBeenCalled();
+    expect(
+      document.body.querySelector('[data-action-log="space.delete.confirm"]'),
+    ).toBeNull();
+    wrapper.unmount();
   });
 
   it("activates a duplicate after refreshing the space list", async () => {

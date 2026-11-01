@@ -82,12 +82,14 @@
   lang="ts"
   setup
 >
-import { computed } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted } from "vue";
 import { useI18n } from "#imports";
 
 import type { SelectionActionsProps } from "./types.js";
 
 import useLoadingGradient from "~/composables/useLoadingGradient.ts";
+
+import { SelectionActionsDeleteActionRegistrationKey } from "./provideInject.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
@@ -112,6 +114,33 @@ const emit = defineEmits<{
 }>();
 const hasActions = computed(() => slots.default !== undefined);
 const activeGradientType = useLoadingGradient(() => true);
+const registerDeleteAction = inject(
+  SelectionActionsDeleteActionRegistrationKey,
+  undefined,
+);
+let unregisterDeleteAction: (() => void) | undefined;
+
+/**
+ * Run the feature-owned delete action when the active selection supports it.
+ */
+function onDelete() {
+  const deleteAction = props.deleteAction;
+  if (!deleteAction || props.isLoading || props.selectedCount === 0) {
+    return;
+  }
+
+  if (props.deleteActionLog) {
+    globalThis.betterActionLogger?.add(props.deleteActionLog);
+  }
+  deleteAction();
+}
+
+onMounted(() => {
+  unregisterDeleteAction = registerDeleteAction?.(onDelete);
+});
+onBeforeUnmount(() => {
+  unregisterDeleteAction?.();
+});
 
 /**
  * Close the actions and ask the owning feature to reset its selection.

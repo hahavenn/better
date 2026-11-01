@@ -12,6 +12,7 @@ import {
   notesRefreshKey,
 } from "~/components/spaces/content/notes/provideInject.js";
 
+import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import Note from "~/components/spaces/content/notes/Note.vue";
 import NoteItem from "~/components/spaces/content/notes/NoteItem.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
@@ -438,6 +439,51 @@ describe("Note", () => {
     expect(wrapper.props("selectedItemIds")).toEqual([
       "item-id",
     ]);
+  });
+
+  it("exposes selected item deletion to SelectionActions", async () => {
+    mocks.fullSpace.value.settings.deleteNoteItemsWithoutConfirm = false;
+    const refresh = vi.fn();
+    const { wrapper } = await mountNote(
+      refresh,
+      {
+        ...NOTE,
+        items: [
+          NOTE_ITEM,
+        ],
+      },
+      {
+        active: true,
+        ids: [
+          "item-id",
+        ],
+      },
+    );
+    const deleteAction = wrapper
+      .getComponent(SelectionActions)
+      .props("deleteAction");
+    if (typeof deleteAction !== "function") {
+      throw new Error("Note item selection must expose its Delete action");
+    }
+
+    deleteAction();
+    await flushPromises();
+    expect(document.body.textContent).toContain(
+      "Delete selected note items (1)?",
+    );
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="noteItem.selection.delete.confirm"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(mocks.removeManyItems).toHaveBeenCalledWith("space-id", "note-id", [
+      "item-id",
+    ]);
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(wrapper.emitted("itemSelectionReset")).toHaveLength(1);
   });
 
   it("keeps the expanded items at their natural height after their count changes", async () => {

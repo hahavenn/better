@@ -361,9 +361,11 @@
     </div>
 
     <SelectionActions
+      delete-action-log="noteItem.selection.delete.request"
       reset-action-log="noteItem.selection.reset"
       v-if="props.itemSelectionActive"
       v-model:open="isItemSelectionActionsOpen"
+      :delete-action="requestSelectedItemsDeletion"
       :is-loading="isItemSelectionPending"
       :selected-count="props.selectedItemIds.length"
       @reset="resetItemSelection"

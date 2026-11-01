@@ -228,6 +228,7 @@ import {
   computed,
   nextTick,
   onBeforeUnmount,
+  provide,
   shallowRef,
   useEventListener,
   useI18n,
@@ -235,6 +236,7 @@ import {
   watch,
 } from "#imports";
 
+import type { SelectionActionsDeleteAction } from "~/components/shared/SelectionActions/types.js";
 import type { SpaceDataToUpdate } from "~~/shared/types/spaces/core.js";
 
 import LINKS from "~/constants/app/links.ts";
@@ -250,6 +252,7 @@ import useBreakpoints from "~/composables/useBreakpoints.ts";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useToast from "~/composables/useToast.ts";
 
+import { SelectionActionsDeleteActionRegistrationKey } from "~/components/shared/SelectionActions/provideInject.js";
 import __spaceContentComponentMap from "./content/_.ts";
 import __spaceControlsComponentMap from "./controls/_.ts";
 import __spaceMoreComponentMap from "./more/_.ts";
@@ -271,6 +274,15 @@ const { locale, t } = useI18n({
   useScope: "local",
 });
 const toast = useToast();
+const selectionDeleteActions = new Set<SelectionActionsDeleteAction>();
+
+provide(SelectionActionsDeleteActionRegistrationKey, (deleteAction) => {
+  selectionDeleteActions.add(deleteAction);
+
+  return () => {
+    selectionDeleteActions.delete(deleteAction);
+  };
+});
 
 /**
  * Format a space timestamp as a localized metadata value.
@@ -498,10 +510,14 @@ onBeforeUnmount(() => {
 });
 
 /**
- * Open the delete dialog on the Delete key press, toggle the fullscreen mode
- * on the `F` key press, leave the fullscreen mode on the Escape key press
+ * Route the Delete key to an active selection or the space, toggle the
+ * fullscreen mode on the `F` key press, leave fullscreen on Escape
  *
  * @description
+ * An active `SelectionActions` owns Delete even when its entities do not
+ * support deletion; its registered no-op prevents a fallback to deleting the
+ * space. Without an active selection, Delete opens the space dialog.
+ *
  * The `F` key is matched by `event.code` (`KeyF`), so it works in any keyboard
  * layout. Ignored while the delete dialog is open (its own Esc handling takes
  * precedence), when a modifier key is held or when the key is pressed inside
@@ -527,7 +543,14 @@ function onKeydown(event: KeyboardEvent) {
   }
 
   if (event.key === "Delete") {
-    isDeleteDialogOpen.value = true;
+    const selectionDeleteAction = [
+      ...selectionDeleteActions,
+    ].at(-1);
+    if (selectionDeleteAction) {
+      selectionDeleteAction();
+    } else {
+      isDeleteDialogOpen.value = true;
+    }
     return;
   }
 
