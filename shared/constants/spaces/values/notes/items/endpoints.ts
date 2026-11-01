@@ -13,6 +13,8 @@ export const NOTE_ITEMS_ENDPOINTS = {
     noteItemId: NoteItemBase["id"],
   ) =>
     `${noteItemsApiPrefix}/${spaceId}/notes/${noteId}/note-items/${noteItemId}/copy`,
+  COPY_MANY: (spaceId: SpaceBase["id"], noteId: NoteBase["id"]) =>
+    `${noteItemsApiPrefix}/${spaceId}/notes/${noteId}/note-items/copy`,
   CREATE: (spaceId: SpaceBase["id"], noteId: NoteBase["id"]) =>
     `${noteItemsApiPrefix}/${spaceId}/notes/${noteId}/note-items`,
   DELETE: (
@@ -21,18 +23,24 @@ export const NOTE_ITEMS_ENDPOINTS = {
     noteItemId: NoteItemBase["id"],
   ) =>
     `${noteItemsApiPrefix}/${spaceId}/notes/${noteId}/note-items/${noteItemId}`,
+  DELETE_MANY: (spaceId: SpaceBase["id"], noteId: NoteBase["id"]) =>
+    `${noteItemsApiPrefix}/${spaceId}/notes/${noteId}/note-items`,
   DUPLICATE: (
     spaceId: SpaceBase["id"],
     noteId: NoteBase["id"],
     noteItemId: NoteItemBase["id"],
   ) =>
     `${noteItemsApiPrefix}/${spaceId}/notes/${noteId}/note-items/${noteItemId}/duplicate`,
+  DUPLICATE_MANY: (spaceId: SpaceBase["id"], noteId: NoteBase["id"]) =>
+    `${noteItemsApiPrefix}/${spaceId}/notes/${noteId}/note-items/duplicate`,
   MOVE: (
     spaceId: SpaceBase["id"],
     noteId: NoteBase["id"],
     noteItemId: NoteItemBase["id"],
   ) =>
     `${noteItemsApiPrefix}/${spaceId}/notes/${noteId}/note-items/${noteItemId}/move`,
+  MOVE_MANY: (spaceId: SpaceBase["id"], noteId: NoteBase["id"]) =>
+    `${noteItemsApiPrefix}/${spaceId}/notes/${noteId}/note-items/move`,
   PATCH: (
     spaceId: SpaceBase["id"],
     noteId: NoteBase["id"],

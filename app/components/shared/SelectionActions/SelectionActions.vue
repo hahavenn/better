@@ -30,7 +30,7 @@
               <span class="selected_count">
                 {{
                   t("selected", {
-                    count: selectedIds.length,
+                    count: props.selectedCount,
                   })
                 }}
               </span>
@@ -43,7 +43,7 @@
               <span class="selected_count">
                 {{
                   t("selected", {
-                    count: selectedIds.length,
+                    count: props.selectedCount,
                   })
                 }}
               </span>
@@ -56,9 +56,9 @@
 
             <UiButton
               class="selection_reset"
-              data-action-log="selection.reset"
               square
               :aria-label="t('reset')"
+              :data-action-log="props.resetActionLog"
               :disabled="props.isLoading"
               :icon="{ icon: 'close' }"
               :no-border="true"
@@ -82,13 +82,10 @@
   lang="ts"
   setup
 >
-import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import { useI18n } from "#imports";
 
 import type { SelectionActionsProps } from "./types.js";
-
-import useSelectionStore from "~/stores/selection/index.js";
 
 import useLoadingGradient from "~/composables/useLoadingGradient.ts";
 
@@ -103,9 +100,6 @@ const props = withDefaults(defineProps<SelectionActionsProps>(), {
 const { t } = useI18n({
   useScope: "local",
 });
-const selectionStore = useSelectionStore();
-const { selectedIds } = storeToRefs(selectionStore);
-
 const open = defineModel<boolean>("open", {
   default: false,
 });
@@ -113,11 +107,14 @@ const open = defineModel<boolean>("open", {
 const slots = defineSlots<{
   default?: () => unknown;
 }>();
+const emit = defineEmits<{
+  reset: [];
+}>();
 const hasActions = computed(() => slots.default !== undefined);
 const activeGradientType = useLoadingGradient(() => true);
 
 /**
- * Close the actions and end the shared selection session.
+ * Close the actions and ask the owning feature to reset its selection.
  */
 function onReset() {
   if (props.isLoading) {
@@ -125,7 +122,7 @@ function onReset() {
   }
 
   open.value = false;
-  selectionStore.reset();
+  emit("reset");
 }
 </script>
 

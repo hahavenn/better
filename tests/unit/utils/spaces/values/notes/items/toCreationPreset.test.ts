@@ -40,4 +40,34 @@ describe("note item toCreationPreset", () => {
       ],
     });
   });
+
+  it("preserves source order when copying several items", () => {
+    const first = {
+      complete: true,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      id: "first-id",
+      noteId: "note-id",
+      type: "text" as const,
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      value: "First",
+    };
+    const second = {
+      ...first,
+      id: "second-id",
+      value: "Second",
+    };
+
+    const result = toCreationPreset([
+      first,
+      second,
+    ]);
+
+    expect(result.values[0]?.items.map(({ value }) => value)).toEqual([
+      "First",
+      "Second",
+    ]);
+    expect(result.values[0]?.items.every(({ complete }) => !complete)).toBe(
+      true,
+    );
+  });
 });

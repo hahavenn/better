@@ -22,7 +22,7 @@ The service generates UUIDs and missing timestamps and strips `tempId` before pe
 
 Items are displayed in ascending `createdAt` order. They have no `afterId` and currently no reorder endpoint.
 
-Duplicating an item creates fresh identity and timestamps while preserving `type`, `value`, and `complete`. The new creation timestamp determines its position.
+Duplicating an item creates fresh identity and timestamps while preserving `type`, `value`, and `complete`. Batch duplication processes the explicit IDs in source display order and creates the copies as one atomic operation. The new creation timestamps determine their positions.
 
 Copying to another note also creates fresh identity and timestamps, so the copy is displayed last in its destination. Moving preserves identity and `createdAt`; the item therefore keeps its historical position in the destination's `createdAt` order. Both operations preserve completion only when the destination note has `canBeComplete: true`; otherwise the server normalizes `complete` to `false`.
 
@@ -41,12 +41,16 @@ Copying touches only the target note and space. Moving touches the source and ta
 | Create one or more | `POST /api/spaces/:spaceId/notes/:noteId/note-items` | Created IDs with optional `tempId`. |
 | Update | `PATCH /api/spaces/:spaceId/notes/:noteId/note-items/:noteItemId` | `204 No Content`. |
 | Delete | `DELETE /api/spaces/:spaceId/notes/:noteId/note-items/:noteItemId` | `204 No Content`. |
+| Delete selected | `DELETE /api/spaces/:spaceId/notes/:noteId/note-items` with an ID array | `204 No Content`. |
 | Duplicate | `POST /api/spaces/:spaceId/notes/:noteId/note-items/:noteItemId/duplicate` | Created note item. |
+| Duplicate selected | `POST /api/spaces/:spaceId/notes/:noteId/note-items/duplicate` with an ID array | Created note item copies. |
 | Copy to another note | `POST /api/spaces/:spaceId/notes/:noteId/note-items/:noteItemId/copy` with `{ targetSpaceId, targetNoteId }` | Created note item copy. |
+| Copy selected to another note | `POST /api/spaces/:spaceId/notes/:noteId/note-items/copy` with `{ noteItemIds, targetSpaceId, targetNoteId }` | Created note item copies. |
 | Move to another note | `POST /api/spaces/:spaceId/notes/:noteId/note-items/:noteItemId/move` with `{ targetSpaceId, targetNoteId }` | Moved note item. |
 | Move to a new untitled note | The same move endpoint with `targetNoteId: null` | Moved item in the created note. |
+| Move selected | `POST /api/spaces/:spaceId/notes/:noteId/note-items/move` with `{ noteItemIds, targetSpaceId, targetNoteId }` | Moved note items; a null target creates one untitled note for the batch. |
 
-Guards require authentication and ownership, then verify source and target note-to-space and item-to-note membership. Copy and move reject the source note as the target and require the target space to be a Notes space. A null move target creates an untitled note with `canBeComplete: false` in the target space in the same transaction as the move.
+Guards require authentication and ownership, then verify source and target note-to-space and item-to-note membership. Batch inputs must contain at least one unique ID, and every selected item must belong to the route's source note; validation and writes are atomic, so an invalid member leaves the entire collection unchanged. Copy and move reject the source note as the target and require the target space to be a Notes space. A null move target creates one untitled note with `canBeComplete: false` in the target space in the same transaction as the move.
 
 ## Tests
 

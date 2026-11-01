@@ -4,12 +4,20 @@ import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/not
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
 /**
- * Build a new space preset containing one untitled note and item copy.
+ * Build a new space preset containing one untitled note and item copies.
  *
- * @param noteItem - Source note item
+ * @param noteItems - Source note item or items
  * @return Normalized Notes space creation preset
  */
-export default function (noteItem: NoteItemBase): SpaceCreationPreset {
+export default function (
+  noteItems: NoteItemBase | readonly NoteItemBase[],
+): SpaceCreationPreset {
+  const sourceItems: readonly NoteItemBase[] = Array.isArray(noteItems)
+    ? noteItems
+    : [
+        noteItems as NoteItemBase,
+      ];
+
   return {
     type: SPACE_TYPES.NOTES,
     values: [
@@ -20,17 +28,15 @@ export default function (noteItem: NoteItemBase): SpaceCreationPreset {
         id: null,
         name: null,
         updatedAt: null,
-        items: [
-          {
-            complete: false,
-            createdAt: null,
-            id: null,
-            noteId: null,
-            type: noteItem.type,
-            updatedAt: null,
-            value: noteItem.value,
-          },
-        ],
+        items: sourceItems.map((noteItem) => ({
+          complete: false,
+          createdAt: null,
+          id: null,
+          noteId: null,
+          type: noteItem.type,
+          updatedAt: null,
+          value: noteItem.value,
+        })),
         spaceId: null,
       },
     ],

@@ -18,4 +18,10 @@ export type NotesCreationPostAction =
       noteId: NoteBase["id"];
       noteItemId: NoteItemBase["id"];
       sourceSpaceId: SpaceBase["id"];
+    }
+  | {
+      action: "moveNoteItems";
+      noteId: NoteBase["id"];
+      noteItemIds: NoteItemBase["id"][];
+      sourceSpaceId: SpaceBase["id"];
     };

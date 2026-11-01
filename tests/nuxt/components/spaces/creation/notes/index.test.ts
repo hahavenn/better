@@ -4,17 +4,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import SpaceNotesCreationPostAction from "~/components/spaces/creation/notes/index.vue";
 
-const { moveItemMock, moveManyMock, moveMock, showToastMock } = vi.hoisted(
-  () => ({
+const { moveItemMock, moveItemsMock, moveManyMock, moveMock, showToastMock } =
+  vi.hoisted(() => ({
     moveItemMock: vi.fn(),
+    moveItemsMock: vi.fn(),
     moveManyMock: vi.fn(),
     moveMock: vi.fn(),
     showToastMock: vi.fn(),
-  }),
-);
+  }));
 vi.mock("~/stores/spaces/values/notes/items/noteItems.js", () => ({
   default: () => ({
     move: moveItemMock,
+    moveMany: moveItemsMock,
   }),
 }));
 
@@ -48,6 +49,10 @@ describe("SpaceNotesCreationPostAction", () => {
     });
     moveItemMock.mockReset().mockResolvedValue({
       data: {},
+      ok: true,
+    });
+    moveItemsMock.mockReset().mockResolvedValue({
+      data: [],
       ok: true,
     });
     showToastMock.mockReset();
@@ -216,6 +221,49 @@ describe("SpaceNotesCreationPostAction", () => {
     );
     expect(showToastMock).toHaveBeenCalledWith({
       description: "Notes moved",
+      type: "success",
+    });
+    expect(wrapper.emitted("completed")).toEqual([
+      [
+        false,
+      ],
+    ]);
+  });
+
+  it("moves several items into one generated target note", async () => {
+    const wrapper = await mountSuspended(SpaceNotesCreationPostAction, {
+      props: {
+        data: {
+          action: "moveNoteItems",
+          noteId: "note-id",
+          noteItemIds: [
+            "first-item-id",
+            "second-item-id",
+          ],
+          sourceSpaceId: "source-id",
+        },
+        spaceId: "target-id",
+      },
+    });
+    await flushPromises();
+
+    expect(moveItemsMock).toHaveBeenCalledWith(
+      "source-id",
+      "note-id",
+      {
+        noteItemIds: [
+          "first-item-id",
+          "second-item-id",
+        ],
+        targetNoteId: null,
+        targetSpaceId: "target-id",
+      },
+      {
+        onError: "silent",
+      },
+    );
+    expect(showToastMock).toHaveBeenCalledWith({
+      description: "Note items moved",
       type: "success",
     });
     expect(wrapper.emitted("completed")).toEqual([

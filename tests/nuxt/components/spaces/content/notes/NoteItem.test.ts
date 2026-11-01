@@ -106,7 +106,13 @@ describe("NoteItem", () => {
     });
   });
 
-  async function mountItem(refresh = vi.fn()) {
+  async function mountItem(
+    refresh = vi.fn(),
+    selection: {
+      active?: boolean;
+      selected?: boolean;
+    } = {},
+  ) {
     const wrapper = await mountSuspended(NoteItem, {
       global: {
         provide: {
@@ -118,6 +124,8 @@ describe("NoteItem", () => {
         noteId: "note-id",
         noteItem: NOTE_ITEM,
         palette: "neutral",
+        selected: selection.selected ?? false,
+        selectionActive: selection.active ?? false,
       },
     });
     return {
@@ -141,6 +149,31 @@ describe("NoteItem", () => {
       },
     );
     expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it("replaces item editing with a full-row selection control", async () => {
+    const { wrapper } = await mountItem(vi.fn(), {
+      active: true,
+      selected: true,
+    });
+    const selection = wrapper.get(
+      '[data-action-log="noteItem.selection.toggle"]',
+    );
+
+    expect(selection.attributes("role")).toBe("checkbox");
+    expect(selection.attributes("aria-checked")).toBe("true");
+    expect(wrapper.findComponent(UiEditableField).exists()).toBe(false);
+    expect(
+      wrapper.find('[data-action-log="noteItem.delete.request"]').exists(),
+    ).toBe(false);
+
+    await selection.trigger("click");
+
+    expect(wrapper.emitted("selectionToggle")).toEqual([
+      [
+        false,
+      ],
+    ]);
   });
 
   it("saves non-empty edited text", async () => {

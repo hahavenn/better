@@ -5,11 +5,13 @@
     :class="[
       {
         dragging: isDragging,
-        loading_outline: selected,
+        loading_outline: isNoteHighlighted,
         selection_active: isSelectionActive,
         selected,
       },
-      selected ? `loading_gradient-${selectionGradientType}` : undefined,
+      isNoteHighlighted
+        ? `loading_gradient-${selectionGradientType}`
+        : undefined,
     ]"
     @dragover="onNoteCardDragover"
   >
@@ -119,6 +121,7 @@
             <UiButton
               data-action-log="noteItem.create.open"
               :content-align="'left'"
+              :disabled="props.itemSelectionActive"
               :icon="{ icon: 'add' }"
               :no-background="true"
               :no-border="true"
@@ -126,6 +129,46 @@
               @click="addBtnClickHandler(); noteDropdownRef?.toggle();"
             >
               <span>{{ t("actions.add_item_short") }}</span>
+            </UiButton>
+
+            <UiButton
+              data-action-log="noteItem.selection.start"
+              :content-align="'left'"
+              :disabled="
+                props.note.items.length === 0 || props.itemSelectionActive
+              "
+              :icon="{ icon: 'check_circle' }"
+              :no-background="true"
+              :no-border="true"
+              :size="'--s-13'"
+              @click="startItemSelection(false)"
+            >
+              <span>{{ t("actions.select_items") }}</span>
+            </UiButton>
+
+            <UiButton
+              :content-align="'left'"
+              :data-action-log="
+                areAllItemsSelected
+                  ? 'noteItem.selection.clearAll'
+                  : 'noteItem.selection.selectAll'
+              "
+              :disabled="props.note.items.length === 0"
+              :icon="{
+                icon: areAllItemsSelected ? 'close' : 'check_circle',
+              }"
+              :no-background="true"
+              :no-border="true"
+              :size="'--s-13'"
+              @click="toggleAllItems"
+            >
+              <span>
+                {{
+                  areAllItemsSelected
+                    ? t("actions.clear_item_selection")
+                    : t("actions.select_all_items")
+                }}
+              </span>
             </UiButton>
 
             <UiButton
@@ -247,12 +290,15 @@
           :note-id="props.note.id"
           :note-item="noteItem"
           :palette="palette"
+          :selected="props.selectedItemIds.includes(noteItem.id)"
+          :selection-active="props.itemSelectionActive"
           @edit-start="recalculateAccordionHeight"
           @removed="focusAddItemButton"
+          @selection-toggle="emit('itemSelectionToggle', noteItem.id, $event)"
         />
 
         <form
-          v-show="isEnterNewItemVisible"
+          v-show="isEnterNewItemVisible && !props.itemSelectionActive"
           ref="addItemFormRef"
           @focusout="addItemFormFocusoutHandler"
           @submit.prevent="addItemSubmitHandler"
@@ -303,6 +349,7 @@
         ref="addItemBtnRef"
         :aria-label="t('actions.add_item')"
         :aria-pressed="isEnterNewItemVisible"
+        :disabled="props.itemSelectionActive"
         :icon="{
           icon: 'add',
           palette,
@@ -312,6 +359,150 @@
         @click="addBtnClickHandler"
       />
     </div>
+
+    <SelectionActions
+      reset-action-log="noteItem.selection.reset"
+      v-if="props.itemSelectionActive"
+      v-model:open="isItemSelectionActionsOpen"
+      :is-loading="isItemSelectionPending"
+      :selected-count="props.selectedItemIds.length"
+      @reset="resetItemSelection"
+    >
+      <template v-if="itemSelectionView === 'actions'">
+        <UiButton
+          data-action-log="noteItem.selection.copy.open"
+          :content-align="'left'"
+          :disabled="props.selectedItemIds.length === 0"
+          :icon="{ icon: 'copy' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="openItemTransfer('copy')"
+        >
+          {{ t("selection.copy_to") }}
+        </UiButton>
+        <UiButton
+          data-action-log="noteItem.selection.move.open"
+          :content-align="'left'"
+          :disabled="props.selectedItemIds.length === 0"
+          :icon="{ icon: 'move_item' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="openItemTransfer('move')"
+        >
+          {{ t("selection.move_to") }}
+        </UiButton>
+        <UiButton
+          data-action-log="noteItem.selection.duplicate"
+          :content-align="'left'"
+          :disabled="props.selectedItemIds.length === 0"
+          :icon="{ icon: 'copy' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="duplicateSelectedItems"
+        >
+          {{ t("selection.duplicate") }}
+        </UiButton>
+        <UiButton
+          data-action-log="noteItem.selection.delete.request"
+          :content-align="'left'"
+          :disabled="props.selectedItemIds.length === 0"
+          :icon="{ icon: 'delete', palette: 'red' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="requestSelectedItemsDeletion"
+        >
+          {{ t("selection.delete") }}
+        </UiButton>
+      </template>
+
+      <template v-else-if="itemSelectionView === 'spaces'">
+        <UiButton
+          :content-align="'left'"
+          :data-action-log="`noteItem.selection.${itemTransferOperation}.space.back`"
+          :disabled="isItemSelectionPending"
+          :icon="{ icon: 'arrow_back' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="backToItemSelectionActions"
+        >
+          {{ $t("action.back") }}
+        </UiButton>
+        <strong class="dropdown_heading">{{ itemTransferSpaceHeading }}</strong>
+        <UiDivider :thickness="'--s-1'" />
+        <UiButton
+          :content-align="'left'"
+          :data-action-log="`noteItem.selection.${itemTransferOperation}.createSpace`"
+          :disabled="isItemSelectionPending"
+          :icon="{ icon: 'add' }"
+          :is-loading="isNavigatingWithSelectedItems"
+          :no-background="true"
+          :size="'--s-13'"
+          @click="transferSelectedItemsToNewSpace"
+        >
+          {{ t("actions.create_space") }}
+        </UiButton>
+        <UiButton
+          v-for="space in itemTransferSpaces"
+          :key="space.id"
+          :content-align="'left'"
+          :data-action-log="`noteItem.selection.${itemTransferOperation}.space.select`"
+          :disabled="isItemSelectionPending"
+          :is-loading="selectedItemTransferSpaceId === space.id"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="selectItemTransferSpace(space.id)"
+        >
+          {{ space.name ?? t("untitled_space") }}
+        </UiButton>
+      </template>
+
+      <template v-else>
+        <UiButton
+          :content-align="'left'"
+          :data-action-log="`noteItem.selection.${itemTransferOperation}.note.back`"
+          :disabled="isItemSelectionPending"
+          :icon="{ icon: 'arrow_back' }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="backToItemTransferSpaces"
+        >
+          {{ $t("action.back") }}
+        </UiButton>
+        <strong class="dropdown_heading">{{
+          selectedItemTransferSpaceName
+        }}</strong>
+        <UiDivider :thickness="'--s-1'" />
+        <p
+          class="empty_targets"
+          v-if="itemTransferTargetNotes.length === 0"
+        >
+          {{ t("selection.no_target_notes") }}
+        </p>
+        <template v-else>
+          <UiButton
+            v-for="targetNote in itemTransferTargetNotes"
+            :key="targetNote.id"
+            :content-align="'left'"
+            :data-action-log="`noteItem.selection.${itemTransferOperation}`"
+            :disabled="isItemSelectionPending"
+            :is-loading="selectedItemTransferNoteId === targetNote.id"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="transferSelectedItems(targetNote.id)"
+          >
+            {{ targetNote.name ?? t("selection.untitled_note") }}
+          </UiButton>
+        </template>
+      </template>
+    </SelectionActions>
 
     <UiConfirmDialog
       confirm-action-log="note.delete.confirm"
@@ -327,6 +518,22 @@
       :is-loading="isDeleting"
       :title="t('delete_confirm_title')"
       @confirm="deleteNote"
+    />
+
+    <UiConfirmDialog
+      confirm-action-log="noteItem.selection.delete.confirm"
+      type="danger"
+      v-model="isDeleteSelectedItemsDialogOpen"
+      :cancel-label="$t('action.cancel')"
+      :confirm-label="$t('action.delete')"
+      :description="
+        t('selection.delete_confirm_description', {
+          count: props.selectedItemIds.length,
+        })
+      "
+      :is-loading="isItemSelectionPending"
+      :title="t('selection.delete_confirm_title')"
+      @confirm="deleteSelectedItems"
     />
   </li>
 </template>
@@ -355,11 +562,13 @@ import type { NotesCreationPostAction } from "~/components/spaces/creation/notes
 import type { AutoGeneratedPalettes } from "~/types/color/autoGeneratedPalettes.js";
 import type { SpaceBase } from "~~/shared/types/spaces/core.js";
 import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import PATHS from "~/constants/app/paths.js";
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 import { NOTE_ITEMS_TYPES } from "~~/shared/constants/spaces/values/notes/items/noteItems.js";
 
+import noteItemsToCreationPreset from "~/utils/spaces/values/notes/items/toCreationPreset.js";
 import toCreationPreset from "~/utils/spaces/values/notes/toCreationPreset.js";
 
 import useSelectionStore from "~/stores/selection/index.js";
@@ -380,6 +589,7 @@ import useToast from "~/composables/useToast.js";
 
 import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
 
+import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
@@ -402,22 +612,37 @@ const notesStore = useNotesStore();
 const noteItemsStore = useNoteItemsStore();
 const reducedMotion = useReducedMotion();
 const toast = useToast();
-const { spaces } = storeToRefs(useSpacesStore());
+const spacesStore = useSpacesStore();
+const { spaces } = storeToRefs(spacesStore);
 const selectionStore = useSelectionStore();
 const { isActive: isSelectionActive, selectedIds } =
   storeToRefs(selectionStore);
 
 const props = defineProps<{
+  itemSelectionActive: boolean;
   note: NoteBaseWithItems;
+  selectedItemIds: readonly NoteItemBase["id"][];
 }>();
 
 const selected = computed({
   get: () => selectedIds.value.includes(props.note.id),
   set: (value: boolean) => selectionStore.toggle(props.note.id, value),
 });
-const selectionGradientType = useLoadingGradient(selected);
+const isNoteHighlighted = computed(
+  () => selected.value || props.itemSelectionActive,
+);
+const selectionGradientType = useLoadingGradient(isNoteHighlighted);
 
 const emit = defineEmits<{
+  itemSelectionReset: [];
+  itemSelectionStart: [
+    noteId: NoteBaseWithItems["id"],
+    selectAll: boolean,
+  ];
+  itemSelectionToggle: [
+    noteItemId: NoteItemBase["id"],
+    selected: boolean,
+  ];
   removed: [];
 }>();
 
@@ -480,6 +705,302 @@ const isExpandable = computed(() => props.note.items.length > 0);
  * while it is not loaded yet
  */
 const notesFullSpace = useNotesFullSpace();
+
+const isItemSelectionActionsOpen = shallowRef(false);
+const isItemSelectionPending = shallowRef(false);
+const isDeleteSelectedItemsDialogOpen = shallowRef(false);
+const isNavigatingWithSelectedItems = shallowRef(false);
+const itemSelectionView = shallowRef<"actions" | "notes" | "spaces">("actions");
+const itemTransferOperation = shallowRef<TransferOperation | null>(null);
+const itemTransferTargetNotes = shallowRef<NoteBaseWithItems[]>([]);
+const selectedItemTransferSpaceId = shallowRef<SpaceBase["id"] | null>(null);
+const selectedItemTransferNoteId = shallowRef<NoteBaseWithItems["id"] | null>(
+  null,
+);
+const selectedItems = computed(() => {
+  const selectedIdsSet = new Set(props.selectedItemIds);
+  return props.note.items.filter(({ id }) => selectedIdsSet.has(id));
+});
+const areAllItemsSelected = computed(
+  () =>
+    props.itemSelectionActive &&
+    props.note.items.length > 0 &&
+    props.note.items.every(({ id }) => props.selectedItemIds.includes(id)),
+);
+const itemTransferSpaces = computed(() =>
+  spaces.value.filter(({ type }) => type === SPACE_TYPES.NOTES),
+);
+const itemTransferSpaceHeading = computed(() =>
+  itemTransferOperation.value === "move"
+    ? t("move_to_space_heading")
+    : t("copy_to_space_heading"),
+);
+const selectedItemTransferSpaceName = computed(() => {
+  const space = spaces.value.find(
+    ({ id }) => id === selectedItemTransferSpaceId.value,
+  );
+  return space?.name ?? t("untitled_space");
+});
+const isDeleteNoteItemsWithoutConfirm = computed(
+  () => notesFullSpace.value?.settings.deleteNoteItemsWithoutConfirm === true,
+);
+
+function startItemSelection(selectAll: boolean) {
+  noteDropdownRef.value?.toggle();
+  isItemsExpanded.value = true;
+  isEnterNewItemVisible.value = false;
+  emit("itemSelectionStart", props.note.id, selectAll);
+}
+
+function toggleAllItems() {
+  if (props.note.items.length === 0) {
+    return;
+  }
+
+  if (areAllItemsSelected.value) {
+    noteDropdownRef.value?.toggle();
+    resetItemSelection();
+    return;
+  }
+
+  startItemSelection(true);
+}
+
+function resetItemSelectionState() {
+  isItemSelectionActionsOpen.value = false;
+  isDeleteSelectedItemsDialogOpen.value = false;
+  isNavigatingWithSelectedItems.value = false;
+  itemSelectionView.value = "actions";
+  itemTransferOperation.value = null;
+  itemTransferTargetNotes.value = [];
+  selectedItemTransferSpaceId.value = null;
+  selectedItemTransferNoteId.value = null;
+}
+
+function resetItemSelection() {
+  resetItemSelectionState();
+  emit("itemSelectionReset");
+}
+
+function openItemTransfer(operation: TransferOperation) {
+  if (props.selectedItemIds.length === 0 || isItemSelectionPending.value) {
+    return;
+  }
+
+  itemTransferOperation.value = operation;
+  itemSelectionView.value = "spaces";
+}
+
+function backToItemSelectionActions() {
+  itemTransferOperation.value = null;
+  itemSelectionView.value = "actions";
+}
+
+function backToItemTransferSpaces() {
+  itemTransferTargetNotes.value = [];
+  selectedItemTransferSpaceId.value = null;
+  itemSelectionView.value = "spaces";
+}
+
+async function selectItemTransferSpace(spaceId: SpaceBase["id"]) {
+  if (isItemSelectionPending.value) {
+    return;
+  }
+
+  selectedItemTransferSpaceId.value = spaceId;
+  let targetNotes: NoteBaseWithItems[];
+  if (spaceId === activeSpace.value?.id) {
+    targetNotes = notesFullSpace.value?.values ?? [];
+  } else {
+    isItemSelectionPending.value = true;
+    const result = await spacesStore.getFull(spaceId);
+    isItemSelectionPending.value = false;
+    if (!(result.ok && result.data.type === SPACE_TYPES.NOTES)) {
+      selectedItemTransferSpaceId.value = null;
+      return;
+    }
+    targetNotes = result.data.values;
+  }
+
+  itemTransferTargetNotes.value = targetNotes.filter(
+    ({ id }) => !(spaceId === activeSpace.value?.id && id === props.note.id),
+  );
+  itemSelectionView.value = "notes";
+}
+
+async function duplicateSelectedItems() {
+  const spaceId = activeSpace.value?.id;
+  if (
+    !spaceId ||
+    props.selectedItemIds.length === 0 ||
+    isItemSelectionPending.value
+  ) {
+    return;
+  }
+
+  isItemSelectionPending.value = true;
+  let succeeded = false;
+  await containerLoading.track(async () => {
+    const result = await noteItemsStore.duplicateMany(spaceId, props.note.id, [
+      ...props.selectedItemIds,
+    ]);
+    if (!result.ok) {
+      return;
+    }
+    succeeded = true;
+    await refreshInject?.();
+  });
+  isItemSelectionPending.value = false;
+
+  if (!succeeded) {
+    return;
+  }
+  toast.show({
+    description: t("selection.duplicate_success"),
+    type: "success",
+  });
+  resetItemSelection();
+}
+
+async function transferSelectedItems(targetNoteId: NoteBaseWithItems["id"]) {
+  const sourceSpaceId = activeSpace.value?.id;
+  const targetSpaceId = selectedItemTransferSpaceId.value;
+  const operation = itemTransferOperation.value;
+  if (
+    !(sourceSpaceId && targetSpaceId && operation) ||
+    props.selectedItemIds.length === 0 ||
+    isItemSelectionPending.value
+  ) {
+    return;
+  }
+
+  selectedItemTransferNoteId.value = targetNoteId;
+  isItemSelectionPending.value = true;
+  const result = await noteItemsStore[
+    operation === "copy" ? "copyMany" : "moveMany"
+  ](sourceSpaceId, props.note.id, {
+    noteItemIds: [
+      ...props.selectedItemIds,
+    ],
+    targetNoteId,
+    targetSpaceId,
+  });
+  selectedItemTransferNoteId.value = null;
+
+  if (!result.ok) {
+    isItemSelectionPending.value = false;
+    return;
+  }
+
+  if (operation === "move" || targetSpaceId === sourceSpaceId) {
+    await refreshInject?.();
+  }
+  isItemSelectionPending.value = false;
+  toast.show({
+    description: t(`selection.${operation}_success`),
+    type: "success",
+  });
+  resetItemSelection();
+}
+
+async function transferSelectedItemsToNewSpace() {
+  const operation = itemTransferOperation.value;
+  const sourceSpaceId = activeSpace.value?.id;
+  if (
+    !(operation && sourceSpaceId) ||
+    selectedItems.value.length === 0 ||
+    isItemSelectionPending.value
+  ) {
+    return;
+  }
+
+  isNavigatingWithSelectedItems.value = true;
+  isItemSelectionPending.value = true;
+  if (operation === "copy") {
+    creationStore.setPreset(noteItemsToCreationPreset(selectedItems.value));
+  } else {
+    creationStore.setPostAction({
+      data: {
+        action: "moveNoteItems",
+        noteId: props.note.id,
+        noteItemIds: [
+          ...props.selectedItemIds,
+        ],
+        sourceSpaceId,
+      } satisfies NotesCreationPostAction,
+      type: SPACE_TYPES.NOTES,
+    });
+  }
+
+  const navigationResult = await navigateTo({
+    path: localePath(PATHS.CREATE),
+    query: {
+      type: SPACE_TYPES.NOTES,
+    },
+  });
+  if (navigationResult === false) {
+    creationStore.reset();
+    isNavigatingWithSelectedItems.value = false;
+    isItemSelectionPending.value = false;
+  }
+}
+
+function requestSelectedItemsDeletion() {
+  if (props.selectedItemIds.length === 0 || isItemSelectionPending.value) {
+    return;
+  }
+
+  isItemSelectionActionsOpen.value = false;
+  if (isDeleteNoteItemsWithoutConfirm.value) {
+    deleteSelectedItems();
+    return;
+  }
+  isDeleteSelectedItemsDialogOpen.value = true;
+}
+
+async function deleteSelectedItems() {
+  const spaceId = activeSpace.value?.id;
+  if (
+    !spaceId ||
+    props.selectedItemIds.length === 0 ||
+    isItemSelectionPending.value
+  ) {
+    return;
+  }
+
+  isItemSelectionPending.value = true;
+  let succeeded = false;
+  await containerLoading.track(async () => {
+    const result = await noteItemsStore.removeMany(spaceId, props.note.id, [
+      ...props.selectedItemIds,
+    ]);
+    if (!result.ok) {
+      return;
+    }
+    succeeded = true;
+    await refreshInject?.();
+  });
+  isItemSelectionPending.value = false;
+
+  if (!succeeded) {
+    return;
+  }
+  isDeleteSelectedItemsDialogOpen.value = false;
+  toast.show({
+    description: t("selection.delete_success"),
+    type: "success",
+  });
+  resetItemSelection();
+}
+
+watch(
+  () => props.itemSelectionActive,
+  (isActive) => {
+    if (!isActive) {
+      resetItemSelectionState();
+    }
+  },
+);
 
 const accordionElRef = useTemplateRef("accordionElRef");
 const {
@@ -625,6 +1146,10 @@ function expandBtnClickHandler() {
   }
 }
 function addBtnClickHandler() {
+  if (props.itemSelectionActive) {
+    return;
+  }
+
   isEnterNewItemVisible.value = !isEnterNewItemVisible.value;
 
   if (!isItemsExpanded.value) {

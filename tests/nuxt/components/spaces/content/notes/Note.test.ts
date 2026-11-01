@@ -1,6 +1,6 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
@@ -13,6 +13,7 @@ import {
 } from "~/components/spaces/content/notes/provideInject.js";
 
 import Note from "~/components/spaces/content/notes/Note.vue";
+import NoteItem from "~/components/spaces/content/notes/NoteItem.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
@@ -29,8 +30,10 @@ const mocks = vi.hoisted(() => ({
     },
   },
   copy: vi.fn(),
+  copyManyItems: vi.fn(),
   createItem: vi.fn(),
   duplicate: vi.fn(),
+  duplicateManyItems: vi.fn(),
   fullSpace: {
     value: {
       settings: {
@@ -47,8 +50,10 @@ const mocks = vi.hoisted(() => ({
     value: false,
   },
   move: vi.fn(),
+  moveManyItems: vi.fn(),
   navigateTo: vi.fn(),
   remove: vi.fn(),
+  removeManyItems: vi.fn(),
   resetCreation: vi.fn(),
   setPostAction: vi.fn(),
   setPreset: vi.fn(),
@@ -82,6 +87,7 @@ vi.mock("~/stores/spaces/values/notes/index.ts", () => ({
 }));
 vi.mock("~/stores/spaces/index.js", () => ({
   default: () => ({
+    getFull: vi.fn(),
     spaces: mocks.spaces,
   }),
 }));
@@ -94,7 +100,11 @@ vi.mock("~/stores/spaces/creation.js", () => ({
 }));
 vi.mock("~/stores/spaces/values/notes/items/noteItems.js", () => ({
   default: () => ({
+    copyMany: mocks.copyManyItems,
     create: mocks.createItem,
+    duplicateMany: mocks.duplicateManyItems,
+    moveMany: mocks.moveManyItems,
+    removeMany: mocks.removeManyItems,
   }),
 }));
 vi.mock("~/composables/useActiveSpace.js", () => ({
@@ -151,6 +161,22 @@ describe("Note", () => {
     mocks.createItem.mockResolvedValue({
       ok: true,
     });
+    mocks.copyManyItems.mockResolvedValue({
+      data: [],
+      ok: true,
+    });
+    mocks.duplicateManyItems.mockResolvedValue({
+      data: [],
+      ok: true,
+    });
+    mocks.moveManyItems.mockResolvedValue({
+      data: [],
+      ok: true,
+    });
+    mocks.removeManyItems.mockResolvedValue({
+      data: undefined,
+      ok: true,
+    });
     mocks.copy.mockResolvedValue({
       data: NOTE,
       ok: true,
@@ -188,7 +214,18 @@ describe("Note", () => {
     ];
   });
 
-  async function mountNote(refresh = vi.fn(), note: NoteBaseWithItems = NOTE) {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  async function mountNote(
+    refresh = vi.fn(),
+    note: NoteBaseWithItems = NOTE,
+    selection: {
+      active?: boolean;
+      ids?: string[];
+    } = {},
+  ) {
     const wrapper = await mountSuspended(Note, {
       global: {
         provide: {
@@ -202,7 +239,9 @@ describe("Note", () => {
         },
       },
       props: {
+        itemSelectionActive: selection.active ?? false,
         note,
+        selectedItemIds: selection.ids ?? [],
       },
     });
     return {
@@ -241,6 +280,158 @@ describe("Note", () => {
     expect(
       wrapper.find('[data-action-log="note.selection.toggle"]').exists(),
     ).toBe(false);
+  });
+
+  it("starts, fills and clears item selection from the note menu", async () => {
+    const { wrapper } = await mountNote(vi.fn(), {
+      ...NOTE,
+      items: [
+        NOTE_ITEM,
+      ],
+    });
+
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper
+      .get('[data-action-log="noteItem.selection.start"]')
+      .trigger("click");
+
+    expect(wrapper.emitted("itemSelectionStart")).toEqual([
+      [
+        "note-id",
+        false,
+      ],
+    ]);
+
+    await wrapper.setProps({
+      itemSelectionActive: true,
+      selectedItemIds: [
+        "item-id",
+      ],
+    });
+    expect(wrapper.get("li.note").classes()).toContain("loading_outline");
+    expect(wrapper.getComponent(NoteItem).props()).toMatchObject({
+      selected: true,
+      selectionActive: true,
+    });
+
+    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    const clear = wrapper.get(
+      '[data-action-log="noteItem.selection.clearAll"]',
+    );
+    expect(clear.text()).toContain("Clear selection");
+    await clear.trigger("click");
+
+    expect(wrapper.emitted("itemSelectionReset")).toHaveLength(1);
+  });
+
+  it("keeps note controls visible and blocks item creation during selection", async () => {
+    const { wrapper } = await mountNote(
+      vi.fn(),
+      {
+        ...NOTE,
+        items: [
+          NOTE_ITEM,
+        ],
+      },
+      {
+        active: true,
+        ids: [],
+      },
+    );
+
+    expect(wrapper.get('[data-action-log="note.expand.toggle"]').exists()).toBe(
+      true,
+    );
+    expect(
+      wrapper
+        .findAll('[data-action-log="noteItem.create.open"]')
+        .some((button) => button.attributes("disabled") !== undefined),
+    ).toBe(true);
+  });
+
+  it("duplicates selected items and ends selection only after refresh", async () => {
+    const refresh = vi.fn();
+    const { wrapper } = await mountNote(
+      refresh,
+      {
+        ...NOTE,
+        items: [
+          NOTE_ITEM,
+        ],
+      },
+      {
+        active: true,
+        ids: [
+          "item-id",
+        ],
+      },
+    );
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="noteItem.selection.duplicate"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(mocks.duplicateManyItems).toHaveBeenCalledWith(
+      "space-id",
+      "note-id",
+      [
+        "item-id",
+      ],
+    );
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(wrapper.emitted("itemSelectionReset")).toHaveLength(1);
+  });
+
+  it("keeps selected items available after a failed bulk action", async () => {
+    mocks.duplicateManyItems.mockResolvedValue({
+      error: {
+        code: 500,
+        message: "failure",
+      },
+      ok: false,
+    });
+    const { wrapper } = await mountNote(
+      vi.fn(),
+      {
+        ...NOTE,
+        items: [
+          NOTE_ITEM,
+        ],
+      },
+      {
+        active: true,
+        ids: [
+          "item-id",
+        ],
+      },
+    );
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '.selection_indicator [aria-haspopup="true"]',
+      )
+      ?.click();
+    await flushPromises();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="noteItem.selection.duplicate"]',
+      )
+      ?.click();
+    await flushPromises();
+
+    expect(wrapper.emitted("itemSelectionReset")).toBeUndefined();
+    expect(wrapper.props("selectedItemIds")).toEqual([
+      "item-id",
+    ]);
   });
 
   it("keeps the expanded items at their natural height after their count changes", async () => {

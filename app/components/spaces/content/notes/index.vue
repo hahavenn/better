@@ -56,15 +56,25 @@
       <Note
         v-for="note in displayNotes"
         :key="note.id"
+        :item-selection-active="
+          isItemSelectionActive && activeItemSelectionNoteId === note.id
+        "
         :note="note"
+        :selected-item-ids="selectedItemIds"
+        @item-selection-reset="resetItemSelection"
+        @item-selection-start="startItemSelection"
+        @item-selection-toggle="toggleItemSelection"
         @removed="focusAddNoteControl"
       />
     </ul>
 
     <SelectionActions
+      reset-action-log="note.selection.reset"
       v-if="isSelectionActive"
       v-model:open="isSelectionActionsOpen"
       :is-loading="isSelectionMutationPending"
+      :selected-count="selectedIds.length"
+      @reset="selectionStore.reset"
     >
       <template v-if="selectionActionsView === 'actions'">
         <UiButton
@@ -280,6 +290,7 @@ import useActiveSpace from "~/composables/useActiveSpace.js";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useNotesDragAndDrop from "~/composables/useNotesDragAndDrop.js";
 import useNotesFullSpace from "~/composables/useNotesFullSpace.js";
+import useSelection from "~/composables/useSelection.ts";
 import useToast from "~/composables/useToast.js";
 
 import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
@@ -303,6 +314,16 @@ const notesStore = useNotesStore();
 const selectionStore = useSelectionStore();
 const { isActive: isSelectionActive, selectedIds } =
   storeToRefs(selectionStore);
+const {
+  isActive: isItemSelectionActive,
+  selectedIds: selectedItemIds,
+  activate: activateItemSelection,
+  reconcile: reconcileItemSelection,
+  reset: resetLocalItemSelection,
+  selectAll: selectAllItems,
+  toggle: toggleSelectedItem,
+} = useSelection();
+const activeItemSelectionNoteId = shallowRef<NoteBase["id"] | null>(null);
 const activeSpace = useActiveSpace();
 const containerLoading = useContainerLoading();
 const toast = useToast();
@@ -420,7 +441,10 @@ async function normalizeNotesOrder() {
 }
 
 onMounted(load);
-onUnmounted(notesUiStore.reset);
+onUnmounted(() => {
+  notesUiStore.reset();
+  resetItemSelection();
+});
 watch(
   () => activeSpace.value?.id,
   () => {
@@ -432,14 +456,68 @@ watch(
     resetSelectedChecklist();
     isDeleteSelectedDialogOpen.value = false;
     pendingDeleteIds.value = [];
+    resetItemSelection();
     load();
   },
 );
+
+/** Start selection for one note and optionally preselect every item. */
+function startItemSelection(noteId: NoteBase["id"], selectAll: boolean) {
+  const note = notes.value.find(({ id }) => id === noteId);
+  if (!note || note.items.length === 0) {
+    return;
+  }
+
+  selectionStore.reset();
+  activateItemSelection();
+  activeItemSelectionNoteId.value = noteId;
+  if (selectAll) {
+    selectAllItems(note.items.map(({ id }) => id));
+  }
+}
+
+/** Toggle one item in the active note selection. */
+function toggleItemSelection(noteItemId: string, selected: boolean) {
+  toggleSelectedItem(noteItemId, selected);
+}
+
+/** End the active item-selection session. */
+function resetItemSelection() {
+  activeItemSelectionNoteId.value = null;
+  resetLocalItemSelection();
+}
 
 provide(notesRefreshKey, refresh);
 
 const notes = computed<NoteBaseWithItems[]>(
   () => notesFullSpace.value?.values ?? [],
+);
+
+watch(
+  isSelectionActive,
+  (isActive) => {
+    if (isActive) {
+      resetItemSelection();
+    }
+  },
+  {
+    flush: "sync",
+  },
+);
+watch(
+  () => {
+    const activeNote = notes.value.find(
+      ({ id }) => id === activeItemSelectionNoteId.value,
+    );
+    return activeNote?.items.map(({ id }) => id) ?? null;
+  },
+  (validIds) => {
+    if (validIds === null) {
+      resetItemSelection();
+      return;
+    }
+    reconcileItemSelection(validIds);
+  },
 );
 
 const isSelectionActionsOpen = shallowRef(false);

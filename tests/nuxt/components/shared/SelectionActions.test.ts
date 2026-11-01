@@ -2,13 +2,10 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 
-import useSelectionStore from "~/stores/selection/index.js";
-
 import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 
 afterEach(() => {
-  useSelectionStore().reset();
   document.body.innerHTML = "";
 });
 
@@ -18,21 +15,17 @@ function mountSelectionActions(
   props: {
     isLoading?: boolean;
     open?: boolean;
+    resetActionLog?: string;
+    selectedCount?: number;
   } = {},
-  selectedIds: string[] = [
-    "first-entity-id",
-    "second-entity-id",
-  ],
 ) {
-  const selectionStore = useSelectionStore();
-  selectionStore.activate();
-  for (const id of selectedIds) {
-    selectionStore.select(id);
-  }
-
   return mountSuspended(SelectionActions, {
     attachTo: document.body,
-    props,
+    props: {
+      resetActionLog: "selection.reset",
+      selectedCount: 2,
+      ...props,
+    },
     slots: {
       default: '<button id="selection-action">Action</button>',
     },
@@ -58,9 +51,12 @@ function getTriggerButtons() {
 
 describe("SelectionActions", () => {
   it("renders a static summary without opening an empty dropdown", async () => {
-    useSelectionStore().activate();
     const wrapper = await mountSuspended(SelectionActions, {
       attachTo: document.body,
+      props: {
+        resetActionLog: "entity.selection.reset",
+        selectedCount: 0,
+      },
     });
     const [reset] = getTriggerButtons();
 
@@ -72,7 +68,9 @@ describe("SelectionActions", () => {
   });
 
   it("teleports a zero count with a persistent non-busy gradient outline", async () => {
-    const wrapper = await mountSelectionActions({}, []);
+    const wrapper = await mountSelectionActions({
+      selectedCount: 0,
+    });
     const indicator = getIndicator();
 
     expect(document.body.textContent).toContain("Selected — 0");
@@ -113,14 +111,10 @@ describe("SelectionActions", () => {
   });
 
   it("follows programmatic open model changes", async () => {
-    const wrapper = await mountSelectionActions(
-      {
-        open: false,
-      },
-      [
-        "entity-id",
-      ],
-    );
+    const wrapper = await mountSelectionActions({
+      open: false,
+      selectedCount: 1,
+    });
 
     await wrapper.setProps({
       open: true,
@@ -134,13 +128,11 @@ describe("SelectionActions", () => {
     wrapper.unmount();
   });
 
-  it("closes and resets the shared selection store", async () => {
-    const selectionStore = useSelectionStore();
-    const wrapper = await mountSelectionActions({}, [
-      "first-entity-id",
-      "second-entity-id",
-      "third-entity-id",
-    ]);
+  it("closes and asks the owning feature to reset", async () => {
+    const wrapper = await mountSelectionActions({
+      resetActionLog: "entity.selection.reset",
+      selectedCount: 3,
+    });
     const [toggle, reset] = getTriggerButtons();
 
     toggle?.click();
@@ -149,11 +141,9 @@ describe("SelectionActions", () => {
     await nextTick();
 
     expect(document.querySelector(".dropdown_panel")).toBeNull();
-    expect(document.body.textContent).toContain("Selected — 0");
     expect(reset?.getAttribute("aria-label")).toBe("Clear selection");
-    expect(reset?.dataset["actionLog"]).toBe("selection.reset");
-    expect(selectionStore.isActive).toBe(false);
-    expect(selectionStore.selectedIds).toEqual([]);
+    expect(reset?.dataset["actionLog"]).toBe("entity.selection.reset");
+    expect(wrapper.emitted("reset")).toHaveLength(1);
     expect(wrapper.emitted("update:open")?.at(-1)).toEqual([
       false,
     ]);
@@ -161,7 +151,6 @@ describe("SelectionActions", () => {
   });
 
   it("blocks its controls and user closing while loading", async () => {
-    const selectionStore = useSelectionStore();
     const wrapper = await mountSelectionActions({
       isLoading: true,
       open: true,
@@ -195,11 +184,7 @@ describe("SelectionActions", () => {
     await nextTick();
 
     expect(document.querySelector(".dropdown_panel")).not.toBeNull();
-    expect(selectionStore.isActive).toBe(true);
-    expect(selectionStore.selectedIds).toEqual([
-      "first-entity-id",
-      "second-entity-id",
-    ]);
+    expect(wrapper.emitted("reset")).toBeUndefined();
     wrapper.unmount();
   });
 });

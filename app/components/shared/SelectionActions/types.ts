@@ -7,4 +7,10 @@ export type SelectionActionsProps = {
    * depend on this state
    */
   isLoading?: boolean;
+
+  /** Stable action-log target supplied by the owning feature */
+  resetActionLog: string;
+
+  /** Number of entities selected by the owning feature */
+  selectedCount: number;
 };

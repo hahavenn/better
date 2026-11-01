@@ -22,6 +22,7 @@ The Notes space helps you organize related checklists, reference lists, and shor
 | Show overall completion | Open **Space actions** and enable **Progress bar**. |
 | Reorder notes | On desktop, enable **Drag mode**, then drag a note handle or use <kbd>Alt</kbd> + arrow keys. |
 | Change checklist mode, duplicate, or move several notes | Open **Space actions**, choose **Select**, select the notes, then choose the required action from the selection indicator. |
+| Duplicate, copy, move, or delete several items in one note | Open the note's actions menu, choose **Select items** or **Select all items**, then use the selection indicator. |
 | Copy or move a note | Open the note's actions menu and select **Copy to…** or **Move to…**. |
 | Copy or move one item | Open the item's actions menu, select **Copy to…** or **Move to…**, then choose a space and note. |
 | Open this guide | Open **Space actions** and select **Documentation**. |
@@ -58,6 +59,16 @@ Choose **Move selected to…** to move the same notes into an existing Notes spa
 Choose **Enable checklist** or **Disable checklist** to set one explicit mode for every selected note. The unavailable command is disabled when all selected notes already have its target mode; both commands are available for a mixed selection. Disabling requires confirmation because every completed item in the affected notes is reset and cannot be restored. A successful change refreshes the space and ends selection, while a failure keeps the selection available for retry.
 
 Copying and duplicating selected notes do not require confirmation because the originals remain available. If a request fails, the current selection stays active so you can retry. Even when every note is selected, the interface sends the explicit selection rather than invoking the separately protected API operation for all notes.
+
+## Select and change several items
+
+Open a note's actions menu and choose **Select items** to enter selection mode without choosing anything yet, or choose **Select all items** to select the full note immediately. Selection is limited to one note at a time: starting it in another note replaces the current item selection, and starting note selection ends item selection. The active note has a moving gradient outline, expands to show its rows, and replaces completion controls or bullets with selection checkboxes. Its expand control remains available, while adding and editing items are paused until selection ends.
+
+Choose individual rows or use **Select all items** to fill a partial selection. Once every item is selected, the same menu command becomes **Clear selection**. You can also close the selection from the indicator.
+
+The selection indicator supports **Duplicate selected**, **Copy selected to…**, **Move selected to…**, and **Delete selected**. Copy and move first ask for a Notes space and then a destination note; the source note is excluded when choosing inside the current space. Choosing **Create** opens normal space creation and places copied items, or safely moves the selected items after the space is created. Items keep their source order, and completion is reset when the destination note is not a checklist.
+
+Every selected-item action is applied as one operation. If any selected ID is no longer valid or another error occurs, none of the items are changed and the current selection remains available for retry. Deletion uses the space's **Delete without confirmation** setting; other selected-item actions do not require confirmation.
 
 <img :src="completedNoteDesktopImage" alt="A Notes space with one checklist containing two items and a visible progress bar">
 

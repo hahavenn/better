@@ -2,17 +2,24 @@ import { defineStore } from "pinia";
 
 import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
 import type { NoteItemsCopyResponse } from "~~/shared/apiResponses/spaces/values/notes/items/noteItems/copy.js";
+import type { NoteItemsCopyManyResponse } from "~~/shared/apiResponses/spaces/values/notes/items/noteItems/copyMany.js";
 import type { NoteItemsCreateResponse } from "~~/shared/apiResponses/spaces/values/notes/items/noteItems/create.js";
 import type { NoteItemsDuplicateResponse } from "~~/shared/apiResponses/spaces/values/notes/items/noteItems/duplicate.js";
+import type { NoteItemsDuplicateManyResponse } from "~~/shared/apiResponses/spaces/values/notes/items/noteItems/duplicateMany.js";
 import type { NoteItemsMoveResponse } from "~~/shared/apiResponses/spaces/values/notes/items/noteItems/move.js";
+import type { NoteItemsMoveManyResponse } from "~~/shared/apiResponses/spaces/values/notes/items/noteItems/moveMany.js";
 import type { SpaceBase } from "~~/shared/types/spaces/core.js";
 import type { NoteBase } from "~~/shared/types/spaces/values/notes/index.js";
 import type {
   NoteItemBase,
   NoteItemDataToCopy,
+  NoteItemDataToCopyMany,
   NoteItemDataToCreate,
   NoteItemDataToMove,
+  NoteItemDataToMoveMany,
   NoteItemDataToUpdate,
+  NoteItemIdsToDelete,
+  NoteItemIdsToDuplicate,
 } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import { NOTE_ITEMS_ENDPOINTS } from "~~/shared/constants/spaces/values/notes/items/endpoints.js";
@@ -44,6 +51,25 @@ const useNoteItemsStore = defineStore("noteItems", () => {
       NOTE_ITEMS_ENDPOINTS.COPY(spaceId, noteId, noteItemId),
       {
         body: target,
+        method: "POST",
+      },
+      options,
+    );
+  }
+
+  /** Copy selected note items to another note atomically. */
+  function copyMany(
+    spaceId: SpaceBase["id"],
+    noteId: NoteBase["id"],
+    data: NoteItemDataToCopyMany,
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request<NoteItemsCopyManyResponse>(
+      NOTE_ITEMS_ENDPOINTS.COPY_MANY(spaceId, noteId),
+      {
+        body: data,
         method: "POST",
       },
       options,
@@ -130,6 +156,25 @@ const useNoteItemsStore = defineStore("noteItems", () => {
     );
   }
 
+  /** Duplicate selected note items in their source note atomically. */
+  function duplicateMany(
+    spaceId: SpaceBase["id"],
+    noteId: NoteBase["id"],
+    noteItemIds: NoteItemIdsToDuplicate,
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request<NoteItemsDuplicateManyResponse>(
+      NOTE_ITEMS_ENDPOINTS.DUPLICATE_MANY(spaceId, noteId),
+      {
+        body: noteItemIds,
+        method: "POST",
+      },
+      options,
+    );
+  }
+
   /**
    * Move a note item to another or a newly created note.
    *
@@ -152,6 +197,25 @@ const useNoteItemsStore = defineStore("noteItems", () => {
       NOTE_ITEMS_ENDPOINTS.MOVE(spaceId, noteId, noteItemId),
       {
         body: target,
+        method: "POST",
+      },
+      options,
+    );
+  }
+
+  /** Move selected note items to another note atomically. */
+  function moveMany(
+    spaceId: SpaceBase["id"],
+    noteId: NoteBase["id"],
+    data: NoteItemDataToMoveMany,
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request<NoteItemsMoveManyResponse>(
+      NOTE_ITEMS_ENDPOINTS.MOVE_MANY(spaceId, noteId),
+      {
+        body: data,
         method: "POST",
       },
       options,
@@ -183,12 +247,35 @@ const useNoteItemsStore = defineStore("noteItems", () => {
     );
   }
 
+  /** Delete selected note items atomically. */
+  function removeMany(
+    spaceId: SpaceBase["id"],
+    noteId: NoteBase["id"],
+    noteItemIds: NoteItemIdsToDelete,
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request(
+      NOTE_ITEMS_ENDPOINTS.DELETE_MANY(spaceId, noteId),
+      {
+        body: noteItemIds,
+        method: "DELETE",
+      },
+      options,
+    );
+  }
+
   return {
     copy,
+    copyMany,
     create,
     duplicate,
+    duplicateMany,
     move,
+    moveMany,
     remove,
+    removeMany,
     update,
   };
 });

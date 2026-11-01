@@ -324,6 +324,35 @@ describe("NotesContent", () => {
     expect(selectionStore.selectedIds).toEqual([]);
   });
 
+  it("owns item selection for one note and excludes note selection", async () => {
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    const wrapper = await mountSuspended(NotesContent);
+    const note = wrapper.getComponent(Note);
+
+    note.vm.$emit("itemSelectionStart", "first-note", true);
+    await wrapper.vm.$nextTick();
+
+    expect(selectionStore.isActive).toBe(false);
+    expect(note.props("itemSelectionActive")).toBe(true);
+    expect(note.props("selectedItemIds")).toEqual([
+      "item-1",
+      "item-2",
+    ]);
+
+    note.vm.$emit("itemSelectionToggle", "item-1", false);
+    await wrapper.vm.$nextTick();
+    expect(note.props("selectedItemIds")).toEqual([
+      "item-2",
+    ]);
+
+    selectionStore.activate();
+    await wrapper.vm.$nextTick();
+    expect(note.props("itemSelectionActive")).toBe(false);
+    expect(note.props("selectedItemIds")).toEqual([]);
+  });
+
   it("reconciles stale selected ids on mount", async () => {
     const selectionStore = useSelectionStore();
     selectionStore.activate();

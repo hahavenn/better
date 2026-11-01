@@ -25,7 +25,7 @@ describe("note items store", () => {
     });
   });
 
-  it("forwards create, update, duplicate, copy, move and remove requests", async () => {
+  it("forwards single and bulk note item requests", async () => {
     const store = useNoteItemsStore();
     const toCreate = [
       {
@@ -68,6 +68,46 @@ describe("note items store", () => {
       options,
     );
     await store.remove("space-id", "note-id", "item-id", options);
+    await store.copyMany(
+      "space-id",
+      "note-id",
+      {
+        noteItemIds: [
+          "item-id",
+        ],
+        targetNoteId: "target-note-id",
+        targetSpaceId: "target-space-id",
+      },
+      options,
+    );
+    await store.moveMany(
+      "space-id",
+      "note-id",
+      {
+        noteItemIds: [
+          "item-id",
+        ],
+        targetNoteId: "target-note-id",
+        targetSpaceId: "target-space-id",
+      },
+      options,
+    );
+    await store.duplicateMany(
+      "space-id",
+      "note-id",
+      [
+        "item-id",
+      ],
+      options,
+    );
+    await store.removeMany(
+      "space-id",
+      "note-id",
+      [
+        "item-id",
+      ],
+      options,
+    );
 
     expect(requestMock.mock.calls).toEqual([
       [
@@ -120,6 +160,54 @@ describe("note items store", () => {
       [
         NOTE_ITEMS_ENDPOINTS.DELETE("space-id", "note-id", "item-id"),
         {
+          method: "DELETE",
+        },
+        options,
+      ],
+      [
+        NOTE_ITEMS_ENDPOINTS.COPY_MANY("space-id", "note-id"),
+        {
+          body: {
+            noteItemIds: [
+              "item-id",
+            ],
+            targetNoteId: "target-note-id",
+            targetSpaceId: "target-space-id",
+          },
+          method: "POST",
+        },
+        options,
+      ],
+      [
+        NOTE_ITEMS_ENDPOINTS.MOVE_MANY("space-id", "note-id"),
+        {
+          body: {
+            noteItemIds: [
+              "item-id",
+            ],
+            targetNoteId: "target-note-id",
+            targetSpaceId: "target-space-id",
+          },
+          method: "POST",
+        },
+        options,
+      ],
+      [
+        NOTE_ITEMS_ENDPOINTS.DUPLICATE_MANY("space-id", "note-id"),
+        {
+          body: [
+            "item-id",
+          ],
+          method: "POST",
+        },
+        options,
+      ],
+      [
+        NOTE_ITEMS_ENDPOINTS.DELETE_MANY("space-id", "note-id"),
+        {
+          body: [
+            "item-id",
+          ],
           method: "DELETE",
         },
         options,

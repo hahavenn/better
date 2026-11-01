@@ -3,22 +3,28 @@
     "moving_note": "Moving note to the created space",
     "moving_notes": "Moving notes to the created space",
     "moving_item": "Moving note item to the created space",
+    "moving_items": "Moving note items to the created space",
     "move_note_success": "Note moved",
     "move_notes_success": "Notes moved",
     "move_item_success": "Note item moved",
+    "move_items_success": "Note items moved",
     "move_note_failed": "Space created, but the note could not be moved. The note remains in its original space",
     "move_notes_failed": "Space created, but the notes could not be moved. The notes remain in their original space",
-    "move_item_failed": "Space created, but the note item could not be moved. The space remains empty and the item remains in its original note"
+    "move_item_failed": "Space created, but the note item could not be moved. The space remains empty and the item remains in its original note",
+    "move_items_failed": "Space created, but the note items could not be moved. The space remains empty and the items remain in their original note"
   },
   "ru": {
     "moving_note": "Перемещение заметки в созданное пространство",
     "moving_notes": "Перемещение заметок в созданное пространство",
     "moving_item": "Перемещение пункта в созданное пространство",
+    "moving_items": "Перемещение пунктов в созданное пространство",
     "move_note_success": "Заметка перемещена",
     "move_notes_success": "Заметки перемещены",
     "move_item_success": "Пункт перемещён",
+    "move_items_success": "Пункты перемещены",
     "move_note_failed": "Пространство создано, но заметку не удалось переместить. Заметка осталась в исходном пространстве",
     "move_notes_failed": "Пространство создано, но заметки не удалось переместить. Заметки остались в исходном пространстве",
-    "move_item_failed": "Пространство создано, но пункт не удалось переместить. Пространство осталось пустым, а пункт — в исходной заметке"
+    "move_item_failed": "Пространство создано, но пункт не удалось переместить. Пространство осталось пустым, а пункт — в исходной заметке",
+    "move_items_failed": "Пространство создано, но пункты не удалось переместить. Пространство осталось пустым, а пункты — в исходной заметке"
   }
 }

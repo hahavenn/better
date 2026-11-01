@@ -27,7 +27,25 @@
       "move_to": "Move to…",
       "select": "Select note {name}",
       "create_space": "Create",
-      "delete_note": "Delete note"
+      "delete_note": "Delete note",
+      "select_items": "Select items",
+      "select_all_items": "Select all items",
+      "clear_item_selection": "Clear selection"
+    },
+
+    "selection": {
+      "copy_to": "Copy selected to…",
+      "move_to": "Move selected to…",
+      "duplicate": "Duplicate selected",
+      "delete": "Delete selected",
+      "copy_success": "Selected note items copied",
+      "move_success": "Selected note items moved",
+      "duplicate_success": "Selected note items duplicated",
+      "delete_success": "Selected note items deleted",
+      "delete_confirm_title": "Delete selected note items",
+      "delete_confirm_description": "Delete selected note items ({count})? This action cannot be undone",
+      "no_target_notes": "No notes available",
+      "untitled_note": "Untitled"
     },
 
     "delete_confirm_title": "Delete note",
@@ -61,7 +79,25 @@
       "move_to": "Переместить в…",
       "select": "Выбрать заметку {name}",
       "create_space": "Создать",
-      "delete_note": "Удалить заметку"
+      "delete_note": "Удалить заметку",
+      "select_items": "Выбрать пункты",
+      "select_all_items": "Выбрать все пункты",
+      "clear_item_selection": "Очистить выбор"
+    },
+
+    "selection": {
+      "copy_to": "Копировать выбранные в…",
+      "move_to": "Переместить выбранные в…",
+      "duplicate": "Дублировать выбранные",
+      "delete": "Удалить выбранные",
+      "copy_success": "Выбранные пункты скопированы",
+      "move_success": "Выбранные пункты перемещены",
+      "duplicate_success": "Выбранные пункты продублированы",
+      "delete_success": "Выбранные пункты удалены",
+      "delete_confirm_title": "Удаление выбранных пунктов",
+      "delete_confirm_description": "Удалить выбранные пункты ({count})? Это действие нельзя отменить",
+      "no_target_notes": "Нет доступных заметок",
+      "untitled_note": "Без названия"
     },
 
     "delete_confirm_title": "Удалить заметку",

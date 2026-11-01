@@ -8,9 +8,9 @@ The Notes frontend is the type-specific implementation rendered inside the commo
 
 | Component | Responsibility |
 | --- | --- |
-| `content/notes/index.vue` | Loads and refreshes the full space, calculates progress, sorts and normalizes notes, creates notes, and provides refresh and drag-and-drop context. |
-| `content/notes/Note.vue` | Renders one note card, editable name, item accordion, add-item form, note actions, deletion confirmation, and drag handle. |
-| `content/notes/NoteItem.vue` | Renders completion state and editable text and handles item update, duplication, and deletion. |
+| `content/notes/index.vue` | Loads and refreshes the full space, calculates progress, sorts and normalizes notes, creates notes, owns one-note item-selection state, and provides refresh and drag-and-drop context. |
+| `content/notes/Note.vue` | Renders one note card, editable name, item accordion, add-item form, note and bulk-item actions, deletion confirmation, and drag handle. |
+| `content/notes/NoteItem.vue` | Renders either selection or completion state and editable text and handles item update, duplication, and deletion. |
 | `content/notes/NotePlaceholder.vue` | Renders and focuses the temporary add-note form and restores focus when it closes. |
 | `controls/notes/index.vue` | Toggles the add-note mode from the common space header. |
 | `more/notes/index.vue` | Updates Notes settings and starts the session-only selection or drag modes. |
@@ -28,7 +28,7 @@ Initial loading reports failures as errors. A refresh after a successful mutatio
 
 ## Stores and refresh
 
-`useNotesStore` and `useNoteItemsStore` expose typed create, update, delete, duplicate, copy, and move requests. They do not maintain competing entity collections. After an operation that changes the active space, components invoke the refresh function provided by the content root so `useSpacesStore.fullSpace` remains the single rendered full entity. `useSpacesStore.getFull()` reads an external full space for destination selection without replacing that rendered entity. Copying to an external space leaves the active entity unchanged, copying to another note in the active space refreshes it so the copy appears immediately, and moving refreshes it only after the server accepts the operation.
+`useNotesStore` and `useNoteItemsStore` expose typed create, update, delete, duplicate, copy, and move requests for individual entities and supported batches. They do not maintain competing entity collections. After an operation that changes the active space, components invoke the refresh function provided by the content root so `useSpacesStore.fullSpace` remains the single rendered full entity. `useSpacesStore.getFull()` reads an external full space for destination selection without replacing that rendered entity. Copying to an external space leaves the active entity unchanged, copying to another note in the active space refreshes it so the copy appears immediately, and moving refreshes it only after the server accepts the operation.
 
 The content root provides two descendant contexts:
 
@@ -43,11 +43,19 @@ This avoids threading interaction APIs through every component while keeping own
 
 The store contains only temporary UI modes, remains separate from the stores that perform Note and NoteItem API operations, and resets both flags whenever the active space changes. See [Frontend state](../../../developerGuidelines/frontend/state.md) for the ownership rules that distinguish local refs, composables, provide/inject, and Pinia.
 
-## Note selection prototype
+## Note selection
 
 The Select action in the Notes space menu starts a selection session through the page-wide `useSelectionStore`. While that session is active, every note card exposes a checkbox whose transparent control covers the full card, so clicking anywhere on the note toggles its selection instead of activating nested actions. Each `Note` reads the active mode and determines its own selected state from the shared store using its note ID; the content root only removes IDs that disappear after a refresh. The Notes content root mounts the teleported shared `SelectionActions` host, including for an empty selection (`Selected — 0`), and owns its type-specific actions. The store keeps one array of selected entity IDs because only one selectable list can be active at a time.
 
 Selection is temporary: changing space, leaving the page, clearing through the space menu or selection indicator, logging out, or ending the session clears it and exits selection mode. The Notes space menu places Select all immediately after Select; it can start a session with every current note selected or fill a partial selection. When every current note is selected, that action becomes Clear selection and ends the selection session. The selection indicator's actions dropdown changes checklist mode, copies, moves, duplicates, or deletes the selected IDs atomically, and all actions remain disabled for an empty selection. **Enable checklist** is disabled when every selected note is already completable; **Disable checklist** is disabled when every selected note is already plain, while both remain available for a mixed selection. Enabling sends the captured IDs immediately. Disabling always opens a dedicated confirmation because the server resets completion under every affected note. Success refreshes authoritative data and only then ends selection; failure keeps the selected IDs and relevant retry surface. Duplicate selected follows the same refresh-before-reset lifecycle without confirmation. Delete continues to use the space's `deleteNotesWithoutConfirm` setting. Even when every current note is selected, the client sends explicit IDs rather than converting an action into its separately guarded all-notes API mode.
+
+## Note item selection
+
+Each note actions menu can start an empty **Select items** session or select every current item immediately. The Notes content root owns one invocation-local `useSelection()` instance plus the active note ID, so no global scope registry is required and item IDs cannot leak into the page-wide note selection store. Starting item selection resets note selection; starting it in another note replaces the previous item session. Space changes and unmounts reset both the IDs and active note.
+
+Only the active note receives the existing animated gradient outline and mounts `SelectionActions`. Its item rows replace completion checkboxes or bullets with selection checkboxes and replace editable controls with selection text. Selecting a row does not darken its background. The note expands when the mode starts, its expand control remains usable, and its add-item controls remain visible but disabled. When every item is selected, **Select all items** becomes **Clear selection** and ends the mode.
+
+The actions host duplicates, copies, moves, or deletes the explicit selected IDs. Copy and move use the same two-level space-then-note destination picker as a single item and can also continue through normal space creation. Existing-target operations are sent as one batch request; duplicate, move, and same-space copy refresh the authoritative active space before reset, while an external copy can finish without replacing it. Delete follows `deleteNoteItemsWithoutConfirm`. Every server batch validates that all IDs belong to the source note and executes atomically. Success ends the selection only after the required refresh; failure retains the selected IDs and current retry view.
 
 ## Progress and expansion
 
@@ -87,6 +95,8 @@ The second level names the selected space, provides Back, and lists its notes. T
 
 Copy-to-Create stores a normalized creation preset containing one untitled note with `canBeComplete: false` and a non-completed item copy. Move-to-Create reuses the Notes post-creation component: space creation completes first, then the move endpoint creates the untitled target note and moves the item atomically. A second-step failure leaves the new space empty and the source unchanged.
 
+Selected-item copy and move reuse the same destination model but send the captured IDs together. Copy-to-Create normalizes every selected item into one untitled note in source order. Move-to-Create stores a `moveNoteItems` post-action; after creating the empty space, the Notes post-creation component moves the complete selected collection into one generated untitled note in a single transaction. A second-step failure leaves every source item in place.
+
 ## Note ordering
 
 The content root derives display order with `NotesHelper.sortByAfterId`. After fetching, it calculates and silently applies any updates needed to turn divergent `afterId` links into the displayed linear chain.
@@ -99,6 +109,6 @@ New notes are created as list heads. The previous first note is relinked immedia
 
 Mutations affecting the Notes region use the nearest `UiContainer` loading API. Blocking operations prevent conflicting interaction; background reloads keep the content usable. Local submit controls also expose their own loading state when the user is waiting on that specific action.
 
-The notes list has an accessible heading, progress exposes labelled text, note selection and completable items use checkbox semantics, icon-only controls have labels, and reorder is available by keyboard as well as pointer drag-and-drop.
+The notes list has an accessible heading, progress exposes labelled text, note and item selection and completable items use checkbox semantics, icon-only controls have labels, and reorder is available by keyboard as well as pointer drag-and-drop.
 
 See [Note](./note.md), [Note item](./noteItem.md), and the [frontend accessibility guide](../../../developerGuidelines/frontend/accessibility.md).

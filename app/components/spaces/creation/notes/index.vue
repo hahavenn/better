@@ -3,15 +3,7 @@
     aria-live="polite"
     class="a11y_visible"
   >
-    {{
-      t(
-        isMoveNoteItemAction(props.data)
-          ? "moving_item"
-          : isMoveNotesAction(props.data)
-            ? "moving_notes"
-            : "moving_note",
-      )
-    }}
+    {{ t(movingMessageKey) }}
   </p>
 </template>
 
@@ -24,7 +16,7 @@
   lang="ts"
   setup
 >
-import { onMounted } from "vue";
+import { computed, onMounted } from "vue";
 import { useI18n } from "#imports";
 
 import type { SpaceBase } from "~~/shared/types/spaces/core.js";
@@ -97,6 +89,35 @@ function isMoveNoteItemAction(data: unknown): data is Extract<
   );
 }
 
+function isMoveNoteItemsAction(data: unknown): data is Extract<
+  NotesCreationPostAction,
+  {
+    action: "moveNoteItems";
+  }
+> {
+  if (!(typeof data === "object" && data)) {
+    return false;
+  }
+
+  const action = data as Partial<
+    Extract<
+      NotesCreationPostAction,
+      {
+        action: "moveNoteItems";
+      }
+    >
+  >;
+  return (
+    action.action === "moveNoteItems" &&
+    typeof action.noteId === "string" &&
+    Array.isArray(action.noteItemIds) &&
+    action.noteItemIds.length > 0 &&
+    action.noteItemIds.every((noteItemId) => typeof noteItemId === "string") &&
+    new Set(action.noteItemIds).size === action.noteItemIds.length &&
+    typeof action.sourceSpaceId === "string"
+  );
+}
+
 function isMoveNotesAction(data: unknown): data is Extract<
   NotesCreationPostAction,
   {
@@ -125,71 +146,98 @@ function isMoveNotesAction(data: unknown): data is Extract<
   );
 }
 
+function isNotesCreationPostAction(
+  data: unknown,
+): data is NotesCreationPostAction {
+  return (
+    isMoveNoteAction(data) ||
+    isMoveNotesAction(data) ||
+    isMoveNoteItemAction(data) ||
+    isMoveNoteItemsAction(data)
+  );
+}
+
+const moveSubject = computed<"item" | "items" | "note" | "notes">(() => {
+  if (isMoveNoteItemsAction(props.data)) {
+    return "items";
+  }
+  if (isMoveNoteItemAction(props.data)) {
+    return "item";
+  }
+  if (isMoveNotesAction(props.data)) {
+    return "notes";
+  }
+  return "note";
+});
+const movingMessageKey = computed(() => `moving_${moveSubject.value}` as const);
+
+function getMoveResultMessageKey(result: "failed" | "success") {
+  return `move_${moveSubject.value}_${result}` as const;
+}
+
+async function runMoveAction(data: NotesCreationPostAction) {
+  if (isMoveNoteItemsAction(data)) {
+    return await noteItemsStore.moveMany(
+      data.sourceSpaceId,
+      data.noteId,
+      {
+        noteItemIds: data.noteItemIds,
+        targetNoteId: null,
+        targetSpaceId: props.spaceId,
+      },
+      {
+        onError: "silent",
+      },
+    );
+  }
+
+  if (isMoveNoteItemAction(data)) {
+    return await noteItemsStore.move(
+      data.sourceSpaceId,
+      data.noteId,
+      data.noteItemId,
+      {
+        targetNoteId: null,
+        targetSpaceId: props.spaceId,
+      },
+      {
+        onError: "silent",
+      },
+    );
+  }
+
+  if (isMoveNotesAction(data)) {
+    return await notesStore.moveMany(
+      data.sourceSpaceId,
+      data.noteIds,
+      props.spaceId,
+      {
+        onError: "silent",
+      },
+    );
+  }
+
+  return await notesStore.move(data.sourceSpaceId, data.noteId, props.spaceId, {
+    onError: "silent",
+  });
+}
+
 onMounted(async () => {
-  if (
-    !(
-      isMoveNoteAction(props.data) ||
-      isMoveNotesAction(props.data) ||
-      isMoveNoteItemAction(props.data)
-    )
-  ) {
+  if (!isNotesCreationPostAction(props.data)) {
     emit("completed", false);
     return;
   }
 
-  const isItemMove = isMoveNoteItemAction(props.data);
-  const isNotesMove = isMoveNotesAction(props.data);
-  const result = isItemMove
-    ? await noteItemsStore.move(
-        props.data.sourceSpaceId,
-        props.data.noteId,
-        props.data.noteItemId,
-        {
-          targetNoteId: null,
-          targetSpaceId: props.spaceId,
-        },
-        {
-          onError: "silent",
-        },
-      )
-    : isNotesMove
-      ? await notesStore.moveMany(
-          props.data.sourceSpaceId,
-          props.data.noteIds,
-          props.spaceId,
-          {
-            onError: "silent",
-          },
-        )
-      : await notesStore.move(
-          props.data.sourceSpaceId,
-          props.data.noteId,
-          props.spaceId,
-          {
-            onError: "silent",
-          },
-        );
+  const result = await runMoveAction(props.data);
 
   if (result.ok) {
     toast.show({
-      description: t(
-        isItemMove
-          ? "move_item_success"
-          : isNotesMove
-            ? "move_notes_success"
-            : "move_note_success",
-      ),
+      description: t(getMoveResultMessageKey("success")),
       type: "success",
     });
   } else if (result.error.code !== 401) {
     toast.show({
-      description: t(
-        isItemMove
-          ? "move_item_failed"
-          : isNotesMove
-            ? "move_notes_failed"
-            : "move_note_failed",
-      ),
+      description: t(getMoveResultMessageKey("failed")),
       type: "error",
     });
   }
