@@ -899,18 +899,18 @@ describe("NotesContent", () => {
     );
   });
 
-  it("creates a note at the list head and relinks the former first note", async () => {
+  it("creates an untitled note at the list head and relinks the former first note", async () => {
     useNotesUiStore().isNoteAdding = true;
     const wrapper = await mountSuspended(NotesContent);
 
-    wrapper.findComponent(NotePlaceholder).vm.$emit("create", "New note");
+    wrapper.findComponent(NotePlaceholder).vm.$emit("create", null);
     await flushPromises();
 
     expect(mocks.create).toHaveBeenCalledWith("space-id", [
       expect.objectContaining({
         afterId: null,
         canBeComplete: true,
-        name: "New note",
+        name: null,
         spaceId: "space-id",
       }),
     ]);

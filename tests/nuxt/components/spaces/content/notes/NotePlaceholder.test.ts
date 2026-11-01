@@ -28,13 +28,29 @@ describe("NotePlaceholder", () => {
     ]);
   });
 
-  it("does not emit for a whitespace-only name", async () => {
+  it("emits null for a whitespace-only name from the create button", async () => {
     const wrapper = await mountSuspended(NotePlaceholder);
 
     await wrapper.find("input").setValue("   ");
-    await wrapper.find("form").trigger("submit");
+    await wrapper.find("button").trigger("click");
 
-    expect(wrapper.emitted("create")).toBeUndefined();
+    expect(wrapper.emitted("create")).toEqual([
+      [
+        null,
+      ],
+    ]);
+  });
+
+  it("emits null for an empty name from Enter", async () => {
+    const wrapper = await mountSuspended(NotePlaceholder);
+
+    await wrapper.find("input").trigger("keydown.enter");
+
+    expect(wrapper.emitted("create")).toEqual([
+      [
+        null,
+      ],
+    ]);
   });
 
   it("keeps add mode when an internal pointer action has no related focus target", async () => {

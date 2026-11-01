@@ -1002,9 +1002,9 @@ const isCreating = shallowRef(false);
  * before the refresh; the refresh then only normalizes any remaining
  * divergences
  *
- * @param name - name of the note to create
+ * @param name - Name of the note to create, or `null` for an untitled note
  */
-async function createNote(name: string) {
+async function createNote(name: string | null) {
   const spaceId = activeSpace.value?.id;
   if (!spaceId || isCreating.value) {
     return;

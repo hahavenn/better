@@ -55,10 +55,12 @@ const { t } = useI18n({
 
 const emit = defineEmits<{
   /**
-   * Emitted on submit with a non-empty trimmed name
+   * Emitted on submit with a normalized note name.
+   *
+   * @description A blank or whitespace-only name is normalized to `null`.
    */
   create: [
-    name: string,
+    name: string | null,
   ];
 }>();
 
@@ -168,17 +170,15 @@ function formFocusoutHandler(event: FocusEvent) {
 }
 
 /**
- * Emit the creation with the entered name
+ * Emit the creation with the normalized entered name
  *
  * @description
- * An empty (or whitespace-only) name creates nothing — the placeholder
- * stays open
+ * An empty or whitespace-only name is represented as `null`; otherwise the
+ * trimmed name is emitted.
  */
 function submitHandler() {
-  const name = nameValue.value.trim();
-  if (name.length === 0) {
-    return;
-  }
+  const trimmedName = nameValue.value.trim();
+  const name = trimmedName.length === 0 ? null : trimmedName;
 
   emit("create", name);
 }
