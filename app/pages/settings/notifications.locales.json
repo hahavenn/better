@@ -7,8 +7,7 @@
       },
       "success": {
         "label": "Show notifications about successful operations (for example, after creating or deleting a space or changing settings)"
-      },
-      "title": "Pop-up notifications"
+      }
     }
   },
   "ru": {
@@ -19,8 +18,7 @@
       },
       "success": {
         "label": "Показывать уведомления об успешных операциях (например, после создания или удаления пространства либо изменения настроек)"
-      },
-      "title": "Всплывающие уведомления"
+      }
     }
   }
 }

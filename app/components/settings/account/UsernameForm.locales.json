@@ -15,8 +15,7 @@
       "unchanged": "The new username must differ from the current username"
     },
     "new": "New username",
-    "success": "Username changed",
-    "title": "Change username"
+    "success": "Username changed"
   },
   "ru": {
     "change_notice": {
@@ -34,7 +33,6 @@
       "unchanged": "Новое имя пользователя должно отличаться от текущего"
     },
     "new": "Новое имя пользователя",
-    "success": "Имя пользователя изменено",
-    "title": "Смена имени пользователя"
+    "success": "Имя пользователя изменено"
   }
 }

@@ -1,10 +1,8 @@
 {
   "en": {
-    "disable": "Disable animations on the site (transitions and smooth scrolling will be disabled; loading indicators will remain visible but static)",
-    "title": "Animations"
+    "disable": "Disable animations on the site (transitions and smooth scrolling will be disabled; loading indicators will remain visible but static)"
   },
   "ru": {
-    "disable": "Отключить анимации на сайте (переходы и плавная прокрутка будут отключены; индикаторы загрузки останутся видимыми, но статичными)",
-    "title": "Анимации"
+    "disable": "Отключить анимации на сайте (переходы и плавная прокрутка будут отключены; индикаторы загрузки останутся видимыми, но статичными)"
   }
 }

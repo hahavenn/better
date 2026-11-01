@@ -79,6 +79,19 @@
       "account": "Account",
       "application": "Application",
       "notifications": "Notifications"
+    },
+    "subsections": {
+      "account": {
+        "delete": "Delete account",
+        "password": "Change password",
+        "username": "Change username"
+      },
+      "application": {
+        "animations": "Animations"
+      },
+      "notifications": {
+        "toasts": "Pop-up notifications"
+      }
     }
   },
 

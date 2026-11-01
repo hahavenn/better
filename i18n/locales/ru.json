@@ -79,6 +79,19 @@
       "account": "Аккаунт",
       "application": "Приложение",
       "notifications": "Уведомления"
+    },
+    "subsections": {
+      "account": {
+        "delete": "Удаление аккаунта",
+        "password": "Смена пароля",
+        "username": "Смена имени пользователя"
+      },
+      "application": {
+        "animations": "Анимации"
+      },
+      "notifications": {
+        "toasts": "Всплывающие уведомления"
+      }
     }
   },
 

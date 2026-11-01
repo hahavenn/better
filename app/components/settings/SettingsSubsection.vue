@@ -1,5 +1,8 @@
 <template>
-  <section class="settings_subsection">
+  <section
+    class="settings_subsection"
+    :id="props.id"
+  >
     <h2>{{ props.title }}</h2>
 
     <div class="content">
@@ -13,6 +16,7 @@
   setup
 >
 const props = defineProps<{
+  id?: string;
   title: string;
 }>();
 </script>
@@ -22,6 +26,7 @@ const props = defineProps<{
   display: flex;
   flex-direction: column;
   gap: var(--s-6);
+  scroll-margin-top: calc(var(--header-size) + var(--s-6));
 
   .content {
     display: flex;

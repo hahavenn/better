@@ -1,5 +1,8 @@
 <template>
-  <SettingsSubsection :title="t('title')">
+  <SettingsSubsection
+    :id="SETTINGS_SECTIONS.account.subsections.username.id"
+    :title="$t(SETTINGS_SECTIONS.account.subsections.username.titleKey)"
+  >
     <p class="current_username">
       {{ t("current") }}:
       <strong>{{ user?.username }}</strong>
@@ -99,6 +102,7 @@ import {
 import type { UsersMeUpdateResponse } from "~~/shared/apiResponses/users/me/update.js";
 import type { UserCredentialsValidationIssue } from "~~/shared/types/users.js";
 
+import SETTINGS_SECTIONS from "~/constants/settings/sections";
 import {
   MAX_PASSWORD_LENGTH,
   MAX_USERNAME_LENGTH,

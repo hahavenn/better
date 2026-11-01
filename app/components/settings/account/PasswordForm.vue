@@ -1,5 +1,8 @@
 <template>
-  <SettingsSubsection :title="t('title')">
+  <SettingsSubsection
+    :id="SETTINGS_SECTIONS.account.subsections.password.id"
+    :title="$t(SETTINGS_SECTIONS.account.subsections.password.titleKey)"
+  >
     <form
       :aria-describedby="displayedError ? formErrorId : undefined"
       @submit.prevent="updatePassword"
@@ -122,6 +125,7 @@ import type { UiInputProps } from "~/components/ui/Input/types";
 import type { UsersMeUpdateResponse } from "~~/shared/apiResponses/users/me/update.js";
 import type { UserCredentialsValidationIssue } from "~~/shared/types/users.js";
 
+import SETTINGS_SECTIONS from "~/constants/settings/sections";
 import {
   MAX_PASSWORD_LENGTH,
   MAX_USERNAME_LENGTH,

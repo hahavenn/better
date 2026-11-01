@@ -1,5 +1,8 @@
 <template>
-  <SettingsSubsection :title="t('title')">
+  <SettingsSubsection
+    :id="SETTINGS_SECTIONS.account.subsections.delete.id"
+    :title="$t(SETTINGS_SECTIONS.account.subsections.delete.titleKey)"
+  >
     <UiAlert type="warning">
       {{ t("warning") }}
     </UiAlert>
@@ -55,6 +58,7 @@ import {
 import type { UserCredentials } from "~~/shared/types/users.js";
 
 import PATHS from "~/constants/app/paths.js";
+import SETTINGS_SECTIONS from "~/constants/settings/sections";
 import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
 import errorMessageKey from "~/utils/errors/errorMessageKey.js";

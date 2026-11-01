@@ -1,5 +1,8 @@
 <template>
-  <SettingsSubsection :title="t('toasts.title')">
+  <SettingsSubsection
+    :id="SETTINGS_SECTIONS.notifications.subsections.toasts.id"
+    :title="$t(SETTINGS_SECTIONS.notifications.subsections.toasts.titleKey)"
+  >
     <UiAlert>{{ t("required_notice") }}</UiAlert>
 
     <UiCheckbox
@@ -28,6 +31,8 @@
   setup
 >
 import { computed, useI18n } from "#imports";
+
+import SETTINGS_SECTIONS from "~/constants/settings/sections";
 
 import useUserSettingsStore from "~/stores/userSettings/index.js";
 

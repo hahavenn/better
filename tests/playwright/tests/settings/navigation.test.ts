@@ -19,9 +19,11 @@ test("navigates between every settings section", async ({ authenticated }) => {
       name: "Settings sections",
     });
     const accountLink = navigation.getByRole("link", {
+      exact: true,
       name: "Account",
     });
     const applicationLink = navigation.getByRole("link", {
+      exact: true,
       name: "Application",
     });
     await expect(accountLink).toHaveAttribute("aria-current", "page");
@@ -34,6 +36,7 @@ test("navigates between every settings section", async ({ authenticated }) => {
     ).toBeVisible();
     await expect(applicationLink).toHaveAttribute("aria-current", "page");
     const notificationsLink = navigation.getByRole("link", {
+      exact: true,
       name: "Notifications",
     });
     await notificationsLink.click();

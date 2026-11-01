@@ -1,5 +1,8 @@
 <template>
-  <SettingsSubsection :title="t('title')">
+  <SettingsSubsection
+    :id="SETTINGS_SECTIONS.application.subsections.animations.id"
+    :title="$t(SETTINGS_SECTIONS.application.subsections.animations.titleKey)"
+  >
     <UiCheckbox
       data-action-log="userSettings.animationsDisabled.toggle"
       v-model="animationsDisabled"
@@ -19,6 +22,8 @@
   setup
 >
 import { computed, useI18n } from "#imports";
+
+import SETTINGS_SECTIONS from "~/constants/settings/sections";
 
 import useUserSettingsStore from "~/stores/userSettings/index.js";
 

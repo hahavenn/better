@@ -24,7 +24,8 @@
           <UiCustomScroll palette="neutral">
             <ul class="section_links">
               <li
-                v-for="section in SETTINGS_SECTIONS"
+                class="section_item"
+                v-for="section in SETTINGS_SECTION_LIST"
                 :key="section.id"
               >
                 <UiLinkButton
@@ -39,6 +40,33 @@
                 >
                   {{ $t(section.titleKey) }}
                 </UiLinkButton>
+
+                <ul
+                  class="subsection_links"
+                  v-if="isActive(section)"
+                >
+                  <li
+                    v-for="subsection in getSubsections(section)"
+                    :key="subsection.id"
+                  >
+                    <NuxtLink
+                      class="subsection_link text_small"
+                      data-action-log="settings.subsection.open"
+                      :aria-current="
+                        isActiveSubsection(subsection) ? 'location' : undefined
+                      "
+                      :class="{
+                        current: isActiveSubsection(subsection),
+                      }"
+                      :to="{
+                        hash: `#${subsection.id}`,
+                        path: localePath(section.path),
+                      }"
+                    >
+                      {{ $t(subsection.titleKey) }}
+                    </NuxtLink>
+                  </li>
+                </ul>
               </li>
             </ul>
           </UiCustomScroll>
@@ -72,6 +100,7 @@ import {
   computed,
   definePageMeta,
   navigateTo,
+  onMounted,
   shallowRef,
   useI18n,
   useLocalePath,
@@ -79,7 +108,6 @@ import {
 } from "#imports";
 
 import type { UiSelectOption } from "~/components/ui/Select/types";
-import type { SettingsSection } from "~/types/settings/section";
 
 import SETTINGS_SECTIONS from "~/constants/settings/sections";
 
@@ -90,6 +118,12 @@ import UiContainer from "~/components/ui/Container/UiContainer.vue";
 import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
+
+type SettingsSections = typeof SETTINGS_SECTIONS;
+type SettingsSection = SettingsSections[keyof SettingsSections];
+type SettingsSubsection = {
+  [SectionId in keyof SettingsSections]: SettingsSections[SectionId]["subsections"][keyof SettingsSections[SectionId]["subsections"]];
+}[keyof SettingsSections];
 
 definePageMeta({
   middleware: "settings-auth",
@@ -105,14 +139,20 @@ const { t: tLocal } = useI18n({
 });
 const userSettingsStore = useUserSettingsStore();
 const isNavigating = shallowRef(false);
+const isMounted = shallowRef(false);
+const SETTINGS_SECTION_LIST = Object.values(SETTINGS_SECTIONS);
+
+onMounted(() => {
+  isMounted.value = true;
+});
 
 const activeSection = computed(
   () =>
-    SETTINGS_SECTIONS.find((section) => isActive(section)) ??
-    SETTINGS_SECTIONS[0],
+    SETTINGS_SECTION_LIST.find((section) => isActive(section)) ??
+    SETTINGS_SECTIONS.account,
 );
 const mobileOptions = computed<UiSelectOption[]>(() =>
-  SETTINGS_SECTIONS.map((section) => ({
+  SETTINGS_SECTION_LIST.map((section) => ({
     icon: section.icon,
     id: section.id,
     name: tGlobal(section.titleKey),
@@ -140,8 +180,28 @@ function isActive(section: SettingsSection): boolean {
   return route.path === localePath(section.path);
 }
 
+/**
+ * Get settings subsections in their content order.
+ *
+ * @param section - Settings section whose subsections to order
+ * @return Subsections ordered as they appear in the section content
+ */
+function getSubsections(section: SettingsSection): SettingsSubsection[] {
+  return Object.values(section.subsections);
+}
+
+/**
+ * Check whether a settings subsection matches the current route hash.
+ *
+ * @param subsection - Settings subsection to check
+ * @return Whether the subsection is the current in-page location
+ */
+function isActiveSubsection(subsection: SettingsSubsection): boolean {
+  return isMounted.value && route.hash === `#${subsection.id}`;
+}
+
 async function selectSection(option: UiSelectOption) {
-  const section = SETTINGS_SECTIONS.find(
+  const section = SETTINGS_SECTION_LIST.find(
     (settingsSection) => settingsSection.id === option.id,
   );
 
@@ -193,6 +253,38 @@ async function selectSection(option: UiSelectOption) {
         padding: 0;
         margin: 0;
         list-style: none;
+
+        .section_item {
+          display: flex;
+          flex-direction: column;
+          gap: var(--s-5);
+
+          .subsection_links {
+            display: flex;
+            flex-direction: column;
+            gap: var(--s-3);
+            padding-inline-start: var(--s-10);
+
+            .subsection_link {
+              display: block;
+              padding: var(--s-2) var(--s-5);
+              opacity: 0.6;
+              border-inline-start: var(--s-1) solid transparent;
+
+              &.current {
+                font-weight: 600;
+                opacity: 1;
+                border-inline-start-color: var(--plt-neutral-border-active);
+              }
+
+              @media (hover: hover) {
+                &:hover {
+                  opacity: 1;
+                }
+              }
+            }
+          }
+        }
       }
     }
 

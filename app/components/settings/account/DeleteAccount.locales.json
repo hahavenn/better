@@ -9,7 +9,6 @@
       "credentials": "The username or password is incorrect"
     },
     "success": "Account successfully deleted",
-    "title": "Delete account",
     "warning": "This action cannot be undone. Your account, all associated data and all active sessions will be permanently deleted."
   },
   "ru": {
@@ -22,7 +21,6 @@
       "credentials": "Неверный логин или пароль"
     },
     "success": "Аккаунт успешно удалён",
-    "title": "Удаление аккаунта",
     "warning": "Это действие нельзя отменить. Ваш аккаунт, все связанные с ним данные и все активные сессии будут удалены безвозвратно."
   }
 }

@@ -2,6 +2,8 @@ import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import SETTINGS_SECTIONS from "~/constants/settings/sections";
+
 import DeleteAccount from "~/components/settings/account/DeleteAccount.vue";
 import PasswordForm from "~/components/settings/account/PasswordForm.vue";
 import UsernameForm from "~/components/settings/account/UsernameForm.vue";
@@ -73,6 +75,15 @@ describe("settings section pages", () => {
     expect(wrapper.findComponent(PasswordForm).exists()).toBe(true);
     expect(wrapper.findComponent(DeleteAccount).exists()).toBe(true);
     expect(wrapper.findAllComponents(UiDivider)).toHaveLength(2);
+    expect(
+      wrapper
+        .findAll(".settings_subsection")
+        .map((subsection) => subsection.attributes("id")),
+    ).toEqual(
+      Object.values(SETTINGS_SECTIONS.account.subsections).map(
+        (subsection) => subsection.id,
+      ),
+    );
   });
 
   it("renders and saves the application motion setting", async () => {
@@ -80,6 +91,9 @@ describe("settings section pages", () => {
     const checkbox = wrapper.getComponent(UiCheckbox);
 
     expect(wrapper.findComponent(AnimationsSettings).exists()).toBe(true);
+    expect(wrapper.get(".settings_subsection").attributes("id")).toBe(
+      SETTINGS_SECTIONS.application.subsections.animations.id,
+    );
     expect(checkbox.props("label")).toBe(
       "Disable animations on the site (transitions and smooth scrolling will be disabled; loading indicators will remain visible but static)",
     );
@@ -120,6 +134,9 @@ describe("settings section pages", () => {
 
     expect(wrapper.getComponent(UiAlert).text()).toBe(
       "Warnings and error messages are always shown.",
+    );
+    expect(wrapper.get(".settings_subsection").attributes("id")).toBe(
+      SETTINGS_SECTIONS.notifications.subsections.toasts.id,
     );
     expect(checkboxes).toHaveLength(2);
     expect(checkboxes[0]?.props("label")).toBe(

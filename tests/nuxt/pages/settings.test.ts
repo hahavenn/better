@@ -14,6 +14,7 @@ import SettingsPage from "~/pages/settings.vue";
 const { navigateToMock, route } = vi.hoisted(() => ({
   navigateToMock: vi.fn(),
   route: {
+    hash: "",
     path: "/en/settings/account",
   },
 }));
@@ -47,9 +48,12 @@ describe("settings page", () => {
     } else {
       Reflect.deleteProperty(globalThis, "betterActionLogger");
     }
+
+    route.hash = "";
   });
 
-  it("renders all sections and marks the current one in both navigations", async () => {
+  it("renders all sections and marks the current section and subsection", async () => {
+    route.hash = `#${SETTINGS_SECTIONS.account.subsections.password.id}`;
     const warnSpy = vi
       .spyOn(console, "warn")
       .mockImplementation(() => undefined);
@@ -61,9 +65,12 @@ describe("settings page", () => {
       },
     });
     const links = wrapper.findAllComponents(UiLinkButton);
+    const subsectionLinks = wrapper.findAll(
+      '[data-action-log="settings.subsection.open"]',
+    );
     const select = wrapper.getComponent(UiSelect);
 
-    expect(links).toHaveLength(SETTINGS_SECTIONS.length);
+    expect(links).toHaveLength(Object.values(SETTINGS_SECTIONS).length);
     expect(links.map((link) => link.text())).toEqual([
       "Account",
       "Application",
@@ -71,6 +78,19 @@ describe("settings page", () => {
     ]);
     expect(links[0]?.attributes("aria-current")).toBe("page");
     expect(links[1]?.attributes("aria-current")).toBeUndefined();
+    expect(subsectionLinks.map((link) => link.text())).toEqual([
+      "Change username",
+      "Change password",
+      "Delete account",
+    ]);
+    expect(subsectionLinks.map((link) => link.attributes("href"))).toEqual([
+      "/en/settings/account#change-username",
+      "/en/settings/account#change-password",
+      "/en/settings/account#delete-account",
+    ]);
+    expect(subsectionLinks[0]?.attributes("aria-current")).toBeUndefined();
+    expect(subsectionLinks[1]?.attributes("aria-current")).toBe("location");
+    expect(subsectionLinks[2]?.attributes("aria-current")).toBeUndefined();
     expect(select.props("modelValue")).toMatchObject({
       id: "account",
       name: "Account",
