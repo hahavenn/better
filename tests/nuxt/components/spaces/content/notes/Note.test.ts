@@ -44,9 +44,11 @@ const mocks = vi.hoisted(() => ({
     },
   },
   isDesktop: {
+    __v_isRef: true,
     value: true,
   },
   isMobile: {
+    __v_isRef: true,
     value: false,
   },
   move: vi.fn(),
@@ -157,6 +159,10 @@ describe("Note", () => {
     vi.clearAllMocks();
     useSelectionStore().reset();
     useNotesUiStore().reset();
+    mocks.activeBreakpoint.value = "desktop";
+    mocks.fullSpace.value.settings.defaultExpanded = true;
+    mocks.isDesktop.value = true;
+    mocks.isMobile.value = false;
     mocks.fullSpace.value.settings.deleteNotesWithoutConfirm = false;
     mocks.createItem.mockResolvedValue({
       ok: true,
@@ -462,6 +468,48 @@ describe("Note", () => {
 
     expect((itemsList.element as HTMLElement).style.maxHeight).toBe("none");
   });
+
+  it.each([
+    "mobile",
+    "tablet",
+    "desktop",
+  ] as const)(
+    "uses the collapse-on-open setting for the initial %s state",
+    async (breakpoint) => {
+      mocks.activeBreakpoint.value = breakpoint;
+      mocks.isDesktop.value = breakpoint === "desktop";
+      mocks.isMobile.value = breakpoint === "mobile";
+      mocks.fullSpace.value.settings.defaultExpanded = false;
+
+      const { wrapper: collapsedWrapper } = await mountNote(vi.fn(), {
+        ...NOTE,
+        items: [
+          NOTE_ITEM,
+        ],
+      });
+
+      expect(
+        collapsedWrapper
+          .get('[data-action-log="note.expand.toggle"]')
+          .attributes("aria-expanded"),
+      ).toBe("false");
+      collapsedWrapper.unmount();
+
+      mocks.fullSpace.value.settings.defaultExpanded = true;
+      const { wrapper: expandedWrapper } = await mountNote(vi.fn(), {
+        ...NOTE,
+        items: [
+          NOTE_ITEM,
+        ],
+      });
+
+      expect(
+        expandedWrapper
+          .get('[data-action-log="note.expand.toggle"]')
+          .attributes("aria-expanded"),
+      ).toBe("true");
+    },
+  );
 
   it("reacts to collapse-all and expand-all UI requests", async () => {
     const { wrapper } = await mountNote(vi.fn(), {

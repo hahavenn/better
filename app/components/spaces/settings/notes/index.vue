@@ -5,7 +5,6 @@
   />
 
   <UiCheckbox
-    v-if="isDesktop"
     v-model="spaceCollapseOnOpen"
     :label="t('default_expanded')"
   />
@@ -35,13 +34,9 @@ import { useI18n } from "#imports";
 
 import type { NotesSettings } from "~~/shared/types/spaces/settings/notes";
 
-import useBreakpoints from "~/composables/useBreakpoints.ts";
-
 const { t } = useI18n({
   useScope: "local",
 });
-
-const { isDesktop } = useBreakpoints();
 
 /**
  * `notes` space settings
@@ -71,9 +66,7 @@ const spaceProgressBar = computed<boolean>({
  *
  * @description
  * Inverted view of the space's `defaultExpanded` setting: the checkbox
- * checked means collapsed (false), unchecked means expanded (true).
- * Desktop-only setting: the checkbox is rendered on desktop only, on mobile
- * and tablet the setting keeps its stored value untouched
+ * checked means collapsed (false), unchecked means expanded (true)
  */
 const spaceCollapseOnOpen = computed<boolean>({
   get: () => !(settingsModel.value?.defaultExpanded ?? true),

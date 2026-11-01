@@ -604,7 +604,7 @@ const { t } = useI18n({
   useScope: "local",
 });
 const localePath = useLocalePath();
-const { isMobile, isDesktop } = useBreakpoints();
+const { isDesktop } = useBreakpoints();
 const activeSpace = useActiveSpace();
 const containerLoading = useContainerLoading();
 const creationStore = useSpaceCreationStore();
@@ -1011,12 +1011,9 @@ const {
   accordionEl: accordionElRef,
   accordionId: `noteItems_${props.note.id}`,
   ariaLabel: t("items_list_label"),
-  // Mobile always starts collapsed; tablet and desktop follow the
-  // space's `defaultExpanded` setting (`true` while the full space
-  // is not loaded yet — matches the default setting value)
-  expanded: isMobile.value
-    ? false
-    : (notesFullSpace.value?.settings.defaultExpanded ?? true),
+  // All breakpoints follow the space's `defaultExpanded` setting (`true`
+  // while the full space is not loaded yet — matches the default value)
+  expanded: notesFullSpace.value?.settings.defaultExpanded ?? true,
   expandToggleEl: noteExpandBtnRef,
 });
 

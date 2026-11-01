@@ -74,14 +74,14 @@ test("persists notes settings and keeps drag mode session-only", async ({
     })
     .click();
 
-  if (testInfo.project.name.startsWith("desktop")) {
-    await openSpaceMenu();
-    await page
-      .getByRole("checkbox", {
-        name: "Collapse notes on open",
-      })
-      .click();
+  await openSpaceMenu();
+  await page
+    .getByRole("checkbox", {
+      name: "Collapse notes on open",
+    })
+    .click();
 
+  if (testInfo.project.name.startsWith("desktop")) {
     await openSpaceMenu();
     await page
       .getByRole("checkbox", {
@@ -97,11 +97,6 @@ test("persists notes settings and keeps drag mode session-only", async ({
     await openSpaceMenu();
     await expect(
       page.getByRole("checkbox", {
-        name: "Collapse notes on open",
-      }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("checkbox", {
         name: "Drag mode",
       }),
     ).toHaveCount(0);
@@ -115,13 +110,11 @@ test("persists notes settings and keeps drag mode session-only", async ({
       name: "Drag note",
     }),
   ).toHaveCount(0);
-  if (testInfo.project.name.startsWith("desktop")) {
-    await expect(
-      page.getByRole("button", {
-        name: "Expand note items",
-      }),
-    ).toBeVisible();
-  }
+  await expect(
+    page.getByRole("button", {
+      name: "Expand note items",
+    }),
+  ).toBeVisible();
   await capture(page, "space-with-persisted-settings.png");
 
   await openSpaceMenu();

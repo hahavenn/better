@@ -1,19 +1,8 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import NotesSettings from "~/components/spaces/settings/notes/index.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
-
-const breakpoints = vi.hoisted(() => ({
-  isDesktop: {
-    __v_isRef: true,
-    value: true,
-  },
-}));
-
-vi.mock("~/composables/useBreakpoints.ts", () => ({
-  default: () => breakpoints,
-}));
 
 const SETTINGS = {
   defaultExpanded: true,
@@ -91,15 +80,13 @@ describe("NotesSettings", () => {
     ]);
   });
 
-  it("hides the desktop-only setting on mobile", async () => {
-    breakpoints.isDesktop.value = false;
+  it("renders collapse-on-open with the other settings at every breakpoint", async () => {
     const wrapper = await mountSuspended(NotesSettings, {
       props: {
         modelValue: SETTINGS,
       },
     });
 
-    expect(wrapper.findAllComponents(UiCheckbox)).toHaveLength(3);
-    breakpoints.isDesktop.value = true;
+    expect(wrapper.findAllComponents(UiCheckbox)).toHaveLength(4);
   });
 });

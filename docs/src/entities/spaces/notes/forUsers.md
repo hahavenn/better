@@ -120,7 +120,7 @@ The Notes settings are:
 | Setting | Effect | Saved after reload |
 | --- | --- | --- |
 | **Progress bar** | Shows combined completion for checklist notes. | Yes |
-| **Collapse notes on open** | Starts note items collapsed when the space opens on desktop. | Yes |
+| **Collapse notes on open** | Starts note items collapsed when the space opens on any device. | Yes |
 | **Delete without confirmation** | Deletes notes and items immediately instead of showing a confirmation dialog. | Yes |
 | **Drag mode** | Shows note reordering handles on desktop. | No |
 
@@ -154,7 +154,7 @@ The **Delete without confirmation** setting applies only to notes and their item
 
 The core actions—creating, editing, completing, duplicating, and deleting notes and items—are available at every supported screen size. On touch devices, an item's trash and actions buttons stay visible; on devices with hover, they appear when the item is hovered or receives keyboard focus. On narrow screens, space and note controls become compact icon buttons, and note cards use fewer columns.
 
-Notes always start collapsed on mobile. **Collapse notes on open** and **Drag mode** are desktop-only controls, so note reordering is not available on tablet or mobile.
+**Collapse notes on open** is available on mobile, tablet, and desktop, and controls the initial state at every screen size. **Drag mode** remains desktop-only, so note reordering is not available on tablet or mobile.
 
 <img :src="completedNoteMobileImage" alt="A Notes space on a mobile screen">
 
@@ -178,7 +178,7 @@ Destructive actions show a confirmation dialog unless **Delete without confirmat
 | Completing items does not change progress. | Open the note's actions menu and make sure **Checklist** is enabled. Plain-list items are excluded. |
 | Note drag handles are missing. | Reordering is desktop-only. On desktop, enable **Drag mode** in **Space actions**. |
 | Drag mode disappeared after a reload. | This is expected: Drag mode is temporary and is not saved. |
-| Notes open collapsed on mobile. | This is expected on mobile regardless of the desktop **Collapse notes on open** setting. |
+| Notes open in an unexpected state. | Check **Collapse notes on open** in **Space actions**; the saved setting applies on mobile, tablet, and desktop. |
 | A deleted note or item was not confirmed. | **Delete without confirmation** is enabled. Disable it in **Space actions** to restore confirmation dialogs. |
 | Too many success or information pop-ups appear. | Open application **Settings → Notifications** and disable the optional notification types you do not need. |
 

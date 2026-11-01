@@ -61,7 +61,7 @@ The actions host duplicates, copies, moves, or deletes the explicit selected IDs
 
 The content root displays progress only when `settings.progressBar` is true. It counts items only from notes whose `canBeComplete` is true. The shared progress bar enables its local completion celebration: a valid transition to 100% launches bounded random confetti above neighboring content, and returning below 100% rearms the next completion. An initially complete space does not celebrate. Effective reduced motion suppresses the burst entirely.
 
-`Note.vue` uses `settings.defaultExpanded` to choose the initial desktop accordion state. Mobile starts collapsed regardless of the stored value. Changes to the setting are sent as a partial space settings patch and followed by a full refresh.
+`Note.vue` uses `settings.defaultExpanded` to choose the initial accordion state on mobile, tablet, and desktop. Changes to the setting are sent as a partial space settings patch and followed by a full refresh.
 
 ## Creating and editing
 

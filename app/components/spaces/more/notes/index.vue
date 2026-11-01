@@ -75,7 +75,6 @@
   <UiCheckbox
     data-action-log="space.settings.defaultExpanded.toggle"
     full-hover
-    v-if="isDesktop"
     v-model="spaceCollapseOnOpen"
     :label="t('default_expanded')"
   />
@@ -235,10 +234,8 @@ const spaceProgressBar = computed<boolean>({
  * @description
  * Inverted view of the space's `defaultExpanded` setting: the checkbox
  * checked means collapsed (false), unchecked means expanded (true).
- * Desktop-only setting: the checkbox is rendered on desktop only, on mobile
- * and tablet the setting keeps its stored value untouched. Every toggle is
- * saved right away via the spaces PATCH endpoint, then the full
- * space is re-fetched
+ * Every toggle is saved right away via the spaces PATCH endpoint, then the
+ * full space is re-fetched
  */
 const spaceCollapseOnOpen = computed<boolean>({
   get: () => !(notesFullSpace.value?.settings.defaultExpanded ?? true),

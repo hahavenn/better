@@ -35,6 +35,7 @@ const mocks = vi.hoisted(() => ({
     },
   },
   isDesktop: {
+    __v_isRef: true,
     value: true,
   },
   track: vi.fn(async (operation: () => unknown) => operation()),
@@ -198,13 +199,39 @@ describe("NotesMore", () => {
     });
   });
 
+  it("keeps collapse-on-open available outside desktop while hiding drag mode", async () => {
+    mocks.isDesktop.value = false;
+    const wrapper = await mountSuspended(NotesMore);
+
+    expect(
+      wrapper
+        .find('[data-action-log="space.settings.defaultExpanded.toggle"]')
+        .exists(),
+    ).toBe(true);
+    expect(
+      wrapper.find('[data-action-log="note.dragMode.toggle"]').exists(),
+    ).toBe(false);
+    expect(wrapper.findAllComponents(UiCheckbox)).toHaveLength(4);
+
+    wrapper
+      .findAllComponents(UiCheckbox)[1]
+      ?.vm.$emit("update:modelValue", true);
+    await flushPromises();
+
+    expect(mocks.update).toHaveBeenCalledWith("space-id", {
+      settings: {
+        defaultExpanded: false,
+      },
+    });
+  });
+
   it("persists each deletion confirmation setting independently", async () => {
     const wrapper = await mountSuspended(NotesMore);
     const checkboxes = wrapper.findAllComponents(UiCheckbox);
 
     checkboxes[2]?.vm.$emit("update:modelValue", true);
     await flushPromises();
-    checkboxes[3]?.vm.$emit("update:modelValue", true);
+    checkboxes[3].vm.$emit("update:modelValue", true);
     await flushPromises();
 
     expect(mocks.update).toHaveBeenNthCalledWith(1, "space-id", {

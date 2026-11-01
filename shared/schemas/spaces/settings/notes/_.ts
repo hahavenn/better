@@ -5,10 +5,7 @@ import z from "zod";
  */
 const NotesSettingsSchema = z.strictObject({
   /**
-   * Are notes shown expanded by default
-   *
-   * @description
-   * Applies to tablet and desktop; mobile always shows notes collapsed
+   * Are notes shown expanded by default at every breakpoint
    */
   defaultExpanded: z.boolean("Space defaultExpanded must be boolean"),
 
