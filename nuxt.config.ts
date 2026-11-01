@@ -1,12 +1,14 @@
 import process from "node:process";
 
+const BUILD_DIR = process.env["NUXT_BUILD_DIR"] ?? ".nuxt";
+
 export default defineNuxtConfig({
   app: {
     rootAttrs: {
       id: "__better",
     },
   },
-  buildDir: process.env["NUXT_BUILD_DIR"] ?? ".nuxt",
+  buildDir: BUILD_DIR,
   compatibilityDate: "2024-11-01",
 
   css: [
@@ -244,6 +246,7 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    cacheDir: `${BUILD_DIR}/vite`,
     server: {
       proxy: {
         "/docs": {

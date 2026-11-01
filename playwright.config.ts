@@ -3,7 +3,7 @@
 import process from "node:process";
 import { defineConfig, devices } from "@playwright/test";
 
-const BASE_URL = process.env["SERVER_BASE_URL"] ?? "http://localhost:3000";
+const BASE_URL = process.env["SERVER_BASE_URL"] ?? "http://localhost:3002";
 
 const DESKTOP_VIEWPORT = {
   height: 900,

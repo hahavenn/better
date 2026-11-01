@@ -4,10 +4,15 @@ Playwright tests cover complete user flows, browser-specific behavior, and visua
 
 ## Running Playwright tests
 
-Playwright uses a separately started Nuxt application connected to the dedicated test database. Prepare the database and start the application first:
+Playwright uses a separately started Nuxt application connected to the dedicated test database. With no project-local PostgreSQL cluster running, start its test owner in one terminal:
 
 ```sh
 npm run db:test
+```
+
+If `db:dev` already owns the cluster for an active development session, keep it running and prepare the test database with `npm run db:migrate:test` instead. Then start the test application in another terminal:
+
+```sh
 npm run dev:test
 ```
 
@@ -19,7 +24,7 @@ npm run test:playwright
 
 Playwright has its own command and is not invoked by any of the Vitest suite commands.
 
-The default server URL is `http://localhost:3000`. Set `SERVER_BASE_URL` when the application is available at another address.
+The default server URL is `http://localhost:3002`. The ordinary development application can remain active at `http://localhost:3000`; its database, build artifacts, Vite cache, and browser session are not used by Playwright. Set `SERVER_BASE_URL` when the test application is available at another address.
 
 Use the interactive runner when developing or diagnosing a scenario:
 

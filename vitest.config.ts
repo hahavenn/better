@@ -1,3 +1,4 @@
+import process from "node:process";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -7,7 +8,8 @@ export default defineConfig({
       /**
        * Named like this because `process.env` has existing variable for `BASE_URL`
        */
-      SERVER_BASE_URL: "http://localhost:3000",
+      SERVER_BASE_URL:
+        process.env["SERVER_BASE_URL"] ?? "http://localhost:3002",
     },
     projects: [
       {

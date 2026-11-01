@@ -4,14 +4,19 @@ API tests send real HTTP requests to the running Nitro server and verify endpoin
 
 ## Running API tests
 
-The Vitest API project does not start the database or application. Prepare the dedicated test database and start the application against it from the repository root:
+The Vitest API project does not start the database or application. With no project-local PostgreSQL cluster running, start its test owner in one terminal:
 
 ```sh
 npm run db:test
+```
+
+If `db:dev` already owns the cluster for an active development session, keep it running and prepare the test database with `npm run db:migrate:test` instead. Then start the test application in another terminal:
+
+```sh
 npm run dev:test
 ```
 
-`dev:test` uses a dedicated `.nuxt-test-server` build directory, so the running API server can coexist with Nuxt component tests, which use Nuxt's standard `.nuxt` directory.
+`dev:test` listens on port `3002` and uses a dedicated `.nuxt-test-server` build directory and Vite cache, so it can coexist with the ordinary development server on port `3000` and with Nuxt component tests, which use their own temporary build directory.
 
 Then run the API project in another terminal:
 
@@ -19,7 +24,7 @@ Then run the API project in another terminal:
 npm run test:api
 ```
 
-Requests use `http://localhost:3000` by default. Set `SERVER_BASE_URL` to target another local address.
+Requests use `http://localhost:3002` by default. Set `SERVER_BASE_URL` to target another local address.
 
 Unit, Nuxt, API, and Playwright suites have separate commands; there is no aggregate test command.
 

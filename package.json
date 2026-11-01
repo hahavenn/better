@@ -4,8 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "npm run scripts:generators && npm run docs:build && nuxt build",
-    "dev": "npm run docs:dev & npm run scripts:generators && nuxt dev --dotenv .env.example --host",
-    "dev:test": "DATABASE_URL=postgresql://better@127.0.0.1:5433/better_test NUXT_BUILD_DIR=.nuxt-test-server npm run dev",
+    "dev": "npm run docs:dev & npm run dev:app",
+    "dev:app": "npm run scripts:generators && nuxt dev --dotenv .env.example --host",
+    "dev:test": "DATABASE_URL=postgresql://better@127.0.0.1:5433/better_test NUXT_BUILD_DIR=.nuxt-test-server PORT=3002 npm run dev:app",
     "generate": "npm run scripts:generators && npm run docs:build && nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",

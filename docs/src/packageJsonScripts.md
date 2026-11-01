@@ -11,8 +11,9 @@ Replace `<script_name>` with one of the script names listed below.
 ## Application and documentation
 
 - `build` -> Run the project generators, build the VitePress documentation, and then build the Nuxt application for production. See the [Nuxt build documentation](https://nuxt.com/docs/4.x/api/commands/build).
-- `dev` -> Run the generators, Nuxt development server, and VitePress development server. The application is available at [http://localhost:3000/](http://localhost:3000/), and the documentation is exposed through Nuxt at [http://localhost:3000/docs/](http://localhost:3000/docs/).
-- `dev:test` -> Run the application and documentation with `DATABASE_URL` targeting the dedicated test database. It uses `.nuxt-test-server` as its Nuxt build directory so the running server does not conflict with Nuxt component tests. Prepare the database with `db:test` first.
+- `dev` -> Run the generators, Nuxt development server, and VitePress development server. The application uses the `better_dev` database and is available at [http://localhost:3000/](http://localhost:3000/); the documentation is exposed through Nuxt at [http://localhost:3000/docs/](http://localhost:3000/docs/).
+- `dev:app` -> Run the generators and the Nuxt application without starting VitePress. `dev` and `dev:test` use this shared internal command with their own environment settings.
+- `dev:test` -> Run a separate Nuxt application at [http://localhost:3002/](http://localhost:3002/) with `DATABASE_URL` targeting `better_test` and `.nuxt-test-server` as its build directory. It does not start a second VitePress process, so it can run alongside `dev`; API and Playwright tests use this server by default and preserve `SERVER_BASE_URL` as an explicit override. Prepare both databases with the project-local PostgreSQL cluster before starting the applications.
 - `generate` -> Run the project generators, build the VitePress documentation, and then generate the Nuxt application. See the [Nuxt generate documentation](https://nuxt.com/docs/4.x/api/commands/generate).
 - `preview` -> Preview the production Nuxt build. See the [Nuxt preview documentation](https://nuxt.com/docs/4.x/api/commands/preview).
 - `postinstall` -> Generate the Nuxt types and prepare the application after installing dependencies. See the [Nuxt prepare documentation](https://nuxt.com/docs/4.x/api/commands/prepare).
@@ -20,11 +21,31 @@ Replace `<script_name>` with one of the script names listed below.
 - `docs:build` -> Build the VitePress documentation into `public/docs`. See the [VitePress build documentation](https://vitepress.dev/reference/cli#vitepress-build).
 - `docs:preview` -> Preview the production VitePress build. See the [VitePress preview documentation](https://vitepress.dev/reference/cli#vitepress-preview).
 
+### Parallel development and testing
+
+Keep one project-local PostgreSQL cluster running, prepare its independent development and test databases, and start the two Nuxt applications in separate terminals:
+
+```sh
+# Terminal 1
+npm run db:dev
+
+# Any terminal; returns after preparing better_test
+npm run db:migrate:test
+
+# Terminal 2
+npm run dev
+
+# Terminal 3
+npm run dev:test
+```
+
+`db:migrate:test` returns after preparing `better_test` and leaves an already running cluster under the ownership of `db:dev`. Source edits are visible in both applications through HMR, while application data, Nuxt build artifacts, Vite dependency caches, ports, and API/Playwright resets remain isolated. Use [http://localhost:3000/](http://localhost:3000/) for manual prototype checks; automated API and Playwright tests use [http://localhost:3002/](http://localhost:3002/) by default.
+
 ## Project scripts
 
 - `scripts:generators` -> Generate the icon map, color palette data, size types, and editor snippets.
-- `db:dev` -> Start the project-local PostgreSQL cluster, migrate the development database, and keep PostgreSQL running until the command is stopped.
-- `db:test` -> Start the project-local PostgreSQL cluster, migrate the test database, and keep PostgreSQL running until the command is stopped.
+- `db:dev` -> Start the project-local PostgreSQL cluster, migrate the development database, and keep PostgreSQL running until the command is stopped. The same running cluster can serve an already prepared `better_test` database concurrently.
+- `db:test` -> Start the project-local PostgreSQL cluster, migrate the test database, and keep PostgreSQL running until the command is stopped. The same running cluster can serve an already prepared `better_dev` database concurrently.
 - `db:stop` -> Stop the project-local PostgreSQL cluster.
 - `db:reset:dev` / `db:reset:test` -> Recreate and migrate the selected database. When no `db:dev` or `db:test` process owns the cluster, the command starts it temporarily and stops it afterward.
 - `db:generate` -> Generate committed Drizzle migrations from schema changes.
@@ -33,12 +54,12 @@ Replace `<script_name>` with one of the script names listed below.
 
 ## Tests
 
-- `test:api` -> Run the Vitest API project.
+- `test:api` -> Run the Vitest API project against `SERVER_BASE_URL`, defaulting to the separately running test application at [http://localhost:3002/](http://localhost:3002/).
 - `test:nuxt` -> Run the Nuxt component project through its dedicated Vitest configuration.
 - `test:unit` -> Run the Vitest unit project.
-- `test:playwright` -> Run the Playwright end-to-end and visual tests.
-- `test:playwright:ui` -> Open the Playwright test runner in UI mode.
-- `test:playwright:update` -> Run Playwright and update its snapshots.
+- `test:playwright` -> Run the Playwright end-to-end and visual tests against `SERVER_BASE_URL`, defaulting to the separately running test application at [http://localhost:3002/](http://localhost:3002/).
+- `test:playwright:ui` -> Open the Playwright test runner in UI mode against the same separately running test application.
+- `test:playwright:update` -> Run Playwright against the same separately running test application and update its snapshots.
 
 ## Code quality
 

@@ -59,12 +59,14 @@ Install the Playwright Chromium build once:
 npx playwright install chromium
 ```
 
-Prepare the test database and then start a separate application instance connected to it:
+With `db:dev` still running, prepare the independent test database and then start a separate application instance connected to it:
 
 ```sh
-npm run db:test
+npm run db:migrate:test
 npm run dev:test
 ```
+
+The test application is available at [`http://localhost:3002/`](http://localhost:3002/), while the development application and its data remain available at port `3000`.
 
 Then run the desktop, tablet, and mobile light and dark E2E and visual tests in another terminal:
 
