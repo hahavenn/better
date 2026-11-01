@@ -8,7 +8,7 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 
 test("moves one of two note items to another note without list overflow", async ({
   authenticated,
-}, testInfo) => {
+}) => {
   const { Cookie, page, user } = authenticated;
   const spaceName = "Item move space";
   const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id);
@@ -38,12 +38,11 @@ test("moves one of two note items to another note without list overflow", async 
       name: "Item move source",
     })
     .locator("xpath=ancestor::li[1]");
-  if (testInfo.project.name.startsWith("mobile")) {
-    await source
-      .getByRole("button", {
-        name: "Expand note items",
-      })
-      .click();
+  const sourceExpand = source.getByRole("button", {
+    name: "Expand note items",
+  });
+  if (await sourceExpand.isVisible()) {
+    await sourceExpand.click();
   }
 
   const movedItem = source.getByText("Moved item", {
@@ -85,12 +84,11 @@ test("moves one of two note items to another note without list overflow", async 
       name: "Item move target",
     })
     .locator("xpath=ancestor::li[1]");
-  if (testInfo.project.name.startsWith("mobile")) {
-    await target
-      .getByRole("button", {
-        name: "Expand note items",
-      })
-      .click();
+  const targetExpand = target.getByRole("button", {
+    name: "Expand note items",
+  });
+  if (await targetExpand.isVisible()) {
+    await targetExpand.click();
   }
   await expect(
     target.getByText("Moved item", {

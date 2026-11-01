@@ -10,7 +10,7 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 
 test("copies a note item to another note in the current space", async ({
   authenticated,
-}, testInfo) => {
+}) => {
   const { Cookie, page, user } = authenticated;
   const spaceName =
     "Item copy space with an intentionally long name that spans more than two lines in the dropdown";
@@ -46,7 +46,7 @@ test("copies a note item to another note in the current space", async ({
   const sourceExpand = source.getByRole("button", {
     name: "Expand note items",
   });
-  if (testInfo.project.name.startsWith("mobile")) {
+  if (await sourceExpand.isVisible()) {
     await sourceExpand.click();
   }
   const itemActions = source.getByRole("button", {
@@ -128,7 +128,7 @@ test("copies a note item to another note in the current space", async ({
   const targetExpand = targetNote.getByRole("button", {
     name: "Expand note items",
   });
-  if (testInfo.project.name.startsWith("mobile")) {
+  if (await targetExpand.isVisible()) {
     await targetExpand.click();
   }
   await expect(

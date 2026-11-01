@@ -45,7 +45,7 @@ test("moves a note item to a note in another space", async ({
   const sourceExpand = source.getByRole("button", {
     name: "Expand note items",
   });
-  if (testInfo.project.name.startsWith("mobile")) {
+  if (await sourceExpand.isVisible()) {
     await sourceExpand.click();
   }
   const itemActions = source.getByRole("button", {
@@ -103,7 +103,7 @@ test("moves a note item to a note in another space", async ({
   const targetExpand = target.getByRole("button", {
     name: "Expand note items",
   });
-  if (testInfo.project.name.startsWith("mobile")) {
+  if (await targetExpand.isVisible()) {
     await targetExpand.click();
   }
   await expect(
