@@ -97,8 +97,11 @@ const panelStyle = shallowRef<Record<string, string>>({});
 let isPanelPointerDown = false;
 let viewportWidth: number | null = null;
 
+// Fixed-position offsets use the layout viewport without a classic desktop
+// scrollbar. `innerWidth` includes that scrollbar and shifts right-aligned
+// panels left by its width
 onMounted(() => {
-  viewportWidth = window.innerWidth;
+  viewportWidth = document.documentElement.clientWidth;
 });
 
 /**
@@ -217,7 +220,7 @@ function updatePanelMaxWidth() {
   const available =
     props.align === "right"
       ? rootRect.right
-      : window.innerWidth - rootRect.left;
+      : document.documentElement.clientWidth - rootRect.left;
 
   panelMaxWidth.value = `min(var(--s-18), calc(${available}px - var(--s-2)))`;
 }
@@ -245,7 +248,7 @@ function updatePanelPosition() {
     top: `${rootRect.bottom + gap}px`,
     ...(props.align === "right"
       ? {
-          right: `${window.innerWidth - rootRect.right}px`,
+          right: `${document.documentElement.clientWidth - rootRect.right}px`,
         }
       : {
           left: `${rootRect.left}px`,
@@ -285,7 +288,7 @@ function fitPanelIntoViewport() {
     maxHeight: `${maxHeight}px`,
     ...(props.align === "right"
       ? {
-          right: `${window.innerWidth - rootRect.right}px`,
+          right: `${document.documentElement.clientWidth - rootRect.right}px`,
         }
       : {
           left: `${rootRect.left}px`,
@@ -394,7 +397,7 @@ useEventListener(
 // A width change makes the fixed horizontal position stale. Height-only
 // resizes are ignored: mobile browsers emit them when the keyboard opens.
 useEventListener("resize", () => {
-  const currentWidth = window.innerWidth;
+  const currentWidth = document.documentElement.clientWidth;
   const widthChanged = viewportWidth !== null && currentWidth !== viewportWidth;
   viewportWidth = currentWidth;
 

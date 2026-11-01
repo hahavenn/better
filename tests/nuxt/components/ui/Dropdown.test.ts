@@ -7,6 +7,7 @@ import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 
 afterEach(() => {
   document.body.innerHTML = "";
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -93,8 +94,13 @@ describe("UiDropdown", () => {
   });
 
   it("closes only when the viewport width changes", async () => {
+    const clientWidthSpy = vi.spyOn(
+      document.documentElement,
+      "clientWidth",
+      "get",
+    );
+    clientWidthSpy.mockReturnValue(1000);
     const wrapper = await mountDropdown();
-    const initialWidth = globalThis.innerWidth;
 
     await wrapper.get("#dropdown-trigger").trigger("click");
     globalThis.dispatchEvent(new Event("resize"));
@@ -102,11 +108,43 @@ describe("UiDropdown", () => {
 
     expect(wrapper.find(".dropdown_panel").exists()).toBe(true);
 
-    vi.stubGlobal("innerWidth", initialWidth + 1);
+    clientWidthSpy.mockReturnValue(1001);
     globalThis.dispatchEvent(new Event("resize"));
     await nextTick();
 
     expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("aligns a right panel without including the desktop scrollbar width", async () => {
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+      1000,
+    );
+    vi.stubGlobal("innerWidth", 1017);
+    const wrapper = await mountDropdown();
+    await wrapper.setProps({
+      align: "right",
+    });
+    vi.spyOn(
+      wrapper.get(".ui_dropdown").element,
+      "getBoundingClientRect",
+    ).mockReturnValue({
+      bottom: 100,
+      height: 36,
+      left: 224,
+      right: 260,
+      top: 64,
+      width: 36,
+      x: 224,
+      y: 64,
+      toJSON: () => ({}),
+    });
+
+    await wrapper.get("#dropdown-trigger").trigger("click");
+
+    expect(wrapper.get(".dropdown_panel").attributes("style")).toContain(
+      "right: 740px",
+    );
     wrapper.unmount();
   });
 
