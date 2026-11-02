@@ -157,6 +157,19 @@
         >
           <span>{{ t("actions.move_to") }}</span>
         </UiButton>
+
+        <UiButton
+          data-action-log="noteItem.delete.request"
+          :content-align="'left'"
+          :icon="{ icon: 'delete', palette: 'red' }"
+          :is-loading="isDeleting"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          @click="requestDeleteNoteItem"
+        >
+          <span>{{ t("actions.delete_item") }}</span>
+        </UiButton>
       </template>
 
       <template v-else-if="dropdownView === 'spaces'">

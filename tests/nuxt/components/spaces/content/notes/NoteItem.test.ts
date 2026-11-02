@@ -260,14 +260,26 @@ describe("NoteItem", () => {
     await flushPromises();
   });
 
-  it("keeps deletion out of the item actions menu", async () => {
+  it("offers deletion from both the quick action and the item actions menu", async () => {
     const { wrapper } = await mountItem();
 
     await wrapper.get('[aria-label="Note item actions"]').trigger("click");
 
-    expect(
-      wrapper.findAll('[data-action-log="noteItem.delete.request"]'),
-    ).toHaveLength(1);
+    const deleteActions = wrapper.findAll(
+      '[data-action-log="noteItem.delete.request"]',
+    );
+
+    expect(deleteActions).toHaveLength(2);
+    expect(deleteActions[0]?.attributes("aria-label")).toBe("Delete note item");
+    expect(deleteActions[1]?.text()).toBe("Delete note item");
+
+    await deleteActions[1]?.trigger("click");
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.findComponent(UiConfirmDialog).props("modelValue")).toBe(
+      true,
+    );
+    expect(mocks.remove).not.toHaveBeenCalled();
   });
 
   it("returns from target spaces to the item actions", async () => {
