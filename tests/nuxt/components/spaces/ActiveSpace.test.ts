@@ -10,6 +10,7 @@ import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const activeSpace = shallowRef<Space | null>(null);
 const isDesktop = shallowRef(true);
+const isFeatureDeleteActive = shallowRef(false);
 const isSelectionActive = shallowRef(false);
 const selectionSupportsDelete = shallowRef(false);
 
@@ -19,6 +20,7 @@ const fetchFullMock = vi.fn();
 const removeMock = vi.fn();
 const setActiveMock = vi.fn();
 const showToastMock = vi.fn();
+const featureDeleteActionMock = vi.fn();
 const selectionDeleteActionMock = vi.fn();
 const trackMock = vi.fn(async (operation: () => Promise<unknown>) =>
   operation(),
@@ -93,8 +95,12 @@ vi.mock("~/utils/date/formatTimestamp.ts", () => ({
 }));
 
 vi.mock("~/components/spaces/content/_.ts", async () => {
+  const { inject, onBeforeUnmount, onMounted } = await import("vue");
   const SelectionActions = await import(
     "~/components/shared/SelectionActions/SelectionActions.vue"
+  );
+  const { ActiveSpaceDeleteActionRegistrationKey } = await import(
+    "~/components/spaces/provideInject.ts"
   );
 
   return {
@@ -104,6 +110,26 @@ vi.mock("~/components/spaces/content/_.ts", async () => {
           SelectionActions: SelectionActions.default,
         },
         setup() {
+          const registerDeleteAction = inject(
+            ActiveSpaceDeleteActionRegistrationKey,
+            undefined,
+          );
+          let unregisterDeleteAction: (() => void) | undefined;
+
+          onMounted(() => {
+            unregisterDeleteAction = registerDeleteAction?.(() => {
+              if (!isFeatureDeleteActive.value) {
+                return false;
+              }
+
+              featureDeleteActionMock();
+              return true;
+            });
+          });
+          onBeforeUnmount(() => {
+            unregisterDeleteAction?.();
+          });
+
           return {
             isSelectionActive,
             selectionDeleteActionMock,
@@ -184,6 +210,7 @@ describe("ActiveSpace", () => {
   beforeEach(() => {
     activeSpace.value = createSpace();
     isDesktop.value = true;
+    isFeatureDeleteActive.value = false;
     isSelectionActive.value = false;
     selectionSupportsDelete.value = false;
     duplicateMock.mockReset().mockResolvedValue({
@@ -206,6 +233,7 @@ describe("ActiveSpace", () => {
     });
     setActiveMock.mockReset();
     showToastMock.mockReset();
+    featureDeleteActionMock.mockReset();
     startTutorialMock.mockReset();
     selectionDeleteActionMock.mockReset();
     formatTimestampMock.mockClear();
@@ -365,6 +393,53 @@ describe("ActiveSpace", () => {
     expect(
       document.body.querySelector('[data-action-log="space.delete.confirm"]'),
     ).not.toBeNull();
+    wrapper.unmount();
+  });
+
+  it("routes Delete to an active feature independently of focus", async () => {
+    isFeatureDeleteActive.value = true;
+    const wrapper = await mountSuspended(ActiveSpace, {
+      attachTo: document.body,
+    });
+    const previouslyFocusedInput = document.createElement("input");
+    document.body.append(previouslyFocusedInput);
+
+    previouslyFocusedInput.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "Delete",
+      }),
+    );
+    await nextTick();
+
+    expect(featureDeleteActionMock).toHaveBeenCalledOnce();
+    expect(
+      document.body.querySelector('[data-action-log="space.delete.confirm"]'),
+    ).toBeNull();
+    wrapper.unmount();
+  });
+
+  it("does not handle Delete while another dialog is open", async () => {
+    const wrapper = await mountSuspended(ActiveSpace, {
+      attachTo: document.body,
+    });
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "alertdialog");
+    const dialogButton = document.createElement("button");
+    dialog.append(dialogButton);
+    document.body.append(dialog);
+
+    dialogButton.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "Delete",
+      }),
+    );
+    await nextTick();
+
+    expect(
+      document.body.querySelector('[data-action-log="space.delete.confirm"]'),
+    ).toBeNull();
     wrapper.unmount();
   });
 

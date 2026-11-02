@@ -7,6 +7,7 @@ import { SPACES_ENDPOINTS } from "~~/shared/constants/spaces/endpoints.js";
 import useSpacesStore from "~/stores/spaces/index.js";
 
 import { notesRefreshKey } from "~/components/spaces/content/notes/provideInject.js";
+import { ActiveSpaceDeleteActionRegistrationKey } from "~/components/spaces/provideInject.js";
 
 import NoteItem from "~/components/spaces/content/notes/NoteItem.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
@@ -81,9 +82,12 @@ const NOTE_ITEM = {
   value: "First item",
 };
 
+let registeredDeleteAction: (() => boolean) | undefined;
+
 describe("NoteItem", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    registeredDeleteAction = undefined;
     mocks.fullSpace.value.settings.deleteNoteItemsWithoutConfirm = false;
     mocks.update.mockResolvedValue({
       ok: true,
@@ -116,6 +120,17 @@ describe("NoteItem", () => {
     const wrapper = await mountSuspended(NoteItem, {
       global: {
         provide: {
+          [ActiveSpaceDeleteActionRegistrationKey as symbol]: (
+            deleteAction: () => boolean,
+          ) => {
+            registeredDeleteAction = deleteAction;
+
+            return () => {
+              if (registeredDeleteAction === deleteAction) {
+                registeredDeleteAction = undefined;
+              }
+            };
+          },
           [notesRefreshKey as symbol]: refresh,
         },
       },
@@ -280,6 +295,127 @@ describe("NoteItem", () => {
       true,
     );
     expect(mocks.remove).not.toHaveBeenCalled();
+  });
+
+  it("routes Delete from the open item menu without bubbling to the space", async () => {
+    const { wrapper } = await mountItem();
+    document.body.append(wrapper.element);
+    const trigger = wrapper.get('[aria-label="Note item actions"]');
+
+    await trigger.trigger("click");
+
+    const documentKeydown = vi.fn();
+    document.addEventListener("keydown", documentKeydown);
+    const event = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "Delete",
+    });
+
+    try {
+      trigger.element.dispatchEvent(event);
+      await wrapper.vm.$nextTick();
+
+      expect(event.defaultPrevented).toBe(true);
+      expect(documentKeydown).not.toHaveBeenCalled();
+      expect(trigger.attributes("aria-expanded")).toBe("false");
+      expect(wrapper.findComponent(UiConfirmDialog).props("modelValue")).toBe(
+        true,
+      );
+      expect(mocks.remove).not.toHaveBeenCalled();
+    } finally {
+      document.removeEventListener("keydown", documentKeydown);
+      wrapper.unmount();
+    }
+  });
+
+  it("registers the open item menu as a focus-independent Delete owner", async () => {
+    const { wrapper } = await mountItem();
+
+    await wrapper.get('[aria-label="Note item actions"]').trigger("click");
+
+    expect(registeredDeleteAction?.()).toBe(true);
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.findComponent(UiConfirmDialog).props("modelValue")).toBe(
+      true,
+    );
+    expect(mocks.remove).not.toHaveBeenCalled();
+  });
+
+  it("leaves Delete to the global handler when the item menu is closed", async () => {
+    const { wrapper } = await mountItem();
+    document.body.append(wrapper.element);
+    const trigger = wrapper.get('[aria-label="Note item actions"]');
+    const documentKeydown = vi.fn();
+    document.addEventListener("keydown", documentKeydown);
+    const event = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "Delete",
+    });
+
+    try {
+      trigger.element.dispatchEvent(event);
+      await wrapper.vm.$nextTick();
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(documentKeydown).toHaveBeenCalledOnce();
+      expect(wrapper.findComponent(UiConfirmDialog).props("modelValue")).toBe(
+        false,
+      );
+      expect(mocks.remove).not.toHaveBeenCalled();
+    } finally {
+      document.removeEventListener("keydown", documentKeydown);
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps repeated Delete from bubbling while immediate item deletion is pending", async () => {
+    mocks.fullSpace.value.settings.deleteNoteItemsWithoutConfirm = true;
+    const removeRequest = Promise.withResolvers<{
+      ok: true;
+    }>();
+    mocks.remove.mockReturnValueOnce(removeRequest.promise);
+    const { wrapper } = await mountItem();
+    document.body.append(wrapper.element);
+    const trigger = wrapper.get('[aria-label="Note item actions"]');
+
+    await trigger.trigger("click");
+
+    const documentKeydown = vi.fn();
+    document.addEventListener("keydown", documentKeydown);
+
+    try {
+      trigger.element.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          key: "Delete",
+        }),
+      );
+      await wrapper.vm.$nextTick();
+
+      const repeatedEvent = new KeyboardEvent("keydown", {
+        bubbles: true,
+        cancelable: true,
+        key: "Delete",
+        repeat: true,
+      });
+      trigger.element.dispatchEvent(repeatedEvent);
+
+      expect(repeatedEvent.defaultPrevented).toBe(true);
+      expect(documentKeydown).not.toHaveBeenCalled();
+      expect(mocks.remove).toHaveBeenCalledOnce();
+
+      removeRequest.resolve({
+        ok: true,
+      });
+      await flushPromises();
+    } finally {
+      document.removeEventListener("keydown", documentKeydown);
+      wrapper.unmount();
+    }
   });
 
   it("returns from target spaces to the item actions", async () => {

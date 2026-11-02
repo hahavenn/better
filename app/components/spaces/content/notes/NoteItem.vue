@@ -89,6 +89,7 @@
       v-model:open="isActionsOpen"
       :align="'right'"
       :is-loading="isTransferPending"
+      @keydown="onDropdownKeydown"
       @open-change="onDropdownOpenChange"
     >
       <template #trigger="{ open, panelId, toggle }">
@@ -309,6 +310,8 @@ import {
   computed,
   inject,
   nextTick,
+  onBeforeUnmount,
+  onMounted,
   shallowRef,
   useTemplateRef,
   watch,
@@ -339,6 +342,7 @@ import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useNotesFullSpace from "~/composables/useNotesFullSpace.js";
 import useToast from "~/composables/useToast.js";
 
+import { ActiveSpaceDeleteActionRegistrationKey } from "~/components/spaces/provideInject.js";
 import { notesRefreshKey } from "./provideInject.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
@@ -385,6 +389,20 @@ const selectionState = computed({
 });
 
 const refreshInject = inject(notesRefreshKey);
+const registerActiveSpaceDeleteAction = inject(
+  ActiveSpaceDeleteActionRegistrationKey,
+  undefined,
+);
+let unregisterActiveSpaceDeleteAction: (() => void) | undefined;
+
+onMounted(() => {
+  unregisterActiveSpaceDeleteAction = registerActiveSpaceDeleteAction?.(
+    requestDeleteFromMenu,
+  );
+});
+onBeforeUnmount(() => {
+  unregisterActiveSpaceDeleteAction?.();
+});
 
 const activeSpace = useActiveSpace();
 const activeSpaceId = computed(() => activeSpace.value?.id ?? null);
@@ -812,6 +830,56 @@ function requestDeleteNoteItem() {
   }
 
   isDeleteDialogOpen.value = true;
+}
+
+/**
+ * Route Delete from the open item menu to the item deletion flow.
+ *
+ * @description
+ * The handled event is stopped before it reaches the active space's global
+ * Delete listener. While another item operation is pending, the menu still
+ * owns the key but ignores the repeated deletion request.
+ *
+ * @param event - Keydown event bubbling inside the item dropdown
+ */
+function onDropdownKeydown(event: KeyboardEvent) {
+  if (
+    event.key !== "Delete" ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey ||
+    event.shiftKey
+  ) {
+    return;
+  }
+
+  if (!requestDeleteFromMenu()) {
+    return;
+  }
+
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+/**
+ * Delete the item when its menu owns the active space's Delete shortcut.
+ *
+ * @return Whether the item menu owns the current Delete request
+ */
+function requestDeleteFromMenu(): boolean {
+  if (!(isActionsOpen.value || isDeleting.value)) {
+    return false;
+  }
+
+  if (!isActionsOpen.value || isTransferPending.value || isDeleting.value) {
+    return true;
+  }
+
+  globalThis.betterActionLogger?.add("noteItem.delete.request");
+  noteDropdownRef.value?.toggle();
+  requestDeleteNoteItem();
+
+  return true;
 }
 
 watch(

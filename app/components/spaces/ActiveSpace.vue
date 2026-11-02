@@ -257,6 +257,7 @@ import {
 
 import type { SelectionActionsDeleteAction } from "~/components/shared/SelectionActions/types.js";
 import type { SpaceDataToUpdate } from "~~/shared/types/spaces/core.js";
+import type { ActiveSpaceDeleteAction } from "./types.js";
 
 import LINKS from "~/constants/app/links.ts";
 import { SPACE_PANEL_ID, spaceTabId } from "~/constants/spaces/domIds.js";
@@ -276,6 +277,7 @@ import { SelectionActionsDeleteActionRegistrationKey } from "~/components/shared
 import __spaceContentComponentMap from "./content/_.ts";
 import __spaceControlsComponentMap from "./controls/_.ts";
 import __spaceMoreComponentMap from "./more/_.ts";
+import { ActiveSpaceDeleteActionRegistrationKey } from "./provideInject.js";
 import __spaceTutorialComponentMap from "./tutorial/_.js";
 import { SpaceTutorialEventChannelKey } from "./tutorial/provideInject.js";
 
@@ -297,8 +299,17 @@ const { locale, t } = useI18n({
   useScope: "local",
 });
 const toast = useToast();
+const activeSpaceDeleteActions = new Set<ActiveSpaceDeleteAction>();
 const selectionDeleteActions = new Set<SelectionActionsDeleteAction>();
 const tutorialEventListeners = new Set<(event: string) => void>();
+
+provide(ActiveSpaceDeleteActionRegistrationKey, (deleteAction) => {
+  activeSpaceDeleteActions.add(deleteAction);
+
+  return () => {
+    activeSpaceDeleteActions.delete(deleteAction);
+  };
+});
 
 provide(SelectionActionsDeleteActionRegistrationKey, (deleteAction) => {
   selectionDeleteActions.add(deleteAction);
@@ -564,6 +575,7 @@ watch(isFullscreenModel, (fullscreen) => {
 // The mode must not outlive the component — remove the class on unmount
 onBeforeUnmount(() => {
   document.body.classList.remove("fullscreen-mode");
+  activeSpaceDeleteActions.clear();
   tutorialEventListeners.clear();
 });
 
@@ -572,14 +584,17 @@ onBeforeUnmount(() => {
  * fullscreen mode on the `F` key press, leave fullscreen on Escape
  *
  * @description
- * An active `SelectionActions` owns Delete even when its entities do not
- * support deletion; its registered no-op prevents a fallback to deleting the
- * space. Without an active selection, Delete opens the space dialog.
+ * An open feature menu gets the first chance to own Delete independently of
+ * browser focus. Otherwise an active `SelectionActions` owns Delete even when
+ * its entities do not support deletion; its registered no-op prevents a
+ * fallback to deleting the space. Without another owner, Delete opens the
+ * space dialog.
  *
  * The `F` key is matched by `event.code` (`KeyF`), so it works in any keyboard
- * layout. Ignored while the delete dialog is open (its own Esc handling takes
- * precedence), when a modifier key is held or when the key is pressed inside
- * an editable field (typing must not trigger the actions)
+ * layout. Ignored while any dialog is open (the dialog owns keyboard input)
+ * or when a modifier key is held. An open feature menu owns Delete even when
+ * browser focus stayed in an editable field; without that owner, editable
+ * fields keep every shortcut disabled so typing cannot trigger actions.
  *
  * @param event - Keydown event on the document
  */
@@ -589,18 +604,34 @@ function onKeydown(event: KeyboardEvent) {
   if (
     (event.key !== "Delete" && event.key !== "Escape" && !isFullscreenKey) ||
     isDeleteDialogOpen.value ||
+    document.querySelector('[role="dialog"], [role="alertdialog"]') !== null ||
     event.ctrlKey ||
     event.altKey ||
     event.metaKey ||
     event.shiftKey ||
-    !(event.target instanceof HTMLElement) ||
-    event.target.isContentEditable ||
-    event.target.closest("input, textarea") !== null
+    !(event.target instanceof HTMLElement)
   ) {
     return;
   }
 
+  const isEditableTarget =
+    event.target.isContentEditable ||
+    event.target.closest("input, textarea") !== null;
+
   if (event.key === "Delete") {
+    const isHandledByActiveSpaceFeature = [
+      ...activeSpaceDeleteActions,
+    ]
+      .reverse()
+      .some((deleteAction) => deleteAction());
+    if (isHandledByActiveSpaceFeature) {
+      return;
+    }
+
+    if (isEditableTarget) {
+      return;
+    }
+
     const selectionDeleteAction = [
       ...selectionDeleteActions,
     ].at(-1);
@@ -609,6 +640,10 @@ function onKeydown(event: KeyboardEvent) {
     } else {
       isDeleteDialogOpen.value = true;
     }
+    return;
+  }
+
+  if (isEditableTarget) {
     return;
   }
 

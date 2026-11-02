@@ -83,6 +83,7 @@
           ref="noteDropdownRef"
           v-model:open="isDropdownOpen"
           :align="'right'"
+          @keydown="onDropdownKeydown"
           @open-change="onDropdownOpenChange"
         >
           <template #trigger="{ open, panelId, toggle }">
@@ -559,6 +560,8 @@ import {
   computed,
   inject,
   nextTick,
+  onBeforeUnmount,
+  onMounted,
   shallowRef,
   useTemplateRef,
   watch,
@@ -595,6 +598,7 @@ import useNotesFullSpace from "~/composables/useNotesFullSpace.js";
 import useReducedMotion from "~/composables/useReducedMotion.ts";
 import useToast from "~/composables/useToast.js";
 
+import { ActiveSpaceDeleteActionRegistrationKey } from "~/components/spaces/provideInject.js";
 import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
 
 import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
@@ -679,6 +683,20 @@ const transferTargets = computed(() =>
 
 const refreshInject = inject(notesRefreshKey);
 const notesDnd = inject(notesDragAndDropKey);
+const registerActiveSpaceDeleteAction = inject(
+  ActiveSpaceDeleteActionRegistrationKey,
+  undefined,
+);
+let unregisterActiveSpaceDeleteAction: (() => void) | undefined;
+
+onMounted(() => {
+  unregisterActiveSpaceDeleteAction = registerActiveSpaceDeleteAction?.(
+    requestDeleteFromMenu,
+  );
+});
+onBeforeUnmount(() => {
+  unregisterActiveSpaceDeleteAction?.();
+});
 const { expansionRequest, isNoteDragging } = storeToRefs(useNotesUiStore());
 
 /**
@@ -1579,6 +1597,55 @@ function deleteNoteHandler() {
   }
 
   isDeleteDialogOpen.value = true;
+}
+
+/**
+ * Route Delete from the open note menu to the note deletion flow.
+ *
+ * @description
+ * The handled event is stopped before it reaches the active space's global
+ * Delete listener. While another note operation is pending, the menu still
+ * owns the key but ignores the repeated deletion request.
+ *
+ * @param event - Keydown event bubbling inside the note dropdown
+ */
+function onDropdownKeydown(event: KeyboardEvent) {
+  if (
+    event.key !== "Delete" ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey ||
+    event.shiftKey
+  ) {
+    return;
+  }
+
+  if (!requestDeleteFromMenu()) {
+    return;
+  }
+
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+/**
+ * Delete the note when its menu owns the active space's Delete shortcut.
+ *
+ * @return Whether the note menu owns the current Delete request
+ */
+function requestDeleteFromMenu(): boolean {
+  if (!(isDropdownOpen.value || isDeleting.value)) {
+    return false;
+  }
+
+  if (!isDropdownOpen.value || isTransferPending.value || isDeleting.value) {
+    return true;
+  }
+
+  globalThis.betterActionLogger?.add("note.delete.request");
+  deleteNoteHandler();
+
+  return true;
 }
 
 const bgColorDefault = computed(() => `var(--plt-${palette}-bg-default)`);
