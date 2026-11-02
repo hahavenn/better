@@ -11,7 +11,7 @@
 
   <UiCheckbox
     v-model="spaceDeleteNotesWithoutConfirm"
-    :label="t('delete_notes_without_confirm')"
+    :label="$t('spaces.notes.settings.delete_notes_without_confirm')"
   />
 
   <UiCheckbox

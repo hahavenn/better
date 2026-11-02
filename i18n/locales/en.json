@@ -109,6 +109,11 @@
   },
 
   "spaces": {
+    "notes": {
+      "settings": {
+        "delete_notes_without_confirm": "Delete individual and selected notes without confirmation"
+      }
+    },
     "pin_to_list": "Pin to list",
     "untitled": "Untitled"
   }

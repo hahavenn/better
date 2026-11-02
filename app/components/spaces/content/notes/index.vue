@@ -241,6 +241,18 @@
       :title="t('selection.delete_confirm_title')"
       @confirm="deleteSelectedNotes"
     />
+
+    <UiConfirmDialog
+      confirm-action-log="note.deleteAll.confirm"
+      type="danger"
+      v-model="isDeleteAllDialogOpen"
+      :cancel-label="$t('action.cancel')"
+      :confirm-label="$t('action.delete')"
+      :description="t('delete_all_confirm_description')"
+      :is-loading="isDeleteAllPending"
+      :title="t('delete_all_confirm_title')"
+      @confirm="deleteAllNotes"
+    />
   </section>
 </template>
 
@@ -335,7 +347,7 @@ const toast = useToast();
 const tutorialEventChannel = inject(SpaceTutorialEventChannelKey, null);
 
 const notesUiStore = useNotesUiStore();
-const { isNoteAdding } = storeToRefs(notesUiStore);
+const { isDeleteAllDialogOpen, isNoteAdding } = storeToRefs(notesUiStore);
 
 const notesHeadingId = computed(() => `notes_${activeSpace.value?.id}`);
 
@@ -535,6 +547,7 @@ watch(
 );
 
 const isSelectionActionsOpen = shallowRef(false);
+const isDeleteAllPending = shallowRef(false);
 const isDeleteSelectedDialogOpen = shallowRef(false);
 const isDisableSelectedChecklistDialogOpen = shallowRef(false);
 const isSelectionMutationPending = shallowRef(false);
@@ -904,6 +917,49 @@ async function deleteSelectedNotes() {
   if (activeSpace.value?.id === spaceId) {
     focusAddNoteControl();
   }
+}
+
+/**
+ * Delete every note atomically and refresh the active space.
+ *
+ * @description
+ * The dialog is always required for this destructive bulk action. Failure
+ * keeps it open for retry; success resets any note selection only while the
+ * same space remains active.
+ */
+async function deleteAllNotes() {
+  const spaceId = activeSpace.value?.id;
+  if (!spaceId || isDeleteAllPending.value) {
+    return;
+  }
+
+  isDeleteAllPending.value = true;
+  let isDeleted = false;
+
+  await containerLoading.track(async () => {
+    const result = await notesStore.removeAll(spaceId);
+    if (!result.ok) {
+      return;
+    }
+
+    isDeleted = true;
+    if (activeSpace.value?.id === spaceId) {
+      await __refresh();
+    }
+  });
+
+  isDeleteAllPending.value = false;
+  if (!isDeleted) {
+    return;
+  }
+
+  isDeleteAllDialogOpen.value = false;
+  if (activeSpace.value?.id !== spaceId) {
+    return;
+  }
+
+  selectionStore.reset();
+  focusAddNoteControl();
 }
 
 watch(

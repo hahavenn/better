@@ -2,12 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   creationResetMock,
+  notesUiResetMock,
   selectionResetMock,
   userSettingsResetMock,
   spacesResetMock,
   tutorialOfferClearMock,
 } = vi.hoisted(() => ({
   creationResetMock: vi.fn(),
+  notesUiResetMock: vi.fn(),
   selectionResetMock: vi.fn(),
   userSettingsResetMock: vi.fn(),
   spacesResetMock: vi.fn(),
@@ -44,6 +46,12 @@ vi.mock("~~/app/stores/spaces/creation.js", () => ({
   }),
 }));
 
+vi.mock("~~/app/stores/spaces/values/notes/ui.js", () => ({
+  default: () => ({
+    reset: notesUiResetMock,
+  }),
+}));
+
 import resetSessionState from "~~/app/utils/user/resetSessionState.js";
 
 describe("resetSessionState", () => {
@@ -55,6 +63,7 @@ describe("resetSessionState", () => {
     resetSessionState();
 
     expect(creationResetMock).toHaveBeenCalledTimes(1);
+    expect(notesUiResetMock).toHaveBeenCalledTimes(1);
     expect(selectionResetMock).toHaveBeenCalledTimes(1);
     expect(userSettingsResetMock).toHaveBeenCalledTimes(1);
     expect(spacesResetMock).toHaveBeenCalledTimes(1);

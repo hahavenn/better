@@ -287,6 +287,27 @@ const useNotesStore = defineStore("notes", () => {
   }
 
   /**
+   * Delete every note in a space atomically.
+   *
+   * @param spaceId - Id of the space whose notes are deleted
+   * @param options - Error reaction of the request (see `SafeFetchOnError`)
+   */
+  function removeAll(
+    spaceId: SpaceBase["id"],
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request(
+      NOTES_ENDPOINTS.DELETE_ALL(spaceId),
+      {
+        method: "DELETE",
+      },
+      options,
+    );
+  }
+
+  /**
    * Delete selected notes in one atomic request.
    *
    * @param spaceId - Id of the space the notes belong to
@@ -319,6 +340,7 @@ const useNotesStore = defineStore("notes", () => {
     move,
     moveMany,
     remove,
+    removeAll,
     removeMany,
     setChecklistMany,
     update,

@@ -75,6 +75,7 @@ describe("notes store", () => {
       options,
     );
     await store.remove("space-id", "note-id", options);
+    await store.removeAll("space-id", options);
     await store.removeMany(
       "space-id",
       [
@@ -191,6 +192,13 @@ describe("notes store", () => {
         options,
       ],
       [
+        NOTES_ENDPOINTS.DELETE_ALL("space-id"),
+        {
+          method: "DELETE",
+        },
+        options,
+      ],
+      [
         NOTES_ENDPOINTS.DELETE_MANY("space-id"),
         {
           body: [
@@ -231,8 +239,6 @@ describe("notes store", () => {
     } as const;
     requestMock.mockResolvedValue(failure);
 
-    await expect(useNotesStore().remove("space-id", "note-id")).resolves.toBe(
-      failure,
-    );
+    await expect(useNotesStore().removeAll("space-id")).resolves.toBe(failure);
   });
 });

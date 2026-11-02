@@ -59,6 +59,22 @@
     {{ t("expand_all") }}
   </UiButton>
 
+  <UiButton
+    data-action-log="note.deleteAll.request"
+    :content-align="'left'"
+    :disabled="notes.length === 0"
+    :icon="{
+      icon: 'delete_sweep',
+      palette: 'red',
+    }"
+    :no-background="true"
+    :no-border="true"
+    :size="'--s-13'"
+    @click="requestDeleteAll"
+  >
+    {{ t("delete_all") }}
+  </UiButton>
+
   <UiDivider :thickness="'--s-1'" />
 
   <strong class="dropdown_heading">
@@ -83,7 +99,7 @@
     data-action-log="space.settings.deleteNotesWithoutConfirm.toggle"
     full-hover
     v-model="spaceDeleteNotesWithoutConfirm"
-    :label="t('delete_notes_without_confirm')"
+    :label="$t('spaces.notes.settings.delete_notes_without_confirm')"
   />
 
   <UiCheckbox
@@ -197,6 +213,18 @@ function toggleAllNotes() {
  */
 function setAllExpanded(expanded: boolean) {
   notesUiStore.setAllExpanded(expanded);
+  emit("close");
+}
+
+/**
+ * Ask the stable Notes content root to confirm deleting every note.
+ */
+function requestDeleteAll() {
+  if (notes.value.length === 0) {
+    return;
+  }
+
+  notesUiStore.isDeleteAllDialogOpen = true;
   emit("close");
 }
 

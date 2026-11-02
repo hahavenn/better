@@ -3,6 +3,7 @@ import tutorialOffer from "~/utils/spaces/tutorialOffer.js";
 import useSelectionStore from "~/stores/selection/index.js";
 import useSpaceCreationStore from "~/stores/spaces/creation.js";
 import useSpacesStore from "~/stores/spaces/index.js";
+import useNotesUiStore from "~/stores/spaces/values/notes/ui.js";
 import useUserSettingsStore from "~/stores/userSettings/index.js";
 
 /**
@@ -15,5 +16,6 @@ export default function () {
   useSelectionStore().reset();
   useUserSettingsStore().reset();
   useSpaceCreationStore().reset();
+  useNotesUiStore().reset();
   useSpacesStore().reset();
 }

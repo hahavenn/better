@@ -64,7 +64,7 @@ test("persists notes settings and keeps drag mode session-only", async ({
   await openSpaceMenu();
   await page
     .getByRole("checkbox", {
-      name: "Delete notes without confirmation",
+      name: "Delete individual and selected notes without confirmation",
     })
     .click();
   await openSpaceMenu();

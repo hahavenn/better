@@ -109,6 +109,11 @@
   },
 
   "spaces": {
+    "notes": {
+      "settings": {
+        "delete_notes_without_confirm": "Удалять отдельные и выбранные заметки без подтверждения"
+      }
+    },
     "pin_to_list": "Закрепить в списке",
     "untitled": "Без названия"
   }

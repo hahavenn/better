@@ -16,6 +16,11 @@ type NotesExpansionRequest = {
  */
 const useNotesUiStore = defineStore("notesUi", () => {
   /**
+   * Whether the confirmation for deleting every note is shown.
+   */
+  const isDeleteAllDialogOpen = shallowRef(false);
+
+  /**
    * Whether the new-note placeholder is shown.
    */
   const isNoteAdding = shallowRef(false);
@@ -54,12 +59,14 @@ const useNotesUiStore = defineStore("notesUi", () => {
   function reset() {
     expansionRequest.value = null;
     expansionSequence = 0;
+    isDeleteAllDialogOpen.value = false;
     isNoteAdding.value = false;
     isNoteDragging.value = false;
   }
 
   return {
     expansionRequest,
+    isDeleteAllDialogOpen,
     isNoteAdding,
     isNoteDragging,
     reset,

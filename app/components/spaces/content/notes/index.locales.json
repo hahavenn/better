@@ -4,6 +4,8 @@
       "action": "Create your first note",
       "title": "Nothing here yet"
     },
+    "delete_all_confirm_description": "Delete all notes? This action cannot be undone",
+    "delete_all_confirm_title": "Delete all notes",
     "list_title": "Notes",
     "progress": "{completed} of {total} items completed",
     "selection": {
@@ -33,6 +35,8 @@
       "action": "Создать первую заметку",
       "title": "Здесь пока пусто"
     },
+    "delete_all_confirm_description": "Удалить все заметки? Это действие нельзя отменить",
+    "delete_all_confirm_title": "Удаление всех заметок",
     "list_title": "Заметки",
     "progress": "Выполнено пунктов: {completed} из {total}",
     "selection": {

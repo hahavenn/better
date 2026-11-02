@@ -6,6 +6,7 @@ import useSelectionStore from "~/stores/selection/index.js";
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.js";
 
 import NotesMore from "~/components/spaces/more/notes/index.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 
@@ -74,6 +75,15 @@ describe("NotesMore", () => {
     mocks.fetchFull.mockResolvedValue({
       ok: true,
     });
+    mocks.fullSpace.value.settings.deleteNotesWithoutConfirm = false;
+    mocks.fullSpace.value.values = [
+      {
+        id: "first-note",
+      },
+      {
+        id: "second-note",
+      },
+    ];
     mocks.isDesktop.value = true;
     useSelectionStore().reset();
     useNotesUiStore().reset();
@@ -88,6 +98,7 @@ describe("NotesMore", () => {
     );
     const collapseAll = wrapper.get('[data-action-log="note.collapseAll"]');
     const expandAll = wrapper.get('[data-action-log="note.expandAll"]');
+    const deleteAll = wrapper.get('[data-action-log="note.deleteAll.request"]');
     const divider = wrapper.getComponent(UiDivider);
 
     expect(headings.map((heading) => heading.text())).toEqual([
@@ -97,8 +108,22 @@ describe("NotesMore", () => {
     expect(select.element.nextElementSibling).toBe(selectAll.element);
     expect(selectAll.element.nextElementSibling).toBe(collapseAll.element);
     expect(collapseAll.element.nextElementSibling).toBe(expandAll.element);
-    expect(expandAll.element.nextElementSibling).toBe(divider.element);
+    expect(expandAll.element.nextElementSibling).toBe(deleteAll.element);
+    expect(deleteAll.element.nextElementSibling).toBe(divider.element);
     expect(divider.element.nextElementSibling).toBe(headings[1]?.element);
+    expect(deleteAll.text()).toContain("Delete all notes");
+    expect(
+      wrapper
+        .findAllComponents(UiButton)
+        .find(
+          (button) =>
+            button.attributes("data-action-log") === "note.deleteAll.request",
+        )
+        ?.props("icon"),
+    ).toEqual({
+      icon: "delete_sweep",
+      palette: "red",
+    });
   });
 
   it("starts an empty selection session and asks the menu to close", async () => {
@@ -181,6 +206,31 @@ describe("NotesMore", () => {
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
+  it("requests delete-all confirmation and closes the menu", async () => {
+    mocks.fullSpace.value.settings.deleteNotesWithoutConfirm = true;
+    const wrapper = await mountSuspended(NotesMore);
+    const uiStore = useNotesUiStore();
+
+    await wrapper
+      .get('[data-action-log="note.deleteAll.request"]')
+      .trigger("click");
+
+    expect(uiStore.isDeleteAllDialogOpen).toBe(true);
+    expect(wrapper.emitted("close")).toHaveLength(1);
+  });
+
+  it("disables delete-all for an empty space", async () => {
+    mocks.fullSpace.value.values = [];
+    const wrapper = await mountSuspended(NotesMore);
+    const deleteAll = wrapper.get('[data-action-log="note.deleteAll.request"]');
+
+    expect(deleteAll.attributes()).toHaveProperty("disabled");
+    await deleteAll.trigger("click");
+
+    expect(useNotesUiStore().isDeleteAllDialogOpen).toBe(false);
+    expect(wrapper.emitted("close")).toBeUndefined();
+  });
+
   it("persists only the toggled setting and refreshes the space", async () => {
     const wrapper = await mountSuspended(NotesMore);
 
@@ -228,6 +278,10 @@ describe("NotesMore", () => {
   it("persists each deletion confirmation setting independently", async () => {
     const wrapper = await mountSuspended(NotesMore);
     const checkboxes = wrapper.findAllComponents(UiCheckbox);
+
+    expect(checkboxes[2]?.props("label")).toBe(
+      "Delete individual and selected notes without confirmation",
+    );
 
     checkboxes[2]?.vm.$emit("update:modelValue", true);
     await flushPromises();

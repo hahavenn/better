@@ -59,6 +59,10 @@ describe("NotesSettings", () => {
     });
     const checkboxes = wrapper.findAllComponents(UiCheckbox);
 
+    expect(checkboxes[2]?.props("label")).toBe(
+      "Delete individual and selected notes without confirmation",
+    );
+
     checkboxes[2]?.vm.$emit("update:modelValue", true);
     checkboxes[3]?.vm.$emit("update:modelValue", true);
     await wrapper.vm.$nextTick();

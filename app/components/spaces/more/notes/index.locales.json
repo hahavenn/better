@@ -5,9 +5,9 @@
     "clear_selection": "Clear selection",
     "collapse_all": "Collapse all",
     "expand_all": "Expand all",
+    "delete_all": "Delete all notes",
     "progress_bar": "Progress bar",
     "default_expanded": "Collapse notes on open",
-    "delete_notes_without_confirm": "Delete notes without confirmation",
     "delete_note_items_without_confirm": "Delete note items without confirmation",
     "drag_mode": "Drag mode",
     "sections": {
@@ -21,9 +21,9 @@
     "clear_selection": "Очистить выбор",
     "collapse_all": "Свернуть все",
     "expand_all": "Развернуть все",
+    "delete_all": "Удалить все заметки",
     "progress_bar": "Шкала прогресса",
     "default_expanded": "Сворачивать заметки при открытии",
-    "delete_notes_without_confirm": "Удалять заметки без подтверждения",
     "delete_note_items_without_confirm": "Удалять пункты без подтверждения",
     "drag_mode": "Режим перетаскивания",
     "sections": {

@@ -8,15 +8,17 @@ describe("notes UI store", () => {
     setActivePinia(createPinia());
   });
 
-  it("shares the add, drag, and expansion state between consumers", () => {
+  it("shares the add, delete-all, drag, and expansion state between consumers", () => {
     const first = useNotesUiStore();
     const second = useNotesUiStore();
 
+    first.isDeleteAllDialogOpen = true;
     first.isNoteAdding = true;
     second.isNoteDragging = true;
     first.setAllExpanded(false);
 
     expect(second.isNoteAdding).toBe(true);
+    expect(second.isDeleteAllDialogOpen).toBe(true);
     expect(first.isNoteDragging).toBe(true);
     expect(second.expansionRequest).toEqual({
       expanded: false,
@@ -38,6 +40,7 @@ describe("notes UI store", () => {
 
   it("resets all UI modes", () => {
     const store = useNotesUiStore();
+    store.isDeleteAllDialogOpen = true;
     store.isNoteAdding = true;
     store.isNoteDragging = true;
     store.setAllExpanded(false);
@@ -45,6 +48,7 @@ describe("notes UI store", () => {
     store.reset();
 
     expect(store.expansionRequest).toBeNull();
+    expect(store.isDeleteAllDialogOpen).toBe(false);
     expect(store.isNoteAdding).toBe(false);
     expect(store.isNoteDragging).toBe(false);
   });

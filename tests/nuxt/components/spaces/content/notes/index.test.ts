@@ -18,6 +18,7 @@ import SelectionActions from "~/components/shared/SelectionActions/SelectionActi
 import NotesContent from "~/components/spaces/content/notes/index.vue";
 import Note from "~/components/spaces/content/notes/Note.vue";
 import NotePlaceholder from "~/components/spaces/content/notes/NotePlaceholder.vue";
+import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 
 const activeSpaces: ShallowRef<{
   id: string;
@@ -74,6 +75,7 @@ const mocks = vi.hoisted(() => ({
     },
   },
   navigateTo: vi.fn(),
+  removeAll: vi.fn(),
   removeMany: vi.fn(),
   setChecklistMany: vi.fn(),
   track: vi.fn(async (operation: () => unknown) => operation()),
@@ -106,6 +108,7 @@ vi.mock("~/stores/spaces/values/notes/index.ts", () => ({
     create: mocks.create,
     duplicateMany: mocks.duplicateMany,
     moveMany: mocks.moveMany,
+    removeAll: mocks.removeAll,
     removeMany: mocks.removeMany,
     setChecklistMany: mocks.setChecklistMany,
     update: mocks.update,
@@ -202,6 +205,10 @@ describe("NotesContent", () => {
       },
     ];
     mocks.removeMany.mockResolvedValue({
+      data: undefined,
+      ok: true,
+    });
+    mocks.removeAll.mockResolvedValue({
       data: undefined,
       ok: true,
     });
@@ -903,6 +910,123 @@ describe("NotesContent", () => {
     expect(document.body.textContent).not.toContain(
       "Delete selected notes (1)?",
     );
+  });
+
+  it("always confirms delete-all when ordinary note confirmation is disabled", async () => {
+    mocks.fullSpace.value.settings.deleteNotesWithoutConfirm = true;
+    const wrapper = await mountSuspended(NotesContent);
+
+    useNotesUiStore().isDeleteAllDialogOpen = true;
+    await wrapper.vm.$nextTick();
+    const dialog = wrapper
+      .findAllComponents(UiConfirmDialog)
+      .find(
+        (candidate) =>
+          candidate.props("confirmActionLog") === "note.deleteAll.confirm",
+      );
+
+    expect(dialog?.props("modelValue")).toBe(true);
+    expect(dialog?.props("title")).toBe("Delete all notes");
+    expect(dialog?.props("description")).toBe(
+      "Delete all notes? This action cannot be undone",
+    );
+    expect(mocks.removeAll).not.toHaveBeenCalled();
+  });
+
+  it("deletes all notes, refreshes and ends note selection on success", async () => {
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    const wrapper = await mountSuspended(NotesContent);
+    useNotesUiStore().isDeleteAllDialogOpen = true;
+    await wrapper.vm.$nextTick();
+    const dialog = wrapper
+      .findAllComponents(UiConfirmDialog)
+      .find(
+        (candidate) =>
+          candidate.props("confirmActionLog") === "note.deleteAll.confirm",
+      );
+    if (!dialog) {
+      throw new Error("Delete-all confirmation not found");
+    }
+
+    dialog.vm.$emit("confirm");
+    await flushPromises();
+
+    expect(mocks.removeAll).toHaveBeenCalledWith("space-id");
+    expect(mocks.fetchFull).toHaveBeenCalledTimes(2);
+    expect(useNotesUiStore().isDeleteAllDialogOpen).toBe(false);
+    expect(selectionStore.isActive).toBe(false);
+    expect(selectionStore.selectedIds).toEqual([]);
+  });
+
+  it("keeps delete-all confirmation and selection available after failure", async () => {
+    mocks.removeAll.mockResolvedValue({
+      error: {
+        code: 500,
+        message: "failure",
+      },
+      ok: false,
+    });
+    const selectionStore = useSelectionStore();
+    selectionStore.activate();
+    selectionStore.select("first-note");
+    const wrapper = await mountSuspended(NotesContent);
+    useNotesUiStore().isDeleteAllDialogOpen = true;
+    await wrapper.vm.$nextTick();
+    const dialog = wrapper
+      .findAllComponents(UiConfirmDialog)
+      .find(
+        (candidate) =>
+          candidate.props("confirmActionLog") === "note.deleteAll.confirm",
+      );
+    if (!dialog) {
+      throw new Error("Delete-all confirmation not found");
+    }
+
+    dialog.vm.$emit("confirm");
+    await flushPromises();
+
+    expect(mocks.removeAll).toHaveBeenCalledOnce();
+    expect(mocks.fetchFull).toHaveBeenCalledOnce();
+    expect(useNotesUiStore().isDeleteAllDialogOpen).toBe(true);
+    expect(selectionStore.isActive).toBe(true);
+    expect(selectionStore.selectedIds).toEqual([
+      "first-note",
+    ]);
+  });
+
+  it("blocks repeated delete-all confirmations while the request is pending", async () => {
+    let resolveRemoveAll:
+      | ((value: { data: undefined; ok: true }) => void)
+      | undefined;
+    mocks.removeAll.mockReturnValue(
+      new Promise((resolve) => {
+        resolveRemoveAll = resolve;
+      }),
+    );
+    const wrapper = await mountSuspended(NotesContent);
+    useNotesUiStore().isDeleteAllDialogOpen = true;
+    await wrapper.vm.$nextTick();
+    const dialog = wrapper
+      .findAllComponents(UiConfirmDialog)
+      .find(
+        (candidate) =>
+          candidate.props("confirmActionLog") === "note.deleteAll.confirm",
+      );
+    if (!dialog) {
+      throw new Error("Delete-all confirmation not found");
+    }
+
+    dialog.vm.$emit("confirm");
+    dialog.vm.$emit("confirm");
+
+    expect(mocks.removeAll).toHaveBeenCalledOnce();
+    resolveRemoveAll?.({
+      data: undefined,
+      ok: true,
+    });
+    await flushPromises();
   });
 
   it("creates an untitled note at the list head and relinks the former first note", async () => {
