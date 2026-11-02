@@ -107,4 +107,11 @@ body.fullscreen-mode {
 
 :root {
   --header-size: var(--s-17);
+  --ui-container-bg: #f0f0f0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ui-container-bg: #272727;
+  }
 }

@@ -1,3 +1,5 @@
+import type { SpaceType } from "~~/shared/types/spaces/core.js";
+
 import { API_PREFIX } from "./endpoints";
 
 const usersApiPrefix = `/${API_PREFIX}/users`;
@@ -23,6 +25,7 @@ export const MAX_PASSWORD_LENGTH = 64;
 export const SESSION_ENDED_COOKIE = "better-session-ended";
 
 export const DEFAULT_USER_SETTINGS = {
+  acknowledgedSpaceTutorials: [] as SpaceType[],
   animationsDisabled: false,
   infoToastsEnabled: true,
   successToastsEnabled: true,

@@ -54,6 +54,7 @@ CREATE TABLE "spaces" (
 --> statement-breakpoint
 CREATE TABLE "user_settings" (
 	"userId" uuid PRIMARY KEY NOT NULL,
+	"acknowledgedSpaceTutorials" text[] DEFAULT '{}'::text[] NOT NULL,
 	"animationsDisabled" boolean DEFAULT false NOT NULL,
 	"infoToastsEnabled" boolean DEFAULT true NOT NULL,
 	"successToastsEnabled" boolean DEFAULT true NOT NULL

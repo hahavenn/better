@@ -3,6 +3,7 @@
     data-action-log="note.create.open"
     :aria-label="isMobile ? t('add_note') : undefined"
     :aria-pressed="isNoteAdding"
+    :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ADD_NOTE"
     :icon="{ icon: 'add' }"
     :id="ADD_NOTE_CONTROL_ID"
     :no-background="true"
@@ -29,6 +30,7 @@ import { storeToRefs } from "pinia";
 import { useI18n } from "#imports";
 
 import { ADD_NOTE_CONTROL_ID } from "~/constants/spaces/domIds.js";
+import { NOTES_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/notes.js";
 
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.ts";
 

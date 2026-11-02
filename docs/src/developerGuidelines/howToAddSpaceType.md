@@ -47,7 +47,7 @@ The package is distributed across the existing architectural layers:
 | Child API | `server/api/spaces/[spaceId]/<children>/` | When child operations exist |
 | Display name | [`app/constants/spaces/typeNames/`](https://github.com/hahavenn/better/tree/main/app/constants/spaces/typeNames) | Yes |
 | Icon | [`app/constants/spaces/typeIcons.ts`](https://github.com/hahavenn/better/blob/main/app/constants/spaces/typeIcons.ts) | Optional |
-| Type UI | `app/components/spaces/{content,controls,more,settings}/<type>/` | Each location is optional |
+| Type UI | `app/components/spaces/{content,controls,more,settings,tutorial}/<type>/` | Each location is optional |
 | Client state and narrowing | `app/stores/spaces/values/<type>/`, `app/composables/` | As applicable |
 | Test helpers and coverage | `tests/helpers/spaces/`, `tests/{unit,nuxt,api,playwright}/` | Yes, according to implemented behavior |
 | Type documentation | `docs/src/entities/spaces/<type>/` | Yes |
@@ -164,7 +164,7 @@ The common space UI operates on `SpaceBase`. Type content that needs `settings` 
 
 ### 9.1. Register applicable UI extension points
 
-The five component registries under `app/components/spaces/` are independent and optional:
+The six component registries under `app/components/spaces/` are independent and optional:
 
 | Registry | Type component | Responsibility |
 | --- | --- | --- |
@@ -173,10 +173,13 @@ The five component registries under `app/components/spaces/` are independent and
 | `more/_.ts` | `more/<type>/index.vue` | Entries inside the common more-options menu |
 | `settings/_.ts` | `settings/<type>/index.vue` | Type settings used during creation |
 | `creation/_.ts` | `creation/<type>/index.vue` | Type-owned action performed after common space creation |
+| `tutorial/_.ts` | `tutorial/<type>/index.vue` | Renderless provider of localized type-owned tutorial steps |
 
 Do not add placeholder registrations for unsupported locations. A missing entry renders nothing and is a valid state.
 
 A post-creation action uses the generic `{ type, data: unknown }` envelope in `useSpaceCreationStore`. The initiating type builds the opaque `data`; the registered type component narrows and interprets it, owns its requests and localized feedback, and emits completion to the common create page. The page may select the registered component by `SpaceType`, but it must not import a concrete type store, inspect the action data, or branch on a concrete type.
+
+Register `tutorial/<type>/index.vue` only when the type has an interactive tutorial. The provider writes only its ordered feature steps to the `steps` model; `SpaceTutorial.vue` appends the common space-menu and optional switcher steps and owns offers, per-user acknowledgement, manual restart, errors and lifecycle cleanup. Put stable technical target values in `app/constants/spaces/tutorialTargets/<type>.ts` and attach them to the real feature controls. For an asynchronous action, emit a type-owned event through `SpaceTutorialEventChannelKey` only after the authoritative result is rendered, then let the provider emit the matching step id through `advance`. Do not move feature requests or business state into the common coordinator.
 
 ### 9.2. Load and narrow full data
 
@@ -270,7 +273,7 @@ During implementation, run only the focused tests for files being changed. After
 - [ ] Type-specific cascade tests under `tests/api/spaces/delete/<type>/` and `tests/api/users/me/delete/spaces/<type>.test.ts` verify space and account deletion without adding type-owned persistence details to generic endpoint tests.
 - [ ] Services preserve business rules, transaction boundaries, and timestamp propagation.
 - [ ] Child endpoints include validation, guards, ownership checks, OpenAPI metadata, and response contracts.
-- [ ] Applicable content, controls, more-options, settings, stores, and narrowing composables are registered.
+- [ ] Applicable content, controls, more-options, settings, tutorials, stores, and narrowing composables are registered.
 - [ ] Every type-owned component string is local and translated into every supported locale.
 - [ ] Key user actions have stable, privacy-safe targets through the appropriate feature-level DOM attribute or documented programmatic result path.
 - [ ] Helpers and unit, API, Nuxt, and Playwright tests cover the implemented behavior at the correct layer.
@@ -284,6 +287,6 @@ Use the [`notes` documentation](../entities/spaces/notes/_.md) and these roots a
 - Shared contract: `shared/{constants,schemas,types,validators,apiResponses}/spaces/**/notes/`
 - Database: `server/db/schemas/{spaceNotesSettings,notes,noteItems}.ts`
 - Server: `server/{repositories,services}/spaces/{settings,values}/notes/` and `server/api/spaces/[spaceId]/notes/`
-- Frontend: `app/components/spaces/{content,controls,more,settings}/notes/`, `app/stores/spaces/values/notes/`, and `app/composables/useNotesFullSpace.ts`
+- Frontend: `app/components/spaces/{content,controls,more,settings,tutorial}/notes/`, `app/stores/spaces/values/notes/`, and `app/composables/useNotesFullSpace.ts`
 - Tests: `tests/helpers/spaces/**/notes/`, `tests/unit/services/spaces/**/notes/`, `tests/api/spaces/**/notes/`, and `tests/nuxt/components/spaces/**/notes/`
 - Documentation: `docs/src/entities/spaces/notes/`

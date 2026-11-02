@@ -16,7 +16,7 @@ This component is used for wrap content inside with styled background-color, bor
 </UiContainer>
 ```
 
-The container always reserves space for its border, using the background color when `with-border` is not set so toggling the prop does not shift the layout. Pass `with-border` to make the border visible. When `attached-to` is also set, the border on the attached side stays background-colored:
+The container background uses the shared `--ui-container-bg` token (`#f0f0f0` in light mode and `#272727` in dark mode). The container always reserves space for its border, using the background color when `with-border` is not set so toggling the prop does not shift the layout. Pass `with-border` to make the border visible. When `attached-to` is also set, the border on the attached side stays background-colored:
 
 ```html
 <UiContainer attached-to="top" with-border>

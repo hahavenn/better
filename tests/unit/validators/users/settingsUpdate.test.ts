@@ -3,6 +3,44 @@ import { describe, expect, it } from "vitest";
 import UsersValidator from "~~/shared/validators/users/index.js";
 
 describe("users settingsUpdate validator", () => {
+  it("accepts acknowledged space tutorial types", () => {
+    expect(
+      UsersValidator.settingsUpdate({
+        acknowledgedSpaceTutorials: [
+          "notes",
+        ],
+      }),
+    ).toMatchObject({
+      data: {
+        acknowledgedSpaceTutorials: [
+          "notes",
+        ],
+      },
+      success: true,
+    });
+  });
+
+  it("rejects duplicate acknowledged space tutorial types", () => {
+    expect(
+      UsersValidator.settingsUpdate({
+        acknowledgedSpaceTutorials: [
+          "notes",
+          "notes",
+        ],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects an unknown acknowledged space tutorial type", () => {
+    expect(
+      UsersValidator.settingsUpdate({
+        acknowledgedSpaceTutorials: [
+          "unknown",
+        ],
+      }).success,
+    ).toBe(false);
+  });
+
   it("accepts an animation preference", () => {
     expect(
       UsersValidator.settingsUpdate({

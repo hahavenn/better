@@ -11,7 +11,7 @@ The user entity has separate representations for submitted credentials, database
 | Credentials | `username`, `password` | Input accepted by registration and log-in endpoints. |
 | Database user | `id`, `username`, hashed `password`, `sessionVersion`, `createdAt`, `updatedAt` | Server-only entity persisted in PostgreSQL. |
 | Authenticated user | `id`, `username` | Public user stored in the session and returned by authentication endpoints. |
-| User settings | `animationsDisabled`, `infoToastsEnabled`, `successToastsEnabled` | Public per-user application preferences persisted separately from credentials. |
+| User settings | `acknowledgedSpaceTutorials`, `animationsDisabled`, `infoToastsEnabled`, `successToastsEnabled` | Public per-user application preferences and tutorial acknowledgements persisted separately from credentials. |
 
 Never use `DbUser` as an API response type or session user. Its `password` field is an internal password hash and must remain on the server.
 
@@ -51,7 +51,7 @@ The persisted row is defined by `usersTable`:
 
 `DbUser` is inferred from this table with Drizzle's `$inferSelect` in [`server/types/user.ts`](https://github.com/hahavenn/better/blob/main/server/types/user.ts). It is a server-only type used by repositories, services, guards, and test database helpers.
 
-Application preferences live in the one-to-one `user_settings` table. Its `userId` primary key references `users.id` with `ON DELETE CASCADE`; `animationsDisabled` is a non-null boolean with a `false` default, while `infoToastsEnabled` and `successToastsEnabled` are non-null booleans with `true` defaults. The settings row is created in the same transaction as the user, has no independent ID or timestamps, and is deleted by the database together with the user.
+Application preferences live in the one-to-one `user_settings` table. Its `userId` primary key references `users.id` with `ON DELETE CASCADE`; `acknowledgedSpaceTutorials` is a non-null `SpaceType[]` with an empty-array default, `animationsDisabled` is a non-null boolean with a `false` default, and `infoToastsEnabled` and `successToastsEnabled` are non-null booleans with `true` defaults. The settings row is created in the same transaction as the user, has no independent ID or timestamps, and is deleted by the database together with the user.
 
 ## Password handling
 
@@ -128,6 +128,8 @@ The account page contains separate username and password subsections. `UsernameF
 The application page exposes “Disable animations on the site”. `useUserSettingsStore` loads the authenticated user's settings during SSR, is hydrated with the same state on the client, and applies the root motion attribute before the first client frame. A failed initial load keeps the conservative no-motion state. Updates are optimistic and roll back after a failed PATCH. CSS movement and smooth scrolling stop globally; `useReducedMotion` combines the stored preference with the operating-system preference for programmatic motion. Loading indicators remain visible but static.
 
 The notifications page separately controls successful-operation and informational toasts. `useToastsStore.show()` reads the current settings and returns `null` instead of enqueueing a disabled `success` or `info` toast. `warning` and `error` toasts are always enqueued, and individual callers cannot override this type-based policy. The page explains that invariant with a persistent informational alert. The user-settings store exposes one type-safe `update(key, value)` method and blocks other settings while its single optimistic PATCH is in flight; a failed request rolls the changed value back.
+
+`acknowledgedSpaceTutorials` records the space types for which the user has either accepted, declined or manually started the tutorial. It suppresses future automatic offers for that type across sessions and devices without disabling manual restart from the space menu. The client updates this key through the same generic settings method; tutorial-specific behavior does not live in the store.
 
 `GET /api/users/me/settings` returns the complete public settings object. `PATCH /api/users/me/settings` accepts a non-empty strict partial settings object and returns the complete updated object. Both endpoints require a valid session; invalid bodies return `422`, retryable database locks return `503`, and unexpected persistence failures return `500`.
 

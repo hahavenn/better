@@ -256,6 +256,7 @@
 import { storeToRefs } from "pinia";
 import {
   computed,
+  inject,
   nextTick,
   onMounted,
   onUnmounted,
@@ -275,6 +276,7 @@ import type {
 
 import PATHS from "~/constants/app/paths.js";
 import { ADD_NOTE_CONTROL_ID } from "~/constants/spaces/domIds.js";
+import { NOTES_TUTORIAL_EVENTS } from "~/constants/spaces/tutorialEvents/notes.js";
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
 import toCreationPreset from "~/utils/spaces/values/notes/toCreationPreset.js";
@@ -294,6 +296,7 @@ import useNotesMasonry from "~/composables/useNotesMasonry.ts";
 import useSelection from "~/composables/useSelection.ts";
 import useToast from "~/composables/useToast.js";
 
+import { SpaceTutorialEventChannelKey } from "~/components/spaces/tutorial/provideInject.js";
 import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
 
 import EmptyStateAction from "~/components/shared/EmptyStateAction/EmptyStateAction.vue";
@@ -329,6 +332,7 @@ const activeItemSelectionNoteId = shallowRef<NoteBase["id"] | null>(null);
 const activeSpace = useActiveSpace();
 const containerLoading = useContainerLoading();
 const toast = useToast();
+const tutorialEventChannel = inject(SpaceTutorialEventChannelKey, null);
 
 const notesUiStore = useNotesUiStore();
 const { isNoteAdding } = storeToRefs(notesUiStore);
@@ -364,26 +368,34 @@ const notesFullSpace = useNotesFullSpace();
  * already succeeded
  *
  * @param onError - Error reaction of the request (see `SafeFetchOnError`)
+ * @return Whether authoritative data was refreshed successfully
  */
-async function __refresh(onError: SafeFetchOnError = "warning") {
+async function __refresh(
+  onError: SafeFetchOnError = "warning",
+): Promise<boolean> {
   const spaceId = activeSpace.value?.id;
   if (!spaceId) {
-    return;
+    return false;
   }
 
-  await spacesStore.fetchFull(spaceId, {
+  const result = await spacesStore.fetchFull(spaceId, {
     onError,
   });
+  if (!result.ok) {
+    return false;
+  }
 
   await normalizeNotesOrder();
+
+  return true;
 }
 
 /**
  * Re-fetch the full space data while the space area shows the
  * updating outline
  */
-function refresh() {
-  return containerLoading.track(__refresh, {
+async function refresh(): Promise<void> {
+  await containerLoading.track(__refresh, {
     blocking: false,
   });
 }
@@ -395,8 +407,8 @@ function refresh() {
  * Unlike `refresh`, a failure here is the initial content load — it is
  * reported as an error, not as a failed background refresh
  */
-function load() {
-  return containerLoading.track(
+async function load(): Promise<void> {
+  await containerLoading.track(
     () =>
       __refresh({
         messageKey: "errors.load_failed",
@@ -1039,9 +1051,13 @@ async function createNote(name: string | null) {
       }
 
       const [createdNote] = result.data.success;
+      if (!createdNote) {
+        return;
+      }
+
       const formerFirstNote = sortedNotes.value[0];
 
-      if (createdNote && formerFirstNote) {
+      if (formerFirstNote) {
         // A background re-link — the following refresh normalizes the order
         // anyway, so its failure must not interrupt the user
         await notesStore.update(
@@ -1057,7 +1073,13 @@ async function createNote(name: string | null) {
       }
 
       isNoteAdding.value = false;
-      await __refresh();
+      const isRefreshed = await __refresh();
+      if (!(isRefreshed && activeSpace.value?.id === spaceId)) {
+        return;
+      }
+
+      await nextTick();
+      tutorialEventChannel?.emit(NOTES_TUTORIAL_EVENTS.NOTE_CREATED);
     },
     {
       blocking: false,

@@ -1,0 +1,18 @@
+{
+  "en": {
+    "actions": {
+      "close": "Close",
+      "finish": "Finish",
+      "next": "Next"
+    },
+    "step": "Step {current} of {total}"
+  },
+  "ru": {
+    "actions": {
+      "close": "Закрыть",
+      "finish": "Завершить",
+      "next": "Далее"
+    },
+    "step": "Шаг {current} из {total}"
+  }
+}

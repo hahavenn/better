@@ -12,6 +12,8 @@ Add `loading_outline` and a `loading_gradient-<n>` modifier to a positioned load
 
 Application code should normally register loading work through `useContainerLoading` instead of applying these classes directly.
 
+The `loading_gradient-<n>` color-pair modifiers are also reusable without loading semantics. `UiTutorial` uses a randomly selected modifier for its non-blocking target outline but supplies its own cursor, animation and accessibility behavior.
+
 ## Spinner
 
 Add `loading_spinner` to an icon that should rotate while loading, such as the `progress_activity` icon used by `UiButton` and `UiInput`.

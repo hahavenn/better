@@ -28,6 +28,7 @@ describe("userSettings repository runCreateTransaction", () => {
 
     await expect(
       runCreateTransaction(createTransaction(error), {
+        acknowledgedSpaceTutorials: [],
         animationsDisabled: false,
         infoToastsEnabled: true,
         successToastsEnabled: true,
@@ -41,6 +42,7 @@ describe("userSettings repository runCreateTransaction", () => {
       runCreateTransaction(
         createTransaction(__createPostgreSQLError("25006")),
         {
+          acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
           infoToastsEnabled: true,
           successToastsEnabled: true,

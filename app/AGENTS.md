@@ -46,6 +46,10 @@ When adding, removing, renaming or changing a shared CSS token, utility class or
 
 - `creation/_.ts` maps space types to optional components that interpret opaque type-owned action data after the common space form creates a space. The common creation page controls pending state and navigation but never inspects or executes concrete type behavior. Type components own requests, feedback, and local translations, then emit whether centralized session-ending navigation took over
 
+## app/components/spaces/tutorial/ (type-specific interactive tutorials)
+
+- `tutorial/_.ts` maps space types to optional renderless providers of localized type-owned `UiTutorialStep` values. `SpaceTutorial.vue` owns the offer, acknowledgement, lifecycle, common space-menu/switcher steps and error feedback; a type provider owns only its feature steps and may use the provided event channel to confirm asynchronous feature results. Keep target constants beside the owning common or type-specific area under `app/constants/spaces/tutorialTargets/`
+
 ## Frontend API requests
 
 - On the frontend, all requests to the API use `safeFetch` (`app/utils/fetch/safeFetch.js`, imported as `~/utils/fetch/safeFetch.js`) — never `$fetch` directly.

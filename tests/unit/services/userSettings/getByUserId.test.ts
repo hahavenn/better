@@ -22,6 +22,9 @@ describe("userSettings service getByUserId", () => {
   it("returns public settings without the user ID", async () => {
     userSettingsRepositoryMock.getByUserId.mockResolvedValue({
       data: {
+        acknowledgedSpaceTutorials: [
+          "notes",
+        ],
         animationsDisabled: true,
         infoToastsEnabled: false,
         successToastsEnabled: false,
@@ -31,6 +34,9 @@ describe("userSettings service getByUserId", () => {
 
     await expect(getByUserId("user-id")).resolves.toEqual({
       data: {
+        acknowledgedSpaceTutorials: [
+          "notes",
+        ],
         animationsDisabled: true,
         infoToastsEnabled: false,
         successToastsEnabled: false,

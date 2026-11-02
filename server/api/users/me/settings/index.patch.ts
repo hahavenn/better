@@ -22,6 +22,9 @@ defineRouteMeta({
       content: {
         "application/json": {
           example: {
+            acknowledgedSpaceTutorials: [
+              "notes",
+            ],
             infoToastsEnabled: false,
             successToastsEnabled: false,
           },
@@ -34,6 +37,9 @@ defineRouteMeta({
         content: {
           "application/json": {
             example: {
+              acknowledgedSpaceTutorials: [
+                "notes",
+              ],
               animationsDisabled: false,
               infoToastsEnabled: false,
               successToastsEnabled: false,

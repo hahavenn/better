@@ -24,6 +24,9 @@ const trackMock = vi.fn(async (operation: () => Promise<unknown>) =>
   operation(),
 );
 const updateMock = vi.fn();
+const { startTutorialMock } = vi.hoisted(() => ({
+  startTutorialMock: vi.fn(),
+}));
 const { formatTimestampMock } = vi.hoisted(() => ({
   formatTimestampMock: vi.fn(
     (
@@ -139,6 +142,16 @@ vi.mock("~/components/spaces/more/_.ts", () => ({
   },
 }));
 
+vi.mock("~/components/spaces/tutorial/SpaceTutorial.vue", () => ({
+  default: {
+    methods: {
+      startTutorial: startTutorialMock,
+    },
+    name: "SpaceTutorialStub",
+    template: '<div data-testid="space-tutorial" />',
+  },
+}));
+
 import ActiveSpace from "~/components/spaces/ActiveSpace.vue";
 
 type Space = {
@@ -193,6 +206,7 @@ describe("ActiveSpace", () => {
     });
     setActiveMock.mockReset();
     showToastMock.mockReset();
+    startTutorialMock.mockReset();
     selectionDeleteActionMock.mockReset();
     formatTimestampMock.mockClear();
     trackMock.mockClear();
@@ -299,6 +313,21 @@ describe("ActiveSpace", () => {
     await documentationLink.trigger("click");
 
     expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
+  });
+
+  it("closes the menu and starts the registered tutorial", async () => {
+    const wrapper = await mountSuspended(ActiveSpace);
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    const tutorialAction = wrapper.get(
+      '[data-action-log="space.tutorial.start"]',
+    );
+    expect(tutorialAction.text()).toContain("Start tutorial");
+    await tutorialAction.trigger("click");
+    await nextTick();
+
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
+    expect(startTutorialMock).toHaveBeenCalledOnce();
   });
 
   it("toggles fullscreen from the keyboard and cleans it on unmount", async () => {

@@ -29,7 +29,7 @@ useSpacesStore ───── space list + one full space
 | Component | Responsibility |
 | --- | --- |
 | `SpacesTabList.vue` | Renders desktop tabs or a mobile select, switches the active space, groups pinned and regular spaces, and coordinates pointer and keyboard reordering. |
-| `ActiveSpace.vue` | Renders common name and description editing, pinning, fullscreen mode, duplication, deletion, and the registered type controls, options, and content. |
+| `ActiveSpace.vue` | Renders common name and description editing, pinning, fullscreen mode, duplication, deletion, and the registered type controls, options, content, and tutorial coordinator. |
 | `CreateSpace.vue` | Collects common fields, base settings, type, and type settings; creates the space, refreshes the list, and selects the created entity. |
 | `SpaceBaseOptions.vue` | Edits the shared `baseSettings` model, currently `pinned`. |
 | `SpaceOptions.vue` | Selects the type settings component and initializes the model from the type's shared defaults. |
@@ -44,19 +44,22 @@ Space creation lives on the localized `/create` page rather than in a temporary 
 
 The page owns navigation: its Back link returns to the localized home page, while a successful `created` event also navigates home. It does not move focus when mounted. `CreateSpace.vue` continues to own field state, validation, the create request, list refresh, error recovery, and activation of the created space. A failed request therefore leaves the route and entered values unchanged.
 
+Immediately before successful navigation, the page stores a validated `{ spaceId, type }` tutorial-offer marker in `sessionStorage`. The marker belongs to the current tab, is removed when navigation fails or the authenticated session ends, and is consumed only by the matching active space. Ordinary opening, duplication and switching do not create it.
+
 The optional `type` query parameter supplies the form's initial space type when it exactly matches a registered type. It does not lock the select, and invalid or repeated values are ignored. The page owns query parsing and passes the result to `CreateSpace.vue`, so the reusable form does not depend on route state.
 
 `useSpaceCreationStore` can carry temporary type-specific work across an in-app navigation. It stores either a generic `{ type, values }` preset or a mutually exclusive opaque post-creation action `{ type, data }`; the common store does not know how either type-owned payload is built or interpreted. `CreateSpace.vue` includes preset values only while the selected type matches the preset type. After creation, the page selects a registered type component only when the created type matches the action type, keeps the form pending until that component emits completion, and then owns navigation. Changing the type excludes the preset or skips the post-action. Memory-only creation state is cleared after success, on route leave, logout, and session termination. Refresh therefore removes it while retaining an initial type encoded in the URL.
 
 ## Type component registries
 
-Space types plug into five optional UI locations:
+Space types plug into six optional UI locations:
 
 ```text
 ActiveSpace.vue
 ├── controls/_.ts  → header controls
 ├── more/_.ts      → options dropdown content
-└── content/_.ts   → main space content
+├── content/_.ts   → main space content
+└── tutorial/_.ts  → renderless type tutorial steps
 
 create.vue
 ├── CreateSpace.vue
@@ -65,6 +68,12 @@ create.vue
 ```
 
 Each registry maps a space type to a component. Missing optional UI produces no output; common components do not branch on type-owned settings or values. See [How to add a new space type](../../developerGuidelines/howToAddSpaceType.md#9-implement-the-frontend) for the centralized implementation and registration rules.
+
+## Interactive tutorials
+
+`SpaceTutorial.vue` is the common coordinator for a registered type tutorial. It validates and consumes the post-creation marker, renders the non-modal `UiActionPrompt`, acknowledges the space type in `user_settings`, composes type steps with the common space-menu and optional switcher steps, and exposes manual restart to `ActiveSpace.vue`. Accepting, declining or manually starting acknowledges the type; acknowledgement suppresses later automatic offers across sessions and devices but never removes the menu action.
+
+Type providers under `tutorial/<type>/` are renderless and own only localized feature steps. Stable `data-tutorial-target` values attach steps to real controls, and the common engine keeps those controls interactive, scrolls them into view, fits the tooltip to the viewport and reports a missing required target through an error toast. `ActiveSpace.vue` provides a local event channel so type content can confirm an asynchronous rendered result without introducing tutorial methods into stores or type requests into the common coordinator.
 
 ## Stores
 

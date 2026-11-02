@@ -15,8 +15,15 @@ The Notes frontend is the type-specific implementation rendered inside the commo
 | `controls/notes/index.vue` | Toggles the add-note mode from the common space header. |
 | `more/notes/index.vue` | Updates Notes settings and starts the session-only selection or drag modes. |
 | `settings/notes/index.vue` | Edits Notes settings while a space is being created. |
+| `tutorial/notes/index.vue` | Supplies the localized Notes-specific tutorial steps and advances after confirmed note creation. |
 
 Every component owns its strings through an adjacent locale JSON file.
+
+## Interactive tutorial
+
+The Notes tutorial targets the real add-note control, note form, note menu, add-item action, item form, item row and item menu. Conditional targets after the first step are optional so the sequence remains valid when a user closes a form or existing content is absent. The common coordinator appends the space-menu step and the switcher step when more than one space exists.
+
+Creating a note is asynchronous: the content root emits `NOTE_CREATED` through the local space tutorial channel only after creation succeeds, the authoritative full-space refresh succeeds and the new DOM is rendered. The renderless provider translates that event into advancement from the note-form step. Normal Notes behavior remains authoritative; the tutorial neither creates demonstration data nor bypasses requests.
 
 ## Loading the full space
 

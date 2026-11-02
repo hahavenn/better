@@ -1,5 +1,5 @@
 {
-  "id": "4f5138de-24b9-40be-a682-74097078c0d1",
+  "id": "e64074c4-7918-4de5-a411-5c96381c8ac2",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -406,6 +406,13 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true
+        },
+        "acknowledgedSpaceTutorials": {
+          "name": "acknowledgedSpaceTutorials",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
         },
         "animationsDisabled": {
           "name": "animationsDisabled",

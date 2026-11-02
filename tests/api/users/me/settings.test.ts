@@ -47,6 +47,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
 
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toEqual({
+        acknowledgedSpaceTutorials: [],
         animationsDisabled: false,
         infoToastsEnabled: true,
         successToastsEnabled: true,
@@ -54,6 +55,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       await expect(
         UserSettingsHelper.getByUserIdFromDb(registered.user.id),
       ).resolves.toEqual({
+        acknowledgedSpaceTutorials: [],
         animationsDisabled: false,
         infoToastsEnabled: true,
         successToastsEnabled: true,
@@ -76,6 +78,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
 
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toEqual({
+        acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
         infoToastsEnabled: true,
         successToastsEnabled: true,
@@ -83,6 +86,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       const persistedResponse = await getSettings(registered.Cookie);
       expect(persistedResponse.status).toBe(200);
       await expect(persistedResponse.json()).resolves.toEqual({
+        acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
         infoToastsEnabled: true,
         successToastsEnabled: true,
@@ -90,6 +94,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       await expect(
         UserSettingsHelper.getByUserIdFromDb(registered.user.id),
       ).resolves.toEqual({
+        acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
         infoToastsEnabled: true,
         successToastsEnabled: true,
@@ -111,6 +116,81 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       );
 
       expect(response.status).toBe(422);
+    });
+  });
+
+  describe("acknowledgedSpaceTutorials", () => {
+    it("updates and persists acknowledged space tutorial types", async () => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      const response = await updateSettings(
+        {
+          acknowledgedSpaceTutorials: [
+            "notes",
+          ],
+        },
+        registered.Cookie,
+      );
+
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({
+        acknowledgedSpaceTutorials: [
+          "notes",
+        ],
+      });
+      const persistedResponse = await getSettings(registered.Cookie);
+      expect(persistedResponse.status).toBe(200);
+      await expect(persistedResponse.json()).resolves.toMatchObject({
+        acknowledgedSpaceTutorials: [
+          "notes",
+        ],
+      });
+      await expect(
+        UserSettingsHelper.getByUserIdFromDb(registered.user.id),
+      ).resolves.toMatchObject({
+        acknowledgedSpaceTutorials: [
+          "notes",
+        ],
+      });
+    });
+
+    it.each([
+      [
+        "an unknown type",
+        [
+          "unknown",
+        ],
+      ],
+      [
+        "duplicate types",
+        [
+          "notes",
+          "notes",
+        ],
+      ],
+      [
+        "a non-array value",
+        "notes",
+      ],
+    ])("rejects %s", async (_name, acknowledgedSpaceTutorials) => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      expect(
+        (
+          await updateSettings(
+            {
+              acknowledgedSpaceTutorials,
+            },
+            registered.Cookie,
+          )
+        ).status,
+      ).toBe(422);
     });
   });
 

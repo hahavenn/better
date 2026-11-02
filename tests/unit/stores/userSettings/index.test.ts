@@ -26,6 +26,9 @@ describe("userSettings store", () => {
   it("loads settings once", async () => {
     requestMock.mockResolvedValue({
       data: {
+        acknowledgedSpaceTutorials: [
+          "notes",
+        ],
         animationsDisabled: true,
         infoToastsEnabled: false,
         successToastsEnabled: false,
@@ -38,6 +41,9 @@ describe("userSettings store", () => {
     await expect(store.fetchSettings()).resolves.toBe(true);
 
     expect(store.settings).toEqual({
+      acknowledgedSpaceTutorials: [
+        "notes",
+      ],
       animationsDisabled: true,
       infoToastsEnabled: false,
       successToastsEnabled: false,
@@ -50,6 +56,7 @@ describe("userSettings store", () => {
     let resolveRequest:
       | ((value: {
           data: {
+            acknowledgedSpaceTutorials: string[];
             animationsDisabled: boolean;
             infoToastsEnabled: boolean;
             successToastsEnabled: boolean;
@@ -70,6 +77,7 @@ describe("userSettings store", () => {
 
     resolveRequest?.({
       data: {
+        acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
         infoToastsEnabled: true,
         successToastsEnabled: true,
@@ -112,6 +120,7 @@ describe("userSettings store", () => {
     requestMock
       .mockResolvedValueOnce({
         data: {
+          acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
           infoToastsEnabled: false,
           successToastsEnabled: true,
@@ -120,6 +129,7 @@ describe("userSettings store", () => {
       })
       .mockResolvedValueOnce({
         data: {
+          acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
           infoToastsEnabled: false,
           successToastsEnabled: false,
@@ -134,6 +144,7 @@ describe("userSettings store", () => {
     );
 
     expect(store.settings).toEqual({
+      acknowledgedSpaceTutorials: [],
       animationsDisabled: false,
       infoToastsEnabled: false,
       successToastsEnabled: false,
@@ -155,6 +166,9 @@ describe("userSettings store", () => {
   it("resets session-owned settings", () => {
     const store = useUserSettingsStore();
     store.settings = {
+      acknowledgedSpaceTutorials: [
+        "notes",
+      ],
       animationsDisabled: true,
       infoToastsEnabled: false,
       successToastsEnabled: false,
@@ -164,6 +178,7 @@ describe("userSettings store", () => {
     store.reset();
 
     expect(store.settings).toEqual({
+      acknowledgedSpaceTutorials: [],
       animationsDisabled: false,
       infoToastsEnabled: true,
       successToastsEnabled: true,

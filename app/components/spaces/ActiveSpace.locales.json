@@ -7,7 +7,8 @@
       "duplicate": "Duplicate",
       "edit_description": "Edit description",
       "edit_name": "Edit name",
-      "menu": "Space actions"
+      "menu": "Space actions",
+      "start_tutorial": "Start tutorial"
     },
     "delete_confirm_description": "Are you sure you want to delete \"{name}\"? This action cannot be undone",
     "delete_confirm_title": "Delete space",
@@ -44,7 +45,8 @@
       "duplicate": "Дублировать",
       "edit_description": "Изменить описание",
       "edit_name": "Изменить название",
-      "menu": "Действия с пространством"
+      "menu": "Действия с пространством",
+      "start_tutorial": "Запустить обучение"
     },
     "delete_confirm_description": "Вы уверены, что хотите удалить \"{name}\"? Это действие нельзя отменить",
     "delete_confirm_title": "Удаление пространства",

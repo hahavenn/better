@@ -22,6 +22,9 @@ describe("userSettings service updateByUserId", () => {
   it("updates and returns public settings without the user ID", async () => {
     userSettingsRepositoryMock.updateByUserId.mockResolvedValue({
       data: {
+        acknowledgedSpaceTutorials: [
+          "notes",
+        ],
         animationsDisabled: true,
         infoToastsEnabled: false,
         successToastsEnabled: false,
@@ -35,6 +38,9 @@ describe("userSettings service updateByUserId", () => {
       }),
     ).resolves.toEqual({
       data: {
+        acknowledgedSpaceTutorials: [
+          "notes",
+        ],
         animationsDisabled: true,
         infoToastsEnabled: false,
         successToastsEnabled: false,

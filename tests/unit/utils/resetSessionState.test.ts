@@ -5,11 +5,19 @@ const {
   selectionResetMock,
   userSettingsResetMock,
   spacesResetMock,
+  tutorialOfferClearMock,
 } = vi.hoisted(() => ({
   creationResetMock: vi.fn(),
   selectionResetMock: vi.fn(),
   userSettingsResetMock: vi.fn(),
   spacesResetMock: vi.fn(),
+  tutorialOfferClearMock: vi.fn(),
+}));
+
+vi.mock("~~/app/utils/spaces/tutorialOffer.js", () => ({
+  default: {
+    clear: tutorialOfferClearMock,
+  },
 }));
 
 vi.mock("~~/app/stores/selection/index.js", () => ({
@@ -50,5 +58,6 @@ describe("resetSessionState", () => {
     expect(selectionResetMock).toHaveBeenCalledTimes(1);
     expect(userSettingsResetMock).toHaveBeenCalledTimes(1);
     expect(spacesResetMock).toHaveBeenCalledTimes(1);
+    expect(tutorialOfferClearMock).toHaveBeenCalledTimes(1);
   });
 });

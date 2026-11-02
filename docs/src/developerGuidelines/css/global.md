@@ -18,4 +18,4 @@ The `a11y_visible` class visually hides content while keeping it available to as
 
 ## Global tokens
 
-`main.css` owns the global stacking tokens `--z-header`, `--z-dialog` and `--z-toast`, plus `--header-size`. See the [z-index documentation](./zIndex.md) for the stacking order.
+`main.css` owns the global stacking tokens `--z-header`, `--z-dialog` and `--z-toast`, plus `--header-size` and the light/dark `--ui-container-bg` surface shared by `UiContainer` and controls rendered over that surface. See the [z-index documentation](./zIndex.md) for the stacking order.

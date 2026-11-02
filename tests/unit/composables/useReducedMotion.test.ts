@@ -37,6 +37,7 @@ describe("useReducedMotion", () => {
     expect(reducedMotion.value).toBe(false);
 
     store.settings = {
+      ...store.settings,
       animationsDisabled: true,
     };
 
@@ -49,6 +50,7 @@ describe("useReducedMotion", () => {
     const reducedMotion = useReducedMotion();
 
     store.settings = {
+      ...store.settings,
       animationsDisabled: false,
     };
 

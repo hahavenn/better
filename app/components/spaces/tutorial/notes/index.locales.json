@@ -1,0 +1,68 @@
+{
+  "en": {
+    "steps": {
+      "add_item": {
+        "description": "Select this action to open the form for a new checklist item.",
+        "title": "Add an item"
+      },
+      "add_note": {
+        "description": "Press this button to start creating a new note.",
+        "title": "Add a note"
+      },
+      "create_item": {
+        "description": "Enter the item text and confirm it with the check button or Enter.",
+        "title": "New item form"
+      },
+      "create_note": {
+        "description": "Enter a note name or leave it blank, then confirm creation with the check button or Enter.",
+        "title": "New note form"
+      },
+      "item_actions": {
+        "description_hover": "Hover over an item or focus one of its controls to reveal the delete and more-actions buttons.",
+        "description_touch": "The delete and more-actions buttons are displayed next to every item on this device.",
+        "title": "Item actions"
+      },
+      "item_menu": {
+        "description": "Press the ellipsis to open the item actions menu.",
+        "title": "Item menu"
+      },
+      "note_menu": {
+        "description": "Press the ellipsis to open the note actions menu, where you can edit, copy, move or delete the note and add checklist items.",
+        "title": "Note menu"
+      }
+    }
+  },
+  "ru": {
+    "steps": {
+      "add_item": {
+        "description": "Нажмите это действие, чтобы открыть форму нового пункта чек-листа.",
+        "title": "Добавление пункта"
+      },
+      "add_note": {
+        "description": "По нажатию на эту кнопку вы начнёте создание новой заметки.",
+        "title": "Добавление заметки"
+      },
+      "create_item": {
+        "description": "Введите текст пункта и подтвердите его кнопкой с галочкой или клавишей Enter.",
+        "title": "Форма нового пункта"
+      },
+      "create_note": {
+        "description": "Введите название заметки или оставьте поле пустым, затем подтвердите создание кнопкой с галочкой или клавишей Enter.",
+        "title": "Форма новой заметки"
+      },
+      "item_actions": {
+        "description_hover": "Наведите указатель на пункт или переведите фокус на один из его элементов — появятся кнопки удаления и дополнительных действий.",
+        "description_touch": "На этом устройстве кнопки удаления и дополнительных действий постоянно отображаются рядом с каждым пунктом.",
+        "title": "Действия пункта"
+      },
+      "item_menu": {
+        "description": "Нажмите на многоточие, чтобы открыть меню действий с пунктом.",
+        "title": "Меню пункта"
+      },
+      "note_menu": {
+        "description": "Нажмите на многоточие, чтобы открыть меню действий с заметкой: здесь её можно изменить, скопировать, переместить или удалить, а также добавить пункты чек-листа.",
+        "title": "Меню заметки"
+      }
+    }
+  }
+}

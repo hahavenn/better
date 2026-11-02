@@ -1,0 +1,46 @@
+{
+  "en": {
+    "common_steps": {
+      "menu": {
+        "description": "Open this menu for space actions and settings. You can also restart the tutorial here at any time.",
+        "title": "Space menu"
+      },
+      "switcher": {
+        "description": "Use this control to switch between your spaces.",
+        "title": "Switch spaces"
+      }
+    },
+    "errors": {
+      "configuration": "The tutorial could not continue. Please contact the administrator."
+    },
+    "offer": {
+      "aria_label": "Tutorial offer",
+      "decline": "Not now",
+      "description": "Take a short interactive tour of this space. You can restart it later from the space menu.",
+      "start": "Start tutorial",
+      "title": "Would you like a quick tour?"
+    }
+  },
+  "ru": {
+    "common_steps": {
+      "menu": {
+        "description": "Откройте это меню для действий и настроек пространства. Здесь же обучение можно запустить заново в любой момент.",
+        "title": "Меню пространства"
+      },
+      "switcher": {
+        "description": "Используйте этот элемент, чтобы переключаться между своими пространствами.",
+        "title": "Переключение пространств"
+      }
+    },
+    "errors": {
+      "configuration": "Не удалось продолжить обучение. Пожалуйста, сообщите администратору."
+    },
+    "offer": {
+      "aria_label": "Предложение пройти обучение",
+      "decline": "Не сейчас",
+      "description": "Пройдите короткое интерактивное обучение работе с этим пространством. Позже его можно будет запустить заново из меню пространства.",
+      "start": "Начать обучение",
+      "title": "Хотите быстро познакомиться с пространством?"
+    }
+  }
+}

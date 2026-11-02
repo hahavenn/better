@@ -5,6 +5,7 @@
       noComplete: !props.canBeComplete,
       selection_active: props.selectionActive,
     }"
+    :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ITEM_ROW"
   >
     <UiCheckbox
       class="item_selection"
@@ -97,6 +98,7 @@
           :aria-controls="panelId"
           :aria-expanded="open"
           :aria-label="t('actions.menu')"
+          :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ITEM_MENU"
           :icon="{ icon: 'more', palette: props.palette, scale: 0.8 }"
           :is-active="open"
           :no-background="true"
@@ -310,6 +312,7 @@ import type {
 import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import PATHS from "~/constants/app/paths.js";
+import { NOTES_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/notes.js";
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
 import toCreationPreset from "~/utils/spaces/values/notes/items/toCreationPreset.js";
@@ -949,6 +952,11 @@ li {
         pointer-events: auto;
         opacity: 1;
       }
+    }
+
+    .item_actions:has([data-tutorial-active="true"]) {
+      pointer-events: auto;
+      opacity: 1;
     }
   }
 }

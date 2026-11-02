@@ -46,6 +46,8 @@ import type { SpaceBase } from "~~/shared/types/spaces/core.js";
 import PATHS from "~/constants/app/paths.js";
 import { SPACE_TYPES_TUPLE } from "~~/shared/constants/spaces/types.js";
 
+import tutorialOffer from "~/utils/spaces/tutorialOffer.js";
+
 import useSpaceCreationStore from "~/stores/spaces/creation.js";
 
 import __spaceCreationPostActionComponentMap from "~/components/spaces/creation/_.js";
@@ -85,7 +87,7 @@ async function onCreated(space: Pick<SpaceBase, "id" | "type">) {
     return;
   }
 
-  await finishCreation();
+  await finishCreation(space);
 }
 
 async function onPostActionCompleted(sessionEnded: boolean) {
@@ -95,12 +97,26 @@ async function onPostActionCompleted(sessionEnded: boolean) {
     return;
   }
 
-  await finishCreation();
+  if (createdSpace.value) {
+    await finishCreation(createdSpace.value);
+  }
 }
 
-async function finishCreation() {
+async function finishCreation(space: Pick<SpaceBase, "id" | "type">) {
+  tutorialOffer.write({
+    spaceId: space.id,
+    type: space.type,
+  });
   creationStore.reset();
-  await navigateTo(localePath(PATHS.HOME));
+  try {
+    const navigationResult = await navigateTo(localePath(PATHS.HOME));
+    if (navigationResult === false) {
+      tutorialOffer.clear();
+    }
+  } catch (error) {
+    tutorialOffer.clear();
+    throw error;
+  }
 }
 
 onBeforeUnmount(() => {

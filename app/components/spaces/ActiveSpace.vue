@@ -40,6 +40,7 @@
               :aria-controls="panelId"
               :aria-expanded="open"
               :aria-label="t('actions.menu')"
+              :data-tutorial-target="SPACE_TUTORIAL_TARGETS.MENU"
               :icon="{ icon: 'more' }"
               :no-background="true"
               :no-border="isDesktop"
@@ -119,6 +120,19 @@
             <span>{{ $t("documentation._") }}</span>
           </UiLinkButton>
 
+          <UiButton
+            data-action-log="space.tutorial.start"
+            v-if="isTutorialAvailable"
+            :content-align="'left'"
+            :icon="{ icon: 'info' }"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="startTutorial"
+          >
+            <span>{{ t("actions.start_tutorial") }}</span>
+          </UiButton>
+
           <UiDivider :thickness="'--s-1'" />
 
           <strong class="dropdown_heading">
@@ -197,6 +211,11 @@
 
     <component :is="contentComponent" />
 
+    <SpaceTutorial
+      v-if="isTutorialAvailable"
+      ref="spaceTutorialRef"
+    />
+
     <UiConfirmDialog
       confirm-action-log="space.delete.confirm"
       type="danger"
@@ -241,6 +260,7 @@ import type { SpaceDataToUpdate } from "~~/shared/types/spaces/core.js";
 
 import LINKS from "~/constants/app/links.ts";
 import { SPACE_PANEL_ID, spaceTabId } from "~/constants/spaces/domIds.js";
+import { SPACE_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/_.js";
 
 import formatTimestamp from "~/utils/date/formatTimestamp.ts";
 
@@ -256,6 +276,8 @@ import { SelectionActionsDeleteActionRegistrationKey } from "~/components/shared
 import __spaceContentComponentMap from "./content/_.ts";
 import __spaceControlsComponentMap from "./controls/_.ts";
 import __spaceMoreComponentMap from "./more/_.ts";
+import __spaceTutorialComponentMap from "./tutorial/_.js";
+import { SpaceTutorialEventChannelKey } from "./tutorial/provideInject.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
@@ -264,6 +286,7 @@ import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
+import SpaceTutorial from "./tutorial/SpaceTutorial.vue";
 
 const spacesStore = useSpacesStore();
 const activeSpaceStore = useActiveSpaceStore();
@@ -275,6 +298,7 @@ const { locale, t } = useI18n({
 });
 const toast = useToast();
 const selectionDeleteActions = new Set<SelectionActionsDeleteAction>();
+const tutorialEventListeners = new Set<(event: string) => void>();
 
 provide(SelectionActionsDeleteActionRegistrationKey, (deleteAction) => {
   selectionDeleteActions.add(deleteAction);
@@ -282,6 +306,21 @@ provide(SelectionActionsDeleteActionRegistrationKey, (deleteAction) => {
   return () => {
     selectionDeleteActions.delete(deleteAction);
   };
+});
+
+provide(SpaceTutorialEventChannelKey, {
+  emit(event) {
+    for (const listener of tutorialEventListeners) {
+      listener(event);
+    }
+  },
+  subscribe(listener) {
+    tutorialEventListeners.add(listener);
+
+    return () => {
+      tutorialEventListeners.delete(listener);
+    };
+  },
 });
 
 /**
@@ -344,6 +383,13 @@ const moreComponent = computed(() =>
     : undefined,
 );
 
+const isTutorialAvailable = computed(() => {
+  const spaceType = activeSpace.value?.type;
+  return spaceType
+    ? __spaceTutorialComponentMap[spaceType] !== undefined
+    : false;
+});
+
 const nameFieldRef =
   useTemplateRef<InstanceType<typeof UiEditableField>>("nameFieldRef");
 const descriptionFieldRef = useTemplateRef<
@@ -352,6 +398,17 @@ const descriptionFieldRef = useTemplateRef<
 
 const moreDropdownRef =
   useTemplateRef<InstanceType<typeof UiDropdown>>("moreDropdownRef");
+const spaceTutorialRef =
+  useTemplateRef<InstanceType<typeof SpaceTutorial>>("spaceTutorialRef");
+
+/**
+ * Close the space menu and start the registered tutorial for the active type
+ */
+async function startTutorial() {
+  moreDropdownRef.value?.toggle();
+  await nextTick();
+  await spaceTutorialRef.value?.startTutorial();
+}
 
 /**
  * Keep the fields rendered while their edit mode is requested from the
@@ -507,6 +564,7 @@ watch(isFullscreenModel, (fullscreen) => {
 // The mode must not outlive the component — remove the class on unmount
 onBeforeUnmount(() => {
   document.body.classList.remove("fullscreen-mode");
+  tutorialEventListeners.clear();
 });
 
 /**

@@ -81,6 +81,7 @@
 
         <UiDropdown
           ref="noteDropdownRef"
+          v-model:open="isDropdownOpen"
           :align="'right'"
           @open-change="onDropdownOpenChange"
         >
@@ -91,6 +92,7 @@
               :aria-controls="panelId"
               :aria-expanded="open"
               :aria-label="t('actions.menu')"
+              :data-tutorial-target="NOTES_TUTORIAL_TARGETS.NOTE_MENU"
               :icon="{ icon: 'more', palette }"
               :no-background="true"
               :no-border="true"
@@ -121,12 +123,13 @@
             <UiButton
               data-action-log="noteItem.create.open"
               :content-align="'left'"
+              :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ADD_ITEM"
               :disabled="props.itemSelectionActive"
               :icon="{ icon: 'add' }"
               :no-background="true"
               :no-border="true"
               :size="'--s-13'"
-              @click="addBtnClickHandler(); noteDropdownRef?.toggle();"
+              @click="__openAddItemFromMenu"
             >
               <span>{{ t("actions.add_item_short") }}</span>
             </UiButton>
@@ -300,6 +303,7 @@
         <form
           v-show="isEnterNewItemVisible && !props.itemSelectionActive"
           ref="addItemFormRef"
+          :data-tutorial-target="NOTES_TUTORIAL_TARGETS.CREATE_ITEM_FORM"
           @focusout="addItemFormFocusoutHandler"
           @submit.prevent="addItemSubmitHandler"
         >
@@ -349,6 +353,7 @@
         ref="addItemBtnRef"
         :aria-label="t('actions.add_item')"
         :aria-pressed="isEnterNewItemVisible"
+        :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ADD_ITEM"
         :disabled="props.itemSelectionActive"
         :icon="{
           icon: 'add',
@@ -567,6 +572,7 @@ import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/inde
 import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import PATHS from "~/constants/app/paths.js";
+import { NOTES_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/notes.js";
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 import { NOTE_ITEMS_TYPES } from "~~/shared/constants/spaces/values/notes/items/noteItems.js";
 
@@ -1155,6 +1161,12 @@ function addBtnClickHandler() {
     isItemsExpanded.value = true;
   }
 }
+
+function __openAddItemFromMenu() {
+  addBtnClickHandler();
+  isDropdownOpen.value = false;
+}
+
 function cancelAddInputHandler() {
   isEnterNewItemVisible.value = false;
   nextTick(() => addItemBtnRef.value?.focus());
@@ -1639,6 +1651,7 @@ const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
 
     margin-inline: var(--s-6);
     margin-bottom: var(--s-5);
+    border-radius: var(--br-1);
   }
 
   .controls {

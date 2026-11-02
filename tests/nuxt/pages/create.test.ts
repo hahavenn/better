@@ -16,6 +16,8 @@ const {
   preset,
   resetMock,
   route,
+  tutorialOfferClearMock,
+  tutorialOfferWriteMock,
 } = vi.hoisted(() => ({
   creationState: {
     postAction: {
@@ -46,6 +48,8 @@ const {
   route: {
     query: {} as Record<string, string | string[] | undefined>,
   },
+  tutorialOfferClearMock: vi.fn(),
+  tutorialOfferWriteMock: vi.fn(),
 }));
 
 mockNuxtImport("navigateTo", () => navigateToMock);
@@ -63,6 +67,12 @@ vi.mock("~/stores/spaces/creation.js", () => ({
 vi.mock("~/components/spaces/creation/_.js", () => ({
   default: {
     notes: postActionComponent,
+  },
+}));
+vi.mock("~/utils/spaces/tutorialOffer.js", () => ({
+  default: {
+    clear: tutorialOfferClearMock,
+    write: tutorialOfferWriteMock,
   },
 }));
 
@@ -86,6 +96,8 @@ describe("create page", () => {
   beforeEach(() => {
     navigateToMock.mockReset().mockResolvedValue(undefined);
     resetMock.mockReset();
+    tutorialOfferClearMock.mockReset();
+    tutorialOfferWriteMock.mockReset();
     route.query = {};
     creationState.postAction.value = null;
   });
@@ -164,7 +176,30 @@ describe("create page", () => {
     await flushPromises();
 
     expect(resetMock).toHaveBeenCalledOnce();
+    expect(tutorialOfferWriteMock).toHaveBeenCalledWith({
+      spaceId: "space-id",
+      type: "notes",
+    });
     expect(navigateToMock).toHaveBeenCalledWith(`/en${PATHS.HOME}`);
+  });
+
+  it("clears the tutorial offer when navigation is cancelled", async () => {
+    navigateToMock.mockResolvedValue(false);
+    const wrapper = await mountSuspended(CreatePage, {
+      global: GLOBAL,
+    });
+
+    wrapper.getComponent(CreateSpace).vm.$emit("created", {
+      id: "space-id",
+      type: "notes",
+    });
+    await flushPromises();
+
+    expect(tutorialOfferWriteMock).toHaveBeenCalledWith({
+      spaceId: "space-id",
+      type: "notes",
+    });
+    expect(tutorialOfferClearMock).toHaveBeenCalledOnce();
   });
 
   it("runs a registered type-owned action before navigating", async () => {
@@ -230,6 +265,7 @@ describe("create page", () => {
     await flushPromises();
 
     expect(resetMock).toHaveBeenCalledOnce();
+    expect(tutorialOfferWriteMock).not.toHaveBeenCalled();
     expect(navigateToMock).not.toHaveBeenCalled();
   });
 

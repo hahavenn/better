@@ -16,6 +16,7 @@ defineRouteMeta({
         content: {
           "application/json": {
             example: {
+              acknowledgedSpaceTutorials: [],
               animationsDisabled: false,
               infoToastsEnabled: true,
               successToastsEnabled: true,

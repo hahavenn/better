@@ -60,6 +60,7 @@ describe("settings section pages", () => {
     vi.clearAllMocks();
     requestMock.mockResolvedValue({
       data: {
+        acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
         infoToastsEnabled: true,
         successToastsEnabled: true,
@@ -115,6 +116,7 @@ describe("settings section pages", () => {
     requestMock
       .mockResolvedValueOnce({
         data: {
+          acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
           infoToastsEnabled: true,
           successToastsEnabled: false,
@@ -123,6 +125,7 @@ describe("settings section pages", () => {
       })
       .mockResolvedValueOnce({
         data: {
+          acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
           infoToastsEnabled: false,
           successToastsEnabled: false,

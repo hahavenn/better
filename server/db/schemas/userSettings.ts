@@ -1,4 +1,7 @@
-import { boolean, pgTable, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, pgTable, text, uuid } from "drizzle-orm/pg-core";
+
+import type { SpaceType } from "../../../shared/types/spaces/core.js";
 
 import { usersTable } from "./users.js";
 
@@ -14,6 +17,15 @@ export const userSettingsTable = pgTable("user_settings", {
     .references(() => usersTable.id, {
       onDelete: "cascade",
     }),
+
+  /**
+   * Space types whose automatic tutorial offer was acknowledged
+   */
+  acknowledgedSpaceTutorials: text()
+    .array()
+    .$type<SpaceType[]>()
+    .default(sql`'{}'::text[]`)
+    .notNull(),
 
   /**
    * Whether visual animations and smooth scrolling are disabled

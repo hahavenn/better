@@ -84,6 +84,7 @@ describe("users service createUser", () => {
     expect(
       userSettingsRepositoryMock.runCreateTransaction,
     ).toHaveBeenCalledWith(transaction, {
+      acknowledgedSpaceTutorials: [],
       animationsDisabled: false,
       infoToastsEnabled: true,
       successToastsEnabled: true,

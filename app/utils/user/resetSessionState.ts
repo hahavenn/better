@@ -1,3 +1,5 @@
+import tutorialOffer from "~/utils/spaces/tutorialOffer.js";
+
 import useSelectionStore from "~/stores/selection/index.js";
 import useSpaceCreationStore from "~/stores/spaces/creation.js";
 import useSpacesStore from "~/stores/spaces/index.js";
@@ -9,6 +11,7 @@ import useUserSettingsStore from "~/stores/userSettings/index.js";
  * @description Extend this function whenever another session-dependent store is added.
  */
 export default function () {
+  tutorialOffer.clear();
   useSelectionStore().reset();
   useUserSettingsStore().reset();
   useSpaceCreationStore().reset();

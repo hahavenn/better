@@ -5,9 +5,13 @@ import { type ShallowRef, shallowRef } from "vue";
 
 import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
+import { NOTES_TUTORIAL_EVENTS } from "~/constants/spaces/tutorialEvents/notes.js";
+
 import useSelectionStore from "~/stores/selection/index.js";
 import useSpaceCreationStore from "~/stores/spaces/creation.js";
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.js";
+
+import { SpaceTutorialEventChannelKey } from "~/components/spaces/tutorial/provideInject.js";
 
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
 import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
@@ -18,6 +22,7 @@ import NotePlaceholder from "~/components/spaces/content/notes/NotePlaceholder.v
 const activeSpaces: ShallowRef<{
   id: string;
 }>[] = [];
+const tutorialEventEmitMock = vi.fn();
 
 enableAutoUnmount(afterEach);
 
@@ -150,6 +155,7 @@ vi.mock("~/composables/useNotesDragAndDrop.js", async () => {
 describe("NotesContent", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    tutorialEventEmitMock.mockReset();
     activeSpaces.length = 0;
     mocks.fetchFull.mockResolvedValue({
       ok: true,
@@ -901,7 +907,16 @@ describe("NotesContent", () => {
 
   it("creates an untitled note at the list head and relinks the former first note", async () => {
     useNotesUiStore().isNoteAdding = true;
-    const wrapper = await mountSuspended(NotesContent);
+    const wrapper = await mountSuspended(NotesContent, {
+      global: {
+        provide: {
+          [SpaceTutorialEventChannelKey as symbol]: {
+            emit: tutorialEventEmitMock,
+            subscribe: vi.fn(),
+          },
+        },
+      },
+    });
 
     wrapper.findComponent(NotePlaceholder).vm.$emit("create", null);
     await flushPromises();
@@ -925,6 +940,37 @@ describe("NotesContent", () => {
       },
     );
     expect(useNotesUiStore().isNoteAdding).toBe(false);
+    expect(tutorialEventEmitMock).toHaveBeenCalledWith(
+      NOTES_TUTORIAL_EVENTS.NOTE_CREATED,
+    );
+  });
+
+  it("does not advance the tutorial when the authoritative refresh fails", async () => {
+    useNotesUiStore().isNoteAdding = true;
+    const wrapper = await mountSuspended(NotesContent, {
+      global: {
+        provide: {
+          [SpaceTutorialEventChannelKey as symbol]: {
+            emit: tutorialEventEmitMock,
+            subscribe: vi.fn(),
+          },
+        },
+      },
+    });
+    await flushPromises();
+    mocks.fetchFull.mockResolvedValue({
+      error: {
+        code: 500,
+        message: "Refresh failed",
+      },
+      ok: false,
+    });
+
+    wrapper.findComponent(NotePlaceholder).vm.$emit("create", null);
+    await flushPromises();
+
+    expect(mocks.create).toHaveBeenCalledOnce();
+    expect(tutorialEventEmitMock).not.toHaveBeenCalled();
   });
 
   it("resets Notes UI state when the content unmounts", async () => {
