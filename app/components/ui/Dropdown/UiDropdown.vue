@@ -90,7 +90,7 @@ const isLoading = computed(() => props.isLoading);
 const isVisualLoading = useMinLoadingDuration(isLoading, LOADING_MIN_DURATION);
 const activeGradientType = useLoadingGradient(() => isVisualLoading.value);
 
-const panelMaxWidth = shallowRef("var(--s-18)");
+const panelWidth = shallowRef("var(--s-18)");
 
 const panelStyle = shallowRef<Record<string, string>>({});
 
@@ -201,16 +201,16 @@ function warnOnFixedContainingBlock() {
 }
 
 /**
- * Recalculate the dropdown panel max width so it never overflows the viewport
+ * Recalculate the dropdown panel width so it never overflows the viewport
  *
  * @description
- * Caps it at `var(--s-18)` — the panel can only shrink below it,
- * never grow above. For `left` alignment the available space is measured
- * from the root left edge to the viewport right border, for `right`
- * alignment — from the viewport left border to the root right edge.
- * A `var(--s-2)` gap is kept between the panel and the viewport border
+ * Matches the trigger root when requested; otherwise caps the panel at
+ * `var(--s-18)`. For `left` alignment the available space is measured from
+ * the root left edge to the viewport right border, for `right` alignment —
+ * from the viewport left border to the root right edge. A `var(--s-2)` gap is
+ * kept between the panel and the viewport border
  */
-function updatePanelMaxWidth() {
+function updatePanelWidth() {
   const rootRect = rootRef.value?.getBoundingClientRect();
 
   if (!rootRect) {
@@ -222,7 +222,11 @@ function updatePanelMaxWidth() {
       ? rootRect.right
       : document.documentElement.clientWidth - rootRect.left;
 
-  panelMaxWidth.value = `min(var(--s-18), calc(${available}px - var(--s-2)))`;
+  const preferredWidth = props.matchTriggerWidth
+    ? `${rootRect.width}px`
+    : "var(--s-18)";
+
+  panelWidth.value = `min(${preferredWidth}, calc(${available}px - var(--s-2)))`;
 }
 
 /**
@@ -332,7 +336,7 @@ function toggle() {
   }
 
   if (!open.value) {
-    updatePanelMaxWidth();
+    updatePanelWidth();
     updatePanelPosition();
     warnOnFixedContainingBlock();
   }
@@ -434,7 +438,7 @@ defineExpose({
   flex-direction: column;
 
   box-sizing: border-box;
-  width: v-bind(panelMaxWidth);
+  width: v-bind(panelWidth);
   min-width: var(--s-19);
   padding: var(--s-3);
   overflow: hidden;

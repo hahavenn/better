@@ -11,11 +11,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function mountDropdown(outsideClose = true) {
+function mountDropdown(
+  props: { matchTriggerWidth?: boolean; outsideClose?: boolean } = {},
+) {
   return mountSuspended(UiDropdown, {
     attachTo: document.body,
     props: {
-      outsideClose,
+      outsideClose: true,
+      ...props,
     },
     slots: {
       default: () =>
@@ -148,6 +151,35 @@ describe("UiDropdown", () => {
     wrapper.unmount();
   });
 
+  it("accepts matching the panel to the trigger width as an opt-in mode", async () => {
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+      1000,
+    );
+    const wrapper = await mountDropdown({
+      matchTriggerWidth: true,
+    });
+    vi.spyOn(
+      wrapper.get(".ui_dropdown").element,
+      "getBoundingClientRect",
+    ).mockReturnValue({
+      bottom: 100,
+      height: 36,
+      left: 32,
+      right: 352,
+      top: 64,
+      width: 320,
+      x: 32,
+      y: 64,
+      toJSON: () => ({}),
+    });
+
+    await wrapper.get("#dropdown-trigger").trigger("click");
+
+    expect(wrapper.props("matchTriggerWidth")).toBe(true);
+    expect(wrapper.find(".dropdown_panel").exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it("closes on an ancestor scroll but stays open while its panel scrolls", async () => {
     const wrapper = await mountDropdown();
 
@@ -274,7 +306,9 @@ describe("UiDropdown", () => {
   });
 
   it("honors the outside-close option", async () => {
-    const wrapper = await mountDropdown(false);
+    const wrapper = await mountDropdown({
+      outsideClose: false,
+    });
 
     await wrapper.get("#dropdown-trigger").trigger("click");
     document.body.dispatchEvent(

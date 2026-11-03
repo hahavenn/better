@@ -36,12 +36,54 @@ test("navigates to account settings subsections", async ({ authenticated }) => {
   expect(hydrationMismatches).toEqual([]);
 
   if ((page.viewportSize()?.width ?? 0) < DESKTOP_BREAKPOINT) {
-    await expect(navigation).toBeHidden();
-    await expect(
-      page.getByRole("combobox", {
-        name: "Settings sections",
-      }),
-    ).toBeVisible();
+    const trigger = page.getByRole("button", {
+      name: "Settings: Account",
+    });
+    await expect(trigger).toBeVisible();
+    await expect
+      .poll(async () => {
+        const headingBox = await passwordHeading.boundingBox();
+        const navigationBox = await trigger.boundingBox();
+
+        return headingBox && navigationBox
+          ? headingBox.y - (navigationBox.y + navigationBox.height)
+          : -1;
+      })
+      .toBeGreaterThanOrEqual(0);
+
+    await trigger.click();
+    const accountLink = navigation.getByRole("link", {
+      exact: true,
+      name: "Account",
+    });
+    const passwordLink = navigation.getByRole("link", {
+      exact: true,
+      name: "Change password",
+    });
+    const deleteLink = navigation.getByRole("link", {
+      exact: true,
+      name: "Delete account",
+    });
+    await expect(accountLink).toHaveAttribute("aria-current", "page");
+    await expect(passwordLink).toHaveAttribute("aria-current", "location");
+
+    await deleteLink.click();
+
+    const deleteHeading = page.getByRole("heading", {
+      name: "Delete account",
+    });
+    await expect(page).toHaveURL(DELETE_URL_REGEX);
+    await expect(deleteHeading).toBeInViewport();
+    await expect
+      .poll(async () => {
+        const headingBox = await deleteHeading.boundingBox();
+        const navigationBox = await trigger.boundingBox();
+
+        return headingBox && navigationBox
+          ? headingBox.y - (navigationBox.y + navigationBox.height)
+          : -1;
+      })
+      .toBeGreaterThanOrEqual(0);
     return;
   }
 

@@ -3,13 +3,9 @@
     <div class="mobile_navigation">
       <h1 class="a11y_visible">{{ $t("settings._") }}</h1>
 
-      <UiSelect
-        :disabled="isNavigating"
-        :label="tLocal('navigation')"
-        :model-value="activeMobileOption"
-        :options="mobileOptions"
-        :selected-name="activeMobileName"
-        @selected="selectSection"
+      <SettingsMobileNavigation
+        v-if="isMounted"
+        :navigation-label="tLocal('navigation')"
       />
     </div>
 
@@ -97,9 +93,7 @@
   setup
 >
 import {
-  computed,
   definePageMeta,
-  navigateTo,
   onMounted,
   shallowRef,
   useI18n,
@@ -107,17 +101,15 @@ import {
   useRoute,
 } from "#imports";
 
-import type { UiSelectOption } from "~/components/ui/Select/types";
-
 import SETTINGS_SECTIONS from "~/constants/settings/sections";
 
 import useUserSettingsStore from "~/stores/userSettings/index.js";
 
+import SettingsMobileNavigation from "~/components/settings/SettingsMobileNavigation.vue";
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiContainer from "~/components/ui/Container/UiContainer.vue";
 import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
-import UiSelect from "~/components/ui/Select/UiSelect.vue";
 
 type SettingsSections = typeof SETTINGS_SECTIONS;
 type SettingsSection = SettingsSections[keyof SettingsSections];
@@ -131,44 +123,16 @@ definePageMeta({
 
 const localePath = useLocalePath();
 const route = useRoute();
-const { t: tGlobal } = useI18n({
-  useScope: "global",
-});
 const { t: tLocal } = useI18n({
   useScope: "local",
 });
 const userSettingsStore = useUserSettingsStore();
-const isNavigating = shallowRef(false);
 const isMounted = shallowRef(false);
 const SETTINGS_SECTION_LIST = Object.values(SETTINGS_SECTIONS);
 
 onMounted(() => {
   isMounted.value = true;
 });
-
-const activeSection = computed(
-  () =>
-    SETTINGS_SECTION_LIST.find((section) => isActive(section)) ??
-    SETTINGS_SECTIONS.account,
-);
-const mobileOptions = computed<UiSelectOption[]>(() =>
-  SETTINGS_SECTION_LIST.map((section) => ({
-    icon: section.icon,
-    id: section.id,
-    name: tGlobal(section.titleKey),
-  })),
-);
-const activeMobileOption = computed(
-  () =>
-    mobileOptions.value.find(
-      (option) => option.id === activeSection.value.id,
-    ) ?? null,
-);
-const activeMobileName = computed(() =>
-  tLocal("current_section", {
-    section: tGlobal(activeSection.value.titleKey),
-  }),
-);
 
 /**
  * Check whether a settings section matches the current localized route.
@@ -198,28 +162,6 @@ function getSubsections(section: SettingsSection): SettingsSubsection[] {
  */
 function isActiveSubsection(subsection: SettingsSubsection): boolean {
   return isMounted.value && route.hash === `#${subsection.id}`;
-}
-
-async function selectSection(option: UiSelectOption) {
-  const section = SETTINGS_SECTION_LIST.find(
-    (settingsSection) => settingsSection.id === option.id,
-  );
-
-  if (!section || isActive(section) || isNavigating.value) {
-    return;
-  }
-
-  globalThis.betterActionLogger?.add("settings.section.select");
-
-  isNavigating.value = true;
-
-  try {
-    await navigateTo(localePath(section.path));
-  } finally {
-    // The parent settings page stays mounted between child routes, so the
-    // select must become interactive again after navigation resolves.
-    isNavigating.value = false;
-  }
 }
 </script>
 

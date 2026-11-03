@@ -13,4 +13,12 @@ export type UiDropdownProps = {
    * Whether the open panel shows a blocking loading outline
    */
   isLoading?: boolean;
+
+  /**
+   * Whether the panel width should match the trigger root width
+   *
+   * @description
+   * The panel still shrinks when needed to preserve its viewport gap
+   */
+  matchTriggerWidth?: boolean;
 };

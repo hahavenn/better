@@ -9,7 +9,7 @@ above it. If it does not fit on either side, it uses the side with more room,
 caps its height at the viewport edge and becomes vertically scrollable with
 the project's thin neutral scrollbar.
 
-The panel fills its available horizontal width up to `var(--s-18)`. Near a viewport edge it shrinks to preserve a `var(--s-2)` gap instead of sizing itself from its content.
+By default, the panel fills its available horizontal width up to `var(--s-18)`. With `match-trigger-width`, it instead matches the trigger root width. In both modes it shrinks near a viewport edge to preserve a `var(--s-2)` gap instead of overflowing.
 
 The panel position is fixed on open: any `scroll` of an outside scrolling ancestor and any viewport width change closes the panel instead of dragging it along with the trigger. Scrolling inside an overflowing panel keeps it open. A height-only viewport resize keeps it open because mobile browsers emit one when the on-screen keyboard appears.
 
@@ -58,6 +58,7 @@ checks the ancestors and logs a `console.warn` when it finds one.
 - `align?: "left" | "right"` — align the corresponding panel edge with the
   trigger (default `"left"`)
 - `isLoading?: boolean` — show the same animated gradient outline as `UiContainer`, mark the panel busy and make its content inert until loading finishes. The outline does not add scrollbars; a panel that already overflows remains scrollable. An open loading dropdown cannot be closed by its trigger, `Esc`, an outside click, scrolling or a viewport width change (default `false`)
+- `matchTriggerWidth?: boolean` — match the panel width to the trigger root instead of using the default `var(--s-18)` maximum. The panel may still shrink to preserve its viewport gap (default `false`)
 
 ## Exposed methods
 
