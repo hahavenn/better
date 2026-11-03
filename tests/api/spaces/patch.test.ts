@@ -284,6 +284,8 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
           ...spaceBefore,
           id: null,
           baseSettings: {
+            deleteRequiresPassword:
+              spaceBefore.baseSettings.deleteRequiresPassword,
             pinned: true,
           },
           updatedAt: null,
@@ -347,6 +349,30 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       const spaceAfter = await SpacesHelper.getByIdFromDb(spaceId);
 
       expect(spaceAfter).toStrictEqual(spaceBefore);
+    });
+
+    it("should reject deletion protection in the general endpoint", async ({
+      expect,
+    }) => {
+      const spaceId = await SpacesHelper.notes.createOne(Cookie, userId);
+      const spaceBefore = await SpacesHelper.getByIdFromDb(spaceId);
+
+      const response = await ApiHelper.fetch(SPACES_ENDPOINTS.PATCH(spaceId), {
+        body: JSON.stringify({
+          baseSettings: {
+            deleteRequiresPassword: true,
+          },
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      });
+
+      expect(response.status).toBe(400);
+      expect(await SpacesHelper.getByIdFromDb(spaceId)).toStrictEqual(
+        spaceBefore,
+      );
     });
   });
 
@@ -592,7 +618,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
 
       const spaceBefore = await SpacesHelper.getByIdFromDb(spaceId);
 
-      const baseSettings: SpaceBase["baseSettings"] = {
+      const baseSettings: NonNullable<SpaceDataToUpdate["baseSettings"]> = {
         pinned: true,
       };
       const description: SpaceBase["description"] = ApiHelper.generate();
@@ -616,7 +642,10 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
         {
           ...spaceBefore,
           id: null,
-          baseSettings,
+          baseSettings: {
+            ...spaceBefore.baseSettings,
+            pinned: baseSettings.pinned ?? spaceBefore.baseSettings.pinned,
+          },
           description,
           name,
           updatedAt,

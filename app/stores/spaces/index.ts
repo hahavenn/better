@@ -9,7 +9,9 @@ import type { SpacesGetFullResponse } from "~~/shared/apiResponses/spaces/getFul
 import type {
   SpaceBase,
   SpaceDataToCreate,
+  SpaceDataToDelete,
   SpaceDataToUpdate,
+  SpaceDeletionProtectionUpdate,
   SpacesGetFilters,
 } from "~~/shared/types/spaces/core.js";
 
@@ -208,6 +210,7 @@ const useSpacesStore = defineStore("spaces", () => {
    */
   function remove(
     spaceId: SpaceBase["id"],
+    data?: SpaceDataToDelete,
     options?: {
       onError?: SafeFetchOnError;
     },
@@ -215,7 +218,36 @@ const useSpacesStore = defineStore("spaces", () => {
     return request(
       SPACES_ENDPOINTS.DELETE(spaceId),
       {
+        ...(data && Object.keys(data).length > 0
+          ? {
+              body: data,
+            }
+          : {}),
         method: "DELETE",
+      },
+      options,
+    );
+  }
+
+  /**
+   * Enable or disable password protection for space deletion.
+   *
+   * @param spaceId - id of the space to update
+   * @param data - Protection state and current password when disabling it
+   * @param options - Error reaction of the request (see `SafeFetchOnError`)
+   */
+  function updateDeletionProtection(
+    spaceId: SpaceBase["id"],
+    data: SpaceDeletionProtectionUpdate,
+    options?: {
+      onError?: SafeFetchOnError;
+    },
+  ) {
+    return request(
+      SPACES_ENDPOINTS.DELETION_PROTECTION(spaceId),
+      {
+        body: data,
+        method: "PATCH",
       },
       options,
     );
@@ -239,6 +271,7 @@ const useSpacesStore = defineStore("spaces", () => {
     remove,
     reset,
     update,
+    updateDeletionProtection,
     spaces,
   };
 });

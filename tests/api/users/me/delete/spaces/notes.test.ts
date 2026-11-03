@@ -16,10 +16,21 @@ describe(`${USERS_ENDPOINTS.ME.DELETE} (notes spaces)`, () => {
       username: ApiHelper.generate(),
     };
     const registered = await UsersHelper.register(credentials);
-    const spaceId = await SpacesHelper.notes.createOne(
+    const { data: createdSpaces } = await SpacesHelper.create(
+      [
+        SpacesHelper.notes.createBaseData(registered.user.id, {
+          baseSettings: {
+            deleteRequiresPassword: true,
+            pinned: false,
+          },
+        }),
+      ],
       registered.Cookie,
-      registered.user.id,
     );
+    const spaceId = createdSpaces.success[0]?.id;
+    if (!spaceId) {
+      throw new Error("Protected space not created");
+    }
     const note = await NotesHelper.create(
       spaceId,
       {

@@ -29,6 +29,7 @@ export default async function (
     .select({
       ...getTableColumns(spacesTable),
       baseSettings: {
+        deleteRequiresPassword: spaceBaseSettingsTable.deleteRequiresPassword,
         pinned: spaceBaseSettingsTable.pinned,
       },
     })

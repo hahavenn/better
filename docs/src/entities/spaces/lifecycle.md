@@ -22,21 +22,25 @@ Source: [`server/services/spaces/__create.ts`](https://github.com/hahavenn/bette
 
 ## Update
 
-`PATCH /api/spaces/:spaceId` validates the partial update against the space's existing type. Mutable common fields, `baseSettings`, and type-specific `settings` can be changed together.
+`PATCH /api/spaces/:spaceId` validates the partial update against the space's existing type. Mutable common fields, ordinary mutable `baseSettings`, and type-specific `settings` can be changed together. The security-sensitive `baseSettings.deleteRequiresPassword` field is rejected by this general contract.
 
 The service removes settings objects from the core update and creates callbacks for non-empty nested updates. The repository runs the core update and those callbacks in one transaction. Unless supplied by the synchronization contract, `updatedAt` is set to the current ISO timestamp. Identity, owner, type, and `createdAt` are immutable.
 
 Source: [`server/services/spaces/__updateById.ts`](https://github.com/hahavenn/better/blob/main/server/services/spaces/__updateById.ts)
 
+Deletion protection has a dedicated `PATCH /api/spaces/:spaceId/deletion-protection` contract. Enabling it needs no credentials. Disabling it requires the owner's current password. The repository locks the base-settings row, verifies the password through a service callback, locks and checks the verified user session version, then updates the setting and parent timestamp in one transaction.
+
 ## Delete
 
-`DELETE /api/spaces/:spaceId` removes the space row. Ownership foreign keys with `ON DELETE CASCADE` atomically remove base settings, type settings, and type-owned values without type-specific deletion callbacks.
+`DELETE /api/spaces/:spaceId` removes the space row. An unprotected space needs no request body. A protected space requires `{ password }`; missing and incorrect passwords leave the complete graph unchanged. The repository locks and rechecks base settings inside the deletion transaction, invokes current-password verification only when protection is enabled, and guards the final mutation with the verified user session version. Ownership foreign keys with `ON DELETE CASCADE` then atomically remove base settings, type settings, and type-owned values without type-specific deletion callbacks.
+
+Deleting the account is an intentional exception. That operation already verifies the current username and password, then deletes all owned spaces through the user foreign-key cascade without a separate password prompt per protected space.
 
 Source: [`server/repositories/spaces/__deleteById.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/spaces/__deleteById.ts)
 
 ## Duplicate
 
-`POST /api/spaces/:spaceId/duplicate` loads the full original and dispatches to the type's duplicate adapter. The copy keeps the name, description, type and type-owned data selected by that adapter, but receives fresh identity and timestamps. It is always created with `baseSettings.pinned: false`.
+`POST /api/spaces/:spaceId/duplicate` loads the full original and dispatches to the type's duplicate adapter. The copy keeps the name, description, deletion protection, type and type-owned data selected by that adapter, but receives fresh identity and timestamps. It is always created with `baseSettings.pinned: false`.
 
 A type without a duplicate adapter does not support duplication.
 

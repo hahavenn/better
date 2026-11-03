@@ -16,6 +16,10 @@ export const spaceBaseSettingsTable = pgTable("space_base_settings", {
     }),
 
   /**
+   * Whether deleting the space requires the owner's current password
+   */
+  deleteRequiresPassword: boolean().default(false).notNull(),
+  /**
    * Is space pinned to the top of the spaces list
    */
   pinned: boolean().notNull(),

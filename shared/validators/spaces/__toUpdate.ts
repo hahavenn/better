@@ -7,7 +7,7 @@ import type {
 import type { ValidatorResult } from "~~/shared/types/validators.js";
 
 import __spaceToUpdateSettingsSchemaMap from "~~/shared/schemas/spaces/__toUpdateMap/_.js";
-import SpaceBaseSettingsSchema from "~~/shared/schemas/spaces/baseSettings/_.js";
+import SpaceBaseSettingsToUpdateSchema from "~~/shared/schemas/spaces/baseSettings/toUpdate.js";
 import SpaceToUpdateSchema from "~~/shared/schemas/spaces/toUpdate.js";
 
 /**
@@ -49,7 +49,7 @@ export default function (
   const baseSettingsParsed =
     baseSettings === undefined
       ? undefined
-      : SpaceBaseSettingsSchema.partial().safeParse(baseSettings);
+      : SpaceBaseSettingsToUpdateSchema.safeParse(baseSettings);
   if (baseSettingsParsed && !baseSettingsParsed.success) {
     return {
       error:

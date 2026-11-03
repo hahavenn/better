@@ -12,9 +12,18 @@
     },
     "delete_confirm_description": "Are you sure you want to delete \"{name}\"? This action cannot be undone",
     "delete_confirm_title": "Delete space",
+    "delete_protected_description": "Enter your current password to permanently delete \"{name}\". This action cannot be undone",
     "delete_success": "Space deleted",
+    "deletion_protection": {
+      "disable_confirm": "Disable protection",
+      "disable_description": "Enter your current password to disable deletion protection for this space",
+      "disable_title": "Disable deletion protection"
+    },
     "documentation_go_to": "Open documentation for this space type",
     "duplicate_success": "Space duplicated",
+    "errors": {
+      "credentials_changed": "Your credentials changed during the operation. Enter your current password and try again"
+    },
     "entities": {
       "description": "description",
       "name": "name"
@@ -50,9 +59,18 @@
     },
     "delete_confirm_description": "Вы уверены, что хотите удалить \"{name}\"? Это действие нельзя отменить",
     "delete_confirm_title": "Удаление пространства",
+    "delete_protected_description": "Введите текущий пароль, чтобы навсегда удалить \"{name}\". Это действие нельзя отменить",
     "delete_success": "Пространство удалено",
+    "deletion_protection": {
+      "disable_confirm": "Отключить защиту",
+      "disable_description": "Введите текущий пароль, чтобы отключить защиту этого пространства от удаления",
+      "disable_title": "Отключение защиты от удаления"
+    },
     "documentation_go_to": "Открыть документацию для этого типа пространства",
     "duplicate_success": "Пространство продублировано",
+    "errors": {
+      "credentials_changed": "Учётные данные изменились во время операции. Введите текущий пароль и попробуйте снова"
+    },
     "entities": {
       "description": "описания",
       "name": "названия"

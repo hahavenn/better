@@ -14,7 +14,7 @@ import db from "~~/server/db/index.js";
 const REPORT = {
   actions: [
     {
-      baseSettings: '{"pinned":false}',
+      baseSettings: '{"deleteRequiresPassword":false,"pinned":false}',
       createdAt: "2026-10-06T12:34:56.789Z",
       route: "/en",
       settings: "",

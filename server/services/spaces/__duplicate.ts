@@ -18,8 +18,9 @@ import __getFullById from "./__getFullById.js";
  * The copy fully repeats the original (`name`, `description`, `type` and
  * its per-type content — type-specific `settings` and space values),
  * but gets a fresh `id` and fresh server-generated timestamps. The copy is
- * never pinned to the top of the spaces list — its `pinned` base
- * setting is always `false`. The per-type part of the create data is built
+ * never pinned to the top of the spaces list — its `pinned` base setting is
+ * always `false` — while deletion protection is copied. The per-type part of
+ * the create data is built
  * by the space type's duplicate adapter (see `./__duplicate/_.js`) — a
  * space type without a registered adapter has no duplicate support and
  * duplicating it fails with a fatal error
@@ -61,6 +62,7 @@ export default async function (spaceId: DbSpace["id"]): Promise<
     {
       ...duplicateAdapter(original),
       baseSettings: {
+        deleteRequiresPassword: original.baseSettings.deleteRequiresPassword,
         pinned: false,
       },
       createdAt: null,

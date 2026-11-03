@@ -6,6 +6,8 @@ const spacesApiPrefix = `/${API_PREFIX}/spaces`;
 export const SPACES_ENDPOINTS = {
   CREATE: `${spacesApiPrefix}`,
   DELETE: (spaceId: SpaceBase["id"]) => `${spacesApiPrefix}/${spaceId}`,
+  DELETION_PROTECTION: (spaceId: SpaceBase["id"]) =>
+    `${spacesApiPrefix}/${spaceId}/deletion-protection`,
   DUPLICATE: (spaceId: SpaceBase["id"]) =>
     `${spacesApiPrefix}/${spaceId}/duplicate`,
   GET: `${spacesApiPrefix}`,

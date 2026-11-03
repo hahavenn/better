@@ -14,6 +14,7 @@ const createSpaceToCreate = (
   noteItemOverrides: Partial<Record<string, unknown>> = {},
 ) => ({
   baseSettings: {
+    deleteRequiresPassword: false,
     pinned: false,
   },
   createdAt: CREATED_AT,
@@ -72,6 +73,31 @@ describe("SpacesValidator.toCreate", () => {
 
     expect(SpacesValidator.toCreate(space)).toStrictEqual({
       error: "Incorrect space type",
+    });
+  });
+
+  it("accepts enabled deletion protection", () => {
+    const space = createSpaceToCreate({
+      baseSettings: {
+        deleteRequiresPassword: true,
+        pinned: false,
+      },
+    });
+
+    expect(SpacesValidator.toCreate(space)).toStrictEqual({
+      data: space,
+    });
+  });
+
+  it("returns error when deletion protection is missing", () => {
+    const space = createSpaceToCreate({
+      baseSettings: {
+        pinned: false,
+      },
+    });
+
+    expect(SpacesValidator.toCreate(space)).toStrictEqual({
+      error: expect.any(String),
     });
   });
 

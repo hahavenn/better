@@ -14,17 +14,12 @@ import deleteSpaceById from "~~/server/repositories/spaces/__deleteById.js";
 describe("spaces repository deleteById", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    dbMock.delete.mockReturnValue({
-      where: () => Promise.resolve(),
-    });
   });
 
   it("returns retry error on 40001", async () => {
-    dbMock.delete.mockReturnValueOnce({
-      where: () => Promise.reject(__createPostgreSQLError("40001")),
-    });
+    dbMock.transaction.mockRejectedValueOnce(__createPostgreSQLError("40001"));
 
-    const result = await deleteSpaceById("space-id");
+    const result = await deleteSpaceById("space-id", "user-id");
 
     expect(result).toEqual({
       error: {
@@ -36,11 +31,9 @@ describe("spaces repository deleteById", () => {
   });
 
   it("logs and returns fatal error on other PostgreSQL error codes", async () => {
-    dbMock.delete.mockReturnValueOnce({
-      where: () => Promise.reject(__createPostgreSQLError("23503")),
-    });
+    dbMock.transaction.mockRejectedValueOnce(__createPostgreSQLError("23503"));
 
-    const result = await deleteSpaceById("space-id");
+    const result = await deleteSpaceById("space-id", "user-id");
 
     expect(result).toEqual({
       error: {
@@ -55,11 +48,9 @@ describe("spaces repository deleteById", () => {
 
   it("logs and returns fatal error on non-database error", async () => {
     const plainError = new Error("unexpected failure");
-    dbMock.delete.mockReturnValueOnce({
-      where: () => Promise.reject(plainError),
-    });
+    dbMock.transaction.mockRejectedValueOnce(plainError);
 
-    const result = await deleteSpaceById("space-id");
+    const result = await deleteSpaceById("space-id", "user-id");
 
     expect(result).toEqual({
       error: {

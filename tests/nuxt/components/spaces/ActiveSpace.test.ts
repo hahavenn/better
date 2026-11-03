@@ -7,12 +7,14 @@ import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
+import CurrentPasswordConfirmDialog from "~/components/user/CurrentPasswordConfirmDialog.vue";
 
 const activeSpace = shallowRef<Space | null>(null);
 const isDesktop = shallowRef(true);
 const isFeatureDeleteActive = shallowRef(false);
 const isSelectionActive = shallowRef(false);
 const selectionSupportsDelete = shallowRef(false);
+const previousActionLogger = globalThis.betterActionLogger;
 
 const duplicateMock = vi.fn();
 const fetchMock = vi.fn();
@@ -26,6 +28,8 @@ const trackMock = vi.fn(async (operation: () => Promise<unknown>) =>
   operation(),
 );
 const updateMock = vi.fn();
+const updateDeletionProtectionMock = vi.fn();
+const actionLoggerAddMock = vi.fn();
 const { startTutorialMock } = vi.hoisted(() => ({
   startTutorialMock: vi.fn(),
 }));
@@ -59,6 +63,7 @@ vi.mock("~/stores/spaces/index.ts", () => ({
     fetchFull: fetchFullMock,
     remove: removeMock,
     update: updateMock,
+    updateDeletionProtection: updateDeletionProtectionMock,
   }),
 }));
 
@@ -100,7 +105,7 @@ vi.mock("~/components/spaces/content/_.ts", async () => {
     "~/components/shared/SelectionActions/SelectionActions.vue"
   );
   const { ActiveSpaceDeleteActionRegistrationKey } = await import(
-    "~/components/spaces/provideInject.ts"
+    "~/components/spaces/provideInject.js"
   );
 
   return {
@@ -186,6 +191,7 @@ type Space = {
   description: string | null;
   type: "notes";
   baseSettings: {
+    deleteRequiresPassword: boolean;
     pinned: boolean;
   };
   createdAt: string;
@@ -199,6 +205,7 @@ function createSpace(): Space {
     description: "Description",
     type: "notes",
     baseSettings: {
+      deleteRequiresPassword: false,
       pinned: false,
     },
     createdAt: "2026-09-15T09:20:00.000Z",
@@ -208,6 +215,13 @@ function createSpace(): Space {
 
 describe("ActiveSpace", () => {
   beforeEach(() => {
+    globalThis.betterActionLogger = {
+      add: actionLoggerAddMock,
+      disable: vi.fn(),
+      enable: vi.fn(),
+      getActions: () => [],
+      isEnabled: () => false,
+    };
     activeSpace.value = createSpace();
     isDesktop.value = true;
     isFeatureDeleteActive.value = false;
@@ -242,11 +256,21 @@ describe("ActiveSpace", () => {
       data: undefined,
       ok: true,
     });
+    updateDeletionProtectionMock.mockReset().mockResolvedValue({
+      data: undefined,
+      ok: true,
+    });
+    actionLoggerAddMock.mockReset();
   });
 
   afterEach(() => {
     document.body.classList.remove("fullscreen-mode");
     document.body.innerHTML = "";
+    if (previousActionLogger) {
+      globalThis.betterActionLogger = previousActionLogger;
+    } else {
+      Reflect.deleteProperty(globalThis, "betterActionLogger");
+    }
   });
 
   it("renders the active space contract and registered components", async () => {
@@ -547,6 +571,110 @@ describe("ActiveSpace", () => {
     });
   });
 
+  it("enables deletion protection and refreshes authoritative data", async () => {
+    const wrapper = await mountSuspended(ActiveSpace);
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    await wrapper
+      .findAllComponents(UiCheckbox)[1]
+      ?.get("button")
+      .trigger("click");
+
+    expect(updateDeletionProtectionMock).toHaveBeenCalledWith("space-id", {
+      enabled: true,
+    });
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(undefined, {
+        onError: "warning",
+      });
+      expect(fetchFullMock).toHaveBeenCalledWith("space-id", {
+        onError: "warning",
+      });
+    });
+    expect(actionLoggerAddMock).toHaveBeenCalledWith(
+      "space.deletionProtection.enable",
+    );
+  });
+
+  it("requests the current password before disabling deletion protection", async () => {
+    activeSpace.value = createSpace();
+    activeSpace.value.baseSettings.deleteRequiresPassword = true;
+    const wrapper = await mountSuspended(ActiveSpace, {
+      attachTo: document.body,
+    });
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    await wrapper
+      .findAllComponents(UiCheckbox)[1]
+      ?.get("button")
+      .trigger("click");
+    await nextTick();
+
+    const dialog = wrapper
+      .findAllComponents(CurrentPasswordConfirmDialog)
+      .find((component) => component.props("modelValue"));
+    if (!dialog) {
+      throw new Error("Disable-protection dialog not found");
+    }
+    dialog.vm.$emit("confirmed", "current-password");
+
+    await vi.waitFor(() => {
+      expect(updateDeletionProtectionMock).toHaveBeenCalledWith(
+        "space-id",
+        {
+          enabled: false,
+          password: "current-password",
+        },
+        {
+          onError: "silent",
+        },
+      );
+    });
+    expect(actionLoggerAddMock).toHaveBeenCalledWith(
+      "space.deletionProtection.disable",
+    );
+    await vi.waitFor(() => {
+      expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    });
+    wrapper.unmount();
+  });
+
+  it("keeps protection enabled and shows an inline incorrect-password error", async () => {
+    activeSpace.value = createSpace();
+    activeSpace.value.baseSettings.deleteRequiresPassword = true;
+    updateDeletionProtectionMock.mockResolvedValue({
+      error: {
+        code: 403,
+        message: "Invalid password",
+      },
+      ok: false,
+    });
+    const wrapper = await mountSuspended(ActiveSpace, {
+      attachTo: document.body,
+    });
+    await wrapper.getComponent(UiButton).trigger("click");
+    await wrapper
+      .findAllComponents(UiCheckbox)[1]
+      ?.get("button")
+      .trigger("click");
+    await nextTick();
+
+    const dialog = wrapper
+      .findAllComponents(CurrentPasswordConfirmDialog)
+      .find((component) => component.props("modelValue"));
+    if (!dialog) {
+      throw new Error("Disable-protection dialog not found");
+    }
+    dialog.vm.$emit("confirmed", "incorrect-password");
+
+    await vi.waitFor(() => {
+      expect(dialog.props("error")).toBe("The current password is incorrect");
+    });
+    expect(actionLoggerAddMock).not.toHaveBeenCalled();
+    expect(activeSpace.value.baseSettings.deleteRequiresPassword).toBe(true);
+    wrapper.unmount();
+  });
+
   it("saves a changed field and refreshes space data", async () => {
     const wrapper = await mountSuspended(ActiveSpace);
 
@@ -575,10 +703,54 @@ describe("ActiveSpace", () => {
     await nextTick();
     await nextTick();
 
-    expect(removeMock).toHaveBeenCalledWith("space-id");
+    expect(removeMock).toHaveBeenCalledWith("space-id", undefined, {
+      onError: "silent",
+    });
     expect(showToastMock).toHaveBeenCalledWith({
       description: expect.any(String),
       type: "success",
+    });
+    wrapper.unmount();
+  });
+
+  it("submits the current password when deleting a protected space", async () => {
+    activeSpace.value = createSpace();
+    activeSpace.value.baseSettings.deleteRequiresPassword = true;
+    const wrapper = await mountSuspended(ActiveSpace, {
+      attachTo: document.body,
+    });
+
+    await wrapper
+      .get('[data-action-log="space.delete.request"]')
+      .trigger("click");
+    await nextTick();
+    const input = document.body.querySelector<HTMLInputElement>("input");
+    if (!input) {
+      throw new Error("Password input not found");
+    }
+    input.value = "current-password";
+    input.dispatchEvent(
+      new Event("input", {
+        bubbles: true,
+      }),
+    );
+    document.body.querySelector("form")?.dispatchEvent(
+      new Event("submit", {
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+
+    await vi.waitFor(() => {
+      expect(removeMock).toHaveBeenCalledWith(
+        "space-id",
+        {
+          password: "current-password",
+        },
+        {
+          onError: "silent",
+        },
+      );
     });
     wrapper.unmount();
   });

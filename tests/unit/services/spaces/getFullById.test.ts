@@ -78,6 +78,7 @@ describe("spaces service getFullById", () => {
     });
     BaseSettingsRepositoryMock.getBySpaceId.mockResolvedValue({
       data: {
+        deleteRequiresPassword: false,
         pinned: false,
         spaceId: "space-id",
       },
@@ -195,6 +196,7 @@ describe("spaces service getFullById", () => {
       data: {
         ...__createBaseSpace(),
         baseSettings: {
+          deleteRequiresPassword: false,
           pinned: false,
         },
         settings: {
@@ -219,6 +221,7 @@ describe("spaces service getFullById", () => {
       data: {
         ...__createBaseSpace(),
         baseSettings: {
+          deleteRequiresPassword: false,
           pinned: false,
         },
         settings: {

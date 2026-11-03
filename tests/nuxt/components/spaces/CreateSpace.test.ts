@@ -6,6 +6,7 @@ import { DEFAULT_NOTES_SETTINGS } from "~~/shared/constants/spaces/settings/note
 
 import CreateSpace from "~/components/spaces/CreateSpace.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 
 const PRESET = {
@@ -18,7 +19,7 @@ const PRESET = {
       id: null,
       name: "Copied note",
       updatedAt: null,
-      values: [
+      items: [
         {
           complete: true,
           createdAt: null,
@@ -146,6 +147,38 @@ describe("CreateSpace", () => {
           type: "notes",
         },
       ],
+    ]);
+  });
+
+  it("creates a deletion-protected space", async () => {
+    createMock.mockResolvedValue({
+      data: {
+        failed: [],
+        success: [
+          {
+            id: "space-id",
+            tempId: null,
+          },
+        ],
+      },
+      ok: true,
+    });
+    const wrapper = await mountSuspended(CreateSpace);
+    await selectNotes(wrapper);
+
+    await wrapper
+      .findAllComponents(UiCheckbox)[0]
+      ?.get("button")
+      .trigger("click");
+    await wrapper.getComponent(UiButton).trigger("click");
+
+    expect(createMock).toHaveBeenCalledWith([
+      expect.objectContaining({
+        baseSettings: {
+          deleteRequiresPassword: true,
+          pinned: false,
+        },
+      }),
     ]);
   });
 

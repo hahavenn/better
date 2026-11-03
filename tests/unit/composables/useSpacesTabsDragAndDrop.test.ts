@@ -20,6 +20,7 @@ const { activeStore, orderStore, spacesStore } = vi.hoisted(() => ({
     update: vi.fn(),
     spaces: [] as {
       baseSettings: {
+        deleteRequiresPassword: boolean;
         pinned: boolean;
       };
       id: string;
@@ -71,6 +72,7 @@ describe("useSpacesTabsDragAndDrop", () => {
     spacesStore.spaces = [
       {
         baseSettings: {
+          deleteRequiresPassword: false,
           pinned: false,
         },
         id: "active-id",

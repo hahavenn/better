@@ -84,6 +84,7 @@ type Space = {
   name: string | null;
   type: "notes";
   baseSettings: {
+    deleteRequiresPassword: boolean;
     pinned: boolean;
   };
   createdAt: string;
@@ -98,6 +99,7 @@ function space(id: string, pinned: boolean, name: string | null = id): Space {
     name,
     type: "notes",
     baseSettings: {
+      deleteRequiresPassword: false,
       pinned,
     },
     createdAt: "2026-01-01T00:00:00.000Z",

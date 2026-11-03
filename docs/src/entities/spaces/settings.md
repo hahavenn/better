@@ -10,6 +10,7 @@ Space configuration has two levels: `baseSettings` belongs to the core space and
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
+| `deleteRequiresPassword` | `false` | Requires the owner's current password before the space can be deleted or deletion protection can be disabled. |
 | `pinned` | `false` | Places the space before unpinned spaces in the tab list. |
 
 `space_base_settings` uses `spaceId` as its primary key and a foreign key with `ON DELETE CASCADE`. The row is created in the same transaction as the space, so its absence means inconsistent data rather than optional settings. Base settings are read and mutated by the common space services.
@@ -30,7 +31,9 @@ Space services select the adapter by `type` and pass its method into the common 
 
 Creation requires the complete settings object declared by the type. Update accepts a partial settings object through that type's `__toUpdateMap` entry. Omitting `settings` leaves it unchanged; sending it for a type without settings is an error.
 
-The shared default registry in [`shared/constants/spaces/settings/_.ts`](https://github.com/hahavenn/better/blob/main/shared/constants/spaces/settings/_.ts) supplies creation defaults, while [`app/components/spaces/settings/_.ts`](https://github.com/hahavenn/better/blob/main/app/components/spaces/settings/_.ts) selects the type-owned creation UI. Active-space settings may also appear through the type's `more` component. Common components know neither the fields nor their labels.
+The shared default registry in [`shared/constants/spaces/settings/_.ts`](https://github.com/hahavenn/better/blob/main/shared/constants/spaces/settings/_.ts) supplies type-specific creation defaults, while [`app/components/spaces/settings/_.ts`](https://github.com/hahavenn/better/blob/main/app/components/spaces/settings/_.ts) selects the type-owned creation UI. Active-space settings may also appear through the type's `more` component. Common components know neither the fields nor their labels.
+
+Base settings use a separate shared default. `pinned` remains mutable through the general space update contract. Deletion protection is security-sensitive: creation may set its initial value, but an existing space changes it only through `PATCH /api/spaces/:spaceId/deletion-protection`. Enabling needs no password; disabling submits and verifies the owner's current password in the same atomic operation. The general space update validator rejects `deleteRequiresPassword` so a caller cannot bypass that rule.
 
 ## Adding a setting
 

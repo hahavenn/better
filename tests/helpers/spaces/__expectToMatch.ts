@@ -30,6 +30,9 @@ export default function (
   expected: SpaceToCreate,
   received: DbSpaceWithBaseSettings,
 ) {
+  expect(received.baseSettings.deleteRequiresPassword).toBe(
+    expected.baseSettings.deleteRequiresPassword,
+  );
   expect(received.baseSettings.pinned).toBe(expected.baseSettings.pinned);
 
   if (expected.createdAt === null) {

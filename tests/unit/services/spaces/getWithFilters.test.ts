@@ -23,6 +23,7 @@ const __createBaseSpace = (
 ): DbSpaceWithBaseSettings =>
   ({
     baseSettings: {
+      deleteRequiresPassword: false,
       pinned: false,
       spaceId: "space-id",
     },

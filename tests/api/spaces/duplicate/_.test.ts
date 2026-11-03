@@ -94,6 +94,7 @@ describe(SPACES_ENDPOINTS.DUPLICATE(":spaceId"), () => {
     }) => {
       const { spaceId } = await createSpaceWithData({
         baseSettings: {
+          deleteRequiresPassword: false,
           pinned: true,
         },
       });
@@ -107,6 +108,26 @@ describe(SPACES_ENDPOINTS.DUPLICATE(":spaceId"), () => {
 
       const duplicate = await SpacesHelper.getByIdFromDb(response.body.id);
       expect(duplicate.baseSettings.pinned).toBe(false);
+    });
+
+    it("should copy deletion protection to the duplicate", async ({
+      expect,
+    }) => {
+      const { spaceId } = await createSpaceWithData({
+        baseSettings: {
+          deleteRequiresPassword: true,
+          pinned: false,
+        },
+      });
+
+      const response = await SpacesHelper.duplicate(spaceId, Cookie);
+
+      expect(response.status).toBe(201);
+      if (!response.body) {
+        throw new Error("Duplicate not created");
+      }
+      const duplicate = await SpacesHelper.getByIdFromDb(response.body.id);
+      expect(duplicate.baseSettings.deleteRequiresPassword).toBe(true);
     });
   });
 
@@ -189,6 +210,7 @@ describe(SPACES_ENDPOINTS.DUPLICATE(":spaceId"), () => {
         name: "Full copy space",
         description: "Full copy description",
         baseSettings: {
+          deleteRequiresPassword: true,
           pinned: true,
         },
       });
@@ -205,6 +227,7 @@ describe(SPACES_ENDPOINTS.DUPLICATE(":spaceId"), () => {
 
       // Pinned is the only base property that is not copied
       const duplicate = await SpacesHelper.getByIdFromDb(response.body.id);
+      expect(duplicate.baseSettings.deleteRequiresPassword).toBe(true);
       expect(duplicate.baseSettings.pinned).toBe(false);
     });
   });

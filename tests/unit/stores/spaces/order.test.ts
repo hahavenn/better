@@ -16,6 +16,7 @@ function space(id: string, pinned: boolean): SpaceBase {
   return {
     id,
     baseSettings: {
+      deleteRequiresPassword: false,
       pinned,
     },
   } as SpaceBase;

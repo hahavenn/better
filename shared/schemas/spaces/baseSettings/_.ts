@@ -7,6 +7,12 @@ import z from "zod";
 const SpaceBaseSettingsSchema = z.strictObject(
   {
     /**
+     * Whether deleting the space requires the owner's current password
+     */
+    deleteRequiresPassword: z.boolean(
+      "Space deleteRequiresPassword must be boolean",
+    ),
+    /**
      * Is space pinned to the top of the spaces list
      */
     pinned: z.boolean("Space pinned must be boolean"),

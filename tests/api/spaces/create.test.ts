@@ -414,6 +414,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
           name,
         }),
         baseSettings: {
+          deleteRequiresPassword: false,
           pinned: 1,
         },
       };
@@ -439,6 +440,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
     it("should create space with pinned baseSettings", async ({ expect }) => {
       const toCreate = SpacesHelper.notes.createBaseData(user.id, {
         baseSettings: {
+          deleteRequiresPassword: false,
           pinned: true,
         },
       });
@@ -463,6 +465,55 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       SpacesHelper.expectToMatch(toCreate, space);
     });
 
+    it("should create a deletion-protected space", async ({ expect }) => {
+      const toCreate = SpacesHelper.notes.createBaseData(user.id, {
+        baseSettings: {
+          deleteRequiresPassword: true,
+          pinned: false,
+        },
+      });
+
+      const { data: body, status } = await SpacesHelper.create(
+        [
+          toCreate,
+        ],
+        Cookie,
+      );
+
+      expect(status).toBe(201);
+      const space = await SpacesHelper.getByIdFromDb(body.success[0]?.id);
+      expect(space.baseSettings.deleteRequiresPassword).toBe(true);
+    });
+
+    it("shouldn't create space without deletion-protection setting", async ({
+      expect,
+    }) => {
+      const name = ApiHelper.generate();
+      const toCreate = SpacesHelper.notes.createBaseData(user.id, {
+        name,
+      });
+      const { deleteRequiresPassword, ...baseSettings } = toCreate.baseSettings;
+
+      const response = await ApiHelper.fetch(SPACES_ENDPOINTS.CREATE, {
+        body: JSON.stringify([
+          {
+            ...toCreate,
+            baseSettings,
+          },
+        ]),
+        headers: {
+          Cookie,
+        },
+        method: "POST",
+      });
+
+      expect(deleteRequiresPassword).toBe(false);
+      expect(response.status).toBe(400);
+      await SpacesHelper.ensureNotInDb({
+        name,
+      });
+    });
+
     it("should create space with default baseSettings", async ({ expect }) => {
       const toCreate = SpacesHelper.notes.createBaseData(user.id);
 
@@ -479,6 +530,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       const space = await SpacesHelper.getByIdFromDb(spaceId);
 
       expect(space.baseSettings.pinned).toBe(false);
+      expect(space.baseSettings.deleteRequiresPassword).toBe(false);
       SpacesHelper.expectToMatch(toCreate, space);
     });
   });

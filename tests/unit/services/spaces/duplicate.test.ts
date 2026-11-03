@@ -35,6 +35,7 @@ vi.mock("~~/server/services/spaces/__create.js", () => ({
 const __createBaseOriginal = (overrides: Partial<SpaceFull> = {}): SpaceFull =>
   ({
     baseSettings: {
+      deleteRequiresPassword: true,
       pinned: true,
     },
     createdAt: "2026-01-01T00:00:00.000Z",
@@ -101,6 +102,7 @@ describe("spaces service duplicate", () => {
     const original = __createBaseOriginal();
     const duplicateFull = __createBaseOriginal({
       baseSettings: {
+        deleteRequiresPassword: true,
         pinned: false,
       },
       createdAt: "2026-09-28T12:00:00.000Z",
@@ -154,6 +156,7 @@ describe("spaces service duplicate", () => {
       {
         ...perTypeData,
         baseSettings: {
+          deleteRequiresPassword: true,
           pinned: false,
         },
         createdAt: null,

@@ -13,7 +13,7 @@ const PRESET = {
       id: null,
       name: "Source note",
       updatedAt: null,
-      values: [],
+      items: [],
       spaceId: null,
     },
   ],

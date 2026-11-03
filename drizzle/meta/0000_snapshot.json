@@ -1,5 +1,5 @@
 {
-  "id": "e64074c4-7918-4de5-a411-5c96381c8ac2",
+  "id": "5e45f022-7af3-410e-9026-eadd15b568d4",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -225,6 +225,13 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true
+        },
+        "deleteRequiresPassword": {
+          "name": "deleteRequiresPassword",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "pinned": {
           "name": "pinned",

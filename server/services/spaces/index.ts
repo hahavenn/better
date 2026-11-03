@@ -5,6 +5,7 @@ import __getById from "./__getById.js";
 import __getFullById from "./__getFullById.js";
 import __getWithFilters from "./__getWithFilters.js";
 import __updateById from "./__updateById.js";
+import __updateDeletionProtection from "./__updateDeletionProtection.js";
 
 const SpacesService = {
   create: __create,
@@ -14,5 +15,6 @@ const SpacesService = {
   getFullById: __getFullById,
   getWithFilters: __getWithFilters,
   updateById: __updateById,
+  updateDeletionProtection: __updateDeletionProtection,
 };
 export default SpacesService;

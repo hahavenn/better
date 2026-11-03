@@ -5,6 +5,11 @@
     </h2>
 
     <UiCheckbox
+      v-model="spaceDeletionProtected"
+      :label="$t('spaces.delete_requires_password')"
+    />
+
+    <UiCheckbox
       v-model="spacePinned"
       :label="$t('spaces.pin_to_list')"
     />
@@ -49,7 +54,22 @@ const spacePinned = computed<boolean>({
   get: () => settingsModel.value?.pinned ?? false,
   set: (value) => {
     settingsModel.value = {
+      deleteRequiresPassword:
+        settingsModel.value?.deleteRequiresPassword ?? false,
       pinned: value,
+    };
+  },
+});
+
+/**
+ * Whether deleting the space requires the owner's current password
+ */
+const spaceDeletionProtected = computed<boolean>({
+  get: () => settingsModel.value?.deleteRequiresPassword ?? false,
+  set: (value) => {
+    settingsModel.value = {
+      deleteRequiresPassword: value,
+      pinned: settingsModel.value?.pinned ?? false,
     };
   },
 });

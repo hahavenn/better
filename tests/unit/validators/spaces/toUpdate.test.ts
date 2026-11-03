@@ -78,6 +78,21 @@ describe("SpacesValidator.toUpdate", () => {
     });
   });
 
+  it("rejects deletion protection in the general update contract", () => {
+    expect(
+      SpacesValidator.toUpdate(
+        {
+          baseSettings: {
+            deleteRequiresPassword: true,
+          },
+        },
+        "notes",
+      ),
+    ).toStrictEqual({
+      error: expect.any(String),
+    });
+  });
+
   it("returns first schema issue message for invalid data", () => {
     expect(
       SpacesValidator.toUpdate(

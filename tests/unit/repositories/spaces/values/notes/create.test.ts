@@ -38,7 +38,7 @@ const __createBaseToCreate = (
     id: "note-id",
     name: "Note",
     updatedAt: "2026-09-01T00:00:00.000Z",
-    values: [],
+    items: [],
     spaceId: "space-id",
     ...overrides,
   } as DbNoteWithItems,

@@ -9,11 +9,13 @@ import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(SPACES_ENDPOINTS.DELETE.name, () => {
   let Cookie: Awaited<ReturnType<typeof UsersHelper.register>>["Cookie"];
+  let password: string;
   let userId: Awaited<ReturnType<typeof UsersHelper.register>>["user"]["id"];
 
   beforeAll(async () => {
+    password = ApiHelper.generate();
     const { Cookie: c, user } = await UsersHelper.register({
-      password: ApiHelper.generate(),
+      password,
       username: ApiHelper.generate(),
     });
 
@@ -56,6 +58,89 @@ describe(SPACES_ENDPOINTS.DELETE.name, () => {
       // in place
       const space = await SpacesHelper.getByIdFromDb(spaceId);
       expect(space.baseSettings.pinned).toBe(false);
+    });
+
+    it("should require a password for a protected space", async ({
+      expect,
+    }) => {
+      const { data } = await SpacesHelper.create(
+        [
+          SpacesHelper.notes.createBaseData(userId, {
+            baseSettings: {
+              deleteRequiresPassword: true,
+              pinned: false,
+            },
+          }),
+        ],
+        Cookie,
+      );
+      const spaceId = data.success[0]?.id;
+      if (!spaceId) {
+        throw new Error("Protected space not created");
+      }
+
+      const response = await SpacesHelper.delete(spaceId, Cookie);
+
+      expect(response.status).toBe(422);
+      await expect(SpacesHelper.getByIdFromDb(spaceId)).resolves.toBeDefined();
+    });
+
+    it("should keep a protected space after an incorrect password", async ({
+      expect,
+    }) => {
+      const { data } = await SpacesHelper.create(
+        [
+          SpacesHelper.notes.createBaseData(userId, {
+            baseSettings: {
+              deleteRequiresPassword: true,
+              pinned: false,
+            },
+          }),
+        ],
+        Cookie,
+      );
+      const spaceId = data.success[0]?.id;
+      if (!spaceId) {
+        throw new Error("Protected space not created");
+      }
+      const before = await SpacesHelper.getByIdFromDb(spaceId);
+
+      const response = await SpacesHelper.delete(spaceId, Cookie, {
+        password: "incorrect-password",
+      });
+
+      expect(response.status).toBe(403);
+      expect(await SpacesHelper.getByIdFromDb(spaceId)).toStrictEqual(before);
+    });
+
+    it("should delete a protected space with the current password", async ({
+      expect,
+    }) => {
+      const { data } = await SpacesHelper.create(
+        [
+          SpacesHelper.notes.createBaseData(userId, {
+            baseSettings: {
+              deleteRequiresPassword: true,
+              pinned: false,
+            },
+          }),
+        ],
+        Cookie,
+      );
+      const spaceId = data.success[0]?.id;
+      if (!spaceId) {
+        throw new Error("Protected space not created");
+      }
+
+      const response = await SpacesHelper.delete(spaceId, Cookie, {
+        password,
+      });
+
+      expect(response.status).toBe(204);
+      await SpacesHelper.ensureNotInDb({
+        id: spaceId,
+      });
+      await SpacesBaseSettingsHelper.ensureNotInDb(spaceId);
     });
   });
 

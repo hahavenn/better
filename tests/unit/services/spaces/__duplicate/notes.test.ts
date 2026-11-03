@@ -7,6 +7,7 @@ import duplicateNotes from "~~/server/services/spaces/__duplicate/notes.js";
 const __createBaseOriginal = (overrides: Partial<SpaceFull> = {}): SpaceFull =>
   ({
     baseSettings: {
+      deleteRequiresPassword: false,
       pinned: true,
     },
     createdAt: "2026-01-01T00:00:00.000Z",

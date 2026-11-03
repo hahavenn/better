@@ -31,6 +31,7 @@ CREATE TABLE "notes" (
 --> statement-breakpoint
 CREATE TABLE "space_base_settings" (
 	"spaceId" uuid PRIMARY KEY NOT NULL,
+	"deleteRequiresPassword" boolean DEFAULT false NOT NULL,
 	"pinned" boolean NOT NULL
 );
 --> statement-breakpoint

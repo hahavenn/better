@@ -1,28 +1,114 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
+import type { RunCurrentPasswordVerification } from "~~/server/types/spaces/currentPasswordVerification.js";
 import type { DbSpace } from "~~/server/types/spaces/index.js";
+import type { DbUser } from "~~/server/types/user.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
+import { spaceBaseSettingsTable } from "~~/server/db/schemas/spaceBaseSettings.js";
 import { spacesTable } from "~~/server/db/schemas/spaces.js";
+import { usersTable } from "~~/server/db/schemas/users.js";
 
 import db from "~~/server/db/index.js";
 
 /**
- * Delete space by provided id and all related data
+ * Delete a space by id and all related data atomically.
  *
- * @param spaceId - id of space to delete
+ * @description The base-settings row is locked and rechecked immediately
+ * before deletion. Protected spaces require a service-supplied password
+ * verification callback; the verified session version guards the final
+ * deletion against a concurrent credentials change.
+ *
+ * @param spaceId - Space to delete
+ * @param userId - Authenticated owner of the space
+ * @param runCurrentPasswordVerification - Optional password verification
  */
-export default async function (spaceId: DbSpace["id"]): RepositoryResult<{
+export default async function (
+  spaceId: DbSpace["id"],
+  userId: DbUser["id"],
+  runCurrentPasswordVerification?: RunCurrentPasswordVerification,
+): RepositoryResult<{
   success: true;
 }> {
   try {
     await withDbRetry(() =>
-      db.delete(spacesTable).where(eq(spacesTable.id, spaceId)),
+      db.transaction(async (tx) => {
+        const settings = await tx
+          .select({
+            deleteRequiresPassword:
+              spaceBaseSettingsTable.deleteRequiresPassword,
+          })
+          .from(spaceBaseSettingsTable)
+          .where(eq(spaceBaseSettingsTable.spaceId, spaceId))
+          .for("update")
+          .then((rows) => rows[0]);
+
+        if (!settings) {
+          throw CustomError.create({
+            code: CustomError.codes.NOT_FOUND,
+            message: "Space not found",
+          });
+        }
+
+        let verifiedSessionVersion: DbUser["sessionVersion"] | undefined;
+        if (settings.deleteRequiresPassword) {
+          if (!runCurrentPasswordVerification) {
+            throw CustomError.create({
+              code: CustomError.codes.INVALID,
+              message: "Current password is required",
+            });
+          }
+
+          const verificationResult = await runCurrentPasswordVerification();
+          if (verificationResult.error) {
+            throw verificationResult.error;
+          }
+          verifiedSessionVersion = verificationResult.data.sessionVersion;
+
+          const currentUser = await tx
+            .select({
+              sessionVersion: usersTable.sessionVersion,
+            })
+            .from(usersTable)
+            .where(eq(usersTable.id, userId))
+            .for("update")
+            .then((rows) => rows[0]);
+          if (currentUser?.sessionVersion !== verifiedSessionVersion) {
+            throw CustomError.create({
+              code: CustomError.codes.CONFLICT,
+              message: "User credentials changed during space deletion",
+            });
+          }
+        }
+
+        const deleted = await tx
+          .delete(spacesTable)
+          .where(
+            and(eq(spacesTable.id, spaceId), eq(spacesTable.userId, userId)),
+          )
+          .returning({
+            id: spacesTable.id,
+          })
+          .then((rows) => rows[0]);
+
+        if (!deleted) {
+          throw CustomError.create({
+            code:
+              verifiedSessionVersion === undefined
+                ? CustomError.codes.NOT_FOUND
+                : CustomError.codes.CONFLICT,
+            message:
+              verifiedSessionVersion === undefined
+                ? "Space not found"
+                : "User credentials changed during space deletion",
+          });
+        }
+      }),
     );
 
     return {

@@ -37,6 +37,7 @@ defineRouteMeta({
           "application/json": {
             example: {
               baseSettings: {
+                deleteRequiresPassword: false,
                 pinned: false,
               },
               createdAt: "2026-04-26T15:49:30.472Z",

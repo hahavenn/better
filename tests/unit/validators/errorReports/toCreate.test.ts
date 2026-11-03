@@ -5,7 +5,7 @@ import { MAX_ACTION_LOG_ENTRIES } from "~~/shared/constants/errorReports.js";
 import ErrorReportsValidator from "~~/shared/validators/errorReports/index.js";
 
 const ACTION = {
-  baseSettings: '{"pinned":false}',
+  baseSettings: '{"deleteRequiresPassword":false,"pinned":false}',
   createdAt: "2026-10-06T12:34:56.789Z",
   route: "/en",
   settings: "",
@@ -144,7 +144,8 @@ describe("ErrorReportsValidator.toCreate", () => {
         actions: [
           {
             ...ACTION,
-            baseSettings: '{"pinned":false,"spaceId":"forbidden"}',
+            baseSettings:
+              '{"deleteRequiresPassword":false,"pinned":false,"spaceId":"forbidden"}',
           },
         ],
       },

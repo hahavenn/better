@@ -29,9 +29,9 @@ useSpacesStore ───── space list + one full space
 | Component | Responsibility |
 | --- | --- |
 | `SpacesTabList.vue` | Renders desktop tabs or a mobile select, switches the active space, groups pinned and regular spaces, and coordinates pointer and keyboard reordering. |
-| `ActiveSpace.vue` | Renders common name and description editing, pinning, fullscreen mode, duplication, deletion, and the registered type controls, options, content, and tutorial coordinator. |
+| `ActiveSpace.vue` | Renders common name and description editing, pinning, deletion protection, fullscreen mode, duplication, deletion, and the registered type controls, options, content, and tutorial coordinator. |
 | `CreateSpace.vue` | Collects common fields, base settings, type, and type settings; creates the space, refreshes the list, and selects the created entity. |
-| `SpaceBaseOptions.vue` | Edits the shared `baseSettings` model, currently `pinned`. |
+| `SpaceBaseOptions.vue` | Edits the shared creation-time `baseSettings` model: pinning and deletion protection. |
 | `SpaceOptions.vue` | Selects the type settings component and initializes the model from the type's shared defaults. |
 | `SpacesActions.vue` | Exposes collection-level actions, currently a link to space creation. |
 | `EmptySpace.vue` | Displays the shared card-shaped empty-state action and links to space creation when no space exists. |
@@ -104,6 +104,8 @@ The store does not optimistically rewrite every representation after a mutation.
 Space stores use `useSafeFetch`, which returns explicit results and produces consistent localized error toasts. Components wrap region changes with `useContainerLoading`; initial loads and user-blocking changes may block the container, while background full-space refreshes use a non-blocking outline.
 
 Local actions such as create, duplicate, or delete keep their triggering controls or dialogs in a loading state and guard against repeated calls. See [Frontend requests and loading](../../developerGuidelines/frontend/requests.md).
+
+Deletion protection appears in the creation form and the active-space settings menu. Enabling it is saved immediately. Disabling it restores the authoritative checked state and opens a current-password dialog; cancellation or failure leaves protection enabled. Ordinary space deletion keeps the existing danger confirmation, while a protected space uses one danger dialog that combines the irreversible-action warning with the current-password field. Credential failures are shown inline and retain the dialog for retry. Successful mutations refresh both list and full representations so every consumer sees the authoritative base setting.
 
 ## Related documentation
 

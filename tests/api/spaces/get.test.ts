@@ -92,6 +92,7 @@ describe(SPACES_ENDPOINTS.GET, () => {
 
       const toCreate = SpacesHelper.notes.createBaseData(user.id, {
         baseSettings: {
+          deleteRequiresPassword: true,
           pinned: true,
         },
         name: ApiHelper.generate(),
@@ -114,6 +115,7 @@ describe(SPACES_ENDPOINTS.GET, () => {
       }
 
       expect(space.baseSettings).toStrictEqual({
+        deleteRequiresPassword: true,
         pinned: true,
       });
     });

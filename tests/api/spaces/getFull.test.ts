@@ -77,6 +77,7 @@ describe(SPACES_ENDPOINTS.GET_FULL.name, () => {
       const { status, space } = await SpacesHelper.getById(Cookie, spaceId);
       expect(status).toBe(200);
       expect(space.baseSettings).toStrictEqual({
+        deleteRequiresPassword: false,
         pinned: false,
       });
       SpacesHelper.expectToMatch(toCreate, space);

@@ -148,6 +148,14 @@
           />
 
           <UiCheckbox
+            full-hover
+            v-model="isDeletionProtectedModel"
+            :disabled="isDeletionProtectionUpdating"
+            :label="$t('spaces.delete_requires_password')"
+            @toggle="onDeletionProtectionToggle($event); moreDropdownRef?.toggle();"
+          />
+
+          <UiCheckbox
             aria-keyshortcuts="f"
             data-action-log="space.fullscreen.toggle"
             full-hover
@@ -219,6 +227,7 @@
     <UiConfirmDialog
       confirm-action-log="space.delete.confirm"
       type="danger"
+      v-if="!isDeletionProtected"
       v-model="isDeleteDialogOpen"
       :cancel-label="$t('action.cancel')"
       :confirm-label="$t('action.delete')"
@@ -230,6 +239,37 @@
       :is-loading="isDeleting"
       :title="t('delete_confirm_title')"
       @confirm="onDeleteConfirm"
+    />
+
+    <CurrentPasswordConfirmDialog
+      confirm-action-log="space.delete.confirm"
+      danger
+      v-else
+      v-model="isDeleteDialogOpen"
+      :confirm-label="$t('action.delete')"
+      :description="
+        t('delete_protected_description', {
+          name: activeSpace?.name ?? $t('spaces.untitled'),
+        })
+      "
+      :error="deletionPasswordError"
+      :is-loading="isDeleting"
+      :title="t('delete_confirm_title')"
+      @cancel="deletionPasswordError = null"
+      @change="deletionPasswordError = null"
+      @confirmed="onDeleteConfirm"
+    />
+
+    <CurrentPasswordConfirmDialog
+      v-model="isDisableProtectionDialogOpen"
+      :confirm-label="t('deletion_protection.disable_confirm')"
+      :description="t('deletion_protection.disable_description')"
+      :error="deletionProtectionPasswordError"
+      :is-loading="isDeletionProtectionUpdating"
+      :title="t('deletion_protection.disable_title')"
+      @cancel="deletionProtectionPasswordError = null"
+      @change="deletionProtectionPasswordError = null"
+      @confirmed="disableDeletionProtection"
     />
   </div>
 </template>
@@ -264,6 +304,7 @@ import { SPACE_PANEL_ID, spaceTabId } from "~/constants/spaces/domIds.js";
 import { SPACE_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/_.js";
 
 import formatTimestamp from "~/utils/date/formatTimestamp.ts";
+import resolveErrorToast from "~/utils/fetch/resolveErrorToast.js";
 
 import useActiveSpaceStore from "~/stores/spaces/active.ts";
 import useSpacesStore from "~/stores/spaces/index.ts";
@@ -288,6 +329,7 @@ import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
+import CurrentPasswordConfirmDialog from "~/components/user/CurrentPasswordConfirmDialog.vue";
 import SpaceTutorial from "./tutorial/SpaceTutorial.vue";
 
 const spacesStore = useSpacesStore();
@@ -297,6 +339,9 @@ const containerLoading = useContainerLoading();
 const { isDesktop } = useBreakpoints();
 const { locale, t } = useI18n({
   useScope: "local",
+});
+const { t: tGlobal } = useI18n({
+  useScope: "global",
 });
 const toast = useToast();
 const activeSpaceDeleteActions = new Set<ActiveSpaceDeleteAction>();
@@ -490,6 +535,7 @@ watch(
 );
 
 const isDeleteDialogOpen = shallowRef(false);
+const deletionPasswordError = shallowRef<string | null>(null);
 /**
  * Whether the space deletion request is in flight
  *
@@ -554,6 +600,153 @@ async function onPinnedToggle(pinned: boolean) {
       onError: "warning",
     });
   });
+}
+
+/**
+ * Whether the active space requires a password before deletion
+ */
+const isDeletionProtected = computed(
+  () => activeSpace.value?.baseSettings.deleteRequiresPassword ?? false,
+);
+
+/**
+ * Checkbox model mirroring the authoritative deletion-protection state
+ */
+const isDeletionProtectedModel = shallowRef(isDeletionProtected.value);
+watch(isDeletionProtected, (protectedFromDeletion) => {
+  isDeletionProtectedModel.value = protectedFromDeletion;
+});
+
+const isDisableProtectionDialogOpen = shallowRef(false);
+const isDeletionProtectionUpdating = shallowRef(false);
+const deletionProtectionPasswordError = shallowRef<string | null>(null);
+
+/**
+ * Show an inline password error for credential failures and a regular toast
+ * for other request errors.
+ *
+ * @param code - HTTP-like error code returned by `safeFetch`
+ * @param target - Password error state of the active dialog
+ */
+function __handlePasswordActionError(
+  code: number,
+  target: {
+    value: string | null;
+  },
+) {
+  if (code === 401) {
+    return;
+  }
+
+  if (code === 403) {
+    target.value = tGlobal("user.errors.incorrect_current_password");
+    return;
+  }
+
+  if (code === 409) {
+    target.value = t("errors.credentials_changed");
+    return;
+  }
+
+  const toastContent = resolveErrorToast(undefined, code);
+  if (toastContent) {
+    toast.show({
+      description: tGlobal(toastContent.messageKey),
+      type: toastContent.type,
+    });
+  }
+}
+
+/**
+ * Enable protection immediately or request the current password before
+ * disabling it.
+ *
+ * @param enabled - State selected by the user
+ */
+async function onDeletionProtectionToggle(enabled: boolean) {
+  const spaceId = activeSpace.value?.id;
+  if (!spaceId || isDeletionProtectionUpdating.value) {
+    isDeletionProtectedModel.value = isDeletionProtected.value;
+    return;
+  }
+
+  if (!enabled) {
+    // The checkbox changes its model before emitting. Keep the authoritative
+    // protected state until the password-confirmed request succeeds.
+    isDeletionProtectedModel.value = true;
+    isDisableProtectionDialogOpen.value = true;
+    return;
+  }
+
+  isDeletionProtectionUpdating.value = true;
+  await containerLoading.track(async () => {
+    const result = await spacesStore.updateDeletionProtection(spaceId, {
+      enabled: true,
+    });
+    if (!result.ok) {
+      isDeletionProtectedModel.value = isDeletionProtected.value;
+      return;
+    }
+
+    globalThis.betterActionLogger?.add("space.deletionProtection.enable");
+    await spacesStore.fetch(undefined, {
+      onError: "warning",
+    });
+    await spacesStore.fetchFull(spaceId, {
+      onError: "warning",
+    });
+  });
+  isDeletionProtectionUpdating.value = false;
+}
+
+/**
+ * Disable deletion protection after verifying the current password.
+ *
+ * @param password - Current password submitted in the dialog
+ */
+async function disableDeletionProtection(password: string) {
+  const spaceId = activeSpace.value?.id;
+  if (!spaceId || isDeletionProtectionUpdating.value) {
+    return;
+  }
+
+  deletionProtectionPasswordError.value = null;
+  isDeletionProtectionUpdating.value = true;
+  let isUpdated = false;
+
+  await containerLoading.track(async () => {
+    const result = await spacesStore.updateDeletionProtection(
+      spaceId,
+      {
+        enabled: false,
+        password,
+      },
+      {
+        onError: "silent",
+      },
+    );
+    if (!result.ok) {
+      __handlePasswordActionError(
+        result.error.code,
+        deletionProtectionPasswordError,
+      );
+      return;
+    }
+
+    isUpdated = true;
+    globalThis.betterActionLogger?.add("space.deletionProtection.disable");
+    await spacesStore.fetch(undefined, {
+      onError: "warning",
+    });
+    await spacesStore.fetchFull(spaceId, {
+      onError: "warning",
+    });
+  });
+
+  isDeletionProtectionUpdating.value = false;
+  if (isUpdated) {
+    isDisableProtectionDialogOpen.value = false;
+  }
 }
 
 /**
@@ -772,19 +965,42 @@ async function onFieldSave(entity: "name" | "description", value: string) {
  * round trip is finished, so a repeated confirmation cannot start a second
  * deletion. On failure it stays open, so the user can retry the deletion
  */
-async function onDeleteConfirm() {
+async function onDeleteConfirm(password?: string) {
   const spaceId = activeSpace.value?.id;
   if (!spaceId || isDeleting.value) {
     return;
   }
 
   isDeleting.value = true;
+  deletionPasswordError.value = null;
 
   let isDeleted = false;
 
   await containerLoading.track(async () => {
-    const result = await spacesStore.remove(spaceId);
+    const result = await spacesStore.remove(
+      spaceId,
+      password === undefined
+        ? undefined
+        : {
+            password,
+          },
+      {
+        onError: "silent",
+      },
+    );
     if (!result.ok) {
+      __handlePasswordActionError(result.error.code, deletionPasswordError);
+
+      // The protection state may have changed in another session after this
+      // dialog opened. Refresh so a retry uses the correct dialog variant.
+      if (result.error.code === 422 && password === undefined) {
+        await spacesStore.fetch(undefined, {
+          onError: "warning",
+        });
+        await spacesStore.fetchFull(spaceId, {
+          onError: "warning",
+        });
+      }
       return;
     }
 

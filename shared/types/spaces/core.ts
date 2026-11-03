@@ -5,10 +5,12 @@ import type SpaceBaseSchema from "../../schemas/spaces/_.js";
 import type __spaceFullSchemaMap from "../../schemas/spaces/__fullMap/_.js";
 import type __spaceToCreateSchemaMap from "../../schemas/spaces/__toCreateMap/_.js";
 import type __spaceToUpdateSettingsSchemaMap from "../../schemas/spaces/__toUpdateMap/_.js";
+import type SpaceBaseSettingsToUpdateSchema from "../../schemas/spaces/baseSettings/toUpdate.js";
+import type SpaceDeletionProtectionSchema from "../../schemas/spaces/deletionProtection.js";
 import type SpacesGetQuerySchema from "../../schemas/spaces/getQuery.js";
 import type SpaceToCreateSchema from "../../schemas/spaces/toCreate.js";
+import type SpaceToDeleteSchema from "../../schemas/spaces/toDelete.js";
 import type SpaceToUpdateSchema from "../../schemas/spaces/toUpdate.js";
-import type { SpaceBaseSettings } from "./baseSettings.js";
 
 export type SpaceType = (typeof SPACE_TYPES)[keyof typeof SPACE_TYPES];
 
@@ -53,11 +55,7 @@ export type SpaceDataToUpdate = z.output<typeof SpaceToUpdateSchema> & {
   // The mapped type adds `| undefined` to optional values explicitly: the
   // zod `.partial()` output carries it, and `exactOptionalPropertyTypes`
   // makes plain `Partial` incompatible with it
-  baseSettings?:
-    | {
-        [K in keyof SpaceBaseSettings]?: SpaceBaseSettings[K] | undefined;
-      }
-    | undefined;
+  baseSettings?: z.output<typeof SpaceBaseSettingsToUpdateSchema> | undefined;
   settings?:
     | {
         [K in keyof typeof __spaceToUpdateSettingsSchemaMap]: z.output<
@@ -66,6 +64,12 @@ export type SpaceDataToUpdate = z.output<typeof SpaceToUpdateSchema> & {
       }[keyof typeof __spaceToUpdateSettingsSchemaMap]
     | undefined;
 };
+
+export type SpaceDataToDelete = z.output<typeof SpaceToDeleteSchema>;
+
+export type SpaceDeletionProtectionUpdate = z.output<
+  typeof SpaceDeletionProtectionSchema
+>;
 
 /**
  * Creation of spaces with results

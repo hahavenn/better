@@ -18,7 +18,7 @@ import SpacesService from "~~/server/services/spaces/index.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Duplicate space by provided id.<br>The copy fully repeats the original (name, description, type, type-specific settings and all its notes with their values and complete states in the same display order), but gets a fresh id and fresh server-generated timestamps. The copy is never pinned to the top of the spaces list.",
+      "Duplicate space by provided id.<br>The copy fully repeats the original (name, description, deletion protection, type, type-specific settings and all its notes with their values and complete states in the same display order), but gets a fresh id and fresh server-generated timestamps. The copy is never pinned to the top of the spaces list.",
     parameters: [
       {
         description: "Id of space to duplicate",
@@ -38,6 +38,7 @@ defineRouteMeta({
           "application/json": {
             example: {
               baseSettings: {
+                deleteRequiresPassword: false,
                 pinned: false,
               },
               createdAt: "2026-09-28T12:00:00.000Z",

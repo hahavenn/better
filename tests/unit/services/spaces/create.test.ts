@@ -58,6 +58,7 @@ const __createBaseSpace = (
 ): SpaceDataToCreate =>
   ({
     baseSettings: {
+      deleteRequiresPassword: false,
       pinned: false,
     },
     createdAt: null,
@@ -165,7 +166,7 @@ describe("spaces service create", () => {
             id: null,
             name: null,
             updatedAt: null,
-            values: [],
+            items: [],
             spaceId: null,
           },
         ],
@@ -187,7 +188,7 @@ describe("spaces service create", () => {
         id: null,
         name: null,
         updatedAt: null,
-        values: [],
+        items: [],
         spaceId: null,
       },
     ]);
@@ -228,6 +229,7 @@ describe("spaces service create", () => {
     await create([
       __createBaseSpace({
         baseSettings: {
+          deleteRequiresPassword: true,
           pinned: true,
         },
       }),
@@ -244,6 +246,7 @@ describe("spaces service create", () => {
     expect(
       BaseSettingsRepositoryMock.runCreateTransaction,
     ).toHaveBeenCalledWith(tx, {
+      deleteRequiresPassword: true,
       spaceId: created?.id,
       pinned: true,
     });

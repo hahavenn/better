@@ -20,9 +20,9 @@ import db from "~~/server/db/index.js";
  * @description
  * The base settings table is inner-joined: every space always has its
  * base settings row (created in the same transaction), so every space
- * of the list carries its `baseSettings` (e.g. `pinned` for the list
- * ordering). The service `spaceId` column of the settings row is not
- * selected - it is not part of the API response
+ * of the list carries its `baseSettings` (`deleteRequiresPassword` and
+ * `pinned`). The service `spaceId` column of the settings row is not selected
+ * - it is not part of the API response
  *
  * @param userId - userId of spaces owner
  * @param filters - filter for finding spaces
@@ -39,6 +39,8 @@ export default async function (
         .select({
           ...getTableColumns(spacesTable),
           baseSettings: {
+            deleteRequiresPassword:
+              spaceBaseSettingsTable.deleteRequiresPassword,
             pinned: spaceBaseSettingsTable.pinned,
           },
         })

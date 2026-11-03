@@ -2,10 +2,13 @@ import {
   createError,
   defineEventHandler,
   defineRouteMeta,
+  readBody,
   setResponseStatus,
 } from "#imports";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
+
+import SpacesValidator from "~~/shared/validators/spaces/index.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectSpaceId from "~~/server/guards/ensureCorrectSpaceId.js";
@@ -29,6 +32,18 @@ defineRouteMeta({
         },
       },
     ],
+    requestBody: {
+      content: {
+        "application/json": {
+          example: {
+            password: "current-password",
+          },
+        },
+      },
+      description:
+        "Optional for an unprotected space; the current password is required when deletion protection is enabled",
+      required: false,
+    },
     responses: {
       204: {
         description: "Success deleting space",
@@ -39,9 +54,19 @@ defineRouteMeta({
       401: {
         description: "Unauthorized",
       },
+      403: {
+        description: "Current password is incorrect",
+      },
       404: {
         description:
           "Space not found or space's userId is different from requester's userId",
+      },
+      409: {
+        description: "Credentials changed while deletion was in progress",
+      },
+      422: {
+        description:
+          "Invalid request body or current password is required for this space",
       },
       500: {
         description: "Server error when deleting space",
@@ -65,11 +90,46 @@ export default defineEventHandler({
     const spaceId = ensureCorrectSpaceId(event);
     await ensureUserOwnSpace(userId, spaceId);
 
-    const spaceDeleteResult = await SpacesService.deleteById(spaceId);
-    if (spaceDeleteResult.error) {
+    const validation = SpacesValidator.toDelete(await readBody(event));
+    if (!validation.success) {
       throw createError({
-        status:
-          spaceDeleteResult.error.code === CustomError.codes.RETRY ? 503 : 500,
+        status: 422,
+        statusText:
+          validation.error.issues[0]?.message ?? "Invalid space deletion data",
+      });
+    }
+
+    const spaceDeleteResult = await SpacesService.deleteById(
+      userId,
+      spaceId,
+      validation.data.password,
+    );
+    if (spaceDeleteResult.error) {
+      let status = 500;
+      switch (spaceDeleteResult.error.code) {
+        case CustomError.codes.INVALID: {
+          status = validation.data.password === undefined ? 422 : 403;
+          break;
+        }
+        case CustomError.codes.NOT_FOUND: {
+          status = 404;
+          break;
+        }
+        case CustomError.codes.CONFLICT: {
+          status = 409;
+          break;
+        }
+        case CustomError.codes.RETRY: {
+          status = 503;
+          break;
+        }
+        default: {
+          break;
+        }
+      }
+
+      throw createError({
+        status,
         statusText: spaceDeleteResult.error.message,
       });
     }

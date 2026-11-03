@@ -192,7 +192,7 @@ describe("spaces store", () => {
     expect(store.fullSpace).toBe(duplicate);
   });
 
-  it("forwards create, full fetch, update and remove requests", async () => {
+  it("forwards create, full fetch, update, protection and remove requests", async () => {
     requestMock.mockResolvedValue({
       data: undefined,
       ok: true,
@@ -216,7 +216,22 @@ describe("spaces store", () => {
       },
       options,
     );
-    await store.remove("space-id", options);
+    await store.updateDeletionProtection(
+      "space-id",
+      {
+        enabled: false,
+        password: "current-password",
+      },
+      options,
+    );
+    await store.remove("space-id", undefined, options);
+    await store.remove(
+      "protected-space-id",
+      {
+        password: "current-password",
+      },
+      options,
+    );
 
     expect(requestMock.mock.calls).toEqual([
       [
@@ -243,8 +258,29 @@ describe("spaces store", () => {
         options,
       ],
       [
+        SPACES_ENDPOINTS.DELETION_PROTECTION("space-id"),
+        {
+          body: {
+            enabled: false,
+            password: "current-password",
+          },
+          method: "PATCH",
+        },
+        options,
+      ],
+      [
         SPACES_ENDPOINTS.DELETE("space-id"),
         {
+          method: "DELETE",
+        },
+        options,
+      ],
+      [
+        SPACES_ENDPOINTS.DELETE("protected-space-id"),
+        {
+          body: {
+            password: "current-password",
+          },
           method: "DELETE",
         },
         options,

@@ -109,6 +109,7 @@
   },
 
   "spaces": {
+    "delete_requires_password": "Deletion protection (password required to delete)",
     "notes": {
       "settings": {
         "delete_notes_without_confirm": "Delete individual and selected notes without confirmation"
