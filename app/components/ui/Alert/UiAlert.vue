@@ -14,7 +14,7 @@
         :icon="icon"
         :palette="palette"
       />
-      <div class="content"><slot></slot></div>
+      <div class="content text_small"><slot></slot></div>
     </NuxtLink>
 
     <a
@@ -27,7 +27,7 @@
         :icon="icon"
         :palette="palette"
       />
-      <div class="content"><slot></slot></div>
+      <div class="content text_small"><slot></slot></div>
     </a>
 
     <div
@@ -39,7 +39,7 @@
         :icon="icon"
         :palette="palette"
       />
-      <div class="content"><slot></slot></div>
+      <div class="content text_small"><slot></slot></div>
     </div>
   </div>
 </template>
@@ -114,6 +114,10 @@ const role = computed(() => (props.type === "error" ? "alert" : "status"));
   .content {
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+
+  :where(.content :deep(*)) {
+    font-size: inherit;
   }
 
   &.type_success {

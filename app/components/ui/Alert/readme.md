@@ -2,6 +2,8 @@
 
 Persistent inline information block with the same semantic variants as toast notifications.
 
+Alert content and its nested elements inherit the shared `text_small` font size. Slotted elements with their own typography may override it.
+
 ## Usage
 
 ```html
