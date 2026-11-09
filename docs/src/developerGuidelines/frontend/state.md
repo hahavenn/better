@@ -24,12 +24,12 @@ Behavior composables can own state scoped to each invocation, such as a drag-and
 
 ## Choosing state ownership
 
-| Mechanism | Use when | Lifetime |
-| --- | --- | --- |
-| Component-local ref | One component instance owns an edit mode, dialog, input, or local loading state. | Mount to unmount. |
-| Composable-local ref | Each invocation needs its own reusable interaction state. | The consumer scope of that invocation. |
-| Provide/inject | One ancestor owns context consumed by its descendant tree. | Provider mount to unmount. |
-| Pinia store | Multiple independent or sibling branches share mutable application or feature UI state. | Current application instance, with explicit domain reset where needed. |
+| Mechanism            | Use when                                                                                | Lifetime                                                               |
+| -------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Component-local ref  | One component instance owns an edit mode, dialog, input, or local loading state.        | Mount to unmount.                                                      |
+| Composable-local ref | Each invocation needs its own reusable interaction state.                               | The consumer scope of that invocation.                                 |
+| Provide/inject       | One ancestor owns context consumed by its descendant tree.                              | Provider mount to unmount.                                             |
+| Pinia store          | Multiple independent or sibling branches share mutable application or feature UI state. | Current application instance, with explicit domain reset where needed. |
 
 A composable is a way to organize Vue logic, not a separate storage lifetime. A ref declared inside the composable function is local to each invocation; a ref declared at module scope is shared by every invocation and behaves like an implicit store without Pinia's lifecycle, SSR isolation, or devtools visibility. Do not use the latter pattern.
 

@@ -7,7 +7,11 @@ technology because it does not represent a semantic section boundary.
 
 ```html
 <UiDivider />
-<UiDivider orientation="vertical" palette="neutral" thickness="--s-2" />
+<UiDivider
+  orientation="vertical"
+  palette="neutral"
+  thickness="--s-2"
+/>
 ```
 
 ## Props

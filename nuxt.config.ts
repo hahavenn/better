@@ -131,6 +131,7 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    appSecret: "",
     public: {
       actionLoggerEnabled: false,
     },
@@ -143,9 +144,6 @@ export default defineNuxtConfig({
         secure: process.env["NODE_ENV"] === "production",
       },
       maxAge: 1 * 60 * 60 * 24,
-      password:
-        process.env["NUXT_SESSION_PASSWORD"] ??
-        "password-with-at-least-32-characters",
     },
   },
 

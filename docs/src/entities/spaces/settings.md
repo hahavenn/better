@@ -8,10 +8,10 @@ Space configuration has two levels: `baseSettings` belongs to the core space and
 
 `baseSettings` is always present in list and full representations. Its schema is [`SpaceBaseSettingsSchema`](https://github.com/hahavenn/better/blob/main/shared/schemas/spaces/baseSettings/_.ts), and its default is declared in [`DEFAULT_BASE_SETTINGS`](https://github.com/hahavenn/better/blob/main/shared/constants/spaces/baseSettings.ts).
 
-| Setting | Default | Meaning |
-| --- | --- | --- |
+| Setting                  | Default | Meaning                                                                                                       |
+| ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------- |
 | `deleteRequiresPassword` | `false` | Requires the owner's current password before the space can be deleted or deletion protection can be disabled. |
-| `pinned` | `false` | Places the space before unpinned spaces in the tab list. |
+| `pinned`                 | `false` | Places the space before unpinned spaces in the tab list.                                                      |
 
 `space_base_settings` uses `spaceId` as its primary key and a foreign key with `ON DELETE CASCADE`. The row is created in the same transaction as the space, so its absence means inconsistent data rather than optional settings. Base settings are read and mutated by the common space services.
 

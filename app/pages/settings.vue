@@ -28,7 +28,9 @@
                   data-action-log="settings.section.open"
                   :aria-current="isActive(section) ? 'page' : undefined"
                   :content-align="'left'"
-                  :icon="{ icon: section.icon }"
+                  :icon="{
+                    icon: section.icon,
+                  }"
                   :is-active="isActive(section)"
                   :no-background="true"
                   :no-border="!isActive(section)"

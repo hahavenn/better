@@ -4,10 +4,10 @@ Global typography is initialized by [`app/assets/main.css`](https://github.com/h
 
 ## Utility classes
 
-| Class | Purpose |
-| ----- | ------- |
+| Class        | Purpose                                                                 |
+| ------------ | ----------------------------------------------------------------------- |
 | `text_small` | Smaller supporting font size without overriding the current line height |
-| `text_link` | Underlined link text with a hover color on hover-capable devices |
+| `text_link`  | Underlined link text with a hover color on hover-capable devices        |
 
 Matching snippets are available in `.vscode/text.code-snippets`.
 

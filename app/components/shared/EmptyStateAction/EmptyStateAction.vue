@@ -2,7 +2,10 @@
   <UiLinkButton
     class="empty_state_action"
     v-if="props.to !== undefined"
-    :icon="{ icon: 'add', scale: 1.5 }"
+    :icon="{
+      icon: 'add',
+      scale: 1.5,
+    }"
     :to="props.to"
   >
     <span class="empty_state_text">
@@ -14,7 +17,10 @@
   <UiButton
     class="empty_state_action"
     v-else
-    :icon="{ icon: 'add', scale: 1.5 }"
+    :icon="{
+      icon: 'add',
+      scale: 1.5,
+    }"
     @click="emit('activate')"
   >
     <span class="empty_state_text">

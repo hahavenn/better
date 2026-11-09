@@ -26,7 +26,9 @@
       class="close"
       size="--s-12"
       :aria-label="closeLabel"
-      :icon="{ icon: 'close' }"
+      :icon="{
+        icon: 'close',
+      }"
       :no-background="true"
       :no-border="true"
       :square="true"

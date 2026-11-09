@@ -44,7 +44,10 @@
                 ? t('actions.finish')
                 : t('actions.next')
             "
-            :icon="{ icon: 'arrow_back', rotateTurn: 0.5 }"
+            :icon="{
+              icon: 'arrow_back',
+              rotateTurn: 0.5,
+            }"
             :no-border="true"
             @click="next"
             @pointerdown.prevent

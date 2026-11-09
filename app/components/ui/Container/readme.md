@@ -19,7 +19,10 @@ This component is used for wrap content inside with styled background-color, bor
 The container background uses the shared `--ui-container-bg` token (`#f0f0f0` in light mode and `#272727` in dark mode). The container always reserves space for its border, using the background color when `with-border` is not set so toggling the prop does not shift the layout. Pass `with-border` to make the border visible. When `attached-to` is also set, the border on the attached side stays background-colored:
 
 ```html
-<UiContainer attached-to="top" with-border>
+<UiContainer
+  attached-to="top"
+  with-border
+>
   <!-- the top border is omitted -->
 </UiContainer>
 ```
@@ -30,7 +33,10 @@ The container background uses the shared `--ui-container-bg` token (`#f0f0f0` in
 soft outer glow of the same colors, and makes the content inactive:
 
 ```html
-<UiContainer :is-loading="isCreating" :gradient-type="1">
+<UiContainer
+  :is-loading="isCreating"
+  :gradient-type="1"
+>
   <!-- content goes here -->
 </UiContainer>
 ```
@@ -78,20 +84,20 @@ variant is picked on the client and re-picked on every load (always different
 from the previous one, so two consecutive outlines never share the same color
 pair):
 
-| Type | Colors |
-| --- | --- |
-| `0` | azure and violet |
-| `1` | cyan and red |
-| `2` | lime and vermilion |
-| `3` | yellow and blue |
-| `4` | green and orange |
-| `5` | indigo and magenta |
-| `6` | green and violet |
-| `7` | cyan and orange |
-| `8` | azure and magenta |
-| `9` | amber and indigo |
-| `10` | red and azure |
-| `11` | yellow and violet |
+| Type | Colors             |
+| ---- | ------------------ |
+| `0`  | azure and violet   |
+| `1`  | cyan and red       |
+| `2`  | lime and vermilion |
+| `3`  | yellow and blue    |
+| `4`  | green and orange   |
+| `5`  | indigo and magenta |
+| `6`  | green and violet   |
+| `7`  | cyan and orange    |
+| `8`  | azure and magenta  |
+| `9`  | amber and indigo   |
+| `10` | red and azure      |
+| `11` | yellow and violet  |
 
 ### Loading from child components
 
@@ -100,7 +106,10 @@ lives in â€” e.g. to show that a background request is updating the whole area â
 through the `useContainerLoading` composable:
 
 ```html
-<script lang="ts" setup>
+<script
+  lang="ts"
+  setup
+>
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 
 const containerLoading = useContainerLoading();

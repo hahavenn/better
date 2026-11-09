@@ -11,7 +11,9 @@
             class="selection_indicator loading_outline"
             :class="[
               `loading_gradient-${activeGradientType}`,
-              { pending: props.isLoading },
+              {
+                pending: props.isLoading,
+              },
             ]"
           >
             <UiButton
@@ -60,7 +62,9 @@
               :aria-label="t('reset')"
               :data-action-log="props.resetActionLog"
               :disabled="props.isLoading"
-              :icon="{ icon: 'close' }"
+              :icon="{
+                icon: 'close',
+              }"
               :no-border="true"
               @click="onReset"
             />

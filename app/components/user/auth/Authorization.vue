@@ -14,18 +14,26 @@
     ref="passwordInputRef"
     v-model="password"
     :button="{
-      ariaLabel: isPasswordVisible ? $t('user.password.hide') : $t('user.password.show'),
+      ariaLabel: isPasswordVisible
+        ? $t('user.password.hide')
+        : $t('user.password.show'),
       ariaPressed: isPasswordVisible,
-      type: 'button'
+      type: 'button',
     }"
     :error="passwordError"
-    :icon="{ icon: isPasswordVisible ? 'visibility' : 'visibility_off' }"
+    :icon="{
+      icon: isPasswordVisible ? 'visibility' : 'visibility_off',
+    }"
     :label="$t('user.password._')"
     :placeholder="$t('user.password._')"
     :required="true"
     :submit-on-enter="true"
     :type="isPasswordVisible ? 'text' : 'password'"
-    @btnClick="() => { isPasswordVisible = !isPasswordVisible }"
+    @btnClick="
+      () => {
+        isPasswordVisible = !isPasswordVisible;
+      }
+    "
   />
   <UiButton
     data-action-log="auth.login"

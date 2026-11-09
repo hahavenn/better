@@ -17,9 +17,15 @@ A message whose meaning and lifecycle belong to one Vue SFC lives beside that co
 Each local file contains every configured locale in one JSON object and gives every locale the same key structure. Do not create separate per-locale files beside a component. Connect the catalog to its sibling SFC and select the local composer:
 
 ```vue
-<i18n lang="json" src="./SomeComponent.locales.json"></i18n>
+<i18n
+  lang="json"
+  src="./SomeComponent.locales.json"
+></i18n>
 
-<script lang="ts" setup>
+<script
+  lang="ts"
+  setup
+>
 import { useI18n } from "#imports";
 
 const { t } = useI18n({

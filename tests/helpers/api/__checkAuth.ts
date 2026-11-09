@@ -1,11 +1,11 @@
 /**
- * Check for auth session.
- * If `nuxt-session` cookies exist - user authorized
+ * Check whether a response sets the auth session cookie.
  *
- * @param response - `FetchResponse` from `ofetch`
+ * @param response - Fetch response to inspect.
+ * @return Whether the response contains a `nuxt-auth-session` cookie.
  */
 export default function (response: Response) {
   return response.headers
     .getSetCookie()
-    .some((c) => c.includes("nuxt-session"));
+    .some((cookie) => cookie.startsWith("nuxt-auth-session="));
 }

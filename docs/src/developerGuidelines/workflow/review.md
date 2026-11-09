@@ -79,8 +79,8 @@ Check:
 
 For material requirements, a compact matrix can help:
 
-| Requirement | Implementation | Verification | Status |
-| --- | --- | --- | --- |
+| Requirement                     | Implementation                | Verification            | Status                         |
+| ------------------------------- | ----------------------------- | ----------------------- | ------------------------------ |
 | Scenario or criterion reference | Files and observable behavior | Test or manual evidence | Complete / defect / unverified |
 
 Do not create a matrix row for every line of code.

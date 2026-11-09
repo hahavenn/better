@@ -7,7 +7,12 @@ hover colors.
 ## UiIcon
 
 ```html
-<UiIcon icon="settings" palette="neutral" :rotate-turn="0.25" :scale="0.8" />
+<UiIcon
+  icon="settings"
+  palette="neutral"
+  :rotate-turn="0.25"
+  :scale="0.8"
+/>
 ```
 
 Props:
@@ -25,7 +30,10 @@ control's only accessible content.
 ## UiIconText
 
 ```html
-<UiIconText palette="neutral" hover-enable>
+<UiIconText
+  palette="neutral"
+  hover-enable
+>
   <template #icon><UiIcon icon="settings" /></template>
   <template #text>Settings</template>
 </UiIconText>

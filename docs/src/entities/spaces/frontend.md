@@ -26,15 +26,15 @@ useSpacesStore ───── space list + one full space
 
 ## Common components
 
-| Component | Responsibility |
-| --- | --- |
-| `SpacesTabList.vue` | Renders desktop tabs or a mobile select, switches the active space, groups pinned and regular spaces, and coordinates pointer and keyboard reordering. |
-| `ActiveSpace.vue` | Renders common name and description editing, pinning, deletion protection, fullscreen mode, duplication, deletion, and the registered type controls, options, content, and tutorial coordinator. |
-| `CreateSpace.vue` | Collects common fields, base settings, type, and type settings; creates the space, refreshes the list, and selects the created entity. |
-| `SpaceBaseOptions.vue` | Edits the shared creation-time `baseSettings` model: pinning and deletion protection. |
-| `SpaceOptions.vue` | Selects the type settings component and initializes the model from the type's shared defaults. |
-| `SpacesActions.vue` | Exposes collection-level actions, currently a link to space creation. |
-| `EmptySpace.vue` | Displays the shared card-shaped empty-state action and links to space creation when no space exists. |
+| Component              | Responsibility                                                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SpacesTabList.vue`    | Renders desktop tabs or a mobile select, switches the active space, groups pinned and regular spaces, and coordinates pointer and keyboard reordering.                                           |
+| `ActiveSpace.vue`      | Renders common name and description editing, pinning, deletion protection, fullscreen mode, duplication, deletion, and the registered type controls, options, content, and tutorial coordinator. |
+| `CreateSpace.vue`      | Collects common fields, base settings, type, and type settings; creates the space, refreshes the list, and selects the created entity.                                                           |
+| `SpaceBaseOptions.vue` | Edits the shared creation-time `baseSettings` model: pinning and deletion protection.                                                                                                            |
+| `SpaceOptions.vue`     | Selects the type settings component and initializes the model from the type's shared defaults.                                                                                                   |
+| `SpacesActions.vue`    | Exposes collection-level actions, currently a link to space creation.                                                                                                                            |
+| `EmptySpace.vue`       | Displays the shared card-shaped empty-state action and links to space creation when no space exists.                                                                                             |
 
 Common components live in [`app/components/spaces/`](https://github.com/hahavenn/better/tree/main/app/components/spaces).
 

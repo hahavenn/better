@@ -1,7 +1,9 @@
 <template>
   <div class="ui_input">
     <label
-      :class="{ a11y_visible: !props.labelVisible }"
+      :class="{
+        a11y_visible: !props.labelVisible,
+      }"
       :for="id"
     >
       {{ props.label }}
@@ -11,9 +13,9 @@
       class="input_wrp"
       :aria-busy="props.isLoading"
       :class="{
-      highlight: props.highlight || effectiveError !== null,
-      loading: props.isLoading
-    }"
+        highlight: props.highlight || effectiveError !== null,
+        loading: props.isLoading,
+      }"
       :inert="props.isLoading"
     >
       <input
@@ -32,9 +34,19 @@
         :required="props.required"
         :spellcheck="props.spellcheck"
         :type="props.type"
-        @keydown.backspace="() => { if (inputModel.length === 0) { emit('emptyBackspace') } }"
+        @keydown.backspace="
+          () => {
+            if (inputModel.length === 0) {
+              emit('emptyBackspace');
+            }
+          }
+        "
         @keydown.enter="enterHandler"
-        @keydown.esc="() => { emit('cancel') }"
+        @keydown.esc="
+          () => {
+            emit('cancel');
+          }
+        "
       >
       <button
         v-if="props.icon !== undefined"
@@ -43,10 +55,16 @@
         :data-action-log="props.button?.actionLog"
         :disabled="props.disabled || props.isLoading"
         :type="props.button?.type"
-        @click.prevent="() => { emit('btnClick') }"
+        @click.prevent="
+          () => {
+            emit('btnClick');
+          }
+        "
       >
         <UiIcon
-          :class="{ loading_spinner: props.isLoading }"
+          :class="{
+            loading_spinner: props.isLoading,
+          }"
           :icon="iconProps.icon"
           :palette="iconProps.palette"
           :rotate-turn="iconProps.rotateTurn"

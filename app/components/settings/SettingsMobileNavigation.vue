@@ -11,7 +11,9 @@
         :aria-controls="panelId"
         :aria-expanded="isOpen"
         :content-align="'left'"
-        :icon="{ icon: activeSection.icon }"
+        :icon="{
+          icon: activeSection.icon,
+        }"
         :is-loading="isNavigating"
         @click="toggle"
       >
@@ -43,7 +45,9 @@
             class="section_link"
             :aria-current="isActive(section) ? 'page' : undefined"
             :content-align="'left'"
-            :icon="{ icon: section.icon }"
+            :icon="{
+              icon: section.icon,
+            }"
             :is-active="isActive(section)"
             :no-background="true"
             :no-border="!isActive(section)"

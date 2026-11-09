@@ -4,7 +4,9 @@
     :aria-label="isMobile ? t('add_note') : undefined"
     :aria-pressed="isNoteAdding"
     :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ADD_NOTE"
-    :icon="{ icon: 'add' }"
+    :icon="{
+      icon: 'add',
+    }"
     :id="ADD_NOTE_CONTROL_ID"
     :no-background="true"
     :no-border="isDesktop"

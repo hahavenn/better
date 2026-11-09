@@ -1,7 +1,12 @@
 <template>
   <div
     class="ui_alert"
-    :class="[`type_${props.type}`, { link: isLink }]"
+    :class="[
+      `type_${props.type}`,
+      {
+        link: isLink,
+      },
+    ]"
     :role="role"
   >
     <NuxtLink

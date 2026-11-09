@@ -15,7 +15,10 @@
           type: 'submit',
           ariaLabel: t('create_note'),
         }"
-        :icon="{ icon: 'check', palette }"
+        :icon="{
+          icon: 'check',
+          palette,
+        }"
         :is-loading="props.isLoading"
         :label="t('name_label')"
         :palette="palette"

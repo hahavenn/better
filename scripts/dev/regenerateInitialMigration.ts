@@ -37,11 +37,18 @@ const __listFiles = (directory: string): string[] =>
             relative(DRIZZLE_DIRECTORY, path),
           ];
     })
-    .sort();
+    .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
 
 if (existsSync(DRIZZLE_DIRECTORY)) {
   const files = __listFiles(DRIZZLE_DIRECTORY);
-  if (JSON.stringify(files) !== JSON.stringify(EXPECTED_FILES.toSorted())) {
+  if (
+    JSON.stringify(files) !==
+    JSON.stringify(
+      EXPECTED_FILES.toSorted((left, right) =>
+        left < right ? -1 : left > right ? 1 : 0,
+      ),
+    )
+  ) {
     throw new Error(
       `Refusing to replace drizzle/: expected only the initial migration files, found: ${files.join(", ")}`,
     );

@@ -221,7 +221,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
       expect(response.status).toBe(201);
       const logInResponse = await UsersHelper.logIn(credentials);
       expect(logInResponse.status).toBe(200);
-      expect(logInResponse.Cookie).toContain("nuxt-session");
+      expect(logInResponse.Cookie).toContain("nuxt-auth-session=");
     });
 
     it("should create different hashes for the same password", async () => {

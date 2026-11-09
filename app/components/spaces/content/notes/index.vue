@@ -46,7 +46,9 @@
 
       <NotePlaceholder
         v-if="isNoteAdding"
-        :class="{ empty_note_item: isNotesEmpty }"
+        :class="{
+          empty_note_item: isNotesEmpty,
+        }"
         :is-loading="isCreating"
         @create="createNote"
       />
@@ -81,7 +83,9 @@
           data-action-log="note.selection.copy.open"
           :content-align="'left'"
           :disabled="selectedIds.length === 0"
-          :icon="{ icon: 'copy' }"
+          :icon="{
+            icon: 'copy',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -94,7 +98,9 @@
           data-action-log="note.selection.move.open"
           :content-align="'left'"
           :disabled="selectedIds.length === 0"
-          :icon="{ icon: 'move_item' }"
+          :icon="{
+            icon: 'move_item',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -107,7 +113,9 @@
           data-action-log="note.selection.duplicate"
           :content-align="'left'"
           :disabled="selectedIds.length === 0"
-          :icon="{ icon: 'copy' }"
+          :icon="{
+            icon: 'copy',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -120,7 +128,9 @@
           data-action-log="note.selection.checklist.enable"
           :content-align="'left'"
           :disabled="!canEnableSelectedChecklist"
-          :icon="{ icon: 'check_box' }"
+          :icon="{
+            icon: 'check_box',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -133,7 +143,9 @@
           data-action-log="note.selection.checklist.disable.request"
           :content-align="'left'"
           :disabled="!canDisableSelectedChecklist"
-          :icon="{ icon: 'check_box_outline_blank' }"
+          :icon="{
+            icon: 'check_box_outline_blank',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -164,7 +176,9 @@
           :content-align="'left'"
           :data-action-log="`note.selection.${selectionActionsView}.back`"
           :disabled="isSelectionMutationPending"
-          :icon="{ icon: 'arrow_back' }"
+          :icon="{
+            icon: 'arrow_back',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -183,7 +197,9 @@
           :content-align="'left'"
           :data-action-log="`note.selection.${selectionActionsView}.createSpace`"
           :disabled="isSelectionMutationPending"
-          :icon="{ icon: 'add' }"
+          :icon="{
+            icon: 'add',
+          }"
           :is-loading="isNavigatingToCreate"
           :no-background="true"
           :size="'--s-13'"

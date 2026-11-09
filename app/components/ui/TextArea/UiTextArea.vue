@@ -1,7 +1,9 @@
 <template>
   <div class="ui_text_area">
     <label
-      :class="{ a11y_visible: !props.labelVisible }"
+      :class="{
+        a11y_visible: !props.labelVisible,
+      }"
       :for="id"
     >
       {{ props.label }}
@@ -10,8 +12,8 @@
     <div
       class="textarea_wrp"
       :class="{
-      highlight: props.highlight
-    }"
+        highlight: props.highlight,
+      }"
     >
       <textarea
         ref="textareaRef"
@@ -25,12 +27,28 @@
         :rows="props.rows"
         :spellcheck="props.spellcheck"
         :style="props.typography"
-        @blur="() => { emit('blur') }"
-        @focusin="() => { emit('focusin') }"
-        @focusout="() => { emit('focusout') }"
+        @blur="
+          () => {
+            emit('blur');
+          }
+        "
+        @focusin="
+          () => {
+            emit('focusin');
+          }
+        "
+        @focusout="
+          () => {
+            emit('focusout');
+          }
+        "
         @keydown.backspace="backspaceKeydownHandler"
         @keydown.enter="enterKeydownHandler"
-        @keydown.esc="() => { emit('cancel') }"
+        @keydown.esc="
+          () => {
+            emit('cancel');
+          }
+        "
       ></textarea>
     </div>
   </div>

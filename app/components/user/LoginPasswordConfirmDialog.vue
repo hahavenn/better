@@ -36,13 +36,17 @@
           ref="passwordInputRef"
           v-model="password"
           :button="{
-            ariaLabel: isPasswordVisible ? $t('user.password.hide') : $t('user.password.show'),
+            ariaLabel: isPasswordVisible
+              ? $t('user.password.hide')
+              : $t('user.password.show'),
             ariaPressed: isPasswordVisible,
-            type: 'button'
+            type: 'button',
           }"
           :disabled="props.isLoading"
           :error="passwordError"
-          :icon="{ icon: isPasswordVisible ? 'visibility' : 'visibility_off' }"
+          :icon="{
+            icon: isPasswordVisible ? 'visibility' : 'visibility_off',
+          }"
           :label="$t('user.password.current')"
           :label-visible="true"
           :placeholder="$t('user.password.current')"

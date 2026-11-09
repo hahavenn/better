@@ -8,7 +8,7 @@
     :options="spacesOptions"
     :placeholder="t('not_selected')"
     :style="{
-      maxWidth: props.mobileMaxWidth ? `${props.mobileMaxWidth}px` : ''
+      maxWidth: props.mobileMaxWidth ? `${props.mobileMaxWidth}px` : '',
     }"
     @selected="emit('select')"
   />
@@ -40,7 +40,9 @@
           class="divider"
           orientation="vertical"
           v-if="groupIndex > 0"
-          :class="{ drop_target: dropOnDivider }"
+          :class="{
+            drop_target: dropOnDivider,
+          }"
           @dragleave="onDividerDragleave"
           @dragover="onDividerDragover"
           @drop="onDividerDrop"
@@ -52,7 +54,9 @@
           <!-- Placeholder before the tab -->
           <div
             class="placeholder"
-            v-if="dropIndicator?.id === w.id && dropIndicator.position === 'before'"
+            v-if="
+              dropIndicator?.id === w.id && dropIndicator.position === 'before'
+            "
           />
           <UiButton
             class="tab_button"
@@ -61,7 +65,9 @@
             role="tab"
             :aria-controls="activeSpace ? SPACE_PANEL_ID : undefined"
             :aria-selected="w.id === activeSpace?.id"
-            :class="{ dragging: draggedSpaceId === w.id }"
+            :class="{
+              dragging: draggedSpaceId === w.id,
+            }"
             :id="spaceTabId(w.id)"
             :is-active="w.id === activeSpace?.id"
             :no-border="true"
@@ -98,7 +104,9 @@
           <!-- Placeholder after the tab -->
           <div
             class="placeholder"
-            v-if="dropIndicator?.id === w.id && dropIndicator.position === 'after'"
+            v-if="
+              dropIndicator?.id === w.id && dropIndicator.position === 'after'
+            "
           />
         </template>
       </template>

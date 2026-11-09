@@ -25,9 +25,16 @@ The component provides two slots:
 ## Usage
 
 ```html
-<UiDropdown :outside-close="true" align="right">
+<UiDropdown
+  :outside-close="true"
+  align="right"
+>
   <template #trigger="{ open, toggle }">
-    <UiButton :aria-expanded="open" @click="toggle">Open</UiButton>
+    <UiButton
+      :aria-expanded="open"
+      @click="toggle"
+      >Open</UiButton
+    >
   </template>
 
   <!-- dropdown content goes here -->

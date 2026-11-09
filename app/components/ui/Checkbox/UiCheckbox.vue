@@ -5,7 +5,9 @@
     role="checkbox"
     type="button"
     :aria-checked="checked"
-    :aria-label="props.aria?.label ?? (props.labelVisible ? undefined : props.label)"
+    :aria-label="
+      props.aria?.label ?? (props.labelVisible ? undefined : props.label)
+    "
     :class="{
       checked,
       fitContent: props.fitContent,
@@ -29,8 +31,8 @@
     <span
       v-if="(props.label?.length ?? 0) > 0 && props.labelVisible"
       :style="{
-        order: props.labelAlign === 'right' ? '1':'-1',
-        textDecorationLine: props.crossOut && checked ? 'line-through' : ''
+        order: props.labelAlign === 'right' ? '1' : '-1',
+        textDecorationLine: props.crossOut && checked ? 'line-through' : '',
       }"
     >
       {{ props.label }}

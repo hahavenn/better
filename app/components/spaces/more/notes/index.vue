@@ -7,7 +7,9 @@
     data-action-log="note.selection.start"
     :content-align="'left'"
     :disabled="isSelectionActive"
-    :icon="{ icon: 'check_circle' }"
+    :icon="{
+      icon: 'check_circle',
+    }"
     :no-background="true"
     :no-border="true"
     :size="'--s-13'"
@@ -38,7 +40,9 @@
   <UiButton
     data-action-log="note.collapseAll"
     :content-align="'left'"
-    :icon="{ icon: 'collapse' }"
+    :icon="{
+      icon: 'collapse',
+    }"
     :no-background="true"
     :no-border="true"
     :size="'--s-13'"
@@ -50,7 +54,9 @@
   <UiButton
     data-action-log="note.expandAll"
     :content-align="'left'"
-    :icon="{ icon: 'expand' }"
+    :icon="{
+      icon: 'expand',
+    }"
     :no-background="true"
     :no-border="true"
     :size="'--s-13'"

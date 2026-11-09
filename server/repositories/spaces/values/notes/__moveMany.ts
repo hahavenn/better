@@ -46,7 +46,7 @@ export default async function (
         const spaceIds = [
           sourceSpaceId,
           targetSpaceId,
-        ].sort();
+        ].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
         const spaceNotes = await tx
           .select()
           .from(notesTable)

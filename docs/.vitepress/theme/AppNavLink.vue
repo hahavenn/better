@@ -2,7 +2,9 @@
   <a
     class="app_nav_link"
     target="_self"
-    :class="{ screen_menu: screenMenu }"
+    :class="{
+      screen_menu: screenMenu,
+    }"
     :href="href"
   >
     {{ text }}

@@ -5,7 +5,9 @@
         <UiLinkButton
           class="back"
           data-action-log="space.create.back"
-          :icon="{ icon: 'arrow_back' }"
+          :icon="{
+            icon: 'arrow_back',
+          }"
           :no-background="true"
           :no-border="true"
           :to="localePath(PATHS.HOME)"

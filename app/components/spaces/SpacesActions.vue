@@ -4,7 +4,9 @@
       data-action-log="space.create.open"
       style="width: auto;"
       :aria-label="t('create')"
-      :icon="{ icon: 'add' }"
+      :icon="{
+        icon: 'add',
+      }"
       :to="$localePath(PATHS.CREATE)"
     >
       {{ $t("action.create") }}

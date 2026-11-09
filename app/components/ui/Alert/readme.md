@@ -11,13 +11,9 @@ Alert content and its nested elements inherit the shared `text_small` font size.
   Save the new username before leaving this page.
 </UiAlert>
 
-<UiAlert to="/settings/account">
-  Open account settings
-</UiAlert>
+<UiAlert to="/settings/account"> Open account settings </UiAlert>
 
-<UiAlert href="https://example.com/help">
-  Read the external help page
-</UiAlert>
+<UiAlert href="https://example.com/help"> Read the external help page </UiAlert>
 ```
 
 ## Props

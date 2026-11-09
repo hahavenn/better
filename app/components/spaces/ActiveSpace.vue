@@ -41,7 +41,9 @@
               :aria-expanded="open"
               :aria-label="t('actions.menu')"
               :data-tutorial-target="SPACE_TUTORIAL_TARGETS.MENU"
-              :icon="{ icon: 'more' }"
+              :icon="{
+                icon: 'more',
+              }"
               :no-background="true"
               :no-border="isDesktop"
               :square="true"
@@ -56,11 +58,16 @@
           <UiButton
             data-action-log="space.name.edit"
             :content-align="'left'"
-            :icon="{ icon: activeSpace?.name ? 'edit' : 'add' }"
+            :icon="{
+              icon: activeSpace?.name ? 'edit' : 'add',
+            }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
-            @click="editName(); moreDropdownRef?.toggle();"
+            @click="
+              editName();
+              moreDropdownRef?.toggle();
+            "
           >
             <span>
               {{
@@ -74,11 +81,16 @@
           <UiButton
             data-action-log="space.description.edit"
             :content-align="'left'"
-            :icon="{ icon: activeSpace?.description ? 'edit' : 'add' }"
+            :icon="{
+              icon: activeSpace?.description ? 'edit' : 'add',
+            }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
-            @click="editDescription(); moreDropdownRef?.toggle();"
+            @click="
+              editDescription();
+              moreDropdownRef?.toggle();
+            "
           >
             <span>
               {{
@@ -92,11 +104,16 @@
           <UiButton
             data-action-log="space.duplicate"
             :content-align="'left'"
-            :icon="{ icon: 'copy' }"
+            :icon="{
+              icon: 'copy',
+            }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
-            @click="duplicateSpace(); moreDropdownRef?.toggle();"
+            @click="
+              duplicateSpace();
+              moreDropdownRef?.toggle();
+            "
           >
             <span>
               {{ t("actions.duplicate") }}
@@ -109,7 +126,9 @@
             target="_blank"
             :aria-label="t('documentation_go_to')"
             :content-align="'left'"
-            :icon="{ icon: 'open_in_tab' }"
+            :icon="{
+              icon: 'open_in_tab',
+            }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
@@ -124,7 +143,9 @@
             data-action-log="space.tutorial.start"
             v-if="isTutorialAvailable"
             :content-align="'left'"
-            :icon="{ icon: 'info' }"
+            :icon="{
+              icon: 'info',
+            }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
@@ -144,7 +165,10 @@
             full-hover
             v-model="isPinnedModel"
             :label="$t('spaces.pin_to_list')"
-            @toggle="onPinnedToggle($event); moreDropdownRef?.toggle();"
+            @toggle="
+              onPinnedToggle($event);
+              moreDropdownRef?.toggle();
+            "
           />
 
           <UiCheckbox
@@ -152,7 +176,10 @@
             v-model="isDeletionProtectedModel"
             :disabled="isDeletionProtectionUpdating"
             :label="$t('spaces.delete_requires_password')"
-            @toggle="onDeletionProtectionToggle($event); moreDropdownRef?.toggle();"
+            @toggle="
+              onDeletionProtectionToggle($event);
+              moreDropdownRef?.toggle();
+            "
           />
 
           <UiCheckbox
@@ -161,7 +188,7 @@
             full-hover
             v-model="isFullscreenModel"
             :label="t('fullscreen_mode')"
-            @toggle="moreDropdownRef?.toggle();"
+            @toggle="moreDropdownRef?.toggle()"
           />
 
           <UiDivider :thickness="'--s-1'" />
@@ -197,7 +224,10 @@
               name: activeSpace?.name ?? $t('spaces.untitled'),
             })
           "
-          :icon="{ icon: 'delete', palette: 'red' }"
+          :icon="{
+            icon: 'delete',
+            palette: 'red',
+          }"
           :no-background="true"
           :no-border="isDesktop"
           @click="isDeleteDialogOpen = true"

@@ -6,16 +6,16 @@ The Notes frontend is the type-specific implementation rendered inside the commo
 
 ## Component map
 
-| Component | Responsibility |
-| --- | --- |
-| `content/notes/index.vue` | Loads and refreshes the full space, calculates progress, sorts and normalizes notes, creates notes, owns one-note item-selection state, and provides refresh and drag-and-drop context. |
-| `content/notes/Note.vue` | Renders one note card, editable name, item accordion, add-item form, note and bulk-item actions, deletion confirmation, and drag handle. |
-| `content/notes/NoteItem.vue` | Renders either selection or completion state and editable text and handles item update, duplication, and deletion. |
-| `content/notes/NotePlaceholder.vue` | Renders and focuses the temporary add-note form and restores focus when it closes. |
-| `controls/notes/index.vue` | Toggles the add-note mode from the common space header. |
-| `more/notes/index.vue` | Updates Notes settings and starts the session-only selection or drag modes. |
-| `settings/notes/index.vue` | Edits Notes settings while a space is being created. |
-| `tutorial/notes/index.vue` | Supplies the localized Notes-specific tutorial steps and advances after confirmed note creation. |
+| Component                           | Responsibility                                                                                                                                                                          |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content/notes/index.vue`           | Loads and refreshes the full space, calculates progress, sorts and normalizes notes, creates notes, owns one-note item-selection state, and provides refresh and drag-and-drop context. |
+| `content/notes/Note.vue`            | Renders one note card, editable name, item accordion, add-item form, note and bulk-item actions, deletion confirmation, and drag handle.                                                |
+| `content/notes/NoteItem.vue`        | Renders either selection or completion state and editable text and handles item update, duplication, and deletion.                                                                      |
+| `content/notes/NotePlaceholder.vue` | Renders and focuses the temporary add-note form and restores focus when it closes.                                                                                                      |
+| `controls/notes/index.vue`          | Toggles the add-note mode from the common space header.                                                                                                                                 |
+| `more/notes/index.vue`              | Updates Notes settings and starts the session-only selection or drag modes.                                                                                                             |
+| `settings/notes/index.vue`          | Edits Notes settings while a space is being created.                                                                                                                                    |
+| `tutorial/notes/index.vue`          | Supplies the localized Notes-specific tutorial steps and advances after confirmed note creation.                                                                                        |
 
 Every component owns its strings through an adjacent locale JSON file.
 

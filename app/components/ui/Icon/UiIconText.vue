@@ -1,7 +1,7 @@
 <template>
   <div
     :class="{
-      hoverEnable: props.hoverEnable
+      hoverEnable: props.hoverEnable,
     }"
   >
     <slot name="icon"></slot>

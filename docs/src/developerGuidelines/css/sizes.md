@@ -17,10 +17,10 @@ Use the semantic outline and border-radius tokens rather than reconstructing the
 
 ## Breakpoints
 
-| Breakpoint | Range | Media-query boundary |
-| ---------- | ----- | -------------------- |
-| mobile | below 768px | below `48rem` |
-| tablet | 768–1279px | from `48rem` |
-| desktop | 1280px and above | from `80rem` |
+| Breakpoint | Range            | Media-query boundary |
+| ---------- | ---------------- | -------------------- |
+| mobile     | below 768px      | below `48rem`        |
+| tablet     | 768–1279px       | from `48rem`         |
+| desktop    | 1280px and above | from `80rem`         |
 
 The project does not enforce mobile-first or desktop-first styling, but a component must use the shared `48rem` and `80rem` boundaries consistently. The `b_tablet` and `b_desktop` snippets in `.vscode/breakpoints.code-snippets` insert these values.

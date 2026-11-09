@@ -42,18 +42,18 @@ Deleting a note also deletes its items. Creating, updating, deleting, and duplic
 
 ## Endpoints
 
-| Operation | Endpoint | Success response |
-| --- | --- | --- |
-| Create one or more | `POST /api/spaces/:spaceId/notes` | Created IDs with optional `tempId`. |
-| Update | `PATCH /api/spaces/:spaceId/notes/:noteId` | `204 No Content`. |
-| Set checklist mode for selected or all | `PATCH /api/spaces/:spaceId/notes/checklist` with a non-empty unique `{ id, enabled }[]`, or no body and `?checklistAll=true&enabled=true|false` | `204 No Content`. |
-| Delete | `DELETE /api/spaces/:spaceId/notes/:noteId` | `204 No Content`. |
-| Duplicate | `POST /api/spaces/:spaceId/notes/:noteId/duplicate` | Created note with its items. |
-| Duplicate selected or all | `POST /api/spaces/:spaceId/notes/duplicate` with a non-empty unique ID array, or no body and `?duplicateAll=true` | Created notes with their items in source display order. |
-| Copy to another space | `POST /api/spaces/:spaceId/notes/:noteId/copy` with `{ targetSpaceId }` | Created note with its items. |
-| Copy selected or all to another space | `POST /api/spaces/:spaceId/notes/copy` with `{ noteIds, targetSpaceId }`, or `{ targetSpaceId }` and `?copyAll=true` | Created notes with their items in source display order. |
-| Move to another space | `POST /api/spaces/:spaceId/notes/:noteId/move` with `{ targetSpaceId }` | Moved note with its unchanged items. |
-| Move selected or all to another space | `POST /api/spaces/:spaceId/notes/move` with `{ noteIds, targetSpaceId }`, or `{ targetSpaceId }` and `?moveAll=true` | Moved notes with their items in source display order. |
+| Operation                              | Endpoint                                                                                                                                                                         | Success response                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Create one or more                     | `POST /api/spaces/:spaceId/notes`                                                                                                                                                | Created IDs with optional `tempId`.                     |
+| Update                                 | `PATCH /api/spaces/:spaceId/notes/:noteId`                                                                                                                                       | `204 No Content`.                                       |
+| Set checklist mode for selected or all | `PATCH /api/spaces/:spaceId/notes/checklist` with a non-empty unique `{ id, enabled }[]`, or no body and `?checklistAll=true&enabled=true` or `?checklistAll=true&enabled=false` | `204 No Content`.                                       |
+| Delete                                 | `DELETE /api/spaces/:spaceId/notes/:noteId`                                                                                                                                      | `204 No Content`.                                       |
+| Duplicate                              | `POST /api/spaces/:spaceId/notes/:noteId/duplicate`                                                                                                                              | Created note with its items.                            |
+| Duplicate selected or all              | `POST /api/spaces/:spaceId/notes/duplicate` with a non-empty unique ID array, or no body and `?duplicateAll=true`                                                                | Created notes with their items in source display order. |
+| Copy to another space                  | `POST /api/spaces/:spaceId/notes/:noteId/copy` with `{ targetSpaceId }`                                                                                                          | Created note with its items.                            |
+| Copy selected or all to another space  | `POST /api/spaces/:spaceId/notes/copy` with `{ noteIds, targetSpaceId }`, or `{ targetSpaceId }` and `?copyAll=true`                                                             | Created notes with their items in source display order. |
+| Move to another space                  | `POST /api/spaces/:spaceId/notes/:noteId/move` with `{ targetSpaceId }`                                                                                                          | Moved note with its unchanged items.                    |
+| Move selected or all to another space  | `POST /api/spaces/:spaceId/notes/move` with `{ noteIds, targetSpaceId }`, or `{ targetSpaceId }` and `?moveAll=true`                                                             | Moved notes with their items in source display order.   |
 
 Bulk duplication requires exactly one mode. Selected duplication rejects missing, invalid, empty, repeated, or cross-space IDs before creating anything; duplicate-all requires the exact explicit query and no body. The existing single-note endpoint delegates to the same service while retaining its single-object response.
 

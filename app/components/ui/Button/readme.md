@@ -16,9 +16,7 @@ Keyboard focus uses an inset `--outline-1` outline so the complete focus indicat
 ## Usage
 
 ```html
-<UiButton @click="handler">
-  {{ $t("action.create") }}
-</UiButton>
+<UiButton @click="handler"> {{ $t("action.create") }} </UiButton>
 ```
 
 ## Icon
@@ -27,7 +25,10 @@ The icon is passed as an object of [UiIcon](../Icon/UiIcon.vue) props, so the
 icon is fully managed from the button — no `UiIcon` inside the slot:
 
 ```html
-<UiButton :icon="{ icon: 'add' }" @click="handler">
+<UiButton
+  :icon="{ icon: 'add' }"
+  @click="handler"
+>
   {{ $t("action.create") }}
 </UiButton>
 
@@ -50,7 +51,11 @@ icon is fully managed from the button — no `UiIcon` inside the slot:
 `isLoading` shows the spinning `progress_activity` icon and blocks the button:
 
 ```html
-<UiButton :is-loading="isCreating" :icon="{ icon: 'add' }" @click="handler">
+<UiButton
+  :is-loading="isCreating"
+  :icon="{ icon: 'add' }"
+  @click="handler"
+>
   {{ $t("action.create") }}
 </UiButton>
 ```
@@ -67,7 +72,10 @@ The `disabled` prop applies the disabled palette to the button background, borde
 Use `UiLinkButton` for navigation that must look like a button. It requires `to`, supports the shared visual props from [types.ts](./types.ts), and keeps native link semantics.
 
 ```html
-<UiLinkButton :icon="{ icon: 'account_circle' }" :to="$localePath(PATHS.PROFILE)">
+<UiLinkButton
+  :icon="{ icon: 'account_circle' }"
+  :to="$localePath(PATHS.PROFILE)"
+>
   {{ profileLinkLabel }}
 </UiLinkButton>
 ```

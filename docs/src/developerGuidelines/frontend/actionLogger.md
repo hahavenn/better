@@ -19,7 +19,10 @@ The console override and collected actions are stored in `sessionStorage`. They 
 Action logging is for key diagnostic actions, not every click, field edit or list opening. Feature components mark a concrete interactive element with a stable semantic target when one DOM click represents the action:
 
 ```html
-<UiButton data-action-log="space.delete" @click="deleteSpace" />
+<UiButton
+  data-action-log="space.delete"
+  @click="deleteSpace"
+/>
 ```
 
 A single document-level `click` listener runs in capture phase and finds the closest `[data-action-log]` element. Capture-phase collection records the source space and its settings before the feature handler deletes data, navigates or changes a setting. Generic UI primitives do not declare action targets; their feature consumers do.

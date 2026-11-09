@@ -12,7 +12,7 @@
       noBackground: props.noBackground,
       square: props.square,
       maxWidth: props.maxWidth,
-      alignLeft: props.contentAlign === 'left'
+      alignLeft: props.contentAlign === 'left',
     }"
     :disabled="props.disabled || props.isLoading"
     :style="visualStyle"

@@ -52,7 +52,7 @@ describe(USERS_ENDPOINTS.ME.USERNAME, () => {
       expect(after.sessionVersion).toBe(before.sessionVersion + 1);
 
       const refreshedCookie = response.headers.getSetCookie().join("; ");
-      expect(refreshedCookie).toContain("nuxt-session");
+      expect(refreshedCookie).toContain("nuxt-auth-session=");
       expect(
         (
           await ApiHelper.fetch(USERS_ENDPOINTS.ME.VERIFY_PASSWORD, {

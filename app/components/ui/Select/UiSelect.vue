@@ -2,7 +2,9 @@
   <div
     class="ui_select"
     ref="rootRef"
-    :class="{ fitContent: props.fitContent }"
+    :class="{
+      fitContent: props.fitContent,
+    }"
   >
     <span
       v-if="props.labelVisible"
@@ -72,7 +74,9 @@
           v-show="open"
           :aria-label="props.labelVisible ? undefined : props.label"
           :aria-labelledby="props.labelVisible ? labelId : undefined"
-          :class="[props.listboxAlign]"
+          :class="[
+            props.listboxAlign,
+          ]"
           :id="listboxId"
         >
           <!-- biome-ignore lint/a11y/useFocusableInteractive: options are highlighted via aria-activedescendant on the combobox trigger -->
@@ -83,7 +87,9 @@
             v-for="(option, index) in props.options"
             :key="option.id"
             :aria-selected="isSelected(option)"
-            :class="{ active: !props.withoutVModel && index === activeIndex }"
+            :class="{
+              active: !props.withoutVModel && index === activeIndex,
+            }"
             :id="`${listboxId}-option-${index}`"
             @click.stop="select(option)"
           >

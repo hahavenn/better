@@ -29,7 +29,11 @@
         ref="dragHandleRef"
         :aria-describedby="noteReorderHintId"
         :aria-label="t('actions.drag_note')"
-        :icon="{ icon: 'drag_indicator', palette, rotateTurn: 0.25 }"
+        :icon="{
+          icon: 'drag_indicator',
+          palette,
+          rotateTurn: 0.25,
+        }"
         :no-background="true"
         :no-border="true"
         @dragend="notesDnd?.onDragend"
@@ -40,7 +44,8 @@
 
     <header
       :style="{
-        marginBottom: props.note.items.length > 0 && isItemsExpanded ? '' :  'var(--s-5)'
+        marginBottom:
+          props.note.items.length > 0 && isItemsExpanded ? '' : 'var(--s-5)',
       }"
     >
       <UiCheckbox
@@ -71,10 +76,12 @@
         <span
           class="text_small"
           v-if="completableItemsCount > 0"
-          :aria-label="t('completion_count', {
-            completed: completedItemsCount,
-            total: completableItemsCount,
-          })"
+          :aria-label="
+            t('completion_count', {
+              completed: completedItemsCount,
+              total: completableItemsCount,
+            })
+          "
         >
           {{ `(${completedItemsCount}/${completableItemsCount})` }}
         </span>
@@ -94,7 +101,10 @@
               :aria-expanded="open"
               :aria-label="t('actions.menu')"
               :data-tutorial-target="NOTES_TUTORIAL_TARGETS.NOTE_MENU"
-              :icon="{ icon: 'more', palette }"
+              :icon="{
+                icon: 'more',
+                palette,
+              }"
               :no-background="true"
               :no-border="true"
               :square="true"
@@ -106,11 +116,16 @@
             <UiButton
               data-action-log="note.name.edit"
               :content-align="'left'"
-              :icon="{ icon: props.note.name ? 'edit' : 'add' }"
+              :icon="{
+                icon: props.note.name ? 'edit' : 'add',
+              }"
               :no-background="true"
               :no-border="true"
               :size="'--s-13'"
-              @click="editName(); noteDropdownRef?.toggle();"
+              @click="
+                editName();
+                noteDropdownRef?.toggle();
+              "
             >
               <span>
                 {{
@@ -126,7 +141,9 @@
               :content-align="'left'"
               :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ADD_ITEM"
               :disabled="props.itemSelectionActive"
-              :icon="{ icon: 'add' }"
+              :icon="{
+                icon: 'add',
+              }"
               :no-background="true"
               :no-border="true"
               :size="'--s-13'"
@@ -141,7 +158,9 @@
               :disabled="
                 props.note.items.length === 0 || props.itemSelectionActive
               "
-              :icon="{ icon: 'check_circle' }"
+              :icon="{
+                icon: 'check_circle',
+              }"
               :no-background="true"
               :no-border="true"
               :size="'--s-13'"
@@ -178,7 +197,9 @@
             <UiButton
               data-action-log="note.duplicate"
               :content-align="'left'"
-              :icon="{ icon: 'copy' }"
+              :icon="{
+                icon: 'copy',
+              }"
               :no-background="true"
               :no-border="true"
               :size="'--s-13'"
@@ -190,7 +211,9 @@
             <UiButton
               data-action-log="note.copy.open"
               :content-align="'left'"
-              :icon="{ icon: 'copy' }"
+              :icon="{
+                icon: 'copy',
+              }"
               :no-background="true"
               :no-border="true"
               :size="'--s-13'"
@@ -202,7 +225,9 @@
             <UiButton
               data-action-log="note.move.open"
               :content-align="'left'"
-              :icon="{ icon: 'move_item' }"
+              :icon="{
+                icon: 'move_item',
+              }"
               :no-background="true"
               :no-border="true"
               :size="'--s-13'"
@@ -214,7 +239,10 @@
             <UiButton
               data-action-log="note.delete.request"
               :content-align="'left'"
-              :icon="{ icon: 'delete', palette: 'red' }"
+              :icon="{
+                icon: 'delete',
+                palette: 'red',
+              }"
               :no-background="true"
               :no-border="true"
               :size="'--s-13'"
@@ -238,7 +266,9 @@
               :content-align="'left'"
               :data-action-log="`note.${dropdownView}.back`"
               :disabled="isTransferPending"
-              :icon="{ icon: 'arrow_back' }"
+              :icon="{
+                icon: 'arrow_back',
+              }"
               :no-background="true"
               :no-border="true"
               :size="'--s-13'"
@@ -257,7 +287,9 @@
               :content-align="'left'"
               :data-action-log="`note.${dropdownView}.createSpace`"
               :disabled="isTransferPending"
-              :icon="{ icon: 'add' }"
+              :icon="{
+                icon: 'add',
+              }"
               :is-loading="isNavigatingToCreate"
               :no-background="true"
               :size="'--s-13'"
@@ -316,7 +348,10 @@
               type: 'submit',
               ariaLabel: t('actions.add_item'),
             }"
-            :icon="{ icon: 'check', palette }"
+            :icon="{
+              icon: 'check',
+              palette,
+            }"
             :is-loading="isAddingItem"
             :label="t('new_item_label')"
             :palette="palette"
@@ -336,9 +371,7 @@
         v-if="isExpandable"
         ref="noteExpandBtnRef"
         :aria-label="
-          isItemsExpanded
-            ? t('actions.collapse')
-            : t('actions.expand')
+          isItemsExpanded ? t('actions.collapse') : t('actions.expand')
         "
         :icon="{
           icon: isItemsExpanded ? 'collapse' : 'expand',
@@ -381,7 +414,9 @@
           data-action-log="noteItem.selection.copy.open"
           :content-align="'left'"
           :disabled="props.selectedItemIds.length === 0"
-          :icon="{ icon: 'copy' }"
+          :icon="{
+            icon: 'copy',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -393,7 +428,9 @@
           data-action-log="noteItem.selection.move.open"
           :content-align="'left'"
           :disabled="props.selectedItemIds.length === 0"
-          :icon="{ icon: 'move_item' }"
+          :icon="{
+            icon: 'move_item',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -405,7 +442,9 @@
           data-action-log="noteItem.selection.duplicate"
           :content-align="'left'"
           :disabled="props.selectedItemIds.length === 0"
-          :icon="{ icon: 'copy' }"
+          :icon="{
+            icon: 'copy',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -417,7 +456,10 @@
           data-action-log="noteItem.selection.delete.request"
           :content-align="'left'"
           :disabled="props.selectedItemIds.length === 0"
-          :icon="{ icon: 'delete', palette: 'red' }"
+          :icon="{
+            icon: 'delete',
+            palette: 'red',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -432,7 +474,9 @@
           :content-align="'left'"
           :data-action-log="`noteItem.selection.${itemTransferOperation}.space.back`"
           :disabled="isItemSelectionPending"
-          :icon="{ icon: 'arrow_back' }"
+          :icon="{
+            icon: 'arrow_back',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -446,7 +490,9 @@
           :content-align="'left'"
           :data-action-log="`noteItem.selection.${itemTransferOperation}.createSpace`"
           :disabled="isItemSelectionPending"
-          :icon="{ icon: 'add' }"
+          :icon="{
+            icon: 'add',
+          }"
           :is-loading="isNavigatingWithSelectedItems"
           :no-background="true"
           :size="'--s-13'"
@@ -475,7 +521,9 @@
           :content-align="'left'"
           :data-action-log="`noteItem.selection.${itemTransferOperation}.note.back`"
           :disabled="isItemSelectionPending"
-          :icon="{ icon: 'arrow_back' }"
+          :icon="{
+            icon: 'arrow_back',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"

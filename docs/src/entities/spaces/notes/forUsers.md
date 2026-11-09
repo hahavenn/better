@@ -12,21 +12,21 @@ The Notes space helps you organize related checklists, reference lists, and shor
 
 ## Quick reference
 
-| What you want to do | Where to do it |
-| --- | --- |
-| Create a note | Select **Add note** in the space header. |
-| Add an item | Select the plus button at the bottom of a note or **Add item** in its actions menu. |
-| Edit an item | Select the item's text or use **Edit** in its actions menu. |
-| Delete an item | Select the item's trash button. |
-| Use a note as a checklist | Open the note's actions menu and enable **Checklist**. |
-| Show overall completion | Open **Space actions** and enable **Progress bar**. |
-| Reorder notes | On desktop, enable **Drag mode**, then drag a note handle or use <kbd>Alt</kbd> + arrow keys. |
-| Change checklist mode, duplicate, or move several notes | Open **Space actions**, choose **Select**, select the notes, then choose the required action from the selection indicator. |
-| Duplicate, copy, move, or delete several items in one note | Open the note's actions menu, choose **Select items** or **Select all items**, then use the selection indicator. |
-| Copy or move a note | Open the note's actions menu and select **Copy to…** or **Move to…**. |
-| Copy or move one item | Open the item's actions menu, select **Copy to…** or **Move to…**, then choose a space and note. |
-| Open this guide | Open **Space actions** and select **Documentation**. |
-| Reduce pop-up notifications | Open application **Settings**, choose **Notifications**, and disable the optional notification types you do not want. |
+| What you want to do                                        | Where to do it                                                                                                             |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Create a note                                              | Select **Add note** in the space header.                                                                                   |
+| Add an item                                                | Select the plus button at the bottom of a note or **Add item** in its actions menu.                                        |
+| Edit an item                                               | Select the item's text or use **Edit** in its actions menu.                                                                |
+| Delete an item                                             | Select the item's trash button.                                                                                            |
+| Use a note as a checklist                                  | Open the note's actions menu and enable **Checklist**.                                                                     |
+| Show overall completion                                    | Open **Space actions** and enable **Progress bar**.                                                                        |
+| Reorder notes                                              | On desktop, enable **Drag mode**, then drag a note handle or use <kbd>Alt</kbd> + arrow keys.                              |
+| Change checklist mode, duplicate, or move several notes    | Open **Space actions**, choose **Select**, select the notes, then choose the required action from the selection indicator. |
+| Duplicate, copy, move, or delete several items in one note | Open the note's actions menu, choose **Select items** or **Select all items**, then use the selection indicator.           |
+| Copy or move a note                                        | Open the note's actions menu and select **Copy to…** or **Move to…**.                                                      |
+| Copy or move one item                                      | Open the item's actions menu, select **Copy to…** or **Move to…**, then choose a space and note.                           |
+| Open this guide                                            | Open **Space actions** and select **Documentation**.                                                                       |
+| Reduce pop-up notifications                                | Open application **Settings**, choose **Notifications**, and disable the optional notification types you do not want.      |
 
 ## Start a Notes space
 
@@ -117,12 +117,12 @@ The common actions let you:
 
 The Notes settings are:
 
-| Setting | Effect | Saved after reload |
-| --- | --- | --- |
-| **Progress bar** | Shows combined completion for checklist notes. | Yes |
-| **Collapse notes on open** | Starts note items collapsed when the space opens on any device. | Yes |
-| **Delete without confirmation** | Deletes notes and items immediately instead of showing a confirmation dialog. | Yes |
-| **Drag mode** | Shows note reordering handles on desktop. | No |
+| Setting                         | Effect                                                                        | Saved after reload |
+| ------------------------------- | ----------------------------------------------------------------------------- | ------------------ |
+| **Progress bar**                | Shows combined completion for checklist notes.                                | Yes                |
+| **Collapse notes on open**      | Starts note items collapsed when the space opens on any device.               | Yes                |
+| **Delete without confirmation** | Deletes notes and items immediately instead of showing a confirmation dialog. | Yes                |
+| **Drag mode**                   | Shows note reordering handles on desktop.                                     | No                 |
 
 The menu also shows when the space was created and last changed.
 
@@ -142,11 +142,11 @@ If an operation fails, the application shows a notification. Editable text is no
 
 Notes does not currently provide a trash folder or restore action. The scope of deletion depends on the control you use:
 
-| Deleted object | What is removed | Confirmation |
-| --- | --- | --- |
-| Note item | Only that item. | Shown by default. |
-| Note | The note and all of its items. | Shown by default. |
-| Space | The space, all notes, all items, and its settings. | Always shown. |
+| Deleted object | What is removed                                    | Confirmation      |
+| -------------- | -------------------------------------------------- | ----------------- |
+| Note item      | Only that item.                                    | Shown by default. |
+| Note           | The note and all of its items.                     | Shown by default. |
+| Space          | The space, all notes, all items, and its settings. | Always shown.     |
 
 The **Delete without confirmation** setting applies only to notes and their items; it does not bypass confirmation when deleting the entire space. Enable it only when speed is more important than protection from accidental clicks.
 
@@ -172,13 +172,12 @@ Destructive actions show a confirmation dialog unless **Delete without confirmat
 
 ## Troubleshooting
 
-| What you see | What to check |
-| --- | --- |
-| The progress bar is missing. | Open **Space actions** and enable **Progress bar**. |
-| Completing items does not change progress. | Open the note's actions menu and make sure **Checklist** is enabled. Plain-list items are excluded. |
-| Note drag handles are missing. | Reordering is desktop-only. On desktop, enable **Drag mode** in **Space actions**. |
-| Drag mode disappeared after a reload. | This is expected: Drag mode is temporary and is not saved. |
-| Notes open in an unexpected state. | Check **Collapse notes on open** in **Space actions**; the saved setting applies on mobile, tablet, and desktop. |
-| A deleted note or item was not confirmed. | **Delete without confirmation** is enabled. Disable it in **Space actions** to restore confirmation dialogs. |
-| Too many success or information pop-ups appear. | Open application **Settings → Notifications** and disable the optional notification types you do not need. |
-
+| What you see                                    | What to check                                                                                                    |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| The progress bar is missing.                    | Open **Space actions** and enable **Progress bar**.                                                              |
+| Completing items does not change progress.      | Open the note's actions menu and make sure **Checklist** is enabled. Plain-list items are excluded.              |
+| Note drag handles are missing.                  | Reordering is desktop-only. On desktop, enable **Drag mode** in **Space actions**.                               |
+| Drag mode disappeared after a reload.           | This is expected: Drag mode is temporary and is not saved.                                                       |
+| Notes open in an unexpected state.              | Check **Collapse notes on open** in **Space actions**; the saved setting applies on mobile, tablet, and desktop. |
+| A deleted note or item was not confirmed.       | **Delete without confirmation** is enabled. Disable it in **Space actions** to restore confirmation dialogs.     |
+| Too many success or information pop-ups appear. | Open application **Settings → Notifications** and disable the optional notification types you do not need.       |

@@ -5,7 +5,9 @@
       rel="noopener noreferrer"
       target="_blank"
       :aria-label="t('documentation_go_to')"
-      :icon="{ icon: 'open_in_tab' }"
+      :icon="{
+        icon: 'open_in_tab',
+      }"
       :no-background="true"
       :no-border="true"
       :title="t('documentation_go_to')"
@@ -26,7 +28,9 @@
             :aria-controls="panelId"
             :aria-expanded="open"
             :data-action-log="open ? undefined : 'errorReport.open'"
-            :icon="{ icon: 'bug_report' }"
+            :icon="{
+              icon: 'bug_report',
+            }"
             :no-background="true"
             :no-border="true"
             @click="toggle"
@@ -47,7 +51,9 @@
     <UiSelect
       :disabled="isSwitchingLocale"
       :fit-content="true"
-      :icon="{ icon: 'language' }"
+      :icon="{
+        icon: 'language',
+      }"
       :label="t('language_select')"
       :listbox-align="'right'"
       :model-value="currentLocaleOption"
@@ -60,7 +66,9 @@
     <UiLinkButton
       data-action-log="settings.open"
       :aria-label="t('settings_go_to')"
-      :icon="{ icon: 'settings' }"
+      :icon="{
+        icon: 'settings',
+      }"
       :no-background="true"
       :no-border="true"
       :title="t('settings_go_to')"
@@ -71,7 +79,9 @@
 
     <UiLinkButton
       :aria-label="userTitle"
-      :icon="{ icon: userIcon }"
+      :icon="{
+        icon: userIcon,
+      }"
       :no-background="true"
       :no-border="true"
       :title="userTitle"
@@ -99,7 +109,9 @@
           :aria-controls="panelId"
           :aria-expanded="open"
           :aria-label="t('menu')"
-          :icon="{ icon: 'menu' }"
+          :icon="{
+            icon: 'menu',
+          }"
           :no-background="true"
           :square="true"
           @click="toggle"
@@ -108,8 +120,7 @@
 
       <template
         v-if="
-          view === 'menu' ||
-          (view === 'report' && !actionLoggerStore.enabled)
+          view === 'menu' || (view === 'report' && !actionLoggerStore.enabled)
         "
       >
         <NuxtLink
@@ -128,7 +139,9 @@
         <UiButton
           data-action-log="language.open"
           :content-align="'left'"
-          :icon="{ icon: 'language' }"
+          :icon="{
+            icon: 'language',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -168,7 +181,9 @@
           data-action-log="errorReport.open"
           v-if="actionLoggerStore.enabled"
           :content-align="'left'"
-          :icon="{ icon: 'bug_report' }"
+          :icon="{
+            icon: 'bug_report',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -183,7 +198,10 @@
           <UiButton
             data-action-log="auth.logout"
             :content-align="'left'"
-            :icon="{ icon: 'log_out', palette: 'red' }"
+            :icon="{
+              icon: 'log_out',
+              palette: 'red',
+            }"
             :is-loading="isLoggingOut"
             :no-background="true"
             :no-border="true"
@@ -199,7 +217,9 @@
         <UiButton
           data-action-log="language.back"
           :content-align="'left'"
-          :icon="{ icon: 'arrow_back' }"
+          :icon="{
+            icon: 'arrow_back',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -235,7 +255,9 @@
         <UiButton
           data-action-log="errorReport.back"
           :content-align="'left'"
-          :icon="{ icon: 'arrow_back' }"
+          :icon="{
+            icon: 'arrow_back',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"

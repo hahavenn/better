@@ -34,23 +34,23 @@ Generic tests may use a concrete registered type to exercise a common endpoint o
 
 The package is distributed across the existing architectural layers:
 
-| Concern | Location | Required |
-| --- | --- | --- |
-| Type identity | [`shared/constants/spaces/types.ts`](https://github.com/hahavenn/better/blob/main/shared/constants/spaces/types.ts) | Yes |
-| Full and create schemas | [`shared/schemas/spaces/__fullMap/`](https://github.com/hahavenn/better/tree/main/shared/schemas/spaces/__fullMap), [`__toCreateMap/`](https://github.com/hahavenn/better/tree/main/shared/schemas/spaces/__toCreateMap) | Yes |
-| Settings and update schema | `shared/schemas/spaces/settings/<type>/`, [`__toUpdateMap/`](https://github.com/hahavenn/better/tree/main/shared/schemas/spaces/__toUpdateMap) | When the type has settings |
-| Shared types, constants, endpoint paths, and API responses | `shared/types/spaces/`, `shared/constants/spaces/`, `shared/apiResponses/spaces/` | As applicable |
-| Database tables | [`server/db/schemas/`](https://github.com/hahavenn/better/tree/main/server/db/schemas) | When data is persisted |
-| Settings persistence | [`server/repositories/spaces/settings/`](https://github.com/hahavenn/better/tree/main/server/repositories/spaces/settings) | When the type has settings |
-| Values retrieval | [`server/repositories/spaces/values/__getValuesBySpaceId.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/spaces/values/__getValuesBySpaceId.ts) | Yes, including an empty-values implementation |
-| Values persistence and lifecycle | `server/repositories/spaces/values/<type>/`, `server/services/spaces/values/<type>/` | When the type owns values |
-| Child API | `server/api/spaces/[spaceId]/<children>/` | When child operations exist |
-| Display name | [`app/constants/spaces/typeNames/`](https://github.com/hahavenn/better/tree/main/app/constants/spaces/typeNames) | Yes |
-| Icon | [`app/constants/spaces/typeIcons.ts`](https://github.com/hahavenn/better/blob/main/app/constants/spaces/typeIcons.ts) | Optional |
-| Type UI | `app/components/spaces/{content,controls,more,settings,tutorial}/<type>/` | Each location is optional |
-| Client state and narrowing | `app/stores/spaces/values/<type>/`, `app/composables/` | As applicable |
-| Test helpers and coverage | `tests/helpers/spaces/`, `tests/{unit,nuxt,api,playwright}/` | Yes, according to implemented behavior |
-| Type documentation | `docs/src/entities/spaces/<type>/` | Yes |
+| Concern                                                    | Location                                                                                                                                                                                                                 | Required                                      |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| Type identity                                              | [`shared/constants/spaces/types.ts`](https://github.com/hahavenn/better/blob/main/shared/constants/spaces/types.ts)                                                                                                      | Yes                                           |
+| Full and create schemas                                    | [`shared/schemas/spaces/__fullMap/`](https://github.com/hahavenn/better/tree/main/shared/schemas/spaces/__fullMap), [`__toCreateMap/`](https://github.com/hahavenn/better/tree/main/shared/schemas/spaces/__toCreateMap) | Yes                                           |
+| Settings and update schema                                 | `shared/schemas/spaces/settings/<type>/`, [`__toUpdateMap/`](https://github.com/hahavenn/better/tree/main/shared/schemas/spaces/__toUpdateMap)                                                                           | When the type has settings                    |
+| Shared types, constants, endpoint paths, and API responses | `shared/types/spaces/`, `shared/constants/spaces/`, `shared/apiResponses/spaces/`                                                                                                                                        | As applicable                                 |
+| Database tables                                            | [`server/db/schemas/`](https://github.com/hahavenn/better/tree/main/server/db/schemas)                                                                                                                                   | When data is persisted                        |
+| Settings persistence                                       | [`server/repositories/spaces/settings/`](https://github.com/hahavenn/better/tree/main/server/repositories/spaces/settings)                                                                                               | When the type has settings                    |
+| Values retrieval                                           | [`server/repositories/spaces/values/__getValuesBySpaceId.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/spaces/values/__getValuesBySpaceId.ts)                                                    | Yes, including an empty-values implementation |
+| Values persistence and lifecycle                           | `server/repositories/spaces/values/<type>/`, `server/services/spaces/values/<type>/`                                                                                                                                     | When the type owns values                     |
+| Child API                                                  | `server/api/spaces/[spaceId]/<children>/`                                                                                                                                                                                | When child operations exist                   |
+| Display name                                               | [`app/constants/spaces/typeNames/`](https://github.com/hahavenn/better/tree/main/app/constants/spaces/typeNames)                                                                                                         | Yes                                           |
+| Icon                                                       | [`app/constants/spaces/typeIcons.ts`](https://github.com/hahavenn/better/blob/main/app/constants/spaces/typeIcons.ts)                                                                                                    | Optional                                      |
+| Type UI                                                    | `app/components/spaces/{content,controls,more,settings,tutorial}/<type>/`                                                                                                                                                | Each location is optional                     |
+| Client state and narrowing                                 | `app/stores/spaces/values/<type>/`, `app/composables/`                                                                                                                                                                   | As applicable                                 |
+| Test helpers and coverage                                  | `tests/helpers/spaces/`, `tests/{unit,nuxt,api,playwright}/`                                                                                                                                                             | Yes, according to implemented behavior        |
+| Type documentation                                         | `docs/src/entities/spaces/<type>/`                                                                                                                                                                                       | Yes                                           |
 
 Implement dependencies in their allowed direction: API → validators → guards → services → repositories → database. Repositories are the only production application layer that accesses the database, and a repository never imports a service. When higher-layer preparation must run inside a repository transaction, the service creates and passes a transaction callback.
 
@@ -116,10 +116,10 @@ Create the type's root repository under `server/repositories/spaces/values/<type
 
 Register supported space lifecycle operations in these files:
 
-| Capability | Registration |
-| --- | --- |
-| Load `values` for a full space | [`server/repositories/spaces/values/__getValuesBySpaceId.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/spaces/values/__getValuesBySpaceId.ts) |
-| Create initial `values` in the space transaction | [`server/services/spaces/values/__createTransactionMap.ts`](https://github.com/hahavenn/better/blob/main/server/services/spaces/values/__createTransactionMap.ts) |
+| Capability                                       | Registration                                                                                                                                                          |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Load `values` for a full space                   | [`server/repositories/spaces/values/__getValuesBySpaceId.ts`](https://github.com/hahavenn/better/blob/main/server/repositories/spaces/values/__getValuesBySpaceId.ts) |
+| Create initial `values` in the space transaction | [`server/services/spaces/values/__createTransactionMap.ts`](https://github.com/hahavenn/better/blob/main/server/services/spaces/values/__createTransactionMap.ts)     |
 
 The creation map belongs to the service layer because it may prepare IDs, timestamps, and relations through type services before calling the repository with the active transaction.
 
@@ -166,13 +166,13 @@ The common space UI operates on `SpaceBase`. Type content that needs `settings` 
 
 The six component registries under `app/components/spaces/` are independent and optional:
 
-| Registry | Type component | Responsibility |
-| --- | --- | --- |
-| `content/_.ts` | `content/<type>/index.vue` | Main active-space content |
-| `controls/_.ts` | `controls/<type>/index.vue` | Controls beside common space actions |
-| `more/_.ts` | `more/<type>/index.vue` | Entries inside the common more-options menu |
-| `settings/_.ts` | `settings/<type>/index.vue` | Type settings used during creation |
-| `creation/_.ts` | `creation/<type>/index.vue` | Type-owned action performed after common space creation |
+| Registry        | Type component              | Responsibility                                             |
+| --------------- | --------------------------- | ---------------------------------------------------------- |
+| `content/_.ts`  | `content/<type>/index.vue`  | Main active-space content                                  |
+| `controls/_.ts` | `controls/<type>/index.vue` | Controls beside common space actions                       |
+| `more/_.ts`     | `more/<type>/index.vue`     | Entries inside the common more-options menu                |
+| `settings/_.ts` | `settings/<type>/index.vue` | Type settings used during creation                         |
+| `creation/_.ts` | `creation/<type>/index.vue` | Type-owned action performed after common space creation    |
 | `tutorial/_.ts` | `tutorial/<type>/index.vue` | Renderless provider of localized type-owned tutorial steps |
 
 Do not add placeholder registrations for unsupported locations. A missing entry renders nothing and is a valid state.
@@ -208,7 +208,10 @@ The general ownership, catalog placement, connection and completeness rules live
 All other UI strings owned by the type live next to their component in `<component>.locales.json`, not inline in Vue files and not in global `i18n/locales/`. Connect each file with:
 
 ```vue
-<i18n lang="json" src="./<component>.locales.json"></i18n>
+<i18n
+  lang="json"
+  src="./<component>.locales.json"
+></i18n>
 ```
 
 Read it through `useI18n({ useScope: "local" })`, and declare every configured locale in every local file. A type-owned message used by several type components follows the general promotion rule rather than being duplicated; global locale files contain only genuinely shared or non-SFC messages.

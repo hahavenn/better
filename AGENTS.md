@@ -79,7 +79,7 @@ The canonical task workflow lives in [`docs/src/developerGuidelines/workflow/`](
 - Every foreign key must explicitly choose its parent-deletion behavior. A child record that has no independent lifecycle and cannot exist without its parent must use `ON DELETE CASCADE`, including transitively user-owned data. Ordering links, shared entities, cross-references, and relationships requiring data transformation must instead use the appropriate `RESTRICT`/`NO ACTION`, `SET NULL`, or explicit transaction logic. Add or update deletion tests in the same task so no owned data can be orphaned.
 - Zod schemas live in `shared/schemas/`, thin wrappers using them live in `shared/validators/`.
 - API response shapes are described in `shared/apiResponses/`.
-- No key flickering: an object property that can be absent for *some* entities of a type but present for others is never optional or conditionally absent — it is always present, `null` when there is nothing to put in it. Declare the property as `z.null()` in the per-entity/per-type schemas (types with a value override it with the real schema, types without declare `z.null()` themselves). Example: space settings always travel under the `settings` key of full space objects — an object of the type's settings for types that have them, `null` for types without.
+- No key flickering: an object property that can be absent for _some_ entities of a type but present for others is never optional or conditionally absent — it is always present, `null` when there is nothing to put in it. Declare the property as `z.null()` in the per-entity/per-type schemas (types with a value override it with the real schema, types without declare `z.null()` themselves). Example: space settings always travel under the `settings` key of full space objects — an object of the type's settings for types that have them, `null` for types without.
 - Every endpoint defines OpenAPI metadata via `defineRouteMeta({ openAPI: { ... } })` — description, summary, tags, request/response examples, status codes (see any file in `server/api/` for the pattern).
 - Protected endpoints start with `ensureAuth(event)` from `server/guards/` (returns `userId` or throws 401); ownership checks use guards like `ensureUserOwnSpace` (throws 404).
 
@@ -130,7 +130,7 @@ Markdown prose is written as one logical line per paragraph or list item. Do not
 Keys of entity objects (Drizzle table columns in `server/db/schemas/`, Zod schemas in `shared/schemas/`, entity maps/types) are grouped by meaning in this order:
 
 1. **Identity** — `id` (and other unique identifiers)
-2. **Content** — `name`, `description`, `value`, `type` (what the entity *is*)
+2. **Content** — `name`, `description`, `value`, `type` (what the entity _is_)
 3. **State / display** — `complete`, `canBeComplete`, `progressBar`, and similar flags
 4. **Relations** — foreign keys (`userId`, `spaceId`, `noteId`, ...) and ordering references (`afterId`)
 5. **Timestamps** — `createdAt`, `updatedAt` (in this order)

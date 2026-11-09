@@ -31,8 +31,12 @@ const NoteBaseSchema = z.strictObject({
   spaceId: SpaceIdSchema,
   afterId: NoteIdSchema.nullable(),
 
-  createdAt: z.iso.datetime({ precision: 3 }),
-  updatedAt: z.iso.datetime({ precision: 3 }),
+  createdAt: z.iso.datetime({
+    precision: 3,
+  }),
+  updatedAt: z.iso.datetime({
+    precision: 3,
+  }),
 });
 ```
 

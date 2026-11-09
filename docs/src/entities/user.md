@@ -6,12 +6,12 @@ The user entity has separate representations for submitted credentials, database
 
 ## Representations
 
-| Representation | Fields | Purpose |
-| --- | --- | --- |
-| Credentials | `username`, `password` | Input accepted by registration and log-in endpoints. |
-| Database user | `id`, `username`, hashed `password`, `sessionVersion`, `createdAt`, `updatedAt` | Server-only entity persisted in PostgreSQL. |
-| Authenticated user | `id`, `username` | Public user stored in the session and returned by authentication endpoints. |
-| User settings | `acknowledgedSpaceTutorials`, `animationsDisabled`, `infoToastsEnabled`, `successToastsEnabled` | Public per-user application preferences and tutorial acknowledgements persisted separately from credentials. |
+| Representation     | Fields                                                                                          | Purpose                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Credentials        | `username`, `password`                                                                          | Input accepted by registration and log-in endpoints.                                                         |
+| Database user      | `id`, `username`, hashed `password`, `sessionVersion`, `createdAt`, `updatedAt`                 | Server-only entity persisted in PostgreSQL.                                                                  |
+| Authenticated user | `id`, `username`                                                                                | Public user stored in the session and returned by authentication endpoints.                                  |
+| User settings      | `acknowledgedSpaceTutorials`, `animationsDisabled`, `infoToastsEnabled`, `successToastsEnabled` | Public per-user application preferences and tutorial acknowledgements persisted separately from credentials. |
 
 Never use `DbUser` as an API response type or session user. Its `password` field is an internal password hash and must remain on the server.
 
@@ -72,7 +72,7 @@ The plain password must never be persisted, logged, placed in session data, or r
 }
 ```
 
-After successful registration or log-in, the endpoint replaces the session with this public representation and stores `sessionVersion` in the server-only `secure` session data. `nuxt-auth-utils` manages the sealed cookie using the session configuration in `nuxt.config.ts`.
+After successful registration or log-in, the endpoint replaces the session with this public representation and stores `sessionVersion` in the server-only `secure` session data. `nuxt-auth-utils` manages the sealed cookie using the session configuration in `nuxt.config.ts` and derives its sealing key from the private `runtimeConfig.appSecret`, configured through `NUXT_APP_SECRET`. See the [environment setup](../index.md#configure-the-environment) for development defaults and production secret requirements.
 
 Protected endpoints read the session through `ensureAuth(event)`. The guard compares the private cookie version with the current database value and returns the authenticated user ID only when they match. Session fetching performs the same validation through the `nuxt-auth-utils` fetch hook. A missing user or mismatched version clears the cookie and returns `401 Unauthorized` to protected endpoints. The session-fetch hook converts that invalid-session result into a one-response `ended` signal after clearing the cookie, allowing the client to leave authenticated UI immediately; the signal is not persisted in session data. Retryable and fatal database errors do not destroy an otherwise valid session.
 

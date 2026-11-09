@@ -12,7 +12,11 @@
       data-action-log="noteItem.selection.toggle"
       v-if="props.selectionActive"
       v-model="selectionState"
-      :aria="{ label: t('actions.select_item', { value: props.noteItem.value }) }"
+      :aria="{
+        label: t('actions.select_item', {
+          value: props.noteItem.value,
+        }),
+      }"
       :label-visible="false"
       :palette="props.palette"
     />
@@ -22,7 +26,9 @@
       style="padding: 0;"
       v-else-if="props.canBeComplete"
       v-model="completeState"
-      :aria="{ label: props.noteItem.value }"
+      :aria="{
+        label: props.noteItem.value,
+      }"
       :fit-content="true"
       :label-visible="false"
       :palette="props.palette"
@@ -40,7 +46,9 @@
     <span
       class="item_selection_text"
       v-if="props.selectionActive"
-      :class="{ completed: props.noteItem.complete }"
+      :class="{
+        completed: props.noteItem.complete,
+      }"
     >
       {{ props.noteItem.value }}
     </span>
@@ -62,7 +70,9 @@
         class="item_text"
         data-action-log="noteItem.edit"
         type="button"
-        :class="{ completed: completeState }"
+        :class="{
+          completed: completeState,
+        }"
       >
         {{ props.noteItem.value }}
       </button>
@@ -73,7 +83,11 @@
       data-action-log="noteItem.delete.request"
       v-if="!props.selectionActive"
       :aria-label="t('actions.delete_item')"
-      :icon="{ icon: 'delete', palette: 'neutral', scale: 0.8 }"
+      :icon="{
+        icon: 'delete',
+        palette: 'neutral',
+        scale: 0.8,
+      }"
       :is-loading="isDeleting"
       :no-background="true"
       :no-border="true"
@@ -100,7 +114,11 @@
           :aria-expanded="open"
           :aria-label="t('actions.menu')"
           :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ITEM_MENU"
-          :icon="{ icon: 'more', palette: props.palette, scale: 0.8 }"
+          :icon="{
+            icon: 'more',
+            palette: props.palette,
+            scale: 0.8,
+          }"
           :is-active="open"
           :no-background="true"
           :no-border="true"
@@ -114,7 +132,9 @@
         <UiButton
           data-action-log="noteItem.edit"
           :content-align="'left'"
-          :icon="{ icon: 'edit' }"
+          :icon="{
+            icon: 'edit',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -126,7 +146,9 @@
         <UiButton
           data-action-log="noteItem.duplicate"
           :content-align="'left'"
-          :icon="{ icon: 'copy' }"
+          :icon="{
+            icon: 'copy',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -138,7 +160,9 @@
         <UiButton
           data-action-log="noteItem.copy.open"
           :content-align="'left'"
-          :icon="{ icon: 'copy' }"
+          :icon="{
+            icon: 'copy',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -150,7 +174,9 @@
         <UiButton
           data-action-log="noteItem.move.open"
           :content-align="'left'"
-          :icon="{ icon: 'move_item' }"
+          :icon="{
+            icon: 'move_item',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -162,7 +188,10 @@
         <UiButton
           data-action-log="noteItem.delete.request"
           :content-align="'left'"
-          :icon="{ icon: 'delete', palette: 'red' }"
+          :icon="{
+            icon: 'delete',
+            palette: 'red',
+          }"
           :is-loading="isDeleting"
           :no-background="true"
           :no-border="true"
@@ -177,7 +206,9 @@
         <UiButton
           :content-align="'left'"
           :data-action-log="`noteItem.${transferOperation}.space.back`"
-          :icon="{ icon: 'arrow_back' }"
+          :icon="{
+            icon: 'arrow_back',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -193,7 +224,9 @@
         <UiButton
           :content-align="'left'"
           :data-action-log="`noteItem.${transferOperation}.createSpace`"
-          :icon="{ icon: 'add' }"
+          :icon="{
+            icon: 'add',
+          }"
           :no-background="true"
           :size="'--s-13'"
           @click="transferToNewSpace"
@@ -221,7 +254,9 @@
         >
           <span
             class="space_target"
-            :class="{ current: space.id === activeSpaceId }"
+            :class="{
+              current: space.id === activeSpaceId,
+            }"
           >
             <UiIcon
               icon="chevron_right"
@@ -236,7 +271,9 @@
         <UiButton
           :content-align="'left'"
           :data-action-log="`noteItem.${transferOperation}.back`"
-          :icon="{ icon: 'arrow_back' }"
+          :icon="{
+            icon: 'arrow_back',
+          }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
@@ -262,19 +299,20 @@
           {{ t("no_target_notes") }}
         </p>
 
-        <UiButton
-          v-for="note in targetNotes"
-          v-else
-          :key="note.id"
-          :content-align="'left'"
-          :data-action-log="`noteItem.${transferOperation}`"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="transferToNote(note.id)"
-        >
-          {{ note.name ?? t("untitled_note") }}
-        </UiButton>
+        <template v-else>
+          <UiButton
+            v-for="note in targetNotes"
+            :key="note.id"
+            :content-align="'left'"
+            :data-action-log="`noteItem.${transferOperation}`"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="transferToNote(note.id)"
+          >
+            {{ note.name ?? t("untitled_note") }}
+          </UiButton>
+        </template>
       </template>
     </UiDropdown>
 

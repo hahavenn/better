@@ -8,11 +8,19 @@
       <button
         type="button"
         :class="{
-          active: o.value === active.value
+          active: o.value === active.value,
         }"
         :disabled="props.disabled"
-        @click="() => { active = o }"
-        @keyup.enter="() => { active = o }"
+        @click="
+          () => {
+            active = o;
+          }
+        "
+        @keyup.enter="
+          () => {
+            active = o;
+          }
+        "
       >
         {{ o.name }}
       </button>

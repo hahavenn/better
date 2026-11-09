@@ -8,12 +8,12 @@
         loading: isVisualLoading,
         loading_outline: isVisualLoading,
         [`loading_gradient-${activeGradientType}`]: isVisualLoading,
-        with_border: props.withBorder
-      }
+        with_border: props.withBorder,
+      },
     ]"
     :style="{
-      height: props.fullHeight ? '100%':'',
-      padding: props.padding
+      height: props.fullHeight ? '100%' : '',
+      padding: props.padding,
     }"
   >
     <!-- Wrapper only hosts `inert`; `display: contents` generates no box, so

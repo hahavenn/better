@@ -19,13 +19,13 @@ Files under `server/db/schemas/` are an exception to the alias preference: every
 
 ## Type placement
 
-| Location | Use |
-| --- | --- |
-| Adjacent `types.ts` | Public props, emits, models, unions, and provide/inject contracts owned by one component. |
-| `app/types/` | Frontend-only types shared by multiple modules and not owned by one component. |
-| `server/types/` | Types that reference server-only values or describe server-internal entities. |
-| `shared/types/` | Business and entity types used by both client and server, normally derived from shared Zod schemas. |
-| `shared/apiResponses/` | Successful API response-body types mirroring route structure. |
+| Location               | Use                                                                                                 |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| Adjacent `types.ts`    | Public props, emits, models, unions, and provide/inject contracts owned by one component.           |
+| `app/types/`           | Frontend-only types shared by multiple modules and not owned by one component.                      |
+| `server/types/`        | Types that reference server-only values or describe server-internal entities.                       |
+| `shared/types/`        | Business and entity types used by both client and server, normally derived from shared Zod schemas. |
+| `shared/apiResponses/` | Successful API response-body types mirroring route structure.                                       |
 
 If any client code needs a type, it cannot live in `server/types/`.
 
