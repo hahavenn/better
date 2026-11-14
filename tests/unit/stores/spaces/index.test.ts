@@ -136,9 +136,11 @@ describe("spaces store", () => {
       .mockResolvedValueOnce(FAILURE);
     const store = useSpacesStore();
 
+    useActiveSpaceStore().activeId = "space-id";
     await store.fetchFull("space-id");
     expect(store.fullSpace).toBe(fullSpace);
 
+    useActiveSpaceStore().activeId = "space-id";
     await store.fetchFull("space-id");
     expect(store.fullSpace).toBeNull();
   });
@@ -163,6 +165,7 @@ describe("spaces store", () => {
       });
     const store = useSpacesStore();
 
+    useActiveSpaceStore().activeId = "rendered-id";
     await store.fetchFull("rendered-id");
     const result = await store.getFull("another-id");
 
@@ -307,11 +310,42 @@ describe("spaces store", () => {
       });
     const store = useSpacesStore();
     await store.fetch();
+    useActiveSpaceStore().activeId = "space-id";
     await store.fetchFull("space-id");
 
     store.reset();
 
     expect(store.spaces).toEqual([]);
+    expect(store.fullSpace).toBeNull();
+  });
+  it.each([
+    true,
+    false,
+  ])("ignores a late response for an inactive space (ok=%s)", async (ok) => {
+    let resolve: ((value: unknown) => void) | undefined;
+    requestMock.mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
+    const store = useSpacesStore();
+    const active = useActiveSpaceStore();
+    active.activeId = "old-space";
+    const pending = store.fetchFull("old-space");
+    active.activeId = "new-space";
+    resolve?.(
+      ok
+        ? {
+            ok: true,
+            data: {
+              id: "old-space",
+              values: [],
+            },
+          }
+        : FAILURE,
+    );
+    expect((await pending).ok).toBe(ok);
     expect(store.fullSpace).toBeNull();
   });
 });

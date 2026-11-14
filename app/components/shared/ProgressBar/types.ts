@@ -1,16 +1,38 @@
+import type { LoadingGradientType } from "~/types/loading/gradientTypes.js";
+
 type ProgressBarAria = {
-  /** Id of the element that labels the progress bar. */
+  /**
+   * Accessible label when no visible labeling element is connected.
+   */
+  label?: string;
+
+  /**
+   * Id of the element that labels the progress bar.
+   */
   labelledBy?: string;
 
-  /** Human-readable description of the current progress. */
+  /**
+   * Human-readable description of the current progress.
+   */
   valueText?: string;
 };
 
 export type ProgressBarProps = {
-  /** Accessible naming and value description. */
+  /**
+   * Whether the gradient moves while motion preferences allow it.
+   *
+   * @default false
+   */
+  animated?: boolean;
+
+  /**
+   * Accessible naming and value description.
+   */
   aria?: ProgressBarAria;
 
-  /** Number of completed items. */
+  /**
+   * Completed units, such as items or bytes.
+   */
   completed: number;
 
   /**
@@ -20,6 +42,24 @@ export type ProgressBarProps = {
    */
   confetti?: boolean;
 
-  /** Total number of items. */
+  /**
+   * Optional gradient color pair; omitted bars use the success color.
+   *
+   * @description
+   * Numeric variants select the colorful loading palettes. The explicit
+   * neutral variant shares the gray colors of suspended upload outlines.
+   */
+  gradient?: LoadingGradientType | "neutral";
+
+  /**
+   * Whether each unit is separated by a divider.
+   *
+   * @default true
+   */
+  segmented?: boolean;
+
+  /**
+   * Total units, in the same measure as completed.
+   */
   total: number;
 };

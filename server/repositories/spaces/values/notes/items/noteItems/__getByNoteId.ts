@@ -1,8 +1,9 @@
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -11,6 +12,8 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 import { noteItemsTable } from "~~/server/db/schemas/noteItems.js";
 
 import db from "~~/server/db/index.js";
+
+import __selectWithFiles from "./__selectWithFiles.js";
 
 /**
  * Get all note items of the note by noteId
@@ -23,14 +26,10 @@ import db from "~~/server/db/index.js";
  */
 export default async function (
   noteId: DbNoteItem["noteId"],
-): RepositoryResult<DbNoteItem[]> {
+): RepositoryResult<NoteItemBase[]> {
   try {
     const dbResult = await withDbRetry(() =>
-      db
-        .select()
-        .from(noteItemsTable)
-        .where(eq(noteItemsTable.noteId, noteId))
-        .orderBy(asc(noteItemsTable.createdAt)),
+      __selectWithFiles(db, eq(noteItemsTable.noteId, noteId)),
     );
 
     return {

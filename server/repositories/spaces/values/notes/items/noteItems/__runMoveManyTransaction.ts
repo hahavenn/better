@@ -2,12 +2,18 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
 import type { Transaction } from "~~/server/types/transaction.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
+import { noteFileUploadsTable } from "~~/server/db/schemas/noteFileUploads.js";
 import { noteItemsTable } from "~~/server/db/schemas/noteItems.js";
 
-/** Move a strict selection inside an existing transaction. */
+import __selectWithFiles from "./__selectWithFiles.js";
+
+/**
+ * Move a strict selection inside an existing transaction.
+ */
 export default async function (
   tx: Transaction,
   sourceNoteId: DbNoteItem["noteId"],
@@ -15,7 +21,7 @@ export default async function (
   targetNoteId: DbNoteItem["noteId"],
   resetComplete: boolean,
   updatedAt: DbNoteItem["updatedAt"],
-): Promise<DbNoteItem[]> {
+): Promise<NoteItemBase[]> {
   const selected = await tx
     .select()
     .from(noteItemsTable)
@@ -61,8 +67,27 @@ export default async function (
     });
   }
 
+  await tx
+    .update(noteFileUploadsTable)
+    .set({
+      noteId: targetNoteId,
+      updatedAt,
+    })
+    .where(
+      inArray(noteFileUploadsTable.replaceItemId, [
+        ...noteItemIds,
+      ]),
+    );
+
+  const fullItems = await __selectWithFiles(
+    tx,
+    inArray(
+      noteItemsTable.id,
+      selected.map((item) => item.id),
+    ),
+  );
   const updatedById = new Map(
-    updated.map((item) => [
+    fullItems.map((item) => [
       item.id,
       item,
     ]),

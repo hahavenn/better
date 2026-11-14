@@ -7,6 +7,7 @@ import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
  * Build a new space preset containing one untitled note and item copies.
  *
  * @param noteItems - Source note item or items
+ *
  * @return Normalized Notes space creation preset
  */
 export default function (
@@ -35,6 +36,8 @@ export default function (
           noteId: null,
           type: noteItem.type,
           updatedAt: null,
+          file: noteItem.file,
+          fileId: noteItem.fileId,
           value: noteItem.value,
         })),
         spaceId: null,

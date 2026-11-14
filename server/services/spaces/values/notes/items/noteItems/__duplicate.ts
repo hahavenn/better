@@ -1,6 +1,7 @@
 import type { DbSpace } from "~~/server/types/spaces/index.js";
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -27,7 +28,7 @@ export default async function (
   spaceId: DbSpace["id"],
 ): Promise<
   | {
-      data: DbNoteItem;
+      data: NoteItemBase;
       error?: never;
     }
   | {
@@ -61,6 +62,8 @@ export default async function (
         noteId: original.noteId,
         type: original.type,
         updatedAt: null,
+        file: original.file,
+        fileId: original.fileId,
         value: original.value,
       },
     ],

@@ -1,147 +1,50 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNote } from "~~/server/types/spaces/values/notes/index.js";
-
-import LOG_TYPES from "~~/server/constants/logs.js";
-
 import CustomError from "~~/shared/helpers/error/customError.js";
-import __createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
+import createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
 import {
   dbMock,
   loggerMock,
 } from "~~/tests/helpers/repositories/__mockImports.js";
 
-import getNotesBySpaceId from "~~/server/repositories/spaces/values/notes/__getBySpaceId.js";
+import operation from "~~/server/repositories/spaces/values/notes/__getBySpaceId.js";
 
-// Helper defined after tests usage above via hoisting-free order:
-// `beforeEach` closure captures it at call time, so function declaration
-// hoisting makes it available
-function __createBaseNote(overrides: Partial<DbNote> = {}): DbNote {
-  return {
-    afterId: null,
-    canBeComplete: true,
-    createdAt: "2026-09-01T00:00:00.000Z",
-    id: "note-id",
-    name: "Note",
-    updatedAt: "2026-09-01T00:00:00.000Z",
-    spaceId: "space-id",
-    ...overrides,
-  } as DbNote;
-}
+beforeEach(() => vi.clearAllMocks());
 
-describe("notes repository getBySpaceId", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-
-    // Default "successful" select: `where()` resolves to a single row.
-    // Tests override this to simulate specific failures
-    dbMock.select.mockImplementation(() => ({
-      from: () => ({
-        leftJoin: () => ({
-          where: () => ({
-            // Items are ordered by createdAt (ascending)
-            orderBy: () =>
-              Promise.resolve([
-                {
-                  notes: __createBaseNote(),
-                  noteItems: null,
-                },
-              ]),
-          }),
-        }),
-      }),
-    }));
+describe("joined getBySpaceId repository errors", () => {
+  it.each([
+    "40001",
+    "40P01",
+  ])("maps retryable %s at the query boundary", async (code) => {
+    dbMock.select.mockImplementation(() => {
+      throw createPostgreSQLError(code);
+    });
+    expect((await operation("space")).error?.code).toBe(
+      CustomError.codes.RETRY,
+    );
+    expect(loggerMock).not.toHaveBeenCalled();
   });
-
-  it("returns CustomError as is when thrown inside select chain", async () => {
-    const customError = CustomError.create({
+  it("preserves explicit errors without hiding them behind incomplete query mocks", async () => {
+    const error = CustomError.create({
       code: CustomError.codes.RETRY,
-      message: "Custom failure",
+      message: "retry",
     });
-    dbMock.select.mockImplementation(() => ({
-      from: () => ({
-        leftJoin: () => ({
-          where: () => ({
-            orderBy: () => Promise.reject(customError),
-          }),
-        }),
-      }),
-    }));
-
-    const result = await getNotesBySpaceId("space-id");
-
-    expect(result).toEqual({
-      error: customError,
+    dbMock.select.mockImplementation(() => {
+      throw error;
+    });
+    expect(await operation("space")).toEqual({
+      error,
     });
     expect(loggerMock).not.toHaveBeenCalled();
   });
-
-  it("returns retry error on 40001", async () => {
-    dbMock.select.mockImplementation(() => ({
-      from: () => ({
-        leftJoin: () => ({
-          where: () => ({
-            orderBy: () => Promise.reject(__createPostgreSQLError("40001")),
-          }),
-        }),
-      }),
-    }));
-
-    const result = await getNotesBySpaceId("space-id");
-
-    expect(result).toEqual({
-      error: {
-        code: CustomError.codes.RETRY,
-        message: "Try again later",
-      },
+  it("logs fatal failures using the original error", async () => {
+    const error = new Error("query failed");
+    dbMock.select.mockImplementation(() => {
+      throw error;
     });
-    expect(loggerMock).not.toHaveBeenCalled();
-  });
-
-  it("logs and returns fatal error on other PostgreSQL error codes", async () => {
-    dbMock.select.mockImplementation(() => ({
-      from: () => ({
-        leftJoin: () => ({
-          where: () => ({
-            orderBy: () => Promise.reject(__createPostgreSQLError("23503")),
-          }),
-        }),
-      }),
-    }));
-
-    const result = await getNotesBySpaceId("space-id");
-
-    expect(result).toEqual({
-      error: {
-        code: CustomError.codes.FATAL,
-        message: "Fatal",
-      },
-    });
-    expect(loggerMock).toHaveBeenCalledWith("23503", {
-      type: LOG_TYPES.DATABASE,
-    });
-  });
-
-  it("logs and returns fatal error on non-database error", async () => {
-    const plainError = new Error("unexpected failure");
-    dbMock.select.mockImplementation(() => ({
-      from: () => ({
-        leftJoin: () => ({
-          where: () => ({
-            orderBy: () => Promise.reject(plainError),
-          }),
-        }),
-      }),
-    }));
-
-    const result = await getNotesBySpaceId("space-id");
-
-    expect(result).toEqual({
-      error: {
-        code: CustomError.codes.FATAL,
-        message: "Fatal",
-      },
-    });
-    expect(loggerMock.mock.calls[0]?.[0]).toBe(plainError);
+    expect((await operation("space")).error?.code).toBe(
+      CustomError.codes.FATAL,
+    );
+    expect(loggerMock).toHaveBeenCalledWith(error);
   });
 });

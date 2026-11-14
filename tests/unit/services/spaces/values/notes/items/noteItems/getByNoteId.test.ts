@@ -27,6 +27,8 @@ const __createBaseNoteItem = (
     createdAt: "2026-09-01T00:00:00.000Z",
     id: "note-item-id",
     noteId: "note-id",
+    file: null,
+    fileId: null,
     type: "text",
     updatedAt: "2026-09-01T00:00:00.000Z",
     value: "value",

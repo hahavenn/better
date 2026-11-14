@@ -7,6 +7,8 @@ import {
   UUID_V4_REGEX,
 } from "~~/shared/constants/regexes.js";
 
+import createFile from "~~/tests/helpers/files/__createBaseData.js";
+
 import prepareToCreate from "~~/server/services/spaces/values/notes/items/noteItems/__prepareToCreate.js";
 
 type NoteItemToPrepare = Omit<DbNoteItem, "id" | "createdAt" | "updatedAt"> & {
@@ -22,6 +24,8 @@ const __createBaseNoteItem = (
     complete: false,
     noteId: "note-id",
     tempId: "temp-value",
+    file: null,
+    fileId: null,
     type: "text",
     value: "value",
     ...overrides,
@@ -146,5 +150,22 @@ describe("noteItems service prepareToCreate", () => {
 
     expect(result[0]?.createdAt).toBe(createdAt);
     expect(result[0]?.updatedAt).toBe(createdAt);
+  });
+  it("keeps the file relation but strips compatibility metadata before persistence", () => {
+    const file = createFile();
+    const [result] = prepareToCreate([
+      {
+        ...__createBaseNoteItem(),
+        type: "file",
+        file,
+        fileId: file.id,
+      },
+    ]);
+    expect(result).toMatchObject({
+      type: "file",
+      fileId: file.id,
+    });
+    expect(result).not.toHaveProperty("file");
+    expect(result).not.toHaveProperty("tempId");
   });
 });

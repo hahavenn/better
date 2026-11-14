@@ -3,21 +3,31 @@
     <div
       class="progressbar"
       role="progressbar"
+      :aria-label="props.aria?.label"
       :aria-labelledby="props.aria?.labelledBy"
       :aria-valuemax="100"
       :aria-valuemin="0"
       :aria-valuenow="(progressValue * 100).toFixed(2)"
       :aria-valuetext="props.aria?.valueText"
+      :class="
+        props.gradient === undefined
+          ? undefined
+          : `loading_gradient-${props.gradient}`
+      "
     >
       <div
         aria-hidden="true"
         class="progress"
+        :class="{
+          animated: props.animated && !reducedMotion,
+          gradient: props.gradient !== undefined,
+        }"
         :style="{
           width: `${progressValue * 100}%`,
         }"
       ></div>
 
-      <template v-if="normalizedTotal !== 0">
+      <template v-if="props.segmented && normalizedTotal !== 0">
         <div
           aria-hidden="true"
           class="cell"
@@ -64,7 +74,9 @@ import createConfettiParticles from "./__createConfettiParticles.js";
 const CONFETTI_DURATION = 1400;
 
 const props = withDefaults(defineProps<ProgressBarProps>(), {
+  animated: false,
   confetti: false,
+  segmented: true,
 });
 
 const reducedMotion = useReducedMotion();
@@ -180,6 +192,25 @@ watch(isComplete, (complete, wasComplete) => {
     position: absolute;
     height: 100%;
     background-color: var(--status-success);
+
+    &.gradient {
+      background-image: linear-gradient(
+        to right,
+        var(--loader-color-1),
+        var(--loader-color-2),
+        var(--loader-color-1)
+      );
+      background-size: 200% 100%;
+      animation: progress_gradient 2s linear infinite paused;
+
+      &.animated {
+        animation-play-state: running;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
   }
 
   .cell {
@@ -248,6 +279,16 @@ watch(isComplete, (complete, wasComplete) => {
     .confetti_particle-tablet {
       display: block;
     }
+  }
+}
+
+@keyframes progress_gradient {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: -200% 50%;
   }
 }
 

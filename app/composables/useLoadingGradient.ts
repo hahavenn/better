@@ -9,28 +9,7 @@ import {
 
 import type { LoadingGradientType } from "~/types/loading/gradientTypes.ts";
 
-import { LOADING_GRADIENT_TYPES } from "~/constants/loading/gradientTypes.ts";
-
-/**
- * Pick a random variant different from the given one
- *
- * @description
- * The index is drawn from the whole range except the current variant, so two
- * consecutive picks never produce the same color pair
- *
- * @param current - Variant the result must differ from
- * @return Random variant from `LOADING_GRADIENT_TYPES`, never `current`
- */
-function __pickDifferentGradientType(
-  current: LoadingGradientType,
-): LoadingGradientType {
-  const offset = Math.floor(
-    Math.random() * (LOADING_GRADIENT_TYPES.length - 1),
-  );
-  const index = offset >= current ? offset + 1 : offset;
-
-  return LOADING_GRADIENT_TYPES[index] ?? 0;
-}
+import pickGradientType from "~/utils/loading/pickGradientType.js";
 
 /**
  * Random loading-outline gradient variant, re-picked on every load
@@ -60,7 +39,7 @@ export default function (
    */
   onMounted(() => {
     if (toValue(isLoading)) {
-      gradientType.value = __pickDifferentGradientType(gradientType.value);
+      gradientType.value = pickGradientType(gradientType.value);
     }
   });
 
@@ -68,7 +47,7 @@ export default function (
     () => toValue(isLoading),
     (loading, wasLoading) => {
       if (loading && !wasLoading) {
-        gradientType.value = __pickDifferentGradientType(gradientType.value);
+        gradientType.value = pickGradientType(gradientType.value);
       }
     },
   );

@@ -181,3 +181,11 @@ Destructive actions show a confirmation dialog unless **Delete without confirmat
 | Notes open in an unexpected state.              | Check **Collapse notes on open** in **Space actions**; the saved setting applies on mobile, tablet, and desktop. |
 | A deleted note or item was not confirmed.       | **Delete without confirmation** is enabled. Disable it in **Space actions** to restore confirmation dialogs.     |
 | Too many success or information pop-ups appear. | Open application **Settings → Notifications** and disable the optional notification types you do not need.       |
+
+## Attach files
+
+Open the add-item form and choose **Attach files**, drop files on a note card, or paste files into the form. Each file uploads immediately and becomes its own item; the text field remains a separate draft. Use a file item's edit action to add or clear its caption.
+
+Select an image or video to open an enlarged viewer, use inline controls for audio, open PDF documents in a new tab, or download other files. Every file item offers **Download** in its menu. Large or unsupported media uses a file card instead of an automatic preview.
+
+The bottom-right **Uploads** panel remains available while switching spaces. Pause to retain accepted data, resume to continue, or cancel to discard an unfinished upload. After reloading, use **Select file to continue** and choose the same original. Interrupted uploads are kept for seven days after their last activity. A gray note outline means its uploads are waiting for a connection. See [Files in Notes](./files.md) for the complete behavior.

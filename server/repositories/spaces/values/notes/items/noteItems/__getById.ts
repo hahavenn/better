@@ -3,6 +3,7 @@ import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -12,6 +13,8 @@ import { noteItemsTable } from "~~/server/db/schemas/noteItems.js";
 
 import db from "~~/server/db/index.js";
 
+import __selectWithFiles from "./__selectWithFiles.js";
+
 /**
  * Get note item data by id
  *
@@ -19,7 +22,7 @@ import db from "~~/server/db/index.js";
  */
 export default async function (
   id: DbNoteItem["id"],
-): RepositoryResult<DbNoteItem>;
+): RepositoryResult<NoteItemBase | undefined>;
 export default async function (
   id: DbNoteItem["id"],
   toReturn: [
@@ -33,7 +36,7 @@ export default async function (
     keyof DbNoteItem,
     ...(keyof DbNoteItem)[],
   ],
-): RepositoryResult<DbNoteItem | Partial<DbNoteItem> | undefined> {
+): RepositoryResult<NoteItemBase | Partial<DbNoteItem> | undefined> {
   try {
     const toReturnFields = toReturn
       ? Object.fromEntries(
@@ -44,21 +47,22 @@ export default async function (
         )
       : undefined;
 
-    const note = await withDbRetry(() =>
-      (toReturnFields ? db.select(toReturnFields) : db.select())
-        .from(noteItemsTable)
-        .where(eq(noteItemsTable.id, id))
-        .then((r) => r[0]),
-    );
-
-    if (toReturn) {
+    if (toReturnFields) {
+      const [note] = await withDbRetry(() =>
+        db
+          .select(toReturnFields)
+          .from(noteItemsTable)
+          .where(eq(noteItemsTable.id, id)),
+      );
       return {
-        data: note as DbNoteItem | undefined,
+        data: note as Partial<DbNoteItem> | undefined,
       };
     }
-
+    const [note] = await withDbRetry(() =>
+      __selectWithFiles(db, eq(noteItemsTable.id, id)),
+    );
     return {
-      data: note as Partial<DbNoteItem> | undefined,
+      data: note,
     };
   } catch (error) {
     if (CustomError.check(error)) {

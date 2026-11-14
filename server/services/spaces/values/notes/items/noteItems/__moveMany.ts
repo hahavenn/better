@@ -7,6 +7,7 @@ import type {
 } from "~~/server/types/spaces/values/notes/index.js";
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 import SharedNotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
@@ -15,7 +16,9 @@ import SpacesRepository from "~~/server/repositories/spaces/index.js";
 import NotesRepository from "~~/server/repositories/spaces/values/notes/index.js";
 import NoteItemsRepository from "~~/server/repositories/spaces/values/notes/items/noteItems/index.js";
 
-/** Move selected note items to another note atomically. */
+/**
+ * Move selected note items to another note atomically.
+ */
 export default async function (
   sourceSpaceId: DbSpace["id"],
   sourceNoteId: DbNote["id"],
@@ -24,7 +27,7 @@ export default async function (
   targetNoteId: DbNote["id"] | null,
 ): Promise<
   | {
-      data: DbNoteItem[];
+      data: NoteItemBase[];
       error?: never;
     }
   | {
@@ -102,7 +105,7 @@ export default async function (
     updatedAt,
     items: [],
   };
-  let moved: DbNoteItem[] | undefined;
+  let moved: NoteItemBase[] | undefined;
   const createResult = await NotesRepository.create(
     [
       createdNote,

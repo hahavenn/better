@@ -1,6 +1,7 @@
 import { v4 } from "uuid";
 
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
+import type { FileMetadata } from "~~/shared/types/files.js";
 
 import monotonicISOString from "~~/server/utils/dates/monotonicISOString.js";
 
@@ -8,7 +9,12 @@ import monotonicISOString from "~~/server/utils/dates/monotonicISOString.js";
  * Note item data to prepare with optional `tempId` and optional client-provided
  * timestamps (`null` when the client has nothing to put in them)
  */
-type NoteItemToPrepare = Omit<DbNoteItem, "id" | "createdAt" | "updatedAt"> & {
+type NoteItemToPrepare = Omit<
+  DbNoteItem,
+  "id" | "createdAt" | "updatedAt" | "fileId"
+> & {
+  file?: FileMetadata | null | undefined;
+  fileId?: DbNoteItem["fileId"] | undefined;
   tempId?: string | undefined;
   createdAt?: string | null;
   updatedAt?: string | null;
@@ -17,7 +23,10 @@ type NoteItemToPrepare = Omit<DbNoteItem, "id" | "createdAt" | "updatedAt"> & {
 /**
  * Prepare note items for creation
  *
- * `tempId` is stripped here, so it never reaches the database.
+ * @description
+ * `tempId` and compatibility input `file` metadata are stripped here. Only
+ * `fileId` is persisted; original ownership and type are checked during
+ * insertion.
  *
  * Timestamps: client-provided `createdAt` / `updatedAt` are kept as is
  * (e.g. for offline sync); otherwise a monotonic server timestamp is issued,
@@ -31,7 +40,7 @@ export default function (toCreate: NoteItemToPrepare[]): DbNoteItem[] {
   // Locally issued timestamp to keep server-generated ones monotonic
   let lastIssuedCreatedAt: string | null = null;
 
-  return toCreate.map(({ tempId: _tempId, ...n }) => {
+  return toCreate.map(({ tempId: _tempId, file: _file, ...n }) => {
     const createdAt =
       n.createdAt ??
       monotonicISOString(new Date().toISOString(), lastIssuedCreatedAt);
@@ -41,6 +50,7 @@ export default function (toCreate: NoteItemToPrepare[]): DbNoteItem[] {
 
     return {
       ...n,
+      fileId: n.fileId ?? null,
       id: v4(),
       createdAt,
       updatedAt: n.updatedAt ?? createdAt,

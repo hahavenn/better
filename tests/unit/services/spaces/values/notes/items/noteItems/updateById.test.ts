@@ -14,6 +14,7 @@ const { notesRepositoryMock, noteItemsRepositoryMock, spacesRepositoryMock } =
       runTouchByIdsTransaction: vi.fn(),
     },
     noteItemsRepositoryMock: {
+      getById: vi.fn(),
       updateById: vi.fn(),
     },
     spacesRepositoryMock: {
@@ -154,5 +155,83 @@ describe("noteItems service updateById", () => {
     expect(result).toEqual({
       error,
     });
+  });
+
+  it("allows retaining the current file type when editing a caption", async () => {
+    noteItemsRepositoryMock.getById.mockResolvedValue({
+      data: {
+        type: "image",
+      },
+    });
+    noteItemsRepositoryMock.updateById.mockResolvedValue({
+      data: {
+        success: true,
+      },
+    });
+    const result = await updateById(
+      "item",
+      {
+        type: "image",
+        value: "Caption",
+      },
+      "note",
+      "space",
+    );
+    expect(noteItemsRepositoryMock.getById).toHaveBeenCalledWith("item");
+    expect(noteItemsRepositoryMock.updateById).toHaveBeenCalledWith(
+      "item",
+      expect.objectContaining({
+        type: "image",
+        value: "Caption",
+      }),
+      expect.any(Function),
+    );
+    expect(result).toEqual({
+      data: {
+        success: true,
+      },
+    });
+  });
+
+  it("refuses a type change before writing or touching parents", async () => {
+    noteItemsRepositoryMock.getById.mockResolvedValue({
+      data: {
+        type: "image",
+      },
+    });
+    const result = await updateById(
+      "item",
+      {
+        type: "text",
+      },
+      "note",
+      "space",
+    );
+    expect(result.error?.code).toBe(CustomError.codes.NOT_FOUND);
+    expect(noteItemsRepositoryMock.updateById).not.toHaveBeenCalled();
+    expect(notesRepositoryMock.runTouchByIdsTransaction).not.toHaveBeenCalled();
+  });
+
+  it("passes the current-item lookup failure through without writing", async () => {
+    const error = CustomError.create({
+      code: CustomError.codes.RETRY,
+      message: "Retry lookup",
+    });
+    noteItemsRepositoryMock.getById.mockResolvedValue({
+      error,
+    });
+    expect(
+      await updateById(
+        "item",
+        {
+          type: "image",
+        },
+        "note",
+        "space",
+      ),
+    ).toEqual({
+      error,
+    });
+    expect(noteItemsRepositoryMock.updateById).not.toHaveBeenCalled();
   });
 });

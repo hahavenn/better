@@ -1,5 +1,7 @@
 # Unit testing
 
+The `test:unit` command runs both Node projects: `unit` retains server execution, while `unitBrowser` selects browser branches for the upload and preview stores. Their include/exclude patterns prevent duplicate execution. Browser APIs such as OPFS, localStorage, Web Locks, media decoding and tus transport are supplied by in-memory doubles; Node unit tests never access the real filesystem, network or database. Actual browser persistence, original decoding, transfer offsets and layout are covered by API/Playwright scenarios.
+
 Unit tests verify isolated logic in the Node environment. They cover server utilities and layers, shared code, standalone frontend logic, and project generators without starting Nuxt or accessing real external systems.
 
 Tests live in [`tests/unit/`](https://github.com/hahavenn/better/tree/main/tests/unit) and generally mirror the responsibility or source structure they cover.

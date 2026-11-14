@@ -1,5 +1,7 @@
 # Playwright testing
 
+File scenarios under `spaces/notes/files/` cover attachment selection, native drop/paste, media previews/downloads, paused/manual recovery and automatic continuation after a complete browser restart. Restart scenarios use a disposable persistent Chromium profile and verify acknowledged tus offsets and original contents after reopening; ordinary context storage state alone does not preserve OPFS. Small generated media originals live in `tests/fixtures/files/`. API and Playwright runs share their disposable database and `storage/test/files`, reset before/after each project run, and must not run concurrently.
+
 Playwright tests cover complete user flows, browser-specific behavior, and visual regression in real Chromium instances. Scenario files live in [`tests/playwright/tests/`](https://github.com/hahavenn/better/tree/main/tests/playwright/tests), nested by subject area and user scenario. They use the `.test.ts` suffix. Every file contains exactly one `test()` defining one complete scenario, so its path remains a stable scenario identity and can be used to generate the scenario's unique username.
 
 ## Running Playwright tests

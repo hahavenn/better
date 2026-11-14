@@ -1,16 +1,21 @@
+import { inArray } from "drizzle-orm";
 import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
 import type { Transaction } from "~~/server/types/transaction.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
+import { noteItemsTable } from "~~/server/db/schemas/noteItems.js";
+
 import db from "~~/server/db/index.js";
 
 import __runCreateMultipleTransaction from "./__runCreateMultipleTransaction.js";
+import __selectWithFiles from "./__selectWithFiles.js";
 
 /**
  * Create note items
@@ -19,15 +24,15 @@ import __runCreateMultipleTransaction from "./__runCreateMultipleTransaction.js"
  * @param runCascadeUpdateTransaction - optional callback to cascade `updatedAt`
  * up the hierarchy (e.g. touch the parent note and space) within the same
  * transaction
+ *
+ * @return Created public items with joined file metadata, in input order
  */
 export default async function (
   toCreate: DbNoteItem[],
   runCascadeUpdateTransaction?: (tx: Transaction) => Promise<void>,
-): RepositoryResult<{
-  success: true;
-}> {
+): RepositoryResult<NoteItemBase[]> {
   try {
-    await withDbRetry(() =>
+    const created = await withDbRetry(() =>
       db.transaction(async (tx) => {
         const createTransaction = await __runCreateMultipleTransaction(
           tx,
@@ -40,12 +45,33 @@ export default async function (
         if (runCascadeUpdateTransaction) {
           await runCascadeUpdateTransaction(tx);
         }
+        const rows = await __selectWithFiles(
+          tx,
+          inArray(
+            noteItemsTable.id,
+            toCreate.map((item) => item.id),
+          ),
+        );
+        const byId = new Map(
+          rows.map((item) => [
+            item.id,
+            item,
+          ]),
+        );
+        return toCreate.map((item) => {
+          const result = byId.get(item.id);
+          if (!result) {
+            throw CustomError.create({
+              code: CustomError.codes.FATAL,
+              message: "Created item not found",
+            });
+          }
+          return result;
+        });
       }),
     );
     return {
-      data: {
-        success: true,
-      },
+      data: created,
     };
   } catch (error) {
     if (CustomError.check(error)) {

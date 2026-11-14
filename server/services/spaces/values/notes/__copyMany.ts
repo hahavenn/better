@@ -1,9 +1,7 @@
 import type { DbSpace } from "~~/server/types/spaces/index.js";
-import type {
-  DbNote,
-  DbNoteWithItems,
-} from "~~/server/types/spaces/values/notes/index.js";
+import type { DbNote } from "~~/server/types/spaces/values/notes/index.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 import NotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
@@ -25,6 +23,7 @@ import __prepareToCreate from "./__prepareToCreate.js";
  * @param sourceSpaceId - Space containing the source notes
  * @param noteIds - Unique note ids to copy, or `null` for every source note
  * @param targetSpaceId - Space receiving the copies
+ *
  * @return Created copies in source display order or repository error
  */
 export default async function (
@@ -33,7 +32,7 @@ export default async function (
   targetSpaceId: DbSpace["id"],
 ): Promise<
   | {
-      data: DbNoteWithItems[];
+      data: NoteBaseWithItems[];
       error?: never;
     }
   | {
@@ -90,6 +89,8 @@ export default async function (
         createdAt: null,
         type: item.type,
         updatedAt: null,
+        file: item.file,
+        fileId: item.fileId,
         value: item.value,
       })),
       spaceId: targetSpaceId,
@@ -145,6 +146,6 @@ export default async function (
   }
 
   return {
-    data: preparedToCreate,
+    data: createResult.data,
   };
 }

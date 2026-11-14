@@ -9,14 +9,53 @@ CREATE TABLE "error_reports" (
 	"createdAt" timestamp(3) with time zone NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "fileUploads" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"consumer" text,
+	"fingerprint" text,
+	"mime" text NOT NULL,
+	"name" text NOT NULL,
+	"size" bigint NOT NULL,
+	"fileId" uuid,
+	"userId" uuid NOT NULL,
+	"createdAt" timestamp(3) with time zone NOT NULL,
+	"updatedAt" timestamp(3) with time zone NOT NULL,
+	CONSTRAINT "file_uploads_size_nonnegative" CHECK ("fileUploads"."size" >= 0)
+);
+--> statement-breakpoint
+CREATE TABLE "files" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"fingerprint" text NOT NULL,
+	"mime" text NOT NULL,
+	"name" text NOT NULL,
+	"size" bigint NOT NULL,
+	"userId" uuid NOT NULL,
+	"createdAt" timestamp(3) with time zone NOT NULL,
+	"updatedAt" timestamp(3) with time zone NOT NULL,
+	CONSTRAINT "files_size_nonnegative" CHECK ("files"."size" >= 0)
+);
+--> statement-breakpoint
+CREATE TABLE "noteFileUploads" (
+	"uploadId" uuid PRIMARY KEY NOT NULL,
+	"expectedFileId" uuid,
+	"itemId" uuid,
+	"noteId" uuid NOT NULL,
+	"replaceItemId" uuid,
+	"createdAt" timestamp(3) with time zone NOT NULL,
+	"updatedAt" timestamp(3) with time zone NOT NULL,
+	CONSTRAINT "note_file_uploads_replacement_check" CHECK (("noteFileUploads"."expectedFileId" is null) = ("noteFileUploads"."replaceItemId" is null))
+);
+--> statement-breakpoint
 CREATE TABLE "noteItems" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"type" text NOT NULL,
 	"value" text NOT NULL,
 	"complete" boolean NOT NULL,
+	"fileId" uuid,
 	"noteId" uuid NOT NULL,
 	"createdAt" timestamp(3) with time zone NOT NULL,
-	"updatedAt" timestamp(3) with time zone NOT NULL
+	"updatedAt" timestamp(3) with time zone NOT NULL,
+	CONSTRAINT "note_items_content_matches_type" CHECK (("noteItems"."type" = 'text' and "noteItems"."fileId" is null) or ("noteItems"."type" in ('image', 'video', 'audio', 'pdf', 'file') and "noteItems"."fileId" is not null))
 );
 --> statement-breakpoint
 CREATE TABLE "notes" (
@@ -71,6 +110,14 @@ CREATE TABLE "users" (
 	CONSTRAINT "users_username_unique" UNIQUE("username")
 );
 --> statement-breakpoint
+ALTER TABLE "fileUploads" ADD CONSTRAINT "fileUploads_fileId_files_id_fk" FOREIGN KEY ("fileId") REFERENCES "public"."files"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "fileUploads" ADD CONSTRAINT "fileUploads_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "files" ADD CONSTRAINT "files_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "noteFileUploads" ADD CONSTRAINT "noteFileUploads_uploadId_fileUploads_id_fk" FOREIGN KEY ("uploadId") REFERENCES "public"."fileUploads"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "noteFileUploads" ADD CONSTRAINT "noteFileUploads_itemId_noteItems_id_fk" FOREIGN KEY ("itemId") REFERENCES "public"."noteItems"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "noteFileUploads" ADD CONSTRAINT "noteFileUploads_noteId_notes_id_fk" FOREIGN KEY ("noteId") REFERENCES "public"."notes"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "noteFileUploads" ADD CONSTRAINT "noteFileUploads_replaceItemId_noteItems_id_fk" FOREIGN KEY ("replaceItemId") REFERENCES "public"."noteItems"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "noteItems" ADD CONSTRAINT "noteItems_fileId_files_id_fk" FOREIGN KEY ("fileId") REFERENCES "public"."files"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "noteItems" ADD CONSTRAINT "noteItems_noteId_notes_id_fk" FOREIGN KEY ("noteId") REFERENCES "public"."notes"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "notes" ADD CONSTRAINT "notes_spaceId_spaces_id_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "notes" ADD CONSTRAINT "notes_afterId_notes_id_fk" FOREIGN KEY ("afterId") REFERENCES "public"."notes"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
@@ -78,4 +125,14 @@ ALTER TABLE "space_base_settings" ADD CONSTRAINT "space_base_settings_spaceId_sp
 ALTER TABLE "space_notes_settings" ADD CONSTRAINT "space_notes_settings_spaceId_spaces_id_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "spaces" ADD CONSTRAINT "spaces_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "file_uploads_owner_idx" ON "fileUploads" USING btree ("userId","fileId");--> statement-breakpoint
+CREATE INDEX "file_uploads_consumer_idx" ON "fileUploads" USING btree ("consumer");--> statement-breakpoint
+CREATE INDEX "file_uploads_file_idx" ON "fileUploads" USING btree ("fileId");--> statement-breakpoint
+CREATE INDEX "file_uploads_activity_idx" ON "fileUploads" USING btree ("updatedAt");--> statement-breakpoint
+CREATE INDEX "files_user_idx" ON "files" USING btree ("userId");--> statement-breakpoint
+CREATE INDEX "note_file_uploads_note_idx" ON "noteFileUploads" USING btree ("noteId");--> statement-breakpoint
+CREATE INDEX "note_file_uploads_item_idx" ON "noteFileUploads" USING btree ("itemId");--> statement-breakpoint
+CREATE INDEX "note_file_uploads_replace_item_idx" ON "noteFileUploads" USING btree ("replaceItemId");--> statement-breakpoint
+CREATE UNIQUE INDEX "note_file_uploads_replacement_idx" ON "noteFileUploads" USING btree ("replaceItemId") WHERE "noteFileUploads"."itemId" is null and "noteFileUploads"."replaceItemId" is not null;--> statement-breakpoint
+CREATE INDEX "note_items_file_idx" ON "noteItems" USING btree ("fileId");--> statement-breakpoint
 CREATE INDEX "userId" ON "spaces" USING btree ("userId");

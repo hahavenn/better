@@ -13,6 +13,8 @@ const createNoteItemToCreate = (
   createdAt: null,
   id: null,
   noteId: NOTE_ID,
+  file: null,
+  fileId: null,
   type: NOTE_ITEMS_TYPES.TEXT,
   updatedAt: null,
   value: "Note item",

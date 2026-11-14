@@ -7,6 +7,7 @@ import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
  * Build an independent space creation preset from one or several notes.
  *
  * @param noteOrNotes - Notes displayed in source order
+ *
  * @return Normalized Notes space creation preset
  */
 export default function (
@@ -34,6 +35,8 @@ export default function (
         noteId: null,
         type: item.type,
         updatedAt: null,
+        file: item.file,
+        fileId: item.fileId,
         value: item.value,
       })),
       spaceId: null,

@@ -8,12 +8,19 @@ import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
+import { spacesTable } from "~~/server/db/schemas/spaces.js";
 import { usersTable } from "~~/server/db/schemas/users.js";
 
 import db from "~~/server/db/index.js";
 
 /**
  * Atomically delete a user and all data owned by that user
+ *
+ * @description
+ * Lock the verified user before deleting anything. Remove owned spaces first
+ * so their cascades release file references, then delete the user and let
+ * remaining ownership cascades remove files and settings. A failure rolls
+ * back the entire transaction.
  *
  * @param id - User id to delete
  * @param sessionVersion - Version verified with the submitted credentials
@@ -26,27 +33,31 @@ export default async function (
   success: true;
 }> {
   try {
-    const deleted = await withDbRetry(() =>
-      db
-        .delete(usersTable)
-        .where(
-          and(
-            eq(usersTable.id, id),
-            eq(usersTable.sessionVersion, sessionVersion),
-          ),
-        )
-        .returning({
-          id: usersTable.id,
-        })
-        .then((rows) => rows[0]),
-    );
+    await withDbRetry(() =>
+      db.transaction(async (tx) => {
+        const [user] = await tx
+          .select({
+            id: usersTable.id,
+          })
+          .from(usersTable)
+          .where(
+            and(
+              eq(usersTable.id, id),
+              eq(usersTable.sessionVersion, sessionVersion),
+            ),
+          )
+          .for("update");
+        if (!user) {
+          throw CustomError.create({
+            code: CustomError.codes.CONFLICT,
+            message: "User credentials changed during account deletion",
+          });
+        }
 
-    if (!deleted) {
-      throw CustomError.create({
-        code: CustomError.codes.CONFLICT,
-        message: "User credentials changed during account deletion",
-      });
-    }
+        await tx.delete(spacesTable).where(eq(spacesTable.userId, id));
+        await tx.delete(usersTable).where(eq(usersTable.id, id));
+      }),
+    );
 
     return {
       data: {

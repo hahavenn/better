@@ -76,6 +76,8 @@ After successful registration or log-in, the endpoint replaces the session with 
 
 Protected endpoints read the session through `ensureAuth(event)`. The guard compares the private cookie version with the current database value and returns the authenticated user ID only when they match. Session fetching performs the same validation through the `nuxt-auth-utils` fetch hook. A missing user or mismatched version clears the cookie and returns `401 Unauthorized` to protected endpoints. The session-fetch hook converts that invalid-session result into a one-response `ended` signal after clearing the cookie, allowing the client to leave authenticated UI immediately; the signal is not persisted in session data. Retryable and fatal database errors do not destroy an otherwise valid session.
 
+Both entry points use the same `RequestEvent` session-validation and invalidation chain. `ensureAuth` adapts the legacy endpoint event once through Nuxt's handler bridge; the session-fetch hook already receives the portable event. Clearing the sealed session and setting the short-lived `better-session-ended` cookie use that event's response, so both cookie changes reach the client. See [API architecture](../developerGuidelines/api/architecture.md#guards) for the boundary convention.
+
 Changing either username or password atomically increments `sessionVersion` and issues the initiating client a replacement cookie with the new version. Previously issued cookies keep the old version and are rejected on their next session fetch or protected request.
 
 ## Authentication endpoints
@@ -118,6 +120,8 @@ The success response types live in [`shared/apiResponses/users/auth/`](https://g
 `PATCH /api/users/me/password` accepts the current and new passwords. The new password follows the registration rules and must differ from the current password. A successful update hashes the new password, changes `updatedAt`, increments `sessionVersion`, refreshes the current session, and returns the public authenticated user.
 
 For these protected endpoints, `401` is reserved for a missing, expired, or invalidated session. An incorrect current password returns `403`, validation failures return `422`, and state conflicts such as an occupied username or unchanged credential return `409`.
+
+Account deletion rechecks the verified `sessionVersion` while locking the user row inside one repository transaction. It deletes owned spaces first, letting their ownership cascades release shared file references, then deletes the user and lets the remaining ownership cascades remove files and settings. A changed session version stops the operation before any deletion; a later failure rolls back all preceding cascades.
 
 ## Account settings frontend
 

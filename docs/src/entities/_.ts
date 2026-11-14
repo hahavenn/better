@@ -8,6 +8,10 @@ const docsEntities: DefaultTheme.SidebarItem[] = [
     text: "User",
   },
   {
+    link: "/files.md",
+    text: "Files and uploads",
+  },
+  {
     collapsed: true,
     items: [
       {
@@ -44,6 +48,10 @@ const docsEntities: DefaultTheme.SidebarItem[] = [
           {
             link: `/${SPACES_PREFIX}/notes/note.md`,
             text: "Note",
+          },
+          {
+            link: `/${SPACES_PREFIX}/notes/files.md`,
+            text: "Files and uploads",
           },
           {
             link: `/${SPACES_PREFIX}/notes/noteItem.md`,

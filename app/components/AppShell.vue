@@ -5,6 +5,7 @@
     <slot></slot>
   </main>
 
+  <ClientOnly><UploadsPanel v-if="loggedIn" /></ClientOnly>
   <UiToastHost />
 </template>
 
@@ -13,9 +14,10 @@
   setup
 >
 import { computed } from "vue";
-import { useColorMode, useHead } from "#imports";
+import { useColorMode, useHead, useUserSession } from "#imports";
 
 import AppHeader from "~/components/AppHeader.vue";
+import UploadsPanel from "~/components/shared/uploads/UploadsPanel.vue";
 import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
 
 const props = defineProps<{
@@ -23,6 +25,7 @@ const props = defineProps<{
 }>();
 
 const colorMode = useColorMode();
+const { loggedIn } = useUserSession();
 
 useHead({
   link: [

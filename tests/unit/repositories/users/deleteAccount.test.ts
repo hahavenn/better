@@ -11,57 +11,64 @@ import {
 
 import deleteAccount from "~~/server/repositories/users/__deleteAccount.js";
 
+beforeEach(() => vi.resetAllMocks());
+
 describe("users repository deleteAccount", () => {
-  const returningMock = vi.fn();
-  const whereMock = vi.fn(() => ({
-    returning: returningMock,
-  }));
-  beforeEach(() => {
-    vi.clearAllMocks();
-    returningMock.mockReturnValue(
-      Promise.resolve([
-        {
-          id: "user-id",
-        },
-      ]),
-    );
-    dbMock.delete.mockReturnValue({
-      where: whereMock,
-    });
-  });
+  it("rejects a changed session version before deleting any owned data", async () => {
+    const lock = vi.fn().mockResolvedValue([]);
+    const tx = {
+      select: vi.fn(() => ({
+        from: () => ({
+          where: () => ({
+            for: lock,
+          }),
+        }),
+      })),
+      delete: vi.fn(),
+    };
+    dbMock.transaction.mockImplementation(async (run) => await run(tx));
 
-  it("returns a conflict when the verified session version changed", async () => {
-    returningMock.mockReturnValue(Promise.resolve([]));
-
-    const result = await deleteAccount("user-id", 4);
-
-    expect(result).toEqual({
+    expect(await deleteAccount("user-id", 4)).toEqual({
       error: {
         code: CustomError.codes.CONFLICT,
         message: "User credentials changed during account deletion",
       },
     });
+    expect(lock).toHaveBeenCalledWith("update");
+    expect(tx.delete).not.toHaveBeenCalled();
+    expect(dbMock.delete).not.toHaveBeenCalled();
+    expect(loggerMock).not.toHaveBeenCalled();
   });
 
-  it("returns retry on 40001", async () => {
-    returningMock.mockRejectedValueOnce(__createPostgreSQLError("40001"));
-
-    const result = await deleteAccount("user-id", 4);
-
-    expect(result).toEqual({
+  it.each([
+    "40001",
+    "40P01",
+  ])("returns retry when the transaction fails with %s", async (code) => {
+    dbMock.transaction.mockRejectedValueOnce(__createPostgreSQLError(code));
+    expect(await deleteAccount("user-id", 4)).toEqual({
       error: {
         code: CustomError.codes.RETRY,
         message: "Try again later",
       },
     });
+    expect(loggerMock).not.toHaveBeenCalled();
+  });
+
+  it("preserves an explicit transaction error", async () => {
+    const error = CustomError.create({
+      code: CustomError.codes.CONFLICT,
+      message: "Conflict",
+    });
+    dbMock.transaction.mockRejectedValueOnce(error);
+    expect(await deleteAccount("user-id", 4)).toEqual({
+      error,
+    });
+    expect(loggerMock).not.toHaveBeenCalled();
   });
 
   it("logs and returns fatal for another PostgreSQL error", async () => {
-    returningMock.mockRejectedValueOnce(__createPostgreSQLError("23503"));
-
-    const result = await deleteAccount("user-id", 4);
-
-    expect(result).toEqual({
+    dbMock.transaction.mockRejectedValueOnce(__createPostgreSQLError("23503"));
+    expect(await deleteAccount("user-id", 4)).toEqual({
       error: {
         code: CustomError.codes.FATAL,
         message: "Fatal",
@@ -70,5 +77,14 @@ describe("users repository deleteAccount", () => {
     expect(loggerMock).toHaveBeenCalledWith("23503", {
       type: LOG_TYPES.DATABASE,
     });
+  });
+
+  it("preserves the original unexpected failure in the log", async () => {
+    const error = new Error("Transaction failed");
+    dbMock.transaction.mockRejectedValueOnce(error);
+    expect((await deleteAccount("user-id", 4)).error?.code).toBe(
+      CustomError.codes.FATAL,
+    );
+    expect(loggerMock).toHaveBeenCalledWith(error);
   });
 });

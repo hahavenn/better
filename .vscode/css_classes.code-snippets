@@ -6,5 +6,29 @@
     "description": "Visually hides content while keeping it accessible to screen readers",
     "prefix": "a11y_visible",
     "scope": "css,typescript,javascript,html,vue"
+  },
+  "loading_gradient-neutral": {
+    "body": [
+      "loading_gradient-neutral"
+    ],
+    "description": "Contrasting neutral gradient palette shared by suspended upload bars and note outlines; excluded from random gradients",
+    "prefix": "loading_gradient-neutral",
+    "scope": "css,typescript,javascript,html,vue"
+  },
+  "upload_waiting": {
+    "body": [
+      "loading_outline upload_waiting"
+    ],
+    "description": "Animated contrasting neutral gradient outline for uploads waiting for a connection or user action; excluded from random active gradients",
+    "prefix": "upload_waiting",
+    "scope": "css,typescript,javascript,html,vue"
+  },
+  "uploads_panel_height": {
+    "body": [
+      "--uploads-panel-height"
+    ],
+    "description": "Measured global upload-panel offset used to keep toast notifications above transfer controls",
+    "prefix": "uploads_panel_height",
+    "scope": "css,typescript,javascript,html,vue"
   }
 }

@@ -1,19 +1,21 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
 import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
 import type { Transaction } from "~~/server/types/transaction.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import { noteItemsTable } from "~~/server/db/schemas/noteItems.js";
-
 import db from "~~/server/db/index.js";
 
-/** Move a strict selection of note items atomically. */
+import __runMoveManyTransaction from "./__runMoveManyTransaction.js";
+
+/**
+ * Move a strict selection of note items atomically.
+ */
 export default async function (
   sourceNoteId: DbNoteItem["noteId"],
   noteItemIds: readonly DbNoteItem["id"][],
@@ -21,72 +23,20 @@ export default async function (
   resetComplete: boolean,
   updatedAt: DbNoteItem["updatedAt"],
   runCascadeUpdateTransaction: (tx: Transaction) => Promise<void>,
-): RepositoryResult<DbNoteItem[]> {
+): RepositoryResult<NoteItemBase[]> {
   try {
     const moved = await withDbRetry(() =>
       db.transaction(async (tx) => {
-        const selected = await tx
-          .select()
-          .from(noteItemsTable)
-          .where(
-            and(
-              eq(noteItemsTable.noteId, sourceNoteId),
-              inArray(noteItemsTable.id, noteItemIds),
-            ),
-          )
-          .orderBy(asc(noteItemsTable.createdAt), asc(noteItemsTable.id))
-          .for("update");
-
-        if (selected.length !== noteItemIds.length) {
-          throw CustomError.create({
-            code: CustomError.codes.NOT_FOUND,
-            message: "Note item not found",
-          });
-        }
-
-        const updated = await tx
-          .update(noteItemsTable)
-          .set({
-            ...(resetComplete
-              ? {
-                  complete: false,
-                }
-              : {}),
-            noteId: targetNoteId,
-            updatedAt,
-          })
-          .where(
-            and(
-              eq(noteItemsTable.noteId, sourceNoteId),
-              inArray(noteItemsTable.id, noteItemIds),
-            ),
-          )
-          .returning();
-
-        if (updated.length !== selected.length) {
-          throw CustomError.create({
-            code: CustomError.codes.NOT_FOUND,
-            message: "Note item not found",
-          });
-        }
-
-        await runCascadeUpdateTransaction(tx);
-        const updatedById = new Map(
-          updated.map((item) => [
-            item.id,
-            item,
-          ]),
+        const items = await __runMoveManyTransaction(
+          tx,
+          sourceNoteId,
+          noteItemIds,
+          targetNoteId,
+          resetComplete,
+          updatedAt,
         );
-        return selected.map((item) => {
-          const movedItem = updatedById.get(item.id);
-          if (!movedItem) {
-            throw CustomError.create({
-              code: CustomError.codes.FATAL,
-              message: "Fatal",
-            });
-          }
-          return movedItem;
-        });
+        await runCascadeUpdateTransaction(tx);
+        return items;
       }),
     );
 

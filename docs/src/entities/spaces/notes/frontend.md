@@ -21,7 +21,7 @@ Every component owns its strings through an adjacent locale JSON file.
 
 ## Interactive tutorial
 
-The Notes tutorial targets the real add-note control, note form, note menu, add-item action, item form, item row and item menu. Conditional targets after the first step are optional so the sequence remains valid when a user closes a form or existing content is absent. The common coordinator appends the space-menu step and the switcher step when more than one space exists.
+The Notes tutorial targets the real add-note control, note form, note menu, add-item action, item form, Attach files button, item row and item menu. Immediately after the item-form step, an informational attachment step explains supported file types, drag-and-drop, clipboard paste and automatic upload. Its Next action advances without opening the file picker or requiring a file. The upload panel has no tutorial step. Conditional targets after the first step are optional so the sequence remains valid when a user closes a form or existing content is absent. The common coordinator appends the space-menu step and the switcher step when more than one space exists.
 
 Creating a note is asynchronous: the content root emits `NOTE_CREATED` through the local space tutorial channel only after creation succeeds, the authoritative full-space refresh succeeds and the new DOM is rendered. The renderless provider translates that event into advancement from the note-form step. Normal Notes behavior remains authoritative; the tutorial neither creates demonstration data nor bypasses requests.
 
@@ -125,3 +125,9 @@ Mutations affecting the Notes region use the nearest `UiContainer` loading API. 
 The notes list has an accessible heading, progress exposes labelled text, note and item selection and completable items use checkbox semantics, icon-only controls have labels, and reorder is available by keyboard as well as pointer drag-and-drop.
 
 See [Note](./note.md), [Note item](./noteItem.md), and the [frontend accessibility guide](../../../developerGuidelines/frontend/accessibility.md).
+
+## File items and application-owned transfers
+
+`Note.vue` owns file picking, note-card drops and clipboard-file attachment. `NoteItemFile.vue` owns original viewing/playback and asks the session-owned preview store for a canvas result when visible. `NoteItem.vue` retains caption editing and all existing item actions, including a download link for file variants.
+
+`app/stores/uploads/index.ts` owns the generic transfer queue independently of the routed Notes content. The Notes browser consumer owns attachment endpoints, destination context, completion refresh and navigation; the common queue and shared `UploadsPanel.vue` use only its registered capabilities. The panel is mounted once in the application shell. File publication refreshes the destination only while that space is active; a late response cannot replace another displayed full space. The Notes upload-focus store and both generic upload/preview stores participate in the central session reset. See [Files in Notes](./files.md) for integration, states, scheduling, recovery and deployment requirements.

@@ -11,7 +11,6 @@
     "copy_to_space_heading": "Copy to space",
     "move_to_space_heading": "Move to space",
     "untitled_space": "Untitled",
-
     "actions": {
       "add_item": "Add note item",
       "add_item_short": "Add item",
@@ -32,7 +31,6 @@
       "select_all_items": "Select all items",
       "clear_item_selection": "Clear selection"
     },
-
     "selection": {
       "copy_to": "Copy selected to…",
       "move_to": "Move selected to…",
@@ -47,9 +45,9 @@
       "no_target_notes": "No notes available",
       "untitled_note": "Untitled"
     },
-
     "delete_confirm_title": "Delete note",
-    "delete_confirm_description": "Are you sure you want to delete the note \"{name}\"? This action cannot be undone"
+    "delete_confirm_description": "Are you sure you want to delete the note \"{name}\"? This action cannot be undone Any unfinished uploads for this note will be cancelled.",
+    "attach_files": "Attach files"
   },
   "ru": {
     "new_item_label": "Введите новый пункт",
@@ -63,7 +61,6 @@
     "copy_to_space_heading": "Копировать в пространство",
     "move_to_space_heading": "Переместить в пространство",
     "untitled_space": "Без названия",
-
     "actions": {
       "add_item": "Добавить пункт",
       "add_item_short": "Добавить пункт",
@@ -84,7 +81,6 @@
       "select_all_items": "Выбрать все пункты",
       "clear_item_selection": "Очистить выбор"
     },
-
     "selection": {
       "copy_to": "Копировать выбранные в…",
       "move_to": "Переместить выбранные в…",
@@ -99,8 +95,8 @@
       "no_target_notes": "Нет доступных заметок",
       "untitled_note": "Без названия"
     },
-
     "delete_confirm_title": "Удалить заметку",
-    "delete_confirm_description": "Вы уверены, что хотите удалить заметку «{name}»? Это действие нельзя отменить"
+    "delete_confirm_description": "Вы уверены, что хотите удалить заметку «{name}»? Это действие нельзя отменить. Незавершённые загрузки этой заметки будут отменены.",
+    "attach_files": "Прикрепить файлы"
   }
 }

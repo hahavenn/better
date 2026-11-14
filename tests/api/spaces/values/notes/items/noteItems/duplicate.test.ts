@@ -225,7 +225,10 @@ describe(
         const duplicateFromDb = await NoteItemsHelper.getByIdFromDb(
           response.body?.id,
         );
-        expect(duplicateFromDb).toStrictEqual(response.body);
+        expect({
+          ...duplicateFromDb,
+          file: null,
+        }).toStrictEqual(response.body);
 
         // The original stays untouched
         const originalFromDb = await NoteItemsHelper.getByIdFromDb(noteItemId);

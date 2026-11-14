@@ -45,6 +45,8 @@ export default function (original: SpaceFull): NotesPerTypeDataToCreate {
         noteId: null,
         type: item.type,
         updatedAt: null,
+        file: item.file,
+        fileId: item.fileId,
         value: item.value,
       })),
       spaceId: null,

@@ -6,7 +6,7 @@ Frontend requests return explicit result objects instead of throwing for HTTP fa
 
 ## `safeFetch`
 
-All frontend API requests use [`safeFetch`](https://github.com/hahavenn/better/blob/main/app/utils/fetch/safeFetch.ts), not `$fetch` directly. It returns:
+Ordinary frontend API requests use [`safeFetch`](https://github.com/hahavenn/better/blob/main/app/utils/fetch/safeFetch.ts), not `$fetch` directly. It returns:
 
 ```ts
 { ok: true, data }
@@ -38,3 +38,7 @@ Do not combine a region operation with unrelated local loading state. A local su
 Stores normally use `useSafeFetch` so request errors receive a consistent localized toast. Components may override the reaction when context changes its severity: an initial load can be an error, while a refresh after an already successful mutation can be a warning or silent.
 
 Success notifications and recovery behavior remain feature decisions. A failed optimistic-looking control must restore the stored value or refetch authoritative data so the UI does not claim an update succeeded.
+
+## File transport exception
+
+Resumable Notes file bodies use the dedicated `tus-js-client` transport in the upload store. Its progress, pause/resume and offset protocol require owning the transport; do not wrap PATCH bodies with `safeFetch` or retry them independently of tus. JSON reservation, identity, finalization and cancellation requests still use `useSafeFetch`. The tus response bridge sends `401` through the existing centralized session lifecycle and clears/aborts session-owned work on reset. Native media elements and browser download links use protected original URLs. See [Files in Notes](../../entities/spaces/notes/files.md).

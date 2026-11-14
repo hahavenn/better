@@ -46,6 +46,8 @@ const __createBaseNote = (
         id: null,
         noteId: null,
         tempId: "temp-item",
+        file: null,
+        fileId: null,
         type: "text",
         updatedAt: null,
         value: "value",

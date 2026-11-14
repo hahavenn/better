@@ -1,6 +1,6 @@
 import type { DbSpace } from "~~/server/types/spaces/index.js";
-import type { DbNoteWithItems } from "~~/server/types/spaces/values/notes/index.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -25,11 +25,11 @@ import duplicateMany from "./__duplicateMany.js";
  * @return created duplicate (with its items) or repository error
  */
 export default async function (
-  noteId: DbNoteWithItems["id"],
+  noteId: NoteBaseWithItems["id"],
   spaceId: DbSpace["id"],
 ): Promise<
   | {
-      data: DbNoteWithItems;
+      data: NoteBaseWithItems;
       error?: never;
     }
   | {

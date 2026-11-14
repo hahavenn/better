@@ -10,7 +10,6 @@
     "no_target_notes": "No notes available",
     "copy_success": "Note item copied",
     "move_success": "Note item moved",
-
     "actions": {
       "menu": "Note item actions",
       "edit_item": "Edit",
@@ -21,9 +20,10 @@
       "delete_item": "Delete note item",
       "select_item": "Select note item {value}"
     },
-
     "delete_confirm_title": "Delete note item",
-    "delete_confirm_description": "Are you sure you want to delete the note item \"{value}\"? This action cannot be undone"
+    "delete_confirm_description": "Are you sure you want to delete the note item \"{value}\"? This action cannot be undone",
+    "download": "Download",
+    "replace_file": "Replace file"
   },
   "ru": {
     "item_entity": "пункт",
@@ -36,7 +36,6 @@
     "no_target_notes": "Нет доступных заметок",
     "copy_success": "Пункт скопирован",
     "move_success": "Пункт перемещён",
-
     "actions": {
       "menu": "Действия с пунктом",
       "edit_item": "Изменить",
@@ -47,8 +46,9 @@
       "delete_item": "Удалить пункт",
       "select_item": "Выбрать пункт {value}"
     },
-
     "delete_confirm_title": "Удалить пункт",
-    "delete_confirm_description": "Вы уверены, что хотите удалить пункт «{value}»? Это действие нельзя отменить"
+    "delete_confirm_description": "Вы уверены, что хотите удалить пункт «{value}»? Это действие нельзя отменить",
+    "download": "Скачать",
+    "replace_file": "Заменить файл"
   }
 }

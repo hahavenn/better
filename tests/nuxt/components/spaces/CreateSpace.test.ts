@@ -25,6 +25,8 @@ const PRESET = {
           createdAt: null,
           id: null,
           noteId: null,
+          file: null,
+          fileId: null,
           type: "text" as const,
           updatedAt: null,
           value: "Copied value",

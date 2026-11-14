@@ -58,7 +58,7 @@ function dismiss(id: Toast["id"]) {
 <style scoped>
 .ui_toast_host {
   position: fixed;
-  bottom: var(--s-6);
+  bottom: calc(var(--s-6) + var(--uploads-panel-height, 0px));
   left: 50%;
   z-index: var(--z-toast);
 

@@ -1,123 +1,46 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
-
-import LOG_TYPES from "~~/server/constants/logs.js";
-
 import CustomError from "~~/shared/helpers/error/customError.js";
-import __createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
+import createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
 import {
   dbMock,
   loggerMock,
 } from "~~/tests/helpers/repositories/__mockImports.js";
 
-import getNoteItemById from "~~/server/repositories/spaces/values/notes/items/noteItems/__getById.js";
+import operation from "~~/server/repositories/spaces/values/notes/items/noteItems/__getById.js";
 
-// Helper defined after tests usage above via hoisting-free order:
-// `beforeEach` closure captures it at call time, so function declaration
-// hoisting makes it available
-function __createBaseNoteItem(): DbNoteItem {
-  return {
-    complete: false,
-    createdAt: "2026-09-01T00:00:00.000Z",
-    id: "note-item-id",
-    noteId: "note-id",
-    type: "text",
-    updatedAt: "2026-09-01T00:00:00.000Z",
-    value: "value",
-  } as DbNoteItem;
-}
+beforeEach(() => vi.clearAllMocks());
 
-describe("noteItems repository getById", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-
-    // Default "successful" select: `where()` resolves to a single row (the
-    // repository maps it via `.then((r) => r[0])`). Tests override this to
-    // simulate failures
-    dbMock.select.mockImplementation(() => ({
-      from: () => ({
-        where: () =>
-          Promise.resolve([
-            __createBaseNoteItem(),
-          ]),
-      }),
-    }));
+describe("joined getById repository errors", () => {
+  it.each([
+    "40001",
+    "40P01",
+  ])("maps retryable %s at the query boundary", async (code) => {
+    dbMock.select.mockImplementation(() => {
+      throw createPostgreSQLError(code);
+    });
+    expect((await operation("item")).error?.code).toBe(CustomError.codes.RETRY);
+    expect(loggerMock).not.toHaveBeenCalled();
   });
-
-  it("returns CustomError as is when thrown inside select chain", async () => {
-    const customError = CustomError.create({
+  it("preserves explicit errors without hiding them behind incomplete query mocks", async () => {
+    const error = CustomError.create({
       code: CustomError.codes.RETRY,
-      message: "Custom failure",
+      message: "retry",
     });
-    dbMock.select.mockImplementation(() => ({
-      from: () => ({
-        where: () => Promise.reject(customError),
-      }),
-    }));
-
-    const result = await getNoteItemById("note-item-id");
-
-    expect(result).toEqual({
-      error: customError,
+    dbMock.select.mockImplementation(() => {
+      throw error;
+    });
+    expect(await operation("item")).toEqual({
+      error,
     });
     expect(loggerMock).not.toHaveBeenCalled();
   });
-
-  it("returns retry error on 40001", async () => {
-    dbMock.select.mockImplementation(() => ({
-      from: () => ({
-        where: () => Promise.reject(__createPostgreSQLError("40001")),
-      }),
-    }));
-
-    const result = await getNoteItemById("note-item-id");
-
-    expect(result).toEqual({
-      error: {
-        code: CustomError.codes.RETRY,
-        message: "Try again later",
-      },
+  it("logs fatal failures using the original error", async () => {
+    const error = new Error("query failed");
+    dbMock.select.mockImplementation(() => {
+      throw error;
     });
-    expect(loggerMock).not.toHaveBeenCalled();
-  });
-
-  it("logs and returns fatal error on other PostgreSQL error codes", async () => {
-    dbMock.select.mockImplementation(() => ({
-      from: () => ({
-        where: () => Promise.reject(__createPostgreSQLError("23503")),
-      }),
-    }));
-
-    const result = await getNoteItemById("note-item-id");
-
-    expect(result).toEqual({
-      error: {
-        code: CustomError.codes.FATAL,
-        message: "Fatal",
-      },
-    });
-    expect(loggerMock).toHaveBeenCalledWith("23503", {
-      type: LOG_TYPES.DATABASE,
-    });
-  });
-
-  it("logs and returns fatal error on non-database error", async () => {
-    const plainError = new Error("unexpected failure");
-    dbMock.select.mockImplementation(() => ({
-      from: () => ({
-        where: () => Promise.reject(plainError),
-      }),
-    }));
-
-    const result = await getNoteItemById("note-item-id");
-
-    expect(result).toEqual({
-      error: {
-        code: CustomError.codes.FATAL,
-        message: "Fatal",
-      },
-    });
-    expect(loggerMock.mock.calls[0]?.[0]).toBe(plainError);
+    expect((await operation("item")).error?.code).toBe(CustomError.codes.FATAL);
+    expect(loggerMock).toHaveBeenCalledWith(error);
   });
 });

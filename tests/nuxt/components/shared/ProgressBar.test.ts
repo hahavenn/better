@@ -251,4 +251,50 @@ describe("ProgressBar", () => {
 
     expect(wrapper.find(".confetti").exists()).toBe(false);
   });
+  it("renders large byte counts continuously and exposes an explicit accessible label", async () => {
+    const wrapper = await mountSuspended(ProgressBar, {
+      props: {
+        completed: 250_000_000,
+        total: 1_000_000_000,
+        segmented: false,
+        gradient: "neutral",
+        animated: true,
+        aria: {
+          label: "original.bin",
+        },
+      },
+    });
+    expect(wrapper.findAll(".separator")).toHaveLength(0);
+    expect(wrapper.get('[role="progressbar"]').attributes()).toMatchObject({
+      "aria-label": "original.bin",
+      "aria-valuenow": "25.00",
+    });
+    expect(wrapper.get(".progress").classes()).toContain("animated");
+    expect(wrapper.get('[role="progressbar"]').classes()).toContain(
+      "loading_gradient-neutral",
+    );
+    await wrapper.setProps({
+      animated: false,
+    });
+    expect(wrapper.get(".progress").classes()).not.toContain("animated");
+    wrapper.unmount();
+  });
+
+  it("respects reduced motion for gradient animation", async () => {
+    reducedMotion.value = true;
+    const wrapper = await mountSuspended(ProgressBar, {
+      props: {
+        completed: 1,
+        total: 2,
+        segmented: false,
+        gradient: 1,
+        animated: true,
+      },
+    });
+    expect(wrapper.get(".progress").classes()).not.toContain("animated");
+    expect(
+      wrapper.get('[role="progressbar"]').attributes("aria-valuenow"),
+    ).toBe("50.00");
+    wrapper.unmount();
+  });
 });

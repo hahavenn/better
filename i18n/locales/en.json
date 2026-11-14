@@ -8,15 +8,12 @@
     "continue": "Continue",
     "save": "Save"
   },
-
   "common": {
     "loading": "Loading"
   },
-
   "documentation": {
     "_": "Documentation"
   },
-
   "auth": {
     "errors": {
       "invalid_credentials": "Incorrect username or password",
@@ -43,14 +40,11 @@
       }
     }
   },
-
   "better": {
     "_": "Better"
   },
-
   "errors": {
     "unknown": "Unknown error. Please contact developers for help",
-
     "network": "No network connection. Check your internet connection and try again",
     "bad_request": "Invalid request. Check the entered data and try again",
     "unauthorized": "You are not authorized. Please log in again",
@@ -60,11 +54,9 @@
     "validation": "The data is invalid. Check the entered values",
     "server": "Server error. Please try again later",
     "unavailable": "The service is temporarily unavailable. Please try again later",
-
     "load_failed": "Failed to load data. Refresh the page or try again later",
     "refresh_failed": "Changes saved, but the data could not be refreshed. Refresh the page"
   },
-
   "toasts": {
     "success": "Success",
     "info": "Info",
@@ -72,7 +64,6 @@
     "error": "Error",
     "close": "Close notification"
   },
-
   "settings": {
     "_": "Settings",
     "sections": {
@@ -94,7 +85,6 @@
       }
     }
   },
-
   "user": {
     "errors": {
       "incorrect_current_password": "The current password is incorrect"
@@ -107,7 +97,6 @@
     },
     "username": "Username"
   },
-
   "spaces": {
     "delete_requires_password": "Deletion protection (password required to delete)",
     "notes": {
@@ -117,5 +106,26 @@
     },
     "pin_to_list": "Pin to list",
     "untitled": "Untitled"
+  },
+  "uploads": {
+    "statuses": {
+      "reserving": "Adding to queue",
+      "queued": "Queued",
+      "preparing": "Checking file",
+      "uploading": "Uploading",
+      "paused": "Paused",
+      "waiting": "Waiting for connection",
+      "finalizing": "Verifying and saving",
+      "complete": "Complete",
+      "error": "Upload failed",
+      "reselect": "Select the original file to continue",
+      "expired": "Upload expired — attach the file again"
+    },
+    "errors": {
+      "failed": "Could not complete the operation. You can retry.",
+      "mismatch": "This file differs from the original. Select the original file.",
+      "expired": "Upload is no longer available.",
+      "unavailable": "File checking requires HTTPS or localhost and a browser with Web Crypto."
+    }
   }
 }

@@ -67,6 +67,8 @@ const __createBaseOriginal = (overrides: Partial<SpaceFull> = {}): SpaceFull =>
             createdAt: "2026-01-01T00:00:00.000Z",
             id: "note-2-item-id",
             noteId: "note-2-id",
+            file: null,
+            fileId: null,
             type: "text",
             updatedAt: "2026-01-01T00:00:00.000Z",
             value: "note 2 item",

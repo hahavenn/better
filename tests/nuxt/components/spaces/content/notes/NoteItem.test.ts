@@ -2,14 +2,22 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { FILE_ENDPOINTS } from "~~/shared/constants/files.js";
 import { SPACES_ENDPOINTS } from "~~/shared/constants/spaces/endpoints.js";
 
+import createTarget from "~/utils/spaces/values/notes/uploads/createTarget.js";
+import createFile from "~~/tests/helpers/files/__createBaseData.js";
+import createTask from "~~/tests/helpers/uploads/__createTask.js";
+
 import useSpacesStore from "~/stores/spaces/index.js";
+import useUploadsStore from "~/stores/uploads/index.js";
 
 import { notesRefreshKey } from "~/components/spaces/content/notes/provideInject.js";
 import { ActiveSpaceDeleteActionRegistrationKey } from "~/components/spaces/provideInject.js";
 
 import NoteItem from "~/components/spaces/content/notes/NoteItem.vue";
+import NoteItemFile from "~/components/spaces/content/notes/NoteItemFile.vue";
+import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
@@ -77,6 +85,8 @@ const NOTE_ITEM = {
   createdAt: "2026-01-01T00:00:00.000Z",
   id: "item-id",
   noteId: "note-id",
+  file: null,
+  fileId: null,
   type: "text" as const,
   updatedAt: "2026-01-01T00:00:00.000Z",
   value: "First item",
@@ -86,7 +96,10 @@ let registeredDeleteAction: (() => boolean) | undefined;
 
 describe("NoteItem", () => {
   beforeEach(() => {
+    vi.restoreAllMocks();
     vi.clearAllMocks();
+    useUploadsStore().reset();
+    mocks.activeSpace.value.id = "space-id";
     registeredDeleteAction = undefined;
     mocks.fullSpace.value.settings.deleteNoteItemsWithoutConfirm = false;
     mocks.update.mockResolvedValue({
@@ -164,6 +177,186 @@ describe("NoteItem", () => {
       },
     );
     expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it("chooses one replacement without changing the attachment and recreates its viewer after publication", async () => {
+    const original = createFile();
+    const itemId = createFile().id;
+    const noteId = createFile().id;
+    const spaceId = createFile().id;
+    mocks.activeSpace.value.id = spaceId;
+    const { wrapper } = await mountItem();
+    const uploads = useUploadsStore();
+    const enqueue = vi.spyOn(uploads, "enqueue").mockResolvedValue();
+    await wrapper
+      .get('[data-action-log="noteItem.menu.toggle"]')
+      .trigger("click");
+    expect(
+      wrapper.find('[data-action-log="noteItem.replace.open"]').exists(),
+    ).toBe(false);
+    await wrapper.setProps({
+      noteId,
+      noteItem: {
+        ...NOTE_ITEM,
+        id: itemId,
+        noteId,
+        type: "file",
+        file: original,
+        fileId: original.id,
+      },
+    });
+    const viewer = wrapper.findComponent(NoteItemFile).vm;
+    const picker = wrapper.get('input[type="file"]');
+    const click = vi
+      .spyOn(picker.element as HTMLInputElement, "click")
+      .mockImplementation(() => undefined);
+    await wrapper
+      .get('[data-action-log="noteItem.replace.open"]')
+      .trigger("click");
+    expect(click).toHaveBeenCalledOnce();
+    expect(picker.attributes("multiple")).toBeUndefined();
+    await picker.trigger("cancel");
+    expect(enqueue).not.toHaveBeenCalled();
+    await wrapper
+      .get('[data-action-log="noteItem.menu.toggle"]')
+      .trigger("click");
+    await wrapper
+      .get('[data-action-log="noteItem.replace.open"]')
+      .trigger("click");
+    const file = new File(
+      [
+        "replacement",
+      ],
+      "new.pdf",
+      {
+        type: "application/pdf",
+      },
+    );
+    Object.defineProperty(picker.element, "files", {
+      configurable: true,
+      value: [
+        file,
+      ],
+    });
+    await picker.trigger("change");
+    expect(enqueue).toHaveBeenCalledExactlyOnceWith(
+      [
+        file,
+      ],
+      createTarget({
+        noteId,
+        spaceId,
+        replacement: {
+          itemId,
+          fileId: original.id,
+        },
+      }),
+    );
+    expect(wrapper.props("noteItem").fileId).toBe(original.id);
+    expect(wrapper.props("noteItem").value).toBe(NOTE_ITEM.value);
+    const published = createFile({
+      name: "new.pdf",
+      mime: "application/pdf",
+    });
+    await wrapper.setProps({
+      noteItem: {
+        ...wrapper.props("noteItem"),
+        file: published,
+        fileId: published.id,
+        type: "pdf",
+      },
+    });
+    expect(wrapper.findComponent(NoteItemFile).vm).not.toBe(viewer);
+    wrapper.unmount();
+  });
+
+  it("blocks another replacement while its task is paused and enables it after cancellation", async () => {
+    const file = createFile();
+    const itemId = createFile().id;
+    const noteId = createFile().id;
+    const spaceId = createFile().id;
+    mocks.activeSpace.value.id = spaceId;
+    const { wrapper } = await mountItem();
+    await wrapper.setProps({
+      noteId,
+      noteItem: {
+        ...NOTE_ITEM,
+        id: itemId,
+        noteId,
+        type: "file",
+        file,
+        fileId: file.id,
+      },
+    });
+    const uploads = useUploadsStore();
+    uploads.tasks = [
+      createTask({
+        status: "paused",
+        target: createTarget({
+          noteId,
+          spaceId,
+          replacement: {
+            itemId,
+            fileId: file.id,
+          },
+        }),
+      }),
+    ];
+    await wrapper
+      .get('[data-action-log="noteItem.menu.toggle"]')
+      .trigger("click");
+    expect(
+      wrapper
+        .get('[data-action-log="noteItem.replace.open"]')
+        .attributes("disabled"),
+    ).toBeDefined();
+    uploads.tasks = [];
+    await flushPromises();
+    expect(
+      wrapper
+        .get('[data-action-log="noteItem.replace.open"]')
+        .attributes("disabled"),
+    ).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it("offers a native original download in the file menu and edits its caption", async () => {
+    const { wrapper } = await mountItem();
+    const file = createFile();
+    await wrapper.setProps({
+      noteItem: {
+        ...NOTE_ITEM,
+        file,
+        fileId: file.id,
+        type: "file",
+        value: "Caption",
+      },
+    });
+    await wrapper
+      .get('[data-action-log="noteItem.menu.toggle"]')
+      .trigger("click");
+    const download = wrapper.findComponent(UiLinkButton);
+    expect(download.element.tagName).toBe("A");
+    expect(download.attributes("href")).toBe(
+      FILE_ENDPOINTS.CONTENT(file.id, true),
+    );
+    expect(download.attributes("download")).toBeDefined();
+    expect(download.props("size")).toBe("--s-13");
+    await wrapper.get('[data-action-log="noteItem.edit"]').trigger("click");
+    await flushPromises();
+    expect(wrapper.findComponent(UiEditableField).exists()).toBe(true);
+    wrapper.findComponent(UiEditableField).vm.$emit("save", "");
+    await flushPromises();
+    expect(mocks.update).toHaveBeenCalledWith(
+      "space-id",
+      "note-id",
+      "item-id",
+      {
+        value: "",
+      },
+    );
+    expect(mocks.remove).not.toHaveBeenCalled();
+    wrapper.unmount();
   });
 
   it("replaces item editing with a full-row selection control", async () => {

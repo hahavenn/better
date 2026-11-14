@@ -1,6 +1,7 @@
 const CUSTOM_ERROR_CODES = {
   CONFLICT: "conflict",
   DUPLICATE: "duplicate",
+  EXPIRED: "expired",
   FATAL: "fatal",
   INVALID: "invalid",
   NOT_FOUND: "notFound",

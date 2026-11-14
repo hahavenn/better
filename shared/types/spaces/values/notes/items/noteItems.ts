@@ -14,7 +14,7 @@ export type NoteItemDataToCopy = z.output<typeof NoteItemToCopySchema>;
 
 export type NoteItemDataToCopyMany = z.output<typeof NoteItemsToCopyManySchema>;
 
-export type NoteItemDataToCreate = z.output<typeof NoteItemToCreateSchema>;
+export type NoteItemDataToCreate = z.input<typeof NoteItemToCreateSchema>;
 
 export type NoteItemDataToMove = z.output<typeof NoteItemToMoveSchema>;
 

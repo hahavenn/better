@@ -6,12 +6,17 @@ import __createBaseData from "./__createBaseData.js";
  *
  * @param Cookie - Authentication cookies
  * @param userId - Space owner id
+ * @param overrides - Explicit Notes fixture data
  * @return Created space id
  */
-export default async function (Cookie: string, userId: string) {
+export default async function (
+  Cookie: string,
+  userId: string,
+  overrides?: Parameters<typeof __createBaseData>[1],
+) {
   const { data } = await __create(
     [
-      __createBaseData(userId),
+      __createBaseData(userId, overrides),
     ],
     Cookie,
   );

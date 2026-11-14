@@ -2,6 +2,7 @@ import type { DbSpace } from "~~/server/types/spaces/index.js";
 import type { DbNote } from "~~/server/types/spaces/values/notes/index.js";
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -18,6 +19,7 @@ import __prepareToCreate from "./__prepareToCreate.js";
  * @param noteItemId - Source value id
  * @param targetNoteId - Destination note id
  * @param targetSpaceId - Destination space id
+ *
  * @return Created copy or repository error
  */
 export default async function (
@@ -26,7 +28,7 @@ export default async function (
   targetSpaceId: DbSpace["id"],
 ): Promise<
   | {
-      data: DbNoteItem;
+      data: NoteItemBase;
       error?: never;
     }
   | {
@@ -69,6 +71,8 @@ export default async function (
       noteId: targetNoteId,
       type: source.type,
       updatedAt: null,
+      file: source.file,
+      fileId: source.fileId,
       value: source.value,
     },
   ]);
@@ -106,7 +110,16 @@ export default async function (
     };
   }
 
+  const [created] = createResult.data;
+  if (!created) {
+    return {
+      error: CustomError.create({
+        code: CustomError.codes.FATAL,
+        message: "Created item not found",
+      }),
+    };
+  }
   return {
-    data: copy,
+    data: created,
   };
 }

@@ -5,6 +5,13 @@ const { ensureValidUserSessionMock, getUserSessionMock } = vi.hoisted(() => ({
   getUserSessionMock: vi.fn(),
 }));
 
+vi.mock("nuxt/server", () => ({
+  defineEventHandler: (handler: (event: object) => object) => (event: object) =>
+    handler({
+      legacy: event,
+    }),
+}));
+
 vi.mock("#imports", () => ({
   getUserSession: getUserSessionMock,
 }));
@@ -36,8 +43,15 @@ describe("ensureAuth", () => {
     const result = await ensureAuth(event);
 
     expect(result).toBe("user-id");
-    expect(getUserSessionMock).toHaveBeenCalledWith(event);
-    expect(ensureValidUserSessionMock).toHaveBeenCalledWith(event, session);
+    expect(getUserSessionMock).toHaveBeenCalledWith({
+      legacy: event,
+    });
+    expect(ensureValidUserSessionMock).toHaveBeenCalledWith(
+      {
+        legacy: event,
+      },
+      session,
+    );
   });
 
   it("passes through a validation error", async () => {

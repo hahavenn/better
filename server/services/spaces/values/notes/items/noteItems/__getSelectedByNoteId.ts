@@ -1,17 +1,20 @@
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import NoteItemsRepository from "~~/server/repositories/spaces/values/notes/items/noteItems/index.js";
 
-/** Read a strict selected subset in note display order. */
+/**
+ * Read a strict selected subset in note display order.
+ */
 export default async function (
   noteId: DbNoteItem["noteId"],
   noteItemIds: readonly DbNoteItem["id"][],
 ): Promise<
   | {
-      data: DbNoteItem[];
+      data: NoteItemBase[];
       error?: never;
     }
   | {

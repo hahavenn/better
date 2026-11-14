@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+
+import createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
+
+import operation from "~~/server/repositories/spaces/values/notes/items/files/__getReferencedFiles.js";
+
+describe("getReferencedFiles transaction failures", () => {
+  it.each([
+    "40001",
+    "40P01",
+    "23503",
+  ])(
+    "propagates PostgreSQL %s to roll back the owning transaction",
+    async (code) => {
+      const error = createPostgreSQLError(code);
+      const tx = {
+        selectDistinct: () => {
+          throw error;
+        },
+      };
+      await expect(
+        operation(tx as never, [
+          "file",
+        ]),
+      ).rejects.toBe(error);
+    },
+  );
+});

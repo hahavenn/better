@@ -2,6 +2,7 @@ import type { DbSpace } from "~~/server/types/spaces/index.js";
 import type { DbNote } from "~~/server/types/spaces/values/notes/index.js";
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -12,7 +13,9 @@ import NoteItemsRepository from "~~/server/repositories/spaces/values/notes/item
 import __getSelectedByNoteId from "./__getSelectedByNoteId.js";
 import __prepareToCreate from "./__prepareToCreate.js";
 
-/** Copy selected note items to another note atomically. */
+/**
+ * Copy selected note items to another note atomically.
+ */
 export default async function (
   sourceNoteId: DbNote["id"],
   noteItemIds: readonly DbNoteItem["id"][],
@@ -20,7 +23,7 @@ export default async function (
   targetSpaceId: DbSpace["id"],
 ): Promise<
   | {
-      data: DbNoteItem[];
+      data: NoteItemBase[];
       error?: never;
     }
   | {
@@ -61,6 +64,8 @@ export default async function (
       noteId: targetNoteId,
       type: source.type,
       updatedAt: null,
+      file: source.file,
+      fileId: source.fileId,
       value: source.value,
     })),
   );
@@ -95,6 +100,6 @@ export default async function (
   }
 
   return {
-    data: copies,
+    data: createResult.data,
   };
 }

@@ -94,3 +94,5 @@ Toasts fade in and out with a slight downward shift, using the
 `--transition__toast` token; the move transition animates the remaining toasts
 as the queue shifts. All animations are disabled under
 `prefers-reduced-motion: reduce`.
+
+When the application upload panel is visible, `--uploads-panel-height` offsets the toast host upward by the panel's full height, including padding and borders, plus a spacing-token gap so notifications do not cover collapsed or expanded transfer controls. The offset follows panel resizing and returns to zero when the panel is absent. The token defaults to zero outside that panel lifecycle.

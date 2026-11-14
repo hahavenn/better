@@ -16,7 +16,7 @@ const { createErrorMock, invalidateMock, usersServiceMock } = vi.hoisted(
   }),
 );
 
-vi.mock("#imports", () => ({
+vi.mock("nuxt/server", () => ({
   createError: createErrorMock,
 }));
 vi.mock("~~/server/services/users/index.js", () => ({
@@ -49,6 +49,7 @@ describe("ensureValidUserSession", () => {
 
     await expect(
       ensureValidUserSession(event, {
+        id: "session-id",
         secure: {
           sessionVersion: 2,
         },
@@ -65,6 +66,7 @@ describe("ensureValidUserSession", () => {
   it("rejects a session without private version and clears an identified user", async () => {
     await expect(
       ensureValidUserSession(event, {
+        id: "session-id",
         user: {
           id: "user-id",
           username: "user",
@@ -95,6 +97,7 @@ describe("ensureValidUserSession", () => {
 
     await expect(
       ensureValidUserSession(event, {
+        id: "session-id",
         secure: {
           sessionVersion: 2,
         },
@@ -119,6 +122,7 @@ describe("ensureValidUserSession", () => {
 
     await expect(
       ensureValidUserSession(event, {
+        id: "session-id",
         secure: {
           sessionVersion: 1,
         },
@@ -143,6 +147,7 @@ describe("ensureValidUserSession", () => {
 
     await expect(
       ensureValidUserSession(event, {
+        id: "session-id",
         secure: {
           sessionVersion: 1,
         },

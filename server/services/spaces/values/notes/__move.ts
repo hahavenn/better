@@ -1,6 +1,6 @@
 import type { DbSpace } from "~~/server/types/spaces/index.js";
-import type { DbNoteWithItems } from "~~/server/types/spaces/values/notes/index.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -16,15 +16,16 @@ import moveMany from "./__moveMany.js";
  * @param noteId - Note id to move
  * @param sourceSpaceId - Current space id
  * @param targetSpaceId - Destination space id
+ *
  * @return Moved full note or repository/service error
  */
 export default async function (
-  noteId: DbNoteWithItems["id"],
+  noteId: NoteBaseWithItems["id"],
   sourceSpaceId: DbSpace["id"],
   targetSpaceId: DbSpace["id"],
 ): Promise<
   | {
-      data: DbNoteWithItems;
+      data: NoteBaseWithItems;
       error?: never;
     }
   | {

@@ -1,4 +1,4 @@
-import { createError, type H3Event } from "#imports";
+import { createError, type RequestEvent } from "nuxt/server";
 
 import type { UserSession } from "#auth-utils";
 
@@ -14,7 +14,7 @@ import UsersService from "~~/server/services/users/index.js";
  * @param session - Decrypted cookie session
  * @return Authenticated user id
  */
-export default async function (event: H3Event, session: UserSession) {
+export default async function (event: RequestEvent, session: UserSession) {
   const user = session.user;
   const sessionVersion = session.secure?.sessionVersion;
   if (!user || sessionVersion === undefined) {

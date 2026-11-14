@@ -14,7 +14,7 @@ Frontend guidelines. These rules apply to the `app/` directory and complement th
 - `app/assets/text/` — typography: heading sizes and line heights (h1–h6, with narrower values below `48rem` for h1–h4), `.text_small`, `.text_link`
 - `app/assets/transitions/` — transition tokens (e.g. `--transition__0`)
 - `app/assets/shadows/` — elevation tokens such as `--shadow-1` for dropdowns and popovers
-- `app/assets/loading/` — shared loading visuals: the `.loading_outline` class (a moving gradient ring drawn by a masked pseudo-element, plus `cursor: wait`), the 12 `.loading_gradient-<n>` color-pair modifiers, the `.loading_spinner` class (continuous rotation for a loader icon, e.g. the `progress_activity` icon of `UiButton` / `UiInput`) and the `@property --loader-angle` / `@keyframes` they animate. The outline is used by `UiContainer` only; the variant numbers are mirrored by `LOADING_GRADIENT_TYPES` in `app/constants/loading/gradientTypes.ts`
+- `app/assets/loading/` — shared loading visuals: the `.loading_outline` class (a moving gradient ring drawn by a masked pseudo-element, plus `cursor: wait`), the 12 `.loading_gradient-<n>` color-pair modifiers, the `.loading_spinner` class (continuous rotation for a loader icon, e.g. the `progress_activity` icon of `UiButton` / `UiInput`) and the `@property --loader-angle` / `@keyframes` they animate. `UiContainer` owns request-region loading; other outline uses must define their own interaction and accessibility behavior. The variant numbers are mirrored by `LOADING_GRADIENT_TYPES` in `app/constants/loading/gradientTypes.ts`
 - Global stacking layers are ordered as `--z-sticky` < `--z-header` < `--z-dialog` < `--z-toast`. Sticky page controls must use `--z-sticky` so they remain below the fixed application header and its dropdowns
 
 Always reuse the existing color, size, border-radius, outline, shadow, transition and z-index tokens instead of hardcoding equivalent values. Dark mode is controlled by `prefers-color-scheme`; do not introduce a separate theme class. Any animation or transition not already covered by a shared token must provide a `prefers-reduced-motion` fallback. CSS motion is also disabled globally by the authenticated user's animation setting. Programmatic motion (Web Animations API, `requestAnimationFrame`, canvas, animation libraries and explicit smooth scrolling) must check `useReducedMotion`; feature code must not read the user-settings store or repeat `matchMedia` logic directly.
@@ -52,7 +52,8 @@ When adding, removing, renaming or changing a shared CSS token, utility class or
 
 ## Frontend API requests
 
-- On the frontend, all requests to the API use `safeFetch` (`app/utils/fetch/safeFetch.js`, imported as `~/utils/fetch/safeFetch.js`) — never `$fetch` directly.
+- On the frontend, ordinary requests to the API use `safeFetch` (`app/utils/fetch/safeFetch.js`, imported as `~/utils/fetch/safeFetch.js`) — never `$fetch` directly.
+- Resumable file bodies are the scoped exception: the session-owned upload store uses `tus-js-client`, bridges `401` to the central session lifecycle and owns cancellation/retries. File lifecycle JSON requests still use `useSafeFetch`; native media/download links use protected file URLs. See `docs/src/entities/spaces/notes/files.md`.
 - `safeFetch` is a wrapper around `$fetch` that **never throws** on error responses and automatically retries the request (up to 3 times) when the server responds with 503.
 - It returns a result object instead of throwing:
   - success — `{ ok: true, data }` where `data` is the response body (`undefined` by default for endpoints that return no body, e.g. 204 — pass the expected type explicitly via `safeFetch<SomeResponse>(...)`)

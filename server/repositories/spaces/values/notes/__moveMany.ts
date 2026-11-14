@@ -3,11 +3,9 @@ import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbSpace } from "~~/server/types/spaces/index.js";
-import type {
-  DbNote,
-  DbNoteWithItems,
-} from "~~/server/types/spaces/values/notes/index.js";
+import type { DbNote } from "~~/server/types/spaces/values/notes/index.js";
 import type { Transaction } from "~~/server/types/transaction.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -19,10 +17,13 @@ import { notesTable } from "~~/server/db/schemas/notes.js";
 
 import db from "~~/server/db/index.js";
 
+import __selectWithFiles from "./items/noteItems/__selectWithFiles.js";
+
 /**
  * Move selected notes or every source note to another space atomically.
  *
- * @description Locks both space lists, validates selected membership,
+ * @description
+ * Locks both space lists, validates selected membership,
  * repairs the source order, inserts the moved source-ordered block at the
  * target head, and runs the space timestamp cascade in one transaction.
  *
@@ -31,6 +32,7 @@ import db from "~~/server/db/index.js";
  * @param targetSpaceId - Space receiving the notes
  * @param updatedAt - One timestamp for every changed note and space
  * @param runCascadeUpdateTransaction - Callback that touches both spaces
+ *
  * @return Moved full notes in source display order
  */
 export default async function (
@@ -39,7 +41,7 @@ export default async function (
   targetSpaceId: DbSpace["id"],
   updatedAt: DbNote["updatedAt"],
   runCascadeUpdateTransaction: (tx: Transaction) => Promise<void>,
-): RepositoryResult<DbNoteWithItems[]> {
+): RepositoryResult<NoteBaseWithItems[]> {
   try {
     const moved = await withDbRetry(() =>
       db.transaction(async (tx) => {
@@ -144,15 +146,12 @@ export default async function (
 
         await runCascadeUpdateTransaction(tx);
 
-        const items = await tx
-          .select()
-          .from(noteItemsTable)
-          .where(
-            inArray(noteItemsTable.noteId, [
-              ...movedIds,
-            ]),
-          )
-          .orderBy(asc(noteItemsTable.createdAt), asc(noteItemsTable.id));
+        const items = await __selectWithFiles(
+          tx,
+          inArray(noteItemsTable.noteId, [
+            ...movedIds,
+          ]),
+        );
 
         return movedRows.map((note) => ({
           ...note,

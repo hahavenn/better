@@ -83,7 +83,8 @@ const useSpacesStore = defineStore("spaces", () => {
 
   /**
    * Create spaces with given data.
-   * Returns creation result - which spaces were created successfully and which failed
+   * Returns creation result - which spaces were created successfully and which
+   * failed
    *
    * @description
    * The API accepts an array, but the app currently creates a single space
@@ -145,7 +146,9 @@ const useSpacesStore = defineStore("spaces", () => {
   ) {
     const fetchResult = await getFull(spaceId, options);
 
-    _fullSpace.value = fetchResult.ok ? fetchResult.data : null;
+    if (activeSpaceStore.activeId === spaceId) {
+      _fullSpace.value = fetchResult.ok ? fetchResult.data : null;
+    }
 
     return fetchResult;
   }

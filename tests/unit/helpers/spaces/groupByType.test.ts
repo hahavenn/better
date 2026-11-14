@@ -40,6 +40,8 @@ const createSpaceToCreate = (name: string): SpaceDataToCreate => ({
         {
           complete: false,
           createdAt: null,
+          file: null,
+          fileId: null,
           id: null,
           noteId: null,
           type: NOTE_ITEMS_TYPES.TEXT,

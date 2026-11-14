@@ -1,9 +1,7 @@
 import type { DbSpace } from "~~/server/types/spaces/index.js";
-import type {
-  DbNote,
-  DbNoteWithItems,
-} from "~~/server/types/spaces/values/notes/index.js";
+import type { DbNote } from "~~/server/types/spaces/values/notes/index.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 import NotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
@@ -32,7 +30,7 @@ export default async function (
   noteIds: readonly DbNote["id"][] | null,
 ): Promise<
   | {
-      data: DbNoteWithItems[];
+      data: NoteBaseWithItems[];
       error?: never;
     }
   | {
@@ -88,6 +86,8 @@ export default async function (
         createdAt: null,
         type: item.type,
         updatedAt: null,
+        file: item.file,
+        fileId: item.fileId,
         value: item.value,
       })),
       spaceId: original.spaceId,
@@ -142,6 +142,6 @@ export default async function (
   }
 
   return {
-    data: preparedToCreate,
+    data: createResult.data,
   };
 }

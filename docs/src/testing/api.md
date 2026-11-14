@@ -1,5 +1,7 @@
 # API testing
 
+File integration tests use the separately running `npm run dev:test` application and its dedicated `storage/test/files` directory. Successful database resets before/after a project and watch rerun also remove that disposable directory. API and Playwright runs must be sequential because their database and original files are shared; development and production storage are never cleared. File helpers reserve, bind, transfer and publish valid originals through HTTP, while invalid requests are expressed directly in the scenario. Cleanup integration tests exercise the actual database, file storage and reference reconciliation with only Nitro bootstrap dependencies mocked.
+
 API tests send real HTTP requests to the running Nitro server and verify endpoint behavior across validation, guards, services, repositories, and the database. Tests live in [`tests/api/`](https://github.com/hahavenn/better/tree/main/tests/api).
 
 ## Running API tests

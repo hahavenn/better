@@ -1,5 +1,6 @@
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.ts";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import NoteItemsRepository from "~~/server/repositories/spaces/values/notes/items/noteItems/index.js";
 
@@ -9,7 +10,7 @@ export default async function (id: DbNoteItem["id"]): Promise<
       error: CustomErrorType;
     }
   | {
-      data: DbNoteItem | undefined;
+      data: NoteItemBase | undefined;
       error?: never;
     }
 >;
@@ -35,7 +36,7 @@ export default async function (
       error: CustomErrorType;
     }
   | {
-      data: DbNoteItem | Partial<DbNoteItem> | undefined;
+      data: NoteItemBase | Partial<DbNoteItem> | undefined;
       error?: never;
     }
 > {

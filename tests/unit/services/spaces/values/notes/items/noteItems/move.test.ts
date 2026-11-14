@@ -62,6 +62,8 @@ const SOURCE = {
   createdAt: "2026-01-01T00:00:00.000Z",
   id: "item-id",
   noteId: "source-note-id",
+  file: null,
+  fileId: null,
   type: "text",
   updatedAt: "2026-01-01T00:00:00.000Z",
   value: "Value",

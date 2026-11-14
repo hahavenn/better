@@ -23,6 +23,10 @@ export default defineConfig({
             "~~/": new URL("./", import.meta.url).pathname,
           },
           environment: "node",
+          exclude: [
+            "tests/unit/stores/uploads/**/*.test.ts",
+            "tests/unit/stores/previews/**/*.test.ts",
+          ],
           include: [
             "tests/{e2e,unit}/*.{test,spec}.ts",
             "tests/unit/**/*.{test,spec}.ts",
@@ -31,8 +35,34 @@ export default defineConfig({
         },
       },
       {
+        define: {
+          "import.meta.client": "true",
+          "import.meta.server": "false",
+        },
         test: {
           alias: {
+            "#imports": new URL(
+              "./tests/helpers/imports/__alias.ts",
+              import.meta.url,
+            ).pathname,
+            "~/": new URL("./app/", import.meta.url).pathname,
+            "~~/": new URL("./", import.meta.url).pathname,
+          },
+          environment: "node",
+          include: [
+            "tests/unit/stores/uploads/**/*.test.ts",
+            "tests/unit/stores/previews/**/*.test.ts",
+          ],
+          name: "unitBrowser",
+        },
+      },
+      {
+        test: {
+          alias: {
+            "#imports": new URL(
+              "./tests/helpers/imports/__alias.ts",
+              import.meta.url,
+            ).pathname,
             "~~/": new URL("./", import.meta.url).pathname,
           },
           environment: "node",

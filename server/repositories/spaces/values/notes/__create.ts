@@ -1,15 +1,20 @@
+import { inArray } from "drizzle-orm";
 import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { Transaction } from "~~/server/types/transaction.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
+import { notesTable } from "~~/server/db/schemas/notes.js";
+
 import db from "~~/server/db/index.js";
 
 import __runCreateMultipleWithNoteItemsTransaction from "./__runCreateMultipleWithNoteItemsTransaction.js";
+import __selectWithItems from "./__selectWithItems.js";
 
 /**
  * Create notes
@@ -17,15 +22,15 @@ import __runCreateMultipleWithNoteItemsTransaction from "./__runCreateMultipleWi
  * @param toCreate - list of notes to create
  * @param runCascadeUpdateTransaction - optional callback to cascade `updatedAt`
  * up the hierarchy (e.g. touch the parent space) within the same transaction
+ *
+ * @return Created public notes with joined item metadata, in input order
  */
 export default async function (
   toCreate: Parameters<typeof __runCreateMultipleWithNoteItemsTransaction>[1],
   runCascadeUpdateTransaction?: (tx: Transaction) => Promise<void>,
-): RepositoryResult<{
-  success: true;
-}> {
+): RepositoryResult<NoteBaseWithItems[]> {
   try {
-    await withDbRetry(() =>
+    const created = await withDbRetry(() =>
       db.transaction(async (tx) => {
         const createTransactionResult =
           await __runCreateMultipleWithNoteItemsTransaction(tx, toCreate);
@@ -36,13 +41,34 @@ export default async function (
         if (runCascadeUpdateTransaction) {
           await runCascadeUpdateTransaction(tx);
         }
+        const rows = await __selectWithItems(
+          tx,
+          inArray(
+            notesTable.id,
+            toCreate.map((note) => note.id),
+          ),
+        );
+        const byId = new Map(
+          rows.map((note) => [
+            note.id,
+            note,
+          ]),
+        );
+        return toCreate.map((note) => {
+          const result = byId.get(note.id);
+          if (!result) {
+            throw CustomError.create({
+              code: CustomError.codes.FATAL,
+              message: "Created note not found",
+            });
+          }
+          return result;
+        });
       }),
     );
 
     return {
-      data: {
-        success: true,
-      },
+      data: created,
     };
   } catch (error) {
     if (CustomError.check(error)) {

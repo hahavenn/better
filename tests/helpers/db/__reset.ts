@@ -1,12 +1,18 @@
+import resetStorage from "~~/tests/helpers/files/__resetStorage.js";
+
 import ApiHelper from "../api/index.js";
 
 /**
  * Send request to reset the database for correct testing process
  *
- * All database tables are cleared
+ * All database tables and the dedicated test file storage are cleared.
  */
 export default async function () {
-  await ApiHelper.fetch("/api/dev/db/reset", {
+  const response = await ApiHelper.fetch("/api/dev/db/reset", {
     method: "POST",
   });
+  if (!response.ok) {
+    throw new Error(`Test database reset failed: ${response.status}`);
+  }
+  await resetStorage();
 }

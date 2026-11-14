@@ -3,6 +3,7 @@ import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
 import type { Transaction } from "~~/server/types/transaction.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -20,6 +21,7 @@ import __runMoveTransaction from "./__runMoveTransaction.js";
  * @param complete - Completion state allowed by the destination note
  * @param updatedAt - Operation timestamp
  * @param runCascadeUpdateTransaction - Parent timestamp callback
+ *
  * @return Updated value or `undefined` when it disappeared concurrently
  */
 export default async function (
@@ -28,7 +30,7 @@ export default async function (
   complete: DbNoteItem["complete"],
   updatedAt: DbNoteItem["updatedAt"],
   runCascadeUpdateTransaction: (tx: Transaction) => Promise<void>,
-): RepositoryResult<DbNoteItem | undefined> {
+): RepositoryResult<NoteItemBase | undefined> {
   try {
     const moved = await withDbRetry(() =>
       db.transaction(async (tx) => {

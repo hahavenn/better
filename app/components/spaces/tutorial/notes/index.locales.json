@@ -9,6 +9,10 @@
         "description": "Press this button to start creating a new note.",
         "title": "Add a note"
       },
+      "attach_files": {
+        "description": "Attach images, videos, audio, PDFs and other files. Select Attach files, drag files into the note or paste them from the clipboard. Uploading starts automatically.",
+        "title": "Files in a note"
+      },
       "create_item": {
         "description": "Enter the item text and confirm it with the check button or Enter.",
         "title": "New item form"
@@ -41,6 +45,10 @@
       "add_note": {
         "description": "По нажатию на эту кнопку вы начнёте создание новой заметки.",
         "title": "Добавление заметки"
+      },
+      "attach_files": {
+        "description": "Прикрепляйте изображения, видео, аудио, PDF и другие файлы. Нажмите «Прикрепить файлы», перетащите их в заметку или вставьте из буфера обмена. Загрузка начнётся автоматически.",
+        "title": "Файлы в заметке"
       },
       "create_item": {
         "description": "Введите текст пункта и подтвердите его кнопкой с галочкой или клавишей Enter.",

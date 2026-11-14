@@ -1,64 +1,30 @@
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { isPostgreSQLError, logger, withDbRetry } from "#imports";
 
 import type { RepositoryResult } from "~~/server/types/repository.js";
-import type {
-  DbNote,
-  DbNoteWithItems,
-} from "~~/server/types/spaces/values/notes/index.js";
+import type { DbNote } from "~~/server/types/spaces/values/notes/index.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
-import { noteItemsTable } from "~~/server/db/schemas/noteItems.js";
 import { notesTable } from "~~/server/db/schemas/notes.js";
 
 import db from "~~/server/db/index.js";
+
+import __selectWithItems from "./__selectWithItems.js";
 
 /**
  * Get notes by spaceId
  */
 export default async function (
   spaceId: DbNote["spaceId"],
-): RepositoryResult<DbNoteWithItems[]> {
+): RepositoryResult<NoteBaseWithItems[]> {
   try {
-    const dbResult = await withDbRetry(() =>
-      db
-        .select()
-        .from(notesTable)
-        .leftJoin(noteItemsTable, eq(notesTable.id, noteItemsTable.noteId))
-        .where(eq(notesTable.spaceId, spaceId))
-        // Notes provide stable arrival order for unlinked heads; items are
-        // displayed in creation order (new ones go last)
-        .orderBy(
-          asc(notesTable.createdAt),
-          asc(notesTable.id),
-          asc(noteItemsTable.createdAt),
-          asc(noteItemsTable.id),
-        ),
+    const notes = await withDbRetry(() =>
+      __selectWithItems(db, eq(notesTable.spaceId, spaceId)),
     );
-
-    const notes: DbNoteWithItems[] = [];
-
-    for (const r of dbResult) {
-      let note = notes.find((n) => n.id === r.notes?.id);
-      if (!note) {
-        notes.push({
-          ...r.notes,
-          items: [],
-        });
-        note = notes.find((n) => n.id === r.notes?.id);
-      }
-
-      const noteItem = r.noteItems;
-      if (!noteItem) {
-        continue;
-      }
-
-      note?.items.push(noteItem);
-    }
-
     return {
       data: notes,
     };

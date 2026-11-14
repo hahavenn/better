@@ -124,6 +124,7 @@ describe("CustomError", () => {
   describe("codes", () => {
     it("exposes all error codes", () => {
       expect(CustomError.codes).toStrictEqual({
+        EXPIRED: "expired",
         CONFLICT: "conflict",
         DUPLICATE: "duplicate",
         FATAL: "fatal",

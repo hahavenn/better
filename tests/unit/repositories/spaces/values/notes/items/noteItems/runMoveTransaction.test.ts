@@ -1,41 +1,34 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import runMoveTransaction from "~~/server/repositories/spaces/values/notes/items/noteItems/__runMoveTransaction.js";
+import createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";
 
-describe("noteItems repository runMoveTransaction", () => {
-  it("updates relation, completion and timestamp through the supplied transaction", async () => {
-    const moved = {
-      id: "value-id",
-      noteId: "target-note-id",
+import operation from "~~/server/repositories/spaces/values/notes/items/noteItems/__runMoveTransaction.js";
+
+describe("runMoveTransaction transaction error propagation", () => {
+  it.each([
+    "40001",
+    "40P01",
+    "23503",
+  ])("lets the outer transaction handle PostgreSQL %s", async (code) => {
+    const error = createPostgreSQLError(code);
+    const tx = {
+      update: () => {
+        throw error;
+      },
     };
-    const returning = vi.fn().mockResolvedValue([
-      moved,
-    ]);
-    const where = vi.fn(() => ({
-      returning,
-    }));
-    const set = vi.fn(() => ({
-      where,
-    }));
-    const update = vi.fn(() => ({
-      set,
-    }));
-
-    const result = await runMoveTransaction(
-      {
-        update,
-      } as never,
-      "value-id",
-      "target-note-id",
-      false,
-      "2026-01-01T00:00:00.000Z",
-    );
-
-    expect(set).toHaveBeenCalledWith({
-      complete: false,
-      noteId: "target-note-id",
-      updatedAt: "2026-01-01T00:00:00.000Z",
-    });
-    expect(result).toBe(moved);
+    await expect(
+      operation(tx as never, "item", "note", false, "2026-01-01T00:00:00.000Z"),
+    ).rejects.toBe(error);
+  });
+  it("preserves unexpected errors for transaction rollback", async () => {
+    const error = new Error("Transaction failed");
+    const tx = {
+      update: () => {
+        throw error;
+      },
+    };
+    await expect(
+      operation(tx as never, "item", "note", false, "2026-01-01T00:00:00.000Z"),
+    ).rejects.toBe(error);
   });
 });

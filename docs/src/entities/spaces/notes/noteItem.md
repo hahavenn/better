@@ -10,7 +10,9 @@ The persisted row is defined by `noteItemsTable`:
 
 <<< ../../../../../server/db/schemas/noteItems.ts#noteItemsTable
 
-[`NoteItemBaseSchema`](https://github.com/hahavenn/better/blob/main/shared/schemas/spaces/values/notes/items/_.ts) provides runtime validation for this shape. The current type registry supports only `text` and lives in [`noteItems.ts`](https://github.com/hahavenn/better/blob/main/shared/constants/spaces/values/notes/items/noteItems.ts). The database table name is `noteItems`.
+[`NoteItemBaseSchema`](https://github.com/hahavenn/better/blob/main/shared/schemas/spaces/values/notes/items/_.ts) provides runtime validation for this shape. The type registry supports `text`, `image`, `video`, `audio`, `pdf` and `file` and lives in [`noteItems.ts`](https://github.com/hahavenn/better/blob/main/shared/constants/spaces/values/notes/items/noteItems.ts). The database table name is `noteItems`.
+
+Public file items include always-present `file` metadata and a `fileId` relation; text uses `null` for both. Only `fileId` is persisted in `noteItems`; joined reads and mutation results obtain metadata from `files`. `value` is the text content or an editable file caption (an empty string represents an absent caption). Preparation discards compatibility input metadata, and insertion validates the original's actual owner and type by fileId, so copying never trusts client-supplied names, MIME or ownership. See [Files in Notes](./files.md).
 
 ## Creation
 
@@ -28,7 +30,7 @@ Copying to another note also creates fresh identity and timestamps, so the copy 
 
 ## Update and deletion
 
-`NoteItemToUpdateSchema` permits partial changes to `type`, `value`, `complete`, and `updatedAt`. It excludes `id`, `noteId`, and `createdAt`.
+`NoteItemToUpdateSchema` permits partial changes to `value`, `complete`, and `updatedAt`, plus an unchanged `type` for compatibility. The content type and file association are immutable. It excludes `id`, `noteId`, and `createdAt`.
 
 Updating, deleting, or duplicating an item touches its parent note and space using one operation timestamp. Changing one, selected, or all parent notes to `canBeComplete: false` resets all affected items to `complete: false` without individual client patches; the resets and hierarchy timestamp share the checklist operation transaction.
 

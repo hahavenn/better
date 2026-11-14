@@ -97,6 +97,15 @@ const steps = computed<UiTutorialStep[]>(() => [
     title: t("steps.create_item.title"),
   },
   {
+    description: t("steps.attach_files.description"),
+    id: "notes-attach-files",
+    nextAction: "none",
+    optional: true,
+    placement: "right",
+    target: NOTES_TUTORIAL_TARGETS.ATTACH_FILES,
+    title: t("steps.attach_files.title"),
+  },
+  {
     description: t(
       hasHover.value
         ? "steps.item_actions.description_hover"

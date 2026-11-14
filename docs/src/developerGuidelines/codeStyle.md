@@ -40,6 +40,16 @@ If any client code needs a type, it cannot live in `server/types/`.
 
 Follow the [entity schema guide](./entitiesSchemas.md) for entity field ordering, derived schemas, timestamps, and stable shapes.
 
+## Utility modules
+
+When a cohesive utility exposes several operations through one object, give it a dedicated folder. Its `index.ts` imports implementations from `__<operation>.ts` files, assembles a named object and exports that object by default. Keep operation bodies in their implementation files. This assembly module defines the utility interface; it does not re-export the folder's files as a barrel.
+
+If operations share dependencies or state, initialize them in an internal module such as `__context.ts`. Implementations import that module directly rather than their own `index.ts`, preventing import cycles and duplicate instances. Preserve the intended lifecycle: module-owned infrastructure can share one context, while request- or session-owned state must remain scoped to its owner.
+
+For example, `server/utils/files/storage/` assembles disk operations in `index.ts` and initializes its directory, tus store and locker in `__context.ts`. The tus endpoint and all storage operations must use the same locker to coordinate writes, publication and cancellation within the process.
+
+Keep a small standalone function in a single file. This convention applies to utilities with several distinct operations behind a common interface; it does not require a folder for every helper or a bulk refactor of existing utilities.
+
 ## Comments and JSDoc
 
 Write code comments in English. Comments should explain a contract, constraint, or non-obvious decision rather than restating the next line.
@@ -52,6 +62,8 @@ A JSDoc summary sentence comes first. Put extended explanation and structured in
 - `@template <Name> - <description>` for a generic parameter.
 
 Keep comments together with the field or member they document when reordering entity definitions.
+
+Use multiline JSDoc blocks with `/**` and `*/` on their own lines. Align each `*` one space after the containing declaration's indentation, separate the summary and tag sections with a blank `*` line, and put extended `@description` text on the following lines. Wrap comment prose at about 80 columns, including indentation, with readable continuation lines for long tags. This applies to code comments; Markdown paragraphs keep the unwrapped format described below.
 
 ## Markdown
 

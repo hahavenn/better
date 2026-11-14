@@ -47,6 +47,7 @@ describe("NotesTutorial", () => {
       "notes-note-menu",
       "notes-add-item",
       "notes-create-item",
+      "notes-attach-files",
       "notes-item-actions",
       "notes-item-menu",
     ]);
@@ -56,6 +57,7 @@ describe("NotesTutorial", () => {
       NOTES_TUTORIAL_TARGETS.NOTE_MENU,
       NOTES_TUTORIAL_TARGETS.ADD_ITEM,
       NOTES_TUTORIAL_TARGETS.CREATE_ITEM_FORM,
+      NOTES_TUTORIAL_TARGETS.ATTACH_FILES,
       NOTES_TUTORIAL_TARGETS.ITEM_ROW,
       NOTES_TUTORIAL_TARGETS.ITEM_MENU,
     ]);
@@ -64,6 +66,12 @@ describe("NotesTutorial", () => {
     });
     expect("optional" in (steps[0] ?? {})).toBe(false);
     expect(steps.slice(1).every((step) => step.optional)).toBe(true);
+    expect(
+      steps.find((step) => step.id === "notes-attach-files"),
+    ).toMatchObject({
+      nextAction: "none",
+      optional: true,
+    });
     expect(steps.at(-1)?.nextAction).toBe("close");
     expect(steps.some((step) => step.id.startsWith("space-"))).toBe(false);
 

@@ -150,8 +150,19 @@ export default defineEventHandler({
       spaceId,
     );
     if (updateResult.error) {
+      let status = 500;
+      switch (updateResult.error.code) {
+        case CustomError.codes.NOT_FOUND:
+          status = 404;
+          break;
+        case CustomError.codes.RETRY:
+          status = 503;
+          break;
+        default:
+          break;
+      }
       throw createError({
-        status: updateResult.error.code === CustomError.codes.RETRY ? 503 : 500,
+        status,
         statusText: updateResult.error.message,
       });
     }

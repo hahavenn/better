@@ -55,6 +55,8 @@ const SOURCE = {
   createdAt: "2026-01-01T00:00:00.000Z",
   id: "source-id",
   noteId: "source-note-id",
+  file: null,
+  fileId: null,
   type: "text",
   updatedAt: "2026-01-01T00:00:00.000Z",
   value: "Value",
@@ -85,9 +87,9 @@ describe("noteItems service copy", () => {
     createMock.mockImplementation(async (_values, callback) => {
       await callback("tx");
       return {
-        data: {
-          success: true,
-        },
+        data: [
+          COPY,
+        ],
       };
     });
   });
@@ -100,6 +102,8 @@ describe("noteItems service copy", () => {
         complete: false,
         createdAt: null,
         noteId: "target-note-id",
+        file: null,
+        fileId: null,
         type: "text",
         updatedAt: null,
         value: "Value",

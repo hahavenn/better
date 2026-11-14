@@ -4,6 +4,8 @@ import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteI
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.ts";
 import type { NoteItemDataToUpdate } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import SpacesRepository from "~~/server/repositories/spaces/index.js";
 import NotesRepository from "~~/server/repositories/spaces/values/notes/index.js";
 import NoteItemsRepository from "~~/server/repositories/spaces/values/notes/items/noteItems/index.js";
@@ -38,6 +40,22 @@ export default async function (
       error?: never;
     }
 > {
+  if (toUpdate.type !== undefined) {
+    const current = await NoteItemsRepository.getById(noteItemId);
+    if (current.error) {
+      return {
+        error: current.error,
+      };
+    }
+    if (current.data?.type !== toUpdate.type) {
+      return {
+        error: CustomError.create({
+          code: CustomError.codes.NOT_FOUND,
+          message: "Item type cannot be changed",
+        }),
+      };
+    }
+  }
   const updatedAt = toUpdate.updatedAt ?? new Date().toISOString();
 
   return await NoteItemsRepository.updateById(

@@ -28,9 +28,13 @@ Guards in `server/guards/` enforce request-level preconditions such as authentic
 
 Protected endpoints begin with `ensureAuth(event)`. Validate route parameters before performing ownership or relationship checks.
 
+The authentication boundary adapts the existing endpoints' `H3Event` through Nuxt's `defineEventHandler` bridge. Session reading, validation and invalidation then share `RequestEvent` from `nuxt/server`, including the event supplied by the auth-utils fetch hook. Session helpers use the matching `nuxt/server` cookie and error functions; do not pass a portable event to legacy helpers from `#imports`. The rest of the endpoint may continue using its original H3 event.
+
 ## Services
 
 Services in `server/services/` contain business logic and coordinate repositories and other services. Endpoint handlers call services rather than repositories directly.
+
+Services return successful data or business errors to their caller. They do not construct HTTP errors or select response statuses: endpoints map service results to HTTP, while background callers handle those results without an HTTP response. Private service methods live in `__*.ts` modules, and `index.ts` assembles the service object from them.
 
 Type registries that require service behavior also belong in `server/services/`.
 

@@ -144,8 +144,24 @@ export default defineEventHandler({
 
     const result = await NotesService.create(validatedNotesResult, spaceId);
     if ("error" in result) {
+      const code = result.error.code;
+      let status = 500;
+      switch (code) {
+        case CustomError.codes.RETRY: {
+          status = 503;
+          break;
+        }
+        case CustomError.codes.NOT_FOUND: {
+          status = 404;
+          break;
+        }
+        default: {
+          break;
+        }
+      }
+
       throw createError({
-        status: result.error.code === CustomError.codes.RETRY ? 503 : 500,
+        status,
         statusText: result.error.message,
       });
     }

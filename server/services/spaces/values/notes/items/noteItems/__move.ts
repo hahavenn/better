@@ -4,6 +4,7 @@ import type { DbSpace } from "~~/server/types/spaces/index.js";
 import type { DbNoteWithItems } from "~~/server/types/spaces/values/notes/index.js";
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 import SharedNotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
@@ -21,6 +22,7 @@ import __getById from "./__getById.js";
  * @param sourceSpaceId - Source space id
  * @param targetSpaceId - Destination space id
  * @param targetNoteId - Destination note id, or `null` to create one
+ *
  * @return Moved value or repository error
  */
 export default async function (
@@ -30,7 +32,7 @@ export default async function (
   targetNoteId: DbNoteItem["noteId"] | null,
 ): Promise<
   | {
-      data: DbNoteItem;
+      data: NoteItemBase;
       error?: never;
     }
   | {
@@ -142,7 +144,7 @@ export default async function (
     updatedAt,
     items: [],
   };
-  let moved: DbNoteItem | undefined;
+  let moved: NoteItemBase | undefined;
   const createResult = await NotesRepository.create(
     [
       createdNote,

@@ -153,7 +153,12 @@ describe(NOTES_ENDPOINTS.MOVE(":spaceId", ":noteId"), () => {
         name: noteBefore.name,
         spaceId: data.targetSpaceId,
       });
-      expect(response.body?.items).toEqual(itemsBefore);
+      expect(response.body?.items).toEqual(
+        itemsBefore.map((item) => ({
+          ...item,
+          file: null,
+        })),
+      );
 
       const moved = await NotesHelper.getByIdFromDb(data.noteId);
       expect(moved).toEqual({

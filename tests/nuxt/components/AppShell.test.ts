@@ -1,0 +1,51 @@
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Ref } from "vue";
+import { shallowRef } from "vue";
+
+import AppShell from "~/components/AppShell.vue";
+
+const session = vi.hoisted(() => ({
+  loggedIn: null as Ref<boolean> | null,
+}));
+mockNuxtImport("useUserSession", () => () => ({
+  loggedIn: session.loggedIn,
+}));
+
+beforeEach(() => {
+  session.loggedIn = shallowRef(false);
+});
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("AppShell upload lifecycle", () => {
+  it("mounts one panel only for an authenticated session and removes it on logout", async () => {
+    const wrapper = await mountSuspended(AppShell, {
+      global: {
+        stubs: {
+          AppHeader: true,
+          UiToastHost: true,
+          UploadsPanel: {
+            name: "UploadsPanel",
+            template: '<aside aria-label="Uploads">Uploads</aside>',
+          },
+        },
+      },
+      slots: {
+        default: "Content",
+      },
+    });
+    if (!session.loggedIn) {
+      throw new Error("Session ref was not initialized");
+    }
+    expect(wrapper.findAll('aside[aria-label="Uploads"]')).toHaveLength(0);
+    session.loggedIn.value = true;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.findAll('aside[aria-label="Uploads"]')).toHaveLength(1);
+    session.loggedIn.value = false;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.findAll('aside[aria-label="Uploads"]')).toHaveLength(0);
+    wrapper.unmount();
+  });
+});

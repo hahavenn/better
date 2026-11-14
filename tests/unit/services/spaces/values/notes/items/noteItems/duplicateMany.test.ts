@@ -61,6 +61,8 @@ describe("noteItems service duplicateMany", () => {
       data: [
         {
           complete: true,
+          file: null,
+          fileId: null,
           type: "text",
           value: "Value",
         },
@@ -70,9 +72,7 @@ describe("noteItems service duplicateMany", () => {
     createMock.mockImplementation(async (_values, cascade) => {
       await cascade("tx");
       return {
-        data: {
-          success: true,
-        },
+        data: DUPLICATES,
       };
     });
   });
@@ -87,6 +87,8 @@ describe("noteItems service duplicateMany", () => {
         complete: true,
         createdAt: null,
         noteId: "note-id",
+        file: null,
+        fileId: null,
         type: "text",
         updatedAt: null,
         value: "Value",

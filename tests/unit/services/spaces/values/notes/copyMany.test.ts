@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNoteWithItems } from "~~/server/types/spaces/values/notes/index.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -30,8 +30,8 @@ vi.mock("~~/server/repositories/spaces/index.js", () => ({
 }));
 
 const __createNote = (
-  overrides: Partial<DbNoteWithItems> = {},
-): DbNoteWithItems =>
+  overrides: Partial<NoteBaseWithItems> = {},
+): NoteBaseWithItems =>
   ({
     afterId: null,
     canBeComplete: true,
@@ -42,11 +42,11 @@ const __createNote = (
     items: [],
     spaceId: "source-space-id",
     ...overrides,
-  }) as DbNoteWithItems;
+  }) as NoteBaseWithItems;
 
 const __createCopy = (
-  overrides: Partial<DbNoteWithItems> = {},
-): DbNoteWithItems =>
+  overrides: Partial<NoteBaseWithItems> = {},
+): NoteBaseWithItems =>
   __createNote({
     createdAt: "2026-10-22T10:00:00.000Z",
     id: "first-copy-id",
@@ -72,6 +72,8 @@ describe("notes service copyMany", () => {
           createdAt: "2026-01-01T00:00:00.000Z",
           id: "value-id",
           noteId: "first-note-id",
+          file: null,
+          fileId: null,
           type: "text",
           updatedAt: "2026-01-01T00:00:00.000Z",
           value: "value",
@@ -118,9 +120,10 @@ describe("notes service copyMany", () => {
       thirdCopy,
     ]);
     notesRepositoryMock.create.mockResolvedValue({
-      data: {
-        success: true,
-      },
+      data: [
+        firstCopy,
+        thirdCopy,
+      ],
     });
 
     const result = await copyMany(
@@ -143,6 +146,8 @@ describe("notes service copyMany", () => {
           {
             complete: true,
             createdAt: null,
+            file: null,
+            fileId: null,
             type: "text",
             updatedAt: null,
             value: "value",
@@ -204,9 +209,9 @@ describe("notes service copyMany", () => {
       copy,
     ]);
     notesRepositoryMock.create.mockResolvedValue({
-      data: {
-        success: true,
-      },
+      data: [
+        copy,
+      ],
     });
 
     await expect(

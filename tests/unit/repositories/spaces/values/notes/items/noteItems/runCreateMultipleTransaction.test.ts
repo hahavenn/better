@@ -19,6 +19,7 @@ const __createBaseNoteItem = (
   ({
     complete: false,
     createdAt: "2026-09-01T00:00:00.000Z",
+    fileId: null,
     id: "note-item-id",
     noteId: "note-id",
     type: "text",
@@ -38,9 +39,9 @@ describe("noteItems repository runCreateMultipleTransaction", () => {
       message: "Custom failure",
     });
     const tx = {
-      insert: () => ({
-        values: () => Promise.reject(customError),
-      }),
+      select: () => {
+        throw customError;
+      },
     } as unknown as Transaction;
 
     const result = await runCreateMultipleTransaction(tx, [
@@ -56,9 +57,9 @@ describe("noteItems repository runCreateMultipleTransaction", () => {
   it("rethrows 40001 so the outer transaction handles it", async () => {
     const postgreSQLError = __createPostgreSQLError("40001");
     const tx = {
-      insert: () => ({
-        values: () => Promise.reject(postgreSQLError),
-      }),
+      select: () => {
+        throw postgreSQLError;
+      },
     } as unknown as Transaction;
 
     await expect(
@@ -71,9 +72,9 @@ describe("noteItems repository runCreateMultipleTransaction", () => {
 
   it("logs and returns fatal error on other PostgreSQL error codes", async () => {
     const tx = {
-      insert: () => ({
-        values: () => Promise.reject(__createPostgreSQLError("23503")),
-      }),
+      select: () => {
+        throw __createPostgreSQLError("23503");
+      },
     } as unknown as Transaction;
 
     const result = await runCreateMultipleTransaction(tx, [
@@ -94,9 +95,9 @@ describe("noteItems repository runCreateMultipleTransaction", () => {
   it("logs and returns fatal error on non-database error", async () => {
     const plainError = new Error("unexpected failure");
     const tx = {
-      insert: () => ({
-        values: () => Promise.reject(plainError),
-      }),
+      select: () => {
+        throw plainError;
+      },
     } as unknown as Transaction;
 
     const result = await runCreateMultipleTransaction(tx, [

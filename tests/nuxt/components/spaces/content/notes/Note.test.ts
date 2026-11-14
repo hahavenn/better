@@ -23,6 +23,7 @@ import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 
 const mocks = vi.hoisted(() => ({
+  enqueue: vi.fn(),
   activeBreakpoint: {
     __v_isRef: true,
     value: "desktop",
@@ -76,6 +77,14 @@ const mocks = vi.hoisted(() => ({
       type: string;
     }>;
   },
+}));
+
+vi.mock("~/stores/uploads/index.js", () => ({
+  default: () => ({
+    tasks: [],
+    enqueue: mocks.enqueue,
+    isOpen: false,
+  }),
 }));
 
 mockNuxtImport("navigateTo", () => mocks.navigateTo);
@@ -152,6 +161,8 @@ const NOTE_ITEM = {
   createdAt: "2026-01-01T00:00:00.000Z",
   id: "item-id",
   noteId: "note-id",
+  file: null,
+  fileId: null,
   type: "text" as const,
   updatedAt: "2026-01-01T00:00:00.000Z",
   value: "First item",
@@ -1106,5 +1117,198 @@ describe("Note", () => {
         type: "notes",
       },
     });
+  });
+  it("enqueues a multi-file selection without submitting or clearing the text draft", async () => {
+    const { wrapper } = await mountNote();
+    await wrapper
+      .get('[data-tutorial-target="notes-add-item"]')
+      .trigger("click");
+    const draft = wrapper.get('input:not([type="file"])');
+    await draft.setValue("Unsubmitted caption");
+    const input = wrapper.get('input[type="file"]');
+    const files = [
+      new File(
+        [
+          "first",
+        ],
+        "first.txt",
+      ),
+      new File(
+        [
+          "second",
+        ],
+        "second.txt",
+      ),
+    ];
+    Object.defineProperty(input.element, "files", {
+      value: files,
+      configurable: true,
+    });
+    await input.trigger("change");
+    expect(mocks.enqueue).toHaveBeenCalledExactlyOnceWith(
+      files,
+      expect.objectContaining({
+        consumer: "notes",
+        context: {
+          noteId: NOTE.id,
+          replacement: null,
+          spaceId: NOTE.spaceId,
+        },
+      }),
+    );
+    expect((draft.element as HTMLInputElement).value).toBe(
+      "Unsubmitted caption",
+    );
+    expect((input.element as HTMLInputElement).value).toBe("");
+    expect(mocks.createItem).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it("accepts clipboard files but lets normal text paste continue", async () => {
+    const { wrapper } = await mountNote();
+    await wrapper
+      .get('[data-tutorial-target="notes-add-item"]')
+      .trigger("click");
+    const form = wrapper.get('[data-tutorial-target="notes-create-item-form"]');
+    const file = new File(
+      [
+        "photo",
+      ],
+      "photo.png",
+      {
+        type: "image/png",
+      },
+    );
+    const paste = new Event("paste", {
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(paste, "clipboardData", {
+      value: {
+        files: [
+          file,
+        ],
+      },
+    });
+    form.element.dispatchEvent(paste);
+    expect(paste.defaultPrevented).toBe(true);
+    expect(mocks.enqueue).toHaveBeenCalledWith(
+      [
+        file,
+      ],
+      expect.any(Object),
+    );
+    mocks.enqueue.mockClear();
+    const text = new Event("paste", {
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(text, "clipboardData", {
+      value: {
+        files: [],
+      },
+    });
+    form.element.dispatchEvent(text);
+    expect(text.defaultPrevented).toBe(false);
+    expect(mocks.enqueue).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it("accepts dropped originals and ignores file attachment in item selection mode", async () => {
+    const { wrapper } = await mountNote();
+    const original = new File(
+      [
+        "data",
+      ],
+      "dropped.bin",
+    );
+    const drop = new Event("drop", {
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(drop, "dataTransfer", {
+      value: {
+        types: [
+          "Files",
+        ],
+        files: [
+          original,
+        ],
+      },
+    });
+    wrapper.get("li.note").element.dispatchEvent(drop);
+    expect(drop.defaultPrevented).toBe(true);
+    expect(mocks.enqueue).toHaveBeenCalledWith(
+      [
+        original,
+      ],
+      expect.any(Object),
+    );
+    mocks.enqueue.mockClear();
+    await wrapper.setProps({
+      itemSelectionActive: true,
+    });
+    const ignored = new Event("drop", {
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(ignored, "dataTransfer", {
+      value: {
+        types: [
+          "Files",
+        ],
+        files: [
+          original,
+        ],
+      },
+    });
+    wrapper.get("li.note").element.dispatchEvent(ignored);
+    expect(mocks.enqueue).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it("shows a decorative gradient only while eligible files hover", async () => {
+    const { wrapper } = await mountNote();
+    const card = wrapper.get("li.note");
+    expect(card.find("mask").exists()).toBe(false);
+
+    await card.trigger("dragover", {
+      dataTransfer: {
+        types: [
+          "Files",
+        ],
+      },
+    });
+    const mask = card.get("mask");
+    const outline = mask.element.closest("svg");
+    expect(outline?.getAttribute("aria-hidden")).toBe("true");
+    expect(outline?.getAttribute("focusable")).toBe("false");
+    expect(card.get("foreignObject").attributes("mask")).toBe(
+      `url(#${mask.attributes("id")})`,
+    );
+    expect(card.find("foreignObject > div").exists()).toBe(true);
+
+    await card.trigger("dragleave", {
+      relatedTarget: card.get("header").element,
+    });
+    expect(card.find("mask").exists()).toBe(true);
+    await card.trigger("dragleave", {
+      relatedTarget: null,
+    });
+    expect(card.find("mask").exists()).toBe(false);
+
+    await wrapper.setProps({
+      itemSelectionActive: true,
+    });
+    await card.trigger("dragover", {
+      dataTransfer: {
+        types: [
+          "Files",
+        ],
+      },
+    });
+    expect(card.find("mask").exists()).toBe(false);
+    expect(mocks.enqueue).not.toHaveBeenCalled();
+    wrapper.unmount();
   });
 });

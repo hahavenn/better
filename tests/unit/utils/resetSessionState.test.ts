@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
+  uploadsResetMock,
+  previewsResetMock,
+  noteUploadsResetMock,
   creationResetMock,
   notesUiResetMock,
   selectionResetMock,
@@ -8,6 +11,9 @@ const {
   spacesResetMock,
   tutorialOfferClearMock,
 } = vi.hoisted(() => ({
+  uploadsResetMock: vi.fn(),
+  previewsResetMock: vi.fn(),
+  noteUploadsResetMock: vi.fn(),
   creationResetMock: vi.fn(),
   notesUiResetMock: vi.fn(),
   selectionResetMock: vi.fn(),
@@ -52,6 +58,22 @@ vi.mock("~~/app/stores/spaces/values/notes/ui.js", () => ({
   }),
 }));
 
+vi.mock("~~/app/stores/uploads/index.js", () => ({
+  default: () => ({
+    reset: uploadsResetMock,
+  }),
+}));
+vi.mock("~~/app/stores/previews/index.js", () => ({
+  default: () => ({
+    reset: previewsResetMock,
+  }),
+}));
+vi.mock("~~/app/stores/spaces/values/notes/uploads.js", () => ({
+  default: () => ({
+    reset: noteUploadsResetMock,
+  }),
+}));
+
 import resetSessionState from "~~/app/utils/user/resetSessionState.js";
 
 describe("resetSessionState", () => {
@@ -61,6 +83,9 @@ describe("resetSessionState", () => {
 
   it("resets every store owned by the current user session", () => {
     resetSessionState();
+    expect(uploadsResetMock).toHaveBeenCalledOnce();
+    expect(previewsResetMock).toHaveBeenCalledOnce();
+    expect(noteUploadsResetMock).toHaveBeenCalledOnce();
 
     expect(creationResetMock).toHaveBeenCalledTimes(1);
     expect(notesUiResetMock).toHaveBeenCalledTimes(1);

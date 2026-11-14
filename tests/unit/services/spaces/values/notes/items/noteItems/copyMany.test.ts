@@ -56,12 +56,16 @@ const SOURCES = [
   {
     complete: true,
     id: "first-id",
+    file: null,
+    fileId: null,
     type: "text",
     value: "First",
   },
   {
     complete: false,
     id: "second-id",
+    file: null,
+    fileId: null,
     type: "text",
     value: "Second",
   },
@@ -92,9 +96,7 @@ describe("noteItems service copyMany", () => {
     createMock.mockImplementation(async (_values, cascade) => {
       await cascade("tx");
       return {
-        data: {
-          success: true,
-        },
+        data: COPIES,
       };
     });
   });
@@ -119,6 +121,8 @@ describe("noteItems service copyMany", () => {
         complete: false,
         createdAt: null,
         noteId: "target-note-id",
+        file: null,
+        fileId: null,
         type: "text",
         updatedAt: null,
         value: "First",
@@ -127,6 +131,8 @@ describe("noteItems service copyMany", () => {
         complete: false,
         createdAt: null,
         noteId: "target-note-id",
+        file: null,
+        fileId: null,
         type: "text",
         updatedAt: null,
         value: "Second",

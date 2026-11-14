@@ -33,12 +33,13 @@ Project docs (run with `npm run dev`) are available through Nuxt at `http://loca
 ## Project Structure
 
 - `app/` — frontend: `components/`, `pages/`, `composables/`, `stores/`, `constants/`, `utils/`, `assets/` (see `app/AGENTS.md`)
-- `server/` — Nitro backend: `api/`, `guards/`, `services/`, `repositories/`, `db/` (Drizzle schemas in `db/schemas/`), `constants/`, `types/`, `utils/` (see `server/AGENTS.md`)
+- `server/` — Nitro backend: `api/`, `guards/`, `services/`, `repositories/`, `db/` (Drizzle schemas in `db/schemas/`), `constants/`, `types/`, `utils/` (see `server/AGENTS.md`). Generic file services/repositories own upload infrastructure; registered consumer adapters own feature-specific bindings and lifecycle (see `docs/src/entities/files.md`)
 - `shared/` — code shared between client and server: `schemas/` (Zod), `validators/`, `types/`, `constants/`, `helpers/`, `apiResponses/`
 - `tests/` — Vitest tests plus Playwright E2E/visual tests in `tests/playwright/` (see `tests/AGENTS.md`)
 - `scripts/` — dev/generator scripts
 - `docs/` — VitePress documentation
 - `docs/src/developerGuidelines/workflow/` — canonical task workflow for forming and evaluating an idea, executing its plan, and reviewing the result
+- `storage/` — ignored runtime file data when `BETTER_FILES_DIRECTORY` uses its development default; production should select a persistent private volume (see `docs/src/entities/spaces/notes/files.md`)
 - `i18n/` — global locale messages (`en.json` is the default/fallback locale); component-owned messages live in `<Component>.locales.json` beside their Vue SFC according to [`docs/src/developerGuidelines/frontend/localization.md`](docs/src/developerGuidelines/frontend/localization.md)
 - The list of supported locales is defined by `i18n.locales` in `nuxt.config.ts` — it is the single source of truth. Every locale from that list must be covered everywhere: a global messages file in `i18n/locales/` per locale, and every `<Component>.locales.json` must declare strings for every configured locale with the same message structure. When adding a new locale, update `nuxt.config.ts` and translate the strings in all of these places in the same task
 - When adding a space type, follow the centralized localization ownership and registration rules in [`docs/src/developerGuidelines/howToAddSpaceType.md`](docs/src/developerGuidelines/howToAddSpaceType.md#10-add-localization)
@@ -105,6 +106,12 @@ Code comments are written in **English** (regardless of the conversation languag
 
 Markdown prose is written as one logical line per paragraph or list item. Do not manually wrap or truncate Markdown lines to a maximum width; preserve the surrounding file's unwrapped style.
 
+### Utility modules
+
+- A cohesive utility exposing several operations through one object uses its own folder: `index.ts` assembles a named object from imported `__<operation>.ts` implementations and exports it by default. Keep operation bodies out of `index.ts`; it is an assembly module, not a barrel of re-exports.
+- When operations share dependencies or state, put their initialization in an internal module such as `__context.ts`. Operations import it directly, never through their own `index.ts`, to avoid cycles and duplicate instances. Preserve the state's lifecycle; request- or session-owned state must not become a module singleton.
+- Keep a small standalone utility function in one file; this convention does not require splitting every helper or refactoring unrelated utilities. See [code style and module conventions](docs/src/developerGuidelines/codeStyle.md#utility-modules).
+
 ### User action logging
 
 - Every new key user action must expose a stable semantic `<entity>.<action>` target. Put `data-action-log` on the feature-level interactive element when one concrete DOM click represents the action; use `betterActionLogger.add(target)` in the feature handler when the important result has no suitable single click path, such as a keyboard-capable select result. Do not add feature semantics inside generic UI primitives.
@@ -117,6 +124,7 @@ Markdown prose is written as one logical line per paragraph or list item. Do not
 
 - JSDoc comments must use proper JSDoc tags (`@description`, `@param`, `@return`, `@template`, etc.) instead of plain unstructured text — e.g. `@description` for the body, `@param <name> - <description>` per parameter, `@return` for the return value, `@template <Name> - <description>` per generic parameter
 - The short summary sentence stays above the tags; everything else goes under the corresponding tag
+- Use multiline JSDoc blocks: put `/**` and `*/` on their own lines, align each `*` one space after the containing declaration's indentation, and leave a blank `*` line between the summary and tag sections. Put extended `@description` text on the following lines and wrap prose at about 80 columns, including indentation; keep tag continuations readable rather than stretching comments into long single lines.
 
 ### Timestamps
 

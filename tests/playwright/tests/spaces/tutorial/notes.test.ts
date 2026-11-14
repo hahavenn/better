@@ -38,7 +38,7 @@ test("completes the interactive Notes tutorial through real controls", async ({
     name: "Add a note",
   });
   await expect(tutorial).toBeVisible();
-  await expect(tutorial).toContainText("Step 1 of 8");
+  await expect(tutorial).toContainText("Step 1 of 9");
   await expect(page.locator('[data-tutorial-active="true"]')).toHaveCount(1);
   const geometry = await page.evaluate(() => {
     const target = document.querySelector<HTMLElement>(
@@ -151,6 +151,22 @@ test("completes the interactive Notes tutorial through real controls", async ({
       name: "Next",
     })
     .click();
+
+  tutorial = page.getByRole("dialog", {
+    name: "Files in a note",
+  });
+  await expect(tutorial).toBeVisible();
+  await expect(tutorial).toContainText("Uploading starts automatically");
+  let openedPicker = false;
+  page.once("filechooser", () => {
+    openedPicker = true;
+  });
+  await tutorial
+    .getByRole("button", {
+      name: "Next",
+    })
+    .click();
+  expect(openedPicker).toBe(false);
 
   tutorial = page.getByRole("dialog", {
     name: "Item actions",

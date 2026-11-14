@@ -1,6 +1,10 @@
 import { expect } from "vitest";
 
-import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
+import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
+import type {
+  NoteItemBase,
+  NoteItemDataToCreate,
+} from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
 /**
  * Note item base fields with `id` equal to `null` and nullable `noteId`
@@ -9,14 +13,8 @@ import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/not
  * `createdAt` / `updatedAt` are nullable too (they are `null` when not
  * provided for creation)
  */
-type NoteItemToCreate = Omit<
-  NoteItemBase,
-  "createdAt" | "id" | "noteId" | "updatedAt"
-> & {
-  createdAt: NoteItemBase["createdAt"] | null;
-  id: null;
+type NoteItemToCreate = Omit<NoteItemDataToCreate, "noteId"> & {
   noteId: NoteItemBase["noteId"] | null;
-  updatedAt: NoteItemBase["updatedAt"] | null;
 };
 
 /**
@@ -31,7 +29,10 @@ type NoteItemToCreate = Omit<
  * @param expected - note item data to create
  * @param received - note item from database
  */
-export default function (expected: NoteItemToCreate, received: NoteItemBase) {
+export default function (
+  expected: NoteItemToCreate,
+  received: DbNoteItem | NoteItemBase,
+) {
   if (expected.createdAt === null) {
     expect(received.createdAt)._toBeISODate();
   } else {
@@ -48,6 +49,10 @@ export default function (expected: NoteItemToCreate, received: NoteItemBase) {
   }
 
   expect(received.type).toBe(expected.type);
+  expect(received.fileId).toBe(expected.fileId ?? null);
+  if ("file" in received) {
+    expect(received.file).toEqual(expected.file ?? null);
+  }
 
   if (expected.updatedAt === null) {
     expect(received.updatedAt)._toBeISODate();

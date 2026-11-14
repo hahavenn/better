@@ -1,0 +1,32 @@
+{
+  "en": {
+    "title": "Uploads",
+    "summary": "Uploads · {count}",
+    "clear": "Hide completed",
+    "pause": "Pause",
+    "resume": "Resume",
+    "cancel": "Cancel upload",
+    "retry": "Retry",
+    "choose": "Select file to continue",
+    "go": "Go to the upload destination for {name}",
+    "collapse": "Collapse uploads",
+    "progress": "{sent} of {total} ({percentage}%)",
+    "cancel_title": "Cancel upload",
+    "cancel_description": "Cancel this upload and remove the bytes already sent?"
+  },
+  "ru": {
+    "title": "Загрузки",
+    "summary": "Загрузки · {count}",
+    "clear": "Скрыть завершённые",
+    "pause": "Пауза",
+    "resume": "Продолжить",
+    "cancel": "Отменить загрузку",
+    "retry": "Повторить",
+    "choose": "Выбрать файл для продолжения",
+    "go": "Перейти к месту загрузки файла «{name}»",
+    "collapse": "Свернуть загрузки",
+    "progress": "{sent} из {total} ({percentage}%)",
+    "cancel_title": "Отменить загрузку",
+    "cancel_description": "Отменить загрузку и удалить уже переданные данные?"
+  }
+}

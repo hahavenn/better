@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DbNoteWithItems } from "~~/server/types/spaces/values/notes/index.js";
+import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -32,8 +32,8 @@ vi.mock("~~/server/repositories/spaces/index.js", () => ({
 }));
 
 const __createNote = (
-  overrides: Partial<DbNoteWithItems> = {},
-): DbNoteWithItems =>
+  overrides: Partial<NoteBaseWithItems> = {},
+): NoteBaseWithItems =>
   ({
     afterId: null,
     canBeComplete: true,
@@ -44,11 +44,11 @@ const __createNote = (
     items: [],
     spaceId: "space-id",
     ...overrides,
-  }) as DbNoteWithItems;
+  }) as NoteBaseWithItems;
 
 const __createDuplicate = (
-  overrides: Partial<DbNoteWithItems> = {},
-): DbNoteWithItems =>
+  overrides: Partial<NoteBaseWithItems> = {},
+): NoteBaseWithItems =>
   __createNote({
     createdAt: "2026-10-22T10:00:00.000Z",
     id: "first-duplicate-id",
@@ -73,6 +73,8 @@ describe("notes service duplicateMany", () => {
           createdAt: "2026-01-01T00:00:00.000Z",
           id: "value-id",
           noteId: "first-note-id",
+          file: null,
+          fileId: null,
           type: "text",
           updatedAt: "2026-01-01T00:00:00.000Z",
           value: "value",
@@ -110,9 +112,10 @@ describe("notes service duplicateMany", () => {
       thirdDuplicate,
     ]);
     notesRepositoryMock.create.mockResolvedValue({
-      data: {
-        success: true,
-      },
+      data: [
+        firstDuplicate,
+        thirdDuplicate,
+      ],
     });
 
     const result = await duplicateMany("space-id", [
@@ -132,6 +135,8 @@ describe("notes service duplicateMany", () => {
             {
               complete: true,
               createdAt: null,
+              file: null,
+              fileId: null,
               type: "text",
               updatedAt: null,
               value: "value",
@@ -210,9 +215,9 @@ describe("notes service duplicateMany", () => {
       duplicate,
     ]);
     notesRepositoryMock.create.mockResolvedValue({
-      data: {
-        success: true,
-      },
+      data: [
+        duplicate,
+      ],
     });
 
     await expect(duplicateMany("space-id", null)).resolves.toEqual({

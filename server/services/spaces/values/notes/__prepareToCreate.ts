@@ -5,6 +5,7 @@ import type {
   DbNoteWithItems,
 } from "~~/server/types/spaces/values/notes/index.js";
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";
+import type { FileMetadata } from "~~/shared/types/files.js";
 
 import monotonicISOString from "~~/server/utils/dates/monotonicISOString.js";
 
@@ -21,7 +22,12 @@ type NoteToPrepare = Omit<DbNote, "id" | "createdAt" | "updatedAt"> & {
   tempId?: string | undefined;
   createdAt?: string | null;
   updatedAt?: string | null;
-  items: (Omit<DbNoteItem, "id" | "noteId" | "createdAt" | "updatedAt"> & {
+  items: (Omit<
+    DbNoteItem,
+    "id" | "noteId" | "createdAt" | "updatedAt" | "fileId"
+  > & {
+    file?: FileMetadata | null | undefined;
+    fileId?: DbNoteItem["fileId"] | undefined;
     tempId?: string | undefined;
     createdAt?: string | null;
     updatedAt?: string | null;
@@ -32,7 +38,8 @@ type NoteToPrepare = Omit<DbNote, "id" | "createdAt" | "updatedAt"> & {
  * Prepare notes and their items for creation
  *
  * @description
- * `tempId` is stripped here (from notes and their items), so it never reaches the database.
+ * `tempId` is stripped here (from notes and their items), so it never reaches
+ * the database.
  *
  * Timestamps: client-provided `createdAt` / `updatedAt` are kept as is
  * (e.g. for offline sync); otherwise a monotonic server timestamp is issued,
@@ -42,6 +49,7 @@ type NoteToPrepare = Omit<DbNote, "id" | "createdAt" | "updatedAt"> & {
  * @param options - Optional preparation context
  * @param options.existingNoteIds - Known existing note ids that avoid one
  * database lookup per `afterId`
+ *
  * @returns prepared notes and note items to create (same order as `toCreate`)
  */
 export default async function (
