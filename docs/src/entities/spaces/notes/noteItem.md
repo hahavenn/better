@@ -14,6 +14,12 @@ The persisted row is defined by `noteItemsTable`:
 
 Public file items include always-present `file` metadata and a `fileId` relation; text uses `null` for both. Only `fileId` is persisted in `noteItems`; joined reads and mutation results obtain metadata from `files`. `value` is the text content or an editable file caption (an empty string represents an absent caption). Preparation discards compatibility input metadata, and insertion validates the original's actual owner and type by fileId, so copying never trusts client-supplied names, MIME or ownership. See [Files in Notes](./files.md).
 
+## Text links and editing
+
+Item text and file captions remain plain strings. Outside editing and item selection, HTTP/HTTPS addresses and addresses beginning with `www.` are displayed as native links. Recognition is case-insensitive; `www.` destinations use HTTPS. Bare domains such as `example.com`, email addresses and other protocols remain text. Candidates must parse as web URLs; surrounding quotes, trailing sentence punctuation and unmatched closing brackets are excluded from the destination, while balanced brackets inside an address are preserved. The original text is never rewritten.
+
+Clicking a link opens it in a new tab without starting editing. Native link keyboard activation and browser link actions remain available. Clicking surrounding text edits the complete original value, including every address. An item consisting entirely of a link can be edited through its existing item menu. While editing, the value is ordinary text; while selecting items, links are rendered as plain text and the row selects the item instead of navigating.
+
 ## Creation
 
 `NoteItemToCreateSchema` requires `id: null`, accepts nullable timestamps, and permits optional `tempId`. Through the dedicated endpoint, `noteId` must match the route. Items nested inside a newly created note use `noteId: null`; the service replaces it after generating the parent ID.

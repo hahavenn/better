@@ -74,17 +74,41 @@
         @edit-start="onEditStart"
         @save="onValueSave"
       >
-        <button
+        <span
           class="item_text"
-          data-action-log="noteItem.edit"
-          type="button"
           v-if="props.noteItem.value || !props.noteItem.file"
           :class="{
             completed: completeState,
           }"
         >
-          {{ props.noteItem.value }}
-        </button>
+          <template
+            v-for="(segment, index) in textSegments"
+            :key="index"
+          >
+            <a
+              class="text_link"
+              data-action-log="noteItem.link.open"
+              rel="noopener noreferrer"
+              target="_blank"
+              v-if="segment.href"
+              :href="segment.href"
+              @click.stop
+              >{{
+                segment.value
+              }}</a
+            >
+            <template v-else-if="segment.value.trim()"
+              >{{ segment.leadingWhitespace
+              }}<button
+                data-action-log="noteItem.edit"
+                type="button"
+              >
+                {{ segment.value.trim() }}
+              </button>{{ segment.trailingWhitespace }}</template
+            >
+            <template v-else>{{ segment.value }}</template>
+          </template>
+        </span>
       </UiEditableField>
       <NoteItemFile
         v-if="props.noteItem.file"
@@ -433,6 +457,7 @@ import { NOTES_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/notes
 import { FILE_ENDPOINTS } from "~~/shared/constants/files.js";
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
+import parseTextLinks from "~/utils/spaces/values/notes/items/parseTextLinks.js";
 import toCreationPreset from "~/utils/spaces/values/notes/items/toCreationPreset.js";
 import createUploadTarget from "~/utils/spaces/values/notes/uploads/createTarget.js";
 import readUploadTarget from "~/utils/spaces/values/notes/uploads/readTarget.js";
@@ -595,6 +620,17 @@ function onReplacementChosen(event: Event) {
 
 const itemFieldRef =
   useTemplateRef<InstanceType<typeof UiEditableField>>("itemFieldRef");
+
+const textSegments = computed(() =>
+  parseTextLinks(props.noteItem.value).map((segment) => ({
+    ...segment,
+    leadingWhitespace: segment.value.slice(
+      0,
+      segment.value.length - segment.value.trimStart().length,
+    ),
+    trailingWhitespace: segment.value.slice(segment.value.trimEnd().length),
+  })),
+);
 
 const completeState = shallowRef(props.noteItem.complete);
 
@@ -1145,27 +1181,40 @@ li {
     }
 
     .item_text {
-      padding: 0;
-
-      font: inherit;
-      text-align: left;
-      color: inherit;
-
-      cursor: text;
       overflow-wrap: anywhere;
 
-      background-color: transparent;
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        overflow-wrap: anywhere;
 
-      border: none;
+        &:focus-visible {
+          outline: var(--outline-1) solid v-bind(borderColorFocus);
+          outline-offset: var(--s-2);
+          border-radius: var(--br-1);
+        }
+      }
 
-      &:focus-visible {
-        outline: var(--outline-1) solid v-bind(borderColorFocus);
-        outline-offset: var(--s-2);
-        border-radius: var(--br-1);
+      button {
+        display: inline;
+        padding: 0;
+        text-align: left;
+        cursor: text;
+        background-color: transparent;
+        border: none;
+      }
+
+      a {
+        cursor: pointer;
       }
 
       &.completed {
         text-decoration: line-through;
+
+        button {
+          text-decoration: inherit;
+        }
       }
     }
   }

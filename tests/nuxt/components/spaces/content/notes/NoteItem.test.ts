@@ -179,6 +179,128 @@ describe("NoteItem", () => {
     expect(refresh).toHaveBeenCalledOnce();
   });
 
+  it("renders independent links and edits the full original value from surrounding text", async () => {
+    const { wrapper } = await mountItem();
+    const value = "Документация: https://example.com/docs и www.example.org.";
+    await wrapper.setProps({
+      noteItem: {
+        ...NOTE_ITEM,
+        value,
+      },
+    });
+    const links = wrapper.findAll('[data-action-log="noteItem.link.open"]');
+    expect(links).toHaveLength(2);
+    expect(links[0]?.attributes()).toMatchObject({
+      href: "https://example.com/docs",
+      rel: "noopener noreferrer",
+      target: "_blank",
+    });
+    expect(links[1]?.attributes("href")).toBe("https://www.example.org/");
+    expect(wrapper.find("button a, a button").exists()).toBe(false);
+    expect(wrapper.findComponent(UiEditableField).element.textContent).toBe(
+      value,
+    );
+
+    await links[0]?.trigger("click");
+    await flushPromises();
+    expect(wrapper.find("textarea").exists()).toBe(false);
+    expect(wrapper.emitted("editStart")).toBeUndefined();
+    expect(mocks.update).not.toHaveBeenCalled();
+
+    await wrapper.get('[data-action-log="noteItem.edit"]').trigger("click");
+    await flushPromises();
+    expect((wrapper.get("textarea").element as HTMLTextAreaElement).value).toBe(
+      value,
+    );
+    expect(wrapper.find("a[href]").exists()).toBe(false);
+    await wrapper.get("textarea").trigger("keydown", {
+      key: "Escape",
+    });
+    await flushPromises();
+    expect(
+      wrapper.findAll('[data-action-log="noteItem.link.open"]'),
+    ).toHaveLength(2);
+    wrapper.unmount();
+  });
+
+  it("edits a link-only item from its menu and preserves literal unsafe-looking text", async () => {
+    const { wrapper } = await mountItem();
+    await wrapper.setProps({
+      noteItem: {
+        ...NOTE_ITEM,
+        value: "https://example.com/",
+      },
+    });
+    expect(wrapper.find('[data-action-log="noteItem.edit"]').exists()).toBe(
+      false,
+    );
+    await wrapper
+      .get('[data-action-log="noteItem.menu.toggle"]')
+      .trigger("click");
+    await wrapper.get('[data-action-log="noteItem.edit"]').trigger("click");
+    await flushPromises();
+    expect((wrapper.get("textarea").element as HTMLTextAreaElement).value).toBe(
+      "https://example.com/",
+    );
+    await wrapper.get("textarea").setValue("<img src=x> javascript:alert(1)");
+    await wrapper.get("textarea").trigger("keydown", {
+      key: "Enter",
+    });
+    await flushPromises();
+    expect(mocks.update).toHaveBeenCalledWith(
+      "space-id",
+      "note-id",
+      "item-id",
+      {
+        value: "<img src=x> javascript:alert(1)",
+      },
+    );
+    await wrapper.setProps({
+      noteItem: {
+        ...NOTE_ITEM,
+        value: "<img src=x> javascript:alert(1)",
+      },
+    });
+    expect(wrapper.find("img, a[href]").exists()).toBe(false);
+    expect(wrapper.get('[data-action-log="noteItem.edit"]').text()).toBe(
+      "<img src=x> javascript:alert(1)",
+    );
+    wrapper.unmount();
+  });
+
+  it("renders caption links and turns them into plain selectable text in selection mode", async () => {
+    const { wrapper } = await mountItem();
+    const file = createFile();
+    const value = "Caption https://example.com/";
+    await wrapper.setProps({
+      noteItem: {
+        ...NOTE_ITEM,
+        file,
+        fileId: file.id,
+        type: "file",
+        value,
+      },
+    });
+    expect(
+      wrapper.find('[data-action-log="noteItem.link.open"]').exists(),
+    ).toBe(true);
+    await wrapper.setProps({
+      selectionActive: true,
+    });
+    expect(wrapper.find("a[href], textarea").exists()).toBe(false);
+    expect(wrapper.text()).toContain(value);
+    await wrapper
+      .get('[data-action-log="noteItem.selection.toggle"]')
+      .trigger("click");
+    expect(wrapper.emitted("selectionToggle")).toEqual([
+      [
+        true,
+      ],
+    ]);
+    expect(mocks.update).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
   it("chooses one replacement without changing the attachment and recreates its viewer after publication", async () => {
     const original = createFile();
     const itemId = createFile().id;
