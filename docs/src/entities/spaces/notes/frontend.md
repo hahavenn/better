@@ -114,6 +114,8 @@ The content root derives display order with `NotesHelper.sortByAfterId`. After f
 
 `useNotesMasonry()` keeps that linear DOM order while assigning cards to the rendered responsive columns from left to right. It measures each card and gives it a CSS Grid row span, so later cards in the same logical column sit directly below it instead of inheriting empty space from a taller card in a neighboring column. Resize and child-list observers recalculate the layout when a card expands, the viewport crosses a column breakpoint, or notes are created, removed, or reordered. The ordinary row grid remains the progressive fallback when the required browser observers are unavailable.
 
+The populated grid uses one column below `33.5rem`, two from `33.5rem`, three from `49.125rem`, four from `64.625rem`, and five from `80rem`, with inclusive lower bounds. At a standard 16px media-query font basis these thresholds are 536, 786, 1034 and 1280 CSS pixels of viewport width. They are Notes-specific layout thresholds; the shared tablet/desktop UI breakpoints remain `48rem`/`80rem`. The empty-state layout remains a single card, centered from `48rem`.
+
 `useNotesDragAndDrop()` manages pointer preview and keyboard movement. Reorder controls appear when drag mode is enabled. Left and right move by one linear position; up and down move by one logical row, using the rendered column count even though masonry columns can have different accumulated heights. Dropping persists the resulting predecessor links, then refreshes the full space to confirm server state.
 
 New notes are created as list heads. The previous first note is relinked immediately so the newly created note stays visually first before the later normalization pass.

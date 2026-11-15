@@ -2,12 +2,19 @@ import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
 /**
- * Capture a stable full-page visual checkpoint.
+ * Capture a stable visual checkpoint.
  *
  * @param page - Playwright page to capture
  * @param name - Snapshot file name
+ * @param options - Screenshot area; fullPage defaults to true
  */
-export default async function (page: Page, name: string) {
+export default async function (
+  page: Page,
+  name: string,
+  options: {
+    fullPage?: boolean;
+  } = {},
+) {
   await page.addStyleTag({
     content: `
       *, *::before, *::after {
@@ -23,6 +30,6 @@ export default async function (page: Page, name: string) {
   await page.evaluate(async () => document.fonts.ready);
   await expect(page.locator("[aria-busy='true']")).toHaveCount(0);
   await expect(page).toHaveScreenshot(name, {
-    fullPage: true,
+    fullPage: options.fullPage ?? true,
   });
 }

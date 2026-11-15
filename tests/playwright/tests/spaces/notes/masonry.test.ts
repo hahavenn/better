@@ -132,7 +132,7 @@ test("stacks responsive note columns without vertical gaps", async ({
   const columnCount = testInfo.project.name.startsWith("desktop")
     ? 5
     : testInfo.project.name.startsWith("tablet")
-      ? 3
+      ? 2
       : 1;
   await __expectMasonry(page, columnCount);
 
@@ -149,11 +149,47 @@ test("stacks responsive note columns without vertical gaps", async ({
     .click();
   await __expectMasonry(page, columnCount);
 
-  if (testInfo.project.name.startsWith("desktop")) {
+  await (
+    [
+      [
+        535,
+        1,
+      ],
+      [
+        536,
+        2,
+      ],
+      [
+        785,
+        2,
+      ],
+      [
+        786,
+        3,
+      ],
+      [
+        1033,
+        3,
+      ],
+      [
+        1034,
+        4,
+      ],
+      [
+        1279,
+        4,
+      ],
+      [
+        1280,
+        5,
+      ],
+    ] as const
+  ).reduce(async (previous, [width, columns]) => {
+    await previous;
     await page.setViewportSize({
       height: 900,
-      width: 900,
+      width,
     });
-    await __expectMasonry(page, 3);
-  }
+    await __expectMasonry(page, columns);
+  }, Promise.resolve());
 });

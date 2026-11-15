@@ -186,6 +186,6 @@ Destructive actions show a confirmation dialog unless **Delete without confirmat
 
 Open the add-item form and choose **Attach files**, drop files on a note card, or paste files into the form. Each file uploads immediately and becomes its own item; the text field remains a separate draft. Use a file item's edit action to add or clear its caption.
 
-Select an image or video to open an enlarged viewer, use inline controls for audio, open PDF documents in a new tab, or download other files. Every file item offers **Download** in its menu. Large or unsupported media uses a file card instead of an automatic preview.
+Select an image or video to open an enlarged viewer, use the inline audio player's Play/Pause and seek bar, open PDF documents in a new tab, or download other files. Press the audio multiplier to cycle through 1×, 1.25×, 1.5× and 2×, then back to 1×. Audio loads after Play, so its duration first appears when metadata is ready. A playback error offers retry. Every file item offers **Download** in its menu. Large or unsupported media uses a file card instead of an automatic preview.
 
 The bottom-right **Uploads** panel remains available while switching spaces. Pause to retain accepted data, resume to continue, or cancel to discard an unfinished upload. After reloading, use **Select file to continue** and choose the same original. Interrupted uploads are kept for seven days after their last activity. A gray note outline means its uploads are waiting for a connection. See [Files in Notes](./files.md) for the complete behavior.

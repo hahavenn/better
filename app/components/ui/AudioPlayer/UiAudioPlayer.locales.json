@@ -1,0 +1,24 @@
+{
+  "en": {
+    "play": "Play",
+    "pause": "Pause",
+    "retry": "Try playing again",
+    "seek": "Playback position",
+    "position": "{current} of {duration}",
+    "speed": "Playback speed: {rate}",
+    "nextSpeed": "Switch to {rate}",
+    "loading": "Loading audio",
+    "error": "Could not play this audio. Try again or download the file."
+  },
+  "ru": {
+    "play": "Воспроизвести",
+    "pause": "Пауза",
+    "retry": "Попробовать воспроизвести снова",
+    "seek": "Позиция воспроизведения",
+    "position": "{current} из {duration}",
+    "speed": "Скорость воспроизведения: {rate}",
+    "nextSpeed": "Переключить на {rate}",
+    "loading": "Загрузка аудио",
+    "error": "Не удалось воспроизвести аудио. Попробуйте ещё раз или скачайте файл."
+  }
+}

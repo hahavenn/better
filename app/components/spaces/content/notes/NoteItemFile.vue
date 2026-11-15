@@ -47,16 +47,17 @@
       </span>
     </button>
     <template v-else-if="type === 'audio'">
-      <audio
-        controls
-        preload="none"
-        ref="audioRef"
-        :aria-label="
+      <UiAudioPlayer
+        :label="
           t('audio', {
             name: file.name,
           })
         "
         :src="url"
+        @pause="logAudioPause"
+        @play="logAudio"
+        @rate-change="logAudioRateChange"
+        @seek="logAudioSeek"
       />
       <span class="file_name text_small">
         <UiIcon icon="attach_file" />
@@ -151,6 +152,7 @@ import usePreviewsStore from "~/stores/previews/index.js";
 
 import useSafeFetch from "~/composables/useSafeFetch.js";
 
+import UiAudioPlayer from "~/components/ui/AudioPlayer/UiAudioPlayer.vue";
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiMediaPreviewDialog from "~/components/ui/MediaPreviewDialog/UiMediaPreviewDialog.vue";
@@ -168,7 +170,6 @@ const { t, locale } = useI18n({
 });
 const previews = usePreviewsStore();
 const request = useSafeFetch();
-const audioRef = useTemplateRef<HTMLAudioElement>("audioRef");
 const previewRef = useTemplateRef<HTMLButtonElement>("previewRef");
 const preview = shallowRef<string | null>(null);
 const isPreparing = shallowRef(false);
@@ -223,12 +224,17 @@ async function open() {
 useEventListener(previewImageRef, "load", () => {
   emit("resize");
 });
-useEventListener(audioRef, "play", () => {
-  logAudio();
-});
-
 function logAudio() {
   globalThis.betterActionLogger?.add("noteItem.audio.play");
+}
+function logAudioPause() {
+  globalThis.betterActionLogger?.add("noteItem.audio.pause");
+}
+function logAudioSeek() {
+  globalThis.betterActionLogger?.add("noteItem.audio.seek");
+}
+function logAudioRateChange() {
+  globalThis.betterActionLogger?.add("noteItem.audio.rate.change");
 }
 </script>
 
@@ -252,16 +258,12 @@ function logAudio() {
     cursor: pointer;
     background: var(--plt-neutral-bg-hover);
     border: var(--s-1) solid var(--plt-neutral-border-default);
-    border-radius: var(--br-2);
+    border-radius: var(--br-3);
     img {
       max-width: 100%;
       max-height: var(--s-18);
       object-fit: contain;
     }
-  }
-  audio {
-    width: 100%;
-    max-width: 100%;
   }
   a {
     color: inherit;

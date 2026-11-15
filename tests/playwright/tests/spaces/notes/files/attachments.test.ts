@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
@@ -8,6 +8,74 @@ import capture from "~~/tests/playwright/helpers/visual.js";
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
 const DOWNLOAD_QUERY = /download=1/;
+
+/**
+ * Verify that a fixed modal covers the viewport, including after page scroll.
+ *
+ * @param page - Current page with the open media viewer.
+ * @param dialog - Accessible media overlay.
+ */
+async function __expectViewportCoverage(page: Page, dialog: Locator) {
+  const viewport = page.viewportSize();
+  expect(viewport).not.toBeNull();
+  const backdrop = dialog
+    .getByRole("button", {
+      name: "Close preview",
+      exact: true,
+    })
+    .and(dialog.locator('button[tabindex="-1"]'));
+  await expect
+    .poll(() => dialog.boundingBox())
+    .toEqual({
+      x: 0,
+      y: 0,
+      width: viewport?.width,
+      height: viewport?.height,
+    });
+  await expect
+    .poll(() => backdrop.boundingBox())
+    .toEqual({
+      x: 0,
+      y: 0,
+      width: viewport?.width,
+      height: viewport?.height,
+    });
+  await page.evaluate(() =>
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    }),
+  );
+  await expect
+    .poll(() => dialog.boundingBox())
+    .toEqual({
+      x: 0,
+      y: 0,
+      width: viewport?.width,
+      height: viewport?.height,
+    });
+  await expect
+    .poll(() => backdrop.boundingBox())
+    .toEqual({
+      x: 0,
+      y: 0,
+      width: viewport?.width,
+      height: viewport?.height,
+    });
+  expect(
+    await dialog.evaluate((overlay) =>
+      overlay.contains(
+        document.elementFromPoint(innerWidth - 1, innerHeight - 1),
+      ),
+    ),
+  ).toBe(true);
+  await page.evaluate(() =>
+    window.scrollTo({
+      top: 0,
+      behavior: "instant",
+    }),
+  );
+}
 
 test("attaches media and files, opens originals and downloads through the preview", async ({
   authenticated,
@@ -94,10 +162,11 @@ test("attaches media and files, opens originals and downloads through the previe
       exact: false,
     }),
   ).toHaveAttribute("href", DOWNLOAD_QUERY);
-  await expect(note.getByLabel("Play audio sampleAudio.wav")).toHaveAttribute(
-    "preload",
-    "none",
-  );
+  const player = note.getByRole("group", {
+    name: "Play audio sampleAudio.wav",
+  });
+  const audio = player.locator("audio");
+  await expect(audio).toHaveAttribute("preload", "none");
   await panel
     .getByRole("button", {
       name: "Collapse uploads",
@@ -122,9 +191,18 @@ test("attaches media and files, opens originals and downloads through the previe
   ]);
   expect(menuDownload.suggestedFilename()).toBe("plan.md");
   await page.keyboard.press("Escape");
-  const audio = note.getByLabel("Play audio sampleAudio.wav");
-  await audio.evaluate(async (element: HTMLAudioElement) => {
-    await element.play();
+  await player
+    .getByRole("button", {
+      name: "Play",
+      exact: true,
+    })
+    .click();
+  await expect
+    .poll(() =>
+      audio.evaluate((element: HTMLAudioElement) => element.readyState >= 2),
+    )
+    .toBe(true);
+  await audio.evaluate((element: HTMLAudioElement) => {
     element.pause();
     element.currentTime = 0;
   });
@@ -167,14 +245,45 @@ test("attaches media and files, opens originals and downloads through the previe
   await page.keyboard.press("Escape");
   await expect(initialViewer).toHaveCount(0);
   await page.mouse.move(0, 0);
-  await capture(page, "attachments.png");
+  await expect
+    .poll(() =>
+      panel.evaluate(
+        (element) => innerHeight - element.getBoundingClientRect().bottom,
+      ),
+    )
+    .toBe(10);
+  await page.evaluate(() =>
+    globalThis.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    }),
+  );
+  await expect
+    .poll(() =>
+      panel.evaluate(
+        (element) => innerHeight - element.getBoundingClientRect().bottom,
+      ),
+    )
+    .toBe(10);
+  await page.evaluate(() =>
+    globalThis.scrollTo({
+      top: 0,
+      behavior: "instant",
+    }),
+  );
+  await capture(page, "attachments.png", {
+    fullPage: false,
+  });
   await image.click();
   let dialog = page.getByRole("dialog", {
     name: "sampleImage.png",
     exact: true,
   });
   await expect(dialog).toHaveAttribute("aria-busy", "false");
-  await capture(page, "image-preview.png");
+  await __expectViewportCoverage(page, dialog);
+  await capture(page, "image-preview.png", {
+    fullPage: false,
+  });
   const downloadEvent = page.waitForEvent("download");
   await dialog
     .getByRole("link", {
@@ -223,7 +332,10 @@ test("attaches media and files, opens originals and downloads through the previe
           ),
     )
     .toBe(true);
-  await capture(page, "video-preview.png");
+  await __expectViewportCoverage(page, dialog);
+  await capture(page, "video-preview.png", {
+    fullPage: false,
+  });
   await page.keyboard.press("Escape");
   await expect(page.locator("video")).toHaveCount(0);
 });

@@ -1187,13 +1187,13 @@ async function createNote(name: string | null) {
       align-items: start;
     }
 
-    @media (width >= 32rem) {
+    @media (width >= 33.5rem) {
       --notes-column-count: 2;
     }
-    @media (width >= 48rem) {
+    @media (width >= 49.125rem) {
       --notes-column-count: 3;
     }
-    @media (width >= 60rem) {
+    @media (width >= 64.625rem) {
       --notes-column-count: 4;
     }
     @media (width >= 80rem) {

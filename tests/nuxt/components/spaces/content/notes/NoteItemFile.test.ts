@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import createBaseData from "~~/tests/helpers/files/__createBaseData.js";
 
 import NoteItemFile from "~/components/spaces/content/notes/NoteItemFile.vue";
+import UiAudioPlayer from "~/components/ui/AudioPlayer/UiAudioPlayer.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiMediaPreviewDialog from "~/components/ui/MediaPreviewDialog/UiMediaPreviewDialog.vue";
 
@@ -47,6 +48,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  vi.unstubAllGlobals();
   document.body.innerHTML = "";
 });
 
@@ -178,20 +180,53 @@ describe("NoteItemFile", () => {
     wrapper.unmount();
   });
 
-  it("renders named native audio controls without eager media loading", async () => {
+  it("connects the audio player to the protected original and feature-owned action logging", async () => {
+    const add = vi.fn();
+    vi.stubGlobal("betterActionLogger", {
+      add,
+    });
+    const file = createBaseData({
+      name: "recording.wav",
+    });
     const wrapper = await mountSuspended(NoteItemFile, {
       props: {
-        file: createBaseData({
-          name: "recording.wav",
-        }),
+        file,
         type: "audio",
       },
+      global: {
+        stubs: {
+          UiAudioPlayer: true,
+        },
+      },
     });
-    expect(wrapper.get("audio").attributes()).toMatchObject({
-      controls: "",
-      preload: "none",
-      "aria-label": "Play audio recording.wav",
+    const player = wrapper.getComponent(UiAudioPlayer);
+    expect(player.props()).toEqual({
+      src: `/api/files/${file.id}`,
+      label: "Play audio recording.wav",
     });
+    for (const event of [
+      "play",
+      "pause",
+      "seek",
+      "rateChange",
+    ] as const) {
+      player.vm.$emit(event);
+    }
+    expect(add.mock.calls).toEqual([
+      [
+        "noteItem.audio.play",
+      ],
+      [
+        "noteItem.audio.pause",
+      ],
+      [
+        "noteItem.audio.seek",
+      ],
+      [
+        "noteItem.audio.rate.change",
+      ],
+    ]);
+    expect(wrapper.text()).toContain("recording.wav");
     wrapper.unmount();
   });
 });
