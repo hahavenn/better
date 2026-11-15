@@ -327,7 +327,7 @@ onBeforeUnmount(() => {
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: var(--s-6) var(--s-7);
+  padding: var(--s-5);
   color: var(--plt-neutral-text-default);
   background: var(--ui-container-bg);
   border: var(--s-1) solid var(--plt-neutral-border-default);

@@ -6,7 +6,7 @@ import createBaseData from "~~/tests/helpers/files/__createBaseData.js";
 
 import NoteItemFile from "~/components/spaces/content/notes/NoteItemFile.vue";
 import UiAudioPlayer from "~/components/ui/AudioPlayer/UiAudioPlayer.vue";
-import UiIcon from "~/components/ui/Icon/UiIcon.vue";
+import UiMediaPreview from "~/components/ui/MediaPreview/UiMediaPreview.vue";
 import UiMediaPreviewDialog from "~/components/ui/MediaPreviewDialog/UiMediaPreviewDialog.vue";
 
 const mocks = vi.hoisted(() => ({
@@ -57,7 +57,7 @@ describe("NoteItemFile", () => {
     "image",
     "video",
   ] as const)(
-    "shows the photo placeholder while preparing a %s preview",
+    "connects a visible %s to the preview card and forwards its resize event",
     async (type) => {
       let release: ((value: string) => void) | undefined;
       mocks.get.mockImplementation(
@@ -66,38 +66,97 @@ describe("NoteItemFile", () => {
             release = resolve;
           }),
       );
+      const file = createBaseData({
+        name: "original",
+        size: 1500,
+      });
       const wrapper = await mountSuspended(NoteItemFile, {
         props: {
-          file: createBaseData({
-            name: "original",
-            size: 1500,
-          }),
+          file,
           type,
         },
       });
+      const preview = wrapper.getComponent(UiMediaPreview);
+      expect(preview.props("label")).toBe("Open original");
+      expect(preview.props("src")).toBeNull();
+      expect(mocks.get).not.toHaveBeenCalled();
       mocks.intersection?.([
         {
           isIntersecting: true,
         },
       ]);
       await flushPromises();
-      expect(wrapper.text()).toContain("Preparing preview");
-      expect(
-        wrapper
-          .findAllComponents(UiIcon)
-          .some((icon) => icon.props("icon") === "photo"),
-      ).toBe(true);
+      expect(mocks.get).toHaveBeenCalledWith(file, type, expect.any(Function));
+      expect(preview.props("isLoading")).toBe(true);
       expect(wrapper.text()).toContain("original");
       expect(wrapper.text()).toContain("1.5 kB");
       release?.("blob:preview");
       await flushPromises();
-      expect(wrapper.find("img").attributes("src")).toBe("blob:preview");
-      expect(wrapper.text()).not.toContain("Preparing preview");
-      await wrapper.find("img").trigger("load");
+      expect(preview.props("src")).toBe("blob:preview");
+      expect(preview.props("isLoading")).toBe(false);
+      preview.vm.$emit("resize");
       expect(wrapper.emitted("resize")).toHaveLength(1);
       wrapper.unmount();
     },
   );
+
+  it("deduplicates visible requests and withdraws eligibility offscreen or after unmount", async () => {
+    let release: ((value: string | null) => void) | undefined;
+    const pending = new Promise<string | null>((resolve) => {
+      release = resolve;
+    });
+    mocks.get.mockReturnValue(pending);
+    const wrapper = await mountSuspended(NoteItemFile, {
+      props: {
+        file: createBaseData(),
+        type: "image",
+      },
+    });
+    const preview = wrapper.getComponent(UiMediaPreview);
+    preview.vm.$emit("visibilityChange", false);
+    expect(mocks.get).not.toHaveBeenCalled();
+    preview.vm.$emit("visibilityChange", true);
+    preview.vm.$emit("visibilityChange", true);
+    expect(mocks.get).toHaveBeenCalledOnce();
+    const isVisible = mocks.get.mock.calls[0]?.[2] as () => boolean;
+    expect(isVisible()).toBe(true);
+    preview.vm.$emit("visibilityChange", false);
+    expect(isVisible()).toBe(false);
+    preview.vm.$emit("visibilityChange", true);
+    expect(mocks.get).toHaveBeenCalledTimes(2);
+    expect(isVisible()).toBe(true);
+    wrapper.unmount();
+    expect(isVisible()).toBe(false);
+    release?.("blob:late");
+    await flushPromises();
+  });
+
+  it("ignores an access check that succeeds after the owning item is removed", async () => {
+    let release: ((value: { ok: true; data: null }) => void) | undefined;
+    mocks.request.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    const wrapper = await mountSuspended(NoteItemFile, {
+      props: {
+        file: createBaseData(),
+        type: "image",
+      },
+    });
+    await wrapper
+      .get('[data-action-log="noteItem.media.open"]')
+      .trigger("click");
+    expect(mocks.request).toHaveBeenCalledOnce();
+    wrapper.unmount();
+    release?.({
+      ok: true,
+      data: null,
+    });
+    await flushPromises();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+  });
 
   it("opens media only after a successful access check and blocks duplicate requests", async () => {
     let release: ((value: unknown) => void) | undefined;
@@ -118,11 +177,13 @@ describe("NoteItemFile", () => {
     await button.trigger("click");
     expect(mocks.request).toHaveBeenCalledOnce();
     expect(button.attributes("aria-busy")).toBe("true");
+    expect((button.element as HTMLButtonElement).disabled).toBe(true);
     release?.({
       ok: true,
       data: null,
     });
     await flushPromises();
+    expect((button.element as HTMLButtonElement).disabled).toBe(false);
     expect(wrapper.findComponent(UiMediaPreviewDialog).exists()).toBe(true);
     expect(
       document.body

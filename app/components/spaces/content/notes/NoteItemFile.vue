@@ -1,37 +1,21 @@
 <template>
   <div class="note_file">
-    <button
-      class="media_preview"
+    <UiMediaPreview
       data-action-log="noteItem.media.open"
-      type="button"
       v-if="type === 'image' || type === 'video'"
-      ref="previewRef"
       :aria-busy="isChecking"
-      :aria-label="
+      :disabled="isChecking"
+      :is-loading="isPreparing"
+      :label="
         t('open', {
           name: file.name,
         })
       "
-      :disabled="isChecking"
+      :src="preview"
       @click="open"
+      @resize="emit('resize')"
+      @visibility-change="preparePreview"
     >
-      <img
-        alt=""
-        v-if="preview"
-        ref="previewImageRef"
-        :src="preview"
-      >
-      <UiIcon
-        icon="photo"
-        v-else
-      />
-      <span
-        class="text_small"
-        v-if="isPreparing"
-        >{{
-          t("loading")
-        }}</span
-      >
       <span class="file_name text_small">
         <UiIcon icon="attach_file" />
         <span class="file_label">
@@ -45,7 +29,7 @@
           <span class="file_size text_small">({{ sizeLabel }})</span>
         </span>
       </span>
-    </button>
+    </UiMediaPreview>
     <template v-else-if="type === 'audio'">
       <UiAudioPlayer
         :label="
@@ -134,12 +118,7 @@
   setup
 >
 import { computed, onBeforeUnmount, shallowRef } from "vue";
-import {
-  useEventListener,
-  useI18n,
-  useIntersectionObserver,
-  useTemplateRef,
-} from "#imports";
+import { useI18n } from "#imports";
 
 import type { FileMetadata } from "~~/shared/types/files.js";
 import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
@@ -155,12 +134,12 @@ import useSafeFetch from "~/composables/useSafeFetch.js";
 import UiAudioPlayer from "~/components/ui/AudioPlayer/UiAudioPlayer.vue";
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
+import UiMediaPreview from "~/components/ui/MediaPreview/UiMediaPreview.vue";
 import UiMediaPreviewDialog from "~/components/ui/MediaPreviewDialog/UiMediaPreviewDialog.vue";
 
 const emit = defineEmits<{
   resize: [];
 }>();
-const previewImageRef = useTemplateRef<HTMLImageElement>("previewImageRef");
 const props = defineProps<{
   file: FileMetadata;
   type: NoteItemBase["type"];
@@ -170,7 +149,6 @@ const { t, locale } = useI18n({
 });
 const previews = usePreviewsStore();
 const request = useSafeFetch();
-const previewRef = useTemplateRef<HTMLButtonElement>("previewRef");
 const preview = shallowRef<string | null>(null);
 const isPreparing = shallowRef(false);
 const isChecking = shallowRef(false);
@@ -182,8 +160,8 @@ const url = computed(() => FILE_ENDPOINTS.CONTENT(props.file.id));
 const downloadUrl = computed(() => FILE_ENDPOINTS.CONTENT(props.file.id, true));
 const sizeLabel = computed(() => formatSize(props.file.size, locale.value));
 
-useIntersectionObserver(previewRef, ([entry]) => {
-  visible = Boolean(entry?.isIntersecting);
+function preparePreview(isVisible: boolean) {
+  visible = isVisible;
   if (!visible) {
     requested = false;
   }
@@ -204,7 +182,7 @@ useIntersectionObserver(previewRef, ([entry]) => {
         isPreparing.value = false;
       }
     });
-});
+}
 onBeforeUnmount(() => {
   alive = false;
 });
@@ -221,9 +199,6 @@ async function open() {
     isOpen.value = true;
   }
 }
-useEventListener(previewImageRef, "load", () => {
-  emit("resize");
-});
 function logAudio() {
   globalThis.betterActionLogger?.add("noteItem.audio.play");
 }
@@ -244,27 +219,6 @@ function logAudioRateChange() {
   flex-direction: column;
   gap: var(--s-3);
   min-width: 0;
-  .media_preview {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--s-5);
-    width: 100%;
-    padding: var(--s-5);
-    color: inherit;
-    font: inherit;
-    overflow-wrap: anywhere;
-    cursor: pointer;
-    background: var(--plt-neutral-bg-hover);
-    border: var(--s-1) solid var(--plt-neutral-border-default);
-    border-radius: var(--br-3);
-    img {
-      max-width: 100%;
-      max-height: var(--s-18);
-      object-fit: contain;
-    }
-  }
   a {
     color: inherit;
     overflow-wrap: anywhere;

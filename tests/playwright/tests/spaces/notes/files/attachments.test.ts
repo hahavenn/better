@@ -81,6 +81,10 @@ test("attaches media and files, opens originals and downloads through the previe
   authenticated,
 }) => {
   const { Cookie, page, user } = authenticated;
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => {
+    pageErrors.push(error.message);
+  });
   await page.addInitScript(() => {
     Math.random = () => 0.25;
   });
@@ -219,7 +223,8 @@ test("attaches media and files, opens originals and downloads through the previe
         ),
     )
     .toBe(true);
-  await image.click();
+  await image.focus();
+  await page.keyboard.press("Enter");
   const initialViewer = page.getByRole("dialog", {
     name: "sampleImage.png",
     exact: true,
@@ -298,7 +303,8 @@ test("attaches media and files, opens originals and downloads through the previe
     })
     .and(dialog.locator('button:not([tabindex="-1"])'))
     .click();
-  await video.click();
+  await video.focus();
+  await page.keyboard.press("Space");
   dialog = page.getByRole("dialog", {
     name: "sampleVideo.mp4",
     exact: true,
@@ -315,9 +321,19 @@ test("attaches media and files, opens originals and downloads through the previe
           ),
     )
     .toBe(true);
-  await dialog.locator("video").evaluate((element: HTMLVideoElement) => {
+  await dialog.locator("video").evaluate(async (element: HTMLVideoElement) => {
     element.pause();
-    element.currentTime = 0;
+    await new Promise<void>((resolve) => {
+      const onFrame: VideoFrameRequestCallback = (_now, metadata) => {
+        if (metadata.mediaTime === 0) {
+          resolve();
+        } else {
+          element.requestVideoFrameCallback(onFrame);
+        }
+      };
+      element.requestVideoFrameCallback(onFrame);
+      element.currentTime = 0;
+    });
   });
   await expect
     .poll(
@@ -338,4 +354,5 @@ test("attaches media and files, opens originals and downloads through the previe
   });
   await page.keyboard.press("Escape");
   await expect(page.locator("video")).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
 });
