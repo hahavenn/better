@@ -19,6 +19,8 @@ The Notes frontend is the type-specific implementation rendered inside the commo
 
 Every component owns its strings through an adjacent locale JSON file.
 
+The note card keeps its name and completion count in the header. Its lower control row has three equal columns: expand/collapse, the bordered note-menu button in the center, and add item. An empty note reserves the first column so its menu stays centered. The note menu opens horizontally centered on its button and prefers opening above the row. The dropdown shifts inward near viewport edges and uses its viewport-aware vertical fallback when necessary.
+
 ## Interactive tutorial
 
 The Notes tutorial targets the real add-note control, note form, note menu, add-item action, item form, Attach files button, item row and item menu. Immediately after the item-form step, an informational attachment step explains supported file types, drag-and-drop, clipboard paste and automatic upload. Its Next action advances without opening the file picker or requiring a file. The upload panel has no tutorial step. Conditional targets after the first step are optional so the sequence remains valid when a user closes a form or existing content is absent. The common coordinator appends the space-menu step and the switcher step when more than one space exists.

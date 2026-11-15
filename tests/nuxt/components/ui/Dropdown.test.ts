@@ -12,7 +12,12 @@ afterEach(() => {
 });
 
 function mountDropdown(
-  props: { matchTriggerWidth?: boolean; outsideClose?: boolean } = {},
+  props: {
+    align?: "left" | "center" | "right";
+    matchTriggerWidth?: boolean;
+    outsideClose?: boolean;
+    side?: "top" | "bottom";
+  } = {},
 ) {
   return mountSuspended(UiDropdown, {
     attachTo: document.body,
@@ -45,6 +50,27 @@ function mountDropdown(
 }
 
 describe("UiDropdown", () => {
+  it("accepts a centered upward opening preference and preserves trigger state", async () => {
+    const wrapper = await mountDropdown({
+      align: "center",
+      side: "top",
+    });
+    const trigger = wrapper.get("#dropdown-trigger");
+
+    await trigger.trigger("click");
+
+    expect(wrapper.props("side")).toBe("top");
+    expect(wrapper.props("align")).toBe("center");
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    expect(wrapper.get("#panel-action").text()).toBe("Panel action");
+
+    await trigger.trigger("click");
+
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(wrapper.find("#panel-action").exists()).toBe(false);
+    wrapper.unmount();
+  });
+
   it("opens from its scoped trigger and connects it to the panel", async () => {
     const wrapper = await mountDropdown();
     const trigger = wrapper.get("#dropdown-trigger");

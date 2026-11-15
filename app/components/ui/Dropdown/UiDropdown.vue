@@ -71,6 +71,7 @@ import UiTransitionFade from "~/components/ui/TransitionFade/UiTransitionFade.vu
 const props = withDefaults(defineProps<UiDropdownProps>(), {
   outsideClose: true,
   align: "left",
+  side: "bottom",
 });
 const emit = defineEmits<{
   openChange: [
@@ -207,8 +208,8 @@ function warnOnFixedContainingBlock() {
  * Matches the trigger root when requested; otherwise caps the panel at
  * `var(--s-18)`. For `left` alignment the available space is measured from
  * the root left edge to the viewport right border, for `right` alignment —
- * from the viewport left border to the root right edge. A `var(--s-2)` gap is
- * kept between the panel and the viewport border
+ * from the viewport left border to the root right edge. Centered panels may
+ * use the full viewport width. A `var(--s-2)` gap is kept at the viewport edges
  */
 function updatePanelWidth() {
   const rootRect = rootRef.value?.getBoundingClientRect();
@@ -218,9 +219,11 @@ function updatePanelWidth() {
   }
 
   const available =
-    props.align === "right"
-      ? rootRect.right
-      : document.documentElement.clientWidth - rootRect.left;
+    props.align === "center"
+      ? document.documentElement.clientWidth - sizeTokenToPx("--s-2")
+      : props.align === "right"
+        ? rootRect.right
+        : document.documentElement.clientWidth - rootRect.left;
 
   const preferredWidth = props.matchTriggerWidth
     ? `${rootRect.width}px`
@@ -230,13 +233,54 @@ function updatePanelWidth() {
 }
 
 /**
+ * Resolve horizontal panel coordinates for the selected alignment.
+ *
+ * @description
+ * Centered panels shift toward the viewport interior when their preferred
+ * position would cross its edge.
+ *
+ * @param rootRect - Trigger root bounds
+ * @param width - Rendered panel width, when available
+ * @return Fixed-position horizontal coordinates
+ */
+function getPanelHorizontalPosition(
+  rootRect: DOMRect,
+  width = 0,
+): Record<string, string> {
+  const layoutWidth = document.documentElement.clientWidth;
+
+  if (props.align === "right") {
+    return {
+      right: `${layoutWidth - rootRect.right}px`,
+    };
+  }
+
+  if (props.align === "center") {
+    const gap = sizeTokenToPx("--s-2");
+    const centeredLeft = (rootRect.left + rootRect.right - width) / 2;
+    const left = Math.max(
+      gap,
+      Math.min(centeredLeft, layoutWidth - gap - width),
+    );
+
+    return {
+      left: `${left}px`,
+    };
+  }
+
+  return {
+    left: `${rootRect.left}px`,
+  };
+}
+
+/**
  * Position the fixed panel against the trigger root
  *
  * @description
  * The panel is `position: fixed` — it is not clipped by ancestors'
  * `overflow` (e.g. a scrolling list the trigger lives in). The position is
- * computed once on open: horizontally by the `align` prop, vertically right
- * below the trigger root. Scroll and resize close the panel instead of
+ * computed once on open: horizontally by `align`, vertically on the preferred
+ * `side`. Scroll and resize close the panel instead of
  * moving it
  */
 function updatePanelPosition() {
@@ -249,14 +293,14 @@ function updatePanelPosition() {
   const gap = sizeTokenToPx("--s-2");
 
   panelStyle.value = {
-    top: `${rootRect.bottom + gap}px`,
-    ...(props.align === "right"
+    ...(props.side === "top"
       ? {
-          right: `${document.documentElement.clientWidth - rootRect.right}px`,
+          bottom: `${window.innerHeight - rootRect.top + gap}px`,
         }
       : {
-          left: `${rootRect.left}px`,
+          top: `${rootRect.bottom + gap}px`,
         }),
+    ...getPanelHorizontalPosition(rootRect),
   };
 }
 
@@ -265,9 +309,9 @@ function updatePanelPosition() {
  *
  * @description
  * Runs after the panel is rendered (its natural height is measurable only
- * then). The panel stays below the trigger when it fits there, otherwise it
- * moves above when it fits there. If neither side is large enough, the side
- * with more space is used and the panel height is capped to that space
+ * then). The panel stays on its preferred side when it fits there, otherwise
+ * it moves to the opposite side when it fits there. If neither side fits,
+ * the side with more space is used and the panel height is capped to that space
  */
 function fitPanelIntoViewport() {
   const rootRect = rootRef.value?.getBoundingClientRect();
@@ -284,19 +328,16 @@ function fitPanelIntoViewport() {
     0,
   );
   const placeAbove =
-    panelRect.height > spaceBelow &&
-    (panelRect.height <= spaceAbove || spaceAbove > spaceBelow);
+    props.side === "top"
+      ? panelRect.height <= spaceAbove ||
+        (panelRect.height > spaceBelow && spaceAbove > spaceBelow)
+      : panelRect.height > spaceBelow &&
+        (panelRect.height <= spaceAbove || spaceAbove > spaceBelow);
   const maxHeight = placeAbove ? spaceAbove : spaceBelow;
 
   panelStyle.value = {
     maxHeight: `${maxHeight}px`,
-    ...(props.align === "right"
-      ? {
-          right: `${document.documentElement.clientWidth - rootRect.right}px`,
-        }
-      : {
-          left: `${rootRect.left}px`,
-        }),
+    ...getPanelHorizontalPosition(rootRect, panelRect.width),
     ...(placeAbove
       ? {
           bottom: `${window.innerHeight - rootRect.top + gap}px`,

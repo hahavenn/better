@@ -5,9 +5,14 @@ export type UiDropdownProps = {
   outsideClose?: boolean;
 
   /**
-   * Which side of the trigger the dropdown is aligned to
+   * Which edge or center of the trigger the dropdown is aligned to
    */
-  align?: "left" | "right";
+  align?: "left" | "center" | "right";
+
+  /**
+   * Preferred vertical side, with a viewport-aware fallback
+   */
+  side?: "top" | "bottom";
 
   /**
    * Whether the open panel shows a blocking loading outline

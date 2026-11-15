@@ -43,9 +43,7 @@
       aria-hidden="true"
       class="bullet"
       v-else
-    >
-      •
-    </span>
+    />
 
     <span
       class="item_selection_text"
@@ -1119,7 +1117,7 @@ li {
   margin-inline: var(--s-6);
 
   &:first-of-type {
-    margin-top: var(--s-5);
+    margin-top: var(--s-0);
   }
   &:last-of-type {
     margin-bottom: var(--s-5);
@@ -1151,6 +1149,11 @@ li {
 
   .bullet {
     flex-shrink: 0;
+    width: var(--s-5);
+    height: var(--s-5);
+    margin-block: var(--s-5);
+    border: var(--s-1) solid currentColor;
+    border-radius: 50%;
   }
 
   .item_selection_text {

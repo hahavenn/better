@@ -56,7 +56,10 @@
             />
           </div>
         </header>
-        <UiDivider :thickness="'--s-1'" />
+        <UiDivider
+          class="header_divider"
+          :thickness="'--s-1'"
+        />
         <ul>
           <li
             v-for="(task, index) in uploads.tasks"
@@ -434,6 +437,10 @@ onBeforeUnmount(() => {
   }
   header {
     justify-content: space-between;
+  }
+  .header_divider {
+    width: calc(100% + (var(--s-6) + var(--s-1)) * 2);
+    margin-inline: calc((var(--s-6) + var(--s-1)) * -1);
   }
   .panel_actions {
     flex-shrink: 0;

@@ -9,6 +9,7 @@ import createTask from "~~/tests/helpers/uploads/__createTask.js";
 
 import UploadsPanel from "~/components/shared/uploads/UploadsPanel.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 
 const mocks = vi.hoisted(() => ({
   measure: vi.fn(),
@@ -61,6 +62,61 @@ afterEach(() => {
 });
 
 describe("UploadsPanel", () => {
+  it("separates the header and files only while the upload list is expanded", async () => {
+    const firstTask = createTask({
+      name: "first.bin",
+    });
+    mocks.store.tasks = [
+      firstTask,
+      createTask({
+        name: "second.bin",
+      }),
+      createTask({
+        name: "third.bin",
+      }),
+    ];
+    const wrapper = await mountSuspended(UploadsPanel);
+    const dividers = wrapper.findAllComponents(UiDivider);
+
+    expect(dividers).toHaveLength(3);
+    for (const divider of dividers) {
+      expect(divider.props()).toMatchObject({
+        orientation: "horizontal",
+        palette: "neutral",
+        thickness: "--s-1",
+      });
+      expect(divider.attributes("aria-hidden")).toBe("true");
+    }
+
+    mocks.store.tasks = [
+      firstTask,
+    ];
+    await flushPromises();
+    expect(wrapper.findAllComponents(UiDivider)).toHaveLength(1);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="uploads.panel.collapse"]',
+      )
+      ?.click();
+    await flushPromises();
+    expect(wrapper.findAllComponents(UiDivider)).toHaveLength(0);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="uploads.panel.open"]',
+      )
+      ?.click();
+    await flushPromises();
+    expect(wrapper.findAllComponents(UiDivider)).toHaveLength(1);
+
+    mocks.store.tasks = [];
+    await flushPromises();
+    expect(document.body.querySelector("aside")).toBeNull();
+    expect(wrapper.findAllComponents(UiDivider)).toHaveLength(0);
+    wrapper.unmount();
+  });
+
   it("renders compact byte progress, restores on mount and publishes full-height spacing", async () => {
     mocks.store.tasks = [
       createTask({

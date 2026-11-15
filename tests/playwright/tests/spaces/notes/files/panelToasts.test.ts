@@ -42,6 +42,7 @@ test("keeps notifications above collapsed and expanded uploads with a visible ga
     name: "Uploads",
     exact: true,
   });
+  await expect(panel).toHaveCSS("border-width", "1px");
   await expect(
     panel.getByText("Uploads · 0", {
       exact: true,

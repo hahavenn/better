@@ -69,12 +69,7 @@
       />
     </template>
 
-    <header
-      :style="{
-        marginBottom:
-          props.note.items.length > 0 && isItemsExpanded ? '' : 'var(--s-5)',
-      }"
-    >
+    <header>
       <UiCheckbox
         class="note_selection"
         data-action-log="note.selection.toggle"
@@ -99,250 +94,25 @@
         <h3>{{ props.note.name ?? "" }}</h3>
       </UiEditableField>
 
-      <div class="header_controls">
-        <span
-          class="text_small"
-          v-if="completableItemsCount > 0"
-          :aria-label="
-            t('completion_count', {
-              completed: completedItemsCount,
-              total: completableItemsCount,
-            })
-          "
-        >
-          {{ `(${completedItemsCount}/${completableItemsCount})` }}
-        </span>
-
-        <UiDropdown
-          ref="noteDropdownRef"
-          v-model:open="isDropdownOpen"
-          :align="'right'"
-          @keydown="onDropdownKeydown"
-          @open-change="onDropdownOpenChange"
-        >
-          <template #trigger="{ open, panelId, toggle }">
-            <UiButton
-              aria-haspopup="true"
-              data-action-log="note.menu.toggle"
-              :aria-controls="panelId"
-              :aria-expanded="open"
-              :aria-label="t('actions.menu')"
-              :data-tutorial-target="NOTES_TUTORIAL_TARGETS.NOTE_MENU"
-              :icon="{
-                icon: 'more',
-                palette,
-              }"
-              :no-background="true"
-              :no-border="true"
-              :square="true"
-              @click="toggle"
-            />
-          </template>
-
-          <template v-if="dropdownView === 'actions'">
-            <UiButton
-              data-action-log="note.name.edit"
-              :content-align="'left'"
-              :icon="{
-                icon: props.note.name ? 'edit' : 'add',
-              }"
-              :no-background="true"
-              :no-border="true"
-              :size="'--s-13'"
-              @click="
-                editName();
-                noteDropdownRef?.toggle();
-              "
-            >
-              <span>
-                {{
-                  props.note.name
-                    ? t("actions.edit_name")
-                    : t("actions.add_name")
-                }}
-              </span>
-            </UiButton>
-
-            <UiButton
-              data-action-log="noteItem.create.open"
-              :content-align="'left'"
-              :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ADD_ITEM"
-              :disabled="props.itemSelectionActive"
-              :icon="{
-                icon: 'add',
-              }"
-              :no-background="true"
-              :no-border="true"
-              :size="'--s-13'"
-              @click="__openAddItemFromMenu"
-            >
-              <span>{{ t("actions.add_item_short") }}</span>
-            </UiButton>
-
-            <UiButton
-              data-action-log="noteItem.selection.start"
-              :content-align="'left'"
-              :disabled="
-                props.note.items.length === 0 || props.itemSelectionActive
-              "
-              :icon="{
-                icon: 'check_circle',
-              }"
-              :no-background="true"
-              :no-border="true"
-              :size="'--s-13'"
-              @click="startItemSelection(false)"
-            >
-              <span>{{ t("actions.select_items") }}</span>
-            </UiButton>
-
-            <UiButton
-              :content-align="'left'"
-              :data-action-log="
-                areAllItemsSelected
-                  ? 'noteItem.selection.clearAll'
-                  : 'noteItem.selection.selectAll'
-              "
-              :disabled="props.note.items.length === 0"
-              :icon="{
-                icon: areAllItemsSelected ? 'close' : 'check_circle',
-              }"
-              :no-background="true"
-              :no-border="true"
-              :size="'--s-13'"
-              @click="toggleAllItems"
-            >
-              <span>
-                {{
-                  areAllItemsSelected
-                    ? t("actions.clear_item_selection")
-                    : t("actions.select_all_items")
-                }}
-              </span>
-            </UiButton>
-
-            <UiButton
-              data-action-log="note.duplicate"
-              :content-align="'left'"
-              :icon="{
-                icon: 'copy',
-              }"
-              :no-background="true"
-              :no-border="true"
-              :size="'--s-13'"
-              @click="duplicateNote"
-            >
-              <span>{{ t("actions.duplicate_note") }}</span>
-            </UiButton>
-
-            <UiButton
-              data-action-log="note.copy.open"
-              :content-align="'left'"
-              :icon="{
-                icon: 'copy',
-              }"
-              :no-background="true"
-              :no-border="true"
-              :size="'--s-13'"
-              @click="dropdownView = 'copy'"
-            >
-              <span>{{ t("actions.copy_to") }}</span>
-            </UiButton>
-
-            <UiButton
-              data-action-log="note.move.open"
-              :content-align="'left'"
-              :icon="{
-                icon: 'move_item',
-              }"
-              :no-background="true"
-              :no-border="true"
-              :size="'--s-13'"
-              @click="dropdownView = 'move'"
-            >
-              <span>{{ t("actions.move_to") }}</span>
-            </UiButton>
-
-            <UiButton
-              data-action-log="note.delete.request"
-              :content-align="'left'"
-              :icon="{
-                icon: 'delete',
-                palette: 'red',
-              }"
-              :no-background="true"
-              :no-border="true"
-              :size="'--s-13'"
-              @click="deleteNoteHandler"
-            >
-              <span>{{ t("actions.delete_note") }}</span>
-            </UiButton>
-
-            <UiDivider :thickness="'--s-1'" />
-
-            <UiCheckbox
-              data-action-log="note.completable.toggle"
-              full-hover
-              v-model="noteCanBeComplete"
-              :label="t('actions.can_be_complete')"
-            />
-          </template>
-
-          <template v-else>
-            <UiButton
-              :content-align="'left'"
-              :data-action-log="`note.${dropdownView}.back`"
-              :disabled="isTransferPending"
-              :icon="{
-                icon: 'arrow_back',
-              }"
-              :no-background="true"
-              :no-border="true"
-              :size="'--s-13'"
-              @click="dropdownView = 'actions'"
-            >
-              {{ $t("action.back") }}
-            </UiButton>
-
-            <strong class="dropdown_heading">
-              {{ transferSpaceHeading }}
-            </strong>
-
-            <UiDivider :thickness="'--s-1'" />
-
-            <UiButton
-              :content-align="'left'"
-              :data-action-log="`note.${dropdownView}.createSpace`"
-              :disabled="isTransferPending"
-              :icon="{
-                icon: 'add',
-              }"
-              :is-loading="isNavigatingToCreate"
-              :no-background="true"
-              :size="'--s-13'"
-              @click="transferToNewSpace"
-            >
-              {{ t("actions.create_space") }}
-            </UiButton>
-
-            <UiButton
-              v-for="space in transferTargets"
-              :key="space.id"
-              :content-align="'left'"
-              :data-action-log="`note.${dropdownView}`"
-              :disabled="isTransferPending"
-              :is-loading="selectedTargetId === space.id"
-              :no-background="true"
-              :no-border="true"
-              :size="'--s-13'"
-              @click="transferToSpace(space.id)"
-            >
-              {{ space.name ?? t("untitled_space") }}
-            </UiButton>
-          </template>
-        </UiDropdown>
-      </div>
+      <span
+        class="text_small"
+        v-if="completableItemsCount > 0"
+        :aria-label="
+          t('completion_count', {
+            completed: completedItemsCount,
+            total: completableItemsCount,
+          })
+        "
+      >
+        {{ `(${completedItemsCount}/${completableItemsCount})` }}
+      </span>
     </header>
+
+    <UiDivider
+      class="header_divider"
+      :palette="palette"
+      :thickness="'--s-1'"
+    />
 
     <UiCustomScroll :palette>
       <ul ref="accordionElRef">
@@ -464,8 +234,8 @@
 
     <div class="controls">
       <UiButton
+        class="collapse_control"
         data-action-log="note.expand.toggle"
-        enable-multi-rounded
         v-if="isExpandable"
         ref="noteExpandBtnRef"
         :aria-label="
@@ -479,9 +249,237 @@
         :palette="palette"
         @click="expandBtnClickHandler"
       />
+      <UiDropdown
+        class="note_menu"
+        ref="noteDropdownRef"
+        v-model:open="isDropdownOpen"
+        :align="'center'"
+        :side="'top'"
+        @keydown="onDropdownKeydown"
+        @open-change="onDropdownOpenChange"
+      >
+        <template #trigger="{ open, panelId, toggle }">
+          <UiButton
+            aria-haspopup="true"
+            class="menu_trigger"
+            data-action-log="note.menu.toggle"
+            :aria-controls="panelId"
+            :aria-expanded="open"
+            :aria-label="t('actions.menu')"
+            :data-tutorial-target="NOTES_TUTORIAL_TARGETS.NOTE_MENU"
+            :icon="{
+              icon: 'more',
+              palette,
+            }"
+            :is-active="open"
+            :palette="palette"
+            @click="toggle"
+          />
+        </template>
+
+        <template v-if="dropdownView === 'actions'">
+          <UiButton
+            data-action-log="note.name.edit"
+            :content-align="'left'"
+            :icon="{
+              icon: props.note.name ? 'edit' : 'add',
+            }"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="
+              editName();
+              noteDropdownRef?.toggle();
+            "
+          >
+            <span>
+              {{
+                props.note.name ? t("actions.edit_name") : t("actions.add_name")
+              }}
+            </span>
+          </UiButton>
+
+          <UiButton
+            data-action-log="noteItem.create.open"
+            :content-align="'left'"
+            :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ADD_ITEM"
+            :disabled="props.itemSelectionActive"
+            :icon="{
+              icon: 'add',
+            }"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="__openAddItemFromMenu"
+          >
+            <span>{{ t("actions.add_item_short") }}</span>
+          </UiButton>
+
+          <UiButton
+            data-action-log="noteItem.selection.start"
+            :content-align="'left'"
+            :disabled="
+              props.note.items.length === 0 || props.itemSelectionActive
+            "
+            :icon="{
+              icon: 'check_circle',
+            }"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="startItemSelection(false)"
+          >
+            <span>{{ t("actions.select_items") }}</span>
+          </UiButton>
+
+          <UiButton
+            :content-align="'left'"
+            :data-action-log="
+              areAllItemsSelected
+                ? 'noteItem.selection.clearAll'
+                : 'noteItem.selection.selectAll'
+            "
+            :disabled="props.note.items.length === 0"
+            :icon="{
+              icon: areAllItemsSelected ? 'close' : 'check_circle',
+            }"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="toggleAllItems"
+          >
+            <span>
+              {{
+                areAllItemsSelected
+                  ? t("actions.clear_item_selection")
+                  : t("actions.select_all_items")
+              }}
+            </span>
+          </UiButton>
+
+          <UiButton
+            data-action-log="note.duplicate"
+            :content-align="'left'"
+            :icon="{
+              icon: 'copy',
+            }"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="duplicateNote"
+          >
+            <span>{{ t("actions.duplicate_note") }}</span>
+          </UiButton>
+
+          <UiButton
+            data-action-log="note.copy.open"
+            :content-align="'left'"
+            :icon="{
+              icon: 'copy',
+            }"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="dropdownView = 'copy'"
+          >
+            <span>{{ t("actions.copy_to") }}</span>
+          </UiButton>
+
+          <UiButton
+            data-action-log="note.move.open"
+            :content-align="'left'"
+            :icon="{
+              icon: 'move_item',
+            }"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="dropdownView = 'move'"
+          >
+            <span>{{ t("actions.move_to") }}</span>
+          </UiButton>
+
+          <UiButton
+            data-action-log="note.delete.request"
+            :content-align="'left'"
+            :icon="{
+              icon: 'delete',
+              palette: 'red',
+            }"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="deleteNoteHandler"
+          >
+            <span>{{ t("actions.delete_note") }}</span>
+          </UiButton>
+
+          <UiDivider :thickness="'--s-1'" />
+
+          <UiCheckbox
+            data-action-log="note.completable.toggle"
+            full-hover
+            v-model="noteCanBeComplete"
+            :label="t('actions.can_be_complete')"
+          />
+        </template>
+
+        <template v-else>
+          <UiButton
+            :content-align="'left'"
+            :data-action-log="`note.${dropdownView}.back`"
+            :disabled="isTransferPending"
+            :icon="{
+              icon: 'arrow_back',
+            }"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="dropdownView = 'actions'"
+          >
+            {{ $t("action.back") }}
+          </UiButton>
+
+          <strong class="dropdown_heading">
+            {{ transferSpaceHeading }}
+          </strong>
+
+          <UiDivider :thickness="'--s-1'" />
+
+          <UiButton
+            :content-align="'left'"
+            :data-action-log="`note.${dropdownView}.createSpace`"
+            :disabled="isTransferPending"
+            :icon="{
+              icon: 'add',
+            }"
+            :is-loading="isNavigatingToCreate"
+            :no-background="true"
+            :size="'--s-13'"
+            @click="transferToNewSpace"
+          >
+            {{ t("actions.create_space") }}
+          </UiButton>
+
+          <UiButton
+            v-for="space in transferTargets"
+            :key="space.id"
+            :content-align="'left'"
+            :data-action-log="`note.${dropdownView}`"
+            :disabled="isTransferPending"
+            :is-loading="selectedTargetId === space.id"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            @click="transferToSpace(space.id)"
+          >
+            {{ space.name ?? t("untitled_space") }}
+          </UiButton>
+        </template>
+      </UiDropdown>
       <UiButton
+        class="add_item_control"
         data-action-log="noteItem.create.open"
-        enable-multi-rounded
         ref="addItemBtnRef"
         :aria-label="t('actions.add_item')"
         :aria-pressed="isEnterNewItemVisible"
@@ -1982,7 +1980,7 @@ const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
 
   color: v-bind(textColorDefault);
   background: v-bind(bgColorDefault);
-  border: var(--s-2) solid transparent;
+  border: var(--s-1) solid var(--plt-neutral-border-default);
 
   border-radius: var(--s-7);
 
@@ -2085,6 +2083,12 @@ const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
     padding-inline: var(--s-6);
   }
 
+  .header_divider {
+    width: calc(100% + var(--s-1) * 2);
+    margin-block: var(--s-5);
+    margin-inline: calc(var(--s-1) * -1);
+  }
+
   h3 {
     overflow-wrap: anywhere;
     cursor: text;
@@ -2095,7 +2099,7 @@ const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
   ul {
     display: flex;
     flex-direction: column;
-    gap: var(--s-3);
+    gap: var(--s-4);
     overflow: auto;
   }
 
@@ -2108,23 +2112,35 @@ const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
   }
 
   .controls {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s-3);
     align-items: center;
 
     width: 100%;
-
     padding-inline: var(--s-6);
-  }
 
-  .header_controls {
-    display: flex;
-    flex-shrink: 0;
-    gap: var(--s-3);
-    align-items: center;
+    .collapse_control {
+      grid-column: 1;
+      border-radius: var(--br-1) 0 0 var(--br-1);
+    }
 
-    .dropdown_heading {
-      padding: var(--s-3);
+    .note_menu {
+      grid-column: 2;
+      width: 100%;
+
+      .menu_trigger {
+        border-radius: 0;
+      }
+
+      .dropdown_heading {
+        padding: var(--s-3);
+      }
+    }
+
+    .add_item_control {
+      grid-column: 3;
+      border-radius: 0 var(--br-1) var(--br-1) 0;
     }
   }
 

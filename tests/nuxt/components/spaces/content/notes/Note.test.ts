@@ -18,6 +18,7 @@ import Note from "~/components/spaces/content/notes/Note.vue";
 import NoteItem from "~/components/spaces/content/notes/NoteItem.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
@@ -284,6 +285,75 @@ describe("Note", () => {
     };
   }
 
+  it("keeps the decorative header divider in empty, expanded and collapsed notes", async () => {
+    const { wrapper } = await mountNote();
+    const divider = wrapper.getComponent(UiDivider);
+
+    expect(divider.props()).toMatchObject({
+      orientation: "horizontal",
+      palette: "neutral",
+      thickness: "--s-1",
+    });
+    expect(divider.attributes("aria-hidden")).toBe("true");
+    expect(
+      wrapper.find('[data-action-log="note.expand.toggle"]').exists(),
+    ).toBe(false);
+
+    await wrapper.setProps({
+      note: {
+        ...NOTE,
+        items: [
+          NOTE_ITEM,
+        ],
+      },
+    });
+    const expand = wrapper.get('[data-action-log="note.expand.toggle"]');
+
+    expect(expand.attributes("aria-expanded")).toBe("true");
+    expect(wrapper.getComponent(UiDivider).attributes("aria-hidden")).toBe(
+      "true",
+    );
+
+    await expand.trigger("click");
+
+    expect(expand.attributes("aria-expanded")).toBe("false");
+    expect(wrapper.getComponent(UiDivider).attributes("aria-hidden")).toBe(
+      "true",
+    );
+  });
+
+  it("places the note menu between expansion and creation and prefers opening upward", async () => {
+    const { wrapper } = await mountNote(vi.fn(), {
+      ...NOTE,
+      items: [
+        NOTE_ITEM,
+      ],
+    });
+    const expand = wrapper.get('[data-action-log="note.expand.toggle"]');
+    const menu = wrapper.get('[data-action-log="note.menu.toggle"]');
+    const add = wrapper.get('[data-action-log="noteItem.create.open"]');
+
+    expect(wrapper.get("header").element.contains(menu.element)).toBe(false);
+    expect(expand.element.compareDocumentPosition(menu.element)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(menu.element.compareDocumentPosition(add.element)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    const noteDropdown = wrapper
+      .findAllComponents(UiDropdown)
+      .find((dropdown) => dropdown.props("side") === "top");
+    expect(noteDropdown).toBeDefined();
+    expect(noteDropdown?.props("align")).toBe("center");
+
+    await menu.trigger("click");
+
+    expect(menu.attributes("aria-expanded")).toBe("true");
+    expect(wrapper.find('[data-action-log="note.name.edit"]').exists()).toBe(
+      true,
+    );
+  });
+
   it("shows a full-card selection control only in selection mode", async () => {
     const selectionStore = useSelectionStore();
     const { wrapper } = await mountNote();
@@ -324,7 +394,7 @@ describe("Note", () => {
       ],
     });
 
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper
       .get('[data-action-log="noteItem.selection.start"]')
       .trigger("click");
@@ -348,7 +418,7 @@ describe("Note", () => {
       selectionActive: true,
     });
 
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     const clear = wrapper.get(
       '[data-action-log="noteItem.selection.clearAll"]',
     );
@@ -644,7 +714,7 @@ describe("Note", () => {
     const { wrapper } = await mountNote();
 
     wrapper.findComponent(UiDropdown).vm.$emit("update:modelValue", true);
-    await wrapper.find('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.find('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.vm.$nextTick();
     wrapper.findComponent(UiCheckbox).vm.$emit("update:modelValue", false);
     await flushPromises();
@@ -657,7 +727,7 @@ describe("Note", () => {
   it("does not delete immediately when note confirmation is required", async () => {
     const { wrapper } = await mountNote();
 
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     const deleteButton = wrapper.get('[data-action-log="note.delete.request"]');
     await deleteButton.trigger("pointerdown");
     await deleteButton.trigger("click");
@@ -670,7 +740,7 @@ describe("Note", () => {
     mocks.fullSpace.value.settings.deleteNotesWithoutConfirm = true;
     const { refresh, wrapper } = await mountNote();
 
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     const deleteButton = wrapper.get('[data-action-log="note.delete.request"]');
     await deleteButton.trigger("pointerdown");
     await deleteButton.trigger("click");
@@ -684,7 +754,7 @@ describe("Note", () => {
   it("routes Delete from the open note menu without bubbling to the space", async () => {
     const { wrapper } = await mountNote();
     document.body.append(wrapper.element);
-    const trigger = wrapper.get('button[aria-haspopup="true"]');
+    const trigger = wrapper.get('[data-action-log="note.menu.toggle"]');
 
     await trigger.trigger("click");
 
@@ -720,7 +790,7 @@ describe("Note", () => {
   it("registers the open note menu as a focus-independent Delete owner", async () => {
     const { wrapper } = await mountNote();
 
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
 
     expect(registeredDeleteAction?.()).toBe(true);
     await wrapper.vm.$nextTick();
@@ -737,7 +807,7 @@ describe("Note", () => {
   it("leaves Delete to the global handler when the note menu is closed", async () => {
     const { wrapper } = await mountNote();
     document.body.append(wrapper.element);
-    const trigger = wrapper.get('button[aria-haspopup="true"]');
+    const trigger = wrapper.get('[data-action-log="note.menu.toggle"]');
     const documentKeydown = vi.fn();
     document.addEventListener("keydown", documentKeydown);
     const event = new KeyboardEvent("keydown", {
@@ -774,7 +844,7 @@ describe("Note", () => {
     mocks.remove.mockReturnValueOnce(removeRequest.promise);
     const { wrapper } = await mountNote();
     document.body.append(wrapper.element);
-    const trigger = wrapper.get('button[aria-haspopup="true"]');
+    const trigger = wrapper.get('[data-action-log="note.menu.toggle"]');
 
     await trigger.trigger("click");
 
@@ -863,7 +933,7 @@ describe("Note", () => {
   it("shows the bordered create action and only other notes spaces in the copy view", async () => {
     const { wrapper } = await mountNote();
 
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
 
     const createButton = wrapper.get(
@@ -888,7 +958,7 @@ describe("Note", () => {
     ];
     const { wrapper } = await mountNote();
 
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
 
     expect(
@@ -899,7 +969,7 @@ describe("Note", () => {
 
   it("returns to actions with Back and resets the copy view after close", async () => {
     const { wrapper } = await mountNote();
-    const trigger = wrapper.get('button[aria-haspopup="true"]');
+    const trigger = wrapper.get('[data-action-log="note.menu.toggle"]');
 
     await trigger.trigger("click");
     await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
@@ -921,7 +991,7 @@ describe("Note", () => {
 
   it("copies to an existing space, shows success and closes the menu", async () => {
     const { wrapper } = await mountNote();
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
 
     await wrapper.get('[data-action-log="note.copy"]').trigger("click");
@@ -944,7 +1014,7 @@ describe("Note", () => {
       ok: false,
     });
     const { wrapper } = await mountNote();
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
 
     await wrapper.get('[data-action-log="note.copy"]').trigger("click");
@@ -964,7 +1034,7 @@ describe("Note", () => {
       }),
     );
     const { wrapper } = await mountNote();
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
     const target = wrapper.get('[data-action-log="note.copy"]');
 
@@ -983,7 +1053,7 @@ describe("Note", () => {
 
   it("stores the note snapshot and navigates to space creation", async () => {
     const { wrapper } = await mountNote();
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
 
     await wrapper
@@ -1017,7 +1087,7 @@ describe("Note", () => {
   it("clears the preset when creation navigation is cancelled", async () => {
     mocks.navigateTo.mockResolvedValue(false);
     const { wrapper } = await mountNote();
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
 
     await wrapper
@@ -1030,7 +1100,7 @@ describe("Note", () => {
 
   it("moves to an existing space, refreshes and closes the menu", async () => {
     const { refresh, wrapper } = await mountNote();
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.move.open"]').trigger("click");
     expect(wrapper.text()).toContain("Move to space");
 
@@ -1055,7 +1125,7 @@ describe("Note", () => {
       ok: false,
     });
     const { refresh, wrapper } = await mountNote();
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.move.open"]').trigger("click");
 
     await wrapper.get('[data-action-log="note.move"]').trigger("click");
@@ -1075,7 +1145,7 @@ describe("Note", () => {
       }),
     );
     const { wrapper } = await mountNote();
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.move.open"]').trigger("click");
     const target = wrapper.get('[data-action-log="note.move"]');
 
@@ -1094,7 +1164,7 @@ describe("Note", () => {
 
   it("stores a move intent and navigates to space creation", async () => {
     const { wrapper } = await mountNote();
-    await wrapper.get('button[aria-haspopup="true"]').trigger("click");
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.move.open"]').trigger("click");
 
     await wrapper
