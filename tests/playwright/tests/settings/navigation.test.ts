@@ -30,7 +30,29 @@ test("navigates between every settings section", {
       name: "Application",
     });
     await expect(accountLink).toHaveAttribute("aria-current", "page");
-    await applicationLink.click();
+    await expect(
+      navigation.getByRole("link", {
+        exact: true,
+        name: "Change password",
+      }),
+    ).toBeVisible();
+    await expect(
+      navigation.getByRole("link", {
+        exact: true,
+        name: "Animations",
+      }),
+    ).toBeHidden();
+    const popupPromise = page.context().waitForEvent("page");
+    await applicationLink.click({
+      modifiers: [
+        "ControlOrMeta",
+      ],
+    });
+    const popup = await popupPromise;
+    await expect(popup).toHaveURL(APPLICATION_URL_REGEX);
+    await popup.close();
+    await expect(accountLink).toHaveAttribute("aria-current", "page");
+    await applicationLink.press("Enter");
     await expect(page).toHaveURL(APPLICATION_URL_REGEX);
     await expect(
       page.getByRole("heading", {
@@ -50,13 +72,60 @@ test("navigates between every settings section", {
       }),
     ).toBeVisible();
     await expect(notificationsLink).toHaveAttribute("aria-current", "page");
+    await expect(
+      navigation.getByRole("link", {
+        exact: true,
+        name: "Animations",
+      }),
+    ).toBeHidden();
+    await expect(
+      navigation.getByRole("link", {
+        exact: true,
+        name: "Pop-up notifications",
+      }),
+    ).toBeVisible();
+    await page.setViewportSize({
+      width: 390,
+      height: 844,
+    });
+    const mobileTrigger = page.getByRole("button", {
+      name: "Settings: Notifications",
+    });
+    await expect(mobileTrigger).toBeVisible();
+    await mobileTrigger.click();
+    const mobileNavigation = page.getByRole("navigation", {
+      name: "Settings sections",
+    });
+    await expect(
+      mobileNavigation.getByRole("link", {
+        exact: true,
+        name: "Change password",
+      }),
+    ).toBeVisible();
+    await expect(
+      mobileNavigation.getByRole("link", {
+        exact: true,
+        name: "Animations",
+      }),
+    ).toBeVisible();
+    await page.setViewportSize({
+      width: 1440,
+      height: 900,
+    });
+    await expect(mobileTrigger).toBeHidden();
+    await expect(
+      navigation.getByRole("link", {
+        exact: true,
+        name: "Animations",
+      }),
+    ).toBeHidden();
     return;
   }
   const trigger = page.getByRole("button", {
     name: SETTINGS_TRIGGER_NAME_REGEX,
   });
   await expect(trigger).toHaveAccessibleName("Settings: Account");
-  await trigger.click();
+  await trigger.press("Space");
   const panelId = await trigger.getAttribute("aria-controls");
   if (!panelId) {
     throw new Error("Settings navigation trigger must control a panel");
@@ -65,6 +134,32 @@ test("navigates between every settings section", {
   const navigation = panel.getByRole("navigation", {
     name: "Settings sections",
   });
+  await navigation
+    .getByRole("link", {
+      exact: true,
+      name: "Account",
+    })
+    .press("Enter");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await trigger.press("Space");
+  await expect(
+    navigation.getByRole("link", {
+      exact: true,
+      name: "Change password",
+    }),
+  ).toBeVisible();
+  await expect(
+    navigation.getByRole("link", {
+      exact: true,
+      name: "Animations",
+    }),
+  ).toBeVisible();
+  await expect(
+    navigation.getByRole("link", {
+      exact: true,
+      name: "Pop-up notifications",
+    }),
+  ).toBeVisible();
   const triggerBox = await trigger.boundingBox();
   const panelBox = await panel.boundingBox();
   if (!(triggerBox && panelBox)) {
@@ -81,6 +176,7 @@ test("navigates between every settings section", {
     .click();
   await expect(page).toHaveURL(APPLICATION_URL_REGEX);
   await expect(trigger).toHaveAccessibleName("Settings: Application");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(
     page.getByRole("heading", {
       name: "Animations",
@@ -98,8 +194,35 @@ test("navigates between every settings section", {
     .click();
   await expect(page).toHaveURL(NOTIFICATIONS_URL_REGEX);
   await expect(trigger).toHaveAccessibleName("Settings: Notifications");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(
     page.getByRole("heading", {
+      name: "Pop-up notifications",
+    }),
+  ).toBeVisible();
+  await page.setViewportSize({
+    width: 1440,
+    height: 900,
+  });
+  await expect(trigger).toBeHidden();
+  const desktopNavigation = page.getByRole("navigation", {
+    name: "Settings sections",
+  });
+  await expect(
+    desktopNavigation.getByRole("link", {
+      exact: true,
+      name: "Change password",
+    }),
+  ).toBeHidden();
+  await expect(
+    desktopNavigation.getByRole("link", {
+      exact: true,
+      name: "Animations",
+    }),
+  ).toBeHidden();
+  await expect(
+    desktopNavigation.getByRole("link", {
+      exact: true,
       name: "Pop-up notifications",
     }),
   ).toBeVisible();

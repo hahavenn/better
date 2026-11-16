@@ -75,6 +75,7 @@ test("navigates to account settings subsections", {
       name: "Delete account",
     });
     await expect(page).toHaveURL(DELETE_URL_REGEX);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(deleteHeading).toBeInViewport();
     await expect
       .poll(async () => {
@@ -86,6 +87,15 @@ test("navigates to account settings subsections", {
           : -1;
       })
       .toBeGreaterThanOrEqual(0);
+    await trigger.press("Space");
+    await navigation
+      .getByRole("link", {
+        exact: true,
+        name: "Delete account",
+      })
+      .press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(page).toHaveURL(DELETE_URL_REGEX);
     return;
   }
 

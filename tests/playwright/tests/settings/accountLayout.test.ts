@@ -11,5 +11,17 @@ test("matches the account settings layout", {
   const { page } = authenticated;
   await page.goto("/en/settings/account");
   await expect(page).toHaveURL(ACCOUNT_URL_REGEX);
+  await expect(
+    page.getByRole("heading", {
+      exact: true,
+      name: "Settings",
+      level: 1,
+    }),
+  ).toHaveCount(1);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
   await capture(page, "account-settings-page.png");
 });

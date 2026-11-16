@@ -25,6 +25,12 @@ When an action remains visible while its request runs, the initiating `UiButton`
 
 Keep the same loading flag active through a successful navigation. The component is about to unmount, so clearing it first can briefly re-enable the control and allow a duplicate action.
 
+## Repeatable page navigation
+
+Use [`useNavigation`](https://github.com/hahavenn/better/blob/main/app/composables/useNavigation.ts) for reusable menus that stay mounted across child-route or hash transitions. Create it in a persistent parent above any dropdown content. Its invocation-local `isNavigating` state blocks repeats, and `navigate(to, options?)` compares the resolved full address including query/hash before calling Nuxt `navigateTo`. Busy state clears in `finally` after success, abort or failure, so the same menu remains usable after a child-route transition or error. This differs from a submit action that leaves its owning page, whose busy flag stays set until unmounting.
+
+Pass `options.onSelect` to close the dropdown even when the selected destination is already current. Put feature logging in `options.beforeNavigate`, which receives the resolved destination only after pending/no-op guards and before the transition. Repeated selections while pending invoke neither hook. The UI primitives [UiNavigation and UiNavigationItem](https://github.com/hahavenn/better/blob/main/app/components/ui/Navigation/readme.md) forward accepted internal destinations, preserve native modified/new-tab links and keyboard operation, and accept parent-owned pending state; they do not execute feature logging or own the router transition.
+
 ## Region loading
 
 Use [`useContainerLoading`](https://github.com/hahavenn/better/blob/main/app/composables/useContainerLoading.ts) when an operation updates a whole space area, list, or panel. It controls the nearest `UiContainer` and safely becomes a no-op outside one.

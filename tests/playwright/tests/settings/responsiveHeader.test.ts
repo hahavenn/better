@@ -9,7 +9,9 @@ test("keeps the responsive header menu above the settings selector", {
 }, async ({ authenticated }) => {
   const { page } = authenticated;
   await page.goto("/en/settings/account");
-  const mobileNavigation = page.locator(".mobile_navigation");
+  const mobileNavigation = page.getByRole("button", {
+    name: "Settings: Account",
+  });
   if ((page.viewportSize()?.width ?? 0) >= DESKTOP_BREAKPOINT) {
     await expect(mobileNavigation).toBeHidden();
     return;

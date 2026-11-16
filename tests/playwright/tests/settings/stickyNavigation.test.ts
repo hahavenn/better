@@ -8,11 +8,21 @@ test("keeps the responsive settings navigation sticky while scrolling", {
   tag: "@settings",
 }, async ({ authenticated }) => {
   const { page } = authenticated;
+  const isDesktop = (page.viewportSize()?.width ?? 0) >= DESKTOP_BREAKPOINT;
+  if (isDesktop) {
+    await page.setViewportSize({
+      width: 1440,
+      height: 260,
+    });
+  }
   await page.goto("/en/settings/account");
-  const navigation =
-    (page.viewportSize()?.width ?? 0) >= DESKTOP_BREAKPOINT
-      ? page.locator(".desktop_navigation")
-      : page.locator(".mobile_navigation");
+  const navigation = isDesktop
+    ? page.getByRole("navigation", {
+        name: "Settings sections",
+      })
+    : page.getByRole("button", {
+        name: "Settings: Account",
+      });
   await expect(navigation).toBeVisible();
   const topBeforeScroll = await navigation.evaluate(
     (element) => element.getBoundingClientRect().top,
@@ -27,4 +37,27 @@ test("keeps the responsive settings navigation sticky while scrolling", {
       navigation.evaluate((element) => element.getBoundingClientRect().top),
     )
     .toBeCloseTo(topBeforeScroll, 0);
+
+  if (isDesktop) {
+    const lastSection = navigation.getByRole("link", {
+      exact: true,
+      name: "Notifications",
+    });
+    await lastSection.scrollIntoViewIfNeeded();
+
+    await expect(lastSection).toBeInViewport();
+    await expect(
+      navigation.getByRole("link", {
+        exact: true,
+        name: "Account",
+      }),
+    ).not.toBeInViewport();
+    await expect(
+      page.getByRole("heading", {
+        exact: true,
+        name: "Settings",
+        level: 1,
+      }),
+    ).toBeInViewport();
+  }
 });

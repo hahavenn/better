@@ -7,7 +7,16 @@ test("draws the container loading outline over its reserved border", {
 }, async ({ authenticated }) => {
   const { page } = authenticated;
   await page.goto("/en/settings/account");
-  const container = page.locator(".settings_page > .ui_container");
+  const container = page
+    .getByRole("main")
+    .locator("[aria-busy]")
+    .filter({
+      has: page.getByRole("heading", {
+        exact: true,
+        level: 2,
+        name: "Change username",
+      }),
+    });
   const geometry = await container.evaluate((element) => {
     element.classList.add("loading_outline");
     const borderWidth = Number.parseFloat(

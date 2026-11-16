@@ -1,8 +1,10 @@
 {
   "en": {
+    "current_section": "Settings: {section}",
     "navigation": "Settings sections"
   },
   "ru": {
+    "current_section": "Настройки: {section}",
     "navigation": "Разделы настроек"
   }
 }

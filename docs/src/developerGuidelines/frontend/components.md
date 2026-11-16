@@ -14,6 +14,8 @@ Use props for parent-owned input, emits for child events, `defineModel` for an i
 
 Build feature UI from existing components under `app/components/ui/`. They centralize accessibility, loading, focus, palettes, sizing, and interaction behavior. Reuse project CSS tokens rather than embedding equivalent colors, spacing, shadows, or transitions.
 
+For a page with a desktop sidebar and mobile dropdown, use [UiSidebarLayout](https://github.com/hahavenn/better/blob/main/app/components/ui/SidebarLayout/readme.md). Supply the navigation once through its slot; the consumer owns destinations and shared pending state, while the layout owns positioning and dropdown visibility. [UiNavigation and UiNavigationItem](https://github.com/hahavenn/better/blob/main/app/components/ui/Navigation/readme.md) provide reusable section/heading links, active matching, nested slots and native click handling. Use `UiNavigationTrigger` from the same group for the standard mobile button, passing the layout slot’s `open`/`panelId`, a label slot, optional icon and loading state, and `@click="toggle"`; the layout slot also accepts custom controls. Keep feature registries, translations and action-log semantics in the consumer.
+
 UI components are reusable visual primitives. Their public inputs come through props, models, slots, and provide/inject contracts; they do not import feature or application-state stores.
 
 ## Shared application components
