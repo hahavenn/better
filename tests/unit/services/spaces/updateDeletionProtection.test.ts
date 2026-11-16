@@ -1,3 +1,8 @@
+/**
+ * Tests for spaces.
+ *
+ * @module-tag spaces
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import CustomError from "~~/shared/helpers/error/customError.js";

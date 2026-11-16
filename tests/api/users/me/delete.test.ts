@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { describe, expect, it } from "vitest";
 
 import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
@@ -34,7 +39,11 @@ describe(USERS_ENDPOINTS.ME.DELETE, () => {
       expect(response.status).toBe(401);
     });
 
-    it("should reject an incorrect username without ending the session", async () => {
+    it("should reject an incorrect username without ending the session", {
+      tags: [
+        "auth",
+      ],
+    }, async () => {
       const credentials = {
         password: ApiHelper.generate(),
         username: ApiHelper.generate(),
@@ -57,7 +66,11 @@ describe(USERS_ENDPOINTS.ME.DELETE, () => {
       ).resolves.toBeDefined();
     });
 
-    it("should reject an incorrect password without ending the session", async () => {
+    it("should reject an incorrect password without ending the session", {
+      tags: [
+        "auth",
+      ],
+    }, async () => {
       const credentials = {
         password: ApiHelper.generate(),
         username: ApiHelper.generate(),
@@ -115,7 +128,11 @@ describe(USERS_ENDPOINTS.ME.DELETE, () => {
       ).resolves.toBeDefined();
     });
 
-    it("should delete the account, settings and current session", async () => {
+    it("should delete the account, settings and current session", {
+      tags: [
+        "auth",
+      ],
+    }, async () => {
       const credentials = {
         password: ApiHelper.generate(),
         username: ApiHelper.generate(),
@@ -130,7 +147,11 @@ describe(USERS_ENDPOINTS.ME.DELETE, () => {
       await UserSettingsHelper.ensureNotInDb(registered.user.id);
     });
 
-    it("should invalidate another existing session after deletion", async () => {
+    it("should invalidate another existing session after deletion", {
+      tags: [
+        "auth",
+      ],
+    }, async () => {
       const credentials = {
         password: ApiHelper.generate(),
         username: ApiHelper.generate(),

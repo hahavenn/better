@@ -1,3 +1,8 @@
+/**
+ * Tests for error-reports.
+ *
+ * @module-tag error-reports
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
 
@@ -52,7 +57,11 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("report draft lifetime", () => {
-  it("sends multipart diagnostics and bytes, then clears accepted input", async () => {
+  it("sends multipart diagnostics and bytes, then clears accepted input", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const close = vi.fn();
     const draft = useErrorReportDraft(shallowRef("  Keep evidence  "), close);
     const file = new File(
@@ -101,6 +110,11 @@ describe("report draft lifetime", () => {
     503,
   ])(
     "keeps the original draft after HTTP %s and allows a successful retry",
+    {
+      tags: [
+        "files",
+      ],
+    },
     async (code) => {
       const close = vi.fn();
       const draft = useErrorReportDraft(shallowRef(" Keep text "), close);
@@ -152,7 +166,11 @@ describe("report draft lifetime", () => {
     expect(await first).toBe(true);
     expect(draft.isSubmitting.value).toBe(false);
   });
-  it("rejects empty descriptions and never shares draft data across owners", async () => {
+  it("rejects empty descriptions and never shares draft data across owners", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const first = useErrorReportDraft();
     const second = useErrorReportDraft();
     first.files.value = [

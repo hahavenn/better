@@ -1,3 +1,8 @@
+/**
+ * Tests for spaces.
+ *
+ * @module-tag spaces
+ */
 import { describe, expect, it } from "vitest";
 
 import type { SpaceDataToCreate } from "~~/shared/types/spaces/core.js";

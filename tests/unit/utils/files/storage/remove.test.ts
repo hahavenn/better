@@ -1,3 +1,8 @@
+/**
+ * Tests for files.
+ *
+ * @module-tag files
+ */
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

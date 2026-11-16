@@ -1,3 +1,8 @@
+/**
+ * Tests for files.
+ *
+ * @module-tag files
+ */
 import { describe, expect, it, vi } from "vitest";
 
 import createBaseData from "~~/tests/helpers/files/__createBaseData.js";

@@ -1,3 +1,8 @@
+/**
+ * Tests for files.
+ *
+ * @module-tag files
+ */
 import { stat, utimes, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { eq } from "drizzle-orm";

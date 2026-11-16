@@ -1,3 +1,8 @@
+/**
+ * Tests for files.
+ *
+ * @module-tag files
+ */
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -1,3 +1,9 @@
+/**
+ * Tests for error-reports and files.
+ *
+ * @module-tag error-reports
+ * @module-tag files
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import cleanup from "~~/server/services/errorReports/__cleanup.js";

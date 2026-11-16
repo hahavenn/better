@@ -60,7 +60,11 @@ const createSpaceToCreate = (
 });
 
 describe("SpacesValidator.toCreate", () => {
-  it("returns validated data for correct space to create", () => {
+  it("returns validated data for correct space to create", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const space = createSpaceToCreate();
 
     expect(SpacesValidator.toCreate(space)).toStrictEqual({
@@ -68,7 +72,11 @@ describe("SpacesValidator.toCreate", () => {
     });
   });
 
-  it("returns error for space with unknown type", () => {
+  it("returns error for space with unknown type", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const space = createSpaceToCreate({
       type: "unknown",
     });
@@ -78,7 +86,11 @@ describe("SpacesValidator.toCreate", () => {
     });
   });
 
-  it("accepts enabled deletion protection", () => {
+  it("accepts enabled deletion protection", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const space = createSpaceToCreate({
       baseSettings: {
         deleteRequiresPassword: true,
@@ -91,7 +103,11 @@ describe("SpacesValidator.toCreate", () => {
     });
   });
 
-  it("returns error when deletion protection is missing", () => {
+  it("returns error when deletion protection is missing", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const space = createSpaceToCreate({
       baseSettings: {
         pinned: false,
@@ -124,13 +140,25 @@ describe("SpacesValidator.toCreate", () => {
       "boolean",
       true,
     ],
-  ])("returns error for %s as space", (_name, space) => {
-    expect(SpacesValidator.toCreate(space)).toStrictEqual({
-      error: "Incorrect space type",
-    });
-  });
+  ])(
+    "returns error for %s as space",
+    {
+      tags: [
+        "spaces",
+      ],
+    },
+    (_name, space) => {
+      expect(SpacesValidator.toCreate(space)).toStrictEqual({
+        error: "Incorrect space type",
+      });
+    },
+  );
 
-  it("returns error when settings is null for a type with settings", () => {
+  it("returns error when settings is null for a type with settings", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const space = createSpaceToCreate({
       settings: null,
     });
@@ -156,7 +184,11 @@ describe("SpacesValidator.toCreate", () => {
     });
   });
 
-  it("returns error for unknown fields (strict schema)", () => {
+  it("returns error for unknown fields (strict schema)", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const space = createSpaceToCreate({
       unknown: "field",
     });
@@ -205,7 +237,11 @@ describe("SpacesValidator.toCreate", () => {
     });
   });
 
-  it("returns error when updatedAt is provided without createdAt", () => {
+  it("returns error when updatedAt is provided without createdAt", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const space = createSpaceToCreate({
       createdAt: null,
       updatedAt: CREATED_AT,
@@ -216,7 +252,11 @@ describe("SpacesValidator.toCreate", () => {
     });
   });
 
-  it("allows both createdAt and updatedAt to be provided", () => {
+  it("allows both createdAt and updatedAt to be provided", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const space = createSpaceToCreate({
       updatedAt: CREATED_AT,
     });

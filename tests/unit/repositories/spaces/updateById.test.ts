@@ -1,3 +1,8 @@
+/**
+ * Tests for spaces.
+ *
+ * @module-tag spaces
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import LOG_TYPES from "~~/server/constants/logs.js";

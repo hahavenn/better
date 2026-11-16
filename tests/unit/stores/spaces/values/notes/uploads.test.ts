@@ -2,6 +2,7 @@
  * Notes space tests.
  *
  * @module-tag space/notes
+ * @module-tag files
  */
 import { createPinia, setActivePinia } from "pinia";
 import { describe, expect, it } from "vitest";

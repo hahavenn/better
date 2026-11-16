@@ -2,6 +2,7 @@
  * Notes space tests.
  *
  * @module-tag space/notes
+ * @module-tag files
  */
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";

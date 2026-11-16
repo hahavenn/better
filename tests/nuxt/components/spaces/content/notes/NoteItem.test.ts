@@ -273,7 +273,11 @@ describe("NoteItem", () => {
     wrapper.unmount();
   });
 
-  it("renders caption links and turns them into plain selectable text in selection mode", async () => {
+  it("renders caption links and turns them into plain selectable text in selection mode", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const { wrapper } = await mountItem();
     const file = createFile();
     const value = "Caption https://example.com/";
@@ -306,7 +310,11 @@ describe("NoteItem", () => {
     wrapper.unmount();
   });
 
-  it("chooses one replacement without changing the attachment and recreates its viewer after publication", async () => {
+  it("chooses one replacement without changing the attachment and recreates its viewer after publication", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const original = createFile();
     const itemId = createFile().id;
     const noteId = createFile().id;
@@ -397,7 +405,11 @@ describe("NoteItem", () => {
     wrapper.unmount();
   });
 
-  it("blocks another replacement while its task is paused and enables it after cancellation", async () => {
+  it("blocks another replacement while its task is paused and enables it after cancellation", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const file = createFile();
     const itemId = createFile().id;
     const noteId = createFile().id;
@@ -447,7 +459,11 @@ describe("NoteItem", () => {
     wrapper.unmount();
   });
 
-  it("offers a native original download in the file menu and edits its caption", async () => {
+  it("offers a native original download in the file menu and edits its caption", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const { wrapper } = await mountItem();
     const file = createFile();
     await wrapper.setProps({

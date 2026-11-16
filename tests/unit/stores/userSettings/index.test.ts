@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
@@ -163,7 +168,11 @@ describe("userSettings store", () => {
     });
   });
 
-  it("resets session-owned settings", () => {
+  it("resets session-owned settings", {
+    tags: [
+      "auth",
+    ],
+  }, () => {
     const store = useUserSettingsStore();
     store.settings = {
       acknowledgedSpaceTutorials: [

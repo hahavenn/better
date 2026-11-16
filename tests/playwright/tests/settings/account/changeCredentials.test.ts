@@ -6,9 +6,12 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 
 const ACCOUNT_SETTINGS_URL_REGEX = /\/en\/settings\/account\/?$/;
 
-test("changes username and password while preserving the current session", async ({
-  authenticated,
-}) => {
+test("changes username and password while preserving the current session", {
+  tag: [
+    "@settings",
+    "@auth",
+  ],
+}, async ({ authenticated }) => {
   const { page, password, user } = authenticated;
   const newUsername = `${user.username.slice(0, -4)}_new`;
   const newPassword = `${password}_new`;

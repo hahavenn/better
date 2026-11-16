@@ -1,3 +1,8 @@
+/**
+ * Tests for spaces.
+ *
+ * @module-tag spaces
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SpaceFull } from "~~/shared/types/spaces/core.js";

@@ -1,3 +1,8 @@
+/**
+ * Tests for files.
+ *
+ * @module-tag files
+ */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({

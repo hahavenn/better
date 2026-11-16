@@ -9,7 +9,10 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 test(
   "keeps space and note order after reload",
   {
-    tag: "@space/notes",
+    tag: [
+      "@space/notes",
+      "@spaces",
+    ],
   },
   async ({ authenticated }, testInfo) => {
     const { Cookie, page, user } = authenticated;

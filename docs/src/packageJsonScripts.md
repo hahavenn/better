@@ -61,7 +61,7 @@ npm run dev:test
 - `test:playwright:ui` -> Open the Playwright test runner in UI mode against the same separately running test application.
 - `test:playwright:update` -> Run Playwright against the same separately running test application and update its snapshots.
 
-The `test:unit:notes`, `test:nuxt:notes`, `test:api:notes` and `test:playwright:notes` shortcuts select tests tagged for Notes through the corresponding existing command. Extra arguments are forwarded: for example, `npm run test:unit:notes -- --run` runs once, and `npm run test:playwright:notes -- --list` lists matching scenarios. The existing commands also accept native `--tags-filter=space/notes` (Vitest) or `--grep=@space/notes` (Playwright), including `test:playwright:ui` and the snapshot-update command. See [Selecting a space type](./testing/_.md#selecting-a-space-type) for ownership rules, authoring tags and listing tests. The API and Playwright suites still share the disposable database and must run separately.
+Select a domain through native runner parameters: for example, `npm run test:unit -- --run --tags-filter=settings` or `npm run test:playwright -- --grep=@auth`. The same filters work with the other Vitest suites or Playwright UI/snapshot commands. Inspect selection with `npm run test:api -- list --tags-filter=spaces` or `npm run test:playwright -- --list --grep=@space/notes`. Keep commands at the suite level; there are no per-domain aliases. See [Selecting a domain](./testing/_.md#selecting-a-domain) for the canonical catalog, ownership, intersections and setup limits. The API and Playwright suites share the disposable database and must execute separately.
 
 ## Code quality
 

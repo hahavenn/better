@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
@@ -21,7 +26,11 @@ import updateUsername from "~~/server/services/users/__updateUsername.js";
 describe("users service updateUsername", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("updates the username with the verified session version", async () => {
+  it("updates the username with the verified session version", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     verifyCurrentPasswordMock.mockResolvedValue({
       data: {
         id: "user-id",

@@ -4,9 +4,9 @@ import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("requires the current password to delete a protected space", async ({
-  authenticated,
-}) => {
+test("requires the current password to delete a protected space", {
+  tag: "@spaces",
+}, async ({ authenticated }) => {
   const { page, password } = authenticated;
   await page.goto("/en/create");
   await waitForNuxtHydration(page);

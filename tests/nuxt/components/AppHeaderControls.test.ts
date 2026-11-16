@@ -1,3 +1,9 @@
+/**
+ * Tests for error-reports and files.
+ *
+ * @module-tag error-reports
+ * @module-tag files
+ */
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import type { VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -42,126 +42,136 @@ function headerLink(page: Page, name: string) {
     });
 }
 
-test("registers, opens the profile, and logs out", async ({
-  page,
-}, testInfo) => {
-  const username = usernameFromSpec(
-    testInfo.file,
-    String(testInfo.project.metadata["abbreviation"]),
-  );
-  await page.goto("/en/auth");
+test(
+  "registers, opens the profile, and logs out",
+  {
+    tag: "@auth",
+  },
+  async ({ page }, testInfo) => {
+    const username = usernameFromSpec(
+      testInfo.file,
+      String(testInfo.project.metadata["abbreviation"]),
+    );
+    await page.goto("/en/auth");
 
-  await expect(
-    page.getByRole("heading", {
-      name: "Log in",
-    }),
-  ).toBeVisible();
-  await capture(page, "auth-form.png");
+    await expect(
+      page.getByRole("heading", {
+        name: "Log in",
+      }),
+    ).toBeVisible();
+    await capture(page, "auth-form.png");
 
-  await page.waitForFunction(() => {
-    const nuxtRoot = document.querySelector("#__better");
-    return nuxtRoot !== null && "__vue_app__" in nuxtRoot;
-  });
-  await page
-    .getByRole("button", {
-      name: "Registration",
-    })
-    .click();
-  await expect(
-    page.getByRole("heading", {
-      name: "Registration",
-    }),
-  ).toBeFocused();
+    await page.waitForFunction(() => {
+      const nuxtRoot = document.querySelector("#__better");
+      return nuxtRoot !== null && "__vue_app__" in nuxtRoot;
+    });
+    await page
+      .getByRole("button", {
+        name: "Registration",
+      })
+      .click();
+    await expect(
+      page.getByRole("heading", {
+        name: "Registration",
+      }),
+    ).toBeFocused();
 
-  await page.getByLabel("Username").fill(username);
-  await page
-    .getByLabel("Password", {
-      exact: true,
-    })
-    .fill("playwright-password");
-  await page.getByLabel("Confirm password").fill("different-password");
-  await page
-    .getByRole("button", {
+    await page.getByLabel("Username").fill(username);
+    await page
+      .getByLabel("Password", {
+        exact: true,
+      })
+      .fill("playwright-password");
+    await page.getByLabel("Confirm password").fill("different-password");
+    await page
+      .getByRole("button", {
+        name: "Register",
+      })
+      .click();
+    await expect(page.getByText("Passwords do not match")).toBeVisible();
+    await capture(page, "auth-validation-error.png");
+
+    await page.getByLabel("Confirm password").fill("playwright-password");
+
+    const registrationGate = Promise.withResolvers<void>();
+    let registrationRequests = 0;
+    await page.route("**/api/users/auth/register", async (route) => {
+      registrationRequests += 1;
+      await registrationGate.promise;
+      await route.continue();
+    });
+
+    const registerButton = page.getByRole("button", {
       name: "Register",
-    })
-    .click();
-  await expect(page.getByText("Passwords do not match")).toBeVisible();
-  await capture(page, "auth-validation-error.png");
+    });
+    const registration = registerButton.click();
+    await expect(registerButton).toBeDisabled();
+    await registerButton.evaluate((button: HTMLButtonElement) =>
+      button.click(),
+    );
+    registrationGate.resolve();
+    await registration;
 
-  await page.getByLabel("Confirm password").fill("playwright-password");
+    await expect(page).toHaveURL(HOME_URL_REGEX);
+    await openHeaderMenu(page);
+    await expect(headerLink(page, "Go to profile page")).toContainText(
+      username,
+    );
+    expect(registrationRequests).toBe(1);
 
-  const registrationGate = Promise.withResolvers<void>();
-  let registrationRequests = 0;
-  await page.route("**/api/users/auth/register", async (route) => {
-    registrationRequests += 1;
-    await registrationGate.promise;
-    await route.continue();
-  });
+    await headerLink(page, "Go to profile page").click();
+    await expect(page).toHaveURL(PROFILE_URL_REGEX);
+    await page
+      .getByRole("button", {
+        name: "Log out",
+      })
+      .click();
 
-  const registerButton = page.getByRole("button", {
-    name: "Register",
-  });
-  const registration = registerButton.click();
-  await expect(registerButton).toBeDisabled();
-  await registerButton.evaluate((button: HTMLButtonElement) => button.click());
-  registrationGate.resolve();
-  await registration;
+    await expect(page).toHaveURL(HOME_URL_REGEX);
+    await openHeaderMenu(page);
+    await expect(headerLink(page, "Go to authentication page")).toBeVisible();
 
-  await expect(page).toHaveURL(HOME_URL_REGEX);
-  await openHeaderMenu(page);
-  await expect(headerLink(page, "Go to profile page")).toContainText(username);
-  expect(registrationRequests).toBe(1);
+    await headerLink(page, "Go to authentication page").click();
+    await expect(
+      page.getByRole("heading", {
+        name: "Log in",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", {
+        name: "Registration",
+      }),
+    ).toBeVisible();
 
-  await headerLink(page, "Go to profile page").click();
-  await expect(page).toHaveURL(PROFILE_URL_REGEX);
-  await page
-    .getByRole("button", {
-      name: "Log out",
-    })
-    .click();
+    await page.getByLabel("Username").fill(username);
+    await page
+      .getByLabel("Password", {
+        exact: true,
+      })
+      .fill("playwright-password");
+    await page
+      .getByRole("form", {
+        name: "Log in",
+      })
+      .getByRole("button", {
+        name: "Log in",
+      })
+      .click();
 
-  await expect(page).toHaveURL(HOME_URL_REGEX);
-  await openHeaderMenu(page);
-  await expect(headerLink(page, "Go to authentication page")).toBeVisible();
+    await expect(page).toHaveURL(HOME_URL_REGEX);
+    await openHeaderMenu(page);
+    await expect(headerLink(page, "Go to profile page")).toContainText(
+      username,
+    );
 
-  await headerLink(page, "Go to authentication page").click();
-  await expect(
-    page.getByRole("heading", {
-      name: "Log in",
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", {
-      name: "Registration",
-    }),
-  ).toBeVisible();
-
-  await page.getByLabel("Username").fill(username);
-  await page
-    .getByLabel("Password", {
-      exact: true,
-    })
-    .fill("playwright-password");
-  await page
-    .getByRole("form", {
-      name: "Log in",
-    })
-    .getByRole("button", {
-      name: "Log in",
-    })
-    .click();
-
-  await expect(page).toHaveURL(HOME_URL_REGEX);
-  await openHeaderMenu(page);
-  await expect(headerLink(page, "Go to profile page")).toContainText(username);
-
-  await headerLink(page, "Go to profile page").click();
-  await page
-    .getByRole("button", {
-      name: "Log out",
-    })
-    .click();
-  await expect(page).toHaveURL(HOME_URL_REGEX);
-  await openHeaderMenu(page);
-  await expect(headerLink(page, "Go to authentication page")).toBeVisible();
-});
+    await headerLink(page, "Go to profile page").click();
+    await page
+      .getByRole("button", {
+        name: "Log out",
+      })
+      .click();
+    await expect(page).toHaveURL(HOME_URL_REGEX);
+    await openHeaderMenu(page);
+    await expect(headerLink(page, "Go to authentication page")).toBeVisible();
+  },
+);

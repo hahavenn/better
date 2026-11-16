@@ -1,3 +1,8 @@
+/**
+ * Tests for auth.
+ *
+ * @module-tag auth
+ */
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";

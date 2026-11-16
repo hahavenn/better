@@ -11,7 +11,9 @@ const PASSWORD_URL_REGEX = /\/en\/settings\/account\/?#change-password$/;
 const DELETE_URL_REGEX = /\/en\/settings\/account\/?#delete-account$/;
 const HYDRATION_MISMATCH_REGEX = /hydration.*mismatch/i;
 
-test("navigates to account settings subsections", async ({ authenticated }) => {
+test("navigates to account settings subsections", {
+  tag: "@settings",
+}, async ({ authenticated }) => {
   const { page } = authenticated;
   const hydrationMismatches: string[] = [];
 

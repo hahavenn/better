@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { describe, expect, it } from "vitest";
 
 import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
@@ -21,7 +26,11 @@ describe(USERS_ENDPOINTS.ME.PASSWORD, () => {
   }
 
   describe("password", () => {
-    it("should update password, timestamp, version and preserve the current session", async () => {
+    it("should update password, timestamp, version and preserve the current session", {
+      tags: [
+        "auth",
+      ],
+    }, async () => {
       const credentials = {
         password: ApiHelper.generate(),
         username: ApiHelper.generate(),

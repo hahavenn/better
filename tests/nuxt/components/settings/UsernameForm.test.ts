@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
@@ -80,7 +85,11 @@ describe("UsernameForm", () => {
     ).toBe(true);
   });
 
-  it("updates the username after password confirmation", async () => {
+  it("updates the username after password confirmation", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     requestMock.mockResolvedValue({
       data: {
         id: "user-id",

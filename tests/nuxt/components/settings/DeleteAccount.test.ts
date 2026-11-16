@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -87,7 +92,11 @@ describe("DeleteAccount", () => {
     expect(requestMock).not.toHaveBeenCalled();
   });
 
-  it("deletes the account, clears local state, shows a toast and navigates", async () => {
+  it("deletes the account, clears local state, shows a toast and navigates", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     requestMock.mockResolvedValue({
       data: undefined,
       ok: true,

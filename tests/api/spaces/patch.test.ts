@@ -1,3 +1,8 @@
+/**
+ * Tests for spaces.
+ *
+ * @module-tag spaces
+ */
 import { beforeAll, describe, it } from "vitest";
 
 import type {

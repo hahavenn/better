@@ -18,7 +18,11 @@ describe("SpacesHelper.getDefaultSettings", () => {
     });
   });
 
-  it("returns null for unknown type", () => {
+  it("returns null for unknown type", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     expect(SpacesHelper.getDefaultSettings("unknown" as SpaceType)).toBe(null);
   });
 });

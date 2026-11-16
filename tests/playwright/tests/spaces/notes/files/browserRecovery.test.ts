@@ -15,7 +15,10 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 test(
   "automatically resumes only remaining bytes after a full browser restart",
   {
-    tag: "@space/notes",
+    tag: [
+      "@space/notes",
+      "@files",
+    ],
   },
   async ({ authenticated }, testInfo) => {
     const { Cookie, user } = authenticated;

@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { describe, expect, it } from "vitest";
 
 import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
@@ -119,7 +124,11 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
     });
   });
 
-  describe("acknowledgedSpaceTutorials", () => {
+  describe("acknowledgedSpaceTutorials", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     it("updates and persists acknowledged space tutorial types", async () => {
       const registered = await UsersHelper.register({
         password: ApiHelper.generate(),

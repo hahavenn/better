@@ -5,7 +5,11 @@ import type { SpaceType } from "~~/shared/types/spaces/core.js";
 import SpacesValidator from "~~/shared/validators/spaces/index.js";
 
 describe("SpacesValidator.toUpdate", () => {
-  it("returns validated data for correct space to update", () => {
+  it("returns validated data for correct space to update", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const toUpdate = {
       name: "Updated name",
     };
@@ -40,7 +44,11 @@ describe("SpacesValidator.toUpdate", () => {
     });
   });
 
-  it("allows updating baseSettings only", () => {
+  it("allows updating baseSettings only", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const toUpdate = {
       baseSettings: {
         pinned: true,
@@ -52,7 +60,11 @@ describe("SpacesValidator.toUpdate", () => {
     });
   });
 
-  it("returns error for invalid baseSettings", () => {
+  it("returns error for invalid baseSettings", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     expect(
       SpacesValidator.toUpdate(
         {
@@ -67,7 +79,11 @@ describe("SpacesValidator.toUpdate", () => {
     });
   });
 
-  it("returns error for unknown fields inside baseSettings (strict schema)", () => {
+  it("returns error for unknown fields inside baseSettings (strict schema)", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     expect(
       SpacesValidator.toUpdate(
         {
@@ -82,7 +98,11 @@ describe("SpacesValidator.toUpdate", () => {
     });
   });
 
-  it("rejects deletion protection in the general update contract", () => {
+  it("rejects deletion protection in the general update contract", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     expect(
       SpacesValidator.toUpdate(
         {
@@ -116,7 +136,11 @@ describe("SpacesValidator.toUpdate", () => {
     });
   });
 
-  it("returns error for unknown fields inside settings (strict schema)", () => {
+  it("returns error for unknown fields inside settings (strict schema)", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     expect(
       SpacesValidator.toUpdate(
         {
@@ -131,7 +155,11 @@ describe("SpacesValidator.toUpdate", () => {
     });
   });
 
-  it("returns error when settings is null for a type with settings", () => {
+  it("returns error when settings is null for a type with settings", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     expect(
       SpacesValidator.toUpdate(
         {
@@ -144,7 +172,11 @@ describe("SpacesValidator.toUpdate", () => {
     });
   });
 
-  it("returns error for unknown fields (strict schema)", () => {
+  it("returns error for unknown fields (strict schema)", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     expect(
       SpacesValidator.toUpdate(
         {
@@ -157,13 +189,21 @@ describe("SpacesValidator.toUpdate", () => {
     });
   });
 
-  it("returns error for empty update data", () => {
+  it("returns error for empty update data", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     expect(SpacesValidator.toUpdate({}, "notes")).toStrictEqual({
       error: "No data to update",
     });
   });
 
-  it("allows base fields update for a space type without settings map entry", () => {
+  it("allows base fields update for a space type without settings map entry", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     // A type may come from the database without a settings map entry —
     // it simply has no settings, base fields stay updatable
     const typeWithoutSettings = "kanban" as SpaceType;
@@ -182,7 +222,11 @@ describe("SpacesValidator.toUpdate", () => {
     });
   });
 
-  it("returns error when settings is passed for a type without settings", () => {
+  it("returns error when settings is passed for a type without settings", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const typeWithoutSettings = "kanban" as SpaceType;
 
     expect(

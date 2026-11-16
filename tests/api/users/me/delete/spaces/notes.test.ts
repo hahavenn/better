@@ -2,6 +2,7 @@
  * Notes space tests.
  *
  * @module-tag space/notes
+ * @module-tag settings
  */
 import { eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
@@ -95,7 +96,12 @@ async function __expectGraphIntact(
 
 describe(`${USERS_ENDPOINTS.ME.DELETE} (notes spaces)`, () => {
   describe("other", () => {
-    it("preserves every owned record when the verified session version is stale", async () => {
+    it("preserves every owned record when the verified session version is stale", {
+      tags: [
+        "auth",
+        "files",
+      ],
+    }, async () => {
       const graph = await __createOwnedGraph();
       expect(
         (
@@ -108,7 +114,11 @@ describe(`${USERS_ENDPOINTS.ME.DELETE} (notes spaces)`, () => {
       await __expectGraphIntact(graph);
     });
 
-    it("rolls back space cascades when a later user deletion fails", async () => {
+    it("rolls back space cascades when a later user deletion fails", {
+      tags: [
+        "files",
+      ],
+    }, async () => {
       const graph = await __createOwnedGraph();
       const foreign = await UsersHelper.register({
         username: ApiHelper.generate(),
@@ -243,7 +253,11 @@ describe(`${USERS_ENDPOINTS.ME.DELETE} (notes spaces)`, () => {
         NoteItemsHelper.getByIdFromDb(foreignNoteItemId),
       ).resolves.toBeDefined();
     });
-    it("cascades completed, pending and copied file ownership while preserving a foreign original", async () => {
+    it("cascades completed, pending and copied file ownership while preserving a foreign original", {
+      tags: [
+        "files",
+      ],
+    }, async () => {
       const credentials = {
         username: ApiHelper.generate(),
         password: ApiHelper.generate(),

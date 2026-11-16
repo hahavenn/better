@@ -1,3 +1,8 @@
+/**
+ * Tests for spaces.
+ *
+ * @module-tag spaces
+ */
 import { describe, expect, it } from "vitest";
 
 import SpacesHelper from "~~/shared/helpers/spaces/index.js";

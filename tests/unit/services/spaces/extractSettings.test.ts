@@ -1,3 +1,8 @@
+/**
+ * Tests for spaces.
+ *
+ * @module-tag spaces
+ */
 import { describe, expect, it } from "vitest";
 
 import type { DbNotesSettings } from "~~/server/types/spaces/settings/notes.js";

@@ -1,3 +1,8 @@
+/**
+ * Tests for auth.
+ *
+ * @module-tag auth
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DbUser } from "~~/server/types/user.js";

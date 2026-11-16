@@ -7,7 +7,10 @@ import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
 test("uploads dropped and pasted files while preserving an unsubmitted text draft", {
-  tag: "@space/notes",
+  tag: [
+    "@space/notes",
+    "@files",
+  ],
 }, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id);

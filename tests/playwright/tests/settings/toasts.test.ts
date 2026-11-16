@@ -7,9 +7,9 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 
 const SUCCESS_TOASTS_NAME = "Show notifications about successful operations";
 
-test("does not show success toasts after they are disabled", async ({
-  authenticated,
-}) => {
+test("does not show success toasts after they are disabled", {
+  tag: "@settings",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   await SpacesHelper.create(
     [

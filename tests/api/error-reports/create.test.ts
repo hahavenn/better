@@ -1,3 +1,8 @@
+/**
+ * Tests for error-reports.
+ *
+ * @module-tag error-reports
+ */
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 

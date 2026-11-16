@@ -1,3 +1,8 @@
+/**
+ * Tests for error-reports.
+ *
+ * @module-tag error-reports
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -80,7 +85,11 @@ describe("error reports service create", () => {
       },
     });
   });
-  it("publishes originals before committing the report and attachment metadata", async () => {
+  it("publishes originals before committing the report and attachment metadata", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const file = new File(
       [
         "evidence",
@@ -125,7 +134,11 @@ describe("error reports service create", () => {
       },
     ]);
   });
-  it("propagates database failure through storage rollback and maps disk errors", async () => {
+  it("propagates database failure through storage rollback and maps disk errors", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const report = {
       actions: [],
       description: "Problem",

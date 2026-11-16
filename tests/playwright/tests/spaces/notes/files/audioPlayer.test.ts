@@ -33,7 +33,10 @@ function __recording() {
 }
 
 test("plays and seeks audio, cycles speed, retries failures and releases removed players", {
-  tag: "@space/notes",
+  tag: [
+    "@space/notes",
+    "@files",
+  ],
 }, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id, {

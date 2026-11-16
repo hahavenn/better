@@ -156,7 +156,11 @@ describe("noteItems service prepareToCreate", () => {
     expect(result[0]?.createdAt).toBe(createdAt);
     expect(result[0]?.updatedAt).toBe(createdAt);
   });
-  it("keeps the file relation but strips compatibility metadata before persistence", () => {
+  it("keeps the file relation but strips compatibility metadata before persistence", {
+    tags: [
+      "files",
+    ],
+  }, () => {
     const file = createFile();
     const [result] = prepareToCreate([
       {

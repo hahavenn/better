@@ -4,9 +4,9 @@ import { DESKTOP_BREAKPOINT } from "~~/tests/playwright/helpers/settings.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("keeps the responsive header menu above the settings selector", async ({
-  authenticated,
-}) => {
+test("keeps the responsive header menu above the settings selector", {
+  tag: "@settings",
+}, async ({ authenticated }) => {
   const { page } = authenticated;
   await page.goto("/en/settings/account");
   const mobileNavigation = page.locator(".mobile_navigation");

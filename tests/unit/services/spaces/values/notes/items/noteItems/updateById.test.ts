@@ -162,7 +162,11 @@ describe("noteItems service updateById", () => {
     });
   });
 
-  it("allows retaining the current file type when editing a caption", async () => {
+  it("allows retaining the current file type when editing a caption", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     noteItemsRepositoryMock.getById.mockResolvedValue({
       data: {
         type: "image",
@@ -198,7 +202,11 @@ describe("noteItems service updateById", () => {
     });
   });
 
-  it("refuses a type change before writing or touching parents", async () => {
+  it("refuses a type change before writing or touching parents", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     noteItemsRepositoryMock.getById.mockResolvedValue({
       data: {
         type: "image",
@@ -217,7 +225,11 @@ describe("noteItems service updateById", () => {
     expect(notesRepositoryMock.runTouchByIdsTransaction).not.toHaveBeenCalled();
   });
 
-  it("passes the current-item lookup failure through without writing", async () => {
+  it("passes the current-item lookup failure through without writing", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const error = CustomError.create({
       code: CustomError.codes.RETRY,
       message: "Retry lookup",

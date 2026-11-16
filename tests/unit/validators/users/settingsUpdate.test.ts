@@ -1,9 +1,18 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { describe, expect, it } from "vitest";
 
 import UsersValidator from "~~/shared/validators/users/index.js";
 
 describe("users settingsUpdate validator", () => {
-  it("accepts acknowledged space tutorial types", () => {
+  it("accepts acknowledged space tutorial types", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     expect(
       UsersValidator.settingsUpdate({
         acknowledgedSpaceTutorials: [
@@ -20,7 +29,11 @@ describe("users settingsUpdate validator", () => {
     });
   });
 
-  it("rejects duplicate acknowledged space tutorial types", () => {
+  it("rejects duplicate acknowledged space tutorial types", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     expect(
       UsersValidator.settingsUpdate({
         acknowledgedSpaceTutorials: [
@@ -31,7 +44,11 @@ describe("users settingsUpdate validator", () => {
     ).toBe(false);
   });
 
-  it("rejects an unknown acknowledged space tutorial type", () => {
+  it("rejects an unknown acknowledged space tutorial type", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     expect(
       UsersValidator.settingsUpdate({
         acknowledgedSpaceTutorials: [

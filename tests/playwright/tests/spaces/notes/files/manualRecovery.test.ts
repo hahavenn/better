@@ -8,7 +8,10 @@ import waitForSource from "~~/tests/playwright/helpers/waitForUploadSource.js";
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
 test("preserves manual pause across reload and falls back to reselecting verified source bytes", {
-  tag: "@space/notes",
+  tag: [
+    "@space/notes",
+    "@files",
+  ],
 }, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   await page.addInitScript(() => {

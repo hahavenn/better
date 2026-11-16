@@ -24,14 +24,13 @@ npm run test:unit            # run the unit test project
 npm run test:playwright      # run Playwright E2E and visual tests
 npm run test:playwright:ui   # open Playwright UI mode
 npm run test:playwright:update # update visual snapshots after reviewing diffs
-npm run test:unit:notes      # select Notes tests (also :nuxt:notes, :api:notes, :playwright:notes)
 npm run biome                # check & fix lint/format (max 5 diagnostics shown)
 npm run biome:full           # check & fix lint/format (full diagnostics shown)
 ```
 
 Project docs (run with `npm run dev`) are available through Nuxt at `http://localhost:3000/docs/`. Port `3001` is the internal direct VitePress server used by `docs:dev`.
 
-Space-type selection uses native tags: Vitest commands accept `-- --tags-filter=space/notes`, and Playwright commands accept `-- --grep=@space/notes`. The four `test:<suite>:notes` shortcuts supply those filters. See [Selecting a space type](docs/src/testing/_.md#selecting-a-space-type) for tagging ownership, listing and setup requirements; this does not change the verification scope rules below.
+Domain selection uses native tags from `tests/tags.ts`: `settings`, `auth`, `spaces`, `files`, `error-reports` and `space/<type>` (currently `space/notes`). Vitest commands accept `-- --tags-filter=settings`; Playwright commands accept `-- --grep=@settings`. New and changed tests for a cataloged domain must carry the corresponding tags, directly or by inheritance; follow `tests/AGENTS.md` for ownership and intersections. Keep package.json commands at the suite level rather than adding per-domain aliases. See [Selecting a domain](docs/src/testing/_.md#selecting-a-domain) for the catalog, examples, listing and setup requirements; the verification scope rules below still apply.
 
 ## Project Structure
 

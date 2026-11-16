@@ -1,3 +1,8 @@
+/**
+ * Tests for files.
+ *
+ * @module-tag files
+ */
 import { createPinia, setActivePinia } from "pinia";
 import type { UploadOptions } from "tus-js-client";
 import {
@@ -439,7 +444,11 @@ describe("upload queue", () => {
     expect(store.tasks).toEqual([]);
   });
 
-  it("ends the session on a transport unauthorized response", async () => {
+  it("ends the session on a transport unauthorized response", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     const store = useUploadsStore();
     await store.enqueue(
       [

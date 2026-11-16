@@ -68,9 +68,11 @@ describe(`${SPACES_ENDPOINTS.DELETE.name} (note items)`, () => {
       id: noteItemId,
     });
   });
-  it("cascades attachment bindings without breaking copies in another space", async ({
-    expect,
-  }) => {
+  it("cascades attachment bindings without breaking copies in another space", {
+    tags: [
+      "files",
+    ],
+  }, async ({ expect }) => {
     const source = await SpacesHelper.notes.createOne(Cookie, userId);
     const sourceNote = await NotesHelper.createOne(source, Cookie);
     const target = await SpacesHelper.notes.createOne(Cookie, userId);

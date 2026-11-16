@@ -1,3 +1,8 @@
+/**
+ * Tests for auth.
+ *
+ * @module-tag auth
+ */
 import { describe, expect, it } from "vitest";
 
 import type { UserCredentialsValidationIssue } from "~~/shared/types/users.js";

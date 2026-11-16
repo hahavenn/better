@@ -1193,7 +1193,11 @@ describe("Note", () => {
       },
     });
   });
-  it("enqueues a multi-file selection without submitting or clearing the text draft", async () => {
+  it("enqueues a multi-file selection without submitting or clearing the text draft", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const { wrapper } = await mountNote();
     await wrapper
       .get('[data-tutorial-target="notes-add-item"]')
@@ -1239,7 +1243,11 @@ describe("Note", () => {
     wrapper.unmount();
   });
 
-  it("accepts clipboard files but lets normal text paste continue", async () => {
+  it("accepts clipboard files but lets normal text paste continue", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const { wrapper } = await mountNote();
     await wrapper
       .get('[data-tutorial-target="notes-add-item"]')
@@ -1289,7 +1297,11 @@ describe("Note", () => {
     wrapper.unmount();
   });
 
-  it("accepts dropped originals and ignores file attachment in item selection mode", async () => {
+  it("accepts dropped originals and ignores file attachment in item selection mode", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const { wrapper } = await mountNote();
     const original = new File(
       [
@@ -1342,7 +1354,11 @@ describe("Note", () => {
     wrapper.unmount();
   });
 
-  it("shows a decorative gradient only while eligible files hover", async () => {
+  it("shows a decorative gradient only while eligible files hover", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const { wrapper } = await mountNote();
     const card = wrapper.get("li.note");
     expect(card.find("mask").exists()).toBe(false);

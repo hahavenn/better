@@ -191,7 +191,11 @@ describe("app", () => {
     ).toBe(true);
   });
 
-  it("links an anonymous visitor to authorization", async () => {
+  it("links an anonymous visitor to authorization", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     user.value = null;
     const wrapper = await mountSuspended(App);
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
@@ -248,7 +252,11 @@ describe("app", () => {
     );
   });
 
-  it("links to settings from mobile and desktop header controls", async () => {
+  it("links to settings from mobile and desktop header controls", {
+    tags: [
+      "settings",
+    ],
+  }, async () => {
     const wrapper = await mountSuspended(App);
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
     const mobileSettingsLink = wrapper.get(
@@ -279,7 +287,11 @@ describe("app", () => {
     );
   });
 
-  it("shows a compact language selector before settings on desktop", async () => {
+  it("shows a compact language selector before settings on desktop", {
+    tags: [
+      "settings",
+    ],
+  }, async () => {
     isDesktop.value = true;
     isMobile.value = false;
     const wrapper = await mountSuspended(App);
@@ -313,7 +325,11 @@ describe("app", () => {
     expect(select.element.nextElementSibling).toBe(settingsLink.element);
   });
 
-  it("logs a desktop language change without putting the locale in the target", async () => {
+  it("logs a desktop language change without putting the locale in the target", {
+    tags: [
+      "settings",
+    ],
+  }, async () => {
     isDesktop.value = true;
     isMobile.value = false;
     const loggerAddMock = vi.fn();
@@ -345,7 +361,11 @@ describe("app", () => {
     }
   });
 
-  it("opens and resets the mobile language view", async () => {
+  it("opens and resets the mobile language view", {
+    tags: [
+      "settings",
+    ],
+  }, async () => {
     const wrapper = await mountSuspended(App);
     const menuTrigger = wrapper.get('[data-action-log="app.menu.toggle"]');
     await menuTrigger.trigger("click");
@@ -399,7 +419,11 @@ describe("app", () => {
     );
   });
 
-  it("switches locale once and closes the mobile menu after success", async () => {
+  it("switches locale once and closes the mobile menu after success", {
+    tags: [
+      "settings",
+    ],
+  }, async () => {
     let resolveLocaleChange: (() => void) | undefined;
     setLocaleMock.mockImplementation(
       (nextLocale: string) =>
@@ -433,7 +457,11 @@ describe("app", () => {
     );
   });
 
-  it("links an authenticated user to their profile", async () => {
+  it("links an authenticated user to their profile", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     user.value = {
       id: "user-id",
       username: "tester",
@@ -451,7 +479,11 @@ describe("app", () => {
     expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
   });
 
-  it("logs an authenticated user out from the end of the mobile menu", async () => {
+  it("logs an authenticated user out from the end of the mobile menu", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     logoutMock.mockReturnValue(new Promise(() => undefined));
     user.value = {
       id: "user-id",
@@ -485,7 +517,11 @@ describe("app", () => {
     expect(pendingLogoutButton.attributes("aria-busy")).toBe("true");
   });
 
-  it("does not offer logout to an anonymous visitor", async () => {
+  it("does not offer logout to an anonymous visitor", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     user.value = null;
     const wrapper = await mountSuspended(App);
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
@@ -495,7 +531,11 @@ describe("app", () => {
     );
   });
 
-  it("resets the logout state after logout finishes", async () => {
+  it("resets the logout state after logout finishes", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     logoutMock.mockResolvedValue(undefined);
     user.value = {
       id: "user-id",
@@ -513,7 +553,11 @@ describe("app", () => {
     expect(logoutButton.findComponent(UiIcon).props("icon")).toBe("log_out");
   });
 
-  it("shows the error report form in the header dropdown while logging is enabled", async () => {
+  it("shows the error report form in the header dropdown while logging is enabled", {
+    tags: [
+      "error-reports",
+    ],
+  }, async () => {
     sessionStorage.clear();
     const wrapper = await mountSuspended(App);
     const actionLoggerStore = useActionLoggerStore();
@@ -572,7 +616,11 @@ describe("app", () => {
     expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(false);
   });
 
-  it("shows profile and error report controls in a row on desktop", async () => {
+  it("shows profile and error report controls in a row on desktop", {
+    tags: [
+      "error-reports",
+    ],
+  }, async () => {
     sessionStorage.clear();
     isDesktop.value = true;
     isMobile.value = false;

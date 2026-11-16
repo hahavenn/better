@@ -11,7 +11,9 @@ const APPLICATION_URL_REGEX = /\/en\/settings\/application\/?$/;
 const NOTIFICATIONS_URL_REGEX = /\/en\/settings\/notifications\/?$/;
 const SETTINGS_TRIGGER_NAME_REGEX = /^Settings:/;
 
-test("navigates between every settings section", async ({ authenticated }) => {
+test("navigates between every settings section", {
+  tag: "@settings",
+}, async ({ authenticated }) => {
   const { page } = authenticated;
   await page.goto("/en/settings/account");
   await waitForNuxtHydration(page);

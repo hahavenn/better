@@ -1,3 +1,8 @@
+/**
+ * Tests for files.
+ *
+ * @module-tag files
+ */
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { FILE_ENDPOINTS } from "~~/shared/constants/files.js";

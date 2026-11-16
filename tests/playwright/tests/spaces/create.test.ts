@@ -8,7 +8,10 @@ const CREATE_ROUTE_REGEX = /\/en\/create$/;
 const HOME_ROUTE_REGEX = /\/en\/?$/;
 
 test("shows the empty state and creates a persistent notes space", {
-  tag: "@space/notes",
+  tag: [
+    "@space/notes",
+    "@spaces",
+  ],
 }, async ({ authenticated }) => {
   const { page } = authenticated;
   await page.goto("/en");

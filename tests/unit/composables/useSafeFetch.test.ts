@@ -49,7 +49,11 @@ describe("useSafeFetch", () => {
     loggedIn.value = false;
   });
 
-  it("does not end an authenticated session server-side after a 401", async () => {
+  it("does not end an authenticated session server-side after a 401", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     loggedIn.value = true;
     const result = {
       error: {
@@ -65,7 +69,11 @@ describe("useSafeFetch", () => {
     expect(showMock).not.toHaveBeenCalled();
   });
 
-  it("does not end an anonymous session for a login 401", async () => {
+  it("does not end an anonymous session for a login 401", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     safeFetchMock.mockResolvedValue({
       error: {
         code: 401,

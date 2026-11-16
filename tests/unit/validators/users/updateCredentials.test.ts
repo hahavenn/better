@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { describe, expect, it } from "vitest";
 
 import UsersValidator from "~~/shared/validators/users/index.js";

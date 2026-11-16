@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
@@ -14,7 +19,11 @@ import deleteAccount from "~~/server/repositories/users/__deleteAccount.js";
 beforeEach(() => vi.resetAllMocks());
 
 describe("users repository deleteAccount", () => {
-  it("rejects a changed session version before deleting any owned data", async () => {
+  it("rejects a changed session version before deleting any owned data", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     const lock = vi.fn().mockResolvedValue([]);
     const tx = {
       select: vi.fn(() => ({

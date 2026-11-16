@@ -1,3 +1,8 @@
+/**
+ * Tests for files.
+ *
+ * @module-tag files
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import createPreview from "~~/app/utils/files/createPreview.js";

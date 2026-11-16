@@ -2,9 +2,9 @@ import { expect } from "@playwright/test";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("opens the error report form from the responsive header controls", async ({
-  page,
-}) => {
+test("opens the error report form from the responsive header controls", {
+  tag: "@error-reports",
+}, async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem("better.actionLogger.enabled", "true");
   });
@@ -45,9 +45,12 @@ test("opens the error report form from the responsive header controls", async ({
   }
 });
 
-test("preserves an attachment draft after a failed report and sends it on retry", async ({
-  page,
-}) => {
+test("preserves an attachment draft after a failed report and sends it on retry", {
+  tag: [
+    "@error-reports",
+    "@files",
+  ],
+}, async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem("better.actionLogger.enabled", "true");
   });

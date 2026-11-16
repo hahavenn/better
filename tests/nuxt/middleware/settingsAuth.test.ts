@@ -1,3 +1,9 @@
+/**
+ * Tests for settings and auth.
+ *
+ * @module-tag settings
+ * @module-tag auth
+ */
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

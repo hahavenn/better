@@ -4,10 +4,9 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 
 const RUSSIAN_ROUTE_REGEX = /\/ru\/?\?source=language#__better$/;
 
-test("switches language from the responsive header and persists the choice", async ({
-  context,
-  page,
-}) => {
+test("switches language from the responsive header and persists the choice", {
+  tag: "@settings",
+}, async ({ context, page }) => {
   await page.goto("/en?source=language#__better");
   await expect(page.locator("[aria-busy='true']")).toHaveCount(0);
 

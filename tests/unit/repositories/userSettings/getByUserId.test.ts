@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import LOG_TYPES from "~~/server/constants/logs.js";

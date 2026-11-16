@@ -1,3 +1,9 @@
+/**
+ * Tests for error-reports and files.
+ *
+ * @module-tag error-reports
+ * @module-tag files
+ */
 import { readdir, readFile, stat, utimes } from "node:fs/promises";
 import { resolve } from "node:path";
 import { eq } from "drizzle-orm";

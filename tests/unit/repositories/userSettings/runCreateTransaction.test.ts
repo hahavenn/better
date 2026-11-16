@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Transaction } from "~~/server/types/transaction.js";

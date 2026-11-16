@@ -10,9 +10,9 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 
 const ACCOUNT_SETTINGS_URL_REGEX = /\/en\/settings\/account\/?$/;
 
-test("cancels either account-deletion confirmation without deleting", async ({
-  authenticated,
-}) => {
+test("cancels either account-deletion confirmation without deleting", {
+  tag: "@settings",
+}, async ({ authenticated }) => {
   const { page, password, user } = authenticated;
   await page.goto("/en/settings/account");
   await waitForNuxtHydration(page);

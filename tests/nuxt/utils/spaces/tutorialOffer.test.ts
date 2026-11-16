@@ -1,3 +1,8 @@
+/**
+ * Tests for spaces.
+ *
+ * @module-tag spaces
+ */
 import { afterEach, describe, expect, it } from "vitest";
 
 import { SPACE_TUTORIAL_OFFER_STORAGE_KEY } from "~/constants/spaces/storageKeys.js";

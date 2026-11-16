@@ -1,3 +1,8 @@
+/**
+ * Tests for files.
+ *
+ * @module-tag files
+ */
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 

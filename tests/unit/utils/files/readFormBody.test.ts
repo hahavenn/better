@@ -106,7 +106,11 @@ describe("bounded form request reader", () => {
       message: "Request body too large",
     });
   });
-  it("parses native multipart and rejects excessive non-file bytes", async () => {
+  it("parses native multipart and rejects excessive non-file bytes", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     const body = new FormData();
     body.append("report", "{}");
     body.append(
@@ -149,7 +153,11 @@ describe("bounded form request reader", () => {
       message: "Multipart metadata too large",
     });
   });
-  it("rejects malformed JSON, unsupported types and incomplete multipart", async () => {
+  it("rejects malformed JSON, unsupported types and incomplete multipart", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     await expect(
       readFormBody(
         event([

@@ -1,3 +1,8 @@
+/**
+ * Tests for error-reports.
+ *
+ * @module-tag error-reports
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DbErrorReport } from "~~/server/types/errorReport.js";
@@ -62,7 +67,11 @@ describe("error reports repository create", () => {
     });
     expect(loggerMock).toHaveBeenCalledWith(error);
   });
-  it("maps transaction failure without claiming publication succeeded", async () => {
+  it("maps transaction failure without claiming publication succeeded", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     dbMock.transaction.mockRejectedValue(__createPostgreSQLError("40001"));
     expect(
       await create(REPORT, [
@@ -87,6 +96,11 @@ describe("error reports repository create", () => {
     true,
   ])(
     "preserves the fatal detail for an empty report result (attachments: %s)",
+    {
+      tags: [
+        "files",
+      ],
+    },
     async (withAttachments) => {
       const insert = vi.fn(() => ({
         values: () => ({

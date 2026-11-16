@@ -1,3 +1,8 @@
+/**
+ * Tests for auth.
+ *
+ * @module-tag auth
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { ensureValidUserSessionMock, getUserSessionMock } = vi.hoisted(() => ({

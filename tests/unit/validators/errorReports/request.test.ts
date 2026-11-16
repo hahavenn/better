@@ -1,3 +1,9 @@
+/**
+ * Tests for error-reports and files.
+ *
+ * @module-tag error-reports
+ * @module-tag files
+ */
 import { describe, expect, it } from "vitest";
 
 import {

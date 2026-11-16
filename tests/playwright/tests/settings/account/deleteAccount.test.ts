@@ -12,9 +12,12 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 
 const HOME_URL_REGEX = /\/en\/?$/;
 
-test("rejects incorrect credentials and then permanently deletes the account", async ({
-  authenticated,
-}) => {
+test("rejects incorrect credentials and then permanently deletes the account", {
+  tag: [
+    "@settings",
+    "@auth",
+  ],
+}, async ({ authenticated }) => {
   const { page, password, user } = authenticated;
   await page.goto("/en/settings/account");
   await waitForNuxtHydration(page);

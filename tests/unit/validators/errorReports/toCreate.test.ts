@@ -1,3 +1,8 @@
+/**
+ * Tests for error-reports.
+ *
+ * @module-tag error-reports
+ */
 import { describe, expect, it } from "vitest";
 
 import { MAX_ACTION_LOG_ENTRIES } from "~~/shared/constants/errorReports.js";

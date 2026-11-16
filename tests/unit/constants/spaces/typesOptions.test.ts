@@ -4,7 +4,11 @@ import spaceTypesOptions from "~~/app/constants/spaces/typesOptions.js";
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
 describe("spaceTypesOptions", () => {
-  it("returns an option for every space type", () => {
+  it("returns an option for every space type", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const options = spaceTypesOptions("en");
 
     expect(options.map((option) => option.type)).toStrictEqual(
@@ -54,7 +58,11 @@ describe("spaceTypesOptions", () => {
     });
   });
 
-  it("falls back to en for unknown locale", () => {
+  it("falls back to en for unknown locale", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
     const options = spaceTypesOptions("fr");
 
     expect(

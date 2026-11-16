@@ -92,7 +92,11 @@ describe("toasts store", () => {
     ]);
   });
 
-  it("suppresses disabled success and info toasts independently", () => {
+  it("suppresses disabled success and info toasts independently", {
+    tags: [
+      "settings",
+    ],
+  }, () => {
     const userSettingsStore = useUserSettingsStateStore();
     userSettingsStore.settings = {
       ...userSettingsStore.settings,
@@ -133,7 +137,11 @@ describe("toasts store", () => {
     ).toBeNull();
   });
 
-  it("always enqueues warning and error toasts", () => {
+  it("always enqueues warning and error toasts", {
+    tags: [
+      "settings",
+    ],
+  }, () => {
     const userSettingsStore = useUserSettingsStateStore();
     userSettingsStore.settings = {
       ...userSettingsStore.settings,

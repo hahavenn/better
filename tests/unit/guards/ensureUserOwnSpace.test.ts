@@ -1,3 +1,8 @@
+/**
+ * Tests for spaces.
+ *
+ * @module-tag spaces
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ensureUserOwnSpace from "~~/server/guards/ensureUserOwnSpace.js";

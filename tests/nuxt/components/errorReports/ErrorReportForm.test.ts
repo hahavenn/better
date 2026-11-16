@@ -1,3 +1,8 @@
+/**
+ * Tests for error-reports.
+ *
+ * @module-tag error-reports
+ */
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import type { VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -69,7 +74,11 @@ describe("ErrorReportForm", () => {
       "",
     ]);
   });
-  it("adds files over multiple selections and removes a file without losing the others", async () => {
+  it("adds files over multiple selections and removes a file without losing the others", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     wrapper = await mountSuspended(ErrorReportForm, {
       attachTo: document.body,
     });
@@ -98,7 +107,11 @@ describe("ErrorReportForm", () => {
       "errorReport.attachments.select",
     );
   });
-  it("rejects an invalid new batch while preserving accepted files and description", async () => {
+  it("rejects an invalid new batch while preserving accepted files and description", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     wrapper = await mountSuspended(ErrorReportForm);
     await wrapper.get("textarea").setValue("Keep text");
     await select([
@@ -132,7 +145,11 @@ describe("ErrorReportForm", () => {
       "Keep text",
     );
   });
-  it("keeps description and files after failure, then clears them after successful retry", async () => {
+  it("keeps description and files after failure, then clears them after successful retry", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
     requestMock.mockResolvedValueOnce({
       ok: false,
       error: {

@@ -1,3 +1,8 @@
+/**
+ * Tests for auth.
+ *
+ * @module-tag auth
+ */
 import { describe, expect, it, vi } from "vitest";
 
 import { SESSION_ENDED_COOKIE } from "~~/shared/constants/users.js";

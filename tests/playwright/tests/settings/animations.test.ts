@@ -6,9 +6,9 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 
 const DISABLE_ANIMATIONS_NAME_REGEX = /^Disable animations on the site/;
 
-test("persists disabled animations and renders the setting during SSR", async ({
-  authenticated,
-}) => {
+test("persists disabled animations and renders the setting during SSR", {
+  tag: "@settings",
+}, async ({ authenticated }) => {
   const { page } = authenticated;
   await page.goto("/en/settings/application");
   await waitForNuxtHydration(page);

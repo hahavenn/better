@@ -1,3 +1,8 @@
+/**
+ * Tests for spaces.
+ *
+ * @module-tag spaces
+ */
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -240,7 +245,11 @@ describe("create page", () => {
     expect(navigateToMock).toHaveBeenCalledWith(`/en${PATHS.HOME}`);
   });
 
-  it("does not navigate when the registered action reports a ended session", async () => {
+  it("does not navigate when the registered action reports a ended session", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     creationState.postAction.value = {
       data: {
         action: "test",

@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
@@ -94,7 +99,11 @@ describe("PasswordForm", () => {
     expect(inputs[3]?.attributes("aria-invalid")).toBe("true");
   });
 
-  it("updates the password, refreshes session and clears secrets", async () => {
+  it("updates the password, refreshes session and clears secrets", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
     requestMock.mockResolvedValue({
       data: {
         id: "user-id",

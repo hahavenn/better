@@ -1,3 +1,8 @@
+/**
+ * Tests for settings.
+ *
+ * @module-tag settings
+ */
 import { describe, expect, it } from "vitest";
 
 import type { UsersMeUpdateResponse } from "~~/shared/apiResponses/users/me/update.js";
@@ -23,7 +28,11 @@ describe(USERS_ENDPOINTS.ME.USERNAME, () => {
   }
 
   describe("username", () => {
-    it("should update username, timestamp, session version and current cookie", async () => {
+    it("should update username, timestamp, session version and current cookie", {
+      tags: [
+        "auth",
+      ],
+    }, async () => {
       const credentials = {
         password: ApiHelper.generate(),
         username: ApiHelper.generate(),

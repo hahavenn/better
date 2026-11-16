@@ -1,3 +1,8 @@
+/**
+ * Tests for files.
+ *
+ * @module-tag files
+ */
 import { describe, expect, it } from "vitest";
 
 import getItemType from "~~/shared/helpers/files/getItemType.js";

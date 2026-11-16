@@ -1,3 +1,9 @@
+/**
+ * Tests for auth.
+ *
+ * @module-tag auth
+ * @module-tag files
+ */
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Ref } from "vue";

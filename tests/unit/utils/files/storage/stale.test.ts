@@ -1,3 +1,8 @@
+/**
+ * Tests for files.
+ *
+ * @module-tag files
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import operation from "~~/server/utils/files/storage/__stale.js";

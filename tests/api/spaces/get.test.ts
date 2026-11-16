@@ -1,3 +1,8 @@
+/**
+ * Tests for spaces.
+ *
+ * @module-tag spaces
+ */
 import { describe, it } from "vitest";
 
 import type { SpacesGetResponse } from "~~/shared/apiResponses/spaces/get.js";

@@ -2,9 +2,9 @@ import { expect } from "@playwright/test";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("draws the container loading outline over its reserved border", async ({
-  authenticated,
-}) => {
+test("draws the container loading outline over its reserved border", {
+  tag: "@settings",
+}, async ({ authenticated }) => {
   const { page } = authenticated;
   await page.goto("/en/settings/account");
   const container = page.locator(".settings_page > .ui_container");
