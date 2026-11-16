@@ -13,7 +13,7 @@ test("changes username and password while preserving the current session", {
   ],
 }, async ({ authenticated }) => {
   const { page, password, user } = authenticated;
-  const newUsername = `${user.username.slice(0, -4)}_new`;
+  const newUsername = `${user.username.slice(0, -4)}.n@w`;
   const newPassword = `${password}_new`;
   await page.goto("/en/settings/account");
   await waitForNuxtHydration(page);

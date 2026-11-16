@@ -9,7 +9,7 @@ import UserIdSchema from "./_id";
 
 // Empty input is handled by `.nonempty()` so it produces only the required
 // error; this expression validates the character set for non-empty values.
-const USERNAME_REGEX = /^(?:[\p{L}\d_-]+)?$/u;
+const USERNAME_REGEX = /^(?:[\p{L}\d_@.-]+)?$/u;
 
 const UserSchema = z.strictObject({
   id: UserIdSchema,
@@ -19,7 +19,7 @@ const UserSchema = z.strictObject({
     .nonempty("Username can't be empty")
     .regex(
       USERNAME_REGEX,
-      "Username can contain only: letters, hieroglyphs, numbers, underscore and dash",
+      "Username can contain only: letters, hieroglyphs, numbers, underscore, dash, @ and dot",
     )
     .max(MAX_USERNAME_LENGTH, `Max username length is ${MAX_USERNAME_LENGTH}`),
 

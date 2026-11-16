@@ -24,9 +24,11 @@ The corresponding `UserCredentials` type is derived from the schema in [`shared/
 The username:
 
 - Must be a non-empty string.
-- May contain Unicode letters, numbers, underscores, and hyphens.
+- May contain Unicode letters, numbers, underscores, hyphens, `@`, and dots (`.`). These characters may appear in any position and repeat; usernames consisting only of `@` and/or dots are also valid.
 - Must not exceed `MAX_USERNAME_LENGTH`.
 - Must be unique in the database.
+
+Email-shaped usernames such as `ivan@example.com` are ordinary case-sensitive usernames; no email format validation or email verification is performed. Spaces and other characters outside the allowed set remain invalid.
 
 The submitted password must be a non-empty string and must not exceed `MAX_PASSWORD_LENGTH`. Password confirmation exists only in the registration UI and is not part of the server credentials schema.
 

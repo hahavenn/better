@@ -34,7 +34,7 @@
         "required": "Confirm the password"
       },
       "username": {
-        "invalid_characters": "Username may contain only letters, numbers, underscores and dashes",
+        "invalid_characters": "Username may contain only letters, numbers, underscores, dashes, {'@'} and dots",
         "required": "Enter a username",
         "too_long": "Username must be no longer than {maxLength} characters"
       }

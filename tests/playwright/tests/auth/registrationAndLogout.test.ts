@@ -48,10 +48,11 @@ test(
     tag: "@auth",
   },
   async ({ page }, testInfo) => {
-    const username = usernameFromSpec(
+    const baseUsername = usernameFromSpec(
       testInfo.file,
       String(testInfo.project.metadata["abbreviation"]),
     );
+    const username = baseUsername.replace("pw_", "pw.").replace("_", "@");
     await page.goto("/en/auth");
 
     await expect(
@@ -76,7 +77,7 @@ test(
       }),
     ).toBeFocused();
 
-    await page.getByLabel("Username").fill(username);
+    await page.getByLabel("Username").fill(baseUsername);
     await page
       .getByLabel("Password", {
         exact: true,
@@ -91,6 +92,7 @@ test(
     await expect(page.getByText("Passwords do not match")).toBeVisible();
     await capture(page, "auth-validation-error.png");
 
+    await page.getByLabel("Username").fill(username);
     await page.getByLabel("Confirm password").fill("playwright-password");
 
     const registrationGate = Promise.withResolvers<void>();

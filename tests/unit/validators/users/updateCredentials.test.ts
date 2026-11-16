@@ -8,6 +8,26 @@ import { describe, expect, it } from "vitest";
 import UsersValidator from "~~/shared/validators/users/index.js";
 
 describe("users credential update validators", () => {
+  it.each([
+    "@user.name",
+    "user..name@@",
+    "ivan@example.com",
+    "@",
+    ".",
+    "...",
+    "@.@",
+  ])("accepts username update to %s without changing it", (username) => {
+    const data = {
+      password: "password",
+      username,
+    };
+
+    expect(UsersValidator.updateUsername(data)).toStrictEqual({
+      data,
+      success: true,
+    });
+  });
+
   it("accepts valid request bodies", () => {
     expect(
       UsersValidator.verifyPassword({

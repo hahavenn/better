@@ -125,7 +125,7 @@ describe("UsersValidator.credentials", () => {
       },
       "username",
       "invalid_format",
-      "Username can contain only: letters, hieroglyphs, numbers, underscore and dash",
+      "Username can contain only: letters, hieroglyphs, numbers, underscore, dash, @ and dot",
     ],
     [
       "long username",
@@ -182,6 +182,72 @@ describe("UsersValidator.credentials", () => {
     expect(UsersValidator.credentials(credentials)).toStrictEqual({
       data: credentials,
     });
+  });
+
+  it.each([
+    "@user",
+    "user@",
+    "user@@name",
+    "@",
+    "@@",
+    ".user",
+    "user.",
+    "user..name",
+    ".",
+    "...",
+    "@.@",
+    "ivan@example.com",
+    "用户.кириллица@123_-",
+    "@".repeat(MAX_USERNAME_LENGTH),
+    ".".repeat(MAX_USERNAME_LENGTH),
+  ])("accepts username %s without changing it", (username) => {
+    const credentials = {
+      password: PASSWORD,
+      username,
+    };
+
+    expect(UsersValidator.credentials(credentials)).toStrictEqual({
+      data: credentials,
+    });
+  });
+
+  it.each([
+    "user@ name",
+    "user.name!",
+    "user/name",
+    "user@name\n",
+  ])("still rejects forbidden characters in %j", (username) => {
+    expect(
+      UsersValidator.credentials({
+        password: PASSWORD,
+        username,
+      }).error?.issues,
+    ).toStrictEqual([
+      {
+        code: "invalid_format",
+        field: "username",
+        message:
+          "Username can contain only: letters, hieroglyphs, numbers, underscore, dash, @ and dot",
+      },
+    ]);
+  });
+
+  it.each([
+    "@".repeat(MAX_USERNAME_LENGTH + 1),
+    ".".repeat(MAX_USERNAME_LENGTH + 1),
+  ])("still rejects an overlong punctuation username %s", (username) => {
+    expect(
+      UsersValidator.credentials({
+        password: PASSWORD,
+        username,
+      }).error?.issues,
+    ).toStrictEqual([
+      {
+        code: "too_big",
+        field: "username",
+        message: `Max username length is ${MAX_USERNAME_LENGTH}`,
+      },
+    ]);
   });
 
   it("returns an unscoped error for unknown fields", () => {

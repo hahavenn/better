@@ -25,6 +25,36 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
   }
 
   describe("username", () => {
+    it.each([
+      [
+        "@.",
+        "",
+      ],
+      [
+        "",
+        ".@",
+      ],
+      [
+        "@",
+        ".",
+      ],
+    ])("should register with username %s<unique>%s", async (prefix, suffix) => {
+      const credentials = {
+        password: ApiHelper.generate(),
+        username: `${prefix}${ApiHelper.generate()}${suffix}`,
+      };
+      const response = await registerUser(credentials);
+
+      expect(ApiHelper.checkAuth(response)).toBe(true);
+      expect(response.status).toBe(201);
+      const body = (await response.json()) as UsersAuthRegisterResponse;
+      expect(body.username).toBe(credentials.username);
+      UsersHelper.expectToMatch(
+        credentials,
+        await UsersHelper.getByUsernameFromDb(credentials.username),
+      );
+    });
+
     it("should register with username at max length boundary", async () => {
       const suffix = ApiHelper.generate();
       const credentials = {
@@ -83,7 +113,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
       [
         "with invalid characters",
         "*1&@!!!",
-        "Username can contain only: letters, hieroglyphs, numbers, underscore and dash",
+        "Username can contain only: letters, hieroglyphs, numbers, underscore, dash, @ and dot",
       ],
       [
         "long",

@@ -41,7 +41,7 @@ describe(USERS_ENDPOINTS.ME.USERNAME, () => {
       const before = await UsersHelper.getByUsernameFromDb(
         credentials.username,
       );
-      const username = ApiHelper.generate();
+      const username = `@.${ApiHelper.generate()}`;
 
       const response = await update(
         {
@@ -121,7 +121,7 @@ describe(USERS_ENDPOINTS.ME.USERNAME, () => {
     it("should reject an already used username", async () => {
       const first = {
         password: ApiHelper.generate(),
-        username: ApiHelper.generate(),
+        username: `@.${ApiHelper.generate()}`,
       };
       const second = {
         password: ApiHelper.generate(),
