@@ -1,9 +1,93 @@
 {
-  "id": "2468ccab-bc61-4227-8d4d-619590fa4df6",
+  "id": "2496734a-8637-4908-b5ad-caa51a53b786",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
+    "public.error_report_attachments": {
+      "name": "error_report_attachments",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "mime": {
+          "name": "mime",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "size": {
+          "name": "size",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reportId": {
+          "name": "reportId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "error_report_attachments_report_idx": {
+          "name": "error_report_attachments_report_idx",
+          "columns": [
+            {
+              "expression": "reportId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "error_report_attachments_reportId_error_reports_id_fk": {
+          "name": "error_report_attachments_reportId_error_reports_id_fk",
+          "tableFrom": "error_report_attachments",
+          "tableTo": "error_reports",
+          "columnsFrom": [
+            "reportId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "error_report_attachments_size_nonnegative": {
+          "name": "error_report_attachments_size_nonnegative",
+          "value": "\"error_report_attachments\".\"size\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.error_reports": {
       "name": "error_reports",
       "schema": "",

@@ -1,3 +1,13 @@
+CREATE TABLE "error_report_attachments" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"mime" text NOT NULL,
+	"name" text NOT NULL,
+	"size" bigint NOT NULL,
+	"reportId" uuid NOT NULL,
+	"createdAt" timestamp(3) with time zone NOT NULL,
+	CONSTRAINT "error_report_attachments_size_nonnegative" CHECK ("error_report_attachments"."size" >= 0)
+);
+--> statement-breakpoint
 CREATE TABLE "error_reports" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"description" varchar(4000) NOT NULL,
@@ -110,6 +120,7 @@ CREATE TABLE "users" (
 	CONSTRAINT "users_username_unique" UNIQUE("username")
 );
 --> statement-breakpoint
+ALTER TABLE "error_report_attachments" ADD CONSTRAINT "error_report_attachments_reportId_error_reports_id_fk" FOREIGN KEY ("reportId") REFERENCES "public"."error_reports"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "fileUploads" ADD CONSTRAINT "fileUploads_fileId_files_id_fk" FOREIGN KEY ("fileId") REFERENCES "public"."files"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "fileUploads" ADD CONSTRAINT "fileUploads_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "files" ADD CONSTRAINT "files_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -125,6 +136,7 @@ ALTER TABLE "space_base_settings" ADD CONSTRAINT "space_base_settings_spaceId_sp
 ALTER TABLE "space_notes_settings" ADD CONSTRAINT "space_notes_settings_spaceId_spaces_id_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "spaces" ADD CONSTRAINT "spaces_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "error_report_attachments_report_idx" ON "error_report_attachments" USING btree ("reportId");--> statement-breakpoint
 CREATE INDEX "file_uploads_owner_idx" ON "fileUploads" USING btree ("userId","fileId");--> statement-breakpoint
 CREATE INDEX "file_uploads_consumer_idx" ON "fileUploads" USING btree ("consumer");--> statement-breakpoint
 CREATE INDEX "file_uploads_file_idx" ON "fileUploads" USING btree ("fileId");--> statement-breakpoint

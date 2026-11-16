@@ -36,7 +36,7 @@ Space-type selection uses native tags: Vitest commands accept `-- --tags-filter=
 ## Project Structure
 
 - `app/` — frontend: `components/`, `pages/`, `composables/`, `stores/`, `constants/`, `utils/`, `assets/` (see `app/AGENTS.md`)
-- `server/` — Nitro backend: `api/`, `guards/`, `services/`, `repositories/`, `db/` (Drizzle schemas in `db/schemas/`), `constants/`, `types/`, `utils/` (see `server/AGENTS.md`). Generic file services/repositories own upload infrastructure; registered consumer adapters own feature-specific bindings and lifecycle (see `docs/src/entities/files.md`)
+- `server/` — Nitro backend: `api/`, `guards/`, `services/`, `repositories/`, `db/` (Drizzle schemas in `db/schemas/`), `constants/`, `types/`, `utils/` (see `server/AGENTS.md`). Generic file services/repositories own authenticated resumable upload infrastructure; registered consumer adapters own feature-specific bindings and lifecycle. Anonymous error reports own synchronous attachment metadata/liveness and use generic one-shot byte storage in a separate private namespace (see `docs/src/entities/files.md`)
 - `shared/` — code shared between client and server: `schemas/` (Zod), `validators/`, `types/`, `constants/`, `helpers/`, `apiResponses/`
 - `tests/` — Vitest tests plus Playwright E2E/visual tests in `tests/playwright/` (see `tests/AGENTS.md`)
 - `scripts/` — dev/generator scripts
@@ -128,6 +128,7 @@ Markdown prose is written as one logical line per paragraph or list item. Do not
 - JSDoc comments must use proper JSDoc tags (`@description`, `@param`, `@return`, `@template`, etc.) instead of plain unstructured text — e.g. `@description` for the body, `@param <name> - <description>` per parameter, `@return` for the return value, `@template <Name> - <description>` per generic parameter
 - The short summary sentence stays above the tags; everything else goes under the corresponding tag
 - Use multiline JSDoc blocks: put `/**` and `*/` on their own lines, align each `*` one space after the containing declaration's indentation, and leave a blank `*` line between the summary and tag sections. Put extended `@description` text on the following lines and wrap prose at about 80 columns, including indentation; keep tag continuations readable rather than stretching comments into long single lines.
+- Every plugin in `server/plugins/` and `app/plugins/`, including client-only and server-only Nuxt plugins, must have a JSDoc comment immediately before its plugin definition explaining why the plugin is needed and which application behavior it initializes or maintains. Explain relevant execution timing and resource cleanup when applicable; do not merely restate the filename or the plugin API call. Follow the same requirement when adding or changing a plugin.
 
 ### Timestamps
 

@@ -160,6 +160,7 @@ describe("browser original recovery", () => {
     "corrupt",
     "expired",
     "wrong-id",
+    "published",
   ])(
     "discards %s cache data instead of presenting an unusable source",
     async (kind) => {
@@ -176,14 +177,16 @@ describe("browser original recovery", () => {
       if (kind === "corrupt") {
         memory.corrupt(`${path}/metadata.json`, "invalid");
       }
-      if (kind === "expired" || kind === "wrong-id") {
+      if (kind === "expired" || kind === "wrong-id" || kind === "published") {
         const metadata = JSON.parse(memory.read(`${path}/metadata.json`));
         if (kind === "expired") {
           metadata.savedAt = new Date(
             Date.now() - 8 * 86_400_000,
           ).toISOString();
-        } else {
+        } else if (kind === "wrong-id") {
           metadata.record.id = createTask().id;
+        } else {
+          metadata.record.fileId = createTask().id;
         }
         memory.corrupt(`${path}/metadata.json`, JSON.stringify(metadata));
       }
@@ -198,10 +201,17 @@ describe("browser original recovery", () => {
 
   it("keeps optional storage denial and quota failures out of the transfer path", async () => {
     vi.stubGlobal("navigator", {});
-    expect(await createRecovery("owner").save(createTask(), source())).toBe(
+    const unavailable = createRecovery("owner");
+    expect(
+      await Promise.all([
+        unavailable.save(createTask(), source()),
+        unavailable.save(createTask(), source()),
+      ]),
+    ).toEqual([
       false,
-    );
-    expect(await createRecovery("owner").list()).toEqual([]);
+      false,
+    ]);
+    expect(await unavailable.list()).toEqual([]);
     vi.stubGlobal("navigator", {
       storage: {
         getDirectory: () => Promise.resolve(memory.root),

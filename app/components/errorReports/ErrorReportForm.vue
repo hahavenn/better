@@ -6,23 +6,102 @@
     <UiTextArea
       class="report_description"
       label-visible
-      v-model="description"
-      :disabled="isSubmitting"
+      v-model="draft.description.value"
+      :disabled="draft.isSubmitting.value"
       :label="t('description')"
       :max-length="MAX_ERROR_REPORT_DESCRIPTION_LENGTH"
       :placeholder="t('description_placeholder')"
       :rows="5"
     />
 
+    <div class="attachments">
+      <UiButton
+        data-action-log="errorReport.attachments.select"
+        ref="attachmentButtonRef"
+        :aria-describedby="limitsId"
+        :disabled="
+          draft.isSubmitting.value ||
+          draft.files.value.length >= MAX_ERROR_REPORT_FILES
+        "
+        :icon="{
+          icon: 'attach_file',
+        }"
+        @click="attachmentInputRef?.click()"
+      >
+        {{ t("attach") }}
+      </UiButton>
+      <input
+        hidden
+        multiple
+        type="file"
+        ref="attachmentInputRef"
+        :aria-describedby="limitsId"
+        :aria-label="t('attach')"
+        :disabled="draft.isSubmitting.value"
+        @change="selectFiles"
+      >
+      <p
+        class="text_small"
+        :id="limitsId"
+      >
+        {{
+          t("limits", {
+            count: MAX_ERROR_REPORT_FILES,
+            size: formatSize(MAX_ERROR_REPORT_FILE_BYTES, locale),
+          })
+        }}
+      </p>
+      <p
+        class="attachment_error text_small"
+        role="alert"
+        v-if="attachmentError"
+      >
+        {{ attachmentError }}
+      </p>
+      <ul
+        class="attachment_list"
+        v-if="draft.files.value.length"
+        :aria-label="t('attachments')"
+      >
+        <li
+          class="attachment"
+          v-for="(file, index) in draft.files.value"
+          :key="index"
+        >
+          <span class="attachment_name"
+            >{{ file.name }}
+            <span class="text_small"
+              >({{ formatSize(file.size, locale) }})</span
+            ></span
+          >
+          <UiButton
+            data-action-log="errorReport.attachments.remove"
+            square
+            :aria-label="
+              t('remove', {
+                name: file.name,
+              })
+            "
+            :disabled="draft.isSubmitting.value"
+            :icon="{
+              icon: 'close',
+            }"
+            @click="removeFile(index)"
+          />
+        </li>
+      </ul>
+    </div>
+
     <UiButton
       class="report_submit"
       data-action-log="errorReport.submit"
       type="submit"
-      :disabled="description.trim().length === 0"
-      :is-loading="isSubmitting"
+      :disabled="draft.description.value.trim().length === 0"
+      :is-loading="draft.isSubmitting.value"
+      >{{
+        t("submit")
+      }}</UiButton
     >
-      {{ t("submit") }}
-    </UiButton>
   </form>
 </template>
 
@@ -35,79 +114,89 @@
   lang="ts"
   setup
 >
-import { shallowRef, useI18n, useRoute } from "#imports";
+import { nextTick, shallowRef, useI18n, useId, useTemplateRef } from "#imports";
 
-import type { ErrorReportsCreateResponse } from "~~/shared/apiResponses/errorReports/create.js";
+import type { ErrorReportFormProps } from "./types.js";
 
 import {
-  ERROR_REPORTS_ENDPOINT,
   MAX_ERROR_REPORT_DESCRIPTION_LENGTH,
+  MAX_ERROR_REPORT_FILE_BYTES,
+  MAX_ERROR_REPORT_FILES,
 } from "~~/shared/constants/errorReports.js";
 
-import sanitizeRoute from "~/utils/actionLogger/sanitizeRoute.ts";
+import formatSize from "~/utils/files/formatSize.js";
 
-import useActionLoggerStore from "~/stores/actionLogger/index.ts";
-
-import useSafeFetch from "~/composables/useSafeFetch.ts";
-import useToast from "~/composables/useToast.ts";
+import useErrorReportDraft from "~/composables/useErrorReportDraft.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
 
+const props = defineProps<ErrorReportFormProps>();
 const emit = defineEmits<{
   success: [];
 }>();
 const description = defineModel<string>({
   default: "",
 });
-
-const actionLoggerStore = useActionLoggerStore();
-const request = useSafeFetch();
-const route = useRoute();
-const { t } = useI18n({
+const draft = props.draft ?? useErrorReportDraft(description);
+const { t, locale } = useI18n({
   useScope: "local",
 });
-const toast = useToast();
+const attachmentError = shallowRef("");
+const attachmentInputRef =
+  useTemplateRef<HTMLInputElement>("attachmentInputRef");
+const attachmentButtonRef = useTemplateRef<InstanceType<typeof UiButton>>(
+  "attachmentButtonRef",
+);
+const limitsId = `report-attachment-limits-${useId()}`;
 
-const isSubmitting = shallowRef(false);
+function selectFiles() {
+  const input = attachmentInputRef.value;
+  if (!input) {
+    return;
+  }
+  const selected = Array.from(input.files ?? []);
+  input.value = "";
+  if (draft.isSubmitting.value || selected.length === 0) {
+    return;
+  }
+  if (draft.files.value.length + selected.length > MAX_ERROR_REPORT_FILES) {
+    attachmentError.value = t("too_many", {
+      count: MAX_ERROR_REPORT_FILES,
+    });
+    return;
+  }
+  if (selected.some((file) => file.size > MAX_ERROR_REPORT_FILE_BYTES)) {
+    attachmentError.value = t("too_large", {
+      size: formatSize(MAX_ERROR_REPORT_FILE_BYTES, locale.value),
+    });
+    return;
+  }
+  globalThis.betterActionLogger?.add("errorReport.attachments.add");
+  attachmentError.value = "";
+  draft.files.value = [
+    ...draft.files.value,
+    ...selected,
+  ];
+}
+
+async function removeFile(index: number) {
+  if (draft.isSubmitting.value) {
+    return;
+  }
+  draft.files.value = draft.files.value.filter(
+    (_file, position) => position !== index,
+  );
+  attachmentError.value = "";
+  await nextTick();
+  attachmentButtonRef.value?.$el.focus();
+}
 
 async function submit() {
-  const normalizedDescription = description.value.trim();
-  if (isSubmitting.value || normalizedDescription.length === 0) {
-    return;
+  if (await draft.submit()) {
+    attachmentError.value = "";
+    emit("success");
   }
-
-  isSubmitting.value = true;
-  const result = await request<ErrorReportsCreateResponse>(
-    ERROR_REPORTS_ENDPOINT,
-    {
-      body: {
-        actions: [
-          ...actionLoggerStore.actions,
-        ],
-        description: normalizedDescription,
-        route: sanitizeRoute(route.path),
-        screen: {
-          devicePixelRatio: window.devicePixelRatio,
-          height: window.screen.height,
-          width: window.screen.width,
-        },
-      },
-      method: "POST",
-    },
-  );
-  isSubmitting.value = false;
-
-  if (!result.ok) {
-    return;
-  }
-
-  description.value = "";
-  toast.show({
-    description: t("success"),
-    type: "success",
-  });
-  emit("success");
 }
 </script>
 
@@ -119,10 +208,47 @@ async function submit() {
   width: calc(var(--s-18) - 2 * (var(--s-3) + var(--s-1)));
   max-width: 100%;
   padding: var(--s-3);
-}
 
-.report_description :deep(textarea),
-.report_submit {
-  padding: var(--s-3);
+  & .report_description :deep(textarea),
+  & .report_submit {
+    padding: var(--s-3);
+  }
+
+  & .attachments {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    min-width: 0;
+
+    & p {
+      margin: 0;
+    }
+
+    & .attachment_error {
+      color: var(--status-error);
+    }
+
+    & .attachment_list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      & .attachment {
+        display: flex;
+        align-items: center;
+        gap: var(--s-3);
+        min-width: 0;
+
+        & .attachment_name {
+          flex: 1;
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+      }
+    }
+  }
 }
 </style>

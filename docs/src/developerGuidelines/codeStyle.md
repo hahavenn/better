@@ -46,7 +46,7 @@ When a cohesive utility exposes several operations through one object, give it a
 
 If operations share dependencies or state, initialize them in an internal module such as `__context.ts`. Implementations import that module directly rather than their own `index.ts`, preventing import cycles and duplicate instances. Preserve the intended lifecycle: module-owned infrastructure can share one context, while request- or session-owned state must remain scoped to its owner.
 
-For example, `server/utils/files/storage/` assembles disk operations in `index.ts` and initializes its directory, tus store and locker in `__context.ts`. The tus endpoint and all storage operations must use the same locker to coordinate writes, publication and cancellation within the process.
+For example, `server/utils/files/storage/` assembles disk operations in `index.ts` and initializes its tus store and locker in `__context.ts`. The common private root is resolved separately in `server/utils/files/directory.ts`, which both resumable storage and one-shot attachments import without coupling their implementations. The tus endpoint and all resumable storage operations must use the same locker to coordinate writes, publication and cancellation within the process.
 
 Keep a small standalone function in a single file. This convention applies to utilities with several distinct operations behind a common interface; it does not require a folder for every helper or a bulk refactor of existing utilities.
 
@@ -64,6 +64,8 @@ A JSDoc summary sentence comes first. Put extended explanation and structured in
 Keep comments together with the field or member they document when reordering entity definitions.
 
 Use multiline JSDoc blocks with `/**` and `*/` on their own lines. Align each `*` one space after the containing declaration's indentation, separate the summary and tag sections with a blank `*` line, and put extended `@description` text on the following lines. Wrap comment prose at about 80 columns, including indentation, with readable continuation lines for long tags. This applies to code comments; Markdown paragraphs keep the unwrapped format described below.
+
+Every plugin under `server/plugins/` or `app/plugins/`, including client-only and server-only Nuxt plugins, needs a JSDoc comment immediately before its definition. Explain why the plugin is needed and which application behavior it initializes or maintains; include relevant execution timing and resource cleanup when applicable. A filename or a statement that the code registers a plugin does not explain its purpose. Add or maintain this comment whenever a plugin is added or changed.
 
 ## Markdown
 

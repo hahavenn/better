@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import operation from "~~/server/utils/files/storage/__path.js";
+import CustomError from "~~/shared/helpers/error/customError.js";
 import createBaseData from "~~/tests/helpers/files/__createBaseData.js";
 
 const mocks = vi.hoisted(() => ({
@@ -54,7 +55,11 @@ beforeEach(() => {
 describe("file storage path", () => {
   it("resolves only UUIDs inside the private directory", () => {
     expect(operation(ID)).toBe(join("/private/test-originals", ID));
-    expect(() => operation("../secret")).toThrow("Invalid file identifier");
-    expect(() => operation("/tmp/file")).toThrow("Invalid file identifier");
+    const invalidIdentifier = expect.objectContaining({
+      code: CustomError.codes.INVALID,
+      message: "Invalid file identifier",
+    });
+    expect(() => operation("../secret")).toThrowError(invalidIdentifier);
+    expect(() => operation("/tmp/file")).toThrowError(invalidIdentifier);
   });
 });

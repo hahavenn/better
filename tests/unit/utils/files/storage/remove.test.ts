@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import operation from "~~/server/utils/files/storage/__remove.js";
+import CustomError from "~~/shared/helpers/error/customError.js";
 import createBaseData from "~~/tests/helpers/files/__createBaseData.js";
 
 const mocks = vi.hoisted(() => ({
@@ -61,9 +62,11 @@ describe("file storage remove", () => {
     expect(mocks.remove).toHaveBeenCalledTimes(2);
   });
   it("rejects path traversal without touching disk", async () => {
-    await expect(operation("../secret")).rejects.toThrow(
-      "Invalid file identifier",
-    );
+    await expect(operation("../secret")).rejects.toEqual({
+      code: CustomError.codes.INVALID,
+      message: "Invalid file identifier",
+    });
     expect(mocks.rm).not.toHaveBeenCalled();
+    expect(mocks.remove).not.toHaveBeenCalled();
   });
 });

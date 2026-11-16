@@ -62,4 +62,69 @@ describe("error reports repository create", () => {
     });
     expect(loggerMock).toHaveBeenCalledWith(error);
   });
+  it("maps transaction failure without claiming publication succeeded", async () => {
+    dbMock.transaction.mockRejectedValue(__createPostgreSQLError("40001"));
+    expect(
+      await create(REPORT, [
+        {
+          id: "file",
+          mime: "text/plain",
+          name: "log.txt",
+          size: 1,
+          reportId: REPORT.id,
+          createdAt: REPORT.createdAt,
+        },
+      ]),
+    ).toEqual({
+      error: {
+        code: "retry",
+        message: "Try again later",
+      },
+    });
+  });
+  it.each([
+    false,
+    true,
+  ])(
+    "preserves the fatal detail for an empty report result (attachments: %s)",
+    async (withAttachments) => {
+      const insert = vi.fn(() => ({
+        values: () => ({
+          returning: () => Promise.resolve([]),
+        }),
+      }));
+      dbMock.insert.mockImplementation(insert);
+      dbMock.transaction.mockImplementation(
+        async (run) =>
+          await run({
+            insert,
+          }),
+      );
+
+      expect(
+        await create(
+          REPORT,
+          withAttachments
+            ? [
+                {
+                  id: "file",
+                  mime: "text/plain",
+                  name: "log.txt",
+                  size: 1,
+                  reportId: REPORT.id,
+                  createdAt: REPORT.createdAt,
+                },
+              ]
+            : [],
+        ),
+      ).toEqual({
+        error: {
+          code: CustomError.codes.FATAL,
+          message: "Unknown error when creating error report",
+        },
+      });
+      expect(insert).toHaveBeenCalledTimes(1);
+      expect(loggerMock).not.toHaveBeenCalled();
+    },
+  );
 });

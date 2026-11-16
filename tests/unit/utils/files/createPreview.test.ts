@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import createPreview from "~~/app/utils/files/createPreview.js";
+import CustomError from "~~/shared/helpers/error/customError.js";
 
 const media: {
   image: TestImage | null;
@@ -157,7 +158,10 @@ describe("createPreview", () => {
     media.image.naturalWidth = 10_000;
     media.image.naturalHeight = 10_000;
     media.image.onload?.();
-    await expect(pending).rejects.toThrow("preview budget");
+    await expect(pending).rejects.toEqual({
+      code: CustomError.codes.INVALID,
+      message: "Media dimensions exceed preview budget",
+    });
     expect(draw).not.toHaveBeenCalled();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-0");
   });
@@ -172,7 +176,10 @@ describe("createPreview", () => {
       "image",
       new AbortController().signal,
     );
-    const rejected = expect(pending).rejects.toThrow("Preview timeout");
+    const rejected = expect(pending).rejects.toEqual({
+      code: CustomError.codes.RETRY,
+      message: "Preview timeout",
+    });
     await vi.advanceTimersByTimeAsync(10_000);
     await rejected;
     expect(media.image?.onload).toBeNull();
@@ -201,7 +208,10 @@ describe("createPreview", () => {
       new AbortController().signal,
     );
     media.image?.onerror?.();
-    await expect(unsupported).rejects.toThrow("Unsupported media");
+    await expect(unsupported).rejects.toEqual({
+      code: CustomError.codes.INVALID,
+      message: "Unsupported media",
+    });
     media.auto = true;
     canvas.toBlob = (callback) => callback(null);
     await expect(
@@ -212,6 +222,29 @@ describe("createPreview", () => {
         "image",
         new AbortController().signal,
       ),
-    ).rejects.toThrow("Preview encoding failed");
+    ).rejects.toEqual({
+      code: CustomError.codes.FATAL,
+      message: "Preview encoding failed",
+    });
+  });
+  it("reports an unavailable canvas and releases the original URL", async () => {
+    canvas.getContext = () => null;
+    await expect(
+      createPreview(
+        new Blob([
+          "source",
+        ]),
+        "image",
+        new AbortController().signal,
+      ),
+    ).rejects.toEqual({
+      code: CustomError.codes.FATAL,
+      message: "Canvas unavailable",
+    });
+    expect(draw).not.toHaveBeenCalled();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-0");
+    expect(media.image?.onload).toBeNull();
+    expect(canvas.width).toBe(0);
+    expect(canvas.height).toBe(0);
   });
 });

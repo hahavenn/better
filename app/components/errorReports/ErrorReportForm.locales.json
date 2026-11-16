@@ -3,12 +3,22 @@
     "description": "Problem description",
     "description_placeholder": "Report a problem or suggest an improvement",
     "submit": "Send",
-    "success": "Problem report sent"
+    "attach": "Attach files",
+    "attachments": "Selected files",
+    "limits": "Up to {count} files, {size} each",
+    "remove": "Remove {name}",
+    "too_many": "You can attach up to {count} files.",
+    "too_large": "Each file must be no larger than {size}."
   },
   "ru": {
     "description": "Описание проблемы",
     "description_placeholder": "Сообщите об ошибке или предложите улучшение",
     "submit": "Отправить",
-    "success": "Сообщение об ошибке отправлено"
+    "attach": "Прикрепить файлы",
+    "attachments": "Выбранные файлы",
+    "limits": "До {count} файлов, до {size} каждый",
+    "remove": "Удалить {name}",
+    "too_many": "Можно прикрепить до {count} файлов.",
+    "too_large": "Размер каждого файла должен быть не больше {size}."
   }
 }

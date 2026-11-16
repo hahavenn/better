@@ -7,19 +7,32 @@ import {
 
 import create from "~~/server/services/errorReports/__create.js";
 
-const { repositoryMock } = vi.hoisted(() => ({
+const { repositoryMock, storageMock, loggerMock } = vi.hoisted(() => ({
+  storageMock: {
+    publish: vi.fn(),
+  },
+  loggerMock: vi.fn(),
   repositoryMock: {
     create: vi.fn(),
   },
 }));
 
+vi.mock("#imports", () => ({
+  logger: loggerMock,
+}));
+vi.mock("~~/server/utils/files/attachments/index.js", () => ({
+  default: storageMock,
+}));
 vi.mock("~~/server/repositories/errorReports/index.js", () => ({
   default: repositoryMock,
 }));
 
 describe("error reports service create", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    storageMock.publish.mockImplementation(
+      async (_namespace, _id, _sources, commit) => await commit(),
+    );
     repositoryMock.create.mockResolvedValue({
       data: {
         id: "report-id",
@@ -66,5 +79,88 @@ describe("error reports service create", () => {
         id: "report-id",
       },
     });
+  });
+  it("publishes originals before committing the report and attachment metadata", async () => {
+    const file = new File(
+      [
+        "evidence",
+      ],
+      "log.txt",
+    );
+    await create(
+      {
+        actions: [],
+        description: "Problem",
+        route: "/en",
+        screen: {
+          width: 1,
+          height: 1,
+          devicePixelRatio: 1,
+        },
+      },
+      [
+        file,
+      ],
+    );
+    expect(storageMock.publish).toHaveBeenCalledWith(
+      "errorReports",
+      expect.stringMatching(UUID_V4_REGEX),
+      [
+        {
+          id: expect.stringMatching(UUID_V4_REGEX),
+          file,
+        },
+      ],
+      expect.any(Function),
+    );
+    const [report, attachments] = repositoryMock.create.mock.calls[0] ?? [];
+    expect(attachments).toEqual([
+      {
+        id: expect.stringMatching(UUID_V4_REGEX),
+        mime: "application/octet-stream",
+        name: "log.txt",
+        size: 8,
+        reportId: report.id,
+        createdAt: report.createdAt,
+      },
+    ]);
+  });
+  it("propagates database failure through storage rollback and maps disk errors", async () => {
+    const report = {
+      actions: [],
+      description: "Problem",
+      route: "/en",
+      screen: {
+        width: 1,
+        height: 1,
+        devicePixelRatio: 1,
+      },
+    };
+    const files = [
+      new File(
+        [
+          "x",
+        ],
+        "a.txt",
+      ),
+    ];
+    const error = {
+      code: "retry",
+      message: "Retry",
+    };
+    repositoryMock.create.mockResolvedValue({
+      error,
+    });
+    expect(await create(report, files)).toEqual({
+      error,
+    });
+    storageMock.publish.mockRejectedValue(new Error("Disk full"));
+    expect(await create(report, files)).toEqual({
+      error: {
+        code: "fatal",
+        message: "Failed to save report attachments",
+      },
+    });
+    expect(loggerMock).toHaveBeenCalledWith(expect.any(Error));
   });
 });

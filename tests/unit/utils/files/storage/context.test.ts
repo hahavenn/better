@@ -1,10 +1,10 @@
-import { resolve } from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   configurations: [] as {
     directory: string;
   }[],
+  createLocker: vi.fn(),
 }));
 vi.mock("@tus/file-store", () => ({
   FileStore: class {
@@ -16,47 +16,37 @@ vi.mock("@tus/file-store", () => ({
   },
 }));
 vi.mock("@tus/server", () => ({
-  MemoryLocker: class {},
+  MemoryLocker: class {
+    constructor() {
+      mocks.createLocker();
+    }
+  },
+}));
+vi.mock("~~/server/utils/files/directory.js", () => ({
+  default: "/private/shared-originals",
 }));
 
 beforeEach(() => {
   vi.resetModules();
   mocks.configurations.length = 0;
-  vi.stubEnv("BETTER_FILES_DIRECTORY", undefined);
+  mocks.createLocker.mockClear();
 });
-afterEach(() => vi.unstubAllEnvs());
 
-describe("private file storage configuration", () => {
-  it.each([
-    [
-      "development",
-      "dev",
-    ],
-    [
-      "test",
-      "test",
-    ],
-    [
-      "production",
-      "prod",
-    ],
-  ])("isolates %s originals in %s", async (environment, directory) => {
-    vi.stubEnv("NODE_ENV", environment);
-    const context = (await import("~~/server/utils/files/storage/__context.js"))
+describe("resumable storage context", () => {
+  it("uses the shared private root and initializes tus dependencies only once", async () => {
+    const first = (await import("~~/server/utils/files/storage/__context.js"))
       .default;
-    expect(context.directory).toBe(resolve("storage", directory, "files"));
+    const second = (await import("~~/server/utils/files/storage/__context.js"))
+      .default;
+    expect(first.directory).toBe("/private/shared-originals");
     expect(mocks.configurations).toEqual([
       {
-        directory: context.directory,
+        directory: first.directory,
       },
     ]);
-  });
-
-  it("uses the explicitly configured private volume", async () => {
-    vi.stubEnv("BETTER_FILES_DIRECTORY", "/private/better-test-originals");
-    expect(
-      (await import("~~/server/utils/files/storage/__context.js")).default
-        .directory,
-    ).toBe("/private/better-test-originals");
+    expect(mocks.createLocker).toHaveBeenCalledTimes(1);
+    expect(second).toBe(first);
+    expect(second.store).toBe(first.store);
+    expect(second.locker).toBe(first.locker);
   });
 });

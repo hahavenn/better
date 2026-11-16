@@ -29,6 +29,14 @@ describe("CustomError", () => {
         "RETRY",
         CustomError.codes.RETRY,
       ],
+      [
+        "TOO_LARGE",
+        CustomError.codes.TOO_LARGE,
+      ],
+      [
+        "UNSUPPORTED",
+        CustomError.codes.UNSUPPORTED,
+      ],
     ])("returns true for valid error with code %s", (_name, code) => {
       expect(
         CustomError.check({
@@ -131,6 +139,8 @@ describe("CustomError", () => {
         INVALID: "invalid",
         NOT_FOUND: "notFound",
         RETRY: "retry",
+        TOO_LARGE: "tooLarge",
+        UNSUPPORTED: "unsupported",
       });
     });
   });

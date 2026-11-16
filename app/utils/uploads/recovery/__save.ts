@@ -1,6 +1,8 @@
 import type { UploadTask } from "~/types/uploads.js";
 import type createContext from "./__context.js";
 
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import describe from "./__describe.js";
 import pauseIntent from "./__pauseIntent.js";
 import run from "./__run.js";
@@ -35,7 +37,10 @@ export default function (
     controller.signal.throwIfAborted();
     const root = await context.directory;
     if (!root) {
-      throw new Error("Browser upload storage unavailable");
+      throw CustomError.create({
+        code: CustomError.codes.FATAL,
+        message: "Browser upload storage unavailable",
+      });
     }
     const directory = await root.getDirectoryHandle(task.id, {
       create: true,

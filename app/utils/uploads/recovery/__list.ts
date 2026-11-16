@@ -3,6 +3,8 @@ import type createContext from "./__context.js";
 
 import { UPLOAD_EXPIRATION_MS } from "~~/shared/constants/files.js";
 
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import FileIdSchema from "~~/shared/schemas/files/_id.js";
 
 import pauseIntent from "./__pauseIntent.js";
@@ -44,13 +46,19 @@ export default async function (
               metadata.record.fileId !== null ||
               Date.parse(metadata.savedAt) + UPLOAD_EXPIRATION_MS < Date.now()
             ) {
-              throw new Error("Invalid browser upload recovery metadata");
+              throw CustomError.create({
+                code: CustomError.codes.INVALID,
+                message: "Invalid browser upload recovery metadata",
+              });
             }
             const original = await (
               await directory.getFileHandle("original")
             ).getFile();
             if (original.size !== metadata.record.size) {
-              throw new Error("Incomplete browser upload original");
+              throw CustomError.create({
+                code: CustomError.codes.INVALID,
+                message: "Incomplete browser upload original",
+              });
             }
             metadata.paused = pauseIntent(context, id) ?? metadata.paused;
             if (!context.closed) {

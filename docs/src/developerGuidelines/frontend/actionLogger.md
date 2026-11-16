@@ -76,8 +76,20 @@ Action logs must never contain user or entity IDs, usernames, user-entered text,
 
 ## Error reports
 
-While logging is enabled, the application header shows the error-report dropdown. The user enters a description and submits the report to `POST /api/error-reports`. The endpoint is available to authenticated and anonymous users and does not store `userId`.
+While logging is enabled, the application header shows the error-report dropdown. The user enters a description, optionally selects attachments and submits the report to `POST /api/error-reports`. The endpoint is available to authenticated and anonymous users and does not store `userId`.
 
 The report stores a server-generated report ID and timestamp, the description, submission route, serialized action array, screen width/height and device-pixel ratio. Reports are currently read directly from the database; there is no report-list endpoint or management UI.
 
-Submitting a report never clears the action array. A successful submission closes the dropdown and clears only the description; a failed submission preserves both.
+Submitting a report never clears the action array. A successful submission closes the dropdown and clears the description and selected attachments; a failed submission preserves the description, selected `File` objects and action array for another attempt. The draft and pending request belong to the header, so closing/reopening the dropdown or switching between mobile and desktop controls does not discard them or permit a concurrent submission. Drafts live only in the header's memory: reloading the page or unmounting the header discards them. They are not written to browser storage.
+
+### Attachments
+
+The form accepts up to 10 files, each no larger than 20,000,000 bytes (20 decimal MB), with no file-format restriction. It supports adding selections and removing individual files. A new selection that exceeds either limit is rejected as a whole without removing previously accepted files. The form blocks editing and repeat submission while the request is pending and preserves the draft after a correctable failure.
+
+The browser sends one `multipart/form-data` request: `report` is a single JSON string containing the existing diagnostic object, and each original is a repeated `files` field. The browser supplies the multipart boundary. Existing `application/json` submissions without attachments remain supported, and both formats return `{ id }` with HTTP 201. There is no separate attachment endpoint, pause/resume operation, background upload queue or persistent recovery.
+
+The server checks actual request bytes, metadata, file count and per-file sizes. JSON and multipart non-file overhead are limited to 256,000 bytes; a multipart body is limited to 200,256,000 bytes in total. Invalid data returns 400, oversized bodies/files return 413 and unsupported request media types return 415. Database/infrastructure failures retain the existing 500/503 mapping. The shared fetch wrapper may retry a 503 by sending the complete request again.
+
+Success requires every original to be written and the report plus attachment metadata to be committed. Failed writes remove partial originals; fully written originals after a failed or uncertain database commit are reconciled against live report references, so an ambiguous commit cannot lose its originals. As with the existing endpoint, a lost successful response followed by a new submission may create a duplicate report; there is no idempotency key.
+
+Originals are private files under `BETTER_FILES_DIRECTORY/errorReports/<reportId>/<attachmentId>`. PostgreSQL stores attachment UUID, original MIME/name/size, report relation and creation timestamp, with `ON DELETE CASCADE` on `reportId`. The original filename is never a filesystem path. There is no public download endpoint or report-management UI; developers inspect the database and private server storage. These anonymous report attachments do not use the account-owned resumable file subsystem. See [Files and resumable uploads](../../entities/files.md#one-shot-report-attachments) for storage and cleanup.

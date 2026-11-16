@@ -20,7 +20,7 @@
       <UiDropdown
         align="right"
         v-if="actionLoggerStore.enabled"
-        ref="desktopReportDropdownRef"
+        v-model:open="desktopReportOpen"
       >
         <template #trigger="{ open, panelId, toggle }">
           <UiButton
@@ -39,10 +39,7 @@
           </UiButton>
         </template>
 
-        <ErrorReportForm
-          v-model="reportDescription"
-          @success="closeDesktopReport"
-        />
+        <ErrorReportForm :draft="reportDraft" />
       </UiDropdown>
 
       <template #fallback></template>
@@ -100,6 +97,7 @@
       align="right"
       v-if="!isDesktop"
       ref="mobileDropdownRef"
+      v-model:open="mobileDropdownOpen"
       @open-change="onMobileDropdownOpenChange"
     >
       <template #trigger="{ open, panelId, toggle }">
@@ -268,10 +266,7 @@
 
         <UiDivider :thickness="'--s-1'" />
 
-        <ErrorReportForm
-          v-model="reportDescription"
-          @success="closeMobileReport"
-        />
+        <ErrorReportForm :draft="reportDraft" />
       </template>
     </UiDropdown>
   </ClientOnly>
@@ -308,6 +303,7 @@ import useActionLoggerStore from "~/stores/actionLogger/index.ts";
 
 import useAuthRedirect from "~/composables/useAuthRedirect.js";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
+import useErrorReportDraft from "~/composables/useErrorReportDraft.js";
 
 import ErrorReportForm from "~/components/errorReports/ErrorReportForm.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
@@ -326,12 +322,11 @@ const { user } = useUserSession();
 const { getAuthLocation } = useAuthRedirect();
 const { isDesktop } = useBreakpoints();
 
-const desktopReportDropdownRef = useTemplateRef<
-  InstanceType<typeof UiDropdown>
->("desktopReportDropdownRef");
 const mobileDropdownRef =
   useTemplateRef<InstanceType<typeof UiDropdown>>("mobileDropdownRef");
-const reportDescription = shallowRef("");
+const desktopReportOpen = shallowRef(false);
+const mobileDropdownOpen = shallowRef(false);
+const reportDraft = useErrorReportDraft(shallowRef(""), closeReport);
 const view = shallowRef<"language" | "menu" | "report">("menu");
 const isLoggingOut = shallowRef(false);
 const switchingLocaleCode = shallowRef<string | null>(null);
@@ -368,13 +363,10 @@ const userTitle = computed(() =>
   user.value ? t("profile_go_to") : t("auth_go_to"),
 );
 
-function closeDesktopReport() {
-  desktopReportDropdownRef.value?.toggle();
-}
-
-function closeMobileReport() {
+function closeReport() {
+  desktopReportOpen.value = false;
+  mobileDropdownOpen.value = false;
   view.value = "menu";
-  mobileDropdownRef.value?.toggle();
 }
 
 function closeMobileMenu() {

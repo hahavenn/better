@@ -127,5 +127,8 @@
       "expired": "Upload is no longer available.",
       "unavailable": "File checking requires HTTPS or localhost and a browser with Web Crypto."
     }
+  },
+  "errorReport": {
+    "sent": "Problem report sent"
   }
 }

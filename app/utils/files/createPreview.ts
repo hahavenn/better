@@ -1,3 +1,5 @@
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 /**
  * Render a bounded image or video frame with browser-native media decoding.
  *
@@ -26,8 +28,23 @@ export default async function (
       signal.addEventListener("abort", cancel, {
         once: true,
       });
-      timeout = setTimeout(() => reject(new Error("Preview timeout")), 10_000);
-      media.onerror = () => reject(new Error("Unsupported media"));
+      timeout = setTimeout(
+        () =>
+          reject(
+            CustomError.create({
+              code: CustomError.codes.RETRY,
+              message: "Preview timeout",
+            }),
+          ),
+        10_000,
+      );
+      media.onerror = () =>
+        reject(
+          CustomError.create({
+            code: CustomError.codes.INVALID,
+            message: "Unsupported media",
+          }),
+        );
       if (media instanceof HTMLImageElement) {
         media.onload = () => resolve();
       } else {
@@ -59,14 +76,20 @@ export default async function (
         ? media.naturalHeight
         : media.videoHeight;
     if (width <= 0 || height <= 0 || width * height > 40_000_000) {
-      throw new Error("Media dimensions exceed preview budget");
+      throw CustomError.create({
+        code: CustomError.codes.INVALID,
+        message: "Media dimensions exceed preview budget",
+      });
     }
     const scale = Math.min(1, 640 / Math.max(width, height));
     canvas.width = Math.max(1, Math.round(width * scale));
     canvas.height = Math.max(1, Math.round(height * scale));
     const context = canvas.getContext("2d");
     if (!context) {
-      throw new Error("Canvas unavailable");
+      throw CustomError.create({
+        code: CustomError.codes.FATAL,
+        message: "Canvas unavailable",
+      });
     }
     context.drawImage(media, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob>((resolve, reject) =>
@@ -74,7 +97,12 @@ export default async function (
         (result) =>
           result
             ? resolve(result)
-            : reject(new Error("Preview encoding failed")),
+            : reject(
+                CustomError.create({
+                  code: CustomError.codes.FATAL,
+                  message: "Preview encoding failed",
+                }),
+              ),
         "image/webp",
         0.8,
       ),

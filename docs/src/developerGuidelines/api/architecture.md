@@ -16,6 +16,8 @@ Files in `server/api/` define the HTTP boundary. A production endpoint reads the
 
 Production endpoints do not contain database queries or reusable business logic. Development-only handlers follow the exception above.
 
+Reusable body readers report parsing, size and format failures through `CustomError` without selecting HTTP response statuses. The endpoint maps these reasons to its documented responses; for example, the bounded form reader reports `INVALID`, `TOO_LARGE` and `UNSUPPORTED`, which the error-report endpoint maps to 400, 413 and 415.
+
 ## Validators
 
 Zod schemas in `shared/schemas/` are the source of truth for data shapes. Thin functions in `shared/validators/` parse unknown input and return the project's validator result shape.
