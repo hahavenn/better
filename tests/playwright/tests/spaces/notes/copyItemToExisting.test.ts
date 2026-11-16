@@ -8,9 +8,9 @@ import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItem
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("copies a note item to another note in the current space", async ({
-  authenticated,
-}) => {
+test("copies a note item to another note in the current space", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const spaceName =
     "Item copy space with an intentionally long name that spans more than two lines in the dropdown";

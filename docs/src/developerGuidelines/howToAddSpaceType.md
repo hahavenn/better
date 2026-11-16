@@ -220,6 +220,8 @@ Read it through `useI18n({ useScope: "local" })`, and declare every configured l
 
 Mirror the implementation rather than building a separate test-only architecture. Reuse existing helpers and add only helpers the new behavior needs.
 
+Declare type-specific coverage using native `space/<type>` Vitest tags and `@space/<type>` Playwright tags. Vitest definitions are derived from `SPACE_TYPES_TUPLE` for both configurations. Use `@module-tag` only for wholly type-owned files; in mixed files, tag the relevant test or suite. Keep common tests untagged when the type is only fixture data, and tag integrated scenarios that verify its actual behavior. Maintain the tags when tests move. See [Selecting a space type](../testing/_.md#selecting-a-space-type) for examples and filtered commands; optional `:notes` shortcuts illustrate how to add a shortcut for the new type without a custom runner.
+
 ### 11.1. Constants, schemas, and validators
 
 - Keep the `SPACE_TYPES`/tuple synchronization test current.

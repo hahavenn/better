@@ -5,9 +5,9 @@ import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("completes the interactive Notes tutorial through real controls", async ({
-  authenticated,
-}) => {
+test("completes the interactive Notes tutorial through real controls", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   await page.addInitScript(() => {
     Math.random = () => 0.25;

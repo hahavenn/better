@@ -1,3 +1,8 @@
+/**
+ * Notes space tests.
+ *
+ * @module-tag space/notes
+ */
 import { describe, expect, it } from "vitest";
 
 import { NOTE_ITEMS_TYPES } from "~~/shared/constants/spaces/values/notes/items/noteItems.js";

@@ -15,7 +15,11 @@ describe("SpacesValidator.toUpdate", () => {
     });
   });
 
-  it("allows updating all updatable fields", () => {
+  it("allows updating all updatable fields", {
+    tags: [
+      "space/notes",
+    ],
+  }, () => {
     const toUpdate = {
       baseSettings: {
         pinned: true,
@@ -93,7 +97,11 @@ describe("SpacesValidator.toUpdate", () => {
     });
   });
 
-  it("returns first schema issue message for invalid data", () => {
+  it("returns first schema issue message for invalid data", {
+    tags: [
+      "space/notes",
+    ],
+  }, () => {
     expect(
       SpacesValidator.toUpdate(
         {

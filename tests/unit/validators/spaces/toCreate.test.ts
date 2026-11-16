@@ -140,7 +140,11 @@ describe("SpacesValidator.toCreate", () => {
     });
   });
 
-  it("returns first schema issue message for invalid space data", () => {
+  it("returns first schema issue message for invalid space data", {
+    tags: [
+      "space/notes",
+    ],
+  }, () => {
     const space = createSpaceToCreate({
       settings: {
         progressBar: "yes",
@@ -162,7 +166,11 @@ describe("SpacesValidator.toCreate", () => {
     });
   });
 
-  it("returns error when note item 'complete' is true while note's 'canBeComplete' is false", () => {
+  it("returns error when note item 'complete' is true while note's 'canBeComplete' is false", {
+    tags: [
+      "space/notes",
+    ],
+  }, () => {
     const space = createSpaceToCreate(
       {},
       {},
@@ -177,7 +185,11 @@ describe("SpacesValidator.toCreate", () => {
     });
   });
 
-  it("allows note item 'complete' true when note's 'canBeComplete' is true", () => {
+  it("allows note item 'complete' true when note's 'canBeComplete' is true", {
+    tags: [
+      "space/notes",
+    ],
+  }, () => {
     const space = createSpaceToCreate(
       {},
       {

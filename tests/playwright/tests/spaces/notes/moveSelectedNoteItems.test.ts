@@ -6,7 +6,9 @@ import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItem
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("moves selected note items to another note", async ({ authenticated }) => {
+test("moves selected note items to another note", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const { data } = await SpacesHelper.create(
     [

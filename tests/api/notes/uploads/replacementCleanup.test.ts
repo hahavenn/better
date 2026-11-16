@@ -1,3 +1,8 @@
+/**
+ * Notes space tests.
+ *
+ * @module-tag space/notes
+ */
 import { eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 

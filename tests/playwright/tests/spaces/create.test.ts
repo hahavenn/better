@@ -7,9 +7,9 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 const CREATE_ROUTE_REGEX = /\/en\/create$/;
 const HOME_ROUTE_REGEX = /\/en\/?$/;
 
-test("shows the empty state and creates a persistent notes space", async ({
-  authenticated,
-}) => {
+test("shows the empty state and creates a persistent notes space", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { page } = authenticated;
   await page.goto("/en");
 

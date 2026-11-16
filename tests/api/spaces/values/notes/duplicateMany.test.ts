@@ -1,3 +1,8 @@
+/**
+ * Notes space tests.
+ *
+ * @module-tag space/notes
+ */
 import { beforeAll, describe, expect as expectResult, it } from "vitest";
 
 import { NOTES_ENDPOINTS } from "~~/shared/constants/spaces/values/notes/endpoints.js";

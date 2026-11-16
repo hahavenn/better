@@ -7,9 +7,9 @@ import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("centers the note menu in its lower controls and opens it upward", async ({
-  authenticated,
-}) => {
+test("centers the note menu in its lower controls and opens it upward", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const items = Array.from(
     {

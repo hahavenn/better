@@ -61,6 +61,8 @@ npm run dev:test
 - `test:playwright:ui` -> Open the Playwright test runner in UI mode against the same separately running test application.
 - `test:playwright:update` -> Run Playwright against the same separately running test application and update its snapshots.
 
+The `test:unit:notes`, `test:nuxt:notes`, `test:api:notes` and `test:playwright:notes` shortcuts select tests tagged for Notes through the corresponding existing command. Extra arguments are forwarded: for example, `npm run test:unit:notes -- --run` runs once, and `npm run test:playwright:notes -- --list` lists matching scenarios. The existing commands also accept native `--tags-filter=space/notes` (Vitest) or `--grep=@space/notes` (Playwright), including `test:playwright:ui` and the snapshot-update command. See [Selecting a space type](./testing/_.md#selecting-a-space-type) for ownership rules, authoring tags and listing tests. The API and Playwright suites still share the disposable database and must run separately.
+
 ## Code quality
 
 - `biome` -> Format the project and apply Biome lint and assist fixes, showing at most five diagnostics.

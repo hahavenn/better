@@ -1,3 +1,8 @@
+/**
+ * Notes space tests.
+ *
+ * @module-tag space/notes
+ */
 import { describe, expect, it } from "vitest";
 
 import createPostgreSQLError from "~~/tests/helpers/repositories/__createPostgreSQLError.js";

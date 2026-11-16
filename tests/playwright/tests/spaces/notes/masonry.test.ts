@@ -86,110 +86,114 @@ async function __expectMasonry(page: Page, columnCount: number) {
     });
 }
 
-test("stacks responsive note columns without vertical gaps", async ({
-  authenticated,
-}, testInfo) => {
-  const { Cookie, page, user } = authenticated;
-  await SpacesHelper.create(
-    [
-      SpacesHelper.notes.createBaseData(user.id, {
-        name: "Masonry layout",
-        values: ITEM_COUNTS.map((itemCount, noteIndex) => {
-          const name = __getNoteName(noteIndex);
-          const items = Array.from(
-            {
-              length: itemCount,
-            },
-            (_, itemIndex) => ({
-              ...NoteItemsHelper.createBaseData(null, {
-                value: `${name} item ${itemIndex + 1}`,
+test(
+  "stacks responsive note columns without vertical gaps",
+  {
+    tag: "@space/notes",
+  },
+  async ({ authenticated }, testInfo) => {
+    const { Cookie, page, user } = authenticated;
+    await SpacesHelper.create(
+      [
+        SpacesHelper.notes.createBaseData(user.id, {
+          name: "Masonry layout",
+          values: ITEM_COUNTS.map((itemCount, noteIndex) => {
+            const name = __getNoteName(noteIndex);
+            const items = Array.from(
+              {
+                length: itemCount,
+              },
+              (_, itemIndex) => ({
+                ...NoteItemsHelper.createBaseData(null, {
+                  value: `${name} item ${itemIndex + 1}`,
+                }),
+                noteId: null,
               }),
-              noteId: null,
-            }),
-          );
+            );
 
-          return {
-            ...NotesHelper.createBaseData(null, {
-              name,
+            return {
+              ...NotesHelper.createBaseData(null, {
+                name,
+                items,
+              }),
               items,
-            }),
-            items,
-            spaceId: null,
-          };
+              spaceId: null,
+            };
+          }),
         }),
+      ],
+      Cookie,
+    );
+
+    await page.goto("/en");
+    await expect(
+      page.getByRole("heading", {
+        level: 3,
       }),
-    ],
-    Cookie,
-  );
+    ).toHaveText(NOTE_NAMES);
 
-  await page.goto("/en");
-  await expect(
-    page.getByRole("heading", {
-      level: 3,
-    }),
-  ).toHaveText(NOTE_NAMES);
+    const columnCount = testInfo.project.name.startsWith("desktop")
+      ? 5
+      : testInfo.project.name.startsWith("tablet")
+        ? 2
+        : 1;
+    await __expectMasonry(page, columnCount);
 
-  const columnCount = testInfo.project.name.startsWith("desktop")
-    ? 5
-    : testInfo.project.name.startsWith("tablet")
-      ? 2
-      : 1;
-  await __expectMasonry(page, columnCount);
+    const firstCard = page
+      .getByRole("heading", {
+        exact: true,
+        name: __getNoteName(0),
+      })
+      .locator("xpath=ancestor::li[1]");
+    await firstCard
+      .getByRole("button", {
+        name: "Collapse note items",
+      })
+      .click();
+    await __expectMasonry(page, columnCount);
 
-  const firstCard = page
-    .getByRole("heading", {
-      exact: true,
-      name: __getNoteName(0),
-    })
-    .locator("xpath=ancestor::li[1]");
-  await firstCard
-    .getByRole("button", {
-      name: "Collapse note items",
-    })
-    .click();
-  await __expectMasonry(page, columnCount);
-
-  await (
-    [
+    await (
       [
-        535,
-        1,
-      ],
-      [
-        536,
-        2,
-      ],
-      [
-        785,
-        2,
-      ],
-      [
-        786,
-        3,
-      ],
-      [
-        1033,
-        3,
-      ],
-      [
-        1034,
-        4,
-      ],
-      [
-        1279,
-        4,
-      ],
-      [
-        1280,
-        5,
-      ],
-    ] as const
-  ).reduce(async (previous, [width, columns]) => {
-    await previous;
-    await page.setViewportSize({
-      height: 900,
-      width,
-    });
-    await __expectMasonry(page, columns);
-  }, Promise.resolve());
-});
+        [
+          535,
+          1,
+        ],
+        [
+          536,
+          2,
+        ],
+        [
+          785,
+          2,
+        ],
+        [
+          786,
+          3,
+        ],
+        [
+          1033,
+          3,
+        ],
+        [
+          1034,
+          4,
+        ],
+        [
+          1279,
+          4,
+        ],
+        [
+          1280,
+          5,
+        ],
+      ] as const
+    ).reduce(async (previous, [width, columns]) => {
+      await previous;
+      await page.setViewportSize({
+        height: 900,
+        width,
+      });
+      await __expectMasonry(page, columns);
+    }, Promise.resolve());
+  },
+);

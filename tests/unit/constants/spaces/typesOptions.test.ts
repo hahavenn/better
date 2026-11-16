@@ -12,7 +12,11 @@ describe("spaceTypesOptions", () => {
     );
   });
 
-  it("returns names for en locale", () => {
+  it("returns names for en locale", {
+    tags: [
+      "space/notes",
+    ],
+  }, () => {
     const options = spaceTypesOptions("en");
 
     expect(
@@ -22,7 +26,11 @@ describe("spaceTypesOptions", () => {
     });
   });
 
-  it("returns names for ru locale", () => {
+  it("returns names for ru locale", {
+    tags: [
+      "space/notes",
+    ],
+  }, () => {
     const options = spaceTypesOptions("ru");
 
     expect(
@@ -32,7 +40,11 @@ describe("spaceTypesOptions", () => {
     });
   });
 
-  it("returns icons for types that have one", () => {
+  it("returns icons for types that have one", {
+    tags: [
+      "space/notes",
+    ],
+  }, () => {
     const options = spaceTypesOptions("en");
 
     expect(

@@ -1,3 +1,8 @@
+/**
+ * Notes space tests.
+ *
+ * @module-tag space/notes
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import copy from "~~/server/services/spaces/values/notes/items/noteItems/__copy.js";

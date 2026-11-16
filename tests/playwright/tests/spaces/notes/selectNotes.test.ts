@@ -5,7 +5,9 @@ import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("selects, duplicates and deletes notes", async ({ authenticated }) => {
+test("selects, duplicates and deletes notes", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const { data } = await SpacesHelper.create(
     [

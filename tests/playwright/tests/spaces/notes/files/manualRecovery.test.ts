@@ -7,9 +7,9 @@ import waitForSource from "~~/tests/playwright/helpers/waitForUploadSource.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("preserves manual pause across reload and falls back to reselecting verified source bytes", async ({
-  authenticated,
-}) => {
+test("preserves manual pause across reload and falls back to reselecting verified source bytes", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   await page.addInitScript(() => {
     Math.random = () => 0.25;

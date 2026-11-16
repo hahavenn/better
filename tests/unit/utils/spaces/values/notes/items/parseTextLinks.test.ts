@@ -1,3 +1,8 @@
+/**
+ * Notes space tests.
+ *
+ * @module-tag space/notes
+ */
 import { describe, expect, it } from "vitest";
 
 import parseTextLinks from "~/utils/spaces/values/notes/items/parseTextLinks.js";

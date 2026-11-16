@@ -1,3 +1,8 @@
+/**
+ * Notes space tests.
+ *
+ * @module-tag space/notes
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import createConsumer from "~~/app/utils/spaces/values/notes/uploads/consumer/index.js";

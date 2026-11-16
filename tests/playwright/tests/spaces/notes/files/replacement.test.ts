@@ -9,9 +9,9 @@ import waitForSource from "~~/tests/playwright/helpers/waitForUploadSource.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("replaces one attachment after a paused reload while preserving its caption, state and copy", async ({
-  authenticated,
-}) => {
+test("replaces one attachment after a paused reload while preserving its caption, state and copy", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id);
   const noteId = await NotesHelper.createOne(spaceId, Cookie, {

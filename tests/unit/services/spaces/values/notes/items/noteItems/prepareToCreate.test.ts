@@ -1,3 +1,8 @@
+/**
+ * Notes space tests.
+ *
+ * @module-tag space/notes
+ */
 import { describe, expect, it } from "vitest";
 
 import type { DbNoteItem } from "~~/server/types/spaces/values/notes/items/noteItems.js";

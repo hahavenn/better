@@ -1,3 +1,8 @@
+/**
+ * Notes space tests.
+ *
+ * @module-tag space/notes
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { NoteDataToUpdate } from "~~/shared/types/spaces/values/notes/index.js";

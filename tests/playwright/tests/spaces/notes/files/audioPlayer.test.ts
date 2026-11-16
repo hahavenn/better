@@ -32,9 +32,9 @@ function __recording() {
   return bytes;
 }
 
-test("plays and seeks audio, cycles speed, retries failures and releases removed players", async ({
-  authenticated,
-}) => {
+test("plays and seeks audio, cycles speed, retries failures and releases removed players", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id, {
     name: "Audio player",

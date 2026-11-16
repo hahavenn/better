@@ -1,3 +1,8 @@
+/**
+ * Notes space tests.
+ *
+ * @module-tag space/notes
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, shallowRef, watch } from "vue";
 

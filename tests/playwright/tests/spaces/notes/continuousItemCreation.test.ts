@@ -6,9 +6,9 @@ import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItem
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("keeps the input visible while adding note items continuously", async ({
-  authenticated,
-}) => {
+test("keeps the input visible while adding note items continuously", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id);
   const noteId = await NotesHelper.createOne(spaceId, Cookie, {

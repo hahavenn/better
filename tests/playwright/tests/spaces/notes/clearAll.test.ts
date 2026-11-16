@@ -5,7 +5,9 @@ import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("always confirms and deletes every note", async ({ authenticated }) => {
+test("always confirms and deletes every note", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const { data } = await SpacesHelper.create(
     [

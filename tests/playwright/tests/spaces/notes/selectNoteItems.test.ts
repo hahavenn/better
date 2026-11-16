@@ -8,9 +8,9 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 
 const LOADING_OUTLINE_CLASS_REGEX = /loading_outline/;
 
-test("selects, duplicates and deletes note items", async ({
-  authenticated,
-}) => {
+test("selects, duplicates and deletes note items", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const { data } = await SpacesHelper.create(
     [

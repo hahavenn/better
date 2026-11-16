@@ -6,9 +6,9 @@ import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("keeps notifications above collapsed and expanded uploads with a visible gap", async ({
-  authenticated,
-}) => {
+test("keeps notifications above collapsed and expanded uploads with a visible gap", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, user, page } = authenticated;
   await page.addInitScript(() => {
     Math.random = () => 0.25;

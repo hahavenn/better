@@ -7,9 +7,9 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 
 const HOME_ROUTE_REGEX = /\/en\/?$/;
 
-test("offers, declines, remembers, and manually restarts the Notes tutorial", async ({
-  authenticated,
-}) => {
+test("offers, declines, remembers, and manually restarts the Notes tutorial", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { page } = authenticated;
   await page.goto("/en/create");
   await waitForNuxtHydration(page);

@@ -6,9 +6,9 @@ import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItem
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("moves one of two note items to another note without list overflow", async ({
-  authenticated,
-}) => {
+test("moves one of two note items to another note without list overflow", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const spaceName = "Item move space";
   const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id);

@@ -1,3 +1,8 @@
+/**
+ * Notes space tests.
+ *
+ * @module-tag space/notes
+ */
 import { describe, expect, it } from "vitest";
 
 import toCreationPreset from "~~/app/utils/spaces/values/notes/items/toCreationPreset.js";

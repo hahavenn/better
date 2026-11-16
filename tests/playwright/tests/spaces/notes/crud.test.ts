@@ -5,9 +5,9 @@ import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("creates, edits, completes, reloads, and deletes a note", async ({
-  authenticated,
-}) => {
+test("creates, edits, completes, reloads, and deletes a note", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   await SpacesHelper.create(
     [

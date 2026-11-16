@@ -1,3 +1,8 @@
+/**
+ * Notes space tests.
+ *
+ * @module-tag space/notes
+ */
 import { describe, expect, it } from "vitest";
 
 import NoteItemsValidator from "~~/shared/validators/spaces/values/notes/items/noteItems/index.js";

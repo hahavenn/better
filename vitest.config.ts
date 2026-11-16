@@ -1,8 +1,11 @@
 import process from "node:process";
 import { defineConfig } from "vitest/config";
 
+import testTags from "./tests/tags.js";
+
 export default defineConfig({
   test: {
+    tags: testTags,
     env: {
       DATABASE_URL: "postgresql://better@127.0.0.1:5433/better_test",
       /**

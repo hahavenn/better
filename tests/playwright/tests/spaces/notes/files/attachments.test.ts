@@ -77,9 +77,9 @@ async function __expectViewportCoverage(page: Page, dialog: Locator) {
   );
 }
 
-test("attaches media and files, opens originals and downloads through the preview", async ({
-  authenticated,
-}) => {
+test("attaches media and files, opens originals and downloads through the preview", {
+  tag: "@space/notes",
+}, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => {
