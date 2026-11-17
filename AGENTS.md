@@ -128,6 +128,7 @@ Markdown prose is written as one logical line per paragraph or list item. Do not
 - The short summary sentence stays above the tags; everything else goes under the corresponding tag
 - Use multiline JSDoc blocks: put `/**` and `*/` on their own lines, align each `*` one space after the containing declaration's indentation, and leave a blank `*` line between the summary and tag sections. Put extended `@description` text on the following lines and wrap prose at about 80 columns, including indentation; keep tag continuations readable rather than stretching comments into long single lines.
 - Every plugin in `server/plugins/` and `app/plugins/`, including client-only and server-only Nuxt plugins, must have a JSDoc comment immediately before its plugin definition explaining why the plugin is needed and which application behavior it initializes or maintains. Explain relevant execution timing and resource cleanup when applicable; do not merely restate the filename or the plugin API call. Follow the same requirement when adding or changing a plugin.
+- Every route middleware in `app/middleware/`, including global and named middleware, must have a JSDoc comment immediately before its middleware definition explaining why it is needed and which navigation behavior or constraint it enforces. Explain relevant checks, redirects and execution conditions when applicable; do not merely restate the filename or the middleware API call. Follow the same requirement when adding or changing middleware.
 
 ### Timestamps
 
