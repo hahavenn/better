@@ -26,6 +26,28 @@ async function openHeaderMenu(page: Page) {
 }
 
 /**
+ * Sign out through the profile's responsive navigation.
+ *
+ * @param page - Current profile page
+ */
+async function logoutFromProfile(page: Page) {
+  if ((page.viewportSize()?.width ?? 0) < 1280) {
+    await page
+      .getByRole("button", {
+        name: "Profile",
+        exact: true,
+      })
+      .click();
+  }
+  await page
+    .getByRole("button", {
+      name: "Log out",
+      exact: true,
+    })
+    .click();
+}
+
+/**
  * Locate the visible responsive header navigation link.
  *
  * @param page - Current browser page
@@ -45,7 +67,10 @@ function headerLink(page: Page, name: string) {
 test(
   "registers, opens the profile, and logs out",
   {
-    tag: "@auth",
+    tag: [
+      "@auth",
+      "@profile",
+    ],
   },
   async ({ page }, testInfo) => {
     const baseUsername = usernameFromSpec(
@@ -123,11 +148,7 @@ test(
 
     await headerLink(page, "Go to profile page").click();
     await expect(page).toHaveURL(PROFILE_URL_REGEX);
-    await page
-      .getByRole("button", {
-        name: "Log out",
-      })
-      .click();
+    await logoutFromProfile(page);
 
     await expect(page).toHaveURL(HOME_URL_REGEX);
     await openHeaderMenu(page);
@@ -167,11 +188,7 @@ test(
     );
 
     await headerLink(page, "Go to profile page").click();
-    await page
-      .getByRole("button", {
-        name: "Log out",
-      })
-      .click();
+    await logoutFromProfile(page);
     await expect(page).toHaveURL(HOME_URL_REGEX);
     await openHeaderMenu(page);
     await expect(headerLink(page, "Go to authentication page")).toBeVisible();

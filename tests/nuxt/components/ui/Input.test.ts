@@ -5,6 +5,25 @@ import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 
 describe("UiInput", () => {
+  it("supports the calendar input contract without reformatting its model", {
+    tags: [
+      "profile",
+    ],
+  }, async () => {
+    const wrapper = await mountSuspended(UiInput, {
+      props: {
+        type: "date",
+        modelValue: "2000-02-29",
+        label: "Date of birth",
+      },
+    });
+    expect(wrapper.get("input").attributes("type")).toBe("date");
+    expect(wrapper.get("input").element.value).toBe("2000-02-29");
+    await wrapper.get("input").setValue("2001-03-01");
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([
+      "2001-03-01",
+    ]);
+  });
   it("renders its label and native input attributes", async () => {
     const wrapper = await mountSuspended(UiInput, {
       props: {

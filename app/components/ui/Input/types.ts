@@ -50,7 +50,7 @@ export type UiInputProps = {
    */
   icon?: UiIconProps;
 
-  type?: "text" | "password";
+  type?: "text" | "password" | "email" | "tel" | "url" | "date";
 
   /**
    * Text inside input label. Used only for a11y techs.

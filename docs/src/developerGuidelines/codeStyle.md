@@ -67,6 +67,8 @@ Use multiline JSDoc blocks with `/**` and `*/` on their own lines. Align each `*
 
 Every plugin under `server/plugins/` or `app/plugins/`, including client-only and server-only Nuxt plugins, needs a JSDoc comment immediately before its definition. Explain why the plugin is needed and which application behavior it initializes or maintains; include relevant execution timing and resource cleanup when applicable. A filename or a statement that the code registers a plugin does not explain its purpose. Add or maintain this comment whenever a plugin is added or changed.
 
+Every Drizzle table declaration and every column under `server/db/schemas/` must have a JSDoc comment immediately before it. Explain the table's responsibility and lifecycle, and each column's meaning and relevant contracts: null/default semantics, supported states, ordering, units or calendar/timezone format, ownership and parent-deletion behavior. Distinguish application-enforced restrictions from database constraints. Add or maintain these comments when creating or changing a schema; follow the same English summary and structured-tag format. See [`server/AGENTS.md`](https://github.com/hahavenn/better/blob/main/server/AGENTS.md) for the backend-specific rule.
+
 ## Markdown
 
 Write each prose paragraph or list item as one logical source line. Do not manually wrap Markdown to a fixed width. File links use GitHub `blob` URLs, while directory links use `tree` URLs.

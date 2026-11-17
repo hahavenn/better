@@ -487,6 +487,11 @@ defineExpose({
       white-space: nowrap;
     }
 
+    &.disabled .selected,
+    &.disabled .value {
+      color: inherit;
+    }
+
     .listbox_wrp {
       --border-width: var(--s-1);
 

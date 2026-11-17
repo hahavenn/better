@@ -30,7 +30,7 @@ npm run biome:full           # check & fix lint/format (full diagnostics shown)
 
 Project docs (run with `npm run dev`) are available through Nuxt at `http://localhost:3000/docs/`. Port `3001` is the internal direct VitePress server used by `docs:dev`.
 
-Domain selection uses native tags from `tests/tags.ts`: `settings`, `auth`, `spaces`, `files`, `error-reports` and `space/<type>` (currently `space/notes`). Vitest commands accept `-- --tags-filter=settings`; Playwright commands accept `-- --grep=@settings`. New and changed tests for a cataloged domain must carry the corresponding tags, directly or by inheritance; follow `tests/AGENTS.md` for ownership and intersections. Keep package.json commands at the suite level rather than adding per-domain aliases. See [Selecting a domain](docs/src/testing/_.md#selecting-a-domain) for the catalog, examples, listing and setup requirements; the verification scope rules below still apply.
+Domain selection uses native tags from `tests/tags.ts`: `profile`, `settings`, `auth`, `spaces`, `files`, `error-reports` and `space/<type>` (currently `space/notes`). Vitest commands accept `-- --tags-filter=settings`; Playwright commands accept `-- --grep=@settings`. New and changed tests for a cataloged domain must carry the corresponding tags, directly or by inheritance; follow `tests/AGENTS.md` for ownership and intersections. Keep package.json commands at the suite level rather than adding per-domain aliases. See [Selecting a domain](docs/src/testing/_.md#selecting-a-domain) for the catalog, examples, listing and setup requirements; the verification scope rules below still apply.
 
 ## Project Structure
 

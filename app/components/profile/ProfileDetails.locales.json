@@ -1,0 +1,30 @@
+{
+  "en": {
+    "title": "Profile {username}",
+    "avatar": "Profile photo placeholder",
+    "about": "About me",
+    "fullname": "Full name",
+    "birth_date": "Date of birth",
+    "gender": "Sex",
+    "unspecified": "Not specified",
+    "male": "Male",
+    "female": "Female",
+    "emails": "Email addresses",
+    "phones": "Phone numbers",
+    "links": "Links"
+  },
+  "ru": {
+    "title": "Профиль {username}",
+    "avatar": "Заглушка фотографии профиля",
+    "about": "О себе",
+    "fullname": "Полное имя",
+    "birth_date": "Дата рождения",
+    "gender": "Пол",
+    "unspecified": "Не указан",
+    "male": "Мужской",
+    "female": "Женский",
+    "emails": "Электронная почта",
+    "phones": "Телефоны",
+    "links": "Ссылки"
+  }
+}

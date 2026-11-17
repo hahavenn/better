@@ -295,6 +295,11 @@ defineExpose({
 
     background-color: transparent;
     border: none;
+
+    &:disabled {
+      cursor: not-allowed;
+      color: v-bind(textColorDisabled);
+    }
   }
 
   button {

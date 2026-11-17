@@ -1,0 +1,24 @@
+{
+  "en": {
+    "limit": "Up to {max} entries. A label is optional.",
+    "label": "Name",
+    "value": {
+      "emails": "Email",
+      "phones": "Phone",
+      "links": "Link"
+    },
+    "add": "Add",
+    "remove": "Delete entry {index}: {title}"
+  },
+  "ru": {
+    "limit": "До {max} записей. Название можно не заполнять.",
+    "label": "Название",
+    "value": {
+      "emails": "Почта",
+      "phones": "Телефон",
+      "links": "Ссылка"
+    },
+    "add": "Добавить",
+    "remove": "Удалить запись {index}: {title}"
+  }
+}

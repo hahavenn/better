@@ -76,6 +76,7 @@
 
     <UiLinkButton
       :aria-label="userTitle"
+      :data-action-log="user ? 'profile.open' : undefined"
       :icon="{
         icon: userIcon,
       }"
@@ -124,6 +125,7 @@
         <NuxtLink
           class="menu_link user_link"
           :aria-label="userTitle"
+          :data-action-log="user ? 'profile.open' : undefined"
           :title="userTitle"
           :to="userTo"
           @click="closeMobileMenu"
@@ -300,6 +302,7 @@ import PATHS from "~/constants/app/paths";
 import logout from "~/utils/user/logout.js";
 
 import useActionLoggerStore from "~/stores/actionLogger/index.ts";
+import useProfileDraftStore from "~/stores/profile/draft.js";
 
 import useAuthRedirect from "~/composables/useAuthRedirect.js";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
@@ -319,6 +322,7 @@ const { locale, locales, setLocale, t } = useI18n({
 });
 const localePath = useLocalePath();
 const { user } = useUserSession();
+const profileDraftStore = useProfileDraftStore();
 const { getAuthLocation } = useAuthRedirect();
 const { isDesktop } = useBreakpoints();
 
@@ -437,7 +441,9 @@ async function logoutHandler() {
   closeMobileMenu();
 
   try {
-    await logout();
+    if (await profileDraftStore.confirmDiscard()) {
+      await logout();
+    }
   } finally {
     isLoggingOut.value = false;
   }

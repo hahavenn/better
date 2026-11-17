@@ -11,6 +11,7 @@ export const USERS_ENDPOINTS = {
 
   ME: {
     DELETE: `${usersApiPrefix}/me`,
+    PROFILE: `${usersApiPrefix}/me/profile`,
     PASSWORD: `${usersApiPrefix}/me/password`,
     SETTINGS: `${usersApiPrefix}/me/settings`,
     USERNAME: `${usersApiPrefix}/me/username`,

@@ -130,5 +130,25 @@
   },
   "errorReport": {
     "sent": "Problem report sent"
+  },
+  "profile": {
+    "title": "Profile",
+    "empty": "Not specified",
+    "retry": "Try again",
+    "saved": "Changes saved",
+    "errors": {
+      "load": "Could not load your profile. Try again.",
+      "save": "Could not save changes. Your draft is still here; try again."
+    },
+    "validation": {
+      "about": "Use up to 2,000 characters.",
+      "fullname": "Use up to 200 characters.",
+      "birthDate": "Enter a valid date of birth, not in the future.",
+      "gender": "Choose one of the available options.",
+      "label": "Use up to 80 characters for the label.",
+      "emails": "Use no more than 10 entries.",
+      "phones": "Use no more than 10 entries.",
+      "links": "Use no more than 10 entries."
+    }
   }
 }

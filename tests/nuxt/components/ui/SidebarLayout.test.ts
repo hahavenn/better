@@ -51,6 +51,38 @@ function mountLayout(onNavigationSlot?: (close: () => void) => void) {
 }
 
 describe("UiSidebarLayout", () => {
+  it("exposes static sidebar/dropdown placement to slot consumers", {
+    tags: [
+      "profile",
+    ],
+  }, async () => {
+    const wrapper = await mountSuspended(UiSidebarLayout, {
+      attachTo: document.body,
+      slots: {
+        navigation: ({ placement }) =>
+          h(
+            "nav",
+            {
+              "aria-label": placement,
+            },
+            placement,
+          ),
+        "navigation-trigger": ({ toggle }) =>
+          h(
+            "button",
+            {
+              onClick: toggle,
+            },
+            "Choose",
+          ),
+        default: "Content",
+      },
+    });
+    expect(wrapper.find('nav[aria-label="sidebar"]').exists()).toBe(true);
+    expect(wrapper.find('nav[aria-label="dropdown"]').exists()).toBe(false);
+    await wrapper.get("button").trigger("click");
+    expect(wrapper.find('nav[aria-label="dropdown"]').exists()).toBe(true);
+  });
   it("renders consumer content and one navigation description in both locations", async () => {
     const wrapper = await mountLayout();
     const trigger = wrapper.get("button[aria-expanded]");

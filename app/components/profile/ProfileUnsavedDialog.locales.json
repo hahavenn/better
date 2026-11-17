@@ -1,0 +1,14 @@
+{
+  "en": {
+    "title": "Unsaved changes",
+    "description": "Your changes have not been saved. Leave and discard them?",
+    "stay": "Stay",
+    "leave": "Leave without saving"
+  },
+  "ru": {
+    "title": "Несохранённые изменения",
+    "description": "Изменения ещё не сохранены. Уйти и потерять их?",
+    "stay": "Остаться",
+    "leave": "Уйти без сохранения"
+  }
+}

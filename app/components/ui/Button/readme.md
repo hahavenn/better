@@ -4,6 +4,8 @@
 
 Without an explicit `size`, both controls use `--s-13` below `48rem` and `--s-16` from `48rem`; the responsive choice is made by CSS and is safe during SSR hydration. An explicit `size` or an injected `UiButtonSizeKey` applies at every breakpoint. The default icon scale follows the effective button size proportionally, with `--s-16` normalized to scale `1`.
 
+Both controls center their content by default. Set `content-align="left"` to align the icon and slot content to the left, including when the content fills the control's width. Alignment applies from the initial render; omitting the prop or setting `content-align="center"` keeps content centered.
+
 Keyboard focus uses an inset `--outline-1` outline so the complete focus indicator remains visible when a control is rendered inside a container that clips overflow.
 
 - [Usage](#usage)

@@ -67,6 +67,8 @@ When the optional input button represents a key feature action, pass its stable 
 
 For prop types please see [types.ts](./types.ts)
 
+`type` accepts `text` (default), `password`, `email`, `tel`, `url` and `date`. The latter types preserve native browser input/autofill semantics. A date model is a calendar string in `YYYY-MM-DD` format or an empty string, never a timestamp. Browser-native editing and validation do not replace feature-owned shared-schema validation.
+
 ## Validation
 
 Bind the optional `isValid` model when the parent needs the current validation
@@ -93,6 +95,8 @@ when Enter should perform the enclosing form's native submit; otherwise Enter
 emits the custom `enter` event.
 
 Set `readonly` when a value must remain part of the form and available to browser autofill or password managers but must not be editable. Unlike `disabled`, a readonly input remains focusable and participates in form semantics.
+
+Set `disabled` to block editing and the optional icon button. The disabled palette and `not-allowed` cursor cover the whole control, including the native input area, wrapper and icon button.
 
 ## Loading state
 

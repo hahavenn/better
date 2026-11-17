@@ -26,6 +26,7 @@
 
         <slot
           name="navigation"
+          placement="dropdown"
           :close="close"
         ></slot>
       </UiDropdown>
@@ -45,6 +46,7 @@
             <div class="navigation_content">
               <slot
                 name="navigation"
+                placement="sidebar"
                 :close="close"
               ></slot>
             </div>
@@ -72,7 +74,10 @@
 >
 import { onMounted, shallowRef, type VNode } from "vue";
 
-import type { UiSidebarLayoutProps } from "./types.js";
+import type {
+  UiSidebarLayoutNavigationSlotProps,
+  UiSidebarLayoutProps,
+} from "./types.js";
 
 import UiContainer from "~/components/ui/Container/UiContainer.vue";
 import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
@@ -83,7 +88,7 @@ const props = defineProps<UiSidebarLayoutProps>();
 const slots = defineSlots<{
   default: () => VNode[];
   title?: () => VNode[];
-  navigation: (props: { close: () => void }) => VNode[];
+  navigation: (props: UiSidebarLayoutNavigationSlotProps) => VNode[];
   "navigation-trigger": (props: {
     open: boolean;
     panelId: string;

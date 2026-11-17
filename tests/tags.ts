@@ -2,6 +2,11 @@ import { SPACE_TYPES_TUPLE } from "../shared/constants/spaces/types.js";
 
 export default [
   {
+    name: "profile",
+    description:
+      "Private user profile validation, persistence, editing and presentation.",
+  },
+  {
     name: "settings",
     description:
       "Application preferences and account settings, excluding space-type settings.",

@@ -1,6 +1,6 @@
 # User
 
-The user entity has separate representations for submitted credentials, database persistence, and authenticated session data. Keeping these representations distinct prevents internal authentication fields from reaching the client.
+The user entity has separate representations for submitted credentials, database persistence, authenticated session data, application preferences and a private profile. Keeping these representations distinct prevents internal authentication fields from reaching the client.
 
 [[toc]]
 
@@ -11,6 +11,7 @@ The user entity has separate representations for submitted credentials, database
 | Credentials        | `username`, `password`                                                                          | Input accepted by registration and log-in endpoints.                                                         |
 | Database user      | `id`, `username`, hashed `password`, `sessionVersion`, `createdAt`, `updatedAt`                 | Server-only entity persisted in PostgreSQL.                                                                  |
 | Authenticated user | `id`, `username`                                                                                | Public user stored in the session and returned by authentication endpoints.                                  |
+| Private profile    | `about`, `birthDate`, `emails`, `fullname`, `gender`, `links`, `phones`                         | Owner-only biography and personal information; saved together, separate from credentials and cookies.        |
 | User settings      | `acknowledgedSpaceTutorials`, `animationsDisabled`, `infoToastsEnabled`, `successToastsEnabled` | Public per-user application preferences and tutorial acknowledgements persisted separately from credentials. |
 
 Never use `DbUser` as an API response type or session user. Its `password` field is an internal password hash and must remain on the server.
@@ -39,6 +40,7 @@ User schemas live in [`shared/schemas/users/`](https://github.com/hahavenn/bette
 - `_.ts` defines the base user shape and the shared username, password, and timestamp constraints.
 - `_id.ts` defines the UUID v4 user identifier.
 - `credentials.ts` derives the authentication request shape from the base schema.
+- `profile/` defines the strict complete-profile and labeled-entry contracts.
 - `verifyPassword.ts`, `updateUsername.ts`, and `updatePassword.ts` define the strict bodies accepted by account-security endpoints.
 
 The base schema uses `z.strictObject`, so unexpected credential properties are rejected. Entity timestamps require millisecond-precision ISO strings through `z.iso.datetime({ precision: 3 })`.
@@ -140,6 +142,49 @@ The notifications page separately controls successful-operation and informationa
 `GET /api/users/me/settings` returns the complete public settings object. `PATCH /api/users/me/settings` accepts a non-empty strict partial settings object and returns the complete updated object. Both endpoints require a valid session; invalid bodies return `422`, retryable database locks return `503`, and unexpected persistence failures return `500`.
 
 The client handles an invalidated authenticated session centrally. `useSafeFetch` delegates authenticated `401` responses to `sessionLifecycle`, which deduplicates concurrent failures, clears session-dependent state, navigates to localized authorization, and shows one session-ended toast. A normal authentication failure does not enter this flow because the client was not authenticated before that request; an incorrect current password uses `403`.
+
+## Private profile
+
+The localized `/profile` route is available only to its authenticated owner; anonymous access uses the same safe authorization return flow as settings. `UiSidebarLayout` provides the Profile navigation item with `account_circle` and the shared desktop sidebar/mobile dropdown behavior. The former Personal data tab is merged into this page. The red sign-out button uses `log_out` at every screen size and is separated from navigation by `UiDivider`: above the navigation on desktop, below it in the mobile/tablet dropdown. The mobile sign-out control is rendered only in the dropdown and is absent from desktop navigation markup during initial loading. Credential changes remain under `/settings/account`.
+
+### Layout and identity
+
+The section heading includes the session username, for example “Profile hahavenn”. A common noninteractive photo placeholder is `16rem` (256px) square on tablet and desktop, with full name, birth date and gender to its right. Below `48rem`, the placeholder spans the available width with a 1:1 aspect ratio and those fields stack beneath it. About follows this identity area, then email addresses, phone numbers and links, in that order. The application identifies users by username; full name remains private personal data. There is no username input or account-settings link in the profile form. Separate display names, uploading photos, custom icon selection, emoji decoration, public profiles and other-user contacts are outside this version.
+
+### Fields and validation
+
+The complete profile contains optional plain-text `about`, optional `fullname` as one field, `birthDate`, `gender`, and ordered `emails`, `phones` and `links` arrays. Email, phone and link sections have level-three headings. A list entry is `{ label: string | null, value: string }`; custom labels are optional. In view mode each entry is a “Custom label: value” line with a bold label and an underlined value link, or just its value when no label is set. Email links use `mailto:` and phone links use `tel:`. Web links use the entered value literally as `href`, open in a new tab and set `rel="noopener noreferrer"`; there is no existence check, protocol insertion or correction of relative/malformed targets. Entries with empty or whitespace-only values are omitted, including their labels and icons; an empty list shows the localized empty marker. During editing each entry has two inputs labeled Name and Email, Phone or Link according to its type, displayed side by side without visible entry numbering or a surrounding card border. Every email and phone row starts with a decorative mail or call icon in both view and edit modes; link rows have no leading icon. During editing a trailing close icon removes the entry, and a compact Add button with a plus appears below the list. No email or phone verification, sign-in or recovery behavior is introduced. Missing scalar values are explicitly `null`; empty lists are `[]`. Response keys never disappear. Gender is `null`, `male` or `female`, shown as Not specified, Male or Female.
+
+Birth dates use PostgreSQL `date` and the API's `YYYY-MM-DD` calendar format, independently of entity `createdAt`/`updatedAt` timestamps. The date must exist, be in the supported AD calendar and not be later than today's UTC date. View mode shows plain text formatted for the current application locale with an explicit UTC anchor, so the calendar day never changes with browser timezone. Editing mounts a native date input with the calendar-format model; its presentation follows browser support and language settings.
+
+Shared limits in `shared/constants/profile.ts` bound fullname to 200 characters, about to 2,000 and labels to 80. Each list allows up to 10 entries, in insertion order. Email, phone and link editors accept arbitrary strings without format, protocol or length checks and without a required-value error. Blank rows stay editable, but normalization discards entries with empty or whitespace-only values before persistence, even when a label is filled. Names, labels and retained values are trimmed when saved; empty fullname, about and labels become `null`. Existing empty entries are omitted from responses and view mode; the next complete-profile save removes them from storage. Full names have no username character restrictions or uniqueness requirement.
+
+### Editing and failure behavior
+
+The page starts in view mode. Full name, birth date and gender appear as “Field: value” text with bold field labels and a localized empty marker for missing values; entry lists use the custom-label/value text format described above. Empty lists show an empty-state message and add/delete controls appear only during editing. About is rendered as noninteractive plain text or the localized empty-field message. The common Edit button mounts the inputs/select and replaces About text with a multiline textarea. About stays in edit mode until the common Save succeeds or Cancel restores the saved values; Enter inserts a newline, and neither Escape nor leaving the field closes or saves it.
+
+One Edit button with `edit` enables the profile controls and switches the header actions to red Cancel with `close` and green Save with `check`. At `48rem` and above, header actions occupy a reserved column at the top right; the username heading wraps within the remaining width without moving the buttons below it. Below `48rem`, the action group spans the full width beneath the heading: Edit fills the row, while Cancel and Save share it equally with a gap. Save validates and persists the complete profile in one request; invalid controls are highlighted with inline errors and the first invalid field receives focus, without a separate validation-summary warning. Cancel restores every field from the saved snapshot and returns About to text. Failed validation or persistence retains the draft and the open textarea for correction or retry; a failed save request shows the save-failure message.
+
+`UiSidebarLayout` supplies the single content `UiContainer`. Profile requests register loading with that container through `useContainerLoading`, so saving shows the shared gradient outline and Save spinner, blocks the content and prevents duplicate writes. Initial reads are deduplicated per editor; disposal releases its loading operation and stale responses are ignored. A failed initial read offers retry and never exposes an editable empty replacement for unknown saved data.
+
+A dirty profile asks before route departure or explicit sign-out from the profile/sidebar/mobile application menu. Stay keeps the draft; Leave without saving allows departure. Closing the dialog or pressing Escape stays. Refresh/tab closure uses the browser's native `beforeunload` warning, subject to its interaction requirements. Merely entering edit mode without changes does not warn. Hash-only movement retains the draft. Navigation is blocked during writes. Expired-session recovery bypasses the warning so authorization cannot be trapped by a draft; session reset clears editor coordination state.
+
+### API and ownership
+
+| Method and route              | Input            | Response                                                                |
+| ----------------------------- | ---------------- | ----------------------------------------------------------------------- |
+| `GET /api/users/me/profile`   | None             | `about`, `birthDate`, `emails`, `fullname`, `gender`, `links`, `phones` |
+| `PATCH /api/users/me/profile` | Complete profile | Complete saved profile with the same seven keys                         |
+
+Both endpoints start with authentication and derive the owner from the session; callers cannot select another user. PATCH accepts a strict complete profile, using `null`/empty arrays to clear values. Missing or unknown fields return `422`; partial profile writes are not accepted. Successful operations return `200`; missing/invalid sessions return `401`, retryable persistence failures `503`, and unexpected failures `500`. All editable fields are persisted atomically by one repository upsert. The last successful save wins across tabs; there is no cross-tab conflict editor. The separate personal-data route and API are removed.
+
+`shared/schemas/users/profile/` and `shared/validators/profile/` own validation; `server/services/userProfiles/` owns the complete projection and safe empty defaults; `server/repositories/userProfiles/` owns persistence. `user_profiles` is a one-to-one row keyed by `userId` with explicit `ON DELETE CASCADE`. It is created atomically on the first save; users without a row receive complete empty defaults. Account deletion removes the profile with the user. Entity timestamps use the shared millisecond UTC type and are not exposed in the profile DTO. The existing table already contains all merged fields; merging the UI/API requires no schema migration or data transformation.
+
+The shell uses the session username directly, without a profile request or identity-presentation store. The complete profile draft stays local to its editor. `app/stores/profile/draft.ts` shares only dirty/pending/confirmation flags; ownership tokens prevent outgoing editors from clearing newer flags. Profile action-log targets contain semantic actions only, never field values or personal data.
+
+### Verification
+
+The registered `profile` domain covers profile validation, persistence, private API access, complete-profile editing and presentation. Unit tests cover normalization, error mapping, draft ownership and stale-response guards; API tests cover stored values, owner isolation and account-deletion cascade. Nuxt tests cover view/edit controls, About's shared edit lifecycle, validation, focus, navigation confirmation and sign-out. Playwright scenarios cover the complete save/reload and failure/retry flows, authorization return, dirty navigation/sign-out and responsive layout in light/dark desktop, tablet and mobile projects. Visual baselines cover the populated profile in view and edit modes in all six projects. Use the native domain filters described in [Selecting a domain](../testing/_.md#selecting-a-domain); authentication/settings intersections retain their corresponding tags.
 
 ## Server layers
 

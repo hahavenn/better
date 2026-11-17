@@ -180,9 +180,10 @@ describe("UiNavigation and UiNavigationItem", () => {
     expect(wrapper.emitted("navigate")).toBeUndefined();
   });
   it("resolves same-page hash links against the router's current page", async () => {
+    routeState.path = "/en";
     routeState.hash = "#details";
     const wrapper = await mountSuspended(UiNavigation, {
-      route: "/en/profile",
+      route: "/en",
       props: {
         label: "Page contents",
       },
@@ -191,7 +192,7 @@ describe("UiNavigation and UiNavigationItem", () => {
           h(
             UiNavigationItem,
             {
-              to: "/en/profile",
+              to: "/en",
             },
             {
               default: () => "Overview",
@@ -217,9 +218,10 @@ describe("UiNavigation and UiNavigationItem", () => {
     ]);
   });
   it("supports a flat list of heading links without marking every item current", async () => {
+    routeState.path = "/en";
     routeState.hash = "#details";
     const wrapper = await mountSuspended(UiNavigation, {
-      route: "/en/profile",
+      route: "/en",
       props: {
         label: "Headings",
       },

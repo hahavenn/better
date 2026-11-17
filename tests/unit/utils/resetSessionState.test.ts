@@ -15,6 +15,7 @@ const {
   userSettingsResetMock,
   spacesResetMock,
   tutorialOfferClearMock,
+  profileResetMock,
 } = vi.hoisted(() => ({
   uploadsResetMock: vi.fn(),
   previewsResetMock: vi.fn(),
@@ -25,12 +26,19 @@ const {
   userSettingsResetMock: vi.fn(),
   spacesResetMock: vi.fn(),
   tutorialOfferClearMock: vi.fn(),
+  profileResetMock: vi.fn(),
 }));
 
 vi.mock("~~/app/utils/spaces/tutorialOffer.js", () => ({
   default: {
     clear: tutorialOfferClearMock,
   },
+}));
+
+vi.mock("~~/app/stores/profile/draft.js", () => ({
+  default: () => ({
+    reset: profileResetMock,
+  }),
 }));
 
 vi.mock("~~/app/stores/selection/index.js", () => ({
@@ -86,7 +94,11 @@ describe("resetSessionState", () => {
     vi.clearAllMocks();
   });
 
-  it("resets every store owned by the current user session", () => {
+  it("resets every store owned by the current user session", {
+    tags: [
+      "profile",
+    ],
+  }, () => {
     resetSessionState();
     expect(uploadsResetMock).toHaveBeenCalledOnce();
     expect(previewsResetMock).toHaveBeenCalledOnce();
@@ -98,5 +110,6 @@ describe("resetSessionState", () => {
     expect(userSettingsResetMock).toHaveBeenCalledTimes(1);
     expect(spacesResetMock).toHaveBeenCalledTimes(1);
     expect(tutorialOfferClearMock).toHaveBeenCalledTimes(1);
+    expect(profileResetMock).toHaveBeenCalledOnce();
   });
 });

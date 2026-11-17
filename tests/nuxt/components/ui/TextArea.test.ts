@@ -4,6 +4,28 @@ import { describe, expect, it } from "vitest";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
 
 describe("UiTextArea", () => {
+  it("keeps Enter as multiline input and exposes associated external errors", {
+    tags: [
+      "profile",
+    ],
+  }, async () => {
+    const wrapper = await mountSuspended(UiTextArea, {
+      props: {
+        modelValue: "Text",
+        saveOnEnter: false,
+        error: "Too long",
+      },
+    });
+    const textarea = wrapper.get("textarea");
+    await textarea.trigger("keydown", {
+      key: "Enter",
+    });
+    expect(wrapper.emitted("save")).toBeUndefined();
+    expect(textarea.attributes("aria-invalid")).toBe("true");
+    expect(textarea.attributes("aria-describedby")).toBe(
+      wrapper.get('[role="alert"]').attributes("id"),
+    );
+  });
   it("renders its label and native textarea attributes", async () => {
     const wrapper = await mountSuspended(UiTextArea, {
       props: {
