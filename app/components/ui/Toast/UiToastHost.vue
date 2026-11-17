@@ -75,7 +75,7 @@ function dismiss(id: Toast["id"]) {
     display: flex;
   }
 
-  @media (width >= 80rem) {
+  @media (width >= 48rem) {
     right: var(--s-6);
     left: auto;
 

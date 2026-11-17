@@ -40,8 +40,7 @@ if (toast) {
 
 ## Showing a toast
 
-- `type` — `success` | `info` | `warning` | `error`; it defines the solid
-  background (`--toast-<type>-bg`), the leading icon and the ARIA role
+- `type` — `success` | `info` | `warning` | `error`; it defines the solid background (`--toast-<type>-bg`), the leading icon and the ARIA role
 - `description` — the toast text
 - `title?` — optional title; when it is not passed the host falls back to the
   localized type name (`toasts.success`, `toasts.info`, ...)
@@ -77,7 +76,8 @@ For prop types please see [types.ts](./types.ts).
   while the toast is hovered or focused and resumes from the remaining time
   when the interaction ends
 - Only the close button is available — toasts carry no action buttons
-- Positioning: bottom-right on desktop, bottom-center on mobile and tablet
+- The card uses its type-specific toast background. The close button is transparent at rest; hover and pressed backgrounds mix that color with 10% and 20% neutral text color respectively. Text, both icons and the keyboard-focus outline stay neutral. Light and dark colors follow `prefers-color-scheme`
+- Positioning: bottom-right on tablet and desktop (`width >= 48rem`), bottom-center on mobile (`width < 48rem`)
 
 ## Accessibility
 

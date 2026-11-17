@@ -1,6 +1,7 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiToast from "~/components/ui/Toast/UiToast.vue";
 
@@ -56,6 +57,38 @@ describe("UiToast", () => {
 
     await wrapper.get(".ui_toast").trigger("click");
     expect(wrapper.emitted("close")).toHaveLength(1);
+  });
+
+  it("keeps the close button and icons neutral when its type changes", async () => {
+    const wrapper = await mountSuspended(UiToast, {
+      props: {
+        description: "Notification",
+        duration: 5000,
+        title: null,
+        type: "success",
+      },
+    });
+
+    async function __checkNeutralColors(
+      type: "success" | "info" | "warning" | "error",
+    ) {
+      await wrapper.setProps({
+        type,
+      });
+      const button = wrapper.getComponent(UiButton);
+      expect(button.props("palette")).toBe("neutral");
+      expect(button.props("noBackground")).toBe(true);
+      for (const icon of wrapper.findAllComponents(UiIcon)) {
+        expect(icon.props("palette")).toBe("neutral");
+      }
+    }
+
+    await __checkNeutralColors("success");
+    await __checkNeutralColors("info");
+    await __checkNeutralColors("warning");
+    await __checkNeutralColors("error");
+
+    wrapper.unmount();
   });
 
   it("emits one close event from its close button", async () => {

@@ -200,6 +200,24 @@ onMounted(resume);
 
   .close {
     flex-shrink: 0;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: color-mix(
+          in srgb,
+          v-bind(bgColor),
+          var(--plt-neutral-text-default) 10%
+        );
+      }
+    }
+
+    &:active {
+      background-color: color-mix(
+        in srgb,
+        v-bind(bgColor),
+        var(--plt-neutral-text-default) 20%
+      );
+    }
   }
 }
 </style>
