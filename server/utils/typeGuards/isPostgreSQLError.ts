@@ -36,7 +36,7 @@ export default function isPostgreSQLError(
   }
 
   const e = error as Record<string, unknown>;
-  const cause = e["cause"] as Record<string, unknown> | undefined;
+  const cause = e["cause"];
 
   if (typeof cause !== "object" || cause === null) {
     return false;
