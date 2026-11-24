@@ -121,5 +121,5 @@ export default defineConfig({
     trace: "retain-on-failure",
     video: "retain-on-failure",
   },
-  workers: 4,
+  workers: 1,
 });

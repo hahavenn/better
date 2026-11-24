@@ -19,6 +19,7 @@ const { navigateToMock, route } = vi.hoisted(() => ({
   navigateToMock: vi.fn(),
   route: {
     hash: "",
+    matched: [],
     path: "/en/settings/account",
     get fullPath(): string {
       return `${this.path}${this.hash}`;

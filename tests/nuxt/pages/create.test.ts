@@ -51,6 +51,7 @@ const {
   },
   resetMock: vi.fn(),
   route: {
+    matched: [],
     query: {} as Record<string, string | string[] | undefined>,
   },
   tutorialOfferClearMock: vi.fn(),

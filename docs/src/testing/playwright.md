@@ -38,7 +38,7 @@ npm run test:playwright:ui
 
 The suite runs desktop, tablet, and mobile Chromium projects in light and dark color schemes. All projects use device scale factor `1`, locale `en-US`, and the `Europe/Moscow` timezone.
 
-Scenario files run fully parallel across four workers. Global setup resets `better_test` once before all projects and global teardown resets it afterward. Each file contains exactly one scenario and creates unique data, so workers can safely share the test database. Authenticated tests create their own user and install its session cookie in the browser context.
+Tests run sequentially in one worker by default to limit memory consumption. Global setup resets `better_test` once before all projects and global teardown resets it afterward. Each file contains exactly one scenario and creates unique data, so tests can safely share the test database. Authenticated tests create their own user and install its session cookie in the browser context.
 
 Do not run Playwright and the API suite simultaneously against the same `better_test` database: either suite may reset it during global setup or teardown. Concurrent suite runs require separate databases and application instances.
 
@@ -58,7 +58,9 @@ Update snapshots only after manually reviewing the visual differences:
 npm run test:playwright:update
 ```
 
-The automatic browser fixture hides the Nuxt DevTools frame so its nondeterministic loading state does not affect screenshots. For video checkpoints, pause playback, seek to a fixed nonzero position and wait for requestVideoFrameCallback to report that frame before capturing; seeking to the startup frame can reuse a stale autoplay surface in Chromium.
+The automatic browser fixture hides the Nuxt DevTools frame and its installation prompt (`nuxt-devtools-frame` and `devframes-onboard`) so they do not affect document dimensions or screenshots. For video checkpoints, pause playback, seek to a fixed nonzero position and wait for requestVideoFrameCallback to report that frame before capturing; seeking to the startup frame can reuse a stale autoplay surface in Chromium.
+
+Before immediately interacting with server-rendered controls after navigation, use the existing `waitForNuxtHydration(page)` helper from `tests/playwright/helpers/settings.ts`. An absent loading indicator alone does not guarantee that client-side handlers are ready.
 
 ## Thematic palettes
 

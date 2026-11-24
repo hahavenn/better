@@ -14,6 +14,7 @@ import UiNavigation from "~/components/ui/Navigation/UiNavigation.vue";
 const { route } = vi.hoisted(() => ({
   route: {
     hash: "",
+    matched: [],
     path: "/en/settings/account",
   },
 }));

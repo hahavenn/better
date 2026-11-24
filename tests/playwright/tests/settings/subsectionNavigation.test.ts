@@ -35,6 +35,7 @@ test("navigates to account settings subsections", {
 
   await expect(page).toHaveURL(PASSWORD_URL_REGEX);
   await expect(passwordHeading).toBeInViewport();
+  await passwordHeading.scrollIntoViewIfNeeded();
   expect(hydrationMismatches).toEqual([]);
 
   if ((page.viewportSize()?.width ?? 0) < DESKTOP_BREAKPOINT) {
@@ -77,6 +78,7 @@ test("navigates to account settings subsections", {
     await expect(page).toHaveURL(DELETE_URL_REGEX);
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(deleteHeading).toBeInViewport();
+    await deleteHeading.scrollIntoViewIfNeeded();
     await expect
       .poll(async () => {
         const headingBox = await deleteHeading.boundingBox();

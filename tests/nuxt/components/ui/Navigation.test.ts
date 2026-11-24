@@ -12,6 +12,7 @@ import UiNavigationItem from "~/components/ui/Navigation/UiNavigationItem.vue";
 const { route } = vi.hoisted(() => ({
   route: {
     hash: "",
+    matched: [],
     path: "/en/profile",
   },
 }));

@@ -1,5 +1,7 @@
 import { expect } from "@playwright/test";
 
+import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
+
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
 const RUSSIAN_ROUTE_REGEX = /\/ru\/?\?source=language#__better$/;
@@ -8,6 +10,7 @@ test("switches language from the responsive header and persists the choice", {
   tag: "@settings",
 }, async ({ context, page }) => {
   await page.goto("/en?source=language#__better");
+  await waitForNuxtHydration(page);
   await expect(page.locator("[aria-busy='true']")).toHaveCount(0);
 
   const isDesktop = (page.viewportSize()?.width ?? 0) >= 1280;
