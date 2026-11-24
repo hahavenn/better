@@ -37,6 +37,7 @@ describe("userSettings repository runCreateTransaction", () => {
         animationsDisabled: false,
         infoToastsEnabled: true,
         successToastsEnabled: true,
+        themePalette: "neutral",
         userId: "user-id",
       }),
     ).rejects.toBe(error);
@@ -51,6 +52,7 @@ describe("userSettings repository runCreateTransaction", () => {
           animationsDisabled: false,
           infoToastsEnabled: true,
           successToastsEnabled: true,
+          themePalette: "neutral",
           userId: "user-id",
         },
       ),

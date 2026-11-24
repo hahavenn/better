@@ -3,9 +3,12 @@
  *
  * @module-tag space/notes
  */
+
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
 
 import useSelectionStore from "~/stores/selection/index.js";
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.js";
@@ -14,6 +17,7 @@ import NotesMore from "~/components/spaces/more/notes/index.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const mocks = vi.hoisted(() => ({
   activeSpace: {
@@ -128,6 +132,8 @@ describe("NotesMore", () => {
     ).toEqual({
       icon: "delete_sweep",
       palette: "red",
+      state: "active",
+      fixedState: true,
     });
   });
 
@@ -290,7 +296,7 @@ describe("NotesMore", () => {
 
     checkboxes[2]?.vm.$emit("update:modelValue", true);
     await flushPromises();
-    checkboxes[3].vm.$emit("update:modelValue", true);
+    checkboxes[3]?.vm.$emit("update:modelValue", true);
     await flushPromises();
 
     expect(mocks.update).toHaveBeenNthCalledWith(1, "space-id", {
@@ -343,5 +349,54 @@ describe("NotesMore", () => {
 
     expect(useNotesUiStore().isNoteDragging).toBe(true);
     expect(mocks.update).not.toHaveBeenCalled();
+  });
+  it("themes transparent menu actions and settings but keeps Delete all red", async () => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(NotesMore, {
+      global: {
+        provide: theme.provide,
+      },
+    });
+    const buttons = wrapper.findAllComponents(UiButton);
+    const remove = buttons.find(
+      (button) =>
+        button.attributes("data-action-log") === "note.deleteAll.request",
+    );
+    expect(remove?.props()).toMatchObject({
+      palette: "red",
+      useThematicPalette: false,
+      noBackground: true,
+      disabled: false,
+    });
+    for (const button of buttons.filter((candidate) => candidate !== remove)) {
+      expect(button.props()).toMatchObject({
+        useThematicPalette: true,
+        noBackground: true,
+      });
+    }
+    for (const checkbox of wrapper.findAllComponents(UiCheckbox)) {
+      expect(checkbox.props()).toMatchObject({
+        useThematicPalette: true,
+        noBackground: true,
+      });
+    }
+    expect(wrapper.getComponent(UiDivider).props("useThematicPalette")).toBe(
+      true,
+    );
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    expect(remove?.getComponent(UiIcon).props("palette")).toBe("red");
+    expect(buttons[0]?.getComponent(UiIcon).props("palette")).toBe("forest");
+    wrapper.unmount();
+    mocks.fullSpace.value.values = [];
+    const empty = await mountSuspended(NotesMore, {
+      global: {
+        provide: theme.provide,
+      },
+    });
+    expect(
+      empty.get('[data-action-log="note.deleteAll.request"]').attributes(),
+    ).toHaveProperty("disabled");
+    empty.unmount();
   });
 });

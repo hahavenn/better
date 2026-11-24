@@ -3,11 +3,16 @@
  *
  * @module-tag error-reports
  */
+
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import type { VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import ErrorReportForm from "~/components/errorReports/ErrorReportForm.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
 
 const { requestMock, toastShowMock } = vi.hoisted(() => ({
   requestMock: vi.fn(),
@@ -210,5 +215,48 @@ describe("ErrorReportForm", () => {
       },
     });
     await vi.waitFor(() => expect(wrapper.emitted("success")).toHaveLength(1));
+  });
+  it("keeps attachment selection transparent and removal unaccented", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
+    const theme = themePalette("blue");
+    wrapper = await mountSuspended(ErrorReportForm, {
+      global: {
+        provide: theme.provide,
+      },
+    });
+    await select([
+      new File(
+        [
+          "data",
+        ],
+        "report.txt",
+      ),
+    ]);
+    const buttons = wrapper.findAllComponents(UiButton);
+    const selectButton = buttons.find(
+      (button) =>
+        button.attributes("data-action-log") ===
+        "errorReport.attachments.select",
+    );
+    const remove = buttons.find(
+      (button) =>
+        button.attributes("data-action-log") ===
+        "errorReport.attachments.remove",
+    );
+    expect(selectButton?.props()).toMatchObject({
+      useThematicPalette: true,
+      noBackground: true,
+    });
+    expect(remove?.props()).toMatchObject({
+      palette: "neutral",
+      useThematicPalette: false,
+    });
+    expect(wrapper.getComponent(UiTextArea).props("useThematicPalette")).toBe(
+      true,
+    );
+    expect(requestMock).not.toHaveBeenCalled();
   });
 });

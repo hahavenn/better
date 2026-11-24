@@ -44,6 +44,12 @@ defineSlots<{
 </script>
 
 <style scoped>
+.ui_navigation_trigger {
+  @media (prefers-color-scheme: light) {
+    background-color: var(--surface-default);
+  }
+}
+
 .ui_navigation_trigger.ui_button {
   min-width: 0;
   padding-inline: var(--s-6);
@@ -57,6 +63,10 @@ defineSlots<{
   .navigation_expand {
     flex-shrink: 0;
     margin-inline-start: auto;
+
+    & :deep(svg) {
+      fill: currentColor !important;
+    }
   }
 }
 

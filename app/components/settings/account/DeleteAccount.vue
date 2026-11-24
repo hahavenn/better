@@ -11,6 +11,7 @@
       class="delete_button"
       data-action-log="user.account.delete.request"
       :palette="'red'"
+      :use-thematic-palette="false"
       @click="isWarningDialogOpen = true"
     >
       {{ t("action") }}

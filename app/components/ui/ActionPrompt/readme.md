@@ -2,6 +2,8 @@
 
 `UiActionPrompt` is a neutral non-modal action card fixed near the bottom edge of the viewport. It is suitable for cookie-style notices, onboarding offers and other prompts that must not block the application behind them. The component owns presentation and two action controls only; consumers own all text, state changes and feature behavior.
 
+Its actions match ordinary `UiConfirmDialog` colors: the secondary button uses a transparent neutral palette, and the primary button uses a filled green palette. Both palettes are fixed independently of the application's thematic color.
+
 ## Model and props
 
 - `v-model: boolean` — controls whether the prompt is rendered. The component never closes itself after an action.

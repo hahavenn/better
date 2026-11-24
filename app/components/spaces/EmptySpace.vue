@@ -4,7 +4,7 @@
 
     <EmptyStateAction
       data-action-log="space.create.open"
-      :action="t('empty.action')"
+      :action-label="t('empty.action')"
       :title="t('empty.title')"
       :to="$localePath(PATHS.CREATE)"
     />

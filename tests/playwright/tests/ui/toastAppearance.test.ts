@@ -2,79 +2,63 @@ import { expect } from "@playwright/test";
 
 import type { ToastData } from "~/types/toast/toast.ts";
 
+import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
+import colorsFromTokens from "~~/tests/playwright/helpers/colors.js";
 import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("positions toasts responsively and matches close button shades to their backgrounds", async ({
-  page,
+test("positions semantic toasts responsively and keeps close controls in their own palettes", async ({
+  authenticated,
 }) => {
-  await page.goto("/en/auth");
+  const { Cookie, page } = authenticated;
+  await UserSettingsHelper.update(Cookie, {
+    themePalette: "indigo",
+    animationsDisabled: true,
+  });
+  await page.goto("/en/settings/application");
   await waitForNuxtHydration(page);
 
-  async function __checkAppearance(
-    type: ToastData["type"],
-    light: string,
-    dark: string,
-  ) {
-    const colors = await page.evaluate(
-      ({ type: toastType, background }) => {
-        const root = document.querySelector<HTMLElement>("#__better") as
-          | (HTMLElement & {
-              __vue_app__?: {
-                config: {
-                  globalProperties: {
-                    $pinia: {
-                      _s: Map<
-                        string,
-                        {
-                          show: (data: ToastData) => void;
-                        }
-                      >;
-                    };
+  async function __checkAppearance(type: ToastData["type"], palette: string) {
+    await page.evaluate((toastType) => {
+      const root = document.querySelector<HTMLElement>("#__better") as
+        | (HTMLElement & {
+            __vue_app__?: {
+              config: {
+                globalProperties: {
+                  $pinia: {
+                    _s: Map<
+                      string,
+                      {
+                        show: (data: ToastData) => void;
+                      }
+                    >;
                   };
                 };
               };
-            })
-          | null;
-        const store =
-          root?.__vue_app__?.config.globalProperties.$pinia._s.get("toasts");
-        if (!store) {
-          throw new Error("Toast store is unavailable after hydration");
-        }
-        store.show({
-          description: `${toastType} appearance`,
-          duration: 60_000,
-          type: toastType,
-        });
-
-        const probe = document.createElement("span");
-        probe.style.transition = "none";
-        document.body.append(probe);
-        const resolve = (value: string) => {
-          probe.style.backgroundColor = value;
-          return getComputedStyle(probe).backgroundColor;
-        };
-        const result = {
-          active: resolve(
-            `color-mix(in srgb, ${background}, var(--plt-neutral-text-default) 20%)`,
-          ),
-          background: resolve(background),
-          focus: resolve("var(--plt-neutral-border-focus)"),
-          hover: resolve(
-            `color-mix(in srgb, ${background}, var(--plt-neutral-text-default) 10%)`,
-          ),
-          text: resolve("var(--plt-neutral-text-default)"),
-        };
-        probe.remove();
-        return result;
-      },
-      {
-        type,
-        background:
-          test.info().project.use.colorScheme === "dark" ? dark : light,
-      },
-    );
+            };
+          })
+        | null;
+      const store =
+        root?.__vue_app__?.config.globalProperties.$pinia._s.get("toasts");
+      if (!store) {
+        throw new Error("Toast store is unavailable after hydration");
+      }
+      store.show({
+        description: `${toastType} appearance`,
+        duration: 60_000,
+        type: toastType,
+      });
+    }, type);
+    const colors = await colorsFromTokens(page, {
+      active: `--plt-${palette}-bg-active`,
+      background: `--plt-${palette}-bg-default`,
+      focus: `--plt-${palette}-border-focus`,
+      focusBackground: `--plt-${palette}-bg-focus`,
+      hover: `--plt-${palette}-bg-hover`,
+      text: `--plt-${palette}-text-default`,
+      icon: `--plt-${palette}-icon-default`,
+    });
 
     const toast = page.getByRole(type === "error" ? "alert" : "status").filter({
       hasText: `${type} appearance`,
@@ -107,13 +91,19 @@ test("positions toasts responsively and matches close button shades to their bac
       });
     await expect(close).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
+    await expect(toast).toHaveCSS("color", colors.text);
+    await expect(toast.locator("svg").first()).toHaveCSS("fill", colors.icon);
+    await expect(close.locator("svg")).toHaveCSS("fill", colors.icon);
     await close.hover();
     await expect(close).toHaveCSS("background-color", colors.hover);
     await expect(toast).toHaveCSS("background-color", colors.background);
     await expect(toast).toHaveCSS("color", colors.text);
+    await page.keyboard.press("Tab");
     await close.focus();
     await expect(close).toHaveCSS("outline-style", "solid");
     await expect(close).toHaveCSS("outline-color", colors.focus);
+    await expect(close).toHaveCSS("background-color", colors.focusBackground);
+    await close.blur();
     await page.mouse.down();
     await expect(close).toHaveCSS("background-color", colors.active);
     await page.mouse.up();
@@ -121,8 +111,8 @@ test("positions toasts responsively and matches close button shades to their bac
     await page.mouse.move(0, 0);
   }
 
-  await __checkAppearance("success", "#a5d6a7", "#1b5e20");
-  await __checkAppearance("info", "#90caf9", "#0d47a1");
-  await __checkAppearance("warning", "#ffe082", "#7a4f00");
-  await __checkAppearance("error", "#ef9a9a", "#b71c1c");
+  await __checkAppearance("success", "green");
+  await __checkAppearance("info", "cyan");
+  await __checkAppearance("warning", "amber");
+  await __checkAppearance("error", "red");
 });

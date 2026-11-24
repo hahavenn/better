@@ -121,7 +121,8 @@ CREATE TABLE "user_settings" (
 	"acknowledgedSpaceTutorials" text[] DEFAULT '{}'::text[] NOT NULL,
 	"animationsDisabled" boolean DEFAULT false NOT NULL,
 	"infoToastsEnabled" boolean DEFAULT true NOT NULL,
-	"successToastsEnabled" boolean DEFAULT true NOT NULL
+	"successToastsEnabled" boolean DEFAULT true NOT NULL,
+	"themePalette" text DEFAULT 'neutral' NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "users" (

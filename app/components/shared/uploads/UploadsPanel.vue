@@ -41,6 +41,7 @@
             />
             <UiButton
               data-action-log="uploads.completed.clear"
+              palette="red"
               :aria-label="t('clear')"
               :disabled="
                 !uploads.tasks.some((task) => task.status === 'complete')
@@ -52,6 +53,7 @@
               :no-border="true"
               :square="true"
               :title="t('clear')"
+              :use-thematic-palette="false"
               @click="uploads.clearCompleted"
             />
           </div>
@@ -175,6 +177,7 @@
                     @click="resumeTask(task.id)"
                   />
                   <UiButton
+                    palette="red"
                     v-if="
                       ![
                         'complete',
@@ -189,6 +192,7 @@
                     :no-background="true"
                     :no-border="true"
                     :square="true"
+                    :use-thematic-palette="false"
                     @click="cancelId = task.id"
                   />
                 </div>
@@ -423,7 +427,7 @@ onBeforeUnmount(() => {
   max-height: 70dvh;
   padding: var(--s-6);
   color: var(--plt-neutral-text-default);
-  background: var(--plt-neutral-bg-default);
+  background: var(--surface-default);
   border: var(--s-1) solid var(--plt-neutral-border-default);
   border-radius: var(--br-3);
   box-shadow: var(--shadow-1);

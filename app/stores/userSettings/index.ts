@@ -28,15 +28,18 @@ const useUserSettingsStore = defineStore("userSettings", () => {
   const isSaving = shallowRef(false);
 
   /**
-   * Load the authenticated user's settings once
+   * Load the authenticated user's settings
    *
+   * @param options - Force an authoritative reload after external changes
    * @return Whether settings were loaded successfully
    */
-  async function fetchSettings(): Promise<boolean> {
-    if (isLoaded.value) {
+  async function fetchSettings(
+    options: { force?: boolean } = {},
+  ): Promise<boolean> {
+    if (isLoaded.value && !options.force) {
       return true;
     }
-    if (isLoading.value) {
+    if (isLoading.value || isSaving.value) {
       return false;
     }
 
@@ -76,7 +79,7 @@ const useUserSettingsStore = defineStore("userSettings", () => {
     key: Key,
     value: UserSettings[Key],
   ): Promise<boolean> {
-    if (isSaving.value || value === settings.value[key]) {
+    if (isLoading.value || isSaving.value || value === settings.value[key]) {
       return false;
     }
 
@@ -105,10 +108,7 @@ const useUserSettingsStore = defineStore("userSettings", () => {
         return false;
       }
 
-      settings.value = {
-        ...settings.value,
-        [key]: result.data[key],
-      };
+      settings.value = result.data;
       isLoaded.value = true;
       return true;
     } finally {

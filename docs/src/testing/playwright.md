@@ -58,4 +58,12 @@ Update snapshots only after manually reviewing the visual differences:
 npm run test:playwright:update
 ```
 
-The automatic browser fixture hides the Nuxt DevTools frame so its nondeterministic loading state does not affect screenshots.
+The automatic browser fixture hides the Nuxt DevTools frame so its nondeterministic loading state does not affect screenshots. For video checkpoints, pause playback, seek to a fixed nonzero position and wait for requestVideoFrameCallback to report that frame before capturing; seeking to the startup frame can reuse a stale autoplay surface in Chromium.
+
+## Thematic palettes
+
+The settings scenarios cover fixed preference persistence and server rendering, random-color lifetime and hydration without flicker, keyboard selection/focus, failed-save rollback with the 2px gradient, and real BroadcastChannel delivery between two pages in one authenticated browser context. Random mode never requires a different color after reload: only the preference is persisted, and each document keeps its own candidate. Native theme assertions run in all six viewport/color-scheme projects.
+
+`settings/thematicNavigation.test.ts` and `spaces/notes/thematicControls.test.ts` exercise actual navigation and Notes controls, shared field surfaces, semantic exceptions, alert borders, foreground inheritance, loading states, scrollbar colors and scrolling. `ui/paletteTokens.test.ts` checks public token relationships without freezing hex values; `ui/toastAppearance.test.ts` checks semantic card/close colors and interaction states under an unrelated theme. Checkbox deselection regressions extend the existing Notes selection journeys. The private manual palette gallery is not used as an end-to-end fixture.
+
+Use `tests/helpers/userSettings/index.ts` for valid persisted setup. The browser-only `tests/playwright/helpers/colors.ts` normalizes named CSS color tokens with the actual browser parser and rejects missing tokens; it does not determine application palettes or reproduce component state resolution. Compare computed properties on the element that owns them: field surfaces belong to wrappers, page background to `#__better`, and the header surface to its UiContainer.

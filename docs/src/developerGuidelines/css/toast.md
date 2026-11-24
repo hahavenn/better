@@ -1,11 +1,7 @@
 # Toast colors
 
-Toast notification backgrounds are defined in [`app/assets/colors/toast.css`](https://github.com/hahavenn/better/blob/main/app/assets/colors/toast.css).
+Toast notification colors are selected inside [`UiToast.vue`](https://github.com/hahavenn/better/blob/main/app/components/ui/Toast/UiToast.vue) from the same shared palettes used by `UiAlert`: success uses green, info cyan, warning amber and error red.
 
-<<< ../../../../app/assets/colors/toast.css
+The component uses the selected palette's `bg-default` token for its background and `text-default` token for its text. Light/dark changes follow the shared palette tokens automatically. Use the existing palette snippet in `.vscode/css_palettes.code-snippets` when working with these colors.
 
-The available tokens are `--toast-success-bg`, `--toast-info-bg`, `--toast-warning-bg` and `--toast-error-bg`. `UiToast` selects one according to its toast type. A matching snippet is available in `.vscode/css_toast_colors.code-snippets`.
-
-These solid backgrounds are specific to toast cards and are separate from shared palettes and the semantic `--status-*` colors used for inline states and validation. Dark values are selected automatically through `prefers-color-scheme`.
-
-The close button is transparent at rest. `UiToast` locally defines its hover and pressed backgrounds with `color-mix(in srgb, <toast background>, var(--plt-neutral-text-default) <amount>)`, using 10% on hover and 20% while pressed. The shades darken in light mode and lighten in dark mode while remaining tied to the toast's background. Text, both icons and the keyboard-focus outline keep the neutral palette; generic button styling and shared palette tokens remain unchanged.
+Toast text and the leading icon use the mapped palette's `text-default` color, matching the corresponding alert. The close button receives that same palette, explicitly disables application thematic coloring and stays transparent at rest; its hover, active and keyboard-focus colors come from the matching shared `UiButton` palette states.

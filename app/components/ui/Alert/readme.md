@@ -2,7 +2,11 @@
 
 Persistent inline information block with the same semantic variants as toast notifications.
 
-Alert content and its nested elements inherit the shared `text_small` font size. Slotted elements with their own typography may override it.
+Alert content and its nested elements inherit the shared `text_small` font size and semantic palette text color. Slotted elements with their own typography or colors may override them.
+
+Every alert surface has a permanent 2px border (`--s-2`) using its semantic palette's `border-focus` token, including block and link modes. This color applies at rest, on hover, while pressed and during keyboard focus. The default background remains `bg-default`; links use `bg-hover` and `bg-active` during interaction and receive an additional outline on keyboard focus.
+
+Success uses `green`, info `cyan`, warning `amber` and error `red`, matching toast notifications.
 
 ## Usage
 

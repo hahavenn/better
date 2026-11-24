@@ -40,6 +40,12 @@ While mounted below an active-space shortcut owner, `SelectionActions` owns the 
 
 When `delete-action` is omitted, the active selection still consumes the shortcut as a no-op. It never falls through to deletion of the surrounding space or another parent entity. Outside an active `SelectionActions`, the surrounding owner retains its normal `Delete` behavior.
 
+## Thematic palette
+
+By default, apply the shared thematic palette to the count and reset buttons, including their text, icons and interactive/disabled states. The vertical divider between them also uses the resolved palette's default border color. Both buttons have transparent resting backgrounds over the shared surface background (white in the light scheme). Set `:use-thematic-palette="false"` to use the ordinary neutral palette. The static summary shown without slot actions remains neutral. The persistent gradient outline is independent of this setting.
+
+Slot actions remain feature-owned: slotted controls use their thematic default. A required fixed color needs an explicit `:use-thematic-palette="false"` together with its `palette`. Transparent resting menu buttons can retain `no-background`; their hover, active and focus states follow the resolved palette. The dropdown panel palette is independent of these buttons.
+
 ## Active outline
 
 The indicator always shows the existing animated gradient outline with a random variant while it is mounted. This means that selection mode is active; it does not mark the component as busy, set `aria-busy`, or use a wait cursor. Existing global reduced-motion behavior applies to the animation.
@@ -50,6 +56,7 @@ The indicator always shows the existing animated gradient outline with a random 
 - `delete-action-log?: string` — stable feature-level action-log target recorded before an available Delete shortcut runs. Use the visible delete control's target; omit it together with `delete-action` when deletion is unsupported.
 - `selected-count: number` — number displayed by the selection indicator.
 - `reset-action-log: string` — stable feature-level action-log target placed on the reset button.
+- `use-thematic-palette?: boolean` — use the shared thematic palette for both indicator buttons and their divider (default `true`); does not propagate into slot actions.
 - `is-loading?: boolean` — an action is in flight (default `false`). It makes the dropdown content inert, marks the panel busy, disables both trigger controls, and blocks the Delete shortcut and user-driven closing through the trigger, reset, `Escape`, outside click, external scroll, or viewport-width changes. It does not control the persistent active outline.
 
 ## Model and events

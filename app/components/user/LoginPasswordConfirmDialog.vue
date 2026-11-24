@@ -78,6 +78,7 @@
             :is-loading="props.isLoading"
             :palette="'red'"
             :type="'submit'"
+            :use-thematic-palette="false"
           >
             {{ $t("action.delete") }}
           </UiButton>

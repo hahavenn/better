@@ -6,6 +6,7 @@ import { SelectionActionsDeleteActionRegistrationKey } from "~/components/shared
 
 import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 
 const previousActionLogger = globalThis.betterActionLogger;
 
@@ -28,6 +29,7 @@ function mountSelectionActions(
     open?: boolean;
     resetActionLog?: string;
     selectedCount?: number;
+    useThematicPalette?: boolean;
   } = {},
 ) {
   return mountSuspended(SelectionActions, {
@@ -272,6 +274,34 @@ describe("SelectionActions", () => {
 
     expect(document.querySelector(".dropdown_panel")).not.toBeNull();
     expect(wrapper.emitted("reset")).toBeUndefined();
+    wrapper.unmount();
+  });
+  it("forwards the thematic flag to both transparent controls and their divider", async () => {
+    const wrapper = await mountSelectionActions();
+    const buttons = wrapper.findAllComponents(UiButton);
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) {
+      expect(button.props()).toMatchObject({
+        useThematicPalette: true,
+        noBackground: true,
+        noBorder: true,
+      });
+    }
+    expect(wrapper.getComponent(UiDivider).props("useThematicPalette")).toBe(
+      true,
+    );
+    await wrapper.setProps({
+      useThematicPalette: false,
+    });
+    for (const button of buttons) {
+      expect(button.props("useThematicPalette")).toBe(false);
+    }
+    expect(wrapper.getComponent(UiDivider).props("useThematicPalette")).toBe(
+      false,
+    );
+    expect(getIndicator().classList.contains("loading_outline")).toBe(true);
+    await getTriggerButtons()[1]?.click();
+    expect(wrapper.emitted("reset")).toHaveLength(1);
     wrapper.unmount();
   });
 });

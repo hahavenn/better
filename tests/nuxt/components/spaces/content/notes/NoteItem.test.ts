@@ -3,6 +3,7 @@
  *
  * @module-tag space/notes
  */
+
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +14,7 @@ import { SPACES_ENDPOINTS } from "~~/shared/constants/spaces/endpoints.js";
 import createTarget from "~/utils/spaces/values/notes/uploads/createTarget.js";
 import createFile from "~~/tests/helpers/files/__createBaseData.js";
 import createTask from "~~/tests/helpers/uploads/__createTask.js";
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
 
 import useSpacesStore from "~/stores/spaces/index.js";
 import useUploadsStore from "~/stores/uploads/index.js";
@@ -22,10 +24,12 @@ import { ActiveSpaceDeleteActionRegistrationKey } from "~/components/spaces/prov
 
 import NoteItem from "~/components/spaces/content/notes/NoteItem.vue";
 import NoteItemFile from "~/components/spaces/content/notes/NoteItemFile.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const mocks = vi.hoisted(() => ({
   activeSpace: {
@@ -134,10 +138,12 @@ describe("NoteItem", () => {
       active?: boolean;
       selected?: boolean;
     } = {},
+    provide: Record<symbol, unknown> = {},
   ) {
     const wrapper = await mountSuspended(NoteItem, {
       global: {
         provide: {
+          ...provide,
           [ActiveSpaceDeleteActionRegistrationKey as symbol]: (
             deleteAction: () => boolean,
           ) => {
@@ -624,6 +630,26 @@ describe("NoteItem", () => {
     expect(deleteActions[0]?.attributes("aria-label")).toBe("Delete note item");
     expect(deleteActions[1]?.text()).toBe("Delete note item");
 
+    const trashIcons = wrapper
+      .findAllComponents(UiButton)
+      .map((button) => button.props("icon"))
+      .filter((icon) => icon?.icon === "delete");
+    expect(trashIcons).toEqual([
+      {
+        icon: "delete",
+        palette: "red",
+        scale: 0.8,
+        fixedState: true,
+        state: "active",
+      },
+      {
+        icon: "delete",
+        palette: "red",
+        fixedState: true,
+        state: "active",
+      },
+    ]);
+
     await deleteActions[1]?.trigger("click");
     await wrapper.vm.$nextTick();
 
@@ -890,5 +916,52 @@ describe("NoteItem", () => {
     });
     expect(refresh).toHaveBeenCalledOnce();
     expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
+  });
+  it("themes item controls and preserves red active trash in both deletion entries", async () => {
+    const theme = themePalette("blue");
+    const { wrapper } = await mountItem(undefined, {}, theme.provide);
+    expect(wrapper.getComponent(UiCheckbox).props("useThematicPalette")).toBe(
+      true,
+    );
+    expect(
+      wrapper.getComponent(UiEditableField).props("useThematicPalette"),
+    ).toBe(true);
+    await wrapper
+      .get('[data-action-log="noteItem.menu.toggle"]')
+      .trigger("click");
+    const buttons = wrapper.findAllComponents(UiButton);
+    const deletions = buttons.filter(
+      (button) =>
+        button.attributes("data-action-log") === "noteItem.delete.request",
+    );
+    expect(deletions).toHaveLength(2);
+    for (const button of deletions) {
+      expect(button.props()).toMatchObject({
+        palette: "red",
+        useThematicPalette: false,
+        noBackground: true,
+        icon: {
+          palette: "red",
+          state: "active",
+          fixedState: true,
+        },
+      });
+    }
+    const duplicate = buttons.find(
+      (button) => button.attributes("data-action-log") === "noteItem.duplicate",
+    );
+    expect(duplicate?.props()).toMatchObject({
+      useThematicPalette: true,
+      noBackground: true,
+    });
+    expect(duplicate?.getComponent(UiIcon).props("palette")).toBe("blue");
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    expect(duplicate?.getComponent(UiIcon).props("palette")).toBe("forest");
+    for (const button of deletions) {
+      expect(button.getComponent(UiIcon).props("palette")).toBe("red");
+    }
+    expect(mocks.remove).not.toHaveBeenCalled();
+    wrapper.unmount();
   });
 });

@@ -31,8 +31,7 @@ trap, `Esc`, overlay click, scroll lock, focus restore) is inherited from it
   a response)
 - Focus moves to the cancel button when the dialog opens (it is the first
   focusable element in the dialog)
-- The confirm button uses the `red` palette for `type="danger"` and `green`
-  for `type="confirm"` (the default)
+- Both action buttons explicitly disable thematic coloring. Cancel uses neutral with a transparent resting background and standard neutral interaction fills. Confirm uses red for `type="danger"` and green for ordinary `type="confirm"`, independently of the application theme color.
 - `confirmActionLog` forwards a feature-owned semantic target to the confirm
   button as `data-action-log`; the dialog does not define feature semantics
 - Left/Right arrow keys move focus between the cancel and confirm buttons

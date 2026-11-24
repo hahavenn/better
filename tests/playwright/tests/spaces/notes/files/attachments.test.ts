@@ -324,18 +324,20 @@ test("attaches media and files, opens originals and downloads through the previe
           ),
     )
     .toBe(true);
+  // A nonzero seek avoids reusing a stale autoplay frame in Chromium's
+  // compositor while keeping the video paused for the visual checkpoint.
   await dialog.locator("video").evaluate(async (element: HTMLVideoElement) => {
     element.pause();
     await new Promise<void>((resolve) => {
       const onFrame: VideoFrameRequestCallback = (_now, metadata) => {
-        if (metadata.mediaTime === 0) {
+        if (metadata.mediaTime === 0.5) {
           resolve();
         } else {
           element.requestVideoFrameCallback(onFrame);
         }
       };
       element.requestVideoFrameCallback(onFrame);
-      element.currentTime = 0;
+      element.currentTime = 0.5;
     });
   });
   await expect
@@ -346,7 +348,7 @@ test("attaches media and files, opens originals and downloads through the previe
           .evaluate(
             (element: HTMLVideoElement) =>
               !element.seeking &&
-              element.currentTime === 0 &&
+              element.currentTime === 0.5 &&
               element.readyState >= 2,
           ),
     )

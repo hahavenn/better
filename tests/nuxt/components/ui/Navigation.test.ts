@@ -3,6 +3,8 @@ import { enableAutoUnmount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick, reactive } from "vue";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiNavigation from "~/components/ui/Navigation/UiNavigation.vue";
 import UiNavigationItem from "~/components/ui/Navigation/UiNavigationItem.vue";
@@ -17,8 +19,11 @@ const routeState = reactive(route);
 mockNuxtImport("useRoute", () => () => routeState);
 enableAutoUnmount(afterEach);
 
-function mountNavigation() {
+function mountNavigation(provide: Record<symbol, unknown> = {}) {
   return mountSuspended(UiNavigation, {
+    global: {
+      provide,
+    },
     props: {
       label: "Page contents",
     },
@@ -257,6 +262,28 @@ describe("UiNavigation and UiNavigationItem", () => {
     expect(wrapper.emitted("navigate")).toEqual([
       [
         "#history",
+      ],
+    ]);
+  });
+  it("keeps the active anchor and navigation behavior when the theme changes", async () => {
+    routeState.hash = "#details";
+    const theme = themePalette();
+    const wrapper = await mountNavigation(theme.provide);
+    expect(
+      wrapper
+        .findAllComponents(UiLinkButton)
+        .every((button) => button.props("useThematicPalette")),
+    ).toBe(true);
+    theme.palette.value = "blue";
+    await nextTick();
+    expect(wrapper.get('[aria-current="location"]').text()).toBe("Details");
+    await wrapper.get('[aria-current="location"]').trigger("click");
+    expect(wrapper.emitted("navigate")).toEqual([
+      [
+        {
+          path: "/en/profile",
+          hash: "#details",
+        },
       ],
     ]);
   });

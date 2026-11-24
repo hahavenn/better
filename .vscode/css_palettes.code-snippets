@@ -3,7 +3,7 @@
     "body": [
       "--plt-palette-role-state"
     ],
-    "description": "Palette token in the --plt-<palette>-<role>-<state> format",
+    "description": "Palette token in the --plt-<palette>-<role>-<state> format; neutral provides a soft gray accent and forest a saturated green accent; border-default references bg-default in every palette and theme; use --surface-default for static surface backgrounds",
     "prefix": "--plt-palette-role-state",
     "scope": "css,typescript,javascript,html,vue"
   }

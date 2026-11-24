@@ -17,6 +17,7 @@
     <div class="attachments">
       <UiButton
         data-action-log="errorReport.attachments.select"
+        no-background
         ref="attachmentButtonRef"
         :aria-describedby="limitsId"
         :disabled="
@@ -86,6 +87,7 @@
             :icon="{
               icon: 'close',
             }"
+            :use-thematic-palette="false"
             @click="removeFile(index)"
           />
         </li>

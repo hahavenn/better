@@ -64,6 +64,7 @@
             :no-background="true"
             :no-border="true"
             :square="true"
+            :use-thematic-palette="false"
             @click="remove(row.key, index)"
           />
         </template>

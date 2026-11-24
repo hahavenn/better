@@ -38,7 +38,6 @@
   <UiButton
     data-action-log="auth.login"
     :is-loading="isSubmitting"
-    :palette="'neutral'"
     :type="'submit'"
   >
     {{ $t("auth.log_in") }}

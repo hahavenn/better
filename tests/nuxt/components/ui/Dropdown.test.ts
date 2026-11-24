@@ -2,6 +2,11 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick } from "vue";
 
+import type { UiDropdownProps } from "~/components/ui/Dropdown/types.js";
+
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 
@@ -11,14 +16,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function mountDropdown(
-  props: {
-    align?: "left" | "center" | "right";
-    matchTriggerWidth?: boolean;
-    outsideClose?: boolean;
-    side?: "top" | "bottom";
-  } = {},
-) {
+function mountDropdown(props: UiDropdownProps = {}) {
   return mountSuspended(UiDropdown, {
     attachTo: document.body,
     props: {
@@ -67,6 +65,7 @@ describe("UiDropdown", () => {
     await trigger.trigger("click");
 
     expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(wrapper.props("palette")).toBeUndefined();
     expect(wrapper.find("#panel-action").exists()).toBe(false);
     wrapper.unmount();
   });
@@ -95,6 +94,51 @@ describe("UiDropdown", () => {
     expect(wrapper.getComponent(UiCustomScroll).props("palette")).toBe(
       "neutral",
     );
+    wrapper.unmount();
+  });
+
+  it("keeps its optional palette independent of the trigger while the panel is open", async () => {
+    const wrapper = await mountSuspended(UiDropdown, {
+      attachTo: document.body,
+      slots: {
+        default: "Panel content",
+        trigger: ({ open, toggle }) =>
+          h(
+            UiButton,
+            {
+              "aria-expanded": open,
+              palette: "blue",
+              onClick: toggle,
+            },
+            {
+              default: () => "Toggle",
+            },
+          ),
+      },
+    });
+    const trigger = wrapper.getComponent(UiButton);
+
+    await trigger.trigger("click");
+    expect(wrapper.props("palette")).toBeUndefined();
+    expect(trigger.props("palette")).toBe("blue");
+
+    await wrapper.setProps({
+      palette: "green",
+    });
+    expect(wrapper.props("palette")).toBe("green");
+    expect(trigger.props("palette")).toBe("blue");
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    expect(wrapper.getComponent(UiCustomScroll).props("palette")).toBe("green");
+    expect(wrapper.get(".dropdown_panel").text()).toBe("Panel content");
+
+    await wrapper.setProps({
+      palette: "neutral",
+    });
+    expect(wrapper.props("palette")).toBe("neutral");
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+
+    await trigger.trigger("click");
+    expect(trigger.attributes("aria-expanded")).toBe("false");
     wrapper.unmount();
   });
 
@@ -407,6 +451,40 @@ describe("UiDropdown", () => {
     expect(wrapper.get(".content").attributes()).not.toHaveProperty("inert");
     await wrapper.get("button").trigger("click");
     expect(wrapper.find(".dropdown_panel").exists()).toBe(false);
+    wrapper.unmount();
+  });
+  it("coordinates its themed scrollbar and explicit fallback without changing trigger ownership", async () => {
+    const theme = themePalette();
+    const wrapper = await mountSuspended(UiDropdown, {
+      global: {
+        provide: theme.provide,
+      },
+      props: {
+        open: true,
+        palette: "red",
+      },
+      slots: {
+        default: "Panel",
+        trigger: "Trigger",
+      },
+    });
+    const scroll = wrapper.getComponent(UiCustomScroll);
+    expect(scroll.props()).toMatchObject({
+      palette: "forest",
+      useThematicPalette: true,
+    });
+    theme.palette.value = "blue";
+    await wrapper.vm.$nextTick();
+    expect(scroll.props("palette")).toBe("blue");
+    await wrapper.setProps({
+      useThematicPalette: false,
+    });
+    expect(scroll.props()).toMatchObject({
+      palette: "red",
+      useThematicPalette: false,
+    });
+    expect(wrapper.props("open")).toBe(true);
+    expect(wrapper.text()).toContain("Trigger");
     wrapper.unmount();
   });
 });

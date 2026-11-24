@@ -3,9 +3,12 @@
  *
  * @module-tag spaces
  */
+
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, nextTick, shallowRef } from "vue";
+
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
@@ -757,6 +760,57 @@ describe("ActiveSpace", () => {
         },
       );
     });
+    wrapper.unmount();
+  });
+  it("themes ordinary space actions and keeps the destructive control fixed red", async () => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(ActiveSpace, {
+      global: {
+        provide: theme.provide,
+      },
+    });
+    const remove = wrapper
+      .findAllComponents(UiButton)
+      .find(
+        (button) =>
+          button.attributes("data-action-log") === "space.delete.request",
+      );
+    expect(remove?.props()).toMatchObject({
+      palette: "red",
+      useThematicPalette: false,
+      noBackground: true,
+      icon: {
+        palette: "red",
+        state: "active",
+        fixedState: true,
+      },
+    });
+    expect(
+      wrapper
+        .findAllComponents(UiEditableField)
+        .every((field) => field.props("useThematicPalette")),
+    ).toBe(true);
+    await wrapper.get('[data-action-log="space.menu.toggle"]').trigger("click");
+    const edit = wrapper
+      .findAllComponents(UiButton)
+      .find(
+        (button) => button.attributes("data-action-log") === "space.name.edit",
+      );
+    expect(edit?.props()).toMatchObject({
+      noBackground: true,
+      useThematicPalette: true,
+    });
+    expect(edit?.getComponent(UiIcon).props("palette")).toBe("blue");
+    for (const checkbox of wrapper.findAllComponents(UiCheckbox)) {
+      expect(checkbox.props()).toMatchObject({
+        noBackground: true,
+        useThematicPalette: true,
+      });
+    }
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    expect(remove?.getComponent(UiIcon).props("palette")).toBe("red");
+    expect(edit?.getComponent(UiIcon).props("palette")).toBe("forest");
     wrapper.unmount();
   });
 });

@@ -51,6 +51,10 @@ const SETTINGS_SECTIONS = {
         id: "animations",
         titleKey: "settings.subsections.application.animations",
       },
+      themePalette: {
+        id: "theme-color",
+        titleKey: "settings.subsections.application.themePalette",
+      },
     },
     titleKey: "settings.sections.application",
   },

@@ -15,5 +15,9 @@
     },
     "target": "ESNext"
   },
-  "extends": "../tsconfig.base.json"
+  "extends": "../tsconfig.base.json",
+  "exclude": [
+    "./nuxt/**/*",
+    "../node_modules"
+  ]
 }

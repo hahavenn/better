@@ -67,15 +67,19 @@
 
   <UiButton
     data-action-log="note.deleteAll.request"
+    palette="red"
     :content-align="'left'"
     :disabled="notes.length === 0"
     :icon="{
       icon: 'delete_sweep',
+      fixedState: true,
       palette: 'red',
+      state: 'active',
     }"
     :no-background="true"
     :no-border="true"
     :size="'--s-13'"
+    :use-thematic-palette="false"
     @click="requestDeleteAll"
   >
     {{ t("delete_all") }}
@@ -90,6 +94,7 @@
   <UiCheckbox
     data-action-log="space.settings.progressBar.toggle"
     full-hover
+    no-background
     v-model="spaceProgressBar"
     :label="t('progress_bar')"
   />
@@ -97,6 +102,7 @@
   <UiCheckbox
     data-action-log="space.settings.defaultExpanded.toggle"
     full-hover
+    no-background
     v-model="spaceCollapseOnOpen"
     :label="t('default_expanded')"
   />
@@ -104,6 +110,7 @@
   <UiCheckbox
     data-action-log="space.settings.deleteNotesWithoutConfirm.toggle"
     full-hover
+    no-background
     v-model="spaceDeleteNotesWithoutConfirm"
     :label="$t('spaces.notes.settings.delete_notes_without_confirm')"
   />
@@ -111,6 +118,7 @@
   <UiCheckbox
     data-action-log="space.settings.deleteNoteItemsWithoutConfirm.toggle"
     full-hover
+    no-background
     v-model="spaceDeleteNoteItemsWithoutConfirm"
     :label="t('delete_note_items_without_confirm')"
   />
@@ -118,6 +126,7 @@
   <UiCheckbox
     data-action-log="note.dragMode.toggle"
     full-hover
+    no-background
     v-if="isDesktop"
     v-model="isNoteDragging"
     :label="t('drag_mode')"

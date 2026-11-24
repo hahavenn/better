@@ -19,9 +19,12 @@
       <div class="actions">
         <!-- Cancel button goes first: it receives focus when the dialog opens -->
         <UiButton
+          no-background
+          palette="neutral"
           style="width: auto"
           ref="cancelBtnRef"
           :disabled="props.isLoading"
+          :use-thematic-palette="false"
           @click="onCancel"
           @keydown="onButtonKeydown($event, 'cancel')"
         >
@@ -34,6 +37,7 @@
           :data-action-log="props.confirmActionLog"
           :is-loading="props.isLoading"
           :palette="props.type === 'danger' ? 'red' : 'green'"
+          :use-thematic-palette="false"
           @click="emit('confirm')"
           @keydown="onButtonKeydown($event, 'confirm')"
         >

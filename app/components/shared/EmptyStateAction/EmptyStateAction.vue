@@ -7,10 +7,11 @@
       scale: 1.5,
     }"
     :to="props.to"
+    :use-thematic-palette="props.useThematicPalette"
   >
     <span class="empty_state_text">
       <strong>{{ props.title }}</strong>
-      <span>{{ props.action }}</span>
+      <span>{{ props.actionLabel }}</span>
     </span>
   </UiLinkButton>
 
@@ -21,11 +22,12 @@
       icon: 'add',
       scale: 1.5,
     }"
+    :use-thematic-palette="props.useThematicPalette"
     @click="emit('activate')"
   >
     <span class="empty_state_text">
       <strong>{{ props.title }}</strong>
-      <span>{{ props.action }}</span>
+      <span>{{ props.actionLabel }}</span>
     </span>
   </UiButton>
 </template>
@@ -39,7 +41,9 @@ import type { EmptyStateActionProps } from "./types.js";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 
-const props = defineProps<EmptyStateActionProps>();
+const props = withDefaults(defineProps<EmptyStateActionProps>(), {
+  useThematicPalette: true,
+});
 const emit = defineEmits<{
   /** Ask the owning feature to run its local empty-state action. */
   activate: [];

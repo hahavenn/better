@@ -1,5 +1,6 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
+import { h } from "vue";
 
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiIconText from "~/components/ui/Icon/UiIconText.vue";
@@ -32,6 +33,33 @@ describe("UiIcon", () => {
 
     expect(deleteIcon.get("svg").html()).not.toBe(addIcon.get("svg").html());
   });
+
+  it("accepts reactive state fixation without changing decorative semantics", async () => {
+    const wrapper = await mountSuspended(UiIcon, {
+      props: {
+        icon: "delete",
+      },
+    });
+
+    expect(wrapper.props()).toMatchObject({
+      state: "default",
+      fixedState: false,
+    });
+    await wrapper.setProps({
+      state: "focus",
+      fixedState: true,
+      palette: "red",
+    });
+    expect(wrapper.props()).toMatchObject({
+      state: "focus",
+      fixedState: true,
+      palette: "red",
+    });
+    expect(wrapper.attributes("aria-hidden")).toBe("true");
+    expect(wrapper.find("svg").exists()).toBe(true);
+    expect(wrapper.attributes()).not.toHaveProperty("state");
+    expect(wrapper.attributes()).not.toHaveProperty("fixedstate");
+  });
 });
 
 describe("UiIconText", () => {
@@ -55,5 +83,34 @@ describe("UiIconText", () => {
     });
 
     expect(wrapper.get("div").classes()).toContain("hoverEnable");
+  });
+  it("preserves an explicitly fixed slotted icon independently of text palette updates", async () => {
+    const wrapper = await mountSuspended(UiIconText, {
+      props: {
+        palette: "blue",
+        hoverEnable: true,
+      },
+      slots: {
+        icon: () =>
+          h(UiIcon, {
+            icon: "delete",
+            palette: "red",
+            state: "active",
+            fixedState: true,
+          }),
+        text: () => "Delete",
+      },
+    });
+    await wrapper.setProps({
+      palette: "forest",
+    });
+    expect(wrapper.getComponent(UiIcon).props()).toMatchObject({
+      palette: "red",
+      state: "active",
+      fixedState: true,
+    });
+    expect(wrapper.text()).toBe("Delete");
+    expect(wrapper.getComponent(UiIcon).attributes("aria-hidden")).toBe("true");
+    wrapper.unmount();
   });
 });

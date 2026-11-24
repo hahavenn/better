@@ -31,4 +31,11 @@ export type SelectionActionsProps = {
 
   /** Number of entities selected by the owning feature */
   selectedCount: number;
+
+  /**
+   * Use the shared thematic palette for the count/reset buttons and divider.
+   *
+   * @default true
+   */
+  useThematicPalette?: boolean;
 };

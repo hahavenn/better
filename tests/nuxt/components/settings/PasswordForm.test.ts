@@ -3,14 +3,19 @@
  *
  * @module-tag settings
  */
+
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
 import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import PasswordForm from "~/components/settings/account/PasswordForm.vue";
 import UiAlert from "~/components/ui/Alert/UiAlert.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiInput from "~/components/ui/Input/UiInput.vue";
 
 const { fetchSessionMock, requestMock, showMock } = vi.hoisted(() => ({
   fetchSessionMock: vi.fn(),
@@ -143,5 +148,33 @@ describe("PasswordForm", () => {
         type: "success",
       }),
     );
+  });
+  it("keeps Save green while the form fields remain thematic", async () => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(PasswordForm, {
+      global: {
+        provide: theme.provide,
+      },
+    });
+    const save = wrapper
+      .findAllComponents(UiButton)
+      .find((button) => button.attributes("type") === "submit");
+    expect(save?.props()).toMatchObject({
+      palette: "green",
+      useThematicPalette: false,
+    });
+    expect(
+      wrapper
+        .findAllComponents(UiInput)
+        .every((input) => input.props("useThematicPalette")),
+    ).toBe(true);
+    theme.palette.value = "red";
+    await wrapper.vm.$nextTick();
+    expect(save?.props()).toMatchObject({
+      palette: "green",
+      useThematicPalette: false,
+    });
+    expect(requestMock).not.toHaveBeenCalled();
+    wrapper.unmount();
   });
 });

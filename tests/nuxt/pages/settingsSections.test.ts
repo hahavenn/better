@@ -13,6 +13,7 @@ import DeleteAccount from "~/components/settings/account/DeleteAccount.vue";
 import PasswordForm from "~/components/settings/account/PasswordForm.vue";
 import UsernameForm from "~/components/settings/account/UsernameForm.vue";
 import AnimationsSettings from "~/components/settings/application/AnimationsSettings.vue";
+import ThemePaletteSettings from "~/components/settings/application/ThemePaletteSettings.vue";
 import UiAlert from "~/components/ui/Alert/UiAlert.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
@@ -69,6 +70,7 @@ describe("settings section pages", () => {
         animationsDisabled: true,
         infoToastsEnabled: true,
         successToastsEnabled: true,
+        themePalette: "neutral",
       },
       ok: true,
     });
@@ -94,9 +96,20 @@ describe("settings section pages", () => {
 
   it("renders and saves the application motion setting", async () => {
     const wrapper = await mountSuspended(ApplicationSettingsPage);
-    const checkbox = wrapper.getComponent(UiCheckbox);
+    const checkbox = wrapper
+      .getComponent(AnimationsSettings)
+      .getComponent(UiCheckbox);
 
     expect(wrapper.findComponent(AnimationsSettings).exists()).toBe(true);
+    expect(wrapper.findComponent(ThemePaletteSettings).exists()).toBe(true);
+    expect(
+      wrapper
+        .findAll(".settings_subsection")
+        .map((section) => section.attributes("id")),
+    ).toEqual([
+      "animations",
+      "theme-color",
+    ]);
     expect(wrapper.get(".settings_subsection").attributes("id")).toBe(
       SETTINGS_SECTIONS.application.subsections.animations.id,
     );
@@ -125,6 +138,7 @@ describe("settings section pages", () => {
           animationsDisabled: false,
           infoToastsEnabled: true,
           successToastsEnabled: false,
+          themePalette: "neutral",
         },
         ok: true,
       })
@@ -134,6 +148,7 @@ describe("settings section pages", () => {
           animationsDisabled: false,
           infoToastsEnabled: false,
           successToastsEnabled: false,
+          themePalette: "neutral",
         },
         ok: true,
       });

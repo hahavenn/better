@@ -1,0 +1,9 @@
+:root {
+  --surface-default: #ffffff;
+  --surface-page: #f0f0f0;
+
+  @media (prefers-color-scheme: dark) {
+    --surface-default: #121212;
+    --surface-page: #121212;
+  }
+}

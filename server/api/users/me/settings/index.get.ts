@@ -20,6 +20,7 @@ defineRouteMeta({
               animationsDisabled: false,
               infoToastsEnabled: true,
               successToastsEnabled: true,
+              themePalette: "neutral",
             },
           },
         },

@@ -3,13 +3,17 @@
  *
  * @module-tag settings
  */
+
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import DeleteAccount from "~/components/settings/account/DeleteAccount.vue";
 import UiAlert from "~/components/ui/Alert/UiAlert.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import LoginPasswordConfirmDialog from "~/components/user/LoginPasswordConfirmDialog.vue";
 
@@ -166,5 +170,25 @@ describe("DeleteAccount", () => {
     ).toBe("");
     expect(clearSessionMock).not.toHaveBeenCalled();
     expect(navigateToMock).not.toHaveBeenCalled();
+  });
+  it("keeps the account deletion entry fixed red under another theme", async () => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(DeleteAccount, {
+      global: {
+        provide: theme.provide,
+      },
+    });
+    const button = wrapper.getComponent(UiButton);
+    expect(button.props()).toMatchObject({
+      palette: "red",
+      useThematicPalette: false,
+    });
+    await button.trigger("click");
+    expect(wrapper.getComponent(UiConfirmDialog).props()).toMatchObject({
+      modelValue: true,
+      type: "danger",
+    });
+    expect(requestMock).not.toHaveBeenCalled();
+    wrapper.unmount();
   });
 });

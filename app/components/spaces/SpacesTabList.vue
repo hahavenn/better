@@ -70,6 +70,7 @@
             }"
             :id="spaceTabId(w.id)"
             :is-active="w.id === activeSpace?.id"
+            :no-background="w.id !== activeSpace?.id"
             :no-border="true"
             @click="onSelect(w.id)"
             @dblclick="onTogglePin(w.id)"
@@ -448,8 +449,12 @@ defineExpose({
   display: flex;
   cursor: pointer;
 
+  & :deep(svg) {
+    fill: var(--ui-button-icon-color) !important;
+  }
+
   &:focus-visible {
-    outline: var(--outline-1) solid var(--plt-neutral-border-focus);
+    outline: var(--outline-1) solid var(--ui-button-border-focus);
   }
 }
 

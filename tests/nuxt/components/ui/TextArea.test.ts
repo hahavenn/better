@@ -1,6 +1,8 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
 
 describe("UiTextArea", () => {
@@ -194,5 +196,70 @@ describe("UiTextArea", () => {
 
     wrapper.vm.blur();
     expect(document.activeElement).not.toBe(textarea);
+    wrapper.unmount();
+  });
+
+  it("preserves multiline content and validation while its palette and disabled state change", async () => {
+    const wrapper = await mountSuspended(UiTextArea, {
+      props: {
+        error: "Check this description",
+        label: "Description",
+        modelValue: "First line\nSecond line",
+        palette: "green",
+        saveOnEnter: false,
+      },
+    });
+    const field = wrapper.get("textarea");
+    const fieldId = field.attributes("id");
+    const errorId = wrapper.get('[role="alert"]').attributes("id");
+
+    await wrapper.setProps({
+      palette: "red",
+      disabled: true,
+    });
+    expect(field.attributes()).toHaveProperty("disabled");
+    expect(field.element.value).toBe("First line\nSecond line");
+    expect(field.attributes("id")).toBe(fieldId);
+    expect(field.attributes("aria-describedby")).toBe(errorId);
+    expect(field.attributes("aria-invalid")).toBe("true");
+
+    await wrapper.setProps({
+      disabled: false,
+      error: null,
+    });
+    expect(field.attributes("disabled")).toBeUndefined();
+    expect(field.attributes("aria-describedby")).toBeUndefined();
+    await field.trigger("keydown", {
+      key: "Enter",
+    });
+    expect(wrapper.emitted("save")).toBeUndefined();
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    expect(field.element.value).toBe("First line\nSecond line");
+  });
+  it("preserves editing and validation while thematic preference changes", async () => {
+    const theme = themePalette();
+    const wrapper = await mountSuspended(UiTextArea, {
+      global: {
+        provide: theme.provide,
+      },
+      props: {
+        modelValue: "First\nSecond",
+        palette: "red",
+        error: "Invalid",
+      },
+    });
+    expect(wrapper.props("useThematicPalette")).toBe(true);
+    theme.palette.value = "blue";
+    await wrapper.vm.$nextTick();
+    await wrapper.setProps({
+      useThematicPalette: false,
+    });
+    expect(wrapper.get("textarea").element.value).toBe("First\nSecond");
+    expect(wrapper.get("textarea").attributes("aria-invalid")).toBe("true");
+    await wrapper.get("textarea").setValue("Changed");
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([
+      "Changed",
+    ]);
+    wrapper.unmount();
   });
 });

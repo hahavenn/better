@@ -16,6 +16,16 @@ When persisted user state affects the initial HTML or CSS behavior, load it into
 
 Pinia is also appropriate for temporary UI modes when independent sibling branches must read and change the same value. Such a store remains separate from server entity state and exposes an explicit reset when its feature context changes.
 
+## Thematic color
+
+The `themePalette` user preference is persisted in `user_settings`: a registered palette name or `random`, with `neutral` as the default. Settings → Application → Theme color exposes the picker. The existing settings store applies selections optimistically, saves through the settings PATCH endpoint and rolls back on failure.
+
+`app/plugins/themePaletteSync.client.ts` notifies other same-origin tabs after a successful palette save through `BroadcastChannel`. Tabs authenticated as the same user reload the authoritative settings through `fetchSettings({ force: true })`; notifications wait for local loads/saves and do not trigger echo broadcasts. Failed saves and unchanged selections are not broadcast. Random preference synchronizes, while the candidate stays local to each document. The plugin scope owns its channel, watchers and action subscription; browsers without BroadcastChannel keep ordinary local settings behavior.
+
+`app/stores/themePalette.ts` derives the current palette from the settings state. It owns only a random candidate selected from all generated colored palettes (including red, excluding neutral) for the current application/document. Pinia restores that candidate during hydration rather than choosing a different visible client color. Navigation and later mounts retain it; a full reload draws again and may repeat. Re-entering random mode in the same document reuses its candidate. Only the preference is persisted, never the candidate.
+
+`app.vue` loads authenticated settings during SSR and provides a readonly effective color through `THEME_PALETTE_KEY` from `app/constants/color/themePaletteKey.ts`. Anonymous visitors, logged-out sessions and failed/unloaded settings use neutral. UI primitives consume this general context without importing application stores. A host without the provider keeps the explicit/default control palette. `UiButton`, `UiLinkButton`, `UiInput`, `UiTextArea`, `UiCheckbox`, `UiSelect`, `UiDropdown`, `UiDivider` and `UiCustomScroll` use the theme through `useThematicPalette` (default `true`) using the common reactive `useUiPalette` resolver. Omission or true prefers the injected theme over `palette`; false explicitly restores the ordinary palette and absent providers preserve explicit/default behavior. The editable-field, empty-state and selection-action wrappers forward the same true default. Dropdown keeps its unaccented surface border when neither a thematic nor explicit palette applies and does not propagate its flag to trigger or content. See the [button contract](https://github.com/hahavenn/better/blob/main/app/components/ui/Button/readme.md#thematic-color).
+
 ## Composables
 
 A selector composable can join multiple stores without duplicating their data. For example, `useActiveSpace()` combines the active space ID with the space list and currently loaded full space.

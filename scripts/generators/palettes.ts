@@ -33,22 +33,26 @@ async function __generatePalettesType(palettes: string[]) {
  * @param palettes - Palette names to include.
  */
 async function __generatePalettesList(palettes: string[]) {
-  const fileToGenerate = resolve(
-    process.cwd(),
-    "app",
-    "constants",
-    "color",
-    `${generateFilePrefix}PalettesList.ts`,
-  );
-
   const toWrite = `export default [${palettes.map((p) => `"${p}"`)}] as const;`;
-
-  await mkdir(dirname(fileToGenerate), {
-    recursive: true,
-  });
-  await writeFile(fileToGenerate, toWrite, "utf-8");
-
-  console.info("Successful generate palettes list ->", fileToGenerate);
+  await Promise.all(
+    [
+      "app",
+      "shared",
+    ].map(async (root) => {
+      const fileToGenerate = resolve(
+        process.cwd(),
+        root,
+        "constants",
+        "color",
+        `${generateFilePrefix}PalettesList.ts`,
+      );
+      await mkdir(dirname(fileToGenerate), {
+        recursive: true,
+      });
+      await writeFile(fileToGenerate, toWrite, "utf-8");
+      console.info("Successful generate palettes list ->", fileToGenerate);
+    }),
+  );
 }
 
 /**

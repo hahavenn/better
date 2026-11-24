@@ -78,7 +78,8 @@
         "username": "Change username"
       },
       "application": {
-        "animations": "Animations"
+        "animations": "Animations",
+        "themePalette": "Theme color"
       },
       "notifications": {
         "toasts": "Pop-up notifications"

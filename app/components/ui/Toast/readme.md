@@ -40,7 +40,7 @@ if (toast) {
 
 ## Showing a toast
 
-- `type` — `success` | `info` | `warning` | `error`; it defines the solid background (`--toast-<type>-bg`), the leading icon and the ARIA role
+- `type` — `success` | `info` | `warning` | `error`; it defines the semantic palette (green, cyan, amber or red respectively), the leading icon and the ARIA role, matching `UiAlert`
 - `description` — the toast text
 - `title?` — optional title; when it is not passed the host falls back to the
   localized type name (`toasts.success`, `toasts.info`, ...)
@@ -76,7 +76,7 @@ For prop types please see [types.ts](./types.ts).
   while the toast is hovered or focused and resumes from the remaining time
   when the interaction ends
 - Only the close button is available — toasts carry no action buttons
-- The card uses its type-specific toast background. The close button is transparent at rest; hover and pressed backgrounds mix that color with 10% and 20% neutral text color respectively. Text, both icons and the keyboard-focus outline stay neutral. Light and dark colors follow `prefers-color-scheme`
+- The card uses the same background and text palette as `UiAlert`: success is green, info cyan, warning amber and error red. The component directly selects that palette's `bg-default` and `text-default` tokens. The leading icon uses the palette's default text color. The close button is transparent at rest and always uses the toast's semantic palette, independently of the application thematic color, including hover, active and keyboard-focus states. Light and dark values come from the shared palettes through `prefers-color-scheme`
 - Positioning: bottom-right on tablet and desktop (`width >= 48rem`), bottom-center on mobile (`width < 48rem`)
 
 ## Accessibility

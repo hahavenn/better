@@ -64,7 +64,6 @@
   <UiButton
     data-action-log="auth.registration"
     :is-loading="isSubmitting"
-    :palette="'neutral'"
     :type="'submit'"
   >
     {{ tLocal("register") }}

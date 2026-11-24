@@ -33,6 +33,7 @@ describe("userSettings service updateByUserId", () => {
         animationsDisabled: true,
         infoToastsEnabled: false,
         successToastsEnabled: false,
+        themePalette: "neutral",
         userId: "user-id",
       },
     });
@@ -49,6 +50,7 @@ describe("userSettings service updateByUserId", () => {
         animationsDisabled: true,
         infoToastsEnabled: false,
         successToastsEnabled: false,
+        themePalette: "neutral",
       },
     });
     expect(userSettingsRepositoryMock.updateByUserId).toHaveBeenCalledWith(
@@ -58,6 +60,40 @@ describe("userSettings service updateByUserId", () => {
       },
     );
   });
+
+  it.each([
+    "forest",
+    "random",
+  ] as const)(
+    "forwards a %s preference without changing other settings",
+    async (themePalette) => {
+      const publicSettings = {
+        acknowledgedSpaceTutorials: [],
+        animationsDisabled: false,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
+        themePalette,
+      };
+      userSettingsRepositoryMock.updateByUserId.mockResolvedValue({
+        data: {
+          ...publicSettings,
+          userId: "user-id",
+        },
+      });
+      await expect(
+        updateByUserId("user-id", {
+          themePalette,
+        }),
+      ).resolves.toEqual({
+        data: publicSettings,
+      });
+      expect(
+        userSettingsRepositoryMock.updateByUserId,
+      ).toHaveBeenCalledExactlyOnceWith("user-id", {
+        themePalette,
+      });
+    },
+  );
 
   it("returns repository errors as is", async () => {
     const error = CustomError.create({

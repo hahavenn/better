@@ -3,9 +3,14 @@
  *
  * @module-tag auth
  */
+
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
+import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiInput from "~/components/ui/Input/UiInput.vue";
 import LoginPasswordConfirmDialog from "~/components/user/LoginPasswordConfirmDialog.vue";
 
 describe("LoginPasswordConfirmDialog", () => {
@@ -125,6 +130,34 @@ describe("LoginPasswordConfirmDialog", () => {
       "",
       "",
     ]);
+    wrapper.unmount();
+  });
+  it("keeps account deletion red and its credential fields thematic", async () => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(LoginPasswordConfirmDialog, {
+      attachTo: document.body,
+      global: {
+        provide: theme.provide,
+      },
+      props: {
+        modelValue: true,
+      },
+    });
+    expect(
+      wrapper
+        .findAllComponents(UiInput)
+        .every((input) => input.props("useThematicPalette")),
+    ).toBe(true);
+    const remove = wrapper
+      .findAllComponents(UiButton)
+      .find(
+        (button) =>
+          button.attributes("data-action-log") === "user.account.delete",
+      );
+    expect(remove?.props()).toMatchObject({
+      palette: "red",
+      useThematicPalette: false,
+    });
     wrapper.unmount();
   });
 });

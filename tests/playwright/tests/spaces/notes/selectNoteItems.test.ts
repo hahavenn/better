@@ -81,6 +81,20 @@ test("selects, duplicates and deletes note items", {
     })
     .click();
   await expect(firstSelection).toBeChecked();
+  await firstSelection.click();
+  await page.mouse.move(0, 0);
+  await expect(firstSelection).not.toBeChecked();
+  await expect(firstSelection.locator(".box")).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(firstSelection).toBeFocused();
+  await expect(firstSelection).toHaveCSS("outline-style", "solid");
+  await firstSelection.press("Space");
+  await expect(firstSelection).toBeChecked();
+
   await expect(secondSelection).toBeChecked();
   await expect(
     page.getByText("Selected — 2", {

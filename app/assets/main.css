@@ -60,7 +60,7 @@ html[data-animations-disabled="true"] {
 
   padding: var(--s-0) var(--s-6) var(--s-6) var(--s-6);
 
-  background-color: var(--plt-neutral-bg-default);
+  background-color: var(--surface-page);
 }
 
 /* Space fullscreen mode: hide the app header and the spaces tab bar */
@@ -107,7 +107,7 @@ body.fullscreen-mode {
 
 :root {
   --header-size: var(--s-17);
-  --ui-container-bg: #f0f0f0;
+  --ui-container-bg: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {

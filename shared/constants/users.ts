@@ -1,4 +1,5 @@
 import type { SpaceType } from "~~/shared/types/spaces/core.js";
+import type { UserSettings } from "~~/shared/types/users.js";
 
 import { API_PREFIX } from "./endpoints";
 
@@ -30,4 +31,5 @@ export const DEFAULT_USER_SETTINGS = {
   animationsDisabled: false,
   infoToastsEnabled: true,
   successToastsEnabled: true,
-} as const;
+  themePalette: "neutral",
+} as const satisfies UserSettings;

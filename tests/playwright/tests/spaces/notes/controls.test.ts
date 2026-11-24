@@ -214,7 +214,7 @@ test("centers the note menu in its lower controls and opens it upward", {
     empty.getByRole("button", {
       name: "Collapse note items",
     }),
-  ).toHaveCount(0);
+  ).toBeVisible();
   const emptyBox = await empty.boundingBox();
   const emptyMenuBox = await emptyMenu.boundingBox();
   if (!(emptyBox && emptyMenuBox)) {
@@ -224,4 +224,24 @@ test("centers the note menu in its lower controls and opens it upward", {
     emptyBox.x + emptyBox.width / 2,
     0,
   );
+  const emptyCollapse = empty.getByRole("button", {
+    name: "Collapse note items",
+  });
+  const emptyAdd = empty.getByRole("button", {
+    name: "Add note item",
+    exact: true,
+  });
+  await page.mouse.move(0, 0);
+  await expect(emptyCollapse.locator("svg")).toHaveCSS(
+    "fill",
+    await emptyAdd
+      .locator("svg")
+      .evaluate((element) => getComputedStyle(element).fill),
+  );
+  await emptyCollapse.click();
+  await expect(
+    empty.getByRole("button", {
+      name: "Expand note items",
+    }),
+  ).toBeVisible();
 });

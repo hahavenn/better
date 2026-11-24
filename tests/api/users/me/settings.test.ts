@@ -41,89 +41,6 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
     });
   }
 
-  describe("animationsDisabled", () => {
-    it("creates and returns disabled animations by default", async () => {
-      const registered = await UsersHelper.register({
-        password: ApiHelper.generate(),
-        username: ApiHelper.generate(),
-      });
-
-      const response = await getSettings(registered.Cookie);
-
-      expect(response.status).toBe(200);
-      await expect(response.json()).resolves.toEqual({
-        acknowledgedSpaceTutorials: [],
-        animationsDisabled: false,
-        infoToastsEnabled: true,
-        successToastsEnabled: true,
-      });
-      await expect(
-        UserSettingsHelper.getByUserIdFromDb(registered.user.id),
-      ).resolves.toEqual({
-        acknowledgedSpaceTutorials: [],
-        animationsDisabled: false,
-        infoToastsEnabled: true,
-        successToastsEnabled: true,
-        userId: registered.user.id,
-      });
-    });
-
-    it("updates and persists the animation preference", async () => {
-      const registered = await UsersHelper.register({
-        password: ApiHelper.generate(),
-        username: ApiHelper.generate(),
-      });
-
-      const response = await updateSettings(
-        {
-          animationsDisabled: true,
-        },
-        registered.Cookie,
-      );
-
-      expect(response.status).toBe(200);
-      await expect(response.json()).resolves.toEqual({
-        acknowledgedSpaceTutorials: [],
-        animationsDisabled: true,
-        infoToastsEnabled: true,
-        successToastsEnabled: true,
-      });
-      const persistedResponse = await getSettings(registered.Cookie);
-      expect(persistedResponse.status).toBe(200);
-      await expect(persistedResponse.json()).resolves.toEqual({
-        acknowledgedSpaceTutorials: [],
-        animationsDisabled: true,
-        infoToastsEnabled: true,
-        successToastsEnabled: true,
-      });
-      await expect(
-        UserSettingsHelper.getByUserIdFromDb(registered.user.id),
-      ).resolves.toEqual({
-        acknowledgedSpaceTutorials: [],
-        animationsDisabled: true,
-        infoToastsEnabled: true,
-        successToastsEnabled: true,
-        userId: registered.user.id,
-      });
-    });
-
-    it("rejects a non-boolean value", async () => {
-      const registered = await UsersHelper.register({
-        password: ApiHelper.generate(),
-        username: ApiHelper.generate(),
-      });
-
-      const response = await updateSettings(
-        {
-          animationsDisabled: "true",
-        },
-        registered.Cookie,
-      );
-
-      expect(response.status).toBe(422);
-    });
-  });
-
   describe("acknowledgedSpaceTutorials", {
     tags: [
       "spaces",
@@ -203,6 +120,94 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
     });
   });
 
+  describe("animationsDisabled", () => {
+    it("creates and returns disabled animations by default", async () => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      const response = await getSettings(registered.Cookie);
+
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toEqual({
+        acknowledgedSpaceTutorials: [],
+        animationsDisabled: false,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
+        themePalette: "neutral",
+      });
+      await expect(
+        UserSettingsHelper.getByUserIdFromDb(registered.user.id),
+      ).resolves.toEqual({
+        acknowledgedSpaceTutorials: [],
+        animationsDisabled: false,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
+        themePalette: "neutral",
+        userId: registered.user.id,
+      });
+    });
+
+    it("updates and persists the animation preference", async () => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      const response = await updateSettings(
+        {
+          animationsDisabled: true,
+        },
+        registered.Cookie,
+      );
+
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toEqual({
+        acknowledgedSpaceTutorials: [],
+        animationsDisabled: true,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
+        themePalette: "neutral",
+      });
+      const persistedResponse = await getSettings(registered.Cookie);
+      expect(persistedResponse.status).toBe(200);
+      await expect(persistedResponse.json()).resolves.toEqual({
+        acknowledgedSpaceTutorials: [],
+        animationsDisabled: true,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
+        themePalette: "neutral",
+      });
+      await expect(
+        UserSettingsHelper.getByUserIdFromDb(registered.user.id),
+      ).resolves.toEqual({
+        acknowledgedSpaceTutorials: [],
+        animationsDisabled: true,
+        infoToastsEnabled: true,
+        successToastsEnabled: true,
+        themePalette: "neutral",
+        userId: registered.user.id,
+      });
+    });
+
+    it("rejects a non-boolean value", async () => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      const response = await updateSettings(
+        {
+          animationsDisabled: "true",
+        },
+        registered.Cookie,
+      );
+
+      expect(response.status).toBe(422);
+    });
+  });
+
   describe("infoToastsEnabled", () => {
     it("updates and persists the informational toast preference", async () => {
       const registered = await UsersHelper.register({
@@ -264,11 +269,13 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toMatchObject({
         successToastsEnabled: false,
+        themePalette: "neutral",
       });
       await expect(
         UserSettingsHelper.getByUserIdFromDb(registered.user.id),
       ).resolves.toMatchObject({
         successToastsEnabled: false,
+        themePalette: "neutral",
       });
     });
 
@@ -291,6 +298,78 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
     });
   });
 
+  describe("themePalette", () => {
+    it.each([
+      "forest",
+      "red",
+      "neutral",
+      "random",
+    ] as const)(
+      "persists %s without resolving the stored preference",
+      async (themePalette) => {
+        const registered = await UsersHelper.register({
+          password: ApiHelper.generate(),
+          username: ApiHelper.generate(),
+        });
+        const response = await updateSettings(
+          {
+            themePalette,
+          },
+          registered.Cookie,
+        );
+        expect(response.status).toBe(200);
+        await expect(response.json()).resolves.toEqual({
+          acknowledgedSpaceTutorials: [],
+          animationsDisabled: false,
+          infoToastsEnabled: true,
+          successToastsEnabled: true,
+          themePalette,
+        });
+        await expect(
+          (await getSettings(registered.Cookie)).json(),
+        ).resolves.toMatchObject({
+          themePalette,
+        });
+        await expect(
+          UserSettingsHelper.getByUserIdFromDb(registered.user.id),
+        ).resolves.toMatchObject({
+          themePalette,
+        });
+      },
+    );
+
+    it.each([
+      "unknown",
+      "Green",
+      "",
+      null,
+      42,
+      true,
+      [],
+      {},
+    ])("rejects %j without changing the preference", async (themePalette) => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+      expect(
+        (
+          await updateSettings(
+            {
+              themePalette,
+            },
+            registered.Cookie,
+          )
+        ).status,
+      ).toBe(422);
+      await expect(
+        UserSettingsHelper.getByUserIdFromDb(registered.user.id),
+      ).resolves.toMatchObject({
+        themePalette: "neutral",
+      });
+    });
+  });
+
   describe("auth", () => {
     it("requires authorization to get settings", async () => {
       expect((await getSettings()).status).toBe(401);
@@ -304,6 +383,59 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
           })
         ).status,
       ).toBe(401);
+    });
+  });
+
+  describe("combined", () => {
+    it("updates a palette with another setting and isolates accounts", async () => {
+      const first = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+      const second = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+      expect(
+        (
+          await updateSettings(
+            {
+              themePalette: "forest",
+              animationsDisabled: true,
+            },
+            first.Cookie,
+          )
+        ).status,
+      ).toBe(200);
+      await expect(
+        (await getSettings(first.Cookie)).json(),
+      ).resolves.toMatchObject({
+        themePalette: "forest",
+        animationsDisabled: true,
+        infoToastsEnabled: true,
+      });
+      await expect(
+        (await getSettings(second.Cookie)).json(),
+      ).resolves.toMatchObject({
+        themePalette: "neutral",
+        animationsDisabled: false,
+      });
+      expect(
+        (
+          await updateSettings(
+            {
+              themePalette: "red",
+              userId: second.user.id,
+            },
+            first.Cookie,
+          )
+        ).status,
+      ).toBe(422);
+      await expect(
+        (await getSettings(second.Cookie)).json(),
+      ).resolves.toMatchObject({
+        themePalette: "neutral",
+      });
     });
   });
 

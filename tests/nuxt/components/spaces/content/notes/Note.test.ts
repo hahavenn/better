@@ -3,11 +3,14 @@
  *
  * @module-tag space/notes
  */
+
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
+
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
 
 import useSelectionStore from "~/stores/selection/index.js";
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.js";
@@ -21,11 +24,13 @@ import { ActiveSpaceDeleteActionRegistrationKey } from "~/components/spaces/prov
 import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import Note from "~/components/spaces/content/notes/Note.vue";
 import NoteItem from "~/components/spaces/content/notes/NoteItem.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 
 const mocks = vi.hoisted(() => ({
@@ -254,10 +259,12 @@ describe("Note", () => {
       active?: boolean;
       ids?: string[];
     } = {},
+    provide: Record<symbol, unknown> = {},
   ) {
     const wrapper = await mountSuspended(Note, {
       global: {
         provide: {
+          ...provide,
           [ActiveSpaceDeleteActionRegistrationKey as symbol]: (
             deleteAction: () => boolean,
           ) => {
@@ -302,7 +309,7 @@ describe("Note", () => {
     expect(divider.attributes("aria-hidden")).toBe("true");
     expect(
       wrapper.find('[data-action-log="note.expand.toggle"]').exists(),
-    ).toBe(false);
+    ).toBe(true);
 
     await wrapper.setProps({
       note: {
@@ -313,15 +320,16 @@ describe("Note", () => {
       },
     });
     const expand = wrapper.get('[data-action-log="note.expand.toggle"]');
+    const expandedLabel = expand.attributes("aria-label");
 
-    expect(expand.attributes("aria-expanded")).toBe("true");
+    expect(expandedLabel).toBeTruthy();
     expect(wrapper.getComponent(UiDivider).attributes("aria-hidden")).toBe(
       "true",
     );
 
     await expand.trigger("click");
 
-    expect(expand.attributes("aria-expanded")).toBe("false");
+    expect(expand.attributes("aria-label")).not.toBe(expandedLabel);
     expect(wrapper.getComponent(UiDivider).attributes("aria-hidden")).toBe(
       "true",
     );
@@ -350,6 +358,7 @@ describe("Note", () => {
       .find((dropdown) => dropdown.props("side") === "top");
     expect(noteDropdown).toBeDefined();
     expect(noteDropdown?.props("align")).toBe("center");
+    expect(noteDropdown?.props("useThematicPalette")).toBe(true);
 
     await menu.trigger("click");
 
@@ -1400,6 +1409,90 @@ describe("Note", () => {
     });
     expect(card.find("mask").exists()).toBe(false);
     expect(mocks.enqueue).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+  it("themes the outlined drag handle icon and preserves the drag-mode toggle", async () => {
+    const theme = themePalette("blue");
+    const ui = useNotesUiStore();
+    ui.isNoteDragging = true;
+    const { wrapper } = await mountNote(undefined, NOTE, {}, theme.provide);
+    const handle = wrapper
+      .findAllComponents(UiButton)
+      .find(
+        (button) => button.attributes("data-action-log") === "note.reorder",
+      );
+    expect(handle?.props()).toMatchObject({
+      useThematicPalette: true,
+      noBackground: true,
+      noBorder: false,
+    });
+    expect(handle?.attributes("draggable")).toBe("true");
+    expect(handle?.attributes("aria-label")).toBeTruthy();
+    expect(handle?.attributes("aria-describedby")).toBeTruthy();
+    expect(handle?.getComponent(UiIcon).props()).toMatchObject({
+      icon: "drag_indicator",
+      palette: "blue",
+      rotateTurn: 0.25,
+    });
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    expect(handle?.getComponent(UiIcon).props("palette")).toBe("forest");
+    ui.isNoteDragging = false;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-action-log="note.reorder"]').exists()).toBe(
+      false,
+    );
+    wrapper.unmount();
+  });
+
+  it("themes note controls and menu settings while keeping deletion fixed red", async () => {
+    const theme = themePalette("blue");
+    const { wrapper } = await mountNote(undefined, NOTE, {}, theme.provide);
+    for (const action of [
+      "note.expand.toggle",
+      "note.menu.toggle",
+      "noteItem.create.open",
+    ]) {
+      const button = wrapper
+        .findAllComponents(UiButton)
+        .find(
+          (candidate) => candidate.attributes("data-action-log") === action,
+        );
+      expect(button?.props("useThematicPalette")).toBe(true);
+      expect(button?.getComponent(UiIcon).props("palette")).toBe("blue");
+    }
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
+    const remove = wrapper
+      .findAllComponents(UiButton)
+      .find(
+        (button) =>
+          button.attributes("data-action-log") === "note.delete.request",
+      );
+    expect(remove?.props()).toMatchObject({
+      palette: "red",
+      useThematicPalette: false,
+      noBackground: true,
+      icon: {
+        palette: "red",
+        state: "active",
+        fixedState: true,
+      },
+    });
+    const checkbox = wrapper
+      .findAllComponents(UiCheckbox)
+      .find((item) =>
+        item.find('[data-action-log="note.completable.toggle"]').exists(),
+      );
+    expect(checkbox?.props()).toMatchObject({
+      useThematicPalette: true,
+      noBackground: true,
+    });
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    expect(remove?.getComponent(UiIcon).props("palette")).toBe("red");
+    expect(wrapper.getComponent(UiDropdown).props("useThematicPalette")).toBe(
+      true,
+    );
     wrapper.unmount();
   });
 });

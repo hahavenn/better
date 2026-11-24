@@ -58,11 +58,9 @@
         :aria-label="t('actions.drag_note')"
         :icon="{
           icon: 'drag_indicator',
-          palette,
           rotateTurn: 0.25,
         }"
         :no-background="true"
-        :no-border="true"
         @dragend="notesDnd?.onDragend"
         @dragstart="notesDnd?.onDragstart(props.note.id, $event)"
         @keydown="onDragHandleKeydown"
@@ -193,11 +191,9 @@
             }"
             :icon="{
               icon: 'check',
-              palette,
             }"
             :is-loading="isAddingItem"
             :label="t('new_item_label')"
-            :palette="palette"
             @btnClick="addItemSubmitHandler"
             @cancel="cancelAddInputHandler"
             @emptyBackspace="cancelAddInputHandler"
@@ -236,17 +232,14 @@
       <UiButton
         class="collapse_control"
         data-action-log="note.expand.toggle"
-        v-if="isExpandable"
         ref="noteExpandBtnRef"
         :aria-label="
           isItemsExpanded ? t('actions.collapse') : t('actions.expand')
         "
         :icon="{
           icon: isItemsExpanded ? 'collapse' : 'expand',
-          palette,
           scale: 0.8,
         }"
-        :palette="palette"
         @click="expandBtnClickHandler"
       />
       <UiDropdown
@@ -269,10 +262,8 @@
             :data-tutorial-target="NOTES_TUTORIAL_TARGETS.NOTE_MENU"
             :icon="{
               icon: 'more',
-              palette,
             }"
             :is-active="open"
-            :palette="palette"
             @click="toggle"
           />
         </template>
@@ -401,14 +392,18 @@
 
           <UiButton
             data-action-log="note.delete.request"
+            palette="red"
             :content-align="'left'"
             :icon="{
               icon: 'delete',
+              fixedState: true,
               palette: 'red',
+              state: 'active',
             }"
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
+            :use-thematic-palette="false"
             @click="deleteNoteHandler"
           >
             <span>{{ t("actions.delete_note") }}</span>
@@ -419,6 +414,7 @@
           <UiCheckbox
             data-action-log="note.completable.toggle"
             full-hover
+            no-background
             v-model="noteCanBeComplete"
             :label="t('actions.can_be_complete')"
           />
@@ -487,10 +483,8 @@
         :disabled="props.itemSelectionActive"
         :icon="{
           icon: 'add',
-          palette,
           rotateTurn: isEnterNewItemVisible ? -0.125 : 0,
         }"
-        :palette="palette"
         @click="addBtnClickHandler"
       />
     </div>
@@ -550,15 +544,19 @@
         </UiButton>
         <UiButton
           data-action-log="noteItem.selection.delete.request"
+          palette="red"
           :content-align="'left'"
           :disabled="props.selectedItemIds.length === 0"
           :icon="{
             icon: 'delete',
+            fixedState: true,
             palette: 'red',
+            state: 'active',
           }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
+          :use-thematic-palette="false"
           @click="requestSelectedItemsDeletion"
         >
           {{ t("selection.delete") }}
@@ -920,10 +918,6 @@ const completedItemsCount = computed(() =>
 const noteExpandBtnRef = useTemplateRef<HTMLButtonElement>("noteExpandBtnRef");
 const addItemBtnRef =
   useTemplateRef<InstanceType<typeof UiButton>>("addItemBtnRef");
-
-const isExpandable = computed(
-  () => props.note.items.length > 0 || noteUploads.value.length > 0,
-);
 
 /**
  * Full active space (notes with their items and settings), `null`
@@ -1963,8 +1957,6 @@ watch(
   },
 );
 
-const bgColorDefault = computed(() => `var(--plt-${palette}-bg-default)`);
-
 const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
 </script>
 
@@ -1979,7 +1971,7 @@ const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
   padding: var(--s-6) 0;
 
   color: v-bind(textColorDefault);
-  background: v-bind(bgColorDefault);
+  background: var(--surface-default);
   border: var(--s-1) solid var(--plt-neutral-border-default);
 
   border-radius: var(--s-7);

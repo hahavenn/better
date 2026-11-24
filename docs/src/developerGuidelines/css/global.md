@@ -10,7 +10,7 @@ Links use the shared focus outline on `:focus-visible`. Smooth scrolling is enab
 
 ## Application root
 
-Nuxt renders the application into `#__better`, whose global layout establishes the page column, spacing, minimum viewport height and neutral background. The `fullscreen-mode` body class hides the application header and space-bound controls while preserving the space content.
+Nuxt renders the application into `#__better`, whose global layout establishes the page column, spacing, minimum viewport height and `--surface-page` background (`#f0f0f0` in light mode and `#121212` in dark mode), independently of the neutral control palette. The `fullscreen-mode` body class hides the application header and space-bound controls while preserving the space content.
 
 ## Accessibility utility
 
@@ -18,4 +18,4 @@ The `a11y_visible` class visually hides content while keeping it available to as
 
 ## Global tokens
 
-`main.css` owns the global stacking tokens `--z-header`, `--z-dialog` and `--z-toast`, plus `--header-size` and the light/dark `--ui-container-bg` surface shared by `UiContainer` and controls rendered over that surface. See the [z-index documentation](./zIndex.md) for the stacking order.
+`main.css` owns the global stacking tokens `--z-header`, `--z-dialog` and `--z-toast`, plus `--header-size` and the light/dark `--ui-container-bg` surface used by `UiContainer` and controls rendered over that surface. Containers and the application header are white in light mode and retain their `#272727` fill in dark mode. See the [z-index documentation](./zIndex.md) for the stacking order.

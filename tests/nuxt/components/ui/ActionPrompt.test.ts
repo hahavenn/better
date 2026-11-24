@@ -3,7 +3,10 @@ import { flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import UiActionPrompt from "~/components/ui/ActionPrompt/UiActionPrompt.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -33,7 +36,7 @@ describe("UiActionPrompt", () => {
     wrapper.unmount();
   });
 
-  it("emits the selected neutral action only once per render turn", async () => {
+  it("emits the selected prompt action only once per render turn", async () => {
     const wrapper = await mountSuspended(UiActionPrompt, {
       props: {
         label: "Action prompt",
@@ -78,6 +81,47 @@ describe("UiActionPrompt", () => {
     buttons[1]?.click();
     await nextTick();
     expect(wrapper.emitted("primary")).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it("keeps secondary neutral and primary green independently of the theme", async () => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(UiActionPrompt, {
+      global: {
+        provide: theme.provide,
+      },
+      props: {
+        label: "Tutorial offer",
+        modelValue: true,
+      },
+      slots: {
+        primary: "Start tutorial",
+        secondary: "Not now",
+      },
+    });
+    const [secondary, primary] = wrapper.findAllComponents(UiButton);
+    expect(secondary?.props()).toMatchObject({
+      palette: "neutral",
+      noBackground: true,
+      useThematicPalette: false,
+    });
+    expect(primary?.props()).toMatchObject({
+      palette: "green",
+      noBackground: false,
+      useThematicPalette: false,
+    });
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    expect(secondary?.props()).toMatchObject({
+      palette: "neutral",
+      useThematicPalette: false,
+    });
+    expect(primary?.props()).toMatchObject({
+      palette: "green",
+      useThematicPalette: false,
+    });
+    await primary?.trigger("click");
+    expect(wrapper.emitted("primary")).toHaveLength(1);
     wrapper.unmount();
   });
 });

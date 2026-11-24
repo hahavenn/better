@@ -41,6 +41,7 @@
         :is-loading="isSubmitting"
         :palette="'green'"
         :type="'submit'"
+        :use-thematic-palette="false"
       >
         {{ $t("action.save") }}
       </UiButton>

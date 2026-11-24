@@ -7,6 +7,8 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
 
+import type { ThemePalette } from "~~/shared/types/users.js";
+
 import useUserSettingsStore from "~~/app/stores/userSettings/index.js";
 
 const { requestMock } = vi.hoisted(() => ({
@@ -37,6 +39,7 @@ describe("userSettings store", () => {
         animationsDisabled: true,
         infoToastsEnabled: false,
         successToastsEnabled: false,
+        themePalette: "neutral",
       },
       ok: true,
     });
@@ -52,6 +55,7 @@ describe("userSettings store", () => {
       animationsDisabled: true,
       infoToastsEnabled: false,
       successToastsEnabled: false,
+      themePalette: "neutral",
     });
     expect(store.isLoaded).toBe(true);
     expect(requestMock).toHaveBeenCalledOnce();
@@ -65,6 +69,7 @@ describe("userSettings store", () => {
             animationsDisabled: boolean;
             infoToastsEnabled: boolean;
             successToastsEnabled: boolean;
+            themePalette: ThemePalette;
           };
           ok: true;
         }) => void)
@@ -86,6 +91,7 @@ describe("userSettings store", () => {
         animationsDisabled: true,
         infoToastsEnabled: true,
         successToastsEnabled: true,
+        themePalette: "neutral",
       },
       ok: true,
     });
@@ -129,6 +135,7 @@ describe("userSettings store", () => {
           animationsDisabled: false,
           infoToastsEnabled: false,
           successToastsEnabled: true,
+          themePalette: "neutral",
         },
         ok: true,
       })
@@ -138,6 +145,7 @@ describe("userSettings store", () => {
           animationsDisabled: false,
           infoToastsEnabled: false,
           successToastsEnabled: false,
+          themePalette: "neutral",
         },
         ok: true,
       });
@@ -153,6 +161,7 @@ describe("userSettings store", () => {
       animationsDisabled: false,
       infoToastsEnabled: false,
       successToastsEnabled: false,
+      themePalette: "neutral",
     });
     expect(requestMock).toHaveBeenNthCalledWith(1, "/api/users/me/settings", {
       body: {
@@ -181,6 +190,7 @@ describe("userSettings store", () => {
       animationsDisabled: true,
       infoToastsEnabled: false,
       successToastsEnabled: false,
+      themePalette: "forest",
     };
     store.isLoaded = true;
 
@@ -191,7 +201,208 @@ describe("userSettings store", () => {
       animationsDisabled: false,
       infoToastsEnabled: true,
       successToastsEnabled: true,
+      themePalette: "neutral",
     });
     expect(store.isLoaded).toBe(false);
+  });
+  it("blocks updates while the initial settings request is pending", async () => {
+    let finish: ((value: unknown) => void) | undefined;
+    requestMock.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const store = useUserSettingsStore();
+    const loading = store.fetchSettings();
+    await expect(store.update("themePalette", "forest")).resolves.toBe(false);
+    expect(store.settings.themePalette).toBe("neutral");
+    expect(requestMock).toHaveBeenCalledOnce();
+    finish?.({
+      ok: true,
+      data: {
+        ...store.settings,
+        themePalette: "red",
+      },
+    });
+    await loading;
+    expect(store.settings.themePalette).toBe("red");
+  });
+
+  it("accepts the complete authoritative response after a palette update", async () => {
+    const store = useUserSettingsStore();
+    requestMock.mockResolvedValue({
+      ok: true,
+      data: {
+        ...store.settings,
+        themePalette: "forest",
+        infoToastsEnabled: false,
+      },
+    });
+    await expect(store.update("themePalette", "forest")).resolves.toBe(true);
+    expect(store.settings.themePalette).toBe("forest");
+    expect(store.settings.infoToastsEnabled).toBe(false);
+    expect(requestMock).toHaveBeenCalledWith("/api/users/me/settings", {
+      method: "PATCH",
+      body: {
+        themePalette: "forest",
+      },
+    });
+    await expect(store.update("themePalette", "forest")).resolves.toBe(false);
+    expect(requestMock).toHaveBeenCalledOnce();
+  });
+
+  it("rolls random mode back to the previous fixed color on failure", async () => {
+    const store = useUserSettingsStore();
+    store.settings = {
+      ...store.settings,
+      themePalette: "red",
+    };
+    let finish: ((value: unknown) => void) | undefined;
+    requestMock.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const saving = store.update("themePalette", "random");
+    expect(store.settings.themePalette).toBe("random");
+    finish?.({
+      ok: false,
+      error: {
+        code: 500,
+        message: "Failed",
+      },
+    });
+    await expect(saving).resolves.toBe(false);
+    expect(store.settings.themePalette).toBe("red");
+    expect(store.isSaving).toBe(false);
+  });
+
+  it("can retry an initial settings load failure", async () => {
+    const store = useUserSettingsStore();
+    requestMock.mockResolvedValueOnce({
+      ok: false,
+      error: {
+        code: 500,
+        message: "Failed",
+      },
+    });
+    await expect(store.fetchSettings()).resolves.toBe(false);
+    expect(store.isLoading).toBe(false);
+    expect(store.isLoaded).toBe(false);
+    requestMock.mockResolvedValueOnce({
+      ok: true,
+      data: {
+        ...store.settings,
+        themePalette: "random",
+      },
+    });
+    await expect(store.fetchSettings()).resolves.toBe(true);
+    expect(store.settings.themePalette).toBe("random");
+    expect(store.isLoaded).toBe(true);
+  });
+
+  it("reloads cached settings only when explicitly forced", async () => {
+    const store = useUserSettingsStore();
+    store.isLoaded = true;
+    requestMock.mockResolvedValue({
+      ok: true,
+      data: {
+        ...store.settings,
+        themePalette: "forest",
+      },
+    });
+
+    await expect(store.fetchSettings()).resolves.toBe(true);
+    expect(requestMock).not.toHaveBeenCalled();
+    await expect(
+      store.fetchSettings({
+        force: true,
+      }),
+    ).resolves.toBe(true);
+
+    expect(store.settings.themePalette).toBe("forest");
+    expect(store.isLoaded).toBe(true);
+    expect(store.isLoading).toBe(false);
+    expect(requestMock).toHaveBeenCalledOnce();
+    expect(requestMock).toHaveBeenCalledWith("/api/users/me/settings", {});
+  });
+
+  it("preserves loaded settings after a failed refresh and allows retry", async () => {
+    const store = useUserSettingsStore();
+    store.isLoaded = true;
+    store.settings = {
+      ...store.settings,
+      themePalette: "blue",
+    };
+    requestMock.mockResolvedValueOnce({
+      ok: false,
+      error: {
+        code: 500,
+        message: "Failed",
+      },
+    });
+
+    await expect(
+      store.fetchSettings({
+        force: true,
+      }),
+    ).resolves.toBe(false);
+    expect(store.settings.themePalette).toBe("blue");
+    expect(store.isLoaded).toBe(true);
+    expect(store.isLoading).toBe(false);
+
+    requestMock.mockResolvedValueOnce({
+      ok: true,
+      data: {
+        ...store.settings,
+        themePalette: "forest",
+      },
+    });
+    await expect(
+      store.fetchSettings({
+        force: true,
+      }),
+    ).resolves.toBe(true);
+    expect(store.settings.themePalette).toBe("forest");
+  });
+
+  it("blocks forced refreshes during an existing load or optimistic save", async () => {
+    const store = useUserSettingsStore();
+    let finish: ((value: unknown) => void) | undefined;
+    requestMock.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const loading = store.fetchSettings();
+    await expect(
+      store.fetchSettings({
+        force: true,
+      }),
+    ).resolves.toBe(false);
+    finish?.({
+      ok: true,
+      data: {
+        ...store.settings,
+      },
+    });
+    await loading;
+
+    const saving = store.update("themePalette", "blue");
+    await expect(
+      store.fetchSettings({
+        force: true,
+      }),
+    ).resolves.toBe(false);
+    expect(store.settings.themePalette).toBe("blue");
+    expect(requestMock).toHaveBeenCalledTimes(2);
+    finish?.({
+      ok: true,
+      data: {
+        ...store.settings,
+      },
+    });
+    await saving;
   });
 });

@@ -120,18 +120,22 @@
     <UiButton
       class="delete_action"
       data-action-log="noteItem.delete.request"
+      palette="red"
       v-if="!props.selectionActive"
       :aria-label="t('actions.delete_item')"
       :icon="{
         icon: 'delete',
-        palette: 'neutral',
+        fixedState: true,
+        palette: 'red',
         scale: 0.8,
+        state: 'active',
       }"
       :is-loading="isDeleting"
       :no-background="true"
       :no-border="true"
       :size="'--s-10'"
       :square="true"
+      :use-thematic-palette="false"
       @click="requestDeleteNoteItem"
     />
 
@@ -155,12 +159,12 @@
           :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ITEM_MENU"
           :icon="{
             icon: 'more',
-            palette: props.palette,
             scale: 0.8,
           }"
           :is-active="open"
           :no-background="true"
           :no-border="true"
+          :palette="props.palette"
           :size="'--s-10'"
           :square="true"
           @click="toggle"
@@ -260,15 +264,19 @@
 
         <UiButton
           data-action-log="noteItem.delete.request"
+          palette="red"
           :content-align="'left'"
           :icon="{
             icon: 'delete',
+            fixedState: true,
             palette: 'red',
+            state: 'active',
           }"
           :is-loading="isDeleting"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
+          :use-thematic-palette="false"
           @click="requestDeleteNoteItem"
         >
           <span>{{ t("actions.delete_item") }}</span>
@@ -1224,13 +1232,6 @@ li {
 
   .delete_action {
     flex-shrink: 0;
-
-    &:not(:disabled):hover,
-    &:not(:disabled):focus-visible {
-      :deep(.ui_icon svg) {
-        fill: var(--plt-red-icon-default) !important;
-      }
-    }
   }
 
   .item_actions {

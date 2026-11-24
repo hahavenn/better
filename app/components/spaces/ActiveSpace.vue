@@ -163,6 +163,7 @@
           <UiCheckbox
             data-action-log="space.pin.toggle"
             full-hover
+            no-background
             v-model="isPinnedModel"
             :label="$t('spaces.pin_to_list')"
             @toggle="
@@ -173,6 +174,7 @@
 
           <UiCheckbox
             full-hover
+            no-background
             v-model="isDeletionProtectedModel"
             :disabled="isDeletionProtectionUpdating"
             :label="$t('spaces.delete_requires_password')"
@@ -186,6 +188,7 @@
             aria-keyshortcuts="f"
             data-action-log="space.fullscreen.toggle"
             full-hover
+            no-background
             v-model="isFullscreenModel"
             :label="t('fullscreen_mode')"
             @toggle="moreDropdownRef?.toggle()"
@@ -218,6 +221,7 @@
 
         <UiButton
           data-action-log="space.delete.request"
+          palette="red"
           square
           :aria-label="
             t('actions.delete', {
@@ -226,10 +230,13 @@
           "
           :icon="{
             icon: 'delete',
+            fixedState: true,
             palette: 'red',
+            state: 'active',
           }"
           :no-background="true"
           :no-border="isDesktop"
+          :use-thematic-palette="false"
           @click="isDeleteDialogOpen = true"
         />
       </div>

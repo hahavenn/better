@@ -15,6 +15,7 @@
       ref="textAreaRef"
       v-model="editedValue"
       :typography="capturedStyles"
+      :use-thematic-palette="props.useThematicPalette"
       @cancel="cancelEditing"
       @delete-request="onDeleteRequest"
       @save="saveEditing"
@@ -77,6 +78,15 @@ const { t } = useI18n({
 const props = withDefaults(
   defineProps<{
     /**
+     * Use the shared thematic palette for the editing textarea.
+     *
+     * @description
+     * Does not affect view-mode content or confirmation dialogs.
+     * @default true
+     */
+    useThematicPalette?: boolean;
+
+    /**
      * Current field value
      *
      * @description
@@ -135,6 +145,7 @@ const props = withDefaults(
     isLoading?: boolean | undefined;
   }>(),
   {
+    useThematicPalette: true,
     confirmDelete: true,
     confirmSave: true,
     offerDeleteOnEmpty: false,

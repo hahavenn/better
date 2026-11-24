@@ -2,6 +2,8 @@ import z from "zod";
 
 import { SPACE_TYPES_TUPLE } from "~~/shared/constants/spaces/types.js";
 
+import ThemePaletteSchema from "./themePalette.js";
+
 const UserSettingsSchema = z.strictObject({
   acknowledgedSpaceTutorials: z
     .array(z.enum(SPACE_TYPES_TUPLE))
@@ -13,5 +15,6 @@ const UserSettingsSchema = z.strictObject({
   animationsDisabled: z.boolean(),
   infoToastsEnabled: z.boolean(),
   successToastsEnabled: z.boolean(),
+  themePalette: ThemePaletteSchema,
 });
 export default UserSettingsSchema;

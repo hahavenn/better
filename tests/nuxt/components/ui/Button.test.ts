@@ -1,6 +1,8 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
@@ -66,6 +68,96 @@ describe("UiButton", () => {
     expect(wrapper.getComponent(UiIcon).props("palette")).toBe("red");
   });
 
+  it("updates a fixed icon independently of control colors and loading", async () => {
+    const wrapper = await mountSuspended(UiButton, {
+      props: {
+        palette: "blue",
+        icon: {
+          icon: "delete",
+          palette: "red",
+          state: "focus",
+          fixedState: true,
+        },
+      },
+    });
+
+    expect(wrapper.getComponent(UiIcon).props()).toMatchObject({
+      state: "focus",
+      fixedState: true,
+    });
+
+    await wrapper.setProps({
+      isLoading: true,
+    });
+    expect(wrapper.get("button").attributes()).toHaveProperty("disabled");
+    expect(wrapper.getComponent(UiIcon).props()).toMatchObject({
+      icon: "progress_activity",
+      state: "focus",
+      fixedState: true,
+    });
+
+    await wrapper.setProps({
+      isLoading: false,
+      icon: {
+        icon: "delete",
+        state: "active",
+      },
+    });
+    expect(wrapper.getComponent(UiIcon).props()).toMatchObject({
+      fixedState: false,
+      palette: "blue",
+      state: "active",
+    });
+  });
+
+  it("updates palette accents and stateful icons without losing nested slot content", async () => {
+    const wrapper = await mountSuspended(UiButton, {
+      props: {
+        icon: {
+          icon: "add",
+        },
+        palette: "green",
+      },
+      slots: {
+        default: "<span>Create <strong>item</strong></span>",
+      },
+    });
+    const button = wrapper.get("button");
+    expect(button.text()).toBe("Create item");
+
+    await wrapper.setProps({
+      palette: "blue",
+      icon: {
+        icon: "delete",
+        palette: "red",
+      },
+    });
+    expect(wrapper.getComponent(UiIcon).props("palette")).toBe("red");
+    expect(button.text()).toBe("Create item");
+
+    await wrapper.setProps({
+      isLoading: true,
+    });
+    expect(button.attributes()).toHaveProperty("disabled");
+    expect(button.attributes("aria-busy")).toBe("true");
+    expect(wrapper.getComponent(UiIcon).props("icon")).toBe(
+      "progress_activity",
+    );
+    expect(button.text()).toBe("Create item");
+
+    await wrapper.setProps({
+      isLoading: false,
+      disabled: true,
+    });
+    expect(button.attributes()).toHaveProperty("disabled");
+    expect(wrapper.getComponent(UiIcon).props("icon")).toBe("delete");
+    expect(button.text()).toBe("Create item");
+    await wrapper.setProps({
+      disabled: false,
+    });
+    expect(button.attributes("disabled")).toBeUndefined();
+  });
+
   it("disables the native button when disabled", async () => {
     const wrapper = await mountSuspended(UiButton, {
       props: {
@@ -123,10 +215,30 @@ describe("UiButton", () => {
 
     exposed.blur();
     expect(document.activeElement).not.toBe(button);
+    wrapper.unmount();
   });
 });
 
 describe("UiLinkButton", () => {
+  it("supports fixed icon state while retaining native navigation", async () => {
+    const wrapper = await mountSuspended(UiLinkButton, {
+      props: {
+        to: "/profile",
+        icon: {
+          icon: "account_circle",
+          state: "active",
+          fixedState: true,
+        },
+      },
+    });
+
+    expect(wrapper.getComponent(UiIcon).props()).toMatchObject({
+      state: "active",
+      fixedState: true,
+    });
+    expect(wrapper.get("a").attributes("href")).toContain("/profile");
+  });
+
   it("renders a native link with button visuals and a configured icon", async () => {
     const wrapper = await mountSuspended(UiLinkButton, {
       props: {
@@ -150,4 +262,68 @@ describe("UiLinkButton", () => {
     });
     expect(wrapper.find("button").exists()).toBe(false);
   });
+
+  it("keeps navigation and nested labels while updating its palette and icon override", async () => {
+    const wrapper = await mountSuspended(UiLinkButton, {
+      props: {
+        icon: {
+          icon: "add",
+        },
+        palette: "green",
+        to: "/profile",
+      },
+      slots: {
+        default: "<span>Open <strong>profile</strong></span>",
+      },
+    });
+    const link = wrapper.get("a");
+    expect(wrapper.getComponent(UiIcon).props("palette")).toBe("green");
+
+    await wrapper.setProps({
+      palette: "blue",
+      icon: {
+        icon: "account_circle",
+        palette: "red",
+      },
+    });
+    expect(wrapper.getComponent(UiIcon).props("palette")).toBe("red");
+    expect(link.attributes("href")).toContain("/profile");
+    expect(link.text()).toBe("Open profile");
+    expect(wrapper.find("button").exists()).toBe(false);
+  });
+  it.each([
+    UiButton,
+    UiLinkButton,
+  ])(
+    "uses the reactive theme and supports an explicit opt-out for %s",
+    async (component) => {
+      const theme = themePalette();
+      const wrapper = await mountSuspended(component, {
+        global: {
+          provide: theme.provide,
+        },
+        props: {
+          palette: "red",
+          icon: {
+            icon: "check",
+          },
+          to: "/en/create",
+        },
+        slots: {
+          default: "Continue",
+        },
+      });
+      expect(wrapper.props("useThematicPalette")).toBe(true);
+      expect(wrapper.getComponent(UiIcon).props("palette")).toBe("forest");
+      theme.palette.value = "blue";
+      await wrapper.vm.$nextTick();
+      expect(wrapper.getComponent(UiIcon).props("palette")).toBe("blue");
+      await wrapper.setProps({
+        useThematicPalette: false,
+      });
+      expect(wrapper.getComponent(UiIcon).props("palette")).toBe("red");
+      expect(wrapper.text()).toBe("Continue");
+      wrapper.unmount();
+    },
+  );
 });

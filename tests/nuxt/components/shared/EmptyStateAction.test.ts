@@ -2,6 +2,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 
 import EmptyStateAction from "~/components/shared/EmptyStateAction/EmptyStateAction.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 
 describe("EmptyStateAction", () => {
@@ -11,7 +12,7 @@ describe("EmptyStateAction", () => {
         "data-action-log": "entity.create.open",
       },
       props: {
-        action: "Create your first entity",
+        actionLabel: "Create your first entity",
         title: "Nothing here yet",
       },
     });
@@ -34,7 +35,7 @@ describe("EmptyStateAction", () => {
         "data-action-log": "entity.create.navigate",
       },
       props: {
-        action: "Create your first entity",
+        actionLabel: "Create your first entity",
         title: "Nothing here yet",
         to: "/en/create",
       },
@@ -49,4 +50,33 @@ describe("EmptyStateAction", () => {
     expect(wrapper.text()).toContain("Create your first entity");
     expect(wrapper.emitted("activate")).toBeUndefined();
   });
+  it.each([
+    false,
+    true,
+  ])(
+    "forwards thematic defaults and opt-out for link mode %s",
+    async (asLink) => {
+      const wrapper = await mountSuspended(EmptyStateAction, {
+        props: {
+          title: "Empty",
+          actionLabel: "Create",
+          ...(asLink
+            ? {
+                to: "/en/create",
+              }
+            : {}),
+        },
+      });
+      const button = asLink
+        ? wrapper.getComponent(UiLinkButton)
+        : wrapper.getComponent(UiButton);
+      expect(button.props().useThematicPalette).toBe(true);
+      await wrapper.setProps({
+        useThematicPalette: false,
+      });
+      expect(button.props().useThematicPalette).toBe(false);
+      expect(button.text()).toContain("Create");
+      wrapper.unmount();
+    },
+  );
 });

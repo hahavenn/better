@@ -25,6 +25,16 @@ export type UiSelectOption = {
 
 export type UiSelectProps = {
   /**
+   * Use the shared thematic palette instead of palette.
+   *
+   * @description
+   * Without a thematic-palette provider, the explicit/default palette applies.
+   *
+   * @default true
+   */
+  useThematicPalette?: boolean;
+
+  /**
    * Options to choose from
    */
   options: UiSelectOption[];
@@ -94,16 +104,29 @@ export type UiSelectProps = {
   noBorder?: boolean;
 
   /**
-   * If set, the trigger background is transparent
+   * If set, the resting trigger background is transparent
    */
   noBackground?: boolean;
+
+  /**
+   * Fill the trigger during enabled interactions.
+   *
+   * @description
+   * Uses the effective palette on hover, active and keyboard focus. Hover
+   * requires a hover-capable device. The resting background still follows
+   * noBackground; the listbox surface and disabled background stay unchanged.
+   *
+   * @default false
+   */
+  interactiveBackground?: boolean;
 
   /**
    * Fit content width
    *
    * @description
    * When `true`, the select shrinks to the width of its own content instead
-   * of stretching to the full width of its container
+   * of stretching to the full width of its container. The arrow stays close
+   * to the selected caption; listbox sizing is independent of this layout.
    */
   fitContent?: boolean;
 

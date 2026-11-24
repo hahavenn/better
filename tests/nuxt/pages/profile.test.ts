@@ -8,6 +8,8 @@ import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, shallowRef } from "vue";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import useProfileDraftStore from "~/stores/profile/draft.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
@@ -32,18 +34,19 @@ enableAutoUnmount(afterEach);
 const layout = defineComponent(
   (_, context) => () =>
     h("main", {}, [
-      context.slots.title?.(),
-      context.slots.navigation?.({
+      context.slots["title"]?.(),
+      context.slots["navigation"]?.({
         close: () => undefined,
         placement: placement.value,
       }),
-      context.slots.default?.(),
+      context.slots["default"]?.(),
     ]),
 );
 
-function mountPage() {
+function mountPage(provide: Record<symbol, unknown> = {}) {
   return mountSuspended(ProfilePage, {
     global: {
+      provide,
       stubs: {
         UiSidebarLayout: layout,
         NuxtPage: true,
@@ -74,8 +77,12 @@ describe("profile page", () => {
     expect(wrapper.html()).toBe("<article>Profile feature</article>");
   });
 
-  it("renders dropdown-only sign-out only in the dropdown navigation placement", async () => {
-    const wrapper = await mountPage();
+  it("renders fixed red sign-out in each navigation placement", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
+    const wrapper = await mountPage(themePalette("blue").provide);
     expect(wrapper.findAll('[data-action-log="auth.logout"]')).toHaveLength(1);
     placement.value = "dropdown";
     await flushPromises();
@@ -85,6 +92,21 @@ describe("profile page", () => {
         .findAllComponents(UiButton)
         .every((button) => button.props("palette") === "red"),
     ).toBe(true);
+    const buttons = wrapper.findAllComponents(UiButton);
+    expect(buttons.map((button) => button.props("useThematicPalette"))).toEqual(
+      [
+        false,
+        false,
+      ],
+    );
+    expect(buttons[0]?.props()).toMatchObject({
+      noBackground: false,
+      noBorder: false,
+    });
+    expect(buttons[1]?.props()).toMatchObject({
+      noBackground: true,
+      noBorder: true,
+    });
   });
 
   it("deduplicates logout and exposes progress", {

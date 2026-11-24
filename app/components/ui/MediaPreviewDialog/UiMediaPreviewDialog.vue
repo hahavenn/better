@@ -481,7 +481,7 @@ watch(
     max-height: 100dvh;
     overflow-y: auto;
     padding: var(--s-8);
-    background-color: var(--plt-neutral-bg-default);
+    background-color: var(--surface-default);
     border: var(--s-1) solid var(--plt-neutral-border-default);
     border-radius: var(--br-3);
     outline: none;

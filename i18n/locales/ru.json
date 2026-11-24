@@ -78,7 +78,8 @@
         "username": "Смена имени пользователя"
       },
       "application": {
-        "animations": "Анимации"
+        "animations": "Анимации",
+        "themePalette": "Тематический цвет"
       },
       "notifications": {
         "toasts": "Всплывающие уведомления"

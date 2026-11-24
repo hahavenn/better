@@ -1,6 +1,6 @@
 # Container
 
-This component is used for wrap content inside with styled background-color, border, padding and etc.
+A content wrapper with padding, rounded corners, a shared background, optional border and region loading feedback.
 
 - [Usage](#usage)
 - [Loading state](#loading-state)
@@ -16,7 +16,9 @@ This component is used for wrap content inside with styled background-color, bor
 </UiContainer>
 ```
 
-The container background uses the shared `--ui-container-bg` token (`#f0f0f0` in light mode and `#272727` in dark mode). The container always reserves space for its border, using the background color when `with-border` is not set so toggling the prop does not shift the layout. Pass `with-border` to make the border visible. When `attached-to` is also set, the border on the attached side stays background-colored:
+The container always uses the shared `--ui-container-bg` token: white (`#ffffff`) in light mode and `#272727` in dark mode. The application header uses the same background. The outer page uses `--surface-page`: `#f0f0f0` in light mode and `#121212` in dark mode.
+
+The container always reserves space for its border, using its background color when `with-border` is not set so toggling the prop does not shift the layout. Pass `with-border` to make the border visible. When `attached-to` is also set, the border on the attached side stays background-colored:
 
 ```html
 <UiContainer
@@ -140,4 +142,6 @@ async function duplicate() {
 
 ## Props
 
-For prop types and descriptions see [types.ts](./types.ts).
+- `with-border?: boolean` — show the neutral border while keeping its attached side matched to the container background (default `false`).
+
+For all prop types and descriptions see [types.ts](./types.ts).

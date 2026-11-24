@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import type { UiSelectOption } from "~/components/ui/Select/types";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
+import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 
@@ -38,6 +41,7 @@ describe("UiSelect", () => {
     });
     const combobox = wrapper.get('[role="combobox"]');
 
+    expect(wrapper.props("interactiveBackground")).toBe(false);
     expect(wrapper.get(".value").text()).toBe("Second");
     expect(combobox.attributes("aria-expanded")).toBe("false");
     expect(combobox.attributes("aria-required")).toBe("true");
@@ -91,6 +95,8 @@ describe("UiSelect", () => {
         icon: {
           icon: "language",
           scale: 0.75,
+          state: "focus",
+          fixedState: true,
         },
         modelValue: OPTIONS[0],
         options: OPTIONS,
@@ -98,23 +104,33 @@ describe("UiSelect", () => {
       },
     });
     const trigger = wrapper.get('[role="combobox"]');
-    const triggerIcon = trigger
+    const triggerIcon = wrapper
       .findAllComponents(UiIcon)
-      .find((icon) => icon.props("icon") === "language");
+      .find(
+        (icon) =>
+          trigger.element.contains(icon.element) &&
+          icon.props("icon") === "language",
+      );
 
     expect(triggerIcon?.props()).toMatchObject({
       icon: "language",
       palette: "blue",
       scale: 0.75,
+      state: "focus",
+      fixedState: true,
     });
 
     await trigger.trigger("click");
 
+    const listbox = wrapper.get('[role="listbox"]');
     expect(
       wrapper
-        .get('[role="listbox"]')
         .findAllComponents(UiIcon)
-        .some((icon) => icon.props("icon") === "language"),
+        .some(
+          (icon) =>
+            listbox.element.contains(icon.element) &&
+            icon.props("icon") === "language",
+        ),
     ).toBe(false);
   });
 
@@ -147,9 +163,131 @@ describe("UiSelect", () => {
     wrapper.unmount();
   });
 
-  it("supports keyboard navigation and selection", async () => {
+  it("updates inherited icons when the selected option and palette change", async () => {
+    const first = {
+      ...OPTIONS[0],
+      icon: "language",
+    } satisfies UiSelectOption;
+    const second = {
+      ...OPTIONS[1],
+      icon: "settings",
+    } satisfies UiSelectOption;
     const wrapper = await mountSuspended(UiSelect, {
       props: {
+        label: "Priority",
+        modelValue: first,
+        options: [
+          first,
+          second,
+        ],
+        palette: "green",
+      },
+    });
+    const selectedIcon = () => wrapper.get(".selected").getComponent(UiIcon);
+
+    expect(selectedIcon().props()).toMatchObject({
+      icon: "language",
+      palette: "green",
+    });
+
+    await wrapper.setProps({
+      modelValue: second,
+      palette: "red",
+    });
+
+    expect(wrapper.get(".value").text()).toBe("Second");
+    expect(selectedIcon().props()).toMatchObject({
+      icon: "settings",
+      palette: "red",
+    });
+    await wrapper.get('[role="combobox"]').trigger("click");
+    expect(
+      wrapper
+        .findAll('[role="option"]')
+        .map((option) => option.attributes("aria-selected")),
+    ).toEqual([
+      "false",
+      "true",
+    ]);
+    expect(
+      wrapper
+        .findAllComponents(UiIcon)
+        .every((icon) => icon.props("palette") === "red"),
+    ).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("preserves an explicit icon palette and selection across disabled transitions", async () => {
+    const wrapper = await mountSuspended(UiSelect, {
+      props: {
+        icon: {
+          icon: "language",
+          palette: "blue",
+          rotateTurn: 0.25,
+          scale: 0.75,
+        },
+        label: "Priority",
+        modelValue: OPTIONS[1],
+        options: OPTIONS,
+        palette: "green",
+      },
+    });
+    const trigger = wrapper.get('[role="combobox"]');
+    const selectedIcon = () => wrapper.get(".selected").getComponent(UiIcon);
+
+    await wrapper.setProps({
+      disabled: true,
+      palette: "red",
+    });
+    await trigger.trigger("click");
+    await trigger.trigger("keydown", {
+      key: "Enter",
+    });
+
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(trigger.attributes("aria-disabled")).toBe("true");
+    expect(wrapper.get(".value").text()).toBe("Second");
+    expect(wrapper.emitted("selected")).toBeUndefined();
+    expect(selectedIcon().props()).toMatchObject({
+      icon: "language",
+      palette: "blue",
+      rotateTurn: 0.25,
+      scale: 0.75,
+    });
+
+    await wrapper.setProps({
+      disabled: false,
+    });
+    await trigger.trigger("keydown", {
+      key: "ArrowDown",
+    });
+
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    expect(trigger.attributes("aria-activedescendant")).toContain("option-1");
+    expect(
+      wrapper
+        .findAllComponents(UiIcon)
+        .find((icon) => icon.props("icon") === "collapse")
+        ?.props("palette"),
+    ).toBe("red");
+    expect(selectedIcon().props("palette")).toBe("blue");
+
+    await trigger.trigger("keydown", {
+      key: "Escape",
+    });
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(
+      wrapper
+        .findAllComponents(UiIcon)
+        .some((icon) => icon.props("icon") === "expand"),
+    ).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("supports keyboard navigation and selection with interactive background", async () => {
+    const wrapper = await mountSuspended(UiSelect, {
+      props: {
+        interactiveBackground: true,
         modelValue: OPTIONS[0],
         options: OPTIONS,
       },
@@ -217,10 +355,11 @@ describe("UiSelect", () => {
     expect(wrapper.emitted("update:modelValue")).toBeUndefined();
   });
 
-  it("blocks interaction while disabled", async () => {
+  it("blocks interaction while disabled with interactive background", async () => {
     const wrapper = await mountSuspended(UiSelect, {
       props: {
         disabled: true,
+        interactiveBackground: true,
         modelValue: OPTIONS[0],
         options: OPTIONS,
       },
@@ -233,6 +372,8 @@ describe("UiSelect", () => {
       key: "ArrowDown",
     });
     expect(combobox.attributes("aria-expanded")).toBe("false");
+    expect(wrapper.emitted("selected")).toBeUndefined();
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
   });
 
   it("shrinks to its content only when requested", async () => {
@@ -256,6 +397,23 @@ describe("UiSelect", () => {
     expect(fitContentWrapper.get(".ui_select").classes()).toContain(
       "fitContent",
     );
+
+    await fitContentWrapper.setProps({
+      modelValue: OPTIONS[1],
+    });
+    expect(fitContentWrapper.get(".value").text()).toBe("Second");
+    await fitContentWrapper.get('[role="combobox"]').trigger("click");
+    expect(
+      fitContentWrapper
+        .findAll('[role="option"]')
+        .map((option) => option.text()),
+    ).toEqual(OPTIONS.map((option) => option.name));
+    await fitContentWrapper.findAll('[role="option"]')[2]?.trigger("click");
+    expect(fitContentWrapper.emitted("selected")).toEqual([
+      [
+        OPTIONS[2],
+      ],
+    ]);
   });
 
   it("removes background and border only from the trigger", async () => {
@@ -301,6 +459,56 @@ describe("UiSelect", () => {
     expect(document.activeElement).toBe(combobox);
     wrapper.vm.blur();
     expect(document.activeElement).not.toBe(combobox);
+    wrapper.unmount();
+  });
+  it("forwards its resolved theme and opt-out to icons and the native scroll wrapper", async () => {
+    const theme = themePalette();
+    const wrapper = await mountSuspended(UiSelect, {
+      global: {
+        provide: theme.provide,
+      },
+      props: {
+        options: OPTIONS,
+        modelValue: OPTIONS[0],
+        label: "Choose",
+        palette: "red",
+        icon: {
+          icon: "check",
+          state: "active",
+          fixedState: true,
+        },
+      },
+    });
+    const scroll = wrapper.getComponent(UiCustomScroll);
+    expect(scroll.props()).toMatchObject({
+      palette: "forest",
+      useThematicPalette: true,
+    });
+    theme.palette.value = "blue";
+    await wrapper.vm.$nextTick();
+    expect(scroll.props("palette")).toBe("blue");
+    await wrapper.setProps({
+      useThematicPalette: false,
+    });
+    expect(scroll.props()).toMatchObject({
+      palette: "red",
+      useThematicPalette: false,
+    });
+    expect(
+      wrapper
+        .findAllComponents(UiIcon)
+        .every((icon) => icon.props("palette") === "red"),
+    ).toBe(true);
+    expect(
+      wrapper
+        .findAllComponents(UiIcon)
+        .some(
+          (icon) =>
+            icon.props("fixedState") && icon.props("state") === "active",
+        ),
+    ).toBe(true);
+    expect(wrapper.get('[role="combobox"]').text()).toContain("First");
+    expect(wrapper.emitted("selected")).toBeUndefined();
     wrapper.unmount();
   });
 });

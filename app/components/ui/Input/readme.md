@@ -3,6 +3,7 @@
 Input component for ui
 
 - [Usage](#usage)
+- [Palette states](#palette-states)
 - [Icon](#icon)
 - [Props](#props)
 - [Validation](#validation)
@@ -34,6 +35,16 @@ Or you can use custom input:
 />
 ```
 
+## Palette states
+
+`useThematicPalette?: boolean` defaults to `true`. With `useThematicPalette` enabled, the shared thematic palette takes precedence over `palette`; without a provider, the explicit/default palette still applies. Set `:use-thematic-palette="false"` to use a fixed explicit/default palette even when a thematic provider exists. The resolved palette follows changes to the thematic color reactively. Validation, disabled states and existing surface/text rules keep their normal precedence.
+
+The field background is always `--surface-default`, independently of the neutral control palette, including hover, active, focus, disabled and loading. Field text stays neutral and becomes `--plt-neutral-text-disabled` while disabled or loading. The selected `palette` supplies the outline and embedded button fill through its matching `bg-default`, `bg-hover`, `bg-active`, `bg-focus` and `bg-disabled` tokens. Loading shares the disabled colors.
+
+Hovering either the field or its button updates the shared accent. Focus within the control has a visible inset outline; pressing the control applies the active accent. State changes keep the field dimensions stable. The button is square at the effective input size, and text reserves room for it.
+
+Button icons follow the palette's `text` token for the current state. An explicit `icon.palette` supplies the enabled icon states; disabled and loading use the input palette's disabled text. Validation keeps a semantic error outline while editing, including focus. The disabled/loading accent takes precedence while the control is blocked.
+
 ## Icon
 
 The input button is configured with the `icon` prop — an object of
@@ -57,6 +68,7 @@ The input button is configured with the `icon` prop — an object of
 
 - the button is rendered only when `icon` is set — without it the input has no button
 - `icon.palette` defaults to the input palette, so a single palette is enough for the whole input — override it only when the icon has to differ
+- `icon.state` selects the resting foreground; `icon.fixedState` preserves it during enabled hover/active/focus. Both follow the [UiIcon state contract](../Icon/readme.md). Disabled/loading uses the control palette's disabled foreground even for a fixed icon with its own palette
 - `icon.rotateTurn` is passed to `UiIcon` as is
 - `icon.scale` defaults to `0.8` and can be overridden explicitly; the loading icon uses the same effective scale
 - the button label and type are set through `button` (`ariaLabel`, `type`) — an icon-only control always needs an accessible name
@@ -96,7 +108,7 @@ emits the custom `enter` event.
 
 Set `readonly` when a value must remain part of the form and available to browser autofill or password managers but must not be editable. Unlike `disabled`, a readonly input remains focusable and participates in form semantics.
 
-Set `disabled` to block editing and the optional icon button. The disabled palette and `not-allowed` cursor cover the whole control, including the native input area, wrapper and icon button.
+Set `disabled` to block editing and the optional icon button. The muted palette accent and `not-allowed` cursor cover the whole control, including the native input area, wrapper and icon button; the field background stays neutral.
 
 ## Loading state
 

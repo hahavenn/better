@@ -3,6 +3,7 @@
  *
  * @module-tag files
  */
+
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,10 +12,13 @@ import { reactive } from "vue";
 import type { UploadTask } from "~/types/uploads.js";
 
 import createTask from "~~/tests/helpers/uploads/__createTask.js";
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
 
 import UploadsPanel from "~/components/shared/uploads/UploadsPanel.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
 const mocks = vi.hoisted(() => ({
   measure: vi.fn(),
@@ -281,6 +285,69 @@ describe("UploadsPanel", () => {
     expect(
       document.body.querySelector('[data-action-log="uploads.panel.open"]'),
     ).not.toBeNull();
+    expect(mocks.store.cancel).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+  it("themes upload actions while keeping cancellation and hiding completed uploads fixed red", async () => {
+    const activeTask = createTask({
+      status: "uploading",
+    });
+    mocks.store.tasks = [
+      activeTask,
+      createTask({
+        status: "complete",
+      }),
+    ];
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(UploadsPanel, {
+      global: {
+        provide: theme.provide,
+      },
+    });
+    const cancel = wrapper
+      .findAllComponents(UiButton)
+      .find((button) => button.attributes("aria-label") === "Cancel upload");
+    const clear = wrapper
+      .findAllComponents(UiButton)
+      .find(
+        (button) =>
+          button.attributes("data-action-log") === "uploads.completed.clear",
+      );
+    for (const button of [
+      cancel,
+      clear,
+    ]) {
+      expect(button?.props()).toMatchObject({
+        palette: "red",
+        useThematicPalette: false,
+        noBackground: true,
+        noBorder: true,
+        disabled: false,
+      });
+      expect(button?.getComponent(UiIcon).props("palette")).toBe("red");
+    }
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    for (const button of [
+      cancel,
+      clear,
+    ]) {
+      expect(button?.getComponent(UiIcon).props("palette")).toBe("red");
+    }
+    mocks.store.tasks = [
+      activeTask,
+    ];
+    await wrapper.vm.$nextTick();
+    expect(clear?.attributes()).toHaveProperty("disabled");
+    await clear?.trigger("click");
+    expect(mocks.store.clearCompleted).not.toHaveBeenCalled();
+    expect(wrapper.getComponent(UiDivider).props("useThematicPalette")).toBe(
+      true,
+    );
+    await cancel?.trigger("click");
+    expect(wrapper.getComponent(UiConfirmDialog).props("modelValue")).toBe(
+      true,
+    );
     expect(mocks.store.cancel).not.toHaveBeenCalled();
     wrapper.unmount();
   });

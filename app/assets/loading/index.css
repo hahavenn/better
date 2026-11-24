@@ -151,7 +151,7 @@
   --loader-color-1: color-mix(
     in srgb,
     var(--plt-neutral-border-default) 45%,
-    var(--plt-neutral-bg-default)
+    var(--surface-default)
   );
   --loader-color-2: var(--plt-neutral-border-focus);
 }

@@ -1,5 +1,5 @@
 {
-  "id": "78c43802-ffc4-4b0f-83de-6cf1c55ce967",
+  "id": "4c5d3bac-8ae2-4f38-acac-1a9798ca2dea",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1103,6 +1103,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": true
+        },
+        "themePalette": {
+          "name": "themePalette",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'neutral'"
         }
       },
       "indexes": {},

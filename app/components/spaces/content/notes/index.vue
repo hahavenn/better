@@ -38,7 +38,7 @@
       >
         <EmptyStateAction
           data-action-log="note.create.open"
-          :action="t('empty.action')"
+          :action-label="t('empty.action')"
           :title="t('empty.title')"
           @activate="openAddNote"
         />
@@ -156,15 +156,19 @@
 
         <UiButton
           data-action-log="note.selection.delete.request"
+          palette="red"
           :content-align="'left'"
           :disabled="selectedIds.length === 0"
           :icon="{
             icon: 'delete',
+            fixedState: true,
             palette: 'red',
+            state: 'active',
           }"
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
+          :use-thematic-palette="false"
           @click="requestSelectedDeletion"
         >
           {{ t("selection.delete") }}

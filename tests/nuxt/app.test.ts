@@ -1,9 +1,18 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { defineComponent, effectScope, h, inject } from "vue";
+import { useNuxtApp } from "#imports";
 
 import PATHS from "~/constants/app/paths";
+import THEME_PALETTE_KEY from "~/constants/color/themePaletteKey.js";
+import { DEFAULT_USER_SETTINGS } from "~~/shared/constants/users.js";
 
 import useActionLoggerStore from "~/stores/actionLogger/index.js";
+import useThemePaletteStore from "~/stores/themePalette.js";
+import useUserSettingsStore from "~/stores/userSettings/index.js";
+
+import paletteSyncPlugin from "~/plugins/themePaletteSync.client.js";
 
 import App from "~/app.vue";
 import AppHeader from "~/components/AppHeader.vue";
@@ -11,6 +20,7 @@ import AppHeaderControls from "~/components/AppHeaderControls.vue";
 import AppShell from "~/components/AppShell.vue";
 import ErrorReportForm from "~/components/errorReports/ErrorReportForm.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
@@ -23,6 +33,7 @@ import AppHeaderControlsMessages from "~/components/AppHeaderControls.locales.js
 };
 
 const {
+  broadcastData,
   isDesktop,
   isMobile,
   isPageLoading,
@@ -32,70 +43,70 @@ const {
   locales,
   loggedIn,
   logoutMock,
+  settingsRequestMock,
   ready,
   session,
   setLocaleMock,
   user,
-} = vi.hoisted(() => ({
-  isDesktop: {
-    __v_isRef: true,
-    value: false,
-  },
-  isMobile: {
-    __v_isRef: true,
-    value: true,
-  },
-  isPageLoading: {
-    __v_isRef: true,
-    value: false,
-  },
-  pageScrollY: {
-    __v_isRef: true,
-    value: 0,
-  },
-  isTablet: {
-    __v_isRef: true,
-    value: false,
-  },
-  locale: {
-    __v_isRef: true,
-    value: "en",
-  },
-  locales: {
-    __v_isRef: true,
-    value: [
-      {
-        code: "en",
-        name: "English",
-      },
-      {
-        code: "ru",
-        name: "Русский",
-      },
-    ],
-  },
-  loggedIn: {
-    __v_isRef: true,
-    value: false,
-  },
-  logoutMock: vi.fn(),
-  ready: {
-    __v_isRef: true,
-    value: true,
-  },
-  session: {
-    __v_isRef: true,
-    value: {},
-  },
-  setLocaleMock: vi.fn(),
-  user: {
-    __v_isRef: true,
-    value: null as {
+} = await vi.hoisted(async () => {
+  const { shallowRef } = await import("vue");
+  return {
+    broadcastData: shallowRef<unknown>(),
+    isDesktop: {
+      __v_isRef: true,
+      value: false,
+    },
+    isMobile: {
+      __v_isRef: true,
+      value: true,
+    },
+    isPageLoading: {
+      __v_isRef: true,
+      value: false,
+    },
+    pageScrollY: {
+      __v_isRef: true,
+      value: 0,
+    },
+    isTablet: {
+      __v_isRef: true,
+      value: false,
+    },
+    locale: {
+      __v_isRef: true,
+      value: "en",
+    },
+    locales: {
+      __v_isRef: true,
+      value: [
+        {
+          code: "en",
+          name: "English",
+        },
+        {
+          code: "ru",
+          name: "Русский",
+        },
+      ],
+    },
+    loggedIn: shallowRef(false),
+    logoutMock: vi.fn(),
+    settingsRequestMock: vi.fn(),
+    ready: {
+      __v_isRef: true,
+      value: true,
+    },
+    session: {
+      __v_isRef: true,
+      value: {},
+    },
+    setLocaleMock: vi.fn(),
+    user: shallowRef<{
       id: string;
       username: string;
-    } | null,
-  },
-}));
+    } | null>(null),
+  };
+});
 
 mockNuxtImport("useI18n", () => () => ({
   finalizePendingLocaleChange: vi.fn(),
@@ -116,6 +127,10 @@ mockNuxtImport("useUserSession", () => () => ({
   session,
   user,
 }));
+mockNuxtImport("useBroadcastChannel", () => () => ({
+  data: broadcastData,
+  post: vi.fn(),
+}));
 mockNuxtImport("useWindowScroll", () => () => ({
   y: pageScrollY,
 }));
@@ -132,6 +147,52 @@ vi.mock("~/composables/useBreakpoints.ts", () => ({
 vi.mock("~/utils/user/logout.js", () => ({
   default: logoutMock,
 }));
+
+enableAutoUnmount(afterEach);
+vi.mock("~/composables/useSafeFetch.ts", () => ({
+  default:
+    () =>
+    (url: string, ...args: unknown[]) =>
+      url === "/api/users/me/settings"
+        ? settingsRequestMock(url, ...args)
+        : Promise.resolve({
+            ok: true,
+            data: [],
+          }),
+}));
+const PaletteConsumer = defineComponent(() => {
+  const palette = inject(THEME_PALETTE_KEY);
+  return () =>
+    h(
+      "output",
+      {
+        "aria-label": "Resolved theme",
+      },
+      palette?.value,
+    );
+});
+function mountApp() {
+  return mountSuspended(App, {
+    global: {
+      stubs: {
+        NuxtPage: true,
+      },
+    },
+  });
+}
+
+function mountThemeApp() {
+  return mountSuspended(App, {
+    global: {
+      stubs: {
+        AppShell: {
+          template: "<slot />",
+        },
+        NuxtPage: PaletteConsumer,
+      },
+    },
+  });
+}
 
 describe("app", () => {
   beforeEach(() => {
@@ -150,11 +211,20 @@ describe("app", () => {
     });
     loggedIn.value = false;
     user.value = null;
+    broadcastData.value = undefined;
+    useUserSettingsStore(useNuxtApp().$pinia).reset();
+    settingsRequestMock.mockReset();
+    settingsRequestMock.mockResolvedValue({
+      ok: true,
+      data: {
+        ...DEFAULT_USER_SETTINGS,
+      },
+    });
   });
 
   it("outlines the header while the page is loading", async () => {
     isPageLoading.value = true;
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
 
     expect(wrapper.findComponent(AppShell).exists()).toBe(true);
     expect(wrapper.findComponent(AppHeader).exists()).toBe(true);
@@ -168,7 +238,7 @@ describe("app", () => {
   });
 
   it("adds a header border after the page is scrolled", async () => {
-    const initialWrapper = await mountSuspended(App);
+    const initialWrapper = await mountApp();
 
     expect(
       initialWrapper
@@ -180,7 +250,7 @@ describe("app", () => {
 
     initialWrapper.unmount();
     pageScrollY.value = 1;
-    const scrolledWrapper = await mountSuspended(App);
+    const scrolledWrapper = await mountApp();
 
     expect(
       scrolledWrapper
@@ -197,9 +267,9 @@ describe("app", () => {
     ],
   }, async () => {
     user.value = null;
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
-    const userLink = wrapper.get(".user_link");
+    const userLink = wrapper.get(".dropdown_panel a:has(.user_name)");
     const userHref = userLink.attributes("href");
 
     if (!userHref) {
@@ -218,7 +288,7 @@ describe("app", () => {
   });
 
   it("links to documentation from mobile and desktop header controls", async () => {
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
     const mobileDocumentationLink = wrapper.get(
       '.dropdown_panel [data-action-log="documentation.open"]',
@@ -257,7 +327,7 @@ describe("app", () => {
       "settings",
     ],
   }, async () => {
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
     const mobileSettingsLink = wrapper.get(
       '.dropdown_panel [data-action-log="settings.open"]',
@@ -294,7 +364,7 @@ describe("app", () => {
   }, async () => {
     isDesktop.value = true;
     isMobile.value = false;
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
     const select = wrapper.getComponent(UiSelect);
     const settingsLink = wrapper.get(
       '.desktop_controls [data-action-log="settings.open"]',
@@ -302,6 +372,9 @@ describe("app", () => {
 
     expect(select.props()).toMatchObject({
       fitContent: true,
+      interactiveBackground: true,
+      noBackground: true,
+      noBorder: true,
       icon: {
         icon: "language",
       },
@@ -341,7 +414,7 @@ describe("app", () => {
       getActions: () => [],
       isEnabled: () => false,
     };
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
 
     wrapper.getComponent(UiSelect).vm.$emit("selected", {
       id: "ru",
@@ -366,7 +439,7 @@ describe("app", () => {
       "settings",
     ],
   }, async () => {
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
     const menuTrigger = wrapper.get('[data-action-log="app.menu.toggle"]');
     await menuTrigger.trigger("click");
     const languageTrigger = wrapper.get('[data-action-log="language.open"]');
@@ -434,7 +507,7 @@ describe("app", () => {
           };
         }),
     );
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="language.open"]').trigger("click");
     const russianButton = wrapper
@@ -466,9 +539,9 @@ describe("app", () => {
       id: "user-id",
       username: "tester",
     };
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
-    const userLink = wrapper.get(".user_link");
+    const userLink = wrapper.get(".dropdown_panel a:has(.user_name)");
 
     expect(userLink.attributes("href")).toContain("/profile");
     expect(userLink.text()).toContain("tester");
@@ -489,7 +562,7 @@ describe("app", () => {
       id: "user-id",
       username: "tester",
     };
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
     const logoutButton = wrapper.get('[data-action-log="auth.logout"]');
     const menuPanel = logoutButton.element.parentElement;
@@ -523,7 +596,7 @@ describe("app", () => {
     ],
   }, async () => {
     user.value = null;
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
 
     expect(wrapper.find('[data-action-log="auth.logout"]').exists()).toBe(
@@ -541,7 +614,7 @@ describe("app", () => {
       id: "user-id",
       username: "tester",
     };
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="auth.logout"]').trigger("click");
     await wrapper.vm.$nextTick();
@@ -559,7 +632,7 @@ describe("app", () => {
     ],
   }, async () => {
     sessionStorage.clear();
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
     const actionLoggerStore = useActionLoggerStore();
     actionLoggerStore.disable();
     const menuTrigger = wrapper.get('[data-action-log="app.menu.toggle"]');
@@ -628,7 +701,7 @@ describe("app", () => {
       id: "user-id",
       username: "tester",
     };
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
     const actionLoggerStore = useActionLoggerStore();
     actionLoggerStore.enable();
     await wrapper.vm.$nextTick();
@@ -661,11 +734,187 @@ describe("app", () => {
   it("renders the mobile menu only outside the desktop breakpoint", async () => {
     isDesktop.value = true;
     isMobile.value = false;
-    const wrapper = await mountSuspended(App);
+    const wrapper = await mountApp();
 
     expect(wrapper.find(".desktop_controls").exists()).toBe(true);
     expect(wrapper.find('[data-action-log="app.menu.toggle"]').exists()).toBe(
       false,
     );
+  });
+  it("provides neutral for anonymous sessions even when colored settings exist", {
+    tags: [
+      "settings",
+    ],
+  }, async () => {
+    const store = useUserSettingsStore(useNuxtApp().$pinia);
+    store.settings = {
+      ...DEFAULT_USER_SETTINGS,
+      themePalette: "forest",
+    };
+    store.isLoaded = true;
+    const wrapper = await mountThemeApp();
+    expect(wrapper.get("output").text()).toBe("neutral");
+    expect(settingsRequestMock).not.toHaveBeenCalled();
+  });
+
+  it("reuses loaded settings and reacts to changes and sign-out", {
+    tags: [
+      "settings",
+      "auth",
+    ],
+  }, async () => {
+    loggedIn.value = true;
+    const store = useUserSettingsStore(useNuxtApp().$pinia);
+    store.settings = {
+      ...DEFAULT_USER_SETTINGS,
+      themePalette: "forest",
+    };
+    store.isLoaded = true;
+    const wrapper = await mountThemeApp();
+    expect(wrapper.get("output").text()).toBe("forest");
+    expect(settingsRequestMock).not.toHaveBeenCalled();
+    store.settings = {
+      ...store.settings,
+      themePalette: "random",
+    };
+    await flushPromises();
+    expect(wrapper.get("output").text()).toBe(
+      useThemePaletteStore(useNuxtApp().$pinia).randomPalette,
+    );
+    loggedIn.value = false;
+    await flushPromises();
+    expect(wrapper.get("output").text()).toBe("neutral");
+    expect(store.settings.themePalette).toBe("neutral");
+    expect(store.isLoaded).toBe(false);
+  });
+
+  it("updates the provided palette after another tab invalidates saved settings", {
+    tags: [
+      "settings",
+    ],
+  }, async () => {
+    loggedIn.value = true;
+    user.value = {
+      id: "user-id",
+      username: "tester",
+    };
+    const nuxtApp = useNuxtApp();
+    const store = useUserSettingsStore(nuxtApp.$pinia);
+    store.settings = {
+      ...DEFAULT_USER_SETTINGS,
+      themePalette: "blue",
+    };
+    store.isLoaded = true;
+    const wrapper = await mountThemeApp();
+    expect(wrapper.get("output").text()).toBe("blue");
+    const scope = effectScope();
+    try {
+      scope.run(() => nuxtApp.runWithContext(() => paletteSyncPlugin(nuxtApp)));
+      settingsRequestMock.mockResolvedValue({
+        ok: true,
+        data: {
+          ...DEFAULT_USER_SETTINGS,
+          themePalette: "forest",
+        },
+      });
+      broadcastData.value = {
+        type: "themePalette.updated",
+        userId: "user-id",
+      };
+      await flushPromises();
+
+      expect(wrapper.get("output").text()).toBe("forest");
+      expect(settingsRequestMock).toHaveBeenCalledExactlyOnceWith(
+        "/api/users/me/settings",
+        {},
+      );
+      expect(store.isLoaded).toBe(true);
+    } finally {
+      scope.stop();
+    }
+  });
+
+  it("loads the authenticated preference before rendering its consumers", {
+    tags: [
+      "settings",
+    ],
+  }, async () => {
+    loggedIn.value = true;
+    settingsRequestMock.mockResolvedValue({
+      ok: true,
+      data: {
+        ...DEFAULT_USER_SETTINGS,
+        themePalette: "red",
+      },
+    });
+    const wrapper = await mountThemeApp();
+    expect(wrapper.get("output").text()).toBe("red");
+    expect(settingsRequestMock).toHaveBeenCalledOnce();
+  });
+
+  it("keeps neutral after a settings failure and adopts a successful retry", {
+    tags: [
+      "settings",
+    ],
+  }, async () => {
+    loggedIn.value = true;
+    settingsRequestMock.mockResolvedValueOnce({
+      ok: false,
+      error: {
+        code: 500,
+        message: "Failed",
+      },
+    });
+    const wrapper = await mountThemeApp();
+    expect(wrapper.get("output").text()).toBe("neutral");
+    settingsRequestMock.mockResolvedValueOnce({
+      ok: true,
+      data: {
+        ...DEFAULT_USER_SETTINGS,
+        themePalette: "blue",
+      },
+    });
+    await useUserSettingsStore(useNuxtApp().$pinia).fetchSettings();
+    await flushPromises();
+    expect(wrapper.get("output").text()).toBe("blue");
+  });
+
+  it("themes mobile menu links while keeping logout fixed red and transparent", {
+    tags: [
+      "auth",
+      "settings",
+    ],
+  }, async () => {
+    loggedIn.value = true;
+    user.value = {
+      id: "user-id",
+      username: "tester",
+    };
+    const settings = useUserSettingsStore(useNuxtApp().$pinia);
+    settings.settings = {
+      ...DEFAULT_USER_SETTINGS,
+      themePalette: "blue",
+    };
+    settings.isLoaded = true;
+    const wrapper = await mountApp();
+    await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
+    const links = wrapper.findAllComponents(UiLinkButton);
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expect(link.props()).toMatchObject({
+        useThematicPalette: true,
+        noBackground: true,
+      });
+    }
+    const logout = wrapper
+      .findAllComponents(UiButton)
+      .find((button) => button.attributes("data-action-log") === "auth.logout");
+    expect(logout?.props()).toMatchObject({
+      palette: "red",
+      useThematicPalette: false,
+      noBackground: true,
+      noBorder: true,
+    });
+    expect(logout?.getComponent(UiIcon).props("palette")).toBe("red");
   });
 });

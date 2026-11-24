@@ -2,9 +2,16 @@ import { sql } from "drizzle-orm";
 import { boolean, pgTable, text, uuid } from "drizzle-orm/pg-core";
 
 import type { SpaceType } from "../../../shared/types/spaces/core.js";
+import type { ThemePalette } from "../../../shared/types/users.js";
 
 import { usersTable } from "./users.js";
 
+/**
+ * Application preferences owned by one user.
+ *
+ * @description
+ * Created with the account and removed by its ownership cascade.
+ */
 export const userSettingsTable = pgTable("user_settings", {
   /**
    * User unique identifier in uuid v4 format.
@@ -41,4 +48,14 @@ export const userSettingsTable = pgTable("user_settings", {
    * Whether successful-operation toast notifications are shown
    */
   successToastsEnabled: boolean().default(true).notNull(),
+
+  /**
+   * Preferred thematic palette or the random selection mode.
+   *
+   * @description
+   * Defaults to neutral, including existing accounts. Application validation
+   * accepts registered palette names and random; the resolved random color is
+   * never persisted here.
+   */
+  themePalette: text().$type<ThemePalette>().default("neutral").notNull(),
 });

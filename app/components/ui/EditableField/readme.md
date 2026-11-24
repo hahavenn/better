@@ -56,6 +56,7 @@ With a custom view-mode element passed via the default slot (e.g. a heading):
 
 ## Props
 
+- `useThematicPalette?: boolean` — use the shared thematic palette for the editing textarea; view-mode content and confirmation dialogs retain their own styling (default: `true`). Without a thematic palette provider, the textarea keeps its ordinary neutral palette.
 - `value: string | null` — current field value; not rendered by the component (the view mode is fully owned by the slot), used to initialize the edit mode and to detect unchanged edits
 - `entityLabel: string` — localized label of the entity the field edits, used for the save confirmation texts
 - `confirmSave?: boolean` — whether saving asks for confirmation via a dialog; when `false`, changes are saved immediately (Enter key, focusout with a changed value) and the confirmation dialog is not rendered (default: `true`)

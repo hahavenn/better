@@ -1,4 +1,5 @@
 .ui_button_base {
+  --ui-button-icon-color: var(--ui-button-icon-default);
   --ui-button-size: var(--ui-button-size-mobile);
 
   display: flex;
@@ -38,22 +39,36 @@
 
   @media (hover: hover) {
     &:hover {
+      --ui-button-icon-color: var(--ui-button-icon-hover);
+
       background-color: var(--ui-button-bg-hover);
+      border-color: var(--ui-button-border-hover);
+      color: var(--ui-button-text-hover);
     }
   }
 
   &.active,
   &:active {
+    --ui-button-icon-color: var(--ui-button-icon-active);
+
     background-color: var(--ui-button-bg-active);
     border-color: var(--ui-button-border-active);
+    color: var(--ui-button-text-active);
   }
 
   &:focus-visible {
+    --ui-button-icon-color: var(--ui-button-icon-focus);
+
+    background-color: var(--ui-button-bg-focus);
+    border-color: var(--ui-button-border-focus);
+    color: var(--ui-button-text-focus);
     outline: var(--outline-1) solid var(--ui-button-border-focus);
     outline-offset: calc(-1 * var(--outline-1));
   }
 
   &:disabled {
+    --ui-button-icon-color: var(--ui-button-icon-disabled);
+
     cursor: not-allowed;
     background-color: var(--ui-button-bg-disabled);
     color: var(--ui-button-text-disabled);

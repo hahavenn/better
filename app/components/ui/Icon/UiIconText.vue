@@ -51,10 +51,12 @@ div {
 
   @media (hover: hover) {
     &.hoverEnable:hover {
+      --ui-icon-hover-color: v-bind(colorHover);
+
       span {
         color: v-bind(colorHover);
       }
-      & :deep(svg *) {
+      & :deep(svg) {
         fill: v-bind(colorHover);
       }
     }

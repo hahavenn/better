@@ -3,12 +3,17 @@
  *
  * @module-tag auth
  */
+
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
 import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
+import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiInput from "~/components/ui/Input/UiInput.vue";
 import PasswordConfirmDialog from "~/components/user/PasswordConfirmDialog.vue";
 
 const { requestMock } = vi.hoisted(() => ({
@@ -133,6 +138,33 @@ describe("PasswordConfirmDialog", () => {
     await nextTick();
     expect(requestMock).not.toHaveBeenCalled();
     expect(document.body.querySelector('[role="alert"]')).not.toBeNull();
+    wrapper.unmount();
+  });
+  it("keeps verification fields and Continue thematic", async () => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(PasswordConfirmDialog, {
+      attachTo: document.body,
+      global: {
+        provide: theme.provide,
+      },
+      props: {
+        modelValue: true,
+      },
+    });
+    expect(wrapper.getComponent(UiInput).props("useThematicPalette")).toBe(
+      true,
+    );
+    const continueButton = wrapper
+      .findAllComponents(UiButton)
+      .find(
+        (button) =>
+          button.attributes("data-action-log") === "user.password.verify",
+      );
+    expect(continueButton?.props()).toMatchObject({
+      palette: "forest",
+      useThematicPalette: true,
+    });
+    expect(requestMock).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 });

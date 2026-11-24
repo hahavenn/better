@@ -3,12 +3,17 @@
  *
  * @module-tag profile
  */
+
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { enableAutoUnmount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import ProfileEntryList from "~/components/profile/ProfileEntryList.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
+import UiInput from "~/components/ui/Input/UiInput.vue";
 
 enableAutoUnmount(afterEach);
 afterEach(() => {
@@ -150,5 +155,54 @@ describe("ProfileEntryList", () => {
     expect(
       wrapper.get('[data-action-log="profile.phones.add"]').attributes(),
     ).not.toHaveProperty("disabled");
+  });
+  it("themes entry editing while preserving the fixed red removal action", async () => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(ProfileEntryList, {
+      global: {
+        provide: theme.provide,
+      },
+      props: {
+        kind: "emails",
+        title: "Emails",
+        editing: true,
+        errors: {},
+        modelValue: [
+          {
+            label: "Work",
+            value: "person@example.com",
+          },
+        ],
+      },
+    });
+    const buttons = wrapper.findAllComponents(UiButton);
+    const remove = buttons.find(
+      (button) =>
+        button.attributes("data-action-log") === "profile.emails.remove",
+    );
+    const add = buttons.find(
+      (button) => button.attributes("data-action-log") === "profile.emails.add",
+    );
+    expect(remove?.props()).toMatchObject({
+      palette: "red",
+      useThematicPalette: false,
+      noBackground: true,
+    });
+    expect(add?.props("useThematicPalette")).toBe(true);
+    expect(
+      wrapper
+        .findAllComponents(UiInput)
+        .every((input) => input.props("useThematicPalette")),
+    ).toBe(true);
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    expect(remove?.getComponent(UiIcon).props("palette")).toBe("red");
+    expect(
+      wrapper.findAll("input").map((input) => input.element.value),
+    ).toEqual([
+      "Work",
+      "person@example.com",
+    ]);
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
   });
 });

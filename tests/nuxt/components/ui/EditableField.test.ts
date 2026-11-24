@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
+import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -177,5 +178,25 @@ describe("UiEditableField", () => {
     await wrapper.vm.startEditing("Restored draft");
 
     expect(wrapper.get("textarea").element.value).toBe("Restored draft");
+  });
+  it("forwards its thematic default and opt-out only to the editing textarea", async () => {
+    const wrapper = await mountSuspended(UiEditableField, {
+      props: REQUIRED_PROPS,
+      slots: {
+        default: "Original",
+      },
+    });
+    await wrapper.get(".ui_editable_field").trigger("click");
+    expect(wrapper.getComponent(UiTextArea).props("useThematicPalette")).toBe(
+      true,
+    );
+    await wrapper.setProps({
+      useThematicPalette: false,
+    });
+    expect(wrapper.getComponent(UiTextArea).props("useThematicPalette")).toBe(
+      false,
+    );
+    expect(wrapper.get("textarea").element.value).toBe("Original");
+    wrapper.unmount();
   });
 });

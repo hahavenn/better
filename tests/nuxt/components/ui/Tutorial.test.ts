@@ -4,6 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { UiTutorialStep } from "~/components/ui/Tutorial/types.js";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
+import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiTutorial from "~/components/ui/Tutorial/UiTutorial.vue";
 
 const FIRST_STEP: UiTutorialStep = {
@@ -56,6 +60,66 @@ afterEach(() => {
 });
 
 describe("UiTutorial", () => {
+  it("keeps Close transparent neutral and Next/Finish filled with the thematic palette", async () => {
+    addVisibleTarget(FIRST_STEP.target);
+    addVisibleTarget(SECOND_STEP.target);
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(UiTutorial, {
+      global: {
+        provide: theme.provide,
+      },
+      props: {
+        modelValue: true,
+        steps: [
+          FIRST_STEP,
+          SECOND_STEP,
+        ],
+      },
+    });
+    await vi.waitFor(() => {
+      expect(wrapper.findAllComponents(UiButton)).toHaveLength(2);
+    });
+    const [close, next] = wrapper.findAllComponents(UiButton);
+    expect(close?.props()).toMatchObject({
+      palette: "neutral",
+      noBackground: true,
+      noBorder: false,
+      useThematicPalette: false,
+    });
+    expect(next?.props()).toMatchObject({
+      noBackground: false,
+      noBorder: false,
+      useThematicPalette: true,
+    });
+    expect(next?.attributes("aria-label")).toBe("Next");
+    expect(wrapper.getComponent(UiIcon).props("palette")).toBe("blue");
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    expect(close?.props()).toMatchObject({
+      palette: "neutral",
+      noBackground: true,
+      useThematicPalette: false,
+    });
+    expect(wrapper.getComponent(UiIcon).props("palette")).toBe("forest");
+    await next?.trigger("click");
+    await vi.waitFor(() => {
+      expect(
+        document.body.querySelector('button[aria-label="Finish"]'),
+      ).not.toBeNull();
+    });
+    const finish = wrapper
+      .findAllComponents(UiButton)
+      .find((button) => button.attributes("aria-label") === "Finish");
+    expect(finish?.props()).toMatchObject({
+      noBackground: false,
+      noBorder: false,
+      useThematicPalette: true,
+    });
+    await finish?.trigger("click");
+    expect(wrapper.emitted("complete")).toHaveLength(1);
+    wrapper.unmount();
+  });
+
   it("renders a resolved target, announces the step and advances after its real click", async () => {
     const firstTarget = addVisibleTarget(FIRST_STEP.target);
     addVisibleTarget(SECOND_STEP.target);

@@ -3,6 +3,7 @@
     "body": [
       "--status-error"
     ],
+    "description": "Semantic error color referencing --plt-red-text-default",
     "prefix": "--status-error",
     "scope": "css,typescript,javascript,html,vue"
   },
@@ -10,6 +11,7 @@
     "body": [
       "--status-success"
     ],
+    "description": "Semantic success color referencing --plt-forest-text-default",
     "prefix": "--status-success",
     "scope": "css,typescript,javascript,html,vue"
   },
@@ -17,6 +19,7 @@
     "body": [
       "--status-warning"
     ],
+    "description": "Semantic warning color referencing --plt-amber-text-default",
     "prefix": "--status-warning",
     "scope": "css,typescript,javascript,html,vue"
   }

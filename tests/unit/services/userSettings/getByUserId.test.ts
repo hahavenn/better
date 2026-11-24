@@ -33,6 +33,7 @@ describe("userSettings service getByUserId", () => {
         animationsDisabled: true,
         infoToastsEnabled: false,
         successToastsEnabled: false,
+        themePalette: "forest",
         userId: "user-id",
       },
     });
@@ -45,6 +46,7 @@ describe("userSettings service getByUserId", () => {
         animationsDisabled: true,
         infoToastsEnabled: false,
         successToastsEnabled: false,
+        themePalette: "forest",
       },
     });
     expect(userSettingsRepositoryMock.getByUserId).toHaveBeenCalledWith(

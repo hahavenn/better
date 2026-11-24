@@ -26,7 +26,9 @@
               :icon="{
                 icon: isOpen ? 'expand_circle_up' : 'expand_circle_down',
               }"
+              :no-background="true"
               :no-border="true"
+              :use-thematic-palette="props.useThematicPalette"
               @click="toggle"
             >
               <span class="selected_count">
@@ -54,6 +56,7 @@
             <UiDivider
               orientation="vertical"
               thickness="--s-1"
+              :use-thematic-palette="props.useThematicPalette"
             />
 
             <UiButton
@@ -65,7 +68,9 @@
               :icon="{
                 icon: 'close',
               }"
+              :no-background="true"
               :no-border="true"
+              :use-thematic-palette="props.useThematicPalette"
               @click="onReset"
             />
           </div>
@@ -101,6 +106,7 @@ import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 
 const props = withDefaults(defineProps<SelectionActionsProps>(), {
   isLoading: false,
+  useThematicPalette: true,
 });
 
 const { t } = useI18n({
@@ -187,7 +193,7 @@ function onReset() {
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
-  background-color: var(--plt-neutral-bg-hover);
+  background-color: var(--surface-default);
 
   cursor: default;
   border: var(--s-1) solid var(--plt-neutral-border-default);
@@ -202,7 +208,6 @@ function onReset() {
   flex: 1 1 auto;
   min-width: 0;
   width: auto;
-  background-color: var(--plt-neutral-bg-hover);
   border-radius: var(--br-1) var(--s-0) var(--s-0) var(--br-1);
 
   .selected_count {
@@ -217,6 +222,7 @@ function onReset() {
 
   min-height: var(--s-13);
   padding-inline: var(--s-6);
+  background-color: var(--plt-neutral-bg-hover);
 
   @media (width >= 48rem) {
     min-height: var(--s-16);
@@ -225,7 +231,6 @@ function onReset() {
 
 .selection_reset {
   flex-shrink: 0;
-  background-color: var(--plt-neutral-bg-hover);
   border-radius: var(--s-0) var(--br-1) var(--br-1) var(--s-0);
 }
 </style>

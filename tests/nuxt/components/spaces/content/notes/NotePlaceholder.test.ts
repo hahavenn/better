@@ -3,12 +3,17 @@
  *
  * @module-tag space/notes
  */
+
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
 
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.js";
 
 import NotePlaceholder from "~/components/spaces/content/notes/NotePlaceholder.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
+import UiInput from "~/components/ui/Input/UiInput.vue";
 
 describe("NotePlaceholder", () => {
   beforeEach(() => {
@@ -110,5 +115,24 @@ describe("NotePlaceholder", () => {
     });
 
     expect(useNotesUiStore().isNoteAdding).toBe(true);
+  });
+  it("keeps the draft while its embedded create action follows the theme", async () => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(NotePlaceholder, {
+      global: {
+        provide: theme.provide,
+      },
+    });
+    await wrapper.get("input").setValue("Draft");
+    expect(wrapper.getComponent(UiInput).props("useThematicPalette")).toBe(
+      true,
+    );
+    expect(wrapper.getComponent(UiIcon).props("palette")).toBe("blue");
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get("input").element.value).toBe("Draft");
+    expect(wrapper.getComponent(UiIcon).props("palette")).toBe("forest");
+    expect(wrapper.emitted("create")).toBeUndefined();
+    wrapper.unmount();
   });
 });

@@ -3,12 +3,16 @@
  *
  * @module-tag auth
  */
+
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { MAX_PASSWORD_LENGTH } from "~~/shared/constants/users.js";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiInput from "~/components/ui/Input/UiInput.vue";
 import CurrentPasswordConfirmDialog from "~/components/user/CurrentPasswordConfirmDialog.vue";
 
 const REQUIRED_PROPS = {
@@ -115,6 +119,38 @@ describe("CurrentPasswordConfirmDialog", () => {
     expect(
       buttons.every((button) => button.attributes("disabled") !== undefined),
     ).toBe(true);
+    wrapper.unmount();
+  });
+  it.each([
+    false,
+    true,
+  ])("opts only danger confirmations out of the theme: %s", async (danger) => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(CurrentPasswordConfirmDialog, {
+      attachTo: document.body,
+      global: {
+        provide: theme.provide,
+      },
+      props: {
+        ...REQUIRED_PROPS,
+        danger,
+      },
+    });
+    const confirm = wrapper.findAllComponents(UiButton)[1];
+    expect(confirm?.props("useThematicPalette")).toBe(!danger);
+    expect(wrapper.getComponent(UiInput).props("useThematicPalette")).toBe(
+      true,
+    );
+    if (danger) {
+      expect(confirm?.props("palette")).toBe("red");
+    }
+    await wrapper.getComponent(UiInput).get("input").setValue("Draft password");
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    expect(wrapper.getComponent(UiInput).get("input").element.value).toBe(
+      "Draft password",
+    );
+    expect(confirm?.props("useThematicPalette")).toBe(!danger);
     wrapper.unmount();
   });
 });

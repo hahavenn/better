@@ -1,6 +1,8 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 
@@ -122,6 +124,8 @@ describe("UiInput", () => {
         icon: {
           icon: "search",
           scale: 0.6,
+          state: "focus",
+          fixedState: true,
         },
         modelValue: "query",
         palette: "green",
@@ -137,6 +141,8 @@ describe("UiInput", () => {
       icon: "search",
       palette: "green",
       scale: 0.6,
+      state: "focus",
+      fixedState: true,
     });
 
     await button.trigger("click");
@@ -199,5 +205,102 @@ describe("UiInput", () => {
 
     wrapper.vm.blur();
     expect(document.activeElement).not.toBe(input);
+    wrapper.unmount();
+  });
+
+  it("preserves the model, error and icon configuration across palette and loading changes", async () => {
+    const wrapper = await mountSuspended(UiInput, {
+      props: {
+        button: {
+          ariaLabel: "Confirm",
+          type: "button",
+        },
+        error: "Check this value",
+        icon: {
+          icon: "check",
+          palette: "blue",
+          scale: 0.6,
+          state: "active",
+          fixedState: true,
+        },
+        label: "Value",
+        modelValue: "Keep me",
+        palette: "green",
+      },
+    });
+    const field = wrapper.get("input");
+    const fieldId = field.attributes("id");
+    const errorId = wrapper.get('[role="alert"]').attributes("id");
+
+    await wrapper.setProps({
+      palette: "red",
+      isLoading: true,
+    });
+    expect(field.element.value).toBe("Keep me");
+    expect(field.attributes("id")).toBe(fieldId);
+    expect(field.attributes("aria-describedby")).toBe(errorId);
+    expect(field.attributes("aria-invalid")).toBe("true");
+    expect(wrapper.get("button").attributes()).toHaveProperty("disabled");
+    expect(wrapper.getComponent(UiIcon).props()).toMatchObject({
+      icon: "progress_activity",
+      scale: 0.6,
+      state: "active",
+      fixedState: true,
+    });
+    await wrapper.get("button").trigger("click");
+    expect(wrapper.emitted("btnClick")).toBeUndefined();
+
+    await wrapper.setProps({
+      isLoading: false,
+      error: null,
+    });
+    expect(wrapper.get("button").attributes("disabled")).toBeUndefined();
+    expect(wrapper.getComponent(UiIcon).props()).toMatchObject({
+      icon: "check",
+      palette: "blue",
+      scale: 0.6,
+      state: "active",
+      fixedState: true,
+    });
+    expect(field.attributes("aria-describedby")).toBeUndefined();
+    expect(field.element.value).toBe("Keep me");
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+  });
+  it("updates its inherited embedded icon with the theme and preserves the field on opt-out", async () => {
+    const theme = themePalette();
+    const wrapper = await mountSuspended(UiInput, {
+      global: {
+        provide: theme.provide,
+      },
+      props: {
+        modelValue: "Draft",
+        label: "Name",
+        palette: "red",
+        button: {
+          type: "button",
+        },
+        icon: {
+          icon: "check",
+          state: "active",
+          fixedState: true,
+        },
+      },
+    });
+    expect(wrapper.props("useThematicPalette")).toBe(true);
+    expect(wrapper.getComponent(UiIcon).props()).toMatchObject({
+      palette: "forest",
+      state: "active",
+      fixedState: true,
+    });
+    theme.palette.value = "blue";
+    await wrapper.vm.$nextTick();
+    expect(wrapper.getComponent(UiIcon).props("palette")).toBe("blue");
+    await wrapper.setProps({
+      useThematicPalette: false,
+    });
+    expect(wrapper.getComponent(UiIcon).props("palette")).toBe("red");
+    expect(wrapper.get("input").element.value).toBe("Draft");
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    wrapper.unmount();
   });
 });

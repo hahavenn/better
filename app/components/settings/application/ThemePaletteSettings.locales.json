@@ -1,0 +1,56 @@
+{
+  "en": {
+    "description": "Choose a shared color for interface elements.",
+    "choose": "Choose theme color: {palette}",
+    "dialog": "Theme color",
+    "colors": "Palettes",
+    "random": "Random",
+    "load_error": "Could not load your settings. Retry before choosing a color.",
+    "retry": "Retry",
+    "palettes": {
+      "neutral": "Neutral",
+      "red": "Red",
+      "vermilion": "Vermilion",
+      "orange": "Orange",
+      "amber": "Amber",
+      "yellow": "Yellow",
+      "chartreuse": "Chartreuse",
+      "green": "Green",
+      "forest": "Forest",
+      "lime": "Lime",
+      "cyan": "Cyan",
+      "azure": "Azure",
+      "blue": "Blue",
+      "indigo": "Indigo",
+      "violet": "Violet",
+      "magenta": "Magenta"
+    }
+  },
+  "ru": {
+    "description": "Выберите общий цвет элементов интерфейса.",
+    "choose": "Выбрать тематический цвет: {palette}",
+    "dialog": "Тематический цвет",
+    "colors": "Палитры",
+    "random": "Случайный",
+    "load_error": "Не удалось загрузить настройки. Повторите загрузку перед выбором цвета.",
+    "retry": "Повторить",
+    "palettes": {
+      "neutral": "Нейтральный",
+      "red": "Красный",
+      "vermilion": "Киноварь",
+      "orange": "Оранжевый",
+      "amber": "Янтарный",
+      "yellow": "Жёлтый",
+      "chartreuse": "Шартрез",
+      "green": "Зелёный",
+      "forest": "Насыщенный зелёный",
+      "lime": "Лайм",
+      "cyan": "Циан",
+      "azure": "Лазурный",
+      "blue": "Синий",
+      "indigo": "Индиго",
+      "violet": "Фиолетовый",
+      "magenta": "Пурпурный"
+    }
+  }
+}

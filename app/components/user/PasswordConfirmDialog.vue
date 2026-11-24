@@ -61,7 +61,7 @@
           <UiButton
             data-action-log="user.password.verify"
             :is-loading="isSubmitting"
-            :palette="'green'"
+            :palette="'forest'"
             :type="'submit'"
           >
             {{ $t("action.continue") }}

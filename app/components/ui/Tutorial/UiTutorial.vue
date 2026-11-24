@@ -31,7 +31,9 @@
 
         <div class="actions">
           <UiButton
-            :no-border="true"
+            palette="neutral"
+            :no-background="true"
+            :use-thematic-palette="false"
             @click="close"
           >
             {{ t("actions.close") }}
@@ -48,7 +50,6 @@
               icon: 'arrow_back',
               rotateTurn: 0.5,
             }"
-            :no-border="true"
             @click="next"
             @pointerdown.prevent
           />
@@ -731,7 +732,7 @@ defineExpose({
     padding: var(--s-8);
 
     pointer-events: auto;
-    background-color: var(--plt-neutral-bg-default);
+    background-color: var(--surface-default);
     border: var(--s-1) solid var(--plt-neutral-border-default);
     border-radius: var(--br-3);
     box-shadow: var(--shadow-1);
@@ -754,20 +755,6 @@ defineExpose({
 
     :deep(.ui_button) {
       width: auto;
-
-      &:not(:disabled) {
-        background-color: var(--ui-container-bg);
-
-        &:active {
-          background-color: var(--ui-button-bg-active);
-        }
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--ui-button-bg-hover);
-          }
-        }
-      }
     }
   }
 }

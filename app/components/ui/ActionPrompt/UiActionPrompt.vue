@@ -13,16 +13,21 @@
 
         <div class="actions">
           <UiButton
+            no-background
+            palette="neutral"
             :disabled="isActionBlocked || props.secondaryDisabled"
             :is-loading="props.pendingAction === 'secondary'"
+            :use-thematic-palette="false"
             @click="onAction('secondary')"
           >
             <slot name="secondary" />
           </UiButton>
 
           <UiButton
+            palette="green"
             :disabled="isActionBlocked || props.primaryDisabled"
             :is-loading="props.pendingAction === 'primary'"
+            :use-thematic-palette="false"
             @click="onAction('primary')"
           >
             <slot name="primary" />
@@ -67,7 +72,7 @@ const isActionBlocked = computed(
 /**
  * Emit one action while preventing repeated activation in the same render turn
  *
- * @param action - Selected neutral action
+ * @param action - Selected prompt action
  */
 async function onAction(action: UiActionPromptAction) {
   if (isActionBlocked.value) {
@@ -112,7 +117,7 @@ watch(
   max-width: 24rem;
   padding: var(--s-8);
 
-  background-color: var(--plt-neutral-bg-default);
+  background-color: var(--surface-default);
   border: var(--s-1) solid var(--plt-neutral-border-default);
   border-radius: var(--br-3);
   box-shadow: var(--shadow-1);

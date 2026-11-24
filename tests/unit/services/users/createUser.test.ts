@@ -54,7 +54,11 @@ describe("users service createUser", () => {
     vi.clearAllMocks();
   });
 
-  it("creates user with hashed password, generated id and matching timestamps", async () => {
+  it("creates user with hashed password, generated id and matching timestamps", {
+    tags: [
+      "settings",
+    ],
+  }, async () => {
     hashPasswordMock.mockResolvedValue("hashed-password");
     usersRepositoryMock.create.mockResolvedValue({
       data: __createBaseUser(),
@@ -93,6 +97,7 @@ describe("users service createUser", () => {
       animationsDisabled: false,
       infoToastsEnabled: true,
       successToastsEnabled: true,
+      themePalette: "neutral",
       userId: created?.id,
     });
 

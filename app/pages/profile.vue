@@ -15,6 +15,7 @@
               icon: 'log_out',
             }"
             :is-loading="isLoggingOut"
+            :use-thematic-palette="false"
             @click="logoutHandler"
           >
             {{ $t("auth.log_out") }}
@@ -62,6 +63,9 @@
               icon: 'log_out',
             }"
             :is-loading="isLoggingOut"
+            :no-background="true"
+            :no-border="true"
+            :use-thematic-palette="false"
             @click="logoutHandler"
             >{{
               $t("auth.log_out")

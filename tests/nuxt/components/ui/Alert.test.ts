@@ -1,6 +1,8 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import UiAlert from "~/components/ui/Alert/UiAlert.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
@@ -17,7 +19,7 @@ describe("UiAlert", () => {
     expect(wrapper.get(".content").text()).toBe("Useful information");
     expect(wrapper.getComponent(UiIcon).props()).toMatchObject({
       icon: "info",
-      palette: "azure",
+      palette: "cyan",
     });
   });
 
@@ -99,5 +101,26 @@ describe("UiAlert", () => {
 
     expect(wrapper.get(".surface").element.tagName).toBe("DIV");
     expect(wrapper.get("a").attributes("href")).toBe("/details");
+  });
+  it("keeps semantic icons and nested content under an unrelated theme", async () => {
+    const theme = themePalette("violet");
+    const wrapper = await mountSuspended(UiAlert, {
+      global: {
+        provide: theme.provide,
+      },
+      props: {
+        type: "success",
+      },
+      slots: {
+        default: "<strong>Saved</strong>",
+      },
+    });
+    expect(wrapper.getComponent(UiIcon).props("palette")).toBe("green");
+    theme.palette.value = "red";
+    await wrapper.vm.$nextTick();
+    expect(wrapper.getComponent(UiIcon).props("palette")).toBe("green");
+    expect(wrapper.get("strong").text()).toBe("Saved");
+    expect(wrapper.attributes("role")).toBe("status");
+    wrapper.unmount();
   });
 });

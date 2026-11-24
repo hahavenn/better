@@ -1,11 +1,5 @@
 :root {
-  --status-error: #ff1d24;
-  --status-warning: #f5a524;
-  --status-success: #2fb344;
-
-  @media (prefers-color-scheme: dark) {
-    --status-error: #ff0000;
-    --status-warning: #ffad23;
-    --status-success: #33b900;
-  }
+  --status-error: var(--plt-red-text-default);
+  --status-warning: var(--plt-amber-text-default);
+  --status-success: var(--plt-forest-text-default);
 }

@@ -17,7 +17,7 @@
         >
         <UiButton
           data-action-log="profile.save"
-          palette="green"
+          palette="forest"
           type="submit"
           :icon="{
             icon: 'check',
@@ -34,6 +34,7 @@
         :icon="{
           icon: 'edit',
         }"
+        :no-background="true"
         @click="emit('edit')"
         >{{
           $t("action.edit")

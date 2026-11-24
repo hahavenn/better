@@ -2,6 +2,8 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 
@@ -65,6 +67,9 @@ describe("UiConfirmDialog", () => {
     confirmButton?.click();
     await nextTick();
 
+    expect(wrapper.findAllComponents(UiButton)[1]?.props("palette")).toBe(
+      "green",
+    );
     expect(wrapper.emitted("confirm")).toHaveLength(1);
     expect(confirmButton?.dataset["actionLog"]).toBe("entity.delete.confirm");
     expect(wrapper.emitted("update:modelValue")).toBeUndefined();
@@ -123,6 +128,33 @@ describe("UiConfirmDialog", () => {
       }),
     );
     expect(document.activeElement).toBe(cancelButton);
+    wrapper.unmount();
+  });
+  it("keeps semantic action palettes independent of the theme", async () => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(UiConfirmDialog, {
+      global: {
+        provide: theme.provide,
+      },
+      props: REQUIRED_PROPS,
+    });
+    const buttons = wrapper.findAllComponents(UiButton);
+    expect(buttons[0]?.props()).toMatchObject({
+      palette: "neutral",
+      noBackground: true,
+      useThematicPalette: false,
+    });
+    expect(buttons[1]?.props()).toMatchObject({
+      palette: "green",
+      useThematicPalette: false,
+    });
+    await wrapper.setProps({
+      type: "danger",
+    });
+    expect(buttons[1]?.props()).toMatchObject({
+      palette: "red",
+      useThematicPalette: false,
+    });
     wrapper.unmount();
   });
 });

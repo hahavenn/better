@@ -2,6 +2,9 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { enableAutoUnmount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiNavigationTrigger from "~/components/ui/Navigation/UiNavigationTrigger.vue";
 
@@ -106,5 +109,53 @@ describe("UiNavigationTrigger", () => {
       "account_circle",
       "collapse",
     ]);
+  });
+  it("preserves a fixed leading icon while the trigger follows the theme", async () => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(UiNavigationTrigger, {
+      global: {
+        provide: theme.provide,
+      },
+      props: {
+        open: false,
+        panelId: "contents",
+        icon: {
+          icon: "delete",
+          palette: "red",
+          state: "active",
+          fixedState: true,
+        },
+      },
+      slots: {
+        default: () => "Sections",
+      },
+    });
+    expect(wrapper.getComponent(UiButton).props("useThematicPalette")).toBe(
+      true,
+    );
+    expect(
+      wrapper.findAllComponents(UiIcon).map((icon) => icon.props("icon")),
+    ).toEqual([
+      "delete",
+      "expand",
+    ]);
+    expect(wrapper.findAllComponents(UiIcon)[0]?.props()).toMatchObject({
+      palette: "red",
+      state: "active",
+      fixedState: true,
+    });
+    theme.palette.value = "forest";
+    await wrapper.setProps({
+      open: true,
+    });
+    expect(wrapper.findAllComponents(UiIcon)[0]?.props()).toMatchObject({
+      palette: "red",
+      state: "active",
+      fixedState: true,
+    });
+    expect(wrapper.findAllComponents(UiIcon)[1]?.props("icon")).toBe(
+      "collapse",
+    );
+    expect(wrapper.get("button").attributes("aria-expanded")).toBe("true");
   });
 });

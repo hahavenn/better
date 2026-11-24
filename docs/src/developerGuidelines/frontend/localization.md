@@ -38,6 +38,10 @@ Local keys describe the component's own message set without repeating an unneces
 
 When a local message gains a second independent owner, promote it to the global catalogs and update every consumer in the same task. Conversely, when a closed UI flow has one clear SFC owner, keep its messages with that owner rather than reserving a global namespace for hypothetical reuse.
 
+## Manual testing pages
+
+Retained manual testing and visual inspection pages under `app/pages/__test/` may keep English preview labels directly in their templates without a locale catalog. They use `i18n: false` for unprefixed `/__test/<subject>` routes. See the manual testing page convention in [`app/AGENTS.md`](https://github.com/hahavenn/better/blob/main/app/AGENTS.md).
+
 ## Completeness checks
 
 [`tests/unit/i18n/locales.test.ts`](https://github.com/hahavenn/better/blob/main/tests/unit/i18n/locales.test.ts) verifies the configured global files, identical key structures, every component-local locale set, and the connection between a local catalog and its sibling SFC. The check guarantees structural completeness, not translation quality or whether every key is used; review meaning, tone, interpolation and accessible labels when messages change.

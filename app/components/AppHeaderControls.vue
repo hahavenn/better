@@ -51,6 +51,7 @@
       :icon="{
         icon: 'language',
       }"
+      :interactive-background="true"
       :label="t('language_select')"
       :listbox-align="'right'"
       :model-value="currentLocaleOption"
@@ -122,19 +123,24 @@
           view === 'menu' || (view === 'report' && !actionLoggerStore.enabled)
         "
       >
-        <NuxtLink
-          class="menu_link user_link"
+        <UiLinkButton
           :aria-label="userTitle"
+          :content-align="'left'"
           :data-action-log="user ? 'profile.open' : undefined"
+          :icon="{
+            icon: userIcon,
+          }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
           :title="userTitle"
           :to="userTo"
           @click="closeMobileMenu"
         >
-          <UiIcon :icon="userIcon" />
           <span class="user_name">
             {{ user?.username ?? $t("auth.log_in") }}
           </span>
-        </NuxtLink>
+        </UiLinkButton>
 
         <UiButton
           data-action-log="language.open"
@@ -151,31 +157,41 @@
           · {{ currentLocaleOption?.name }}
         </UiButton>
 
-        <NuxtLink
-          class="menu_link"
+        <UiLinkButton
           data-action-log="settings.open"
           :aria-label="t('settings_go_to')"
+          :content-align="'left'"
+          :icon="{
+            icon: 'settings',
+          }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
           :title="t('settings_go_to')"
           :to="$localePath(PATHS.SETTINGS.ROOT)"
           @click="closeMobileMenu"
         >
-          <UiIcon icon="settings" />
-          <span>{{ $t("settings._") }}</span>
-        </NuxtLink>
+          {{ $t("settings._") }}
+        </UiLinkButton>
 
-        <NuxtLink
-          class="menu_link"
+        <UiLinkButton
           data-action-log="documentation.open"
           rel="noopener noreferrer"
           target="_blank"
           :aria-label="t('documentation_go_to')"
+          :content-align="'left'"
+          :icon="{
+            icon: 'open_in_tab',
+          }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
           :title="t('documentation_go_to')"
           :to="LINKS.DOCUMENTATION"
           @click="closeMobileMenu"
         >
-          <UiIcon icon="open_in_tab" />
-          <span>{{ $t("documentation._") }}</span>
-        </NuxtLink>
+          {{ $t("documentation._") }}
+        </UiLinkButton>
 
         <UiButton
           data-action-log="errorReport.open"
@@ -197,6 +213,7 @@
 
           <UiButton
             data-action-log="auth.logout"
+            palette="red"
             :content-align="'left'"
             :icon="{
               icon: 'log_out',
@@ -206,6 +223,7 @@
             :no-background="true"
             :no-border="true"
             :size="'--s-13'"
+            :use-thematic-palette="false"
             @click="logoutHandler"
           >
             {{ $t("auth.log_out") }}
@@ -313,7 +331,6 @@ import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
-import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 
 const actionLoggerStore = useActionLoggerStore();
@@ -459,36 +476,6 @@ async function logoutHandler() {
 
   @media (width >= 80rem) {
     display: flex;
-  }
-}
-
-.menu_link {
-  box-sizing: border-box;
-  display: flex;
-  gap: var(--s-3);
-  align-items: center;
-  width: 100%;
-  min-height: var(--s-13);
-  padding-inline: var(--s-3);
-  color: var(--plt-neutral-text-default);
-  text-decoration: none;
-  border-radius: var(--br-1);
-  border-color: transparent;
-  border-width: 1px;
-  border-style: solid;
-
-  @media (hover: hover) {
-    &:hover {
-      background-color: var(--plt-neutral-bg-hover);
-    }
-  }
-
-  &:active {
-    background-color: var(--plt-neutral-bg-active);
-  }
-
-  &:focus-visible {
-    outline: var(--outline-1) solid var(--plt-neutral-border-focus);
   }
 }
 

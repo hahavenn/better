@@ -8,9 +8,12 @@
   lang="ts"
   setup
 >
-import { computed, type TransitionProps } from "vue";
+import { computed, provide, type TransitionProps } from "vue";
 import { useHead, useI18n, useUserSession, watch } from "#imports";
 
+import THEME_PALETTE_KEY from "~/constants/color/themePaletteKey.js";
+
+import useThemePaletteStore from "~/stores/themePalette.js";
 import useUserSettingsStore from "~/stores/userSettings/index.js";
 
 import AppShell from "~/components/AppShell.vue";
@@ -18,6 +21,14 @@ import AppShell from "~/components/AppShell.vue";
 const { finalizePendingLocaleChange, t } = useI18n();
 const { loggedIn } = useUserSession();
 const userSettingsStore = useUserSettingsStore();
+const themePaletteStore = useThemePaletteStore();
+const themePalette = computed(() =>
+  loggedIn.value && userSettingsStore.isLoaded
+    ? themePaletteStore.palette
+    : "neutral",
+);
+
+provide(THEME_PALETTE_KEY, themePalette);
 
 if (loggedIn.value && !userSettingsStore.isLoaded) {
   await userSettingsStore.fetchSettings();

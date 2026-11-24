@@ -191,7 +191,7 @@ watch(isComplete, (complete, wasComplete) => {
   .progress {
     position: absolute;
     height: 100%;
-    background-color: var(--status-success);
+    background-color: var(--plt-forest-bg-default);
 
     &.gradient {
       background-image: linear-gradient(
@@ -258,7 +258,7 @@ watch(isComplete, (complete, wasComplete) => {
     }
 
     &:nth-child(5n + 4) {
-      background-color: var(--plt-green-border-default);
+      background-color: var(--plt-forest-border-default);
     }
 
     &:nth-child(5n + 5) {

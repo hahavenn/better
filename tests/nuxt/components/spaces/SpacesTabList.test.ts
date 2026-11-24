@@ -3,10 +3,14 @@
  *
  * @module-tag spaces
  */
+
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, reactive, shallowRef } from "vue";
 
+import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
+
+import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 
 const activeSpace = shallowRef<Space | null>(null);
@@ -338,6 +342,40 @@ describe("SpacesTabList", () => {
     expect(document.activeElement).toBe(
       wrapper.findAll('[role="tab"]')[1]?.element,
     );
+    wrapper.unmount();
+  });
+  it("uses transparent inactive tabs and a themed mobile select without changing selection", async () => {
+    const theme = themePalette("blue");
+    const wrapper = await mountSuspended(SpacesTabList, {
+      global: {
+        provide: theme.provide,
+      },
+    });
+    const tabs = wrapper
+      .findAllComponents(UiButton)
+      .filter((button) => button.attributes("role") === "tab");
+    expect(tabs).toHaveLength(3);
+    for (const tab of tabs) {
+      expect(tab.props()).toMatchObject({
+        useThematicPalette: true,
+        noBackground: tab.attributes("aria-selected") !== "true",
+      });
+    }
+    isMobile.value = true;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.getComponent(UiSelect).props()).toMatchObject({
+      useThematicPalette: true,
+      modelValue: {
+        id: "first",
+        name: "First",
+      },
+    });
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    expect(wrapper.getComponent(UiSelect).props("modelValue")).toMatchObject({
+      id: "first",
+    });
+    expect(setActiveMock).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 });

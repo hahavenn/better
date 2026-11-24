@@ -17,7 +17,7 @@ describe("EmptySpace", () => {
     const action = wrapper.getComponent(EmptyStateAction);
 
     expect(action.props()).toMatchObject({
-      action: "Create your first space",
+      actionLabel: "Create your first space",
       title: "You currently have no active spaces",
       to: `/en${PATHS.CREATE}`,
     });

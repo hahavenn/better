@@ -1,0 +1,18 @@
+{
+  "--surface-default": {
+    "body": [
+      "--surface-default"
+    ],
+    "description": "Shared field and panel background, independent of interactive control palettes in both themes",
+    "prefix": "--surface-default",
+    "scope": "css,typescript,javascript,html,vue"
+  },
+  "--surface-page": {
+    "body": [
+      "--surface-page"
+    ],
+    "description": "Outermost application background: light gray in light mode and the existing dark surface in dark mode",
+    "prefix": "--surface-page",
+    "scope": "css,typescript,javascript,html,vue"
+  }
+}
