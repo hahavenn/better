@@ -56,7 +56,7 @@ Choose **Duplicate selected** to create each complete copy, including all of its
 
 Choose **Move selected to…** to move the same notes into an existing Notes space or a newly created one. They keep their identities and form a block at the beginning of the destination in their source order. A failed move leaves every selected note in the source and keeps the selection available for retry.
 
-Choose **Enable checklist** or **Disable checklist** to set one explicit mode for every selected note. The unavailable command is disabled when all selected notes already have its target mode; both commands are available for a mixed selection. Disabling requires confirmation because every completed item in the affected notes is reset and cannot be restored. A successful change refreshes the space and ends selection, while a failure keeps the selection available for retry.
+Choose **Enable checklist** or **Disable checklist** to set one explicit mode for every selected note. The unavailable command is disabled when all selected notes already have its target mode; both commands are available for a mixed selection. Both commands apply immediately without confirmation. Disabling resets every completed item in the affected notes, and those marks cannot be restored. A successful change refreshes the space and ends selection, while a failure keeps the selection available for retry.
 
 Copying and duplicating selected notes do not require confirmation because the originals remain available. If a request fails, the current selection stays active so you can retry. Even when every note is selected, the interface sends the explicit selection rather than invoking the separately protected API operation for all notes.
 

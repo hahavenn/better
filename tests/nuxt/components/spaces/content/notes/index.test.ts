@@ -425,7 +425,7 @@ describe("NotesContent", () => {
       '[data-action-log="note.selection.checklist.enable"]',
     );
     const disable = document.body.querySelector<HTMLButtonElement>(
-      '[data-action-log="note.selection.checklist.disable.request"]',
+      '[data-action-log="note.selection.checklist.disable"]',
     );
     expect(enable?.textContent).toContain("Enable checklist");
     expect(enable?.disabled).toBe(true);
@@ -456,63 +456,102 @@ describe("NotesContent", () => {
       '[data-action-log="note.selection.checklist.enable"]',
     );
     const disable = document.body.querySelector<HTMLButtonElement>(
-      '[data-action-log="note.selection.checklist.disable.request"]',
+      '[data-action-log="note.selection.checklist.disable"]',
     );
     expect(enable?.disabled).toBe(false);
     expect(disable?.disabled).toBe(true);
   });
 
-  it("enables checklist mode for a mixed selection and ends selection after refresh", async () => {
-    mocks.fullSpace.value.values.push({
-      afterId: "first-note",
-      canBeComplete: false,
-      createdAt: "2026-01-01T00:00:00.000Z",
-      id: "second-note",
-      name: "Second",
-      updatedAt: "2026-01-01T00:00:00.000Z",
-      items: [],
-      spaceId: "space-id",
-    });
-    const selectionStore = useSelectionStore();
-    selectionStore.activate();
-    selectionStore.select("first-note");
-    selectionStore.select("second-note");
-    await mountSuspended(NotesContent);
-
-    document.body
-      .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
-      )
-      ?.click();
-    await flushPromises();
-    const enable = document.body.querySelector<HTMLButtonElement>(
-      '[data-action-log="note.selection.checklist.enable"]',
-    );
-    const disable = document.body.querySelector<HTMLButtonElement>(
-      '[data-action-log="note.selection.checklist.disable.request"]',
-    );
-    expect(enable?.disabled).toBe(false);
-    expect(disable?.disabled).toBe(false);
-
-    enable?.click();
-    await flushPromises();
-
-    expect(mocks.setChecklistMany).toHaveBeenCalledWith("space-id", [
-      {
-        enabled: true,
-        id: "first-note",
-      },
-      {
-        enabled: true,
+  it.each([
+    {
+      action: "enable",
+      enabled: true,
+    },
+    {
+      action: "disable",
+      enabled: false,
+    },
+  ])(
+    "applies checklist $action immediately for a mixed selection and ends selection after refresh",
+    async ({ action, enabled }) => {
+      mocks.fullSpace.value.values.push({
+        afterId: "first-note",
+        canBeComplete: false,
+        createdAt: "2026-01-01T00:00:00.000Z",
         id: "second-note",
-      },
-    ]);
-    expect(mocks.fetchFull).toHaveBeenCalledTimes(2);
-    expect(selectionStore.isActive).toBe(false);
-  });
+        name: "Second",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        items: [],
+        spaceId: "space-id",
+      });
+      const selectionStore = useSelectionStore();
+      selectionStore.activate();
+      selectionStore.select("first-note");
+      selectionStore.select("second-note");
+      await mountSuspended(NotesContent);
 
-  it("confirms checklist disable and keeps the selection when it fails", async () => {
-    mocks.setChecklistMany.mockResolvedValue({
+      document.body
+        .querySelector<HTMLButtonElement>(
+          '.selection_indicator [aria-haspopup="true"]',
+        )
+        ?.click();
+      await flushPromises();
+      const enable = document.body.querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.checklist.enable"]',
+      );
+      const disable = document.body.querySelector<HTMLButtonElement>(
+        '[data-action-log="note.selection.checklist.disable"]',
+      );
+      expect(enable?.disabled).toBe(false);
+      expect(disable?.disabled).toBe(false);
+
+      let resolveRefresh: (() => void) | undefined;
+      mocks.fetchFull.mockImplementationOnce(
+        () =>
+          new Promise<{
+            ok: true;
+          }>((resolve) => {
+            resolveRefresh = () =>
+              resolve({
+                ok: true,
+              });
+          }),
+      );
+      const button = action === "enable" ? enable : disable;
+      button?.click();
+      await flushPromises();
+
+      expect(mocks.setChecklistMany).toHaveBeenCalledWith("space-id", [
+        {
+          enabled,
+          id: "first-note",
+        },
+        {
+          enabled,
+          id: "second-note",
+        },
+      ]);
+      expect(document.body.querySelector('[role="alertdialog"]')).toBeNull();
+      expect(mocks.fetchFull).toHaveBeenCalledTimes(2);
+      expect(selectionStore.isActive).toBe(true);
+      expect(selectionStore.selectedIds).toEqual([
+        "first-note",
+        "second-note",
+      ]);
+      button?.click();
+      await flushPromises();
+      expect(mocks.setChecklistMany).toHaveBeenCalledOnce();
+
+      resolveRefresh?.();
+      await flushPromises();
+
+      expect(selectionStore.isActive).toBe(false);
+      expect(selectionStore.selectedIds).toEqual([]);
+    },
+  );
+
+  it("disables checklist immediately and keeps the selection available for retry after failure", async () => {
+    mocks.setChecklistMany.mockResolvedValueOnce({
       error: {
         code: 500,
         message: "failure",
@@ -530,22 +569,10 @@ describe("NotesContent", () => {
       )
       ?.click();
     await flushPromises();
-    document.body
-      .querySelector<HTMLButtonElement>(
-        '[data-action-log="note.selection.checklist.disable.request"]',
-      )
-      ?.click();
-    await flushPromises();
-
-    expect(mocks.setChecklistMany).not.toHaveBeenCalled();
-    expect(document.body.textContent).toContain(
-      "Disable checklist mode for selected notes (1)?",
+    const disable = document.body.querySelector<HTMLButtonElement>(
+      '[data-action-log="note.selection.checklist.disable"]',
     );
-    document.body
-      .querySelector<HTMLButtonElement>(
-        '[data-action-log="note.selection.checklist.disable.confirm"]',
-      )
-      ?.click();
+    disable?.click();
     await flushPromises();
 
     expect(mocks.setChecklistMany).toHaveBeenCalledWith("space-id", [
@@ -554,10 +581,21 @@ describe("NotesContent", () => {
         id: "first-note",
       },
     ]);
+    expect(mocks.setChecklistMany).toHaveBeenCalledOnce();
+    expect(document.body.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(mocks.fetchFull).toHaveBeenCalledOnce();
     expect(selectionStore.isActive).toBe(true);
-    expect(document.body.textContent).toContain(
-      "Disable checklist mode for selected notes (1)?",
-    );
+    expect(selectionStore.selectedIds).toEqual([
+      "first-note",
+    ]);
+    expect(disable?.disabled).toBe(false);
+
+    disable?.click();
+    await flushPromises();
+
+    expect(mocks.setChecklistMany).toHaveBeenCalledTimes(2);
+    expect(mocks.fetchFull).toHaveBeenCalledTimes(2);
+    expect(selectionStore.isActive).toBe(false);
   });
 
   it("copies the captured selection to an existing space and ends selection", async () => {

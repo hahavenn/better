@@ -140,7 +140,7 @@
         </UiButton>
 
         <UiButton
-          data-action-log="note.selection.checklist.disable.request"
+          data-action-log="note.selection.checklist.disable"
           :content-align="'left'"
           :disabled="!canDisableSelectedChecklist"
           :icon="{
@@ -228,23 +228,6 @@
         </UiButton>
       </template>
     </SelectionActions>
-
-    <UiConfirmDialog
-      confirm-action-log="note.selection.checklist.disable.confirm"
-      type="danger"
-      v-model="isDisableSelectedChecklistDialogOpen"
-      :cancel-label="$t('action.cancel')"
-      :confirm-label="t('selection.disable_checklist_confirm')"
-      :description="
-        t('selection.disable_checklist_confirm_description', {
-          count: pendingChecklistNoteIds.length,
-        })
-      "
-      :is-loading="isSelectionMutationPending"
-      :title="t('selection.disable_checklist_confirm_title')"
-      @cancel="resetSelectedChecklist"
-      @confirm="confirmDisableSelectedChecklist"
-    />
 
     <UiConfirmDialog
       confirm-action-log="note.selection.delete.confirm"
@@ -499,7 +482,6 @@ watch(
     notesUiStore.reset();
     isSelectionActionsOpen.value = false;
     resetSelectedCopy();
-    resetSelectedChecklist();
     isDeleteSelectedDialogOpen.value = false;
     pendingDeleteIds.value = [];
     resetItemSelection();
@@ -569,11 +551,8 @@ watch(
 const isSelectionActionsOpen = shallowRef(false);
 const isDeleteAllPending = shallowRef(false);
 const isDeleteSelectedDialogOpen = shallowRef(false);
-const isDisableSelectedChecklistDialogOpen = shallowRef(false);
 const isSelectionMutationPending = shallowRef(false);
 const pendingDeleteIds = shallowRef<NoteBase["id"][]>([]);
-const pendingChecklistNoteIds = shallowRef<NoteBase["id"][]>([]);
-const pendingChecklistSpaceId = shallowRef<SpaceBase["id"] | null>(null);
 const selectionActionsView = shallowRef<"actions" | "copy" | "move">("actions");
 const pendingCopyNotes = shallowRef<NoteBaseWithItems[]>([]);
 const pendingCopySourceSpaceId = shallowRef<SpaceBase["id"] | null>(null);
@@ -602,21 +581,11 @@ function resetSelectedCopy() {
 watch(isSelectionActive, (isActive) => {
   if (!isActive) {
     resetSelectedCopy();
-    resetSelectedChecklist();
   }
 });
 
 /**
- * Clear the captured checklist update and its confirmation state.
- */
-function resetSelectedChecklist() {
-  isDisableSelectedChecklistDialogOpen.value = false;
-  pendingChecklistNoteIds.value = [];
-  pendingChecklistSpaceId.value = null;
-}
-
-/**
- * Capture selected notes and either apply or confirm their checklist target.
+ * Capture selected notes and apply their checklist target immediately.
  *
  * @param enabled - Checklist target for every selected note
  */
@@ -630,27 +599,7 @@ function requestSelectedChecklistUpdate(enabled: boolean) {
   }
 
   const noteIds = selectedNotes.value.map(({ id }) => id);
-  if (enabled) {
-    setSelectedChecklist(spaceId, noteIds, true);
-    return;
-  }
-
-  pendingChecklistSpaceId.value = spaceId;
-  pendingChecklistNoteIds.value = noteIds;
-  isSelectionActionsOpen.value = false;
-  isDisableSelectedChecklistDialogOpen.value = true;
-}
-
-/**
- * Apply the captured destructive checklist disable operation.
- */
-function confirmDisableSelectedChecklist() {
-  const spaceId = pendingChecklistSpaceId.value;
-  if (!spaceId) {
-    return;
-  }
-
-  return setSelectedChecklist(spaceId, pendingChecklistNoteIds.value, false);
+  return setSelectedChecklist(spaceId, noteIds, enabled);
 }
 
 /**
@@ -704,7 +653,6 @@ async function setSelectedChecklist(
     type: "success",
   });
   isSelectionActionsOpen.value = false;
-  resetSelectedChecklist();
   selectionStore.reset();
 }
 
