@@ -19,6 +19,7 @@ import type { UploadConsumerAdapter } from "~~/app/types/uploads.js";
 
 import createTask from "~~/tests/helpers/uploads/__createTask.js";
 
+import useRequestsStore from "~~/app/stores/requests.js";
 import useUploadsStore from "~~/app/stores/uploads/index.js";
 
 const mocks = vi.hoisted(() => ({
@@ -843,5 +844,39 @@ describe("automatic and manual upload recovery", () => {
     await store.restore();
     expect(mocks.restore).toHaveBeenCalledTimes(2);
     expect(mocks.cache.remove).toHaveBeenCalledWith(task.id);
+  });
+  it("stops transfers immediately while retaining paused originals after logout failure", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
+    const store = useUploadsStore();
+    const target = TARGET;
+    await store.enqueue(
+      [
+        file(),
+      ],
+      target,
+    );
+    await vi.waitFor(() => expect(mocks.transfers).toHaveLength(1));
+    const transfer = mocks.transfers[0];
+    const requests = useRequestsStore();
+    requests.stop();
+    expect(transfer?.abort).toHaveBeenCalledOnce();
+    expect(store.tasks[0]?.status).toBe("paused");
+    expect(store.hasFile(store.tasks[0]?.id ?? "")).toBe(true);
+    await store.enqueue(
+      [
+        file(),
+      ],
+      target,
+    );
+    await store.resume(store.tasks[0]?.id ?? "");
+    store.resumeWaiting();
+    expect(mocks.transfers).toHaveLength(1);
+    requests.resume();
+    await Promise.resolve();
+    expect(store.tasks[0]?.status).toBe("paused");
+    expect(mocks.transfers).toHaveLength(1);
   });
 });

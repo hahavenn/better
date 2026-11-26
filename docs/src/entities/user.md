@@ -82,6 +82,8 @@ Protected endpoints read the session through `ensureAuth(event)`. The guard comp
 
 Both entry points use the same `RequestEvent` session-validation and invalidation chain. `ensureAuth` adapts the legacy endpoint event once through Nuxt's handler bridge; the session-fetch hook already receives the portable event. Clearing the sealed session and setting the short-lived `better-session-ended` cookie use that event's response, so both cookie changes reach the client. See [API architecture](../developerGuidelines/api/architecture.md#guards) for the boundary convention.
 
+Starting logout immediately cancels active application requests, uploads and previews in the current tab while preserving the session DELETE itself. New requests stay blocked until cleanup and navigation finish, and cancellation shows no error notification. Successful logout clears private state and returns home. If session DELETE fails, the current session remains available and new requests are allowed again; interrupted uploads stay paused. Invalid-session termination uses the same cancellation boundary, clears local authentication even when session DELETE fails, and redirects to authorization. Later sign-in starts fresh request work; old responses and optimistic rollbacks cannot restore previous-account state. Client cancellation does not undo server mutations or stop downloads already handed to the browser.
+
 Changing either username or password atomically increments `sessionVersion` and issues the initiating client a replacement cookie with the new version. Previously issued cookies keep the old version and are rejected on their next session fetch or protected request.
 
 ## Authentication endpoints

@@ -191,4 +191,28 @@ describe("DeleteAccount", () => {
     expect(requestMock).not.toHaveBeenCalled();
     wrapper.unmount();
   });
+  it("does not show an error for an aborted request", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
+    requestMock.mockResolvedValue({
+      ok: false,
+      error: {
+        cancelled: true,
+        code: 0,
+        message: null,
+      },
+    });
+    const wrapper = await mountSuspended(DeleteAccount);
+    wrapper.getComponent(LoginPasswordConfirmDialog).vm.$emit("confirmed", {
+      username: "current_user",
+      password: "password",
+    });
+    await vi.waitFor(() => expect(requestMock).toHaveBeenCalledOnce());
+    await Promise.resolve();
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(showMock).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
 });

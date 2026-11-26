@@ -198,6 +198,9 @@ async function confirm() {
 
   if (!result.ok) {
     isSubmitting.value = false;
+    if (result.error.cancelled) {
+      return;
+    }
     if (result.error.code === 403) {
       passwordError.value = t("user.errors.incorrect_current_password");
       await nextTick();

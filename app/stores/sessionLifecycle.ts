@@ -1,11 +1,14 @@
 import { defineStore } from "pinia";
 import { shallowRef } from "#imports";
 
+import useRequestsStore from "~/stores/requests.js";
+
 /**
  * Coordinate one-time handling of an expired or invalidated user session
  */
 const useSessionLifecycleStore = defineStore("sessionLifecycle", () => {
   const isEnding = shallowRef(false);
+  const requests = useRequestsStore();
 
   /**
    * Request centralized session cleanup once
@@ -16,6 +19,7 @@ const useSessionLifecycleStore = defineStore("sessionLifecycle", () => {
     }
 
     isEnding.value = true;
+    requests.stop();
   }
 
   /**

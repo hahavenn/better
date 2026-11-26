@@ -192,7 +192,14 @@ describe("Notes upload consumer", () => {
     expect(await adapter.finish(task, new AbortController().signal)).toBe(
       error,
     );
-    expect((await adapter.reserve([])).ok).toBe(false);
+    expect(await adapter.reserve([])).toEqual({
+      ok: false,
+      error: {
+        cancelled: false,
+        code: 404,
+        message: null,
+      },
+    });
   });
 
   it("keeps replacement identity through reservation, recovery and publication", async () => {

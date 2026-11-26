@@ -11,6 +11,7 @@ import { SESSION_ENDED_COOKIE } from "~~/shared/constants/users.js";
 
 import resetSessionState from "~/utils/user/resetSessionState.js";
 
+import useRequestsStore from "~/stores/requests.js";
 import useSessionLifecycleStore from "~/stores/sessionLifecycle.ts";
 
 import useAuthRedirect from "~/composables/useAuthRedirect.js";
@@ -29,23 +30,31 @@ export default defineNuxtPlugin(() => {
   const toast = useToast();
   const { clear, loggedIn, ready, session } = useUserSession();
   const sessionLifecycleStore = useSessionLifecycleStore();
+  const requests = useRequestsStore();
   const { getAuthLocation } = useAuthRedirect();
 
   async function finishSession() {
     try {
       await clear();
+    } catch {
+      // The server already rejected this session; local cleanup must still finish.
     } finally {
+      session.value = null;
       resetSessionState();
       endedCookie.value = null;
 
-      await navigateTo(getAuthLocation(), {
-        replace: true,
-      });
+      try {
+        await navigateTo(getAuthLocation(), {
+          replace: true,
+        });
 
-      toast.show({
-        description: $i18n.t("auth.session_ended"),
-        type: "warning",
-      });
+        toast.show({
+          description: $i18n.t("auth.session_ended"),
+          type: "warning",
+        });
+      } finally {
+        requests.resume();
+      }
     }
   }
 

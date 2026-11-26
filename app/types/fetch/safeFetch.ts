@@ -6,7 +6,7 @@ import type { ToastType } from "~/types/toast/toast.js";
  *
  * @description
  * On success: `{ ok: true, data }`.
- * On failure: `{ ok: false, error: { message, code } }`.
+ * On failure: `{ ok: false, error: { cancelled, message, code } }`.
  *
  * @template Data - Expected type of the successful response body (`undefined` by default,
  * for endpoints that return no body, e.g. 204 responses)
@@ -18,6 +18,7 @@ export type SafeFetchResult<Data> =
     }
   | {
       error: {
+        cancelled: boolean;
         code: number;
         message: string | null;
       };

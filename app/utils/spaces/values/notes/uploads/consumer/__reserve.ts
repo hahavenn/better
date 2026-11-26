@@ -26,6 +26,7 @@ export default async function (
     return {
       ok: false,
       error: {
+        cancelled: false,
         code: 404,
         message: null,
       },

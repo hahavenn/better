@@ -166,7 +166,7 @@ export default function <Data extends UserProfile>(options: {
           saved.value = result.data;
           draft.value = structuredClone(result.data);
           error.value = null;
-        } else if (result.error.code !== 401) {
+        } else if (!result.error.cancelled && result.error.code !== 401) {
           error.value = t("profile.errors.load");
         }
       } finally {
@@ -258,7 +258,7 @@ export default function <Data extends UserProfile>(options: {
             type: "success",
             description: t("profile.saved"),
           });
-        } else if (result.error.code !== 401) {
+        } else if (!result.error.cancelled && result.error.code !== 401) {
           error.value = t("profile.errors.save");
         }
       });

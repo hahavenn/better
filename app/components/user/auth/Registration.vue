@@ -223,6 +223,9 @@ async function registerHandler() {
 
   if (!registerResult.ok) {
     isSubmitting.value = false;
+    if (registerResult.error.cancelled) {
+      return;
+    }
     errorMessage.value = tGlobal(
       authErrorMessageKey("register", registerResult.error.code),
     );

@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const {
   getAuthLocationMock,
   clearMock,
+  resumeRequestsMock,
   endedCookie,
   lifecycleStore,
   loggedIn,
@@ -21,6 +22,7 @@ const {
 } = vi.hoisted(() => ({
   getAuthLocationMock: vi.fn(),
   clearMock: vi.fn(),
+  resumeRequestsMock: vi.fn(),
   endedCookie: {
     value: null as string | null,
   },
@@ -77,6 +79,12 @@ vi.mock("~~/app/composables/useToast.ts", () => ({
   }),
 }));
 
+vi.mock("~~/app/stores/requests.js", () => ({
+  default: () => ({
+    resume: resumeRequestsMock,
+  }),
+}));
+
 vi.mock("~~/app/stores/sessionLifecycle.ts", () => ({
   default: () => lifecycleStore,
 }));
@@ -95,6 +103,7 @@ describe("sessionEnded plugin", () => {
         backUrl: "/en/settings/account",
       },
     });
+    resumeRequestsMock.mockReset();
     clearMock.mockReset().mockResolvedValue(undefined);
     endedCookie.value = "1";
     lifecycleStore.end.mockReset();
@@ -125,6 +134,8 @@ describe("sessionEnded plugin", () => {
     expect(clearMock).toHaveBeenCalledOnce();
     expect(resetSessionStateMock).toHaveBeenCalledOnce();
     expect(endedCookie.value).toBeNull();
+    expect(session.value).toBeNull();
+    expect(resumeRequestsMock).toHaveBeenCalledOnce();
     expect(getAuthLocationMock).toHaveBeenCalledOnce();
     expect(navigateToMock).toHaveBeenCalledWith(
       {
@@ -141,5 +152,15 @@ describe("sessionEnded plugin", () => {
       description: "Session ended",
       type: "warning",
     });
+  });
+  it("still clears local authentication and reopens requests when session DELETE fails", async () => {
+    clearMock.mockRejectedValue(new Error("network unavailable"));
+    const setup = sessionEndedPlugin as unknown as () => void;
+    setup();
+    await vi.waitFor(() => expect(navigateToMock).toHaveBeenCalledOnce());
+    expect(session.value).toBeNull();
+    expect(resetSessionStateMock).toHaveBeenCalledOnce();
+    expect(resumeRequestsMock).toHaveBeenCalledOnce();
+    expect(showToastMock).toHaveBeenCalledOnce();
   });
 });

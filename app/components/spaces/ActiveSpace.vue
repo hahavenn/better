@@ -763,6 +763,9 @@ async function disableDeletionProtection(password: string) {
       },
     );
     if (!result.ok) {
+      if (result.error.cancelled) {
+        return;
+      }
       __handlePasswordActionError(
         result.error.code,
         deletionProtectionPasswordError,
@@ -1026,6 +1029,9 @@ async function onDeleteConfirm(password?: string) {
       },
     );
     if (!result.ok) {
+      if (result.error.cancelled) {
+        return;
+      }
       __handlePasswordActionError(result.error.code, deletionPasswordError);
 
       // The protection state may have changed in another session after this

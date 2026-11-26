@@ -1,11 +1,15 @@
 import { FetchError } from "ofetch";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import safeFetch from "~~/app/utils/fetch/safeFetch.js";
 
 const fetchMock = vi.fn();
 
 describe("safeFetch", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
   beforeEach(() => {
     fetchMock.mockReset();
     vi.stubGlobal("$fetch", fetchMock);
@@ -58,6 +62,7 @@ describe("safeFetch", () => {
 
     await expect(safeFetch("/api/spaces")).resolves.toEqual({
       error: {
+        cancelled: false,
         code: 503,
         message: "Service Unavailable",
       },
@@ -70,6 +75,7 @@ describe("safeFetch", () => {
 
     await expect(safeFetch("/api/spaces")).resolves.toEqual({
       error: {
+        cancelled: false,
         code: 0,
         message: null,
       },
@@ -82,10 +88,71 @@ describe("safeFetch", () => {
 
     await expect(safeFetch("/api/spaces")).resolves.toEqual({
       error: {
+        cancelled: false,
         code: 0,
         message: null,
       },
       ok: false,
     });
+  });
+  it("settles an aborted logical request and discards a late success", async () => {
+    const controller = new AbortController();
+    let finish: (data: unknown) => void = () => undefined;
+    fetchMock.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const pending = safeFetch("/api/spaces", {
+      signal: controller.signal,
+    });
+    controller.abort();
+    await expect(pending).resolves.toEqual({
+      ok: false,
+      error: {
+        cancelled: true,
+        code: 0,
+        message: null,
+      },
+    });
+    finish({
+      private: "obsolete",
+    });
+    await Promise.resolve();
+  });
+
+  it("recognizes native cancellation wrapped by ofetch", async () => {
+    fetchMock.mockRejectedValue(
+      new FetchError("aborted", {
+        cause: new DOMException("Aborted", "AbortError"),
+      }),
+    );
+    await expect(safeFetch("/api/spaces")).resolves.toEqual({
+      ok: false,
+      error: {
+        cancelled: true,
+        code: 0,
+        message: null,
+      },
+    });
+  });
+
+  it("keeps a network deadline when a caller signal is supplied", async () => {
+    const controller = new AbortController();
+    fetchMock.mockReturnValue(new Promise(() => undefined));
+    const result = safeFetch("/api/spaces", {
+      signal: controller.signal,
+      timeout: 20,
+    });
+    await expect(result).resolves.toEqual({
+      ok: false,
+      error: {
+        cancelled: false,
+        code: 0,
+        message: null,
+      },
+    });
+    expect(controller.signal.aborted).toBe(false);
+    expect(fetchMock.mock.calls[0]?.[1].signal.aborted).toBe(true);
   });
 });

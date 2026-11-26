@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { watch } from "vue";
 
 import type { FileMetadata } from "~~/shared/types/files.js";
 
@@ -10,6 +11,8 @@ import {
 } from "~~/shared/constants/files.js";
 
 import createPreview from "~/utils/files/createPreview.js";
+
+import useRequestsStore from "~/stores/requests.js";
 
 import useSafeFetch from "~/composables/useSafeFetch.js";
 
@@ -40,6 +43,7 @@ const PREVIEW_REQUEST_TIMEOUT = 10_000;
  */
 const usePreviewsStore = defineStore("filePreviews", () => {
   const request = useSafeFetch();
+  const requests = useRequestsStore();
   const cache = new Map<string, string | null>();
   const pending = new Map<string, PreviewJob>();
   const jobs: PreviewJob[] = [];
@@ -192,6 +196,7 @@ const usePreviewsStore = defineStore("filePreviews", () => {
       type === "image" ? IMAGE_PREVIEW_MAX_BYTES : VIDEO_PREVIEW_MAX_BYTES;
     if (
       !import.meta.client ||
+      requests.isBlocked ||
       signal?.aborted ||
       file.size > limit ||
       file.size === 0
@@ -243,19 +248,26 @@ const usePreviewsStore = defineStore("filePreviews", () => {
   }
 
   /**
-   * Cancel session work, settle all callers and release cached object URLs.
+   * Cancel session work while keeping completed previews available on failure.
    *
    * @description
    * Generation and job identity checks prevent late results from publishing
    * over new requests. Active workers release their slots when they exit.
    */
-  function reset() {
+  function __cancelPending() {
     epoch += 1;
     for (const job of pending.values()) {
       __settle(job, null);
       job.controller.abort();
     }
     jobs.length = 0;
+  }
+
+  /**
+   * Release pending work and cached URLs after successful session cleanup.
+   */
+  function reset() {
+    __cancelPending();
     for (const url of cache.values()) {
       if (url) {
         URL.revokeObjectURL(url);
@@ -263,6 +275,18 @@ const usePreviewsStore = defineStore("filePreviews", () => {
     }
     cache.clear();
   }
+
+  watch(
+    () => requests.isBlocked,
+    (blocked) => {
+      if (blocked) {
+        __cancelPending();
+      }
+    },
+    {
+      flush: "sync",
+    },
+  );
 
   return {
     get,

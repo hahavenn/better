@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { Upload } from "tus-js-client";
 import { v4 } from "uuid";
-import { computed, shallowRef } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import { useUserSession } from "#imports";
 
 import type { LoadingGradientType } from "~/types/loading/gradientTypes.js";
@@ -17,6 +17,7 @@ import __uploadConsumerMap from "~/utils/uploads/consumers/_.js";
 import fingerprint from "~/utils/uploads/fingerprint.js";
 import createUploadRecovery from "~/utils/uploads/recovery/index.js";
 
+import useRequestsStore from "~/stores/requests.js";
 import useSessionLifecycleStore from "~/stores/sessionLifecycle.js";
 
 import useSafeFetch from "~/composables/useSafeFetch.js";
@@ -33,6 +34,7 @@ import useSafeFetch from "~/composables/useSafeFetch.js";
 const useUploadsStore = defineStore("uploads", () => {
   const request = useSafeFetch();
   const lifecycle = useSessionLifecycleStore();
+  const requests = useRequestsStore();
   const { user } = useUserSession();
 
   /**
@@ -145,7 +147,11 @@ const useUploadsStore = defineStore("uploads", () => {
    */
   function __recovery() {
     const ownerId = user.value?.id;
-    if (!(import.meta.client && ownerId) || lifecycle.isEnding) {
+    if (
+      !(import.meta.client && ownerId) ||
+      lifecycle.isEnding ||
+      requests.isBlocked
+    ) {
       return null;
     }
     if (recoveryOwner !== ownerId) {
@@ -573,6 +579,9 @@ const useUploadsStore = defineStore("uploads", () => {
    * become waiting tasks and are not started until connectivity returns.
    */
   function __pump() {
+    if (requests.isBlocked) {
+      return;
+    }
     if (!(import.meta.client && globalThis.navigator.onLine)) {
       tasks.value = tasks.value.map((task) =>
         task.status === "queued"
@@ -605,7 +614,7 @@ const useUploadsStore = defineStore("uploads", () => {
    * @param target - Consumer-owned destination carried without interpretation
    */
   async function enqueue(originals: File[], target: UploadTarget) {
-    if (originals.length === 0) {
+    if (originals.length === 0 || requests.isBlocked) {
       return;
     }
     if (!consumers.has(target.consumer)) {
@@ -664,7 +673,7 @@ const useUploadsStore = defineStore("uploads", () => {
    * the existing file-reselection fallback. Failed consumers can retry.
    */
   async function restore() {
-    if (!(import.meta.client && user.value?.id)) {
+    if (!(import.meta.client && user.value?.id) || requests.isBlocked) {
       return;
     }
     if (restoring) {
@@ -880,6 +889,9 @@ const useUploadsStore = defineStore("uploads", () => {
    * @param original - Replacement File selected after reload or a mismatch
    */
   async function resume(id: string, original?: File) {
+    if (requests.isBlocked) {
+      return;
+    }
     const task = __task(id);
     if (
       !task ||
@@ -992,7 +1004,10 @@ const useUploadsStore = defineStore("uploads", () => {
    * paused tasks remain paused.
    */
   function resumeWaiting() {
-    if (!(import.meta.client && globalThis.navigator.onLine)) {
+    if (
+      !(import.meta.client && globalThis.navigator.onLine) ||
+      requests.isBlocked
+    ) {
       return;
     }
     __reserveWaiting();
@@ -1034,7 +1049,7 @@ const useUploadsStore = defineStore("uploads", () => {
   }
 
   /**
-   * Abort local work and release all state owned by the ending session.
+   * Pause session work while retaining task snapshots and local originals.
    *
    * @description
    * Advances the generation before stopping workers so their late callbacks
@@ -1042,7 +1057,7 @@ const useUploadsStore = defineStore("uploads", () => {
    * until they are cancelled, completed or expired. Committed browser copies
    * remain account-scoped for later recovery; pending cache writes stop.
    */
-  function reset() {
+  function __suspend() {
     generation += 1;
     recovery?.close();
     recovery = null;
@@ -1050,7 +1065,6 @@ const useUploadsStore = defineStore("uploads", () => {
     restoring = null;
     restoreCancelled?.clear();
     restoreCancelled = null;
-    fingerprints = new WeakMap();
     for (const controller of controllers.values()) {
       controller.abort();
     }
@@ -1060,15 +1074,52 @@ const useUploadsStore = defineStore("uploads", () => {
     controllers.clear();
     stops.clear();
     transfers.clear();
+    running.clear();
+    tasks.value = tasks.value.map((task) =>
+      [
+        "queued",
+        "waiting",
+        "reserving",
+        "preparing",
+        "uploading",
+        "finalizing",
+      ].includes(task.status)
+        ? {
+            ...task,
+            status: "paused",
+            error: null,
+          }
+        : task,
+    );
+    reservingWaiting = false;
+  }
+
+  /**
+   * Clear session state after stopping workers and invalidating late callbacks.
+   */
+  function reset() {
+    __suspend();
+    fingerprints = new WeakMap();
     files.clear();
     recoveredFiles.clear();
-    running.clear();
     tasks.value = [];
     previousGradientType = 0;
     isOpen.value = false;
     restoredConsumers.clear();
     reservingWaiting = false;
   }
+
+  watch(
+    () => requests.isBlocked,
+    (blocked) => {
+      if (blocked) {
+        __suspend();
+      }
+    },
+    {
+      flush: "sync",
+    },
+  );
 
   return {
     tasks,

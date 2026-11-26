@@ -235,13 +235,16 @@ onMounted(async () => {
       description: t(getMoveResultMessageKey("success")),
       type: "success",
     });
-  } else if (result.error.code !== 401) {
+  } else if (!result.error.cancelled && result.error.code !== 401) {
     toast.show({
       description: t(getMoveResultMessageKey("failed")),
       type: "error",
     });
   }
 
-  emit("completed", !result.ok && result.error.code === 401);
+  emit(
+    "completed",
+    !result.ok && (result.error.cancelled || result.error.code === 401),
+  );
 });
 </script>

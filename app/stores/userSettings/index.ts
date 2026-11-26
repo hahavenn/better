@@ -28,6 +28,16 @@ const useUserSettingsStore = defineStore("userSettings", () => {
   const isSaving = shallowRef(false);
 
   /**
+   * Identify settings requests belonging to the current session state.
+   *
+   * @description
+   * Incremented on reset; each request captures its starting generation.
+   * The comparison prevents late responses, optimistic rollbacks and finally
+   * handlers from changing the next session's settings or loading flags.
+   */
+  let generation = 0;
+
+  /**
    * Load the authenticated user's settings
    *
    * @param options - Force an authoritative reload after external changes
@@ -44,6 +54,7 @@ const useUserSettingsStore = defineStore("userSettings", () => {
     }
 
     isLoading.value = true;
+    const epoch = generation;
     try {
       const result = await request<UsersMeSettingsResponse>(
         USERS_ENDPOINTS.ME.SETTINGS,
@@ -55,7 +66,7 @@ const useUserSettingsStore = defineStore("userSettings", () => {
             : {}),
         },
       );
-      if (!result.ok) {
+      if (epoch !== generation || !result.ok) {
         return false;
       }
 
@@ -63,7 +74,9 @@ const useUserSettingsStore = defineStore("userSettings", () => {
       isLoaded.value = true;
       return true;
     } finally {
-      isLoading.value = false;
+      if (epoch === generation) {
+        isLoading.value = false;
+      }
     }
   }
 
@@ -84,6 +97,7 @@ const useUserSettingsStore = defineStore("userSettings", () => {
     }
 
     const previousValue = settings.value[key];
+    const epoch = generation;
     settings.value = {
       ...settings.value,
       [key]: value,
@@ -100,6 +114,9 @@ const useUserSettingsStore = defineStore("userSettings", () => {
           method: "PATCH",
         },
       );
+      if (epoch !== generation) {
+        return false;
+      }
       if (!result.ok) {
         settings.value = {
           ...settings.value,
@@ -112,7 +129,9 @@ const useUserSettingsStore = defineStore("userSettings", () => {
       isLoaded.value = true;
       return true;
     } finally {
-      isSaving.value = false;
+      if (epoch === generation) {
+        isSaving.value = false;
+      }
     }
   }
 
@@ -120,6 +139,7 @@ const useUserSettingsStore = defineStore("userSettings", () => {
    * Clear settings owned by the previous authenticated session
    */
   function reset() {
+    generation += 1;
     userSettingsStateStore.reset();
     isLoaded.value = false;
     isLoading.value = false;

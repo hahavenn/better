@@ -366,4 +366,29 @@ describe("useProfileSection", () => {
     ).resolves.toBe(true);
     expect(editor.editing.value).toBe(true);
   });
+  it("silences cancelled reads and saves while retaining the draft", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
+    const { editor } = controller();
+    const cancelled = {
+      ok: false,
+      error: {
+        cancelled: true,
+        code: 0,
+        message: null,
+      },
+    };
+    request.mockResolvedValueOnce(cancelled);
+    await editor.load();
+    expect(editor.error.value).toBeNull();
+    await editor.load();
+    await editor.edit();
+    request.mockResolvedValueOnce(cancelled);
+    await editor.save();
+    expect(editor.error.value).toBeNull();
+    expect(editor.editing.value).toBe(true);
+    expect(show).not.toHaveBeenCalled();
+  });
 });

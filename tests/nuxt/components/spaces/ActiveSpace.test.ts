@@ -813,4 +813,43 @@ describe("ActiveSpace", () => {
     expect(edit?.getComponent(UiIcon).props("palette")).toBe("forest");
     wrapper.unmount();
   });
+  it("silences a protected action cancelled by logout", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
+    activeSpace.value = createSpace();
+    activeSpace.value.baseSettings.deleteRequiresPassword = true;
+    updateDeletionProtectionMock.mockResolvedValue({
+      ok: false,
+      error: {
+        cancelled: true,
+        code: 0,
+        message: null,
+      },
+    });
+    const wrapper = await mountSuspended(ActiveSpace, {
+      attachTo: document.body,
+    });
+    await wrapper.getComponent(UiButton).trigger("click");
+    await wrapper
+      .findAllComponents(UiCheckbox)[1]
+      ?.get("button")
+      .trigger("click");
+    await nextTick();
+    const dialog = wrapper
+      .findAllComponents(CurrentPasswordConfirmDialog)
+      .find((component) => component.props("modelValue"));
+    if (!dialog) {
+      throw new Error("Disable-protection dialog missing");
+    }
+    dialog.vm.$emit("confirmed", "password");
+    await vi.waitFor(() =>
+      expect(updateDeletionProtectionMock).toHaveBeenCalledOnce(),
+    );
+    await nextTick();
+    expect(dialog.props("error")).toBeNull();
+    expect(actionLoggerAddMock).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
 });

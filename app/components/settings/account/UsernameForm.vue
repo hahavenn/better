@@ -230,6 +230,9 @@ async function updateUsername(password: string) {
 
   if (!result.ok) {
     isSubmitting.value = false;
+    if (result.error.cancelled) {
+      return;
+    }
     if (result.error.code === 409) {
       usernameError.value = t("auth.errors.username_taken");
       await nextTick();

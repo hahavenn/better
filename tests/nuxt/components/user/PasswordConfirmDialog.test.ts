@@ -167,4 +167,43 @@ describe("PasswordConfirmDialog", () => {
     expect(requestMock).not.toHaveBeenCalled();
     wrapper.unmount();
   });
+  it("does not show an error for cancelled verification", async () => {
+    requestMock.mockResolvedValue({
+      ok: false,
+      error: {
+        cancelled: true,
+        code: 0,
+        message: null,
+      },
+    });
+    const wrapper = await mountSuspended(PasswordConfirmDialog, {
+      attachTo: document.body,
+      props: {
+        modelValue: true,
+      },
+    });
+    const input = document.body.querySelector<HTMLInputElement>(
+      'input[autocomplete="current-password"]',
+    );
+    if (!input) {
+      throw new Error("Password input missing");
+    }
+    input.value = "password";
+    input.dispatchEvent(
+      new Event("input", {
+        bubbles: true,
+      }),
+    );
+    document.body.querySelector("form")?.dispatchEvent(
+      new Event("submit", {
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await vi.waitFor(() => expect(requestMock).toHaveBeenCalledOnce());
+    await nextTick();
+    expect(document.body.querySelector('[role="alert"]')).toBeNull();
+    expect(wrapper.emitted("confirmed")).toBeUndefined();
+    wrapper.unmount();
+  });
 });

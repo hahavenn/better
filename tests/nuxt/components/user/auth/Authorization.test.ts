@@ -151,4 +151,29 @@ describe("Authorization", () => {
     });
     await firstSubmit;
   });
+  it("silently releases a cancelled login", async () => {
+    safeFetchMock.mockResolvedValue({
+      ok: false,
+      error: {
+        cancelled: true,
+        code: 0,
+        message: null,
+      },
+    });
+    const wrapper = await mountSuspended(Authorization, {
+      props: {
+        modelValue: null,
+      },
+    });
+    const [username, password] = wrapper.findAll("input");
+    await username?.setValue("user_name");
+    await password?.setValue("password");
+    await wrapper.vm.submit();
+    expect(
+      wrapper.emitted("update:modelValue")?.some((event) => event[0]),
+    ).toBeFalsy();
+    expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(false);
+    expect(fetchUserSessionMock).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
 });

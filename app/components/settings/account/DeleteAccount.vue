@@ -114,6 +114,9 @@ async function deleteAccount(credentials: UserCredentials) {
 
   if (!result.ok) {
     isSubmitting.value = false;
+    if (result.error.cancelled) {
+      return;
+    }
     if (result.error.code !== 401) {
       formError.value =
         result.error.code === 403

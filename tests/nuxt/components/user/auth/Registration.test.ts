@@ -160,4 +160,30 @@ describe("Registration", () => {
     );
     expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(false);
   });
+  it("silently releases a cancelled registration", async () => {
+    safeFetchMock.mockResolvedValue({
+      ok: false,
+      error: {
+        cancelled: true,
+        code: 0,
+        message: null,
+      },
+    });
+    const wrapper = await mountSuspended(Registration, {
+      props: {
+        modelValue: null,
+      },
+    });
+    const [username, password, confirmation] = wrapper.findAll("input");
+    await username?.setValue("user_name");
+    await password?.setValue("password");
+    await confirmation?.setValue("password");
+    await wrapper.vm.submit();
+    expect(
+      wrapper.emitted("update:modelValue")?.some((event) => event[0]),
+    ).toBeFalsy();
+    expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(false);
+    expect(fetchUserSessionMock).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
 });

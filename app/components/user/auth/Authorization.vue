@@ -163,6 +163,9 @@ async function logInHandler() {
 
   if (!logInResult.ok) {
     isSubmitting.value = false;
+    if (logInResult.error.cancelled) {
+      return;
+    }
     errorMessage.value = t(
       authErrorMessageKey("logIn", logInResult.error.code),
     );

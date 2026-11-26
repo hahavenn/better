@@ -8,6 +8,7 @@ import type {
 import resolveErrorToast from "~/utils/fetch/resolveErrorToast.js";
 import safeFetch from "~/utils/fetch/safeFetch.js";
 
+import useRequestsStore from "~/stores/requests.js";
 import useSessionLifecycleStore from "~/stores/sessionLifecycle.ts";
 
 import useToast from "~/composables/useToast.ts";
@@ -38,6 +39,7 @@ export default function (): <Data = undefined>(
   const { loggedIn } = useUserSession();
   const toast = useToast();
   const sessionLifecycleStore = useSessionLifecycleStore();
+  const requests = useRequestsStore();
 
   return async <Data = undefined>(
     url: string,
@@ -47,7 +49,31 @@ export default function (): <Data = undefined>(
     },
   ): Promise<SafeFetchResult<Data>> => {
     const wasLoggedIn = loggedIn.value;
-    const result = await safeFetch<Data>(url, fetchOptions);
+    const owner = requests.getSignal();
+    const result = await safeFetch<Data>(url, {
+      ...fetchOptions,
+      signal: fetchOptions?.signal
+        ? AbortSignal.any([
+            owner,
+            fetchOptions.signal,
+          ])
+        : owner,
+    });
+
+    if (owner.aborted) {
+      return {
+        ok: false,
+        error: {
+          cancelled: true,
+          code: 0,
+          message: null,
+        },
+      };
+    }
+
+    if (!result.ok && result.error.cancelled) {
+      return result;
+    }
 
     if (!result.ok && result.error.code === 401 && wasLoggedIn) {
       if (import.meta.client) {

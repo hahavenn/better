@@ -405,4 +405,82 @@ describe("userSettings store", () => {
     });
     await saving;
   });
+  it.each([
+    true,
+    false,
+  ])(
+    "ignores a late save/rollback after reset (success %s)",
+    {
+      tags: [
+        "auth",
+      ],
+    },
+    async (ok) => {
+      const store = useUserSettingsStore();
+      let finish: (result: unknown) => void = () => undefined;
+      requestMock.mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      );
+      const previous = store.update("themePalette", "red");
+      store.reset();
+      const current = {
+        ...store.settings,
+        themePalette: "forest" as const,
+      };
+      requestMock.mockReturnValueOnce(new Promise(() => undefined));
+      store.update("themePalette", "forest");
+      finish(
+        ok
+          ? {
+              ok: true,
+              data: {
+                ...current,
+                themePalette: "red",
+              },
+            }
+          : {
+              ok: false,
+              error: {
+                code: 500,
+                message: null,
+              },
+            },
+      );
+      await expect(previous).resolves.toBe(false);
+      expect(store.settings).toEqual(current);
+      expect(store.isSaving).toBe(true);
+      expect(store.isLoaded).toBe(false);
+    },
+  );
+
+  it("ignores an old settings read and its cleanup after a new session starts", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
+    const store = useUserSettingsStore();
+    let finish: (result: unknown) => void = () => undefined;
+    requestMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const previous = store.fetchSettings();
+    store.reset();
+    requestMock.mockReturnValueOnce(new Promise(() => undefined));
+    store.fetchSettings();
+    finish({
+      ok: true,
+      data: {
+        ...store.settings,
+        themePalette: "red",
+      },
+    });
+    await expect(previous).resolves.toBe(false);
+    expect(store.settings.themePalette).toBe("neutral");
+    expect(store.isLoading).toBe(true);
+    expect(store.isLoaded).toBe(false);
+  });
 });

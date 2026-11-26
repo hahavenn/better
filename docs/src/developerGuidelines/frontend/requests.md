@@ -10,14 +10,22 @@ Ordinary frontend API requests use [`safeFetch`](https://github.com/hahavenn/bet
 
 ```ts
 { ok: true, data }
-{ ok: false, error: { code, message } }
+{ ok: false, error: { cancelled, code, message } }
 ```
 
-`code` is the numeric HTTP status or `0` when unavailable, and `message` may be `null`. The wrapper retries `503 Service Unavailable` responses up to three times. Callers inspect `result.ok`; HTTP errors are not handled with `try`/`catch`.
+`cancelled` is always present on failures: `true` for caller/session cancellation and `false` for HTTP, network and deadline errors. Cancellation uses `code: 0` and `message: null`; callers release loading state without showing error feedback or retrying. `code` is the numeric HTTP status or `0` when unavailable, and `message` may be `null`. The wrapper retries `503 Service Unavailable` responses up to three times. Callers inspect `result.ok`; HTTP errors are not handled with `try`/`catch`.
 
 [`useSafeFetch`](https://github.com/hahavenn/better/blob/main/app/composables/useSafeFetch.ts) adds localized error toasts while preserving the same result contract. Its `onError` option selects the reaction, including silent or warning behavior for background refreshes.
 
 When a request starts while the client is authenticated and returns `401`, `useSafeFetch` requests centralized session termination instead of showing the ordinary request error. The client clears session-dependent state, navigates to the localized authentication page, and shows one session-ended toast. Concurrent `401` responses are deduplicated. Incorrect current-password responses use `403`, so field errors do not accidentally trigger logout.
+
+## Session request cancellation
+
+Beginning logout aborts current application requests in this tab before the session DELETE starts. New requests and retries remain blocked through cleanup and navigation; only same-origin `DELETE /api/_auth/session` bypasses this boundary. The client native-fetch plugin also covers auth-library session refreshes. Session-owned upload preparation, tus transfers, recovery copying and preview work stop immediately. Upload tasks retain their originals and pause until successful logout clears them; a failed logout preserves session data, reopens requests and leaves interrupted uploads paused for explicit resumption.
+
+Centralized `401` termination uses the same boundary. Its local authentication/state cleanup and authorization redirect still finish if session DELETE fails. After navigation, fresh anonymous/login requests are allowed. Request generations never become live again: late success, rollback or cleanup from the previous session cannot overwrite new session state. Settings actions additionally guard their own generation when resetting optimistic state.
+
+`useSafeFetch` composes the session signal with a caller's signal. `safeFetch` preserves deadlines when a signal is supplied, settles cancellation immediately and discards late transport results. Cancelled failures produce neither shared toasts nor component-owned error messages. Preserve these checks in custom error handlers. Native browser media/download requests are outside JavaScript fetch ownership; already completed server mutations are not rolled back by aborting client transport. SSR request ownership is isolated per application instance; the native transport replacement is client-only and restored on disposal.
 
 ## Local action loading
 

@@ -277,4 +277,32 @@ describe("SpaceNotesCreationPostAction", () => {
       ],
     ]);
   });
+  it("leaves cancelled post-actions to session navigation without a toast", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
+    moveMock.mockResolvedValue({
+      ok: false,
+      error: {
+        cancelled: true,
+        code: 0,
+        message: null,
+      },
+    });
+    const wrapper = await mountSuspended(SpaceNotesCreationPostAction, {
+      props: {
+        data: ACTION,
+        spaceId: "target-id",
+      },
+    });
+    await flushPromises();
+    expect(showToastMock).not.toHaveBeenCalled();
+    expect(wrapper.emitted("completed")).toEqual([
+      [
+        true,
+      ],
+    ]);
+    wrapper.unmount();
+  });
 });

@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import createBaseData from "~~/tests/helpers/files/__createBaseData.js";
 
 import usePreviewsStore from "~~/app/stores/previews/index.js";
+import useRequestsStore from "~~/app/stores/requests.js";
 
 const mocks = vi.hoisted(() => ({
   request: vi.fn(),
@@ -302,5 +303,21 @@ describe("preview scheduling", () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-0");
     store.reset();
     expect(URL.revokeObjectURL).toHaveBeenCalledTimes(65);
+  });
+  it("settles all preview leases immediately when logout begins and blocks new work", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
+    mocks.request.mockReturnValueOnce(new Promise(() => undefined));
+    const store = usePreviewsStore();
+    const requests = useRequestsStore();
+    const file = createBaseData();
+    const pending = store.get(file, "image", () => true);
+    requests.stop();
+    await expect(pending).resolves.toBeNull();
+    expect(mocks.request.mock.calls[0]?.[1].signal.aborted).toBe(true);
+    await expect(store.get(file, "image", () => true)).resolves.toBeNull();
+    expect(mocks.request).toHaveBeenCalledOnce();
   });
 });

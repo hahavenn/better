@@ -1,15 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { endMock, loggedIn, safeFetchMock, showMock, translateMock } =
-  vi.hoisted(() => ({
-    endMock: vi.fn(),
-    loggedIn: {
-      value: false,
-    },
-    safeFetchMock: vi.fn(),
-    showMock: vi.fn(),
-    translateMock: vi.fn((key: string) => `translated:${key}`),
-  }));
+const {
+  endMock,
+  loggedIn,
+  safeFetchMock,
+  showMock,
+  translateMock,
+  requestOwner,
+} = vi.hoisted(() => ({
+  requestOwner: {
+    controller: new AbortController(),
+  },
+  endMock: vi.fn(),
+  loggedIn: {
+    value: false,
+  },
+  safeFetchMock: vi.fn(),
+  showMock: vi.fn(),
+  translateMock: vi.fn((key: string) => `translated:${key}`),
+}));
 
 vi.mock("#imports", () => ({
   useNuxtApp: vi.fn(() => ({
@@ -20,6 +29,12 @@ vi.mock("#imports", () => ({
   useUserSession: vi.fn(() => ({
     loggedIn,
   })),
+}));
+
+vi.mock("~~/app/stores/requests.js", () => ({
+  default: () => ({
+    getSignal: () => requestOwner.controller.signal,
+  }),
 }));
 
 vi.mock("~~/app/stores/sessionLifecycle.ts", () => ({
@@ -47,6 +62,7 @@ describe("useSafeFetch", () => {
     translateMock.mockClear();
     endMock.mockReset();
     loggedIn.value = false;
+    requestOwner.controller = new AbortController();
   });
 
   it("does not end an authenticated session server-side after a 401", {
@@ -101,7 +117,10 @@ describe("useSafeFetch", () => {
     await expect(useSafeFetch()("/api/spaces", fetchOptions)).resolves.toBe(
       result,
     );
-    expect(safeFetchMock).toHaveBeenCalledWith("/api/spaces", fetchOptions);
+    expect(safeFetchMock).toHaveBeenCalledWith("/api/spaces", {
+      ...fetchOptions,
+      signal: requestOwner.controller.signal,
+    });
     expect(showMock).not.toHaveBeenCalled();
   });
 
@@ -135,5 +154,30 @@ describe("useSafeFetch", () => {
 
     expect(translateMock).not.toHaveBeenCalled();
     expect(showMock).not.toHaveBeenCalled();
+  });
+  it("silences cancellation and rejects a result from an ended generation", {
+    tags: [
+      "auth",
+    ],
+  }, async () => {
+    safeFetchMock.mockImplementation(() => {
+      requestOwner.controller.abort();
+      return {
+        ok: true,
+        data: {
+          private: true,
+        },
+      };
+    });
+    await expect(useSafeFetch()("/api/spaces")).resolves.toEqual({
+      ok: false,
+      error: {
+        cancelled: true,
+        code: 0,
+        message: null,
+      },
+    });
+    expect(showMock).not.toHaveBeenCalled();
+    expect(endMock).not.toHaveBeenCalled();
   });
 });
