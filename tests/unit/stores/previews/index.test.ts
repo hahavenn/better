@@ -40,6 +40,7 @@ beforeEach(() => {
 afterEach(() => {
   usePreviewsStore().reset();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe("preview scheduling", () => {
@@ -53,6 +54,128 @@ describe("preview scheduling", () => {
     expect(await store.get(file, "image", () => true)).toBe("blob:preview-0");
     expect(mocks.request).toHaveBeenCalledOnce();
     expect(mocks.create).toHaveBeenCalledOnce();
+  });
+
+  it("releases one consumer immediately without aborting another consumer", async () => {
+    let release: ((value: string) => void) | undefined;
+    mocks.create.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    const store = usePreviewsStore();
+    const file = createBaseData();
+    const controller = new AbortController();
+    const first = store.get(file, "image", () => true, controller.signal);
+    const second = store.get(file, "image", () => true);
+    await vi.waitFor(() => expect(mocks.create).toHaveBeenCalledOnce());
+    controller.abort();
+    await expect(first).resolves.toBeNull();
+    expect(mocks.request.mock.calls[0]?.[1].signal.aborted).toBe(false);
+    release?.("blob:shared");
+    await expect(second).resolves.toBe("blob:shared");
+    expect(mocks.request).toHaveBeenCalledOnce();
+  });
+
+  it("abandons the last consumer and revokes late results before retrying the same file", async () => {
+    let release: ((value: string) => void) | undefined;
+    mocks.create.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    const store = usePreviewsStore();
+    const file = createBaseData();
+    const controller = new AbortController();
+    const first = store.get(file, "image", () => true, controller.signal);
+    await vi.waitFor(() => expect(mocks.create).toHaveBeenCalledOnce());
+    controller.abort();
+    await expect(first).resolves.toBeNull();
+    expect(mocks.request.mock.calls[0]?.[1].signal.aborted).toBe(true);
+    const retry = store.get(file, "image", () => true);
+    release?.("blob:abandoned");
+    await expect(retry).resolves.toBe("blob:preview-0");
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:abandoned");
+    expect(await store.get(file, "image", () => true)).toBe("blob:preview-0");
+    expect(mocks.request).toHaveBeenCalledTimes(2);
+  });
+
+  it("removes cancelled queued consumers and ignores already aborted callers", async () => {
+    let release: ((value: string) => void) | undefined;
+    mocks.create.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    const store = usePreviewsStore();
+    const running = store.get(createBaseData(), "image", () => true);
+    const file = createBaseData();
+    const controller = new AbortController();
+    const waiting = store.get(file, "image", () => true, controller.signal);
+    controller.abort();
+    await expect(waiting).resolves.toBeNull();
+    await expect(
+      store.get(file, "image", () => true, controller.signal),
+    ).resolves.toBeNull();
+    await vi.waitFor(() => expect(mocks.create).toHaveBeenCalledOnce());
+    release?.("blob:running");
+    await running;
+    expect(await store.get(file, "image", () => true)).toBe("blob:preview-0");
+    expect(mocks.request).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    "image",
+    "video",
+  ] as const)("bounds the %s network wait", async (type) => {
+    vi.useFakeTimers();
+    mocks.request.mockImplementationOnce(
+      (_url, options) =>
+        new Promise((resolve) => {
+          options.signal.addEventListener(
+            "abort",
+            () =>
+              resolve({
+                ok: false,
+                error: {
+                  code: 0,
+                  message: null,
+                },
+              }),
+            {
+              once: true,
+            },
+          );
+        }),
+    );
+    const result = usePreviewsStore().get(createBaseData(), type, () => true);
+    const signal = mocks.request.mock.calls[0]?.[1].signal as AbortSignal;
+    await vi.advanceTimersByTimeAsync(9999);
+    expect(signal.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(signal.aborted).toBe(true);
+    await expect(result).resolves.toBeNull();
+    expect(mocks.create).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("clears its network timer before decoding and removes completed abort listeners", async () => {
+    vi.useFakeTimers();
+    const controller = new AbortController();
+    const remove = vi.spyOn(controller.signal, "removeEventListener");
+    expect(
+      await usePreviewsStore().get(
+        createBaseData(),
+        "image",
+        () => true,
+        controller.signal,
+      ),
+    ).toBe("blob:preview-0");
+    expect(vi.getTimerCount()).toBe(0);
+    expect(remove).toHaveBeenCalledWith("abort", expect.any(Function));
   });
 
   it("runs one decoder at a time and skips queued consumers that became invisible", async () => {
@@ -155,9 +278,11 @@ describe("preview scheduling", () => {
     store.reset();
     expect(signal.aborted).toBe(true);
     expect(await waiting).toBeNull();
-    release?.("blob:obsolete");
     expect(await running).toBeNull();
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:obsolete");
+    release?.("blob:obsolete");
+    await vi.waitFor(() =>
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:obsolete"),
+    );
     expect(await store.get(createBaseData(), "image", () => true)).toBe(
       "blob:preview-0",
     );

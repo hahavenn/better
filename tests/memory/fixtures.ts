@@ -44,6 +44,10 @@ const test = base.extend<{
       await cdp.send("Runtime.discardConsoleEntries");
       await cdp.send("HeapProfiler.collectGarbage");
       await cdp.send("HeapProfiler.collectGarbage");
+      // A frame boundary lets deferred DOM/listener cleanup finish before the
+      // final collection; do not sample transient native release between GCs.
+      await settle(page);
+      await cdp.send("HeapProfiler.collectGarbage");
       const heap = await cdp.send("Runtime.getHeapUsage");
       const dom = await cdp.send("Memory.getDOMCounters");
       return {

@@ -92,7 +92,12 @@ describe("NoteItemFile", () => {
         },
       ]);
       await flushPromises();
-      expect(mocks.get).toHaveBeenCalledWith(file, type, expect.any(Function));
+      expect(mocks.get).toHaveBeenCalledWith(
+        file,
+        type,
+        expect.any(Function),
+        expect.any(AbortSignal),
+      );
       expect(preview.props("isLoading")).toBe(true);
       expect(wrapper.text()).toContain("original");
       expect(wrapper.text()).toContain("1.5 kB");
@@ -126,15 +131,48 @@ describe("NoteItemFile", () => {
     expect(mocks.get).toHaveBeenCalledOnce();
     const isVisible = mocks.get.mock.calls[0]?.[2] as () => boolean;
     expect(isVisible()).toBe(true);
+    const firstSignal = mocks.get.mock.calls[0]?.[3] as AbortSignal;
+    expect(firstSignal.aborted).toBe(false);
     preview.vm.$emit("visibilityChange", false);
+    expect(firstSignal.aborted).toBe(true);
     expect(isVisible()).toBe(false);
     preview.vm.$emit("visibilityChange", true);
     expect(mocks.get).toHaveBeenCalledTimes(2);
     expect(isVisible()).toBe(true);
+    const secondSignal = mocks.get.mock.calls[1]?.[3] as AbortSignal;
+    expect(secondSignal.aborted).toBe(false);
     wrapper.unmount();
+    expect(secondSignal.aborted).toBe(true);
     expect(isVisible()).toBe(false);
     release?.("blob:late");
     await flushPromises();
+  });
+
+  it("ignores an abandoned preview result after a new visibility lease starts", async () => {
+    let release: ((value: string) => void) | undefined;
+    mocks.get
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            release = resolve;
+          }),
+      )
+      .mockReturnValueOnce(new Promise(() => undefined));
+    const wrapper = await mountSuspended(NoteItemFile, {
+      props: {
+        file: createBaseData(),
+        type: "image",
+      },
+    });
+    const preview = wrapper.getComponent(UiMediaPreview);
+    preview.vm.$emit("visibilityChange", true);
+    preview.vm.$emit("visibilityChange", false);
+    preview.vm.$emit("visibilityChange", true);
+    release?.("blob:obsolete");
+    await flushPromises();
+    expect(preview.props("src")).toBeNull();
+    expect(preview.props("isLoading")).toBe(true);
+    wrapper.unmount();
   });
 
   it("ignores an access check that succeeds after the owning item is removed", async () => {

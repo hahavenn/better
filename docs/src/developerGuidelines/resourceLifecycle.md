@@ -26,6 +26,8 @@ Do not retain DOM elements, component instances or callbacks capturing them in l
 
 Cancel work when its owner no longer needs the result. Cancellation alone is insufficient when a dependency can complete late: check the operation or session generation before publishing its result, and release any obsolete resource it produced. A late callback must not recreate cleared state or expose the previous account's data.
 
+Shared asynchronous work needs independently releasable consumers: cancelling one caller settles its promise and removes callbacks capturing its component immediately. Cancel the shared operation when its last consumer leaves, and reject abandoned results using operation identity as well as session generation. A network deadline complements owner cancellation; verify the installed request library actually combines that deadline with a supplied abort signal.
+
 Session-owned stores expose reset and are registered in `app/utils/user/resetSessionState.ts`. Logout, account changes and centralized session termination must release active transports, subscriptions and preview URLs as well as visible state. Durable upload recovery is account-owned: resetting in-memory session state does not mean deleting recoverable originals for the same account. See [frontend state](./frontend/state.md) and [files](../entities/files.md).
 
 On the server, keep request/user data out of ordinary module-level mutable state. Process-owned infrastructure may be shared intentionally, but request resources must be returned or released on every outcome. Pool sizes, worker concurrency and cache retention must be bounded. A process-owned timer must not overlap its previous pass accidentally and must stop on shutdown.

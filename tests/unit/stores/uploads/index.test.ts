@@ -15,11 +15,14 @@ import {
   vi,
 } from "vitest";
 
+import type { UploadConsumerAdapter } from "~~/app/types/uploads.js";
+
 import createTask from "~~/tests/helpers/uploads/__createTask.js";
 
 import useUploadsStore from "~~/app/stores/uploads/index.js";
 
 const mocks = vi.hoisted(() => ({
+  consumers: new Map<string, () => UploadConsumerAdapter>(),
   request: vi.fn(),
   reserve: vi.fn(),
   restore: vi.fn(),
@@ -71,18 +74,7 @@ vi.mock("~~/app/utils/uploads/recovery/index.js", () => ({
   default: mocks.recovery,
 }));
 vi.mock("~~/app/utils/uploads/consumers/_.js", () => ({
-  default: new Map([
-    [
-      "fixture",
-      () => ({
-        reserve: mocks.reserve,
-        restore: mocks.restore,
-        finish: mocks.finish,
-        onComplete: mocks.complete,
-        open: mocks.open,
-      }),
-    ],
-  ]),
+  default: mocks.consumers,
 }));
 vi.mock("tus-js-client", () => ({
   Upload: vi.fn(
@@ -133,6 +125,14 @@ const file = (
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.consumers.clear();
+  mocks.consumers.set("fixture", () => ({
+    reserve: mocks.reserve,
+    restore: mocks.restore,
+    finish: mocks.finish,
+    onComplete: mocks.complete,
+    open: mocks.open,
+  }));
   setActivePinia(createPinia());
   vi.stubGlobal("navigator", {
     onLine: true,
@@ -657,6 +657,86 @@ describe("automatic and manual upload recovery", () => {
     expect(mocks.cache.remove).toHaveBeenCalledWith(task?.id);
   });
 
+  it("does not restore a cancelled selection from a late browser cache read", async () => {
+    let release: ((value: unknown) => void) | undefined;
+    const store = useUploadsStore();
+    await store.enqueue(
+      [
+        file(),
+      ],
+      TARGET,
+    );
+    await transmitting();
+    const task = store.tasks[0];
+    mocks.cache.list.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    const pending = store.restore();
+    await store.cancel(task?.id ?? "");
+    release?.([
+      {
+        record: task,
+        file: file(),
+        reserved: false,
+        paused: true,
+      },
+    ]);
+    await pending;
+    expect(store.tasks).toEqual([]);
+  });
+
+  it("keeps the current cancellation guard when an older restoration finishes", async () => {
+    let oldRelease: ((value: unknown) => void) | undefined;
+    let currentRelease: ((value: unknown) => void) | undefined;
+    mocks.restore
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            oldRelease = resolve;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            currentRelease = resolve;
+          }),
+      );
+    const store = useUploadsStore();
+    const old = store.restore();
+    await vi.waitFor(() => expect(mocks.restore).toHaveBeenCalledTimes(1));
+    store.reset();
+    mocks.user.value = {
+      id: "account-b",
+    };
+    const current = store.restore();
+    await vi.waitFor(() => expect(mocks.restore).toHaveBeenCalledTimes(2));
+    oldRelease?.({
+      ok: true,
+      data: [],
+    });
+    await old;
+    await store.enqueue(
+      [
+        file(),
+      ],
+      TARGET,
+    );
+    await transmitting();
+    const task = store.tasks[0];
+    await store.cancel(task?.id ?? "");
+    currentRelease?.({
+      ok: true,
+      data: [
+        task,
+      ],
+    });
+    await current;
+    expect(store.tasks).toEqual([]);
+  });
+
   it("ignores restore results from the previous account generation", async () => {
     let restore: ((value: unknown) => void) | undefined;
     mocks.restore.mockImplementation(
@@ -680,6 +760,67 @@ describe("automatic and manual upload recovery", () => {
     });
     await pending;
     expect(store.tasks).toEqual([]);
+  });
+
+  it("keeps cancellation guards until every consumer settles after a restoration rejection", async () => {
+    const factory = mocks.consumers.get("fixture");
+    if (!factory) {
+      throw new Error("Missing fixture consumer");
+    }
+    let release:
+      | ((value: Awaited<ReturnType<UploadConsumerAdapter["restore"]>>) => void)
+      | undefined;
+    const otherRestore = vi.fn(
+      () =>
+        new Promise<Awaited<ReturnType<UploadConsumerAdapter["restore"]>>>(
+          (resolve) => {
+            release = resolve;
+          },
+        ),
+    );
+    mocks.consumers.set("other", () => ({
+      ...factory(),
+      restore: otherRestore,
+    }));
+    mocks.restore.mockRejectedValueOnce(new Error("Restore failed"));
+    const store = useUploadsStore();
+    const pending = store.restore();
+    const rejected = expect(pending).rejects.toThrow("Restore failed");
+    await vi.waitFor(() => expect(otherRestore).toHaveBeenCalledOnce());
+    await store.enqueue(
+      [
+        file(),
+      ],
+      {
+        ...TARGET,
+        consumer: "other",
+      },
+    );
+    await transmitting();
+    const task = store.tasks[0];
+    if (!task) {
+      throw new Error("Missing upload task");
+    }
+    await store.cancel(task.id);
+    release?.({
+      ok: true,
+      data: [
+        task,
+      ],
+    });
+    await rejected;
+    expect(store.tasks).toEqual([]);
+    await store.restore();
+    expect(mocks.restore).toHaveBeenCalledTimes(2);
+    expect(otherRestore).toHaveBeenCalledOnce();
+  });
+
+  it("releases a rejected browser-cache read so restoration can retry", async () => {
+    mocks.cache.list.mockRejectedValueOnce(new Error("Cache unavailable"));
+    const store = useUploadsStore();
+    await expect(store.restore()).rejects.toThrow("Cache unavailable");
+    await store.restore();
+    expect(mocks.restore).toHaveBeenCalledOnce();
   });
 
   it("allows a failed restoration to retry and removes abandoned reserved copies", async () => {

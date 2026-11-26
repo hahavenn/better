@@ -110,9 +110,23 @@ test("keeps responsive profile geometry, text emphasis and navigation alignment 
     exact: true,
   });
   const fields = emails.getByRole("textbox");
-  const nameBox = await fields.nth(0).boundingBox();
-  const valueBox = await fields.nth(1).boundingBox();
-  expect(nameBox?.y).toBe(valueBox?.y);
+  await expect(fields).toHaveCount(2);
+  await expect(fields.nth(0)).toBeVisible();
+  await expect(fields.nth(1)).toBeVisible();
+  // Measure both fields in one browser turn so scrolling cannot split frames.
+  await expect
+    .poll(() =>
+      fields.evaluateAll((elements) => {
+        const [name, value] = elements;
+        if (!(name && value)) {
+          return null;
+        }
+        return (
+          name.getBoundingClientRect().top - value.getBoundingClientRect().top
+        );
+      }),
+    )
+    .toBe(0);
   await page
     .getByRole("button", {
       name: "Cancel",

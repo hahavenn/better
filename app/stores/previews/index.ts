@@ -13,89 +13,68 @@ import createPreview from "~/utils/files/createPreview.js";
 
 import useSafeFetch from "~/composables/useSafeFetch.js";
 
-/**
- * One queued preview and the consumer promise waiting for its result.
- */
-type PreviewJob = {
-  /**
-   * Original metadata used for eligibility checks and protected content access.
-   */
-  file: FileMetadata;
-
-  /**
-   * Browser decoding path used to obtain the preview frame.
-   */
-  type: "image" | "video";
-
-  /**
-   * Complete the shared request with an object URL or the file-card fallback.
-   */
+type PreviewConsumer = {
+  isVisible: () => boolean;
   resolve: (url: string | null) => void;
+  signal: AbortSignal | undefined;
+  onAbort: () => void;
+};
 
-  /**
-   * Session generation captured when the job entered the queue.
-   */
+type PreviewJob = {
+  file: FileMetadata;
+  type: "image" | "video";
+  consumers: Set<PreviewConsumer>;
+  controller: AbortController;
   epoch: number;
 };
+
+const PREVIEW_REQUEST_TIMEOUT = 10_000;
 
 /**
  * Schedule and retain browser-only previews for the authenticated session.
  *
  * @description
- * Deduplicates requests by file id, starts visible jobs within the preview
- * limit and owns the object URLs until cache eviction or session reset.
+ * Deduplicates transport by file id while each caller owns an abortable lease.
+ * The last departing caller cancels work; cached URLs live until eviction or
+ * session reset. Network waits and native decoding have separate deadlines.
  */
 const usePreviewsStore = defineStore("filePreviews", () => {
   const request = useSafeFetch();
-
-  /**
-   * Cached object URLs; null keeps a failed result until eviction or reset.
-   */
   const cache = new Map<string, string | null>();
-
-  /**
-   * Visibility checks from consumers waiting for the same file's preview.
-   */
-  const visibility = new Map<string, Set<() => boolean>>();
-
-  /**
-   * Shared promises that deduplicate queued and running requests by file id.
-   */
-  const pending = new Map<string, Promise<string | null>>();
-
-  /**
-   * Jobs awaiting a free preview slot, in request order.
-   */
+  const pending = new Map<string, PreviewJob>();
   const jobs: PreviewJob[] = [];
-
-  /**
-   * Active fetch and decoding controllers to abort when the session ends.
-   */
-  const controllers = new Set<AbortController>();
-
-  /**
-   * Occupied slots released by worker completion, including after reset.
-   */
   let active = 0;
-
-  /**
-   * Session generation preventing stale jobs from publishing cache entries.
-   */
   let epoch = 0;
 
   /**
-   * Generate one preview and publish its result only to the owning generation.
+   * Settle callers and release their callbacks and abort listeners.
    *
-   * @description
-   * Fetches image blobs or checks video access before native decoding. Failures
-   * resolve to null; obsolete results and evicted cached URLs are revoked.
+   * @param job - Completed or abandoned shared work
+   * @param url - Result for the remaining callers
+   */
+  function __settle(job: PreviewJob, url: string | null) {
+    if (pending.get(job.file.id) === job) {
+      pending.delete(job.file.id);
+    }
+    for (const consumer of job.consumers) {
+      consumer.signal?.removeEventListener("abort", consumer.onAbort);
+      consumer.resolve(url);
+    }
+    job.consumers.clear();
+  }
+
+  /**
+   * Generate a preview and publish only results still owned by live callers.
    *
-   * @param job - Queued file, media type and result callback
+   * @param job - Queued original, decoding path and consumer leases
    */
   async function __run(job: PreviewJob) {
-    const controller = new AbortController();
-    controllers.add(controller);
+    const { controller } = job;
     let url: string | null = null;
+    const timeout = setTimeout(
+      () => controller.abort(),
+      PREVIEW_REQUEST_TIMEOUT,
+    );
     try {
       const endpoint = FILE_ENDPOINTS.CONTENT(job.file.id);
       if (job.type === "image") {
@@ -109,7 +88,8 @@ const usePreviewsStore = defineStore("filePreviews", () => {
             onError: "silent",
           },
         );
-        if (result.ok) {
+        clearTimeout(timeout);
+        if (result.ok && !controller.signal.aborted) {
           url = await createPreview(result.data, job.type, controller.signal);
         }
       } else {
@@ -123,25 +103,24 @@ const usePreviewsStore = defineStore("filePreviews", () => {
             onError: "silent",
           },
         );
-        if (result.ok) {
+        clearTimeout(timeout);
+        if (result.ok && !controller.signal.aborted) {
           url = await createPreview(endpoint, job.type, controller.signal);
         }
       }
     } catch {
       url = null;
     } finally {
-      controllers.delete(controller);
+      clearTimeout(timeout);
     }
-    if (job.epoch !== epoch) {
+    if (job.epoch !== epoch || pending.get(job.file.id) !== job) {
       if (url) {
         URL.revokeObjectURL(url);
       }
-      job.resolve(null);
+      __settle(job, null);
       return;
     }
     cache.set(job.file.id, url);
-    pending.delete(job.file.id);
-    visibility.delete(job.file.id);
     // Bound the in-page cache even when many spaces are visited.
     if (cache.size > 64) {
       const first = cache.keys().next().value;
@@ -153,15 +132,15 @@ const usePreviewsStore = defineStore("filePreviews", () => {
         cache.delete(first);
       }
     }
-    job.resolve(url);
+    __settle(job, url);
   }
 
   /**
-   * Start the next visible job when preview capacity is available.
+   * Start the next visible job within the preview concurrency limit.
    *
    * @description
-   * Skips jobs without a visible consumer and resolves them to null. Each
-   * worker releases its slot before scheduling the next job.
+   * Invisible queued work releases its consumers. Active workers retain their
+   * slot until transport/decoding exits, including after cancellation/reset.
    */
   function __pump() {
     if (active >= MAX_PARALLEL_PREVIEWS) {
@@ -172,13 +151,12 @@ const usePreviewsStore = defineStore("filePreviews", () => {
       if (!job) {
         return;
       }
-      const visible = [
-        ...(visibility.get(job.file.id) ?? []),
-      ].some((condition) => condition());
-      if (!visible) {
-        pending.delete(job.file.id);
-        visibility.delete(job.file.id);
-        job.resolve(null);
+      if (
+        ![
+          ...job.consumers,
+        ].some((consumer) => consumer.isVisible())
+      ) {
+        __settle(job, null);
         continue;
       }
       active += 1;
@@ -191,73 +169,99 @@ const usePreviewsStore = defineStore("filePreviews", () => {
   }
 
   /**
-   * Reuse a preview result or enqueue one eligible original for processing.
+   * Reuse a cached preview or acquire a cancellable lease on shared work.
    *
    * @description
-   * Applies file-size limits before requesting content and shares pending work
-   * between consumers. Visibility is checked again when the queued job starts.
+   * Cancelling one caller immediately settles its promise and releases its
+   * visibility callback. The last caller also cancels queued or active work;
+   * abandoned results are never cached, so a later caller can retry.
    *
    * @param file - Original metadata with stable id and byte size
    * @param type - Image or video decoding path
    * @param isVisible - Whether this consumer still needs a visible preview
+   * @param signal - Consumer lifetime, released on invisibility or unmount
    * @return Preview object URL, or null when skipped, cancelled or unavailable
    */
   function get(
     file: FileMetadata,
     type: "image" | "video",
     isVisible: () => boolean,
+    signal?: AbortSignal,
   ): Promise<string | null> {
     const limit =
       type === "image" ? IMAGE_PREVIEW_MAX_BYTES : VIDEO_PREVIEW_MAX_BYTES;
-    if (!import.meta.client || file.size > limit || file.size === 0) {
+    if (
+      !import.meta.client ||
+      signal?.aborted ||
+      file.size > limit ||
+      file.size === 0
+    ) {
       return Promise.resolve(null);
     }
     if (cache.has(file.id)) {
       return Promise.resolve(cache.get(file.id) ?? null);
     }
-    const conditions = visibility.get(file.id) ?? new Set<() => boolean>();
-    conditions.add(isVisible);
-    visibility.set(file.id, conditions);
-    const existing = pending.get(file.id);
-    if (existing) {
-      return existing;
-    }
-    const promise = new Promise<string | null>((resolve) => {
-      jobs.push({
+    let job = pending.get(file.id);
+    if (!job) {
+      job = {
         file,
         type,
-        resolve,
+        consumers: new Set(),
+        controller: new AbortController(),
         epoch,
+      };
+      pending.set(file.id, job);
+      jobs.push(job);
+    }
+    const current = job;
+    const promise = new Promise<string | null>((resolve) => {
+      const consumer: PreviewConsumer = {
+        isVisible,
+        resolve,
+        signal,
+        onAbort: () => {
+          current.consumers.delete(consumer);
+          signal?.removeEventListener("abort", consumer.onAbort);
+          resolve(null);
+          if (current.consumers.size === 0) {
+            __settle(current, null);
+            const index = jobs.indexOf(current);
+            if (index !== -1) {
+              jobs.splice(index, 1);
+            }
+            current.controller.abort();
+          }
+        },
+      };
+      current.consumers.add(consumer);
+      signal?.addEventListener("abort", consumer.onAbort, {
+        once: true,
       });
     });
-    pending.set(file.id, promise);
     __pump();
     return promise;
   }
 
   /**
-   * Cancel preview work and release cached URLs when the session ends.
+   * Cancel session work, settle all callers and release cached object URLs.
    *
    * @description
-   * Settles queued jobs immediately and invalidates running results through
-   * the generation counter. Active workers release their own slots on exit.
+   * Generation and job identity checks prevent late results from publishing
+   * over new requests. Active workers release their slots when they exit.
    */
   function reset() {
     epoch += 1;
-    for (const controller of controllers) {
-      controller.abort();
+    for (const job of pending.values()) {
+      __settle(job, null);
+      job.controller.abort();
     }
-    for (const job of jobs.splice(0)) {
-      job.resolve(null);
-    }
+    jobs.length = 0;
     for (const url of cache.values()) {
       if (url) {
         URL.revokeObjectURL(url);
       }
     }
     cache.clear();
-    pending.clear();
-    visibility.clear();
   }
 
   return {

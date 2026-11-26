@@ -156,6 +156,7 @@ const isOpen = shallowRef(false);
 let requested = false;
 let visible = false;
 let alive = true;
+let previewController: AbortController | null = null;
 const url = computed(() => FILE_ENDPOINTS.CONTENT(props.file.id));
 const downloadUrl = computed(() => FILE_ENDPOINTS.CONTENT(props.file.id, true));
 const sizeLabel = computed(() => formatSize(props.file.size, locale.value));
@@ -164,6 +165,9 @@ function preparePreview(isVisible: boolean) {
   visible = isVisible;
   if (!visible) {
     requested = false;
+    previewController?.abort();
+    previewController = null;
+    isPreparing.value = false;
   }
   if (
     !visible ||
@@ -174,10 +178,16 @@ function preparePreview(isVisible: boolean) {
   }
   requested = true;
   isPreparing.value = true;
+  const controller = new AbortController();
+  previewController = controller;
   previews
-    .get(props.file, props.type, () => alive && visible)
+    .get(props.file, props.type, () => alive && visible, controller.signal)
     .then((result) => {
-      if (alive) {
+      if (
+        alive &&
+        previewController === controller &&
+        !controller.signal.aborted
+      ) {
         preview.value = result;
         isPreparing.value = false;
       }
@@ -185,6 +195,8 @@ function preparePreview(isVisible: boolean) {
 }
 onBeforeUnmount(() => {
   alive = false;
+  previewController?.abort();
+  previewController = null;
 });
 async function open() {
   if (isChecking.value) {

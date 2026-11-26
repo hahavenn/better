@@ -47,9 +47,9 @@ const useUploadsStore = defineStore("uploads", () => {
   let restoring: Promise<void> | null = null;
 
   /**
-   * Cancellation tombstones prevent in-flight recovery from reviving a task.
+   * Cancellation markers belong only to the restoration still able to revive a task.
    */
-  const cancelled = new Set<string>();
+  let restoreCancelled: Set<string> | null = null;
 
   /**
    * Consumer capabilities initialized in this store's application context.
@@ -676,6 +676,8 @@ const useUploadsStore = defineStore("uploads", () => {
     const epoch = generation;
     const ownerId = user.value.id;
     const cache = __recovery();
+    const cancelled = new Set<string>();
+    restoreCancelled = cancelled;
     const work = (async () => {
       const cached = (await cache?.list()) ?? [];
       if (epoch !== generation || ownerId !== user.value?.id) {
@@ -712,7 +714,7 @@ const useUploadsStore = defineStore("uploads", () => {
           },
         ];
       }
-      await Promise.all(
+      const results = await Promise.allSettled(
         [
           ...consumers,
         ].map(async ([key, consumer]) => {
@@ -720,7 +722,12 @@ const useUploadsStore = defineStore("uploads", () => {
             return;
           }
           restoredConsumers.add(key);
-          const response = await consumer.restore();
+          const response = await consumer.restore().catch((error: unknown) => {
+            if (epoch === generation && ownerId === user.value?.id) {
+              restoredConsumers.delete(key);
+            }
+            throw error;
+          });
           if (epoch !== generation || ownerId !== user.value?.id) {
             return;
           }
@@ -786,6 +793,10 @@ const useUploadsStore = defineStore("uploads", () => {
           }
         }),
       );
+      const failure = results.find((result) => result.status === "rejected");
+      if (failure) {
+        throw failure.reason;
+      }
       if (epoch === generation && ownerId === user.value?.id) {
         resumeWaiting();
         __pump();
@@ -795,7 +806,11 @@ const useUploadsStore = defineStore("uploads", () => {
     try {
       await work;
     } finally {
-      if (epoch === generation) {
+      cancelled.clear();
+      if (restoreCancelled === cancelled) {
+        restoreCancelled = null;
+      }
+      if (restoring === work) {
         restoring = null;
       }
     }
@@ -962,7 +977,7 @@ const useUploadsStore = defineStore("uploads", () => {
       return;
     }
     globalThis.betterActionLogger?.add("upload.cancel");
-    cancelled.add(id);
+    restoreCancelled?.add(id);
     cache?.remove(id);
     files.delete(id);
     recoveredFiles.delete(id);
@@ -1033,7 +1048,8 @@ const useUploadsStore = defineStore("uploads", () => {
     recovery = null;
     recoveryOwner = null;
     restoring = null;
-    cancelled.clear();
+    restoreCancelled?.clear();
+    restoreCancelled = null;
     fingerprints = new WeakMap();
     for (const controller of controllers.values()) {
       controller.abort();
