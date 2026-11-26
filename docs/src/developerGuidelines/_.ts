@@ -139,6 +139,10 @@ const docsDeveloperGuidelines: DefaultTheme.SidebarItem[] = [
     text: "API",
   },
   {
+    link: "/resourceLifecycle.md",
+    text: "Resource lifecycle",
+  },
+  {
     link: "/entitiesSchemas.md",
     text: "Entities schemas",
   },

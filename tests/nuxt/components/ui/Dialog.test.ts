@@ -1,14 +1,73 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
 import UiDialog from "~/components/ui/Dialog/UiDialog.vue";
 
 afterEach(() => {
   document.body.innerHTML = "";
+  vi.restoreAllMocks();
 });
 
 describe("UiDialog", () => {
+  it("releases global keyboard listeners across repeated mount and unmount cycles", async () => {
+    const added = vi.spyOn(document, "addEventListener");
+    const removed = vi.spyOn(document, "removeEventListener");
+    async function cycle(remaining: number): Promise<void> {
+      if (remaining === 0) {
+        return;
+      }
+      const start = added.mock.calls.length;
+      const wrapper = await mountSuspended(UiDialog, {
+        props: {
+          modelValue: false,
+        },
+        slots: {
+          default: "<button>Dialog action</button>",
+        },
+      });
+      await wrapper.setProps({
+        modelValue: true,
+      });
+      await wrapper.setProps({
+        modelValue: false,
+      });
+      await wrapper.setProps({
+        modelValue: true,
+      });
+      const keyboard = added.mock.calls
+        .slice(start)
+        .filter(([type]) => type === "keydown");
+      expect(keyboard.length).toBeGreaterThan(0);
+      wrapper.unmount();
+      await nextTick();
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+      for (const [type, listener, options] of keyboard) {
+        expect(
+          removed.mock.calls.some(
+            ([removedType, removedListener, removedOptions]) =>
+              removedType === type &&
+              removedListener === listener &&
+              (typeof options === "boolean"
+                ? options
+                : (options?.capture ?? false)) ===
+                (typeof removedOptions === "boolean"
+                  ? removedOptions
+                  : (removedOptions?.capture ?? false)),
+          ),
+        ).toBe(true);
+      }
+      const cancelCount = wrapper.emitted("cancel")?.length ?? 0;
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+        }),
+      );
+      expect(wrapper.emitted("cancel")?.length ?? 0).toBe(cancelCount);
+      return cycle(remaining - 1);
+    }
+    await cycle(3);
+  });
   it("renders an accessible modal with its content", async () => {
     const wrapper = await mountSuspended(UiDialog, {
       props: {

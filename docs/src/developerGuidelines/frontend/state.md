@@ -4,6 +4,8 @@ Shared mutable application state belongs in Pinia. Composables combine stores, e
 
 [[toc]]
 
+Apply the shared [resource lifecycle rules](../resourceLifecycle.md) to subscriptions, timers, pending operations, caches and session-owned state. Ownership includes releasing resources and rejecting obsolete asynchronous results, not just clearing visible values.
+
 ## Pinia stores
 
 Place stores under `app/stores/<domain>/` and give each store one clear responsibility. A sub-store should own only its state; composition across stores belongs in a parent store or a selector composable so imports do not form cycles.

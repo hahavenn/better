@@ -136,8 +136,7 @@ onMounted(() => {
 
 <style scoped>
 /*
-  Single page root: `<Transition>` (page transition) can only animate a single
-  element, while `<ClientOnly>` renders a fragment — so it lives inside
+  Keep the page flex layout around the client-only space content.
 */
 .wrp_page {
   display: flex;

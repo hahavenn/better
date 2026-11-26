@@ -14,9 +14,9 @@ Use the corresponding shared token instead of repeating its duration and easing.
 
 ## Page transitions
 
-Page navigation uses a fade configured by `app/app.vue` on `<NuxtPage>` with `name: "page"` and `mode: "out-in"`. The outgoing page finishes first, then the incoming page enters. `onBeforeEnter` awaits `finalizePendingLocaleChange()` so `i18n.skipSettingLocaleOnNavigate` does not translate the outgoing page before it disappears.
+Page navigation uses a Vue `<Transition>` with `name: "page"` and `mode: "out-in"` around a DOM frame in `app/app.vue`. `<NuxtPage :transition="false" />` is inside that frame: the current Vue/Nuxt combination retains previous page trees when the out-in transition belongs to NuxtPage's Suspense branch. The frame is keyed by the router's current pathname; query/hash-only navigation keeps the page instance. The router value is used directly because Nuxt's deferred `useRoute` synchronizes after page rendering.
 
-A page must render a single root element because `<Transition>` cannot animate a fragment. A page rooted at `<ClientOnly>`, which renders a fragment, therefore needs an explicit wrapper.
+The outgoing frame finishes first, then the incoming frame enters. `onBeforeEnter` finalizes the pending locale so `i18n.skipSettingLocaleOnNavigate` does not translate the outgoing page before it disappears. The DOM frame provides a stable transition element and flex layout without requiring pages to expose their root nodes to the transition. The [memory regression](../../testing/memory.md) exercises this sequence with animations enabled; keep locale and reduced-motion behavior covered when changing it.
 
 ## Reduced motion
 

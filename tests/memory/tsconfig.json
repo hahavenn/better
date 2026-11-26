@@ -1,0 +1,28 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "#auth-utils": [
+        "../../node_modules/nuxt-auth-utils/dist/runtime/types/index"
+      ],
+      "#imports": [
+        "../helpers/imports/__alias.ts"
+      ],
+      "~~/*": [
+        "../../*"
+      ],
+      "~/*": [
+        "../../app/*"
+      ]
+    }
+  },
+  "include": [
+    "./**/*.ts",
+    "../../playwright.memory.config.ts",
+    "../../shared/types/auth.d.ts",
+    "../setup/customMatchers.ts"
+  ]
+}

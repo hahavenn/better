@@ -46,6 +46,10 @@ Each generated username combines the Playwright project abbreviation, the comple
 
 Use the existing helpers from `tests/helpers/` directly for API data preparation. Add helpers to `tests/playwright/helpers/` only for genuinely browser-specific shared behavior.
 
+## Memory regressions
+
+Use the separate [production memory suite](./memory.md) for repeated actions in one long-lived document. Ordinary E2E scenarios start fresh browser contexts and verify behavior/appearance; they do not establish that resources remain bounded across repeated navigation or session changes.
+
 ## Visual tests
 
 Committed Linux baselines live in `tests/playwright/screenshots/`, separated by Playwright project. Visual checkpoints disable animations and wait for fonts and loading regions to stabilize.

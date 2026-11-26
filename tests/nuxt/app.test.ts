@@ -34,6 +34,7 @@ import AppHeaderControlsMessages from "~/components/AppHeaderControls.locales.js
 
 const {
   broadcastData,
+  finalizePendingLocaleChangeMock,
   isDesktop,
   isMobile,
   isPageLoading,
@@ -52,6 +53,7 @@ const {
   const { shallowRef } = await import("vue");
   return {
     broadcastData: shallowRef<unknown>(),
+    finalizePendingLocaleChangeMock: vi.fn().mockResolvedValue(undefined),
     isDesktop: {
       __v_isRef: true,
       value: false,
@@ -109,7 +111,7 @@ const {
 });
 
 mockNuxtImport("useI18n", () => () => ({
-  finalizePendingLocaleChange: vi.fn(),
+  finalizePendingLocaleChange: finalizePendingLocaleChangeMock,
   locale,
   locales,
   setLocale: setLocaleMock,
@@ -203,6 +205,7 @@ describe("app", () => {
     isTablet.value = false;
     locale.value = "en";
     logoutMock.mockReset();
+    finalizePendingLocaleChangeMock.mockClear();
     setLocaleMock.mockReset();
     setLocaleMock.mockImplementation((nextLocale: string) => {
       locale.value = nextLocale;
@@ -220,6 +223,37 @@ describe("app", () => {
         ...DEFAULT_USER_SETTINGS,
       },
     });
+  });
+
+  it("owns the out-in fade outside NuxtPage and finalizes locale before entry", async () => {
+    const wrapper = await mountSuspended(App, {
+      global: {
+        stubs: {
+          AppShell: {
+            template: "<slot />",
+          },
+          NuxtPage: true,
+        },
+      },
+    });
+    const transition = wrapper.getComponent({
+      name: "Transition",
+    });
+    expect(transition.props("mode")).toBe("out-in");
+    expect(transition.props("name")).toBe("page");
+    expect(
+      wrapper
+        .getComponent({
+          name: "NuxtPage",
+        })
+        .props("transition"),
+    ).toBe(false);
+    const beforeEnter = transition.props("onBeforeEnter");
+    expect(beforeEnter).toBeTypeOf("function");
+    if (typeof beforeEnter === "function") {
+      await beforeEnter(document.createElement("div"));
+    }
+    expect(finalizePendingLocaleChangeMock).toHaveBeenCalledOnce();
   });
 
   it("outlines the header while the page is loading", async () => {

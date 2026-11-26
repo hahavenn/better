@@ -27,6 +27,7 @@
     "test:api": "vitest --project api",
     "test:nuxt": "vitest --config vitest.nuxt.config.ts",
     "test:unit": "vitest --project unit --project unitBrowser",
+    "test:memory": "node --import tsx tests/memory/run.ts",
     "test:playwright": "playwright test",
     "test:playwright:ui": "playwright test --ui",
     "test:playwright:update": "playwright test --update-snapshots=all",

@@ -57,6 +57,7 @@ npm run dev:test
 - `test:api` -> Run the Vitest API project against `SERVER_BASE_URL`, defaulting to the separately running test application at [http://localhost:3002/](http://localhost:3002/).
 - `test:nuxt` -> Run the Nuxt component project through its dedicated Vitest configuration.
 - `test:unit` -> Run the Node-based Vitest `unit` and `unitBrowser` projects.
+- `test:memory` -> Build and run the isolated production browser/server memory suite with its own temporary database, storage and one Chromium worker. See [memory testing](./testing/memory.md).
 - `test:playwright` -> Run the Playwright end-to-end and visual tests against `SERVER_BASE_URL`, defaulting to the separately running test application at [http://localhost:3002/](http://localhost:3002/).
 - `test:playwright:ui` -> Open the Playwright test runner in UI mode against the same separately running test application.
 - `test:playwright:update` -> Run Playwright against the same separately running test application and update its snapshots.

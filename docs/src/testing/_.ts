@@ -14,6 +14,10 @@ const docsTesting: DefaultTheme.SidebarItem[] = [
     text: "API",
   },
   {
+    link: "/testing/memory.md",
+    text: "Memory",
+  },
+  {
     link: "/testing/playwright.md",
     text: "Playwright",
   },

@@ -270,6 +270,8 @@ Verify applicable risks and failure modes:
 - Are concurrent operations, retries, and repeated actions safe?
 - Can lost updates, deadlocks, or long transactions occur?
 - Are timeout, cancellation, and cleanup correct?
+- Does every long-lived resource have a clear owner and release boundary, including failure, cancellation and late results? Are caches bounded and session resets complete? Follow [Resource lifecycle](../resourceLifecycle.md).
+- Do changed resource owners have release tests? For routing/transitions, previews, upload/session lifetime or Nuxt/Vue updates, did the production memory suite run with unchanged logical state and meaningful post-warmup budgets?
 - What happens on network failure, partial outage, process restart, navigation, or page close?
 - Is consistent state restored after partial failure?
 - Is fallback, retry, or graceful degradation clear?

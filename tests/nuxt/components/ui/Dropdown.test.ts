@@ -48,6 +48,55 @@ function mountDropdown(props: UiDropdownProps = {}) {
 }
 
 describe("UiDropdown", () => {
+  it("releases document listeners when an open dropdown is repeatedly unmounted", async () => {
+    const added = vi.spyOn(document, "addEventListener");
+    const removed = vi.spyOn(document, "removeEventListener");
+    async function cycle(remaining: number): Promise<void> {
+      if (remaining === 0) {
+        return;
+      }
+      const start = added.mock.calls.length;
+      const wrapper = await mountDropdown();
+      await wrapper.get("#dropdown-trigger").trigger("click");
+      await wrapper.get("#dropdown-trigger").trigger("click");
+      await wrapper.get("#dropdown-trigger").trigger("click");
+      const listeners = added.mock.calls.slice(start).filter(([type]) =>
+        [
+          "keydown",
+          "scroll",
+          "pointercancel",
+          "pointerup",
+        ].includes(type),
+      );
+      expect(listeners.length).toBeGreaterThan(0);
+      wrapper.unmount();
+      await nextTick();
+      expect(document.getElementById("panel-action")).toBeNull();
+      for (const [type, listener, options] of listeners) {
+        expect(
+          removed.mock.calls.some(
+            ([removedType, removedListener, removedOptions]) =>
+              removedType === type &&
+              removedListener === listener &&
+              (typeof options === "boolean"
+                ? options
+                : (options?.capture ?? false)) ===
+                (typeof removedOptions === "boolean"
+                  ? removedOptions
+                  : (removedOptions?.capture ?? false)),
+          ),
+        ).toBe(true);
+      }
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+        }),
+      );
+      document.dispatchEvent(new Event("scroll"));
+      return cycle(remaining - 1);
+    }
+    await cycle(3);
+  });
   it("accepts a centered upward opening preference and preserves trigger state", async () => {
     const wrapper = await mountDropdown({
       align: "center",

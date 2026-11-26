@@ -21,6 +21,7 @@ Guidelines for AI coding agents working in this repository.
 npm run test:api             # run the API test project
 npm run test:nuxt            # run the Nuxt component test project
 npm run test:unit            # run the unit test project
+npm run test:memory          # isolated production memory regression tests
 npm run test:playwright      # run Playwright E2E and visual tests
 npm run test:playwright:ui   # open Playwright UI mode
 npm run test:playwright:update # update visual snapshots after reviewing diffs
@@ -37,7 +38,7 @@ Domain selection uses native tags from `tests/tags.ts`: `profile`, `settings`, `
 - `app/` — frontend: `components/`, `pages/`, `composables/`, `stores/`, `constants/`, `utils/`, `assets/` (see `app/AGENTS.md`)
 - `server/` — Nitro backend: `api/`, `guards/`, `services/`, `repositories/`, `db/` (Drizzle schemas in `db/schemas/`), `constants/`, `types/`, `utils/` (see `server/AGENTS.md`). Generic file services/repositories own authenticated resumable upload infrastructure; registered consumer adapters own feature-specific bindings and lifecycle. Anonymous error reports own synchronous attachment metadata/liveness and use generic one-shot byte storage in a separate private namespace (see `docs/src/entities/files.md`)
 - `shared/` — code shared between client and server: `schemas/` (Zod), `validators/`, `types/`, `constants/`, `helpers/`, `apiResponses/`
-- `tests/` — Vitest tests plus Playwright E2E/visual tests in `tests/playwright/` (see `tests/AGENTS.md`)
+- `tests/` — Vitest tests, Playwright E2E/visual tests in `tests/playwright/`, and isolated production memory tests in `tests/memory/` (see `tests/AGENTS.md`)
 - `scripts/` — dev/generator scripts
 - `docs/` — VitePress documentation
 - `docs/src/developerGuidelines/workflow/` — canonical task workflow for forming and evaluating an idea, executing its plan, and reviewing the result
@@ -85,6 +86,10 @@ The canonical task workflow lives in [`docs/src/developerGuidelines/workflow/`](
 - No key flickering: an object property that can be absent for _some_ entities of a type but present for others is never optional or conditionally absent — it is always present, `null` when there is nothing to put in it. Declare the property as `z.null()` in the per-entity/per-type schemas (types with a value override it with the real schema, types without declare `z.null()` themselves). Example: space settings always travel under the `settings` key of full space objects — an object of the type's settings for types that have them, `null` for types without.
 - Every endpoint defines OpenAPI metadata via `defineRouteMeta({ openAPI: { ... } })` — description, summary, tags, request/response examples, status codes (see any file in `server/api/` for the pattern).
 - Protected endpoints start with `ensureAuth(event)` from `server/guards/` (returns `userId` or throws 401); ownership checks use guards like `ensureUserOwnSpace` (throws 404).
+
+### Resource lifecycle
+
+- Every long-lived listener, subscription, observer, timer, media resource, background operation and cache has an explicit owner, lifetime and release boundary. Cleanup covers success, failure, cancellation and late completion; caches are bounded and session reset prevents stale results from restoring private state. Follow [Resource lifecycle](docs/src/developerGuidelines/resourceLifecycle.md). Add focused release tests when changing ownership; run `npm run test:memory` for routing/page-transition, preview, upload/session lifetime and Nuxt/Vue dependency changes, alongside the applicable focused functional tests.
 
 ### Where to put types
 
