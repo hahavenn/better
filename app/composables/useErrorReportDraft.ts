@@ -42,13 +42,14 @@ export default function (
    * Submit the current draft with its diagnostic context and attachments.
    *
    * @description
-   * Ignore empty or concurrent submissions. Retain the draft on failure and
+   * Ignore disabled, empty or concurrent submissions. Disabling reports does
+   * not cancel an already-started request. Retain the draft on failure and
    * clear it only after the server accepts the report.
    * @return Whether the report was accepted
    */
   async function submit(): Promise<boolean> {
     const normalized = description.value.trim();
-    if (isSubmitting.value || normalized.length === 0) {
+    if (!actions.enabled || isSubmitting.value || normalized.length === 0) {
       return false;
     }
     // Capture diagnostics at submission time, even if the draft was opened earlier.

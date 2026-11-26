@@ -11,6 +11,9 @@ import useErrorReportDraft from "~/composables/useErrorReportDraft.js";
 const mocks = vi.hoisted(() => ({
   request: vi.fn(),
   toast: vi.fn(),
+  logger: {
+    enabled: true,
+  },
 }));
 vi.mock("#imports", async () => {
   const vue = await import("vue");
@@ -26,6 +29,9 @@ vi.mock("#imports", async () => {
 });
 vi.mock("~/stores/actionLogger/index.ts", () => ({
   default: () => ({
+    get enabled() {
+      return mocks.logger.enabled;
+    },
     actions: [],
   }),
 }));
@@ -40,6 +46,7 @@ vi.mock("~/composables/useToast.ts", () => ({
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.logger.enabled = true;
   vi.stubGlobal("window", {
     devicePixelRatio: 2,
     screen: {
@@ -57,6 +64,16 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("report draft lifetime", () => {
+  it("blocks new submissions while disabled, retains the draft and resumes after enabling", async () => {
+    const draft = useErrorReportDraft(shallowRef("Keep text"));
+    mocks.logger.enabled = false;
+    expect(await draft.submit()).toBe(false);
+    expect(draft.description.value).toBe("Keep text");
+    expect(draft.isSubmitting.value).toBe(false);
+    expect(mocks.request).not.toHaveBeenCalled();
+    mocks.logger.enabled = true;
+    expect(await draft.submit()).toBe(true);
+  });
   it("sends multipart diagnostics and bytes, then clears accepted input", {
     tags: [
       "files",
@@ -157,6 +174,8 @@ describe("report draft lifetime", () => {
     expect(draft.isSubmitting.value).toBe(true);
     expect(await draft.submit()).toBe(false);
     expect(mocks.request).toHaveBeenCalledTimes(1);
+    mocks.logger.enabled = false;
+    expect(await draft.submit()).toBe(false);
     deferred.resolve({
       ok: true,
       data: {

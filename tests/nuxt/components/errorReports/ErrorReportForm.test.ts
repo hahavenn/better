@@ -10,6 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
 
+import useActionLoggerStore from "~/stores/actionLogger/index.js";
+
 import ErrorReportForm from "~/components/errorReports/ErrorReportForm.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
@@ -31,6 +33,7 @@ vi.mock("~/composables/useToast.ts", () => ({
 let wrapper: VueWrapper;
 beforeEach(() => {
   vi.resetAllMocks();
+  useActionLoggerStore().enable();
   requestMock.mockResolvedValue({
     ok: true,
     data: {

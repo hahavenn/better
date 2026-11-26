@@ -308,6 +308,7 @@ import {
   useLocalePath,
   useTemplateRef,
   useUserSession,
+  watch,
 } from "#imports";
 
 import type { UiButtonProps } from "~/components/ui/Button/types";
@@ -351,6 +352,18 @@ const reportDraft = useErrorReportDraft(shallowRef(""), closeReport);
 const view = shallowRef<"language" | "menu" | "report">("menu");
 const isLoggingOut = shallowRef(false);
 const switchingLocaleCode = shallowRef<string | null>(null);
+
+watch(
+  () => actionLoggerStore.enabled,
+  (enabled) => {
+    if (!enabled) {
+      desktopReportOpen.value = false;
+      if (view.value === "report") {
+        view.value = "menu";
+      }
+    }
+  },
+);
 
 const localeOptions = computed(() =>
   locales.value.map((configuredLocale) => {

@@ -1,0 +1,153 @@
+/**
+ * Tests for error-reports.
+ *
+ * @module-tag error-reports
+ */
+
+import { createPinia, disposePinia, setActivePinia } from "pinia";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { effectScope, onScopeDispose } from "vue";
+import { createMemoryHistory, createRouter } from "vue-router";
+
+import type { NuxtApp } from "#app";
+
+import useActionLoggerStore from "~~/app/stores/actionLogger/index.js";
+
+import actionLoggerPlugin from "~~/app/plugins/actionLogger.client.js";
+
+const mocks = vi.hoisted(() => ({
+  environmentEnabled: false,
+}));
+vi.mock("#imports", () => ({
+  defineNuxtPlugin: (setup: unknown) => setup,
+  onScopeDispose,
+  useRuntimeConfig: () => ({
+    public: {
+      actionLoggerEnabled: mocks.environmentEnabled,
+    },
+  }),
+}));
+
+const storage = new Map<string, string>();
+const scopes: ReturnType<typeof effectScope>[] = [];
+const piniaInstances: ReturnType<typeof createPinia>[] = [];
+const documentMock = {
+  addEventListener: vi.fn(),
+  removeEventListener: vi.fn(),
+};
+
+beforeEach(() => {
+  storage.clear();
+  vi.clearAllMocks();
+  mocks.environmentEnabled = false;
+  vi.stubGlobal("document", documentMock);
+  vi.stubGlobal("betterActionLogger", undefined);
+  vi.stubGlobal("sessionStorage", {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key),
+  });
+});
+afterEach(() => {
+  for (const scope of scopes.splice(0)) {
+    scope.stop();
+  }
+  for (const pinia of piniaInstances.splice(0)) {
+    disposePinia(pinia);
+  }
+  vi.unstubAllGlobals();
+});
+
+async function start(path: string) {
+  const pinia = createPinia();
+  piniaInstances.push(pinia);
+  setActivePinia(pinia);
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: "/:pathMatch(.*)*",
+        component: {
+          render: () => null,
+        },
+      },
+    ],
+  });
+  await router.push(path);
+  const scope = effectScope();
+  scopes.push(scope);
+  const setup = actionLoggerPlugin as unknown as (app: NuxtApp) => void;
+  scope.run(() =>
+    setup({
+      $pinia: pinia,
+      $router: router,
+    } as NuxtApp),
+  );
+  return {
+    router,
+    scope,
+    store: useActionLoggerStore(pinia),
+  };
+}
+
+describe("action logger URL integration", () => {
+  it("applies the initial switch and subsequent links while retaining sanitized diagnostics", async () => {
+    const { router, store } = await start("/en?__errorReports=1");
+    expect(globalThis.betterActionLogger.isEnabled()).toBe(true);
+    globalThis.betterActionLogger.add("space.open");
+    expect(store.actions).toHaveLength(1);
+    expect(store.actions[0]?.route).toBe("/en");
+    await router.push("/ru/settings?__errorReports=0");
+    expect(globalThis.betterActionLogger.isEnabled()).toBe(false);
+    globalThis.betterActionLogger.add("settings.open");
+    expect(store.actions).toHaveLength(1);
+    await router.push("/en?__errorReports=1&__errorReports=1");
+    expect(store.enabled).toBe(false);
+    await router.push("/en/profile");
+    expect(store.enabled).toBe(false);
+    await router.push("/en?__errorReports=1");
+    globalThis.betterActionLogger.add("profile.open");
+    expect(store.actions).toHaveLength(2);
+  });
+
+  it("ignores an aborted navigation and disables a deployment-enabled logger", async () => {
+    mocks.environmentEnabled = true;
+    const { router, store } = await start("/en?__errorReports=0");
+    expect(store.enabled).toBe(false);
+    const removeGuard = router.beforeEach(() => false);
+    try {
+      await router.push("/en?__errorReports=1");
+      expect(store.enabled).toBe(false);
+    } finally {
+      removeGuard();
+    }
+  });
+
+  it("removes the route hook, click listener and owned console API on scope disposal", async () => {
+    const { router, scope, store } = await start("/en?__errorReports=1");
+    const clickHandler = documentMock.addEventListener.mock.calls[0]?.[1];
+    expect(clickHandler).toBeTypeOf("function");
+    scope.stop();
+    scope.stop();
+    expect(documentMock.removeEventListener).toHaveBeenCalledExactlyOnceWith(
+      "click",
+      clickHandler,
+      {
+        capture: true,
+      },
+    );
+    expect(globalThis.betterActionLogger).toBeUndefined();
+    await router.push("/en?__errorReports=0");
+    expect(store.enabled).toBe(true);
+  });
+
+  it("does not remove a replacement console API when the old scope stops", async () => {
+    const { scope } = await start("/en?__errorReports=1");
+    const replacement = {
+      ...globalThis.betterActionLogger,
+    };
+    globalThis.betterActionLogger = replacement;
+    scope.stop();
+    expect(globalThis.betterActionLogger).toBe(replacement);
+  });
+});

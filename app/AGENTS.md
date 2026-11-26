@@ -2,6 +2,8 @@
 
 Frontend guidelines. These rules apply to the `app/` directory and complement the root `AGENTS.md` — cross-cutting rules (imports, naming, JSDoc, timestamps, entity key ordering, verification, restrictions) live there and apply here as well.
 
+Internal application query switches use the `__` prefix and are defined with their keys, accepted values and descriptions in `app/constants/internalQueryParameters.ts`. Consumers import those definitions; ordinary page queries remain feature-owned. Each feature owns validation, precedence and persistence of its switch. See [Internal query parameters](../docs/src/developerGuidelines/frontend/_.md#internal-query-parameters).
+
 ## app/assets/ (global CSS & design tokens)
 
 - `app/assets/main.css` — single entry point, registered in `nuxt.config.ts` (`css: ["~/assets/main.css"]`). It imports `transitions/index.css`, `sizes/index.css`, `colors/_.css`, `shadows/index.css`, `loading/index.css` and `text/index.css`; it also holds the global reset and typography, focus-visible styling, smooth scrolling, the root layout for `#__better` (the root id set via `nuxt.config.ts` `app.rootAttrs`), fullscreen-mode rules, the `.a11y_visible` utility, and z-index / header-size variables.

@@ -1,6 +1,8 @@
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { LocationQuery } from "vue-router";
 
+import { ACTION_LOGGER_QUERY_ENABLED_STORAGE_KEY } from "~~/app/constants/actionLogger.js";
 import { MAX_ACTION_LOG_ENTRIES } from "~~/shared/constants/errorReports.js";
 
 import useActionLoggerStore from "~~/app/stores/actionLogger/index.js";
@@ -66,6 +68,126 @@ describe("action logger store", () => {
     const malformedStore = useActionLoggerStore();
     malformedStore.hydrate(false);
     expect(malformedStore.actions).toEqual([]);
+  });
+
+  describe("internal error-report switch", {
+    tags: [
+      "error-reports",
+    ],
+  }, () => {
+    it("overrides deployment and console enablement and retains collected actions", () => {
+      const store = useActionLoggerStore();
+      store.hydrate(true);
+      store.add(createAction("space.open"));
+      store.applyInternalQuery({
+        __errorReports: "0",
+      });
+      store.enable();
+      expect(store.enabled).toBe(false);
+      expect(store.actions).toEqual([
+        createAction("space.open"),
+      ]);
+      expect(storage.get(ACTION_LOGGER_QUERY_ENABLED_STORAGE_KEY)).toBe(
+        "false",
+      );
+
+      store.applyInternalQuery({
+        __errorReports: "1",
+      });
+      store.disable();
+      expect(store.enabled).toBe(true);
+      expect(storage.get(ACTION_LOGGER_QUERY_ENABLED_STORAGE_KEY)).toBe("true");
+    });
+
+    it.each([
+      "0",
+      "1",
+    ])(
+      "restores selection %s after reload independently of deployment configuration",
+      (value) => {
+        const store = useActionLoggerStore();
+        store.hydrate(value === "0");
+        store.applyInternalQuery({
+          __errorReports: value,
+        });
+        setActivePinia(createPinia());
+        const reloaded = useActionLoggerStore();
+        reloaded.hydrate(value === "0");
+        expect(reloaded.enabled).toBe(value === "1");
+      },
+    );
+
+    const ignoredQueries: LocationQuery[] = [
+      {},
+      {
+        backUrl: "/en",
+        type: "notes",
+      },
+      {
+        __errorReports: null,
+      },
+      {
+        __errorReports: "",
+      },
+      {
+        __errorReports: "true",
+      },
+      {
+        __errorReports: "false",
+      },
+      {
+        __errorReports: " 1",
+      },
+      {
+        __errorReports: [
+          "1",
+          "0",
+        ],
+      },
+      {
+        __errorReports: [
+          "1",
+          "1",
+        ],
+      },
+    ];
+    it.each(ignoredQueries)(
+      "ignores invalid or missing query %j without changing the last choice",
+      (query) => {
+        const store = useActionLoggerStore();
+        store.hydrate(true);
+        store.applyInternalQuery(query);
+        expect(store.enabled).toBe(true);
+        expect(storage.has(ACTION_LOGGER_QUERY_ENABLED_STORAGE_KEY)).toBe(
+          false,
+        );
+        for (const value of [
+          "0",
+          "1",
+        ]) {
+          store.applyInternalQuery({
+            __errorReports: value,
+          });
+          store.applyInternalQuery(query);
+          expect(store.enabled).toBe(value === "1");
+        }
+      },
+    );
+
+    it("falls back to deployment/console for malformed saved values and fresh tabs", () => {
+      storage.set(ACTION_LOGGER_QUERY_ENABLED_STORAGE_KEY, "1");
+      const store = useActionLoggerStore();
+      store.hydrate(false);
+      expect(store.enabled).toBe(false);
+      store.enable();
+      expect(store.enabled).toBe(true);
+      storage.clear();
+      setActivePinia(createPinia());
+      const fresh = useActionLoggerStore();
+      fresh.hydrate(false);
+      expect(fresh.enabled).toBe(false);
+      expect(store.enabled).toBe(true);
+    });
   });
 
   it("keeps the latest actions in oldest-to-newest order", () => {

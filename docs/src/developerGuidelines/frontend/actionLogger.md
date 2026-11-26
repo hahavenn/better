@@ -10,9 +10,27 @@ Set `NUXT_PUBLIC_ACTION_LOGGER_ENABLED=true` to enable the logger for a deployme
 window.betterActionLogger.enable();
 ```
 
-The console API also exposes `disable()`, `isEnabled()`, `getActions()` and `add(target)`. An environment-enabled logger cannot be disabled by clearing the per-tab override.
+The console API also exposes `disable()`, `isEnabled()`, `getActions()` and `add(target)`. Without a saved URL selection, enablement combines the deployment flag and console override: an environment-enabled logger cannot be disabled by clearing the console override.
 
 The console override and collected actions are stored in `sessionStorage`. They survive reloads in the same tab and disappear when the tab session ends.
+
+### Switching diagnostics through a link
+
+The internal query parameter `__errorReports` controls action collection and the report form together on every application route:
+
+| Value                                   | Effect                                                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `1`                                     | Enable action collection, report controls and new submissions                                    |
+| `0`                                     | Stop action collection, hide report controls and block new submissions                           |
+| Missing, empty, unsupported or repeated | Preserve the last valid selection, or use deployment/console enablement when no selection exists |
+
+For example, `/en?__errorReports=1` enables diagnostics and `/en?__errorReports=0` disables them. Values are exact and case-sensitive; bare `?__errorReports`, `=true`, and repeated keys are ignored, including repeated identical values.
+
+The last valid selection is saved separately in `sessionStorage` and takes precedence over deployment and console enablement, including an explicit `0`. It survives internal navigation without the parameter, reloads, language changes and login/logout in the tab. Another valid link changes the selection; removing the query does not reset it. Ending the tab session removes the saved selection. Console `enable()`/`disable()` continue to manage their fallback override and do not replace a saved URL selection. `isEnabled()` reports the effective state.
+
+Disabling does not clear collected actions or the header-owned report draft. An open report panel closes and remains closed when enabled again; the draft is available on reopening while its header owner remains mounted. An already-started submission finishes normally, while subsequent submissions are guarded even if called outside the visible form. This is a client diagnostic switch; the anonymous API remains available. Query values are excluded from diagnostic routes as before.
+
+Names, accepted values and descriptions of internal parameters live in `app/constants/internalQueryParameters.ts`; see [Internal query parameters](./_.md#internal-query-parameters) for ownership rules.
 
 ## Action collection
 

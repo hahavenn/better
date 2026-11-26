@@ -1,12 +1,15 @@
 import { defineStore } from "pinia";
 import { computed, shallowRef } from "vue";
+import type { LocationQuery } from "vue-router";
 
 import type { ActionLogEntry } from "~~/shared/types/errorReports.js";
 
 import {
   ACTION_LOGGER_ACTIONS_STORAGE_KEY,
   ACTION_LOGGER_ENABLED_STORAGE_KEY,
+  ACTION_LOGGER_QUERY_ENABLED_STORAGE_KEY,
 } from "~/constants/actionLogger.ts";
+import INTERNAL_QUERY_PARAMETERS from "~/constants/internalQueryParameters.js";
 import { MAX_ACTION_LOG_ENTRIES } from "~~/shared/constants/errorReports.js";
 
 import ActionLogEntrySchema from "~~/shared/schemas/errorReports/action.js";
@@ -16,7 +19,8 @@ import ActionLogEntrySchema from "~~/shared/schemas/errorReports/action.js";
  *
  * @description
  * Keeps the latest validated actions and combines deployment-level enablement
- * with the current tab's console override. Persistence uses `sessionStorage`,
+ * with the current tab's console override, unless a saved internal URL switch
+ * explicitly enables or disables diagnostics. Persistence uses `sessionStorage`,
  * so state survives reloads but does not outlive the tab session.
  */
 const useActionLoggerStore = defineStore("actionLogger", () => {
@@ -26,10 +30,17 @@ const useActionLoggerStore = defineStore("actionLogger", () => {
   const environmentEnabled = shallowRef(false);
   /** Whether logging was enabled from the console for this tab. */
   const sessionEnabled = shallowRef(false);
+  /**
+   * Last valid URL selection, or null to use deployment/console enablement.
+   */
+  const queryEnabled = shallowRef<boolean | null>(null);
 
-  /** Effective enablement; either source is sufficient to collect actions. */
+  /**
+   * A saved URL selection takes precedence over deployment/console flags.
+   */
   const enabled = computed(
-    () => environmentEnabled.value || sessionEnabled.value,
+    () =>
+      queryEnabled.value ?? (environmentEnabled.value || sessionEnabled.value),
   );
 
   /**
@@ -55,6 +66,11 @@ const useActionLoggerStore = defineStore("actionLogger", () => {
     environmentEnabled.value = isEnvironmentEnabled;
     sessionEnabled.value =
       sessionStorage.getItem(ACTION_LOGGER_ENABLED_STORAGE_KEY) === "true";
+    const storedQuery = sessionStorage.getItem(
+      ACTION_LOGGER_QUERY_ENABLED_STORAGE_KEY,
+    );
+    queryEnabled.value =
+      storedQuery === "true" ? true : storedQuery === "false" ? false : null;
 
     const storedActions = sessionStorage.getItem(
       ACTION_LOGGER_ACTIONS_STORAGE_KEY,
@@ -76,18 +92,44 @@ const useActionLoggerStore = defineStore("actionLogger", () => {
     persistActions();
   }
 
-  /** Enable action collection for the current browser tab. */
+  /**
+   * Apply a valid internal URL switch without changing ordinary page queries.
+   *
+   * @description
+   * Missing, repeated, empty and unsupported values preserve the last selection.
+   * Both enablement and explicit disablement survive reloads in this tab.
+   * @param query - Query from the initial route or a successful navigation
+   */
+  function applyInternalQuery(query: LocationQuery) {
+    const parameter = INTERNAL_QUERY_PARAMETERS.ERROR_REPORTS;
+    const value = query[parameter.key];
+    if (
+      value !== parameter.values.ENABLED &&
+      value !== parameter.values.DISABLED
+    ) {
+      return;
+    }
+    queryEnabled.value = value === parameter.values.ENABLED;
+    sessionStorage.setItem(
+      ACTION_LOGGER_QUERY_ENABLED_STORAGE_KEY,
+      String(queryEnabled.value),
+    );
+  }
+
+  /**
+   * Enable the console fallback for the current browser tab.
+   */
   function enable() {
     sessionEnabled.value = true;
     sessionStorage.setItem(ACTION_LOGGER_ENABLED_STORAGE_KEY, "true");
   }
 
   /**
-   * Remove the current tab's override.
+   * Remove the current tab's console override.
    *
    * @description
-   * This cannot disable a logger enabled by public runtime configuration and
-   * intentionally does not clear already collected actions.
+   * This cannot disable a logger enabled by public runtime configuration or
+   * override a saved URL selection. Collected actions are retained.
    */
   function disable() {
     sessionEnabled.value = false;
@@ -115,6 +157,7 @@ const useActionLoggerStore = defineStore("actionLogger", () => {
   return {
     actions,
     add,
+    applyInternalQuery,
     disable,
     enable,
     enabled,

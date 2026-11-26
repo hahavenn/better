@@ -7,18 +7,19 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import type { VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { shallowRef } from "vue";
+import { reactive, shallowRef } from "vue";
 
 const desktop = shallowRef(true);
+const logger = reactive({
+  enabled: true,
+  actions: [],
+});
 const mocks = vi.hoisted(() => ({
   request: vi.fn(),
   toast: vi.fn(),
 }));
 vi.mock("~/stores/actionLogger/index.ts", () => ({
-  default: () => ({
-    enabled: true,
-    actions: [],
-  }),
+  default: () => logger,
 }));
 vi.mock("~/composables/useBreakpoints.ts", () => ({
   default: () => ({
@@ -40,6 +41,7 @@ let wrapper: VueWrapper;
 beforeEach(() => {
   vi.resetAllMocks();
   desktop.value = true;
+  logger.enabled = true;
 });
 afterEach(() => {
   wrapper?.unmount();
@@ -74,6 +76,44 @@ async function chooseFile() {
 }
 
 describe("header report draft ownership", () => {
+  it.each([
+    true,
+    false,
+  ])(
+    "hides disabled reports and preserves drafts without reopening old panels (desktop=%s)",
+    async (isDesktop) => {
+      desktop.value = isDesktop;
+      await mount();
+      if (!isDesktop) {
+        await wrapper
+          .get('[data-action-log="app.menu.toggle"]')
+          .trigger("click");
+      }
+      await wrapper
+        .findAll('[data-action-log="errorReport.open"]')
+        .at(-1)
+        ?.trigger("click");
+      await wrapper.get("textarea").setValue("Keep draft");
+      await chooseFile();
+      logger.enabled = false;
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find("form").exists()).toBe(false);
+      expect(
+        wrapper.find('[data-action-log="errorReport.open"]').exists(),
+      ).toBe(false);
+      logger.enabled = true;
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find("form").exists()).toBe(false);
+      await wrapper
+        .findAll('[data-action-log="errorReport.open"]')
+        .at(-1)
+        ?.trigger("click");
+      expect(
+        (wrapper.get("textarea").element as HTMLTextAreaElement).value,
+      ).toBe("Keep draft");
+      expect(wrapper.text()).toContain("evidence.log");
+    },
+  );
   it("keeps attachments and description after close, reopen and a switch to mobile controls", async () => {
     await mount();
     await wrapper.get('[data-action-log="errorReport.open"]').trigger("click");
@@ -119,6 +159,8 @@ describe("header report draft ownership", () => {
     await wrapper.get("form").trigger("submit");
     expect(mocks.request).toHaveBeenCalledTimes(1);
     await wrapper.get('[aria-expanded="true"]').trigger("click");
+    logger.enabled = false;
+    await wrapper.vm.$nextTick();
     deferred.resolve({
       ok: true,
       data: {
@@ -127,6 +169,8 @@ describe("header report draft ownership", () => {
     });
     await vi.waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1));
     expect(wrapper.find("form").exists()).toBe(false);
+    logger.enabled = true;
+    await wrapper.vm.$nextTick();
     await wrapper.get('[data-action-log="errorReport.open"]').trigger("click");
     expect((wrapper.get("textarea").element as HTMLTextAreaElement).value).toBe(
       "",

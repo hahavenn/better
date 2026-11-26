@@ -1,5 +1,5 @@
 import type { PiniaPluginContext } from "pinia";
-import { defineNuxtPlugin, useRuntimeConfig } from "#imports";
+import { defineNuxtPlugin, onScopeDispose, useRuntimeConfig } from "#imports";
 
 import type useActiveSpaceStore from "~/stores/spaces/active.js";
 import type useSpacesStore from "~/stores/spaces/index.js";
@@ -14,10 +14,11 @@ import useActionLoggerStore from "~/stores/actionLogger/index.ts";
  * Install delegated action collection and the browser-console API.
  *
  * @description
- * This client-only plugin hydrates the per-tab store, captures marked clicks
- * before feature handlers run and enriches every action with sanitized route
- * and active-space context. Feature components only provide a stable
- * `data-action-log` target.
+ * This client-only plugin hydrates the per-tab store and applies internal URL
+ * switches before feature setup and after successful navigation. It captures
+ * marked clicks before feature handlers run and adds sanitized route and space
+ * context. Scope/HMR disposal removes the route hook, click listener and owned
+ * console API. Feature components only provide a stable `data-action-log` target.
  */
 export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig();
@@ -51,6 +52,14 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const configuredValue = config.public["actionLoggerEnabled"];
   actionLoggerStore.hydrate(String(configuredValue) === "true");
+  actionLoggerStore.applyInternalQuery(
+    nuxtApp.$router.currentRoute.value.query,
+  );
+  const removeRouteHook = nuxtApp.$router.afterEach((to, _from, failure) => {
+    if (!failure) {
+      actionLoggerStore.applyInternalQuery(to.query);
+    }
+  });
 
   /**
    * Build the fixed action-log entry from current application state.
@@ -120,7 +129,8 @@ export default defineNuxtPlugin((nuxtApp) => {
   });
 
   // A shallow array copy prevents callers from reordering store state itself.
-  globalThis.betterActionLogger = {
+  const previousLogger = globalThis.betterActionLogger;
+  const logger = {
     add,
     disable: actionLoggerStore.disable,
     enable: actionLoggerStore.enable,
@@ -129,13 +139,28 @@ export default defineNuxtPlugin((nuxtApp) => {
     ],
     isEnabled: () => actionLoggerStore.enabled,
   };
+  globalThis.betterActionLogger = logger;
 
-  // Avoid duplicate delegated listeners after a development hot replacement.
-  if (import.meta.hot) {
-    import.meta.hot.dispose(() => {
-      document.removeEventListener("click", clickHandler, {
-        capture: true,
-      });
+  let disposed = false;
+  function dispose() {
+    if (disposed) {
+      return;
+    }
+    disposed = true;
+    removeRouteHook();
+    document.removeEventListener("click", clickHandler, {
+      capture: true,
     });
+    if (globalThis.betterActionLogger === logger) {
+      if (previousLogger) {
+        globalThis.betterActionLogger = previousLogger;
+      } else {
+        Reflect.deleteProperty(globalThis, "betterActionLogger");
+      }
+    }
+  }
+  onScopeDispose(dispose);
+  if (import.meta.hot) {
+    import.meta.hot.dispose(dispose);
   }
 });
