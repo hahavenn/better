@@ -62,7 +62,7 @@ Update snapshots only after manually reviewing the visual differences:
 npm run test:playwright:update
 ```
 
-The automatic browser fixture hides the Nuxt DevTools frame and its installation prompt (`nuxt-devtools-frame` and `devframes-onboard`) so they do not affect document dimensions or screenshots. For video checkpoints, pause playback, seek to a fixed nonzero position and wait for requestVideoFrameCallback to report that frame before capturing; seeking to the startup frame can reuse a stale autoplay surface in Chromium.
+The automatic browser fixture hides the Nuxt DevTools frame, installation prompt and embedded dock (`nuxt-devtools-frame`, `devframes-onboard` and `devframes-dock-embedded`) so they do not affect document dimensions or screenshots. For video checkpoints, pause playback, seek to a fixed nonzero position and wait for requestVideoFrameCallback to report that frame before capturing; seeking to the startup frame can reuse a stale autoplay surface in Chromium.
 
 Before immediately interacting with server-rendered controls after navigation, use the existing `waitForNuxtHydration(page)` helper from `tests/playwright/helpers/settings.ts`. An absent loading indicator alone does not guarantee that client-side handlers are ready.
 

@@ -1194,19 +1194,6 @@ li {
     .item_text {
       overflow-wrap: anywhere;
 
-      button,
-      a {
-        font: inherit;
-        color: inherit;
-        overflow-wrap: anywhere;
-
-        &:focus-visible {
-          outline: var(--outline-1) solid v-bind(borderColorFocus);
-          outline-offset: var(--s-2);
-          border-radius: var(--br-1);
-        }
-      }
-
       button {
         display: inline;
         padding: 0;
@@ -1218,6 +1205,19 @@ li {
 
       a {
         cursor: pointer;
+      }
+
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        overflow-wrap: anywhere;
+
+        &:focus-visible {
+          outline: var(--outline-1) solid v-bind(borderColorFocus);
+          outline-offset: var(--s-2);
+          border-radius: var(--br-1);
+        }
       }
 
       &.completed {

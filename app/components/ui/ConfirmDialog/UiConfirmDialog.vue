@@ -21,7 +21,7 @@
         <UiButton
           no-background
           palette="neutral"
-          style="width: auto"
+          style="width: auto;"
           ref="cancelBtnRef"
           :disabled="props.isLoading"
           :use-thematic-palette="false"
@@ -32,7 +32,7 @@
         </UiButton>
 
         <UiButton
-          style="width: auto"
+          style="width: auto;"
           ref="confirmBtnRef"
           :data-action-log="props.confirmActionLog"
           :is-loading="props.isLoading"

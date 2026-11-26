@@ -287,6 +287,10 @@ defineExpose({
     border: var(--s-1) solid var(--ui-input-border, var(--ui-input-accent));
     border-radius: var(--br-1);
 
+    &:has(button) {
+      --ui-input-end-padding: calc(v-bind(size) + var(--s-6));
+    }
+
     @media (hover: hover) {
       &:hover {
         --ui-input-accent: v-bind(bgColorHover);
@@ -324,10 +328,6 @@ defineExpose({
 
     &.loading {
       --ui-input-blocked-cursor: wait;
-    }
-
-    &:has(button) {
-      --ui-input-end-padding: calc(v-bind(size) + var(--s-6));
     }
   }
 

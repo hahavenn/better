@@ -90,6 +90,11 @@ button {
     color: var(--plt-neutral-text-active);
   }
 
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--plt-neutral-text-disabled);
+  }
+
   &:not(.active):not(:disabled) {
     cursor: pointer;
 
@@ -100,11 +105,6 @@ button {
         color: var(--plt-neutral-text-hover);
       }
     }
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    color: var(--plt-neutral-text-disabled);
   }
 
   /* active option keeps its highlight, but with disabled palette */

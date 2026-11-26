@@ -48,7 +48,7 @@
          selected the button stays clickable and highlights the select -->
     <UiButton
       data-action-log="space.create"
-      style="margin-top: var(--s-5)"
+      style="margin-top: var(--s-5);"
       :disabled="!(isNameValid && isDescriptionValid)"
       :is-loading="isCreating || props.postCreatePending"
       :type="'button'"
