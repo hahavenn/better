@@ -15,9 +15,13 @@ import UsersHelper from "~~/tests/helpers/users/index.js";
 describe("GET own profile", () => {
   describe("auth", () => {
     it("rejects anonymous access", async () => {
-      expect((await ApiHelper.fetch(USERS_ENDPOINTS.ME.PROFILE)).status).toBe(
-        401,
-      );
+      expect(
+        (
+          await ApiHelper.fetch(USERS_ENDPOINTS.ME.PROFILE, {
+            method: "GET",
+          })
+        ).status,
+      ).toBe(401);
     });
     it("returns only the current owner's data", async () => {
       const first = await UsersHelper.register({

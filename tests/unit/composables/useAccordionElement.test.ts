@@ -27,7 +27,7 @@ import useAccordionElement from "~~/app/composables/useAccordionElement.js";
 function createElement(scrollHeight = 320) {
   const attributes = new Map<string, string>();
 
-  return {
+  const element = {
     attributes,
     inert: false,
     scrollHeight,
@@ -37,6 +37,8 @@ function createElement(scrollHeight = 320) {
       overflow: "",
     },
   };
+  // The isolated DOM mock implements only the members used by the composable.
+  return element as typeof element & HTMLElement;
 }
 
 describe("useAccordionElement", () => {

@@ -261,7 +261,7 @@ Distribute checks throughout implementation:
 
 - run only changed test files or the narrowest suitable command during a step;
 - do not defer focused tests until the end;
-- run `npm run biome` after the complete task and resolve every diagnostic;
+- run both `npm run biome` and `npm run typecheck` after every complete task, including documentation-only tasks, and resolve every diagnostic;
 - run full `test:unit`, `test:nuxt`, `test:api`, and `test:playwright` suites only when the developer explicitly requests them;
 - do not update visual snapshots before manually reviewing the differences.
 
@@ -482,7 +482,7 @@ The implementation is ready for [`review.md`](./review.md) when:
 - code, schemas, types, migrations, tests, and documentation are consistent;
 - new and changed files retain their stated responsibilities;
 - focused tests pass;
-- `npm run biome` passes without diagnostics;
+- both `npm run biome` and `npm run typecheck` pass without diagnostics;
 - critical scenarios are ready for their planned verification;
 - destructive and migration operations ended in a consistent state;
 - no hidden or unexplained deviations remain;

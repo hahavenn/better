@@ -1,6 +1,10 @@
+import { resolve } from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
+import { defineNuxtConfig } from "nuxt/config";
 
 const BUILD_DIR = process.env["NUXT_BUILD_DIR"] ?? ".nuxt";
+const ROOT_DIR = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineNuxtConfig({
   app: {
@@ -106,7 +110,11 @@ export default defineNuxtConfig({
           erasableSyntaxOnly: true,
           exactOptionalPropertyTypes: true,
           forceConsistentCasingInFileNames: true,
-          noEmit: true,
+          declaration: true,
+          emitDeclarationOnly: true,
+          noEmit: false,
+          outDir: resolve(ROOT_DIR, BUILD_DIR, "types/server"),
+          rootDir: ROOT_DIR,
           noFallthroughCasesInSwitch: true,
           noImplicitAny: true,
           noImplicitReturns: true,
@@ -159,6 +167,11 @@ export default defineNuxtConfig({
         exactOptionalPropertyTypes: true,
         forceConsistentCasingInFileNames: true,
         noEmit: true,
+        paths: {
+          "~~/*": [
+            "../*",
+          ],
+        },
         noFallthroughCasesInSwitch: true,
         noImplicitAny: true,
         noImplicitReturns: true,
@@ -175,8 +188,14 @@ export default defineNuxtConfig({
         strictPropertyInitialization: true,
         useUnknownInCatchVariables: true,
       },
+      references: [
+        {
+          path: "./tsconfig.server.json",
+        },
+      ],
       include: [
-        "../shared/**/*.ts",
+        "../*.ts",
+        "../tests/tags.ts",
       ],
     },
     sharedTsConfig: {
@@ -237,6 +256,14 @@ export default defineNuxtConfig({
         strictPropertyInitialization: true,
         useUnknownInCatchVariables: true,
       },
+      references: [
+        {
+          path: "./tsconfig.server.json",
+        },
+      ],
+      exclude: [
+        "../tests/**/*",
+      ],
       include: [
         "../shared/**/*.ts",
       ],

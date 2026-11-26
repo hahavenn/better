@@ -2,22 +2,33 @@
   "compilerOptions": {
     "module": "preserve",
     "moduleResolution": "Bundler",
-    "paths": {
-      "#imports": [
-        "./helpers/imports/__alias.ts"
-      ],
-      "~/*": [
-        "../app/*"
-      ],
-      "~~/*": [
-        "../*"
-      ]
-    },
-    "target": "ESNext"
+    "target": "ESNext",
+    "composite": false,
+    "noEmit": true,
+    "types": [
+      "node"
+    ],
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true
   },
-  "extends": "../tsconfig.base.json",
+  "extends": [
+    "../.nuxt/tsconfig.app.json",
+    "../tsconfig.base.json"
+  ],
   "exclude": [
     "./nuxt/**/*",
+    "./memory/**/*",
     "../node_modules"
+  ],
+  "include": [
+    "./**/*.ts",
+    "../app/types/**/*.d.ts",
+    "../shared/types/auth.d.ts",
+    "../.nuxt/nuxt.d.ts"
+  ],
+  "references": [
+    {
+      "path": "../.nuxt/tsconfig.server.json"
+    }
   ]
 }

@@ -59,7 +59,7 @@ const MOVED = [
     id: "item-id",
     noteId: "target-note-id",
   },
-] as never[];
+];
 
 describe("noteItems service moveMany", () => {
   beforeEach(() => {

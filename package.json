@@ -9,6 +9,7 @@
     "dev:test": "DATABASE_URL=postgresql://better@127.0.0.1:5433/better_test BETTER_FILES_DIRECTORY=storage/test/files NUXT_BUILD_DIR=.nuxt-test-server PORT=3002 npm run dev:app",
     "generate": "npm run scripts:generators && npm run docs:build && nuxt generate",
     "preview": "nuxt preview",
+    "typecheck": "node --import tsx scripts/typecheck.ts",
     "postinstall": "nuxt prepare",
     "docs:dev": "vitepress dev docs --port 3001",
     "docs:build": "vitepress build docs",

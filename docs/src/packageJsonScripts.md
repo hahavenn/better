@@ -66,6 +66,7 @@ Select a domain through native runner parameters: for example, `npm run test:uni
 
 ## Code quality
 
+- `typecheck` -> Regenerate project sources and Nuxt types, then check all production, tooling and test TypeScript contexts sequentially. Each child has a 1536 MiB heap limit; Linux runs preserve a 2 GiB available-RAM floor and terminate only their owned process group on interruption. No application/database startup is required. See [type checking](./testing/_.md#type-checking) for context boundaries and dependency-declaration coverage.
 - `biome` -> Format the project and apply Biome lint and assist fixes, showing at most five diagnostics.
 - `biome:full` -> Format the project and apply Biome lint and assist fixes without limiting the displayed diagnostics.
 - `biome:staged` -> Run the standard Biome checks and fixes only on staged files.

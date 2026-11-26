@@ -259,7 +259,7 @@ Update existing architecture, entity, or developer documentation when the new ty
 
 During implementation, run only the focused tests for files being changed. After the whole task is complete:
 
-1. Run `npm run biome` and fix every diagnostic.
+1. Run both `npm run biome` and `npm run typecheck` and fix every diagnostic.
 2. Verify every complete registry and every optional capability registration against the contract decided in section 1.
 3. Verify every local locale file contains every locale from `nuxt.config.ts`.
 4. Verify full, create, update, duplicate, and deletion representations keep stable keys and preserve transaction boundaries.
@@ -283,7 +283,7 @@ During implementation, run only the focused tests for files being changed. After
 - [ ] Key user actions have stable, privacy-safe targets through the appropriate feature-level DOM attribute or documented programmatic result path.
 - [ ] Helpers and unit, API, Nuxt, and Playwright tests cover the implemented behavior at the correct layer.
 - [ ] The type overview, child-entity pages, frontend documentation, English `forUsers.md` guide with examples and screenshots, and sidebar navigation are present; `/docs/entities/spaces/<type>/forUsers.html` builds successfully.
-- [ ] Focused tests and `npm run biome` pass.
+- [ ] Focused tests, `npm run biome`, and `npm run typecheck` pass.
 
 ## 15. Reference implementation
 

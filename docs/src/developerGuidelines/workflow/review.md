@@ -315,8 +315,8 @@ For every critical scenario, confirm:
 During review:
 
 - run specific changed test files and tests required by identified risks;
-- run `npm run biome` and resolve or record every diagnostic before a positive conclusion;
-- run a type or build command when compilation, bundling, documentation navigation, or generated output is affected;
+- run both `npm run biome` and `npm run typecheck` for every task, including documentation-only tasks, and resolve every diagnostic before a positive conclusion;
+- run an additional build command when bundling, documentation navigation, or generated output is affected;
 - run full `test:unit`, `test:nuxt`, `test:api`, and `test:playwright` suites only when the developer explicitly requests them;
 - do not report a full suite as passed when only a focused subset ran;
 - do not update visual snapshots before manually reviewing changed images;
@@ -468,7 +468,7 @@ A task may be declared complete when:
 - every required acceptance criterion has evidence;
 - critical user scenarios are verified at suitable levels;
 - code, contracts, data model, tests, and documentation agree;
-- applicable focused checks and `npm run biome` pass;
+- applicable focused checks, `npm run biome`, and `npm run typecheck` pass;
 - build or documentation build was checked where affected;
 - migrations and generated artifacts are verified and included;
 - no blocking or significant findings remain;

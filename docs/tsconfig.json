@@ -1,8 +1,19 @@
 {
   "extends": "../tsconfig.base.json",
-
+  "compilerOptions": {
+    "composite": false,
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "target": "ESNext",
+    "types": [
+      "node"
+    ]
+  },
   "include": [
     ".vitepress/**/*.ts",
-    "./src/**/*.ts"
+    ".vitepress/**/*.vue",
+    "src/**/*.ts"
   ]
 }

@@ -1,6 +1,8 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
 
+import type { SwitcherOption } from "~/components/ui/Switcher/Slash/types.js";
+
 import UiSwitcherSlash from "~/components/ui/Switcher/Slash/UiSwitcherSlash.vue";
 
 const OPTIONS = [
@@ -16,6 +18,10 @@ const OPTIONS = [
     name: "Compact",
     value: "compact",
   },
+] satisfies [
+  SwitcherOption,
+  SwitcherOption,
+  SwitcherOption,
 ];
 
 describe("UiSwitcherSlash", () => {

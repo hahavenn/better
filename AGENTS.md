@@ -18,6 +18,7 @@ Guidelines for AI coding agents working in this repository.
 > Agents **do have terminal access** in this project. Run any command from the list below yourself (dev, build, tests, lint/format, etc.) — do not ask the user to run commands instead.
 
 ```bash
+npm run typecheck            # regenerate types and check all source/test contexts sequentially
 npm run test:api             # run the API test project
 npm run test:nuxt            # run the Nuxt component test project
 npm run test:unit            # run the unit test project
@@ -170,7 +171,8 @@ Rules:
 
 ## Verification
 
-- After every completed task (not only test-related ones), run `npm run biome` yourself and fix any failures it reports
+- After every completed task, run both `npm run biome` and `npm run typecheck` yourself and fix any failures they report. Both commands are mandatory, including for documentation-only and non-test tasks.
+- `npm run typecheck` generates project sources and Nuxt configuration, checks server declarations before their client/tooling consumers, and checks all test/script contexts sequentially with a bounded heap. Keep static Nuxt types separate from Vitest's runtime mock aliases. Dependency declaration checking follows Nuxt's `skipLibCheck` default; all strict source checks remain enabled. See [type checking](docs/src/testing/_.md#type-checking).
 - During work, run only the specific test files that you modify so their failures can be caught and fixed immediately. Do not run broader test suites after each individual task or step. Run the complete `test:unit`, `test:nuxt`, `test:api`, and `test:playwright` suites only once the whole work is fully finished and the developer explicitly asks for them, then fix any failures they report
 
 ## Important Restrictions

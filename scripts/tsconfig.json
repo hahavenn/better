@@ -8,10 +8,17 @@
     "target": "ESNext",
     "types": [
       "node"
-    ]
+    ],
+    "skipLibCheck": true,
+    "tsBuildInfoFile": "../.nuxt/typecheck/scripts.tsbuildinfo"
   },
   "extends": "../tsconfig.base.json",
   "include": [
     "./**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../.nuxt/tsconfig.server.json"
+    }
   ]
 }

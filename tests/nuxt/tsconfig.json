@@ -1,6 +1,21 @@
 {
   "extends": "../../.nuxt/tsconfig.app.json",
   "compilerOptions": {
-    "noEmit": true
-  }
+    "noEmit": true,
+    "composite": false
+  },
+  "include": [
+    "./**/*.ts",
+    "../../app/types/**/*.d.ts",
+    "../../shared/types/auth.d.ts",
+    "../../.nuxt/nuxt.d.ts"
+  ],
+  "exclude": [
+    "../../node_modules"
+  ],
+  "references": [
+    {
+      "path": "../../.nuxt/tsconfig.server.json"
+    }
+  ]
 }

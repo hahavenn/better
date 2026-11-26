@@ -94,7 +94,9 @@ describe("ProfileDetails", () => {
       attachTo: document.body,
     });
     await wrapper.get('[data-action-log="profile.edit"]').trigger("click");
-    expect(wrapper.get('input[type="date"]').element.value).toBe("2000-02-29");
+    expect(
+      wrapper.get<HTMLInputElement>('input[type="date"]').element.value,
+    ).toBe("2000-02-29");
     expect(document.activeElement).toBe(
       wrapper.get('input[autocomplete="name"]').element,
     );
@@ -118,7 +120,9 @@ describe("ProfileDetails", () => {
       wrapper.get('[data-action-log="profile.edit"]').element,
     );
     await wrapper.get('[data-action-log="profile.edit"]').trigger("click");
-    expect(wrapper.get('input[type="date"]').element.value).toBe("2000-02-29");
+    expect(
+      wrapper.get<HTMLInputElement>('input[type="date"]').element.value,
+    ).toBe("2000-02-29");
   });
 
   it("saves the complete form with empty contact rows removed and returns to text", async () => {

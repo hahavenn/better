@@ -85,7 +85,9 @@ vi.mock("~/components/spaces/tutorial/_.js", () => ({
         "advance",
         "update:steps",
       ],
-      mounted() {
+      mounted(this: {
+        $emit: (event: "update:steps", steps: UiTutorialStep[]) => void;
+      }) {
         this.$emit("update:steps", [
           TYPE_STEP,
         ]);
