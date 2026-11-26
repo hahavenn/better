@@ -10,7 +10,7 @@ Shared transition tokens and page-transition classes are defined in [`app/assets
 - `--transition__toast` animates toast opacity and movement.
 - `--transition__fade` animates opacity for page navigation.
 
-Use the corresponding shared token instead of repeating its duration and easing. Snippets are defined in `.vscode/transitions.code-snippets`.
+Use the corresponding shared token instead of repeating its duration and easing.
 
 ## Page transitions
 

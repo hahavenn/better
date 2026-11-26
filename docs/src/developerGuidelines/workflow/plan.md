@@ -173,7 +173,7 @@ State the verifiable outcome and which part of the idea it implements.
 
 ### Documentation
 
-List pages, component README files, OpenAPI metadata, examples, snippets, or `AGENTS.md` files that must change with the behavior.
+List pages, component README files, OpenAPI metadata, examples, or `AGENTS.md` files that must change with the behavior.
 
 ### Risks and recovery
 
@@ -237,7 +237,7 @@ Use this section as a completeness check rather than creating one step for every
 - OpenAPI metadata;
 - project structure and `AGENTS.md` when responsibilities or conventions change;
 - `.env.example` when configuration changes;
-- `.vscode` snippets and generators when their sources of truth change;
+- generators when their sources of truth change;
 - documentation navigation for new pages.
 
 ## 8. Testing plan

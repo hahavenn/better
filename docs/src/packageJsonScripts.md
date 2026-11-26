@@ -43,7 +43,7 @@ npm run dev:test
 
 ## Project scripts
 
-- `scripts:generators` -> Generate the icon map, color palette data, size types, and editor snippets.
+- `scripts:generators` -> Generate the icon map, color palette data, and size types.
 - `db:dev` -> Start the project-local PostgreSQL cluster, migrate the development database, and keep PostgreSQL running until the command is stopped. The same running cluster can serve an already prepared `better_test` database concurrently.
 - `db:test` -> Start the project-local PostgreSQL cluster, migrate the test database, and keep PostgreSQL running until the command is stopped. The same running cluster can serve an already prepared `better_dev` database concurrently.
 - `db:stop` -> Stop the project-local PostgreSQL cluster.

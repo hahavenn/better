@@ -9,8 +9,6 @@ Global typography is initialized by [`app/assets/main.css`](https://github.com/h
 | `text_small` | Smaller supporting font size without overriding the current line height |
 | `text_link`  | Underlined link text with a hover color on hover-capable devices        |
 
-Matching snippets are available in `.vscode/text.code-snippets`.
-
 ## Headings
 
 Native `h1` through `h6` elements receive shared font weights, sizes and line heights. Headings `h1` through `h4` use smaller values below `48rem`; use the native heading elements rather than recreating these styles in components.

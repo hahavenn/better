@@ -34,8 +34,6 @@ The `themePalette` preference is saved in the database and selected under Settin
 
 Neutral provides a soft gray control accent. Its fills get darker from default through hover to active in the light theme, and lighter in the dark theme. Enabled text and icons keep the same color across these states. Focus retains a strong neutral `border-focus`; disabled and loading controls retain their shared muted colors.
 
-The `.vscode/css_surfaces.code-snippets` catalog expands `--surface-default` and `--surface-page`.
-
 ## Themes
 
 Each palette defines its dark values inside `@media (prefers-color-scheme: dark)`. Components should consume the same token in both themes and must not select theme-specific colors themselves.
@@ -43,5 +41,3 @@ Each palette defines its dark values inside `@media (prefers-color-scheme: dark)
 ## Usage
 
 Use palette tokens instead of hardcoded colors in components. See the [palette generator documentation](../../scripts/generators/palettes.md) for the generated TypeScript palette type, palette list and default palette.
-
-The `.vscode/css_palettes.code-snippets` snippet expands `--plt-palette-role-state`, whose three variable parts can then be replaced with the required palette, role and state.

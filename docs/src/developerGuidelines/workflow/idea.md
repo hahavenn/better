@@ -400,7 +400,6 @@ Check whether the following require updates:
 - entity, frontend, or developer-guide pages when a durable concept is introduced;
 - a UI component's `readme.md` when its public API or user-visible behavior changes;
 - `docs/src/projectStructure/_.md` and root `AGENTS.md` when top-level structure or directory responsibility changes;
-- `.vscode` snippets when related CSS tokens, utilities, or breakpoints change;
 - `.env.example` when environment variables are added, renamed, or removed;
 - generators and generated artifacts when a source of truth produces derived files;
 - documentation navigation when pages are added.

@@ -335,7 +335,7 @@ Compare documentation with the actual implementation:
 - Was `AGENTS.md` updated when a convention or area responsibility changed?
 - Were project-structure pages updated when top-level structure or directory responsibility changed?
 - Are new pages registered in sidebar navigation?
-- Were `.env.example`, snippets, and generator documentation updated when required?
+- Were `.env.example` and generator documentation updated when required?
 - Does documentation claim unsupported or unimplemented behavior?
 - Does a new page duplicate an existing source of truth?
 - Does documentation expose incidental implementation detail without durable value?

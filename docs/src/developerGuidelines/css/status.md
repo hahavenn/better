@@ -9,5 +9,3 @@ Semantic status tokens communicate validation and operation outcomes using the s
 - `--status-success` indicates a successful result and references `--plt-forest-text-default`.
 
 The foreground `text-default` tokens support status text as well as validation outlines and status fills. Light/dark values follow the referenced palettes automatically through `prefers-color-scheme`. Consumers should use the semantic token matching the meaning of the state, keeping the palette mapping centralized here.
-
-VS Code snippets for these tokens are defined in `.vscode/css_status_colors.code-snippets`.
