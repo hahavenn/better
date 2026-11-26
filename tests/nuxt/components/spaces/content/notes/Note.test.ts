@@ -335,7 +335,7 @@ describe("Note", () => {
     );
   });
 
-  it("places the note menu between expansion and creation and prefers opening upward", async () => {
+  it("keeps expansion and the note menu in the header and prefers opening downward", async () => {
     const { wrapper } = await mountNote(vi.fn(), {
       ...NOTE,
       items: [
@@ -346,7 +346,10 @@ describe("Note", () => {
     const menu = wrapper.get('[data-action-log="note.menu.toggle"]');
     const add = wrapper.get('[data-action-log="noteItem.create.open"]');
 
-    expect(wrapper.get("header").element.contains(menu.element)).toBe(false);
+    const header = wrapper.get("header").element;
+    expect(header.contains(expand.element)).toBe(true);
+    expect(header.contains(menu.element)).toBe(true);
+    expect(header.contains(add.element)).toBe(false);
     expect(expand.element.compareDocumentPosition(menu.element)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
@@ -355,9 +358,10 @@ describe("Note", () => {
     );
     const noteDropdown = wrapper
       .findAllComponents(UiDropdown)
-      .find((dropdown) => dropdown.props("side") === "top");
+      .find((dropdown) => dropdown.element.contains(menu.element));
     expect(noteDropdown).toBeDefined();
-    expect(noteDropdown?.props("align")).toBe("center");
+    expect(noteDropdown?.props("align")).toBe("right");
+    expect(noteDropdown?.props("side")).toBe("bottom");
     expect(noteDropdown?.props("useThematicPalette")).toBe(true);
 
     await menu.trigger("click");
@@ -1460,6 +1464,10 @@ describe("Note", () => {
         );
       expect(button?.props("useThematicPalette")).toBe(true);
       expect(button?.getComponent(UiIcon).props("palette")).toBe("blue");
+      expect(button?.props("noBackground")).toBe(
+        action !== "noteItem.create.open",
+      );
+      expect(button?.props("noBorder")).not.toBe(true);
     }
     await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     const remove = wrapper

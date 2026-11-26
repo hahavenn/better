@@ -90,7 +90,7 @@ The progress bar counts only items in **Before release** and **After release**.
 
 ## Arrange and expand notes
 
-Notes flow from left to right into additional columns as the available screen width grows. Cards stack independently inside each column, so a shorter note is followed immediately by the next note in that column instead of leaving empty space beside a taller card. Use the expand/collapse control at the bottom of a card to show or hide its items.
+Notes flow from left to right into additional columns as the available screen width grows. Cards stack independently inside each column, so a shorter note is followed immediately by the next note in that column instead of leaving empty space beside a taller card. Use the expand/collapse control at the upper right of a card, next to its actions menu, to show or hide its items. The bottom of the card contains a single full-width plus button for adding an item.
 
 On desktop, enable **Drag mode** in the space actions menu to reveal a handle on every note. Drag a handle to a new position, or focus it and use <kbd>Alt</kbd> with an arrow key. Left and right move one position; up and down move by one logical row, even when cards in the masonry columns have different heights. The saved order remains after a reload. Drag mode itself is temporary and turns off after a reload or when you leave the space.
 

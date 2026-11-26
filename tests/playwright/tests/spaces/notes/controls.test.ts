@@ -7,7 +7,7 @@ import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("centers the note menu in its lower controls and opens it upward", {
+test("keeps bordered transparent controls at the upper right and addition at the bottom", {
   tag: "@space/notes",
 }, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
@@ -103,19 +103,26 @@ test("centers the note menu in its lower controls and opens it upward", {
   if (!(menuBox && collapseBox && addBox && noteBox)) {
     throw new Error("Note controls must be visible");
   }
-  expect(menuBox.x).toBeGreaterThan(collapseBox.x);
-  expect(menuBox.x).toBeLessThan(addBox.x);
+  expect(menuBox.x).toBeGreaterThan(collapseBox.x + collapseBox.width);
   expect(menuBox.y).toBeCloseTo(collapseBox.y, 0);
-  expect(menuBox.y).toBeCloseTo(addBox.y, 0);
   expect(menuBox.width).toBeCloseTo(collapseBox.width, 0);
-  expect(menuBox.width).toBeCloseTo(addBox.width, 0);
   expect(menuBox.height).toBe(collapseBox.height);
-  expect(menuBox.x + menuBox.width / 2).toBeCloseTo(
-    noteBox.x + noteBox.width / 2,
-    0,
+  expect(menuBox.x + menuBox.width).toBeCloseTo(addBox.x + addBox.width, 0);
+  expect(addBox.x).toBeCloseTo(noteBox.x + 11, 0);
+  expect(addBox.width).toBeCloseTo(noteBox.width - 22, 0);
+  expect(menuBox.y + menuBox.height).toBeLessThan(firstRow.y);
+  expect(addBox.y).toBeGreaterThan(firstRow.y + firstRow.height);
+  await page.mouse.move(0, 0);
+  await Promise.all(
+    [
+      collapse,
+      menu,
+    ].flatMap((control) => [
+      expect(control).toHaveCSS("background-color", "rgba(0, 0, 0, 0)"),
+      expect(control).toHaveCSS("border-top-style", "solid"),
+      expect(control).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)"),
+    ]),
   );
-  await expect(menu).toHaveCSS("border-top-style", "solid");
-  await expect(menu).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
 
   const viewport = page.viewportSize();
   if (!viewport) {
@@ -143,15 +150,10 @@ test("centers the note menu in its lower controls and opens it upward", {
         if (!(panelBox && triggerBox)) {
           return false;
         }
-        const expectedLeft = Math.max(
-          2,
-          Math.min(
-            triggerBox.x + (triggerBox.width - panelBox.width) / 2,
-            viewport.width - panelBox.width - 2,
-          ),
-        );
         return (
-          Math.abs(panelBox.x - expectedLeft) < 1 &&
+          Math.abs(
+            panelBox.x + panelBox.width - triggerBox.x - triggerBox.width,
+          ) < 1 &&
           panelBox.x >= 2 &&
           panelBox.x + panelBox.width <= viewport.width - 2
         );
@@ -162,7 +164,7 @@ test("centers the note menu in its lower controls and opens it upward", {
         const panelBox = await panel.boundingBox();
         const triggerBox = await menu.boundingBox();
         return panelBox && triggerBox
-          ? panelBox.y + panelBox.height <= triggerBox.y
+          ? panelBox.y >= triggerBox.y + triggerBox.height
           : false;
       })
       .toBe(true);
@@ -220,8 +222,8 @@ test("centers the note menu in its lower controls and opens it upward", {
   if (!(emptyBox && emptyMenuBox)) {
     throw new Error("Empty note menu must be visible");
   }
-  expect(emptyMenuBox.x + emptyMenuBox.width / 2).toBeCloseTo(
-    emptyBox.x + emptyBox.width / 2,
+  expect(emptyMenuBox.x + emptyMenuBox.width).toBeCloseTo(
+    emptyBox.x + emptyBox.width - 11,
     0,
   );
   const emptyCollapse = empty.getByRole("button", {
