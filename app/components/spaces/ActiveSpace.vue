@@ -7,9 +7,10 @@
   >
     <header>
       <UiEditableField
-        v-if="activeSpace?.name || isNameEditing"
+        data-action-log="space.name.edit"
+        v-if="activeSpace"
         ref="nameFieldRef"
-        v-model:save-dialog-open="isNameSaveDialogOpen"
+        :aria-label="activeSpace.name ? undefined : $t('spaces.untitled')"
         :entity-label="t('entities.name')"
         :is-loading="isFieldSaving"
         :value="activeSpace?.name ?? null"
@@ -19,12 +20,6 @@
           {{ activeSpace?.name ?? "" }}
         </h1>
       </UiEditableField>
-      <h1
-        class="a11y_visible"
-        v-else
-      >
-        {{ $t("spaces.untitled") }}
-      </h1>
 
       <div class="controls">
         <UiButton
@@ -283,7 +278,6 @@
     <UiEditableField
       v-if="activeSpace?.description || isDescriptionEditing"
       ref="descriptionFieldRef"
-      v-model:save-dialog-open="isDescriptionSaveDialogOpen"
       :entity-label="t('entities.description')"
       :is-loading="isFieldSaving"
       :value="activeSpace?.description ?? null"
@@ -544,43 +538,19 @@ async function startTutorial() {
 }
 
 /**
- * Keep the fields rendered while their edit mode is requested from the
- * "more" dropdown, even before they have a value
+ * Keep an empty description rendered when editing starts from the menu.
  */
-const isNameEditing = shallowRef(false);
 const isDescriptionEditing = shallowRef(false);
 
 /**
- * Visibility of the fields' save confirmation dialogs
- *
- * @description
- * The dialogs are owned by this component: a confirmed save only emits `save`
- * from `UiEditableField`, and the dialog is closed here once the request is
- * finished (see `onFieldSave`)
- */
-const isNameSaveDialogOpen = shallowRef(false);
-const isDescriptionSaveDialogOpen = shallowRef(false);
-
-/**
- * Whether the space name / description save request is in flight
- *
- * @description
- * The save dialogs are modal, so only one field can be saving at a time —
- * a single flag drives the loader of both
+ * Block repeated field saves while the container reports the pending request.
  */
 const isFieldSaving = shallowRef(false);
 
 /**
- * Render the name field (if not rendered yet) and start its edit mode
- *
- * @description
- * The flag makes the field render even without a name; `nextTick` waits for
- * the render, so the exposed `startEditing` is callable on the field
+ * Focus the existing name editor from the menu, including when it is empty.
  */
-async function editName() {
-  isNameEditing.value = true;
-
-  await nextTick();
+function editName() {
   nameFieldRef.value?.startEditing();
 }
 
@@ -602,8 +572,7 @@ async function editDescription() {
 watch(
   () => activeSpace.value?.id,
   () => {
-    // The edit flags belong to the previous space — reset them
-    isNameEditing.value = false;
+    // The description edit flag belongs to the previous space — reset it.
     isDescriptionEditing.value = false;
 
     // The fullscreen mode belongs to the previous space — leave it
@@ -1004,46 +973,44 @@ async function duplicateSpace() {
 }
 
 /**
- * Update the space name / description and refresh the spaces data
+ * Save the space name or description immediately and refresh authoritative data.
  *
  * @description
- * An empty value clears the field (`null`). `fetch` also updates the active
- * space, so no manual focus / activation handling is needed here.
+ * Empty values clear the field. A failed save restores the entered draft once
+ * loading has ended, unless the request was cancelled or the active space
+ * changed. The container owns the pending indicator and interaction blocking.
  *
- * The save confirmation dialog is closed only on success: on failure it stays
- * open with the edited text (and the field stays in the edit mode), so the
- * user can retry the save instead of losing the entered value
- *
- * @param entity - Field of the space to update
- * @param value - New (already trimmed) field value
+ * @param entity - Field of the space to update.
+ * @param value - New, already trimmed field value.
  */
 async function onFieldSave(entity: "name" | "description", value: string) {
   const spaceId = activeSpace.value?.id;
-  const isDialogOpen =
-    entity === "name" ? isNameSaveDialogOpen : isDescriptionSaveDialogOpen;
+  if (!spaceId || isFieldSaving.value) {
+    return;
+  }
 
-  if (spaceId && !isFieldSaving.value) {
-    isFieldSaving.value = true;
+  isFieldSaving.value = true;
+  const toUpdate: SpaceDataToUpdate =
+    entity === "name"
+      ? {
+          name: value.length > 0 ? value : null,
+        }
+      : {
+          description: value.length > 0 ? value : null,
+        };
+  let isSaved = false;
+  let shouldRestoreDraft = false;
 
-    const toUpdate: SpaceDataToUpdate =
-      entity === "name"
-        ? {
-            name: value.length > 0 ? value : null,
-          }
-        : {
-            description: value.length > 0 ? value : null,
-          };
-
-    let isSaved = false;
-
+  try {
     await containerLoading.track(async () => {
       const result = await spacesStore.update(spaceId, toUpdate);
       if (!result.ok) {
+        shouldRestoreDraft =
+          !result.error.cancelled && result.error.code !== 401;
         return;
       }
 
       isSaved = true;
-
       await spacesStore.fetch(undefined, {
         onError: "warning",
       });
@@ -1051,21 +1018,23 @@ async function onFieldSave(entity: "name" | "description", value: string) {
         onError: "warning",
       });
     });
-
+  } finally {
     isFieldSaving.value = false;
-
-    // Keep the dialog open (and the field in the edit mode) for a retry
-    if (!isSaved) {
-      return;
-    }
   }
 
-  isDialogOpen.value = false;
-
-  // The edit mode is resolved — the field no longer needs the edit flag
-  if (entity === "name") {
-    isNameEditing.value = false;
-  } else {
+  if (activeSpace.value?.id !== spaceId) {
+    return;
+  }
+  if (shouldRestoreDraft) {
+    await nextTick();
+    if (activeSpace.value?.id !== spaceId) {
+      return;
+    }
+    const field = entity === "name" ? nameFieldRef : descriptionFieldRef;
+    field.value?.startEditing(value);
+    return;
+  }
+  if (isSaved && entity === "description") {
     isDescriptionEditing.value = false;
   }
 }
@@ -1177,6 +1146,7 @@ async function onDeleteConfirm(password?: string) {
   }
 
   .name {
+    min-height: 1lh;
     overflow-wrap: break-word;
     cursor: text;
   }

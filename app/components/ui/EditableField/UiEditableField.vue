@@ -1,58 +1,20 @@
 <template>
-  <!-- biome-ignore lint/a11y/noStaticElementInteractions: click is an auxiliary way to enter the edit mode; callers also provide explicit keyboard-accessible edit controls -->
-  <!-- biome-ignore lint/a11y/noNoninteractiveElementInteractions: click is an auxiliary way to enter the edit mode; callers also provide explicit keyboard-accessible edit controls -->
-  <!-- biome-ignore lint/a11y/useKeyWithClickEvents: click is an auxiliary way to enter the edit mode; callers also provide explicit keyboard-accessible edit controls -->
-  <div
-    class="ui_editable_field"
-    ref="rootRef"
-    @click="startEditing()"
-    @focusout="focusoutHandler"
-  >
-    <slot v-if="!isEditing" />
+  <component :is="renderField" />
 
-    <UiTextArea
-      v-else
-      ref="textAreaRef"
-      v-model="editedValue"
-      :typography="capturedStyles"
-      :use-thematic-palette="props.useThematicPalette"
-      @cancel="cancelEditing"
-      @delete-request="onDeleteRequest"
-      @save="saveEditing"
-    />
-
-    <UiConfirmDialog
-      type="confirm"
-      v-if="props.confirmSave"
-      v-model="saveDialogOpen"
-      :cancel-label="$t('action.cancel')"
-      :confirm-label="$t('action.save')"
-      :description="
-        t('save_confirm_description', {
-          entity: props.entityLabel,
-        })
-      "
-      :is-loading="props.isLoading"
-      :title="t('save_confirm_title')"
-      @cancel="onSaveDialogCancel"
-      @confirm="onSaveDialogConfirm"
-    />
-
-    <UiConfirmDialog
-      type="danger"
-      v-if="props.offerDeleteOnEmpty && props.confirmDelete"
-      v-model="isDeleteDialogOpen"
-      :cancel-label="$t('action.cancel')"
-      :confirm-label="$t('action.delete')"
-      :description="
-        t('delete_confirm_description', {
-          entity: props.entityLabel,
-        })
-      "
-      :title="t('delete_confirm_title')"
-      @confirm="onDeleteDialogConfirm"
-    />
-  </div>
+  <UiConfirmDialog
+    type="danger"
+    v-if="props.offerDeleteOnEmpty && props.confirmDelete"
+    v-model="isDeleteDialogOpen"
+    :cancel-label="$t('action.cancel')"
+    :confirm-label="$t('action.delete')"
+    :description="
+      t('delete_confirm_description', {
+        entity: props.entityLabel,
+      })
+    "
+    :title="t('delete_confirm_title')"
+    @confirm="onDeleteDialogConfirm"
+  />
 </template>
 
 <i18n
@@ -64,317 +26,400 @@
   lang="ts"
   setup
 >
-import type { CSSProperties } from "vue";
-import { nextTick, shallowRef, useTemplateRef, watch } from "vue";
+import {
+  createTextVNode,
+  h,
+  mergeProps,
+  nextTick,
+  onBeforeUnmount,
+  shallowRef,
+  useAttrs,
+  useSlots,
+  watch,
+} from "vue";
 import { useI18n } from "#imports";
 
+import type { UiEditableFieldProps } from "./types.js";
+
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
-import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
+
+defineOptions({
+  inheritAttrs: false,
+});
 
 const { t } = useI18n({
   useScope: "local",
 });
+const attrs = useAttrs();
+const slots = useSlots();
 
-const props = withDefaults(
-  defineProps<{
-    /**
-     * Use the shared thematic palette for the editing textarea.
-     *
-     * @description
-     * Does not affect view-mode content or confirmation dialogs.
-     * @default true
-     */
-    useThematicPalette?: boolean;
-
-    /**
-     * Current field value
-     *
-     * @description
-     * Not rendered by the component (the view mode is fully owned by the
-     * slot) — used to initialize the textarea when entering the edit mode
-     * and to detect unchanged edits (no `save` emit, no confirmation dialog)
-     */
-    value: string | null;
-
-    /**
-     * Localized label of the entity the field edits, used for the save
-     * confirmation texts
-     */
-    entityLabel: string;
-
-    /**
-     * Whether saving asks for confirmation via a dialog
-     *
-     * @description
-     * When `false`, changes are saved immediately (Enter key, focusout with
-     * a changed value) and the confirmation dialog is not rendered
-     */
-    confirmSave?: boolean;
-
-    /**
-     * Whether an empty field offers deleting the edited entity via Backspace
-     *
-     * @description
-     * When `true` and the user presses Backspace on an empty textarea, a
-     * confirmation dialog offers deleting the entity behind the field.
-     * Confirming emits `delete` — the parent performs the actual deletion
-     * (the field itself doesn't know about the entity). Declining keeps the
-     * field in the edit mode with its (empty) content
-     */
-    offerDeleteOnEmpty?: boolean;
-
-    /**
-     * Whether the deletion offered on an empty field is confirmed by the
-     * field's own dialog
-     *
-     * @description
-     * When `false` the field emits `delete` right away and the parent is
-     * expected to confirm the deletion itself (e.g. with its own dialog that
-     * knows the entity) — use it to avoid two confirmation dialogs in a row.
-     * Takes effect only together with `offerDeleteOnEmpty`
-     */
-    confirmDelete?: boolean;
-
-    /**
-     * Loading state of the save confirmed in the save dialog
-     *
-     * @description
-     * Shows the loader on the dialog's confirm button and blocks closing the
-     * dialog while the parent performs the save (see `saveDialogOpen`)
-     */
-    isLoading?: boolean | undefined;
-  }>(),
-  {
-    useThematicPalette: true,
-    confirmDelete: true,
-    confirmSave: true,
-    offerDeleteOnEmpty: false,
-  },
-);
+const props = withDefaults(defineProps<UiEditableFieldProps>(), {
+  confirmDelete: true,
+  offerDeleteOnEmpty: false,
+});
 
 const emit = defineEmits<{
   /**
-   * Emitted when the edit mode starts (after the textarea is mounted and
-   * focused)
+   * Notify the caller after the native text element enters editing and focuses.
    *
    * @description
-   * Lets the parent react to the layout change the textarea causes (e.g.
-   * recalculate an accordion height around the field)
+   * Allows surrounding layouts to recalculate their content height.
    */
   editStart: [];
-
   /**
-   * Emitted on save with the edited (trimmed) value
+   * Save the changed, trimmed plain-text value.
    */
   save: [
     value: string,
   ];
-
   /**
-   * Emitted when the user asks to delete the entity behind an empty field
-   * (Backspace, see `offerDeleteOnEmpty`) — the parent performs the actual
-   * deletion
+   * Request deletion of the entity behind an empty field.
    *
    * @description
-   * With `confirmDelete` (default) the emit happens after the field's own
-   * dialog is confirmed, otherwise right away — the parent then confirms the
-   * deletion itself
+   * The parent performs the deletion, after the optional local confirmation.
    */
   delete: [];
 }>();
 
-const rootRef = useTemplateRef<HTMLElement>("rootRef");
-const textAreaRef =
-  useTemplateRef<InstanceType<typeof UiTextArea>>("textAreaRef");
-
+const rootRef = shallowRef<HTMLElement | null>(null);
 const isEditing = shallowRef(false);
 const editedValue = shallowRef("");
+const isComposing = shallowRef(false);
 
-/**
- * View-mode typography captured when entering the edit mode
- *
- * @description
- * Computed values (`fontSize`, `lineHeight`, ...) are frozen in px for the
- * edit session and passed to the textarea via the `typography` prop, so the
- * textarea keeps the exact typography of the view-mode element regardless
- * of the tag — no per-tag CSS duplication needed
- */
-const capturedStyles = shallowRef<CSSProperties>({});
-
-/**
- * Visibility of the save confirmation dialog
- *
- * @description
- * Owned by the parent: a confirmed save only emits `save`, and the component
- * keeps the dialog open (staying in the edit mode with the edited text) until
- * the parent closes this model when the request is finished — so the field is
- * not left showing stale data while the save is in flight
- */
-const saveDialogOpen = defineModel<boolean>("saveDialogOpen", {
-  default: false,
-});
+// Keep Vue's text children fixed throughout an edit session. Native input,
+// selection and undo belong to the browser until the view slot is restored.
+const initialEditedValue = shallowRef("");
+let editGeneration = 0;
+let isDisposed = false;
 
 const isDeleteDialogOpen = shallowRef(false);
-
-/**
- * Whether the deletion was requested and is confirmed by the parent
- *
- * @description
- * Only used with `confirmDelete: false` — the parent's dialog holds the focus
- * until the deletion is resolved, so the edit must not be auto-saved (or
- * dropped) behind the user's back
- */
 const isDeletePending = shallowRef(false);
 
 /**
- * Enter the edit mode with the current value and focus the textarea
+ * Render the caller's native text element without an additional wrapper.
  *
  * @description
- * Typography is captured from the slotted element (the first child of the
- * root, e.g. the heading passed by the caller) when there is one, otherwise
- * from the root element itself (no slot content — the plain text fallback)
+ * Editing uses string children, while viewing always uses an array of VNodes.
+ * That boundary lets Vue clear browser-mutated DOM on exit even when the
+ * saved or cancelled value equals the initial text. Scoped styles and the
+ * caller's attributes continue to apply to the same native element.
  *
- * @param initialValue - Value to edit instead of the current `value` prop
- * (e.g. the parent restores the just-entered text after a failed save)
+ * @return Native heading, paragraph or span for the current mode.
  */
-async function startEditing(initialValue?: string) {
-  if (isEditing.value) {
+function renderField() {
+  const element =
+    slots["default"]?.().find((node) => typeof node.type === "string") ??
+    h("span", props.value ?? "");
+  const viewChildren = Array.isArray(element.children)
+    ? element.children
+    : [
+        createTextVNode(
+          typeof element.children === "string" ? element.children : "",
+        ),
+      ];
+  const field = h(
+    typeof element.type === "string" ? element.type : "span",
+    mergeProps(element.props ?? {}, attrs, {
+      class: "ui_editable_field",
+      ref: rootRef,
+      contenteditable: isEditing.value ? "plaintext-only" : undefined,
+      role: isEditing.value ? "textbox" : undefined,
+      "aria-label": isEditing.value
+        ? props.entityLabel
+        : (attrs["aria-label"] ?? element.props?.["aria-label"]),
+      "aria-multiline": isEditing.value ? "true" : undefined,
+      "aria-busy": isEditing.value && props.isLoading ? "true" : undefined,
+      tabindex: isEditing.value ? 0 : undefined,
+      onClick: onFieldClick,
+      onKeydown,
+      onInput: syncEditedValue,
+      onBeforeinput,
+      onPaste,
+      onDrop,
+      onCompositionstart: () => {
+        isComposing.value = true;
+      },
+      onCompositionend: () => {
+        isComposing.value = false;
+        syncEditedValue();
+      },
+      onFocusout: focusoutHandler,
+    }),
+    isEditing.value ? initialEditedValue.value : viewChildren,
+  );
+  field.scopeId = element.scopeId;
+
+  return field;
+}
+
+/**
+ * Locate the click within the displayed text before its children change.
+ *
+ * @param event - Click that starts the edit session.
+ * @return Text offset, or undefined for keyboard or unsupported point lookup.
+ */
+function getClickOffset(event: MouseEvent): number | undefined {
+  const root = rootRef.value;
+  if (!root || event.detail === 0) {
     return;
   }
 
-  const rootEl = rootRef.value;
-  const textEl =
-    rootEl?.firstElementChild instanceof HTMLElement
-      ? rootEl.firstElementChild
-      : rootEl;
-  if (textEl) {
-    const computed = getComputedStyle(textEl);
-    capturedStyles.value = {
-      fontFamily: computed.fontFamily,
-      fontWeight: computed.fontWeight,
-      fontSize: computed.fontSize,
-      lineHeight: computed.lineHeight,
-      letterSpacing: computed.letterSpacing,
-    };
+  const doc = root.ownerDocument;
+  const position = doc.caretPositionFromPoint?.(event.clientX, event.clientY);
+  const range = position
+    ? doc.createRange()
+    : doc.caretRangeFromPoint?.(event.clientX, event.clientY);
+  if (position) {
+    range?.setStart(position.offsetNode, position.offset);
+  }
+  if (!(range && root.contains(range.startContainer))) {
+    return;
   }
 
+  const before = doc.createRange();
+  before.selectNodeContents(root);
+  before.setEnd(range.startContainer, range.startOffset);
+
+  return before.toString().length;
+}
+
+/**
+ * Open links normally in view mode and edit the remaining text on one click.
+ *
+ * @param event - Click on the field or a view-mode child.
+ */
+function onFieldClick(event: MouseEvent) {
+  if (isEditing.value || props.isLoading) {
+    return;
+  }
+  if (event.target instanceof Element && event.target.closest("a[href]")) {
+    return;
+  }
+
+  startEditing(undefined, getClickOffset(event));
+}
+
+/**
+ * Focus the same text element and restore a click offset or place the caret last.
+ *
+ * @param offset - Optional position measured before the edit session starts.
+ */
+function focusEditor(offset?: number) {
+  const root = rootRef.value;
+  if (!root) {
+    return;
+  }
+  root.focus({
+    preventScroll: true,
+  });
+
+  const selection = root.ownerDocument.getSelection();
+  const range = root.ownerDocument.createRange();
+  const text = root.firstChild;
+  if (offset !== undefined && text instanceof Text) {
+    range.setStart(text, Math.min(offset, text.length));
+    range.collapse(true);
+  } else {
+    range.selectNodeContents(root);
+    range.collapse(false);
+  }
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+}
+
+/**
+ * Start editing the native element with the current value or a restored draft.
+ *
+ * @param initialValue - Optional draft supplied after a failed save.
+ * @param caretOffset - Optional click position in the view-mode text.
+ */
+async function startEditing(initialValue?: string, caretOffset?: number) {
+  if (isDisposed || isEditing.value || props.isLoading) {
+    return;
+  }
+
+  const generation = ++editGeneration;
   editedValue.value = initialValue ?? props.value ?? "";
+  initialEditedValue.value = editedValue.value;
   isEditing.value = true;
   isDeletePending.value = false;
 
   await nextTick();
-  textAreaRef.value?.focus({
-    preventScroll: true,
-  });
+  if (isDisposed || !isEditing.value || generation !== editGeneration) {
+    return;
+  }
 
+  focusEditor(caretOffset);
   emit("editStart");
 }
 
 /**
- * Leave the edit mode without saving
+ * Serialize native editor line breaks without a layout-dependent text read.
+ *
+ * @param node - Editor or browser-created text, break or paragraph node.
+ * @return Plain text with native line boundaries preserved.
+ */
+function getEditorText(node: Node): string {
+  if (node.nodeType === Node.TEXT_NODE) {
+    return node.textContent ?? "";
+  }
+  if (node.nodeName === "BR") {
+    return "\n";
+  }
+
+  let text = "";
+  for (const child of node.childNodes) {
+    const isParagraph = child.nodeName === "DIV" || child.nodeName === "P";
+    if (isParagraph && text.length > 0 && !text.endsWith("\n")) {
+      text += "\n";
+    }
+    text += getEditorText(child);
+    if (isParagraph && child.nextSibling && !text.endsWith("\n")) {
+      text += "\n";
+    }
+  }
+
+  return text;
+}
+
+/**
+ * Read native line breaks without writing back into the browser-owned editor.
+ */
+function syncEditedValue() {
+  const root = rootRef.value;
+  if (!(isEditing.value && root)) {
+    return;
+  }
+
+  // A lone BR, possibly inside a paragraph, is the empty-editor placeholder.
+  editedValue.value =
+    root.textContent === "" && root.querySelectorAll("br").length === 1
+      ? ""
+      : getEditorText(root).replace(/\r\n?/g, "\n");
+}
+
+/**
+ * Leave editing and restore the current authoritative slot content.
  */
 function stopEditing() {
+  ++editGeneration;
   isEditing.value = false;
-  saveDialogOpen.value = false;
+  isComposing.value = false;
   isDeleteDialogOpen.value = false;
   isDeletePending.value = false;
-  capturedStyles.value = {};
 }
 
 /**
- * Cancel editing (Esc key) — no confirmation dialog
- */
-function cancelEditing() {
-  stopEditing();
-}
-
-/**
- * Save editing (Enter key)
- *
- * @description
- * Saving with an unchanged value just leaves the edit mode without emitting
+ * Save a changed draft directly, or silently close an unchanged edit.
  */
 function saveEditing() {
+  if (!isEditing.value || props.isLoading) {
+    return;
+  }
+  syncEditedValue();
   const trimmedValue = editedValue.value.trim();
+  const hasChanged = trimmedValue !== (props.value ?? "").trim();
+  stopEditing();
+  if (hasChanged) {
+    emit("save", trimmedValue);
+  }
+}
 
-  if (trimmedValue === (props.value ?? "").trim()) {
-    stopEditing();
-
+/**
+ * Handle editing keys without consuming an active IME composition.
+ *
+ * @param event - Keydown on the field or one of its view-mode children.
+ */
+function onKeydown(event: KeyboardEvent) {
+  if (
+    !isEditing.value ||
+    isComposing.value ||
+    event.isComposing ||
+    event.keyCode === 229
+  ) {
+    return;
+  }
+  if (props.isLoading) {
+    event.preventDefault();
     return;
   }
 
-  stopEditing();
-  emit("save", trimmedValue);
-}
-
-/**
- * Discard the edits when the user cancels the save dialog
- */
-function onSaveDialogCancel() {
-  stopEditing();
-}
-
-/**
- * Emit the save confirmed in the save dialog
- *
- * @description
- * The dialog is not closed here (unlike `saveEditing`): the parent performs
- * the actual save and closes `saveDialogOpen` when it is finished, so the
- * field stays in the edit mode with the edited text instead of flashing the
- * stale value while the request is in flight. An unchanged value just leaves
- * the edit mode without emitting
- */
-function onSaveDialogConfirm() {
-  const trimmedValue = editedValue.value.trim();
-
-  if (trimmedValue === (props.value ?? "").trim()) {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    event.stopPropagation();
     stopEditing();
-
-    return;
+  } else if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    event.stopPropagation();
+    saveEditing();
+  } else if (event.key === "Backspace") {
+    syncEditedValue();
+    if (editedValue.value.length === 0 && props.offerDeleteOnEmpty) {
+      event.preventDefault();
+      if (!event.repeat) {
+        onDeleteRequest();
+      }
+    }
   }
-
-  emit("save", trimmedValue);
 }
 
 /**
- * Leave the edit mode when the save dialog is closed
+ * Keep editing plain text and block mutation while a save is pending.
  *
- * @description
- * The dialog is closed either by the user (cancel) or by the parent when the
- * save is finished — in both cases the confirmation is resolved and the field
- * has nothing left to edit
+ * @param event - Native editing intent, including formatting keyboard shortcuts.
  */
-watch(saveDialogOpen, (open) => {
-  if (!open) {
-    stopEditing();
+function onBeforeinput(event: InputEvent) {
+  if (props.isLoading || event.inputType.startsWith("format")) {
+    event.preventDefault();
   }
-});
+}
 
 /**
- * The user typed something after a declined deletion — the pending deletion
- * request is no longer relevant, the edit must be handled normally again
- */
-watch(editedValue, () => {
-  isDeletePending.value = false;
-});
-
-/**
- * Open the delete dialog when Backspace is pressed on an empty textarea
+ * Let plaintext-only paste retain native selection and undo for ordinary text.
  *
- * @description
- * Opt-in via `offerDeleteOnEmpty` — without the prop the event is ignored.
- * With `confirmDelete: false` the deletion is delegated to the parent right
- * away: the field does not confirm it, so the user is not asked twice
+ * @param event - Clipboard input; content without plain text is ignored.
+ */
+function onPaste(event: ClipboardEvent) {
+  if (props.isLoading || !event.clipboardData?.types.includes("text/plain")) {
+    event.preventDefault();
+  }
+}
+
+/**
+ * Allow native plain-text drops while rejecting files and non-text content.
+ *
+ * @param event - Dragged content arriving at the editor.
+ */
+function onDrop(event: DragEvent) {
+  if (
+    props.isLoading ||
+    !event.dataTransfer?.types.includes("text/plain") ||
+    event.dataTransfer.files.length > 0
+  ) {
+    event.preventDefault();
+  }
+}
+
+watch(
+  editedValue,
+  () => {
+    isDeletePending.value = false;
+  },
+  {
+    flush: "sync",
+  },
+);
+
+/**
+ * Confirm or delegate Backspace deletion of an already empty field.
  */
 function onDeleteRequest() {
-  if (!props.offerDeleteOnEmpty) {
+  if (isDeleteDialogOpen.value) {
     return;
   }
-
   if (!props.confirmDelete) {
     isDeletePending.value = true;
     emit("delete");
-
     return;
   }
 
@@ -382,75 +427,43 @@ function onDeleteRequest() {
 }
 
 /**
- * Perform the entity deletion confirmed in the delete dialog
- *
- * @description
- * The dialog is closed first (the field stays in the edit mode with its
- * empty content until the parent removes the entity and unmounts it)
+ * Delegate the locally confirmed deletion while preserving the empty editor.
  */
 function onDeleteDialogConfirm() {
+  isDeletePending.value = true;
   isDeleteDialogOpen.value = false;
   emit("delete");
 }
 
 /**
- * Handle the focus leaving the field
+ * Save changed text immediately when focus leaves the native text element.
  *
- * @description
- * Focus moving between the field's own elements (textarea, dialog buttons)
- * is ignored via `relatedTarget`. Leaving with unchanged text silently
- * leaves the edit mode; leaving with changed text opens the save dialog
- * (the field stays in the edit mode until the dialog is resolved), or saves
- * immediately when the confirmation is disabled via `confirmSave`
- *
- * Only the focusout of the textarea itself is processed: the view-mode
- * element is unmounted right when the edit mode starts, and if it held
- * focus (e.g. a focusable slotted text), its focusout (the element is
- * already being detached, focus falls to the body) must not close the
- * just-started edit mode
- *
- * @param event - Focusout event of the field root
+ * @param event - Focusout from the field; detached view children are ignored.
  */
 function focusoutHandler(event: FocusEvent) {
-  if (!isEditing.value) {
-    return;
-  }
-
-  if (!(event.target instanceof HTMLTextAreaElement)) {
-    return;
-  }
-
-  const rootEl = rootRef.value;
   if (
-    rootEl &&
+    !isEditing.value ||
+    event.target !== rootRef.value ||
+    isDeleteDialogOpen.value ||
+    isDeletePending.value ||
+    props.isLoading
+  ) {
+    return;
+  }
+  if (
     event.relatedTarget instanceof Node &&
-    rootEl.contains(event.relatedTarget)
+    rootRef.value?.contains(event.relatedTarget)
   ) {
     return;
   }
 
-  if (editedValue.value === (props.value ?? "")) {
-    stopEditing();
-
-    return;
-  }
-
-  // The delete confirmation holds the focus while it is open (the field's own
-  // dialog or the parent's, see `confirmDelete`) — autosaving (or dropping)
-  // the edit here would leave the edit mode behind the user's back, while a
-  // declined deletion must keep the empty editable field
-  if (isDeleteDialogOpen.value || isDeletePending.value) {
-    return;
-  }
-
-  if (!props.confirmSave) {
-    saveEditing();
-
-    return;
-  }
-
-  saveDialogOpen.value = true;
+  saveEditing();
 }
+
+onBeforeUnmount(() => {
+  isDisposed = true;
+  ++editGeneration;
+});
 
 defineExpose({
   startEditing,
@@ -461,5 +474,17 @@ defineExpose({
 .ui_editable_field {
   min-width: 0;
   width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+
+  &[contenteditable] {
+    outline: none;
+    min-height: 1lh;
+
+    &:empty::before {
+      content: "\200b";
+    }
+  }
 }
 </style>

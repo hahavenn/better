@@ -112,6 +112,16 @@ const commonSteps = computed<UiTutorialStep[]>(() => {
     });
   }
 
+  result.push({
+    description: t("common_steps.create.description"),
+    id: "space-create",
+    nextAction: "none",
+    optional: true,
+    placement: "bottom",
+    target: SPACE_TUTORIAL_TARGETS.CREATE,
+    title: t("common_steps.create.title"),
+  });
+
   return result;
 });
 

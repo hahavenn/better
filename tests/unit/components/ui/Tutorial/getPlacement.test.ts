@@ -66,4 +66,48 @@ describe("tutorial getPlacement", () => {
       top: 12,
     });
   });
+  it("fits a tooltip inside a panned visual viewport above an on-screen keyboard", () => {
+    expect(
+      getPlacement(
+        {
+          ...TARGET,
+          top: 290,
+          bottom: 330,
+        },
+        TOOLTIP,
+        {
+          left: 40,
+          top: 120,
+          width: 220,
+          height: 260,
+        },
+        "bottom",
+        12,
+      ),
+    ).toEqual({
+      left: 80,
+      top: 218,
+      placement: "top",
+    });
+  });
+
+  it("clamps both axes to the visible viewport offsets when no side fits", () => {
+    const result = getPlacement(
+      TARGET,
+      {
+        width: 500,
+        height: 400,
+      },
+      {
+        left: 40,
+        top: 120,
+        width: 300,
+        height: 260,
+      },
+      "bottom",
+      12,
+    );
+    expect(result.left).toBe(52);
+    expect(result.top).toBe(132);
+  });
 });

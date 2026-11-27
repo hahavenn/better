@@ -1,6 +1,10 @@
 {
   "en": {
     "common_steps": {
+      "create": {
+        "description": "Use the “+ Create” button to create new workspaces.",
+        "title": "Create workspaces"
+      },
       "menu": {
         "description": "Open this menu for space actions and settings. You can also restart the tutorial here at any time.",
         "title": "Space menu"
@@ -23,6 +27,10 @@
   },
   "ru": {
     "common_steps": {
+      "create": {
+        "description": "Кнопка «+ Создать» позволяет создавать новые рабочие пространства.",
+        "title": "Создание рабочих пространств"
+      },
       "menu": {
         "description": "Откройте это меню для действий и настроек пространства. Здесь же обучение можно запустить заново в любой момент.",
         "title": "Меню пространства"

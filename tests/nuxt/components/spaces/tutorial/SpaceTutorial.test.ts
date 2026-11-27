@@ -227,6 +227,11 @@ describe("SpaceTutorial", () => {
       {
         id: "space-menu",
       },
+      {
+        id: "space-create",
+        nextAction: "none",
+        optional: true,
+      },
     ]);
   });
 
@@ -291,6 +296,7 @@ describe("SpaceTutorial", () => {
       "type-step",
       "space-menu",
       "space-switcher",
+      "space-create",
     ]);
 
     wrapper

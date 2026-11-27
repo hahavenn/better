@@ -236,13 +236,13 @@ test("uses thematic controls and scrollbars with neutral fields and fixed destru
     "rgba(0, 0, 0, 0)",
   );
   await edit.click();
-  const textarea = page.getByRole("textbox");
-  await expect(textarea.locator("..")).toHaveCSS(
-    "background-color",
-    expected.surface,
-  );
-  await expect(textarea).toHaveCSS("color", expected.neutral);
-  await textarea.press("Escape");
+  const editor = page.getByRole("textbox");
+  await expect(editor).toHaveJSProperty("tagName", "H3");
+  await expect(editor).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(editor).toHaveCSS("border-top-width", "0px");
+  await expect(editor).toHaveCSS("outline-style", "none");
+  await expect(editor).toHaveCSS("color", expected.neutral);
+  await editor.press("Escape");
   const spaceMenu = page.getByRole("button", {
     name: "Space actions",
     exact: true,
@@ -279,7 +279,7 @@ test("uses thematic controls and scrollbars with neutral fields and fixed destru
   await page.mouse.move(0, 0);
   await expect(selected).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(selected).toHaveCSS("color", expected.text);
-  const indicator = selected.locator("..");
+  const indicator = page.locator("[data-context-bar] > [aria-busy]");
   await expect(indicator.locator(".ui_divider")).toHaveCSS(
     "background-color",
     expected.border,

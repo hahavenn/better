@@ -1503,4 +1503,71 @@ describe("Note", () => {
     );
     wrapper.unmount();
   });
+  it("opens a blank note heading with one click and saves its new name on blur", async () => {
+    const { wrapper, refresh } = await mountNote(undefined, {
+      ...NOTE,
+      name: null,
+    });
+    const heading = wrapper.get("h3");
+    expect(heading.attributes("aria-label")).toBeTruthy();
+    await heading.trigger("click");
+    heading.element.textContent = "Named note";
+    await heading.trigger("input");
+    await heading.trigger("focusout");
+    await flushPromises();
+    expect(mocks.update).toHaveBeenCalledWith("space-id", "note-id", {
+      name: "Named note",
+    });
+    expect(refresh).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it.each([
+    "retry",
+    "cancelled",
+    "unauthorized",
+    "changed-note",
+  ])("handles failed note name save: %s", async (reason) => {
+    const { wrapper } = await mountNote();
+    let fail: ((result: unknown) => void) | undefined;
+    mocks.update.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          fail = resolve;
+        }),
+    );
+    const field = wrapper.getComponent(UiEditableField);
+    await field.vm.startEditing("Note draft");
+    await field.get('[role="textbox"]').trigger("focusout");
+    field.vm.$emit("save", "Duplicate");
+    expect(mocks.update).toHaveBeenCalledOnce();
+    if (reason === "changed-note") {
+      await wrapper.setProps({
+        note: {
+          ...NOTE,
+          id: "other-note",
+        },
+      });
+    }
+    fail?.({
+      ok: false,
+      error: {
+        cancelled: reason === "cancelled",
+        code: reason === "unauthorized" ? 401 : 500,
+        message: null,
+      },
+    });
+    await flushPromises();
+    if (reason === "retry") {
+      expect(field.get('[role="textbox"]').text()).toBe("Note draft");
+      await field.get('[role="textbox"]').trigger("keydown", {
+        key: "Enter",
+      });
+      await flushPromises();
+      expect(mocks.update).toHaveBeenCalledTimes(2);
+    } else {
+      expect(wrapper.find("[contenteditable]").exists()).toBe(false);
+    }
+    wrapper.unmount();
+  });
 });

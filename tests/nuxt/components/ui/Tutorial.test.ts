@@ -56,6 +56,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   document.body.innerHTML = "";
 });
 
@@ -359,5 +361,124 @@ describe("UiTutorial", () => {
       },
     );
     errorWrapper.unmount();
+  });
+  it.each([
+    "close",
+    "unmount",
+  ])(
+    "cancels target polling on %s and ignores late targets",
+    async (boundary) => {
+      const wrapper = await mountSuspended(UiTutorial, {
+        props: {
+          modelValue: false,
+          steps: [
+            FIRST_STEP,
+          ],
+        },
+      });
+      vi.useFakeTimers();
+      await wrapper.setProps({
+        modelValue: true,
+      });
+      expect(vi.getTimerCount()).toBeGreaterThan(0);
+      if (boundary === "close") {
+        await wrapper.setProps({
+          modelValue: false,
+        });
+      } else {
+        wrapper.unmount();
+      }
+      await flushPromises();
+      expect(vi.getTimerCount()).toBe(0);
+      const target = addVisibleTarget(FIRST_STEP.target);
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(target.hasAttribute("data-tutorial-active")).toBe(false);
+      expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+      expect(wrapper.emitted("error")).toBeUndefined();
+      if (boundary === "close") {
+        wrapper.unmount();
+      }
+    },
+  );
+
+  it("cancels an obsolete target wait when the steps change and releases its animation frame", async () => {
+    const wrapper = await mountSuspended(UiTutorial, {
+      props: {
+        modelValue: false,
+        steps: [
+          FIRST_STEP,
+        ],
+      },
+    });
+    vi.useFakeTimers();
+    const frame = vi
+      .spyOn(globalThis, "requestAnimationFrame")
+      .mockReturnValue(123);
+    const cancel = vi.spyOn(globalThis, "cancelAnimationFrame");
+    await wrapper.setProps({
+      modelValue: true,
+    });
+    const target = addVisibleTarget(SECOND_STEP.target);
+    await wrapper.setProps({
+      steps: [
+        SECOND_STEP,
+      ],
+    });
+    await flushPromises();
+    expect(target.getAttribute("data-tutorial-active")).toBe("true");
+    expect(frame).toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(wrapper.emitted("error")).toBeUndefined();
+    wrapper.unmount();
+    expect(cancel).toHaveBeenCalledWith(123);
+    expect(target.hasAttribute("data-tutorial-active")).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+  it("does not queue a late target-click advancement after unmount", async () => {
+    const target = addVisibleTarget(FIRST_STEP.target);
+    addVisibleTarget(SECOND_STEP.target);
+    const wrapper = await mountSuspended(UiTutorial, {
+      props: {
+        modelValue: true,
+        steps: [
+          {
+            ...FIRST_STEP,
+            advanceOnTargetClick: true,
+          },
+          SECOND_STEP,
+        ],
+      },
+    });
+    await vi.waitFor(() =>
+      expect(target.getAttribute("data-tutorial-active")).toBe("true"),
+    );
+    vi.useFakeTimers();
+    target.click();
+    wrapper.unmount();
+    await flushPromises();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+  it("completes without error when the final optional target is hidden", async () => {
+    const wrapper = await mountSuspended(UiTutorial, {
+      props: {
+        modelValue: false,
+        steps: [
+          {
+            ...FIRST_STEP,
+            optional: true,
+            nextAction: "none",
+          },
+        ],
+      },
+    });
+    vi.useFakeTimers();
+    await wrapper.setProps({
+      modelValue: true,
+    });
+    await vi.advanceTimersByTimeAsync(400);
+    expect(wrapper.emitted("complete")).toHaveLength(1);
+    expect(wrapper.emitted("error")).toBeUndefined();
+    wrapper.unmount();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

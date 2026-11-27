@@ -98,6 +98,7 @@ import type {
 } from "./types.js";
 
 import useLoadingGradient from "~/composables/useLoadingGradient.ts";
+import useUiPalette from "~/composables/useUiPalette.ts";
 
 import __getPlacement from "./__getPlacement.js";
 
@@ -108,10 +109,19 @@ const ACTIVE_TARGET_ATTRIBUTE = "data-tutorial-active";
 const OPTIONAL_TARGET_TIMEOUT = 350;
 const POSITION_GAP = 12;
 const OUTLINE_GAP = 4;
+const CENTERING_DURATION = 1000;
+const CENTERING_SETTLE_TIME = 80;
 
 const props = withDefaults(defineProps<UiTutorialProps>(), {
+  useThematicPalette: true,
   targetTimeout: 2500,
 });
+const palette = useUiPalette(props, undefined);
+const borderColor = computed(() =>
+  palette.value === undefined
+    ? "var(--surface-default)"
+    : `var(--plt-${palette.value}-border-focus)`,
+);
 
 const emit = defineEmits<{
   close: [];
@@ -165,6 +175,12 @@ let positionFrame: number | null = null;
 let positionSignature: string | null = null;
 let tutorialScrollFrame: number | null = null;
 let isTutorialScroll = false;
+let isDisposed = false;
+let cancelTargetWait: (() => void) | null = null;
+let centeringDeadline = 0;
+const centeredViewportSignatures = new Set<string>();
+let centeringGeometrySignature: string | null = null;
+let centeringGeometryChangedAt = 0;
 
 function __isVisible(element: HTMLElement): boolean {
   const rect = element.getBoundingClientRect();
@@ -215,35 +231,224 @@ async function __waitForTarget(
   target: string,
   timeout: number,
 ): Promise<HTMLElement | null> {
+  cancelTargetWait?.();
   const startedAt = performance.now();
 
   return await new Promise((resolve) => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let isSettled = false;
+    const cancel = () => finish(null);
+    const finish = (element: HTMLElement | null) => {
+      if (isSettled) {
+        return;
+      }
+      isSettled = true;
+      if (timer !== null) {
+        clearTimeout(timer);
+      }
+      if (cancelTargetWait === cancel) {
+        cancelTargetWait = null;
+      }
+      resolve(element);
+    };
+    cancelTargetWait = cancel;
+
     const poll = () => {
+      if (!model.value || isDisposed) {
+        finish(null);
+        return;
+      }
       const element = __findTarget(target);
-      if (element) {
-        resolve(element);
+      if (element || performance.now() - startedAt > timeout) {
+        finish(element);
         return;
       }
 
-      if (performance.now() - startedAt > timeout) {
-        resolve(null);
-        return;
-      }
-
-      setTimeout(poll, 50);
+      timer = setTimeout(poll, 50);
     };
 
     poll();
   });
 }
 
-function __isOutsideViewport(rect: DOMRect): boolean {
-  return (
-    rect.top < POSITION_GAP ||
-    rect.left < POSITION_GAP ||
-    rect.bottom > window.innerHeight - POSITION_GAP ||
-    rect.right > document.documentElement.clientWidth - POSITION_GAP
-  );
+/**
+ * Measure the visible viewport above the keyboard in layout coordinates.
+ *
+ * @return Viewport dimensions and offsets for fixed tooltip positioning.
+ */
+function __getViewport() {
+  const viewport = window.visualViewport;
+  return {
+    height: viewport?.height ?? window.innerHeight,
+    left: viewport?.offsetLeft ?? 0,
+    top: viewport?.offsetTop ?? 0,
+    width: viewport?.width ?? document.documentElement.clientWidth,
+  };
+}
+
+function __stopCentering() {
+  centeringDeadline = 0;
+  centeredViewportSignatures.clear();
+  centeringGeometrySignature = null;
+}
+
+function __requestCentering() {
+  __stopCentering();
+  if (!model.value || isDisposed) {
+    return;
+  }
+  centeringDeadline = performance.now() + CENTERING_DURATION;
+}
+
+function __markTutorialScroll() {
+  isTutorialScroll = true;
+  if (tutorialScrollFrame !== null) {
+    cancelAnimationFrame(tutorialScrollFrame);
+  }
+  tutorialScrollFrame = requestAnimationFrame(() => {
+    tutorialScrollFrame = null;
+    isTutorialScroll = false;
+  });
+}
+
+/**
+ * Move a target through its scroll ancestors without moving a fixed panel.
+ *
+ * @description
+ * Instant scrolling avoids browser smooth-scroll races with input focus and
+ * respects reduced motion. Each ancestor consumes only its available scroll;
+ * fixed or sticky ancestors keep the page stationary, preserving open menus.
+ *
+ * @param target - Active tutorial target whose position should change.
+ * @param delta - Vertical displacement required to center the tooltip.
+ */
+function __scrollTargetBy(target: HTMLElement, delta: number) {
+  const targetPosition = getComputedStyle(target).position;
+  if (targetPosition === "fixed" || targetPosition === "sticky") {
+    return;
+  }
+  let remaining = delta;
+  let ancestor = target.parentElement;
+  while (
+    ancestor &&
+    ancestor !== document.documentElement &&
+    ancestor !== document.body
+  ) {
+    const style = getComputedStyle(ancestor);
+    if (style.overflowY === "auto" || style.overflowY === "scroll") {
+      const previous = ancestor.scrollTop;
+      const scrollTop = Math.max(
+        0,
+        Math.min(
+          previous + remaining,
+          ancestor.scrollHeight - ancestor.clientHeight,
+        ),
+      );
+      if (Math.abs(scrollTop - previous) > 1) {
+        __markTutorialScroll();
+        ancestor.scrollTo({
+          top: scrollTop,
+          behavior: "instant",
+        });
+        remaining -= ancestor.scrollTop - previous;
+      }
+    }
+    if (style.position === "fixed" || style.position === "sticky") {
+      return;
+    }
+    ancestor = ancestor.parentElement;
+  }
+
+  const root = document.scrollingElement;
+  const maxScroll = root
+    ? Math.max(0, root.scrollHeight - root.clientHeight)
+    : 0;
+  const top = Math.max(0, Math.min(window.scrollY + remaining, maxScroll));
+  if (Math.abs(top - window.scrollY) > 1) {
+    __markTutorialScroll();
+    window.scrollTo({
+      top,
+      behavior: "instant",
+    });
+  }
+}
+
+/**
+ * Center the tooltip after focus and keyboard layout settle for the current step.
+ *
+ * @description
+ * A bounded window allows a late keyboard resize to request one new correction
+ * per visible viewport and resolved side. Native user scrolling cancels the
+ * window. No focus is moved, and page boundaries never repeat the same attempt.
+ *
+ * @param target - Current target, retaining its native focus behavior.
+ * @param targetRect - Target geometry in layout viewport coordinates.
+ * @param tooltipRect - Current tooltip geometry.
+ * @param viewport - Visible viewport dimensions and offsets.
+ * @param placement - Resolved tooltip side relative to the target.
+ */
+function __centerTooltip(
+  target: HTMLElement,
+  targetRect: DOMRect,
+  tooltipRect: DOMRect,
+  viewport: ReturnType<typeof __getViewport>,
+  placement: UiTutorialPlacement,
+) {
+  const now = performance.now();
+  if (centeringDeadline === 0 || now > centeringDeadline) {
+    return;
+  }
+  const geometry = [
+    targetRect.top,
+    targetRect.height,
+    tooltipRect.height,
+    viewport.top,
+    viewport.height,
+  ].join(":");
+  if (geometry !== centeringGeometrySignature) {
+    centeringGeometrySignature = geometry;
+    centeringGeometryChangedAt = now;
+    return;
+  }
+  if (now - centeringGeometryChangedAt < CENTERING_SETTLE_TIME) {
+    return;
+  }
+
+  const signature = [
+    placement,
+    viewport.top,
+    viewport.left,
+    viewport.width,
+    viewport.height,
+    targetRect.height,
+    tooltipRect.height,
+  ].join(":");
+  if (centeredViewportSignatures.has(signature)) {
+    return;
+  }
+  centeredViewportSignatures.add(signature);
+
+  const center =
+    placement === "top"
+      ? targetRect.top - POSITION_GAP - tooltipRect.height / 2
+      : placement === "bottom"
+        ? targetRect.bottom + POSITION_GAP + tooltipRect.height / 2
+        : targetRect.top + targetRect.height / 2;
+  __scrollTargetBy(target, center - viewport.top - viewport.height / 2);
+}
+
+function __stopPositioning() {
+  __stopCentering();
+  cancelTargetWait?.();
+  if (positionFrame !== null) {
+    cancelAnimationFrame(positionFrame);
+    positionFrame = null;
+  }
+  if (tutorialScrollFrame !== null) {
+    cancelAnimationFrame(tutorialScrollFrame);
+    tutorialScrollFrame = null;
+  }
+  isTutorialScroll = false;
 }
 
 function __expandBorderRadius(radius: string): string {
@@ -254,12 +459,15 @@ function __expandBorderRadius(radius: string): string {
 }
 
 function __updatePosition() {
-  if (positionFrame !== null) {
+  if (isDisposed || !model.value || positionFrame !== null) {
     return;
   }
 
   positionFrame = requestAnimationFrame(() => {
     positionFrame = null;
+    if (isDisposed || !model.value) {
+      return;
+    }
 
     const target = targetRef.value;
     const tooltip = tooltipRef.value;
@@ -275,10 +483,7 @@ function __updatePosition() {
     const targetRect = target.getBoundingClientRect();
     const tooltipRect = tooltip.getBoundingClientRect();
     const targetStyle = getComputedStyle(target);
-    const viewport = {
-      height: window.innerHeight,
-      width: document.documentElement.clientWidth,
-    };
+    const viewport = __getViewport();
     const signature = [
       targetRect.left,
       targetRect.top,
@@ -288,6 +493,8 @@ function __updatePosition() {
       tooltipRect.height,
       viewport.width,
       viewport.height,
+      viewport.left,
+      viewport.top,
       step.placement,
       targetStyle.borderBottomLeftRadius,
       targetStyle.borderBottomRightRadius,
@@ -309,6 +516,8 @@ function __updatePosition() {
       tooltipStyle.value = {
         left: `${placement.left}px`,
         top: `${placement.top}px`,
+        maxHeight: `${Math.max(0, viewport.height - POSITION_GAP * 2)}px`,
+        maxWidth: `${Math.max(0, viewport.width - POSITION_GAP * 2)}px`,
       };
       outlineStyle.value = {
         borderBottomLeftRadius: __expandBorderRadius(
@@ -330,6 +539,13 @@ function __updatePosition() {
       };
     }
 
+    __centerTooltip(
+      target,
+      targetRect,
+      tooltipRect,
+      viewport,
+      tooltipPlacement.value,
+    );
     if (model.value && targetRef.value === target) {
       __updatePosition();
     }
@@ -338,8 +554,9 @@ function __updatePosition() {
 
 async function __showStep(index: number, focusTooltip = false) {
   const version = ++resolutionVersion;
+  __stopPositioning();
   const step = props.steps[index];
-  if (!(model.value && step)) {
+  if (isDisposed || !(model.value && step)) {
     return;
   }
 
@@ -382,28 +599,18 @@ async function __showStep(index: number, focusTooltip = false) {
   currentStepIndex.value = index;
   targetRef.value = target;
 
-  const targetRect = target.getBoundingClientRect();
-  if (__isOutsideViewport(targetRect)) {
-    isTutorialScroll = true;
-    target.scrollIntoView({
-      behavior: "instant",
-      block: "center",
-      inline: "nearest",
-    });
-    if (tutorialScrollFrame !== null) {
-      cancelAnimationFrame(tutorialScrollFrame);
-    }
-    tutorialScrollFrame = requestAnimationFrame(() => {
-      tutorialScrollFrame = null;
-      isTutorialScroll = false;
-    });
-  }
-
   await nextTick();
+  if (isDisposed || version !== resolutionVersion || !model.value) {
+    return;
+  }
+  __requestCentering();
   __updatePosition();
 
   if (focusTooltip) {
     await nextTick();
+    if (isDisposed || version !== resolutionVersion || !model.value) {
+      return;
+    }
     tooltipRef.value?.focus({
       preventScroll: true,
     });
@@ -416,7 +623,12 @@ function complete() {
 }
 
 async function __advance(stepId: UiTutorialStep["id"]) {
-  if (isAdvancing || currentStep.value?.id !== stepId) {
+  if (
+    isDisposed ||
+    !model.value ||
+    isAdvancing ||
+    currentStep.value?.id !== stepId
+  ) {
     return;
   }
 
@@ -430,7 +642,13 @@ async function __advance(stepId: UiTutorialStep["id"]) {
 
 function __queueAdvance() {
   const stepId = currentStep.value?.id;
-  if (advanceTimer !== null || isAdvancing || !stepId) {
+  if (
+    isDisposed ||
+    !model.value ||
+    advanceTimer !== null ||
+    isAdvancing ||
+    !stepId
+  ) {
     return;
   }
 
@@ -463,6 +681,7 @@ function next() {
     return;
   }
 
+  __requestCentering();
   const target = targetRef.value;
   const nextAction = currentStep.value?.nextAction ?? "activate";
   const canActivateTarget = Boolean(
@@ -510,7 +729,7 @@ async function onDocumentClick(event: MouseEvent) {
 
   await nextTick();
 
-  if (currentStep.value?.id !== step.id) {
+  if (isDisposed || !model.value || currentStep.value?.id !== step.id) {
     return;
   }
 
@@ -539,6 +758,8 @@ async function onTargetFocusout(event: FocusEvent) {
 
   await nextTick();
   if (
+    isDisposed ||
+    !model.value ||
     currentStep.value?.id !== step.id ||
     (document.contains(target) && __isVisible(target))
   ) {
@@ -561,6 +782,7 @@ function onDocumentPointerdown(event: PointerEvent) {
     return;
   }
 
+  __stopCentering();
   const expandedTarget = __getExpandedTutorialTarget();
   if (
     expandedTarget &&
@@ -609,6 +831,19 @@ useEventListener(document, "scroll", onDocumentScroll, {
   capture: true,
 });
 useEventListener(globalThis, "resize", __updatePosition);
+useEventListener(
+  document,
+  [
+    "wheel",
+    "touchmove",
+  ],
+  __stopCentering,
+  {
+    capture: true,
+    passive: true,
+  },
+);
+useEventListener(targetRef, "focusin", __requestCentering);
 useEventListener(targetRef, "focusout", onTargetFocusout);
 useResizeObserver(targetRef, __updatePosition);
 useResizeObserver(tooltipRef, __updatePosition);
@@ -638,6 +873,7 @@ watch(
     }
 
     resolutionVersion += 1;
+    __stopPositioning();
     targetRef.value = null;
     expandedTutorialTarget = null;
     positionSignature = null;
@@ -667,16 +903,13 @@ watch(
 );
 
 onBeforeUnmount(() => {
+  isDisposed = true;
   resolutionVersion += 1;
+  __stopPositioning();
   targetRef.value?.removeAttribute(ACTIVE_TARGET_ATTRIBUTE);
   if (advanceTimer !== null) {
     clearTimeout(advanceTimer);
-  }
-  if (positionFrame !== null) {
-    cancelAnimationFrame(positionFrame);
-  }
-  if (tutorialScrollFrame !== null) {
-    cancelAnimationFrame(tutorialScrollFrame);
+    advanceTimer = null;
   }
 });
 
@@ -733,7 +966,7 @@ defineExpose({
 
     pointer-events: auto;
     background-color: var(--surface-default);
-    border: var(--s-1) solid var(--plt-neutral-border-default);
+    border: var(--s-2) solid v-bind(borderColor);
     border-radius: var(--br-3);
     box-shadow: var(--shadow-1);
     outline: none;

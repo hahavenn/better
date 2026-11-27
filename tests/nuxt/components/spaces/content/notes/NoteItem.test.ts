@@ -214,17 +214,15 @@ describe("NoteItem", () => {
 
     await links[0]?.trigger("click");
     await flushPromises();
-    expect(wrapper.find("textarea").exists()).toBe(false);
+    expect(wrapper.find("[contenteditable]").exists()).toBe(false);
     expect(wrapper.emitted("editStart")).toBeUndefined();
     expect(mocks.update).not.toHaveBeenCalled();
 
     await wrapper.get('[data-action-log="noteItem.edit"]').trigger("click");
     await flushPromises();
-    expect((wrapper.get("textarea").element as HTMLTextAreaElement).value).toBe(
-      value,
-    );
+    expect(wrapper.get('[role="textbox"]').text()).toBe(value);
     expect(wrapper.find("a[href]").exists()).toBe(false);
-    await wrapper.get("textarea").trigger("keydown", {
+    await wrapper.get('[role="textbox"]').trigger("keydown", {
       key: "Escape",
     });
     await flushPromises();
@@ -250,11 +248,11 @@ describe("NoteItem", () => {
       .trigger("click");
     await wrapper.get('[data-action-log="noteItem.edit"]').trigger("click");
     await flushPromises();
-    expect((wrapper.get("textarea").element as HTMLTextAreaElement).value).toBe(
-      "https://example.com/",
-    );
-    await wrapper.get("textarea").setValue("<img src=x> javascript:alert(1)");
-    await wrapper.get("textarea").trigger("keydown", {
+    expect(wrapper.get('[role="textbox"]').text()).toBe("https://example.com/");
+    wrapper.get('[role="textbox"]').element.textContent =
+      "<img src=x> javascript:alert(1)";
+    await wrapper.get('[role="textbox"]').trigger("input");
+    await wrapper.get('[role="textbox"]').trigger("keydown", {
       key: "Enter",
     });
     await flushPromises();
@@ -302,7 +300,7 @@ describe("NoteItem", () => {
     await wrapper.setProps({
       selectionActive: true,
     });
-    expect(wrapper.find("a[href], textarea").exists()).toBe(false);
+    expect(wrapper.find("a[href], [contenteditable]").exists()).toBe(false);
     expect(wrapper.text()).toContain(value);
     await wrapper
       .get('[data-action-log="noteItem.selection.toggle"]')
@@ -923,9 +921,6 @@ describe("NoteItem", () => {
     expect(wrapper.getComponent(UiCheckbox).props("useThematicPalette")).toBe(
       true,
     );
-    expect(
-      wrapper.getComponent(UiEditableField).props("useThematicPalette"),
-    ).toBe(true);
     await wrapper
       .get('[data-action-log="noteItem.menu.toggle"]')
       .trigger("click");
@@ -962,6 +957,137 @@ describe("NoteItem", () => {
       expect(button.getComponent(UiIcon).props("palette")).toBe("red");
     }
     expect(mocks.remove).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+  it("blocks duplicate value saves and restores a failed draft after loading for retry", async () => {
+    const { wrapper, refresh } = await mountItem();
+    let fail: ((result: unknown) => void) | undefined;
+    mocks.update.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          fail = resolve;
+        }),
+    );
+    const field = wrapper.getComponent(UiEditableField);
+    await field.vm.startEditing("Retry draft");
+    await field.get('[role="textbox"]').trigger("focusout");
+    field.vm.$emit("save", "Duplicate");
+    await flushPromises();
+    expect(mocks.update).toHaveBeenCalledOnce();
+    expect(field.props("isLoading")).toBe(true);
+    fail?.({
+      ok: false,
+      error: {
+        cancelled: false,
+        code: 500,
+        message: null,
+      },
+    });
+    await flushPromises();
+    expect(field.props("isLoading")).toBe(false);
+    expect(field.get('[role="textbox"]').text()).toBe("Retry draft");
+    await field.get('[role="textbox"]').trigger("keydown", {
+      key: "Enter",
+    });
+    await flushPromises();
+    expect(mocks.update).toHaveBeenCalledTimes(2);
+    expect(refresh).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it.each([
+    "cancelled",
+    "unauthorized",
+    "space",
+    "note",
+    "item",
+    "unmount",
+  ])("does not restore an obsolete item draft after %s", async (reason) => {
+    const { wrapper } = await mountItem();
+    let fail: ((result: unknown) => void) | undefined;
+    mocks.update.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          fail = resolve;
+        }),
+    );
+    const field = wrapper.getComponent(UiEditableField);
+    await field.vm.startEditing("Old draft");
+    await field.get('[role="textbox"]').trigger("focusout");
+    if (reason === "space") {
+      mocks.activeSpace.value.id = "other-space";
+    }
+    if (reason === "note") {
+      await wrapper.setProps({
+        noteId: "other-note",
+      });
+    }
+    if (reason === "item") {
+      await wrapper.setProps({
+        noteItem: {
+          ...NOTE_ITEM,
+          id: "other-item",
+        },
+      });
+    }
+    if (reason === "unmount") {
+      wrapper.unmount();
+    }
+    fail?.({
+      ok: false,
+      error: {
+        cancelled: reason === "cancelled",
+        code: reason === "unauthorized" ? 401 : 500,
+        message: null,
+      },
+    });
+    await flushPromises();
+    if (reason !== "unmount") {
+      expect(wrapper.find("[contenteditable]").exists()).toBe(false);
+      wrapper.unmount();
+    }
+  });
+  it("opens an empty attachment caption from its menu and saves without offering deletion", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
+    const { wrapper } = await mountItem();
+    const file = createFile();
+    await wrapper.setProps({
+      noteItem: {
+        ...NOTE_ITEM,
+        file,
+        fileId: file.id,
+        type: "file",
+        value: "",
+      },
+    });
+    await wrapper
+      .get('[data-action-log="noteItem.menu.toggle"]')
+      .trigger("click");
+    await wrapper.get('[data-action-log="noteItem.edit"]').trigger("click");
+    const editor = wrapper.get('[role="textbox"]');
+    expect(editor.text()).toBe("");
+    await editor.trigger("keydown", {
+      key: "Backspace",
+    });
+    expect(wrapper.getComponent(UiConfirmDialog).props("modelValue")).toBe(
+      false,
+    );
+    expect(mocks.remove).not.toHaveBeenCalled();
+    editor.element.textContent = "New caption";
+    await editor.trigger("input");
+    await editor.trigger("focusout");
+    await flushPromises();
+    expect(mocks.update).toHaveBeenCalledWith(
+      "space-id",
+      "note-id",
+      "item-id",
+      {
+        value: "New caption",
+      },
+    );
     wrapper.unmount();
   });
 });

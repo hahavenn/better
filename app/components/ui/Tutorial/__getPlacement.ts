@@ -12,6 +12,8 @@ type Rect = {
 type Viewport = {
   height: number;
   width: number;
+  left?: number;
+  top?: number;
 };
 
 export type TutorialPlacementResult = {
@@ -70,7 +72,7 @@ function __coordinates(
  *
  * @param target - Current target rectangle
  * @param tooltip - Measured tooltip size
- * @param viewport - Layout viewport size
+ * @param viewport - Visible viewport size and optional layout-relative offsets
  * @param preferred - Consumer-preferred side
  * @param gap - Minimum target/viewport spacing in pixels
  * @return Selected side and clamped fixed coordinates
@@ -82,6 +84,10 @@ export default function (
   preferred: UiTutorialPlacement,
   gap: number,
 ): TutorialPlacementResult {
+  const left = viewport.left ?? 0;
+  const top = viewport.top ?? 0;
+  const right = left + viewport.width;
+  const bottom = top + viewport.height;
   const orderedPlacements = [
     preferred,
     ...PLACEMENTS.filter((candidate) => candidate !== preferred),
@@ -90,18 +96,18 @@ export default function (
   const fittingPlacement = orderedPlacements.find((candidate) => {
     const coordinates = __coordinates(candidate, target, tooltip, gap);
     return (
-      coordinates.left >= gap &&
-      coordinates.top >= gap &&
-      coordinates.left + tooltip.width <= viewport.width - gap &&
-      coordinates.top + tooltip.height <= viewport.height - gap
+      coordinates.left >= left + gap &&
+      coordinates.top >= top + gap &&
+      coordinates.left + tooltip.width <= right - gap &&
+      coordinates.top + tooltip.height <= bottom - gap
     );
   });
 
   const availableSpace: Record<UiTutorialPlacement, number> = {
-    bottom: viewport.height - target.bottom,
-    left: target.left,
-    right: viewport.width - target.right,
-    top: target.top,
+    bottom: bottom - target.bottom,
+    left: target.left - left,
+    right: right - target.right,
+    top: target.top - top,
   };
   const selectedPlacement =
     fittingPlacement ??
@@ -112,8 +118,8 @@ export default function (
   const coordinates = __coordinates(selectedPlacement, target, tooltip, gap);
 
   return {
-    left: __clamp(coordinates.left, gap, viewport.width - tooltip.width - gap),
+    left: __clamp(coordinates.left, left + gap, right - tooltip.width - gap),
     placement: selectedPlacement,
-    top: __clamp(coordinates.top, gap, viewport.height - tooltip.height - gap),
+    top: __clamp(coordinates.top, top + gap, bottom - tooltip.height - gap),
   };
 }

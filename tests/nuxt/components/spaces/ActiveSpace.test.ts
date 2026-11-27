@@ -915,11 +915,6 @@ describe("ActiveSpace", () => {
         fixedState: true,
       },
     });
-    expect(
-      wrapper
-        .findAllComponents(UiEditableField)
-        .every((field) => field.props("useThematicPalette")),
-    ).toBe(true);
     await wrapper.get('[data-action-log="space.menu.toggle"]').trigger("click");
     const edit = wrapper
       .findAllComponents(UiButton)
@@ -980,6 +975,119 @@ describe("ActiveSpace", () => {
     await nextTick();
     expect(dialog.props("error")).toBeNull();
     expect(actionLoggerAddMock).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+  it("starts an empty space name from its blank heading and saves on blur", async () => {
+    activeSpace.value = {
+      ...createSpace(),
+      name: null,
+    };
+    const wrapper = await mountSuspended(ActiveSpace);
+    const heading = wrapper.get("h1");
+    expect(heading.attributes("aria-label")).toBeTruthy();
+    await heading.trigger("click");
+    expect(heading.attributes("role")).toBe("textbox");
+    heading.element.textContent = "Named space";
+    await heading.trigger("input");
+    await heading.trigger("focusout");
+    await vi.waitFor(() =>
+      expect(updateMock).toHaveBeenCalledWith("space-id", {
+        name: "Named space",
+      }),
+    );
+    wrapper.unmount();
+  });
+
+  it.each([
+    "retry",
+    "cancelled",
+    "unauthorized",
+    "changed-space",
+  ])("handles failed space name save: %s", async (reason) => {
+    const wrapper = await mountSuspended(ActiveSpace);
+    let fail: ((result: unknown) => void) | undefined;
+    updateMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          fail = resolve;
+        }),
+    );
+    const heading = wrapper.get("h1");
+    await heading.trigger("click");
+    heading.element.textContent = "Space draft";
+    await heading.trigger("input");
+    await heading.trigger("focusout");
+    wrapper
+      .findAllComponents(UiEditableField)[0]
+      ?.vm.$emit("save", "Duplicate");
+    expect(updateMock).toHaveBeenCalledOnce();
+    if (reason === "changed-space") {
+      activeSpace.value = {
+        ...createSpace(),
+        id: "other-space",
+      };
+    }
+    fail?.({
+      ok: false,
+      error: {
+        cancelled: reason === "cancelled",
+        code: reason === "unauthorized" ? 401 : 500,
+        message: null,
+      },
+    });
+    await vi.waitFor(() => {
+      if (reason === "retry") {
+        expect(wrapper.get('[role="textbox"]').text()).toBe("Space draft");
+      } else {
+        expect(wrapper.find("[contenteditable]").exists()).toBe(false);
+      }
+    });
+    if (reason === "retry") {
+      await wrapper.get('[role="textbox"]').trigger("keydown", {
+        key: "Enter",
+      });
+      await vi.waitFor(() => expect(updateMock).toHaveBeenCalledTimes(2));
+    }
+    wrapper.unmount();
+  });
+  it.each([
+    "name",
+    "description",
+  ])("clears %s to null on blur", async (field) => {
+    const wrapper = await mountSuspended(ActiveSpace);
+    const editor = wrapper.get(field === "name" ? "h1" : "p.description");
+    await editor.trigger("click");
+    editor.element.textContent = "";
+    await editor.trigger("input");
+    await editor.trigger("focusout");
+    await vi.waitFor(() =>
+      expect(updateMock).toHaveBeenCalledWith("space-id", {
+        [field]: null,
+      }),
+    );
+    wrapper.unmount();
+  });
+
+  it("restores a failed description draft into the description element", async () => {
+    updateMock.mockResolvedValueOnce({
+      ok: false,
+      error: {
+        cancelled: false,
+        code: 500,
+        message: null,
+      },
+    });
+    const wrapper = await mountSuspended(ActiveSpace);
+    const description = wrapper.get("p.description");
+    await description.trigger("click");
+    description.element.textContent = "Description draft";
+    await description.trigger("input");
+    await description.trigger("focusout");
+    await vi.waitFor(() => {
+      expect(description.attributes("role")).toBe("textbox");
+      expect(description.text()).toBe("Description draft");
+    });
+    expect(wrapper.get("h1").attributes("contenteditable")).toBeUndefined();
     wrapper.unmount();
   });
 });

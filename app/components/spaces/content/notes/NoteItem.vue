@@ -63,9 +63,12 @@
         class="item_field"
         v-if="!props.selectionActive"
         ref="itemFieldRef"
+        :class="{
+          without_caption: props.noteItem.file && !props.noteItem.value,
+        }"
         :confirm-delete="false"
-        :confirm-save="false"
         :entity-label="t('item_entity')"
+        :is-loading="isValueSaving"
         :offer-delete-on-empty="!props.noteItem.file"
         :value="props.noteItem.value"
         @delete="requestDeleteNoteItem"
@@ -74,7 +77,6 @@
       >
         <span
           class="item_text"
-          v-if="props.noteItem.value || !props.noteItem.file"
           :class="{
             completed: completeState,
           }"
@@ -507,8 +509,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   /**
-   * The item text edit mode started — the textarea grows the note's
-   * accordion content, so the parent has to recalculate its height
+   * Notify the parent when inline editing can change the accordion height.
+   *
+   * @description
+   * The parent recalculates its content after the editor is focused.
    */
   editStart: [];
   contentResize: [];
@@ -638,6 +642,7 @@ const textSegments = computed(() =>
   })),
 );
 
+const isValueSaving = shallowRef(false);
 const completeState = shallowRef(props.noteItem.complete);
 
 const borderColorFocus = computed(
@@ -719,37 +724,52 @@ async function checkboxToggleHandler(state: boolean) {
  * @param value - New (already trimmed) value text
  */
 async function onValueSave(value: string) {
-  if (value.length === 0 && !props.noteItem.file) {
+  if (isValueSaving.value || (value.length === 0 && !props.noteItem.file)) {
     return;
   }
 
   const spaceId = activeSpace.value?.id;
+  const noteId = props.noteId;
+  const itemId = props.noteItem.id;
   if (!spaceId) {
     return;
   }
 
-  await containerLoading.track(async () => {
-    const result = await noteItemsStore.update(
-      spaceId,
-      props.noteId,
-      props.noteItem.id,
-      {
+  isValueSaving.value = true;
+  let shouldRestoreDraft = false;
+  try {
+    await containerLoading.track(async () => {
+      const result = await noteItemsStore.update(spaceId, noteId, itemId, {
         value,
-      },
-    );
+      });
+      if (!result.ok) {
+        shouldRestoreDraft =
+          !result.error.cancelled && result.error.code !== 401;
+        return;
+      }
+      await refreshInject?.();
+    });
+  } finally {
+    isValueSaving.value = false;
+  }
 
-    if (!result.ok) {
+  if (shouldRestoreDraft) {
+    await nextTick();
+    if (
+      activeSpace.value?.id === spaceId &&
+      props.noteId === noteId &&
+      props.noteItem.id === itemId
+    ) {
       itemFieldRef.value?.startEditing(value);
-      return;
     }
-
-    await refreshInject?.();
-  });
+  }
 }
 
 /**
- * Forward the started edit mode to the parent — the textarea grows the
- * note's accordion content, so the parent recalculates its height
+ * Notify the parent that the inline editor is ready.
+ *
+ * @description
+ * The parent recalculates the note's accordion content height.
  */
 function onEditStart() {
   emit("editStart");
@@ -766,8 +786,8 @@ function startEditing() {
  * Enter the value text edit mode via the dropdown option
  *
  * @description
- * The dropdown is closed before entering the edit mode — the textarea
- * replaces the text and grows the accordion, the menu is no longer needed
+ * Close the dropdown before focusing the inline text editor, including when
+ * the entire item is a link and ordinary clicks open that link.
  */
 function editItem() {
   noteDropdownRef.value?.toggle();
@@ -1186,46 +1206,43 @@ li {
   .item_field {
     flex: 1;
     min-width: 0;
+    overflow-wrap: anywhere;
 
-    &:empty {
+    &.without_caption:not([contenteditable]) {
       display: none;
     }
 
-    .item_text {
+    button {
+      display: inline;
+      padding: 0;
+      text-align: left;
+      cursor: text;
+      background-color: transparent;
+      border: none;
+    }
+
+    a {
+      cursor: pointer;
+    }
+
+    button,
+    a {
+      font: inherit;
+      color: inherit;
       overflow-wrap: anywhere;
 
+      &:focus-visible {
+        outline: var(--outline-1) solid v-bind(borderColorFocus);
+        outline-offset: var(--s-2);
+        border-radius: var(--br-1);
+      }
+    }
+
+    &.completed {
+      text-decoration: line-through;
+
       button {
-        display: inline;
-        padding: 0;
-        text-align: left;
-        cursor: text;
-        background-color: transparent;
-        border: none;
-      }
-
-      a {
-        cursor: pointer;
-      }
-
-      button,
-      a {
-        font: inherit;
-        color: inherit;
-        overflow-wrap: anywhere;
-
-        &:focus-visible {
-          outline: var(--outline-1) solid v-bind(borderColorFocus);
-          outline-offset: var(--s-2);
-          border-radius: var(--br-1);
-        }
-      }
-
-      &.completed {
-        text-decoration: line-through;
-
-        button {
-          text-decoration: inherit;
-        }
+        text-decoration: inherit;
       }
     }
   }

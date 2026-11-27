@@ -4,6 +4,7 @@
       data-action-log="space.create.open"
       style="width: auto;"
       :aria-label="t('create')"
+      :data-tutorial-target="SPACE_TUTORIAL_TARGETS.CREATE"
       :icon="{
         icon: 'add',
       }"
@@ -26,6 +27,7 @@
 import { useI18n } from "#imports";
 
 import PATHS from "~/constants/app/paths.js";
+import { SPACE_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/_.js";
 
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 

@@ -84,8 +84,9 @@
 
       <UiEditableField
         class="note_name"
+        data-action-log="note.name.edit"
         ref="nameFieldRef"
-        v-model:save-dialog-open="isNameSaveDialogOpen"
+        :aria-label="props.note.name ? undefined : t('untitled')"
         :entity-label="t('name_entity')"
         :is-loading="isNameSaving"
         :value="props.note.name"
@@ -1553,62 +1554,53 @@ const noteCanBeComplete = computed<boolean>({
 });
 
 /**
- * Visibility of the note name save confirmation dialog
- *
- * @description
- * The dialog is owned by this component: a confirmed save only emits `save`
- * from `UiEditableField`, and the dialog is closed here once the request is
- * finished (see `onNameSave`)
- */
-const isNameSaveDialogOpen = shallowRef(false);
-
-/**
- * Whether the note name save request is in flight
+ * Block repeated name saves while the container reports the pending request.
  */
 const isNameSaving = shallowRef(false);
 
 /**
- * Update the note name and re-fetch the full space
+ * Save the note name immediately and refresh authoritative space data.
  *
  * @description
- * An empty value clears the name (`null` — the note becomes untitled),
- * following the space fields behavior. The save confirmation dialog is
- * closed only on success: on failure it stays open with the edited text (and
- * the field stays in the edit mode), so the user can retry the save
+ * An empty value clears the name. A failed save restores the entered draft
+ * after loading ends, provided the request was not cancelled and this is
+ * still the same note in the same active space.
  *
- * @param value - New (already trimmed) name value
+ * @param value - New, already trimmed name value.
  */
 async function onNameSave(value: string) {
   const spaceId = activeSpace.value?.id;
+  const noteId = props.note.id;
+  if (!spaceId || isNameSaving.value) {
+    return;
+  }
 
-  if (spaceId && !isNameSaving.value) {
-    isNameSaving.value = true;
+  isNameSaving.value = true;
+  let shouldRestoreDraft = false;
 
-    let isSaved = false;
-
+  try {
     await containerLoading.track(async () => {
-      const result = await notesStore.update(spaceId, props.note.id, {
+      const result = await notesStore.update(spaceId, noteId, {
         name: value.length > 0 ? value : null,
       });
-
       if (!result.ok) {
+        shouldRestoreDraft =
+          !result.error.cancelled && result.error.code !== 401;
         return;
       }
 
-      isSaved = true;
-
       await refreshInject?.();
     });
-
+  } finally {
     isNameSaving.value = false;
-
-    // Keep the dialog open (and the field in the edit mode) for a retry
-    if (!isSaved) {
-      return;
-    }
   }
 
-  isNameSaveDialogOpen.value = false;
+  if (shouldRestoreDraft) {
+    await nextTick();
+    if (activeSpace.value?.id === spaceId && props.note.id === noteId) {
+      nameFieldRef.value?.startEditing(value);
+    }
+  }
 }
 
 /**
@@ -2133,6 +2125,7 @@ const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
 
     .note_name {
       flex: 1;
+      min-height: 1lh;
     }
 
     .completion_count {

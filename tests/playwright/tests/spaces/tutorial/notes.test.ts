@@ -1,12 +1,16 @@
 import { expect } from "@playwright/test";
 
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
+import colors from "~~/tests/playwright/helpers/colors.js";
 import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
 test("completes the interactive Notes tutorial through real controls", {
-  tag: "@space/notes",
+  tag: [
+    "@space/notes",
+    "@spaces",
+  ],
 }, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
   await page.addInitScript(() => {
@@ -38,7 +42,7 @@ test("completes the interactive Notes tutorial through real controls", {
     name: "Add a note",
   });
   await expect(tutorial).toBeVisible();
-  await expect(tutorial).toContainText("Step 1 of 9");
+  await expect(tutorial).toContainText("Step 1 of 10");
   await expect(page.locator('[data-tutorial-active="true"]')).toHaveCount(1);
   const geometry = await page.evaluate(() => {
     const target = document.querySelector<HTMLElement>(
@@ -93,6 +97,11 @@ test("completes the interactive Notes tutorial through real controls", {
   expect(geometry?.tooltip.bottom).toBeLessThanOrEqual(
     geometry?.viewport.height ?? 0,
   );
+  const expected = await colors(page, {
+    border: "--plt-neutral-border-focus",
+  });
+  await expect(tutorial).toHaveCSS("border-top-color", expected.border);
+  await expect(tutorial).toHaveCSS("border-top-width", "2px");
   await capture(page, "notes-tutorial-first-step.png");
 
   await page
@@ -105,6 +114,10 @@ test("completes the interactive Notes tutorial through real controls", {
   });
   await expect(tutorial).toBeVisible();
   const noteName = page.getByLabel("New note name");
+  await expect(noteName).toBeFocused();
+  await expect(tutorial).toBeInViewport({
+    ratio: 1,
+  });
   await noteName.fill("Tutorial note");
   await noteName.press("Enter");
 
@@ -139,6 +152,10 @@ test("completes the interactive Notes tutorial through real controls", {
   });
   await expect(tutorial).toBeVisible();
   const itemInput = note.getByLabel("Enter new note item");
+  await expect(itemInput).toBeFocused();
+  await expect(tutorial).toBeInViewport({
+    ratio: 1,
+  });
   await itemInput.fill("Tutorial item");
   await itemInput.press("Enter");
   await expect(
@@ -205,8 +222,27 @@ test("completes the interactive Notes tutorial through real controls", {
   ).toBeVisible();
   await tutorial
     .getByRole("button", {
+      name: "Next",
+    })
+    .click();
+  tutorial = page.getByRole("dialog", {
+    name: "Create workspaces",
+  });
+  await expect(tutorial).toBeVisible();
+  await expect(tutorial).toContainText("Step 10 of 10");
+  await expect(tutorial).toContainText("+ Create");
+  await expect(
+    page.getByRole("link", {
+      name: "Create space",
+      exact: true,
+    }),
+  ).toHaveAttribute("data-tutorial-active", "true");
+  const currentUrl = page.url();
+  await tutorial
+    .getByRole("button", {
       name: "Finish",
     })
     .click();
+  await expect(page).toHaveURL(currentUrl);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });

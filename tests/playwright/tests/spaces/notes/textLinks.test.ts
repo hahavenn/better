@@ -136,13 +136,13 @@ test(
     });
     await text.click();
     const editor = note.getByRole("textbox");
-    await expect(editor).toHaveValue(value);
+    await expect(editor).toHaveText(value);
     await expect(editor).toBeFocused();
     await editor.press("Escape");
     await expect(firstLink).toBeVisible();
     await text.focus();
     await text.press("Space");
-    await expect(editor).toHaveValue(value);
+    await expect(editor).toHaveText(value);
     const changedValue = `${value} изменено`;
     await editor.fill(changedValue);
     await editor.press("Enter");
@@ -168,7 +168,7 @@ test(
       })
       .click();
     await onlyLinkRow.locator('[data-action-log="noteItem.edit"]').click();
-    await expect(editor).toHaveValue("https://example.com/only");
+    await expect(editor).toHaveText("https://example.com/only");
     await editor.fill("https://example.com/changed");
     await editor.press("Enter");
     await expect(
