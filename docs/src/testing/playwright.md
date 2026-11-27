@@ -56,6 +56,8 @@ Committed Linux baselines live in `tests/playwright/screenshots/`, separated by 
 
 The shared `capture(page, name, options)` helper captures the full document by default. Pass `{ fullPage: false }` when checking fixed UI such as modal overlays, upload panels or toasts, so the checkpoint matches the visible viewport. On a scrollable page, a full-document screenshot can include content below the viewport: a fixed backdrop can appear too short, or a correctly bottom-anchored panel can appear raised. Verify viewport bounds and edge offsets independently, including while scrolling, rather than changing production positioning to fit the screenshot.
 
+Visual checkpoints created through `capture()` record screenshot mismatches as soft assertions so the scenario can reach its remaining checkpoints and collect every image for review. A mismatch still fails the test; functional assertions and visual-readiness checks remain blocking. Review the generated actual and diff images before running `npm run test:playwright:update` for the affected files.
+
 Update snapshots only after manually reviewing the visual differences:
 
 ```sh

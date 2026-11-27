@@ -10,6 +10,8 @@ import { computed, nextTick, shallowRef } from "vue";
 
 import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
 
+import useContextModeStore from "~/stores/contextMode.js";
+
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
@@ -19,6 +21,7 @@ import CurrentPasswordConfirmDialog from "~/components/user/CurrentPasswordConfi
 
 const activeSpace = shallowRef<Space | null>(null);
 const isDesktop = shallowRef(true);
+const isMobile = shallowRef(false);
 const isFeatureDeleteActive = shallowRef(false);
 const isSelectionActive = shallowRef(false);
 const selectionSupportsDelete = shallowRef(false);
@@ -88,6 +91,7 @@ vi.mock("~/composables/useActiveSpace.ts", () => ({
 vi.mock("~/composables/useBreakpoints.ts", () => ({
   default: () => ({
     isDesktop,
+    isMobile,
   }),
 }));
 
@@ -232,6 +236,7 @@ describe("ActiveSpace", () => {
     };
     activeSpace.value = createSpace();
     isDesktop.value = true;
+    isMobile.value = false;
     isFeatureDeleteActive.value = false;
     isSelectionActive.value = false;
     selectionSupportsDelete.value = false;
@@ -408,6 +413,131 @@ describe("ActiveSpace", () => {
     wrapper.unmount();
     expect(document.body.classList).not.toContain("fullscreen-mode");
   });
+
+  it("exposes a bordered fullscreen exit and preserves the active context", async () => {
+    const wrapper = await mountSuspended(ActiveSpace, {
+      attachTo: document.body,
+    });
+    expect(
+      wrapper.find('[data-action-log="space.fullscreen.exit"]').exists(),
+    ).toBe(false);
+    document.body.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "f",
+        code: "KeyF",
+        bubbles: true,
+      }),
+    );
+    await nextTick();
+    const owner = Symbol("test context");
+    const cleanup = vi.fn();
+    useContextModeStore().activate({
+      owner,
+      onClose: cleanup,
+    });
+    const exit = wrapper.get('[data-action-log="space.fullscreen.exit"]');
+    expect(exit.text()).toBe("Exit fullscreen");
+    const exitButton = wrapper
+      .findAllComponents(UiButton)
+      .find(
+        (button) =>
+          button.attributes("data-action-log") === "space.fullscreen.exit",
+      );
+    expect(exitButton?.props("noBorder")).toBeFalsy();
+    await exit.trigger("click");
+    await nextTick();
+    expect(document.body.classList.contains("fullscreen-mode")).toBe(false);
+    expect(useContextModeStore().activeOwner).toBe(owner);
+    expect(cleanup).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-action-log="space.menu.toggle"]').element,
+    );
+    useContextModeStore().reset();
+    wrapper.unmount();
+  });
+
+  it("does not exit fullscreen for an Escape already owned by another interaction", async () => {
+    const wrapper = await mountSuspended(ActiveSpace);
+    document.body.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "f",
+        code: "KeyF",
+        bubbles: true,
+      }),
+    );
+    await nextTick();
+    const event = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    event.preventDefault();
+    document.body.dispatchEvent(event);
+    await nextTick();
+    expect(document.body.classList.contains("fullscreen-mode")).toBe(true);
+    wrapper.unmount();
+  });
+
+  it.each([
+    false,
+    true,
+  ])(
+    "offers deletion in Actions with a mobile-only header change (%s)",
+    async (mobile) => {
+      isMobile.value = mobile;
+      const theme = themePalette("blue");
+      const wrapper = await mountSuspended(ActiveSpace, {
+        attachTo: document.body,
+        global: {
+          provide: theme.provide,
+        },
+      });
+      expect(
+        wrapper.findAll('[data-action-log="space.delete.request"]'),
+      ).toHaveLength(mobile ? 0 : 1);
+      await wrapper
+        .get('[data-action-log="space.menu.toggle"]')
+        .trigger("click");
+      const deletions = wrapper
+        .findAllComponents(UiButton)
+        .filter(
+          (button) =>
+            button.attributes("data-action-log") === "space.delete.request",
+        );
+      expect(deletions).toHaveLength(mobile ? 1 : 2);
+      const deletion = deletions[0];
+      expect(deletion?.text()).toBe("Delete space");
+      expect(deletion?.props()).toMatchObject({
+        palette: "red",
+        useThematicPalette: false,
+      });
+      await deletion?.trigger("click");
+      await nextTick();
+      expect(
+        wrapper
+          .get('[data-action-log="space.menu.toggle"]')
+          .attributes("aria-expanded"),
+      ).toBe("false");
+      expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
+      expect(removeMock).not.toHaveBeenCalled();
+      const cancel = Array.from(
+        document.querySelectorAll<HTMLButtonElement>(
+          '[role="alertdialog"] button',
+        ),
+      ).find((button) => button.textContent?.trim() === "Cancel");
+      if (!cancel) {
+        throw new Error("Missing cancellation control");
+      }
+      cancel.click();
+      await nextTick();
+      expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+      expect(document.activeElement).toBe(
+        wrapper.get('[data-action-log="space.menu.toggle"]').element,
+      );
+      expect(removeMock).not.toHaveBeenCalled();
+      wrapper.unmount();
+    },
+  );
 
   it("opens space deletion from Delete without an active selection", async () => {
     const wrapper = await mountSuspended(ActiveSpace, {

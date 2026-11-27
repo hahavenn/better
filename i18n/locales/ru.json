@@ -101,6 +101,7 @@
   "spaces": {
     "delete_requires_password": "Защита от удаления (требуется пароль при удалении)",
     "notes": {
+      "add_note": "Добавить заметку",
       "settings": {
         "delete_notes_without_confirm": "Удалять отдельные и выбранные заметки без подтверждения"
       }

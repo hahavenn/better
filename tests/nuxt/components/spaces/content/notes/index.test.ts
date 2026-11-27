@@ -6,7 +6,7 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type ShallowRef, shallowRef } from "vue";
+import { computed, type ShallowRef, shallowRef } from "vue";
 
 import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
@@ -29,6 +29,7 @@ const activeSpaces: ShallowRef<{
   id: string;
 }>[] = [];
 const tutorialEventEmitMock = vi.fn();
+const isMobile = shallowRef(false);
 
 enableAutoUnmount(afterEach);
 
@@ -94,6 +95,15 @@ const mocks = vi.hoisted(() => ({
 mockNuxtImport("navigateTo", () => mocks.navigateTo);
 mockNuxtImport("useLocalePath", () => () => (path: string) => `/en${path}`);
 
+vi.mock("~/composables/useBreakpoints.ts", () => ({
+  default: () => ({
+    isMobile,
+    isDesktop: computed(() => !isMobile.value),
+    isTablet: shallowRef(false),
+    active: computed(() => (isMobile.value ? "mobile" : "desktop")),
+  }),
+}));
+
 vi.mock("~/stores/spaces/index.ts", () => ({
   default: () => ({
     fetchFull: mocks.fetchFull,
@@ -142,7 +152,8 @@ vi.mock("~/composables/useNotesFullSpace.js", () => ({
   default: () => mocks.fullSpace,
 }));
 vi.mock("~/composables/useNotesDragAndDrop.js", async () => {
-  const { computed, shallowRef: createShallowRef } = await import("vue");
+  const { computed: createComputed, shallowRef: createShallowRef } =
+    await import("vue");
 
   return {
     default: ({
@@ -152,7 +163,7 @@ vi.mock("~/composables/useNotesDragAndDrop.js", async () => {
         value: unknown[];
       };
     }) => ({
-      displayNotes: computed(() => notes.value),
+      displayNotes: createComputed(() => notes.value),
       draggedNoteId: createShallowRef(null),
       moveNote: vi.fn(),
       onDragend: vi.fn(),
@@ -167,6 +178,7 @@ vi.mock("~/composables/useNotesDragAndDrop.js", async () => {
 describe("NotesContent", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    isMobile.value = false;
     tutorialEventEmitMock.mockReset();
     activeSpaces.length = 0;
     mocks.fetchFull.mockResolvedValue({
@@ -396,7 +408,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -416,7 +428,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -447,7 +459,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -492,7 +504,7 @@ describe("NotesContent", () => {
 
       document.body
         .querySelector<HTMLButtonElement>(
-          '.selection_indicator [aria-haspopup="true"]',
+          '[data-context-bar] [aria-haspopup="true"]',
         )
         ?.click();
       await flushPromises();
@@ -565,7 +577,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -606,7 +618,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -650,7 +662,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -686,7 +698,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -730,7 +742,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -764,7 +776,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -798,7 +810,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -832,7 +844,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -911,7 +923,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -944,7 +956,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -1120,6 +1132,164 @@ describe("NotesContent", () => {
     );
   });
 
+  it("appends from the mobile footer without relinking the head and restores footer focus", async () => {
+    isMobile.value = true;
+    const first = mocks.fullSpace.value.values[0];
+    if (!first) {
+      throw new Error("Missing first note");
+    }
+    mocks.fullSpace.value.values.push({
+      ...first,
+      id: "tail-note",
+      afterId: first.id,
+      name: "Tail",
+    });
+    const wrapper = await mountSuspended(NotesContent, {
+      attachTo: document.body,
+    });
+    await flushPromises();
+    mocks.update.mockClear();
+    const button = wrapper.get('[data-action-log="note.create.openAtEnd"]');
+    expect(button.text()).toBe("Add note");
+    await button.trigger("click");
+    const placeholder = wrapper.getComponent(NotePlaceholder);
+    expect(placeholder.element.tagName).toBe("DIV");
+    expect(placeholder.element.closest("ul")).toBeNull();
+    await placeholder.get("input").setValue("Last note");
+    await placeholder.get("form").trigger("submit");
+    await flushPromises();
+    expect(mocks.create).toHaveBeenCalledWith("space-id", [
+      expect.objectContaining({
+        afterId: "tail-note",
+        name: "Last note",
+      }),
+    ]);
+    expect(mocks.update).not.toHaveBeenCalled();
+    expect(useNotesUiStore().isNoteCreating).toBe(false);
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-action-log="note.create.openAtEnd"]').element,
+    );
+  });
+
+  it("keeps the bottom draft after a failed request and blocks duplicate submissions", async () => {
+    isMobile.value = true;
+    let finish: ((value: { ok: false }) => void) | undefined;
+    mocks.create.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const wrapper = await mountSuspended(NotesContent);
+    await wrapper
+      .get('[data-action-log="note.create.openAtEnd"]')
+      .trigger("click");
+    const placeholder = wrapper.getComponent(NotePlaceholder);
+    await placeholder.get("input").setValue("Retain draft");
+    await placeholder.get("form").trigger("submit");
+    placeholder.vm.$emit("create", "Repeated");
+    expect(mocks.create).toHaveBeenCalledOnce();
+    expect(useNotesUiStore().isNoteCreating).toBe(true);
+    finish?.({
+      ok: false,
+    });
+    await flushPromises();
+    expect(useNotesUiStore().isNoteCreating).toBe(false);
+    expect(
+      wrapper.getComponent(NotePlaceholder).get("input").element.value,
+    ).toBe("Retain draft");
+    expect(useNotesUiStore().noteAddingPosition).toBe("end");
+  });
+
+  it("keeps an open footer form across resize but does not duplicate the empty state", async () => {
+    isMobile.value = true;
+    const wrapper = await mountSuspended(NotesContent);
+    await wrapper
+      .get('[data-action-log="note.create.openAtEnd"]')
+      .trigger("click");
+    isMobile.value = false;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.getComponent(NotePlaceholder).props("position")).toBe("end");
+    wrapper.unmount();
+    isMobile.value = true;
+    mocks.fullSpace.value.values = [];
+    const empty = await mountSuspended(NotesContent);
+    expect(
+      empty.find('[data-action-log="note.create.openAtEnd"]').exists(),
+    ).toBe(false);
+    expect(empty.find('[data-action-log="note.create.open"]').exists()).toBe(
+      true,
+    );
+  });
+
+  it("ignores a late create result after the active space changes", async () => {
+    useNotesUiStore().isNoteAdding = true;
+    let finish:
+      | ((value: {
+          ok: true;
+          data: {
+            success: {
+              id: string;
+            }[];
+          };
+        }) => void)
+      | undefined;
+    mocks.create.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const wrapper = await mountSuspended(NotesContent);
+    await flushPromises();
+    wrapper.getComponent(NotePlaceholder).vm.$emit("create", "Old draft");
+    const activeSpace = activeSpaces[0];
+    if (!activeSpace) {
+      throw new Error("Missing active space");
+    }
+    activeSpace.value = {
+      id: "next-space",
+    };
+    await flushPromises();
+    mocks.update.mockClear();
+    mocks.fetchFull.mockClear();
+    useNotesUiStore().isNoteAdding = true;
+    useNotesUiStore().isNoteCreating = true;
+    finish?.({
+      ok: true,
+      data: {
+        success: [
+          {
+            id: "late-note",
+          },
+        ],
+      },
+    });
+    await flushPromises();
+    expect(mocks.update).not.toHaveBeenCalled();
+    expect(mocks.fetchFull).not.toHaveBeenCalled();
+    expect(useNotesUiStore().isNoteAdding).toBe(true);
+    expect(useNotesUiStore().isNoteCreating).toBe(true);
+  });
+
+  it("replaces note selection with drag mode and closes it through the bar", async () => {
+    const wrapper = await mountSuspended(NotesContent);
+    const selection = useSelectionStore();
+    selection.activate();
+    selection.select("first-note");
+    useNotesUiStore().isNoteDragging = true;
+    await wrapper.vm.$nextTick();
+    expect(selection.isActive).toBe(false);
+    expect(selection.selectedIds).toEqual([]);
+    expect(document.querySelectorAll("[data-context-bar]")).toHaveLength(1);
+    document
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="note.dragMode.close"]',
+      )
+      ?.click();
+    await wrapper.vm.$nextTick();
+    expect(useNotesUiStore().isNoteDragging).toBe(false);
+    expect(document.querySelector("[data-context-bar]")).toBeNull();
+  });
+
   it("does not advance the tutorial when the authoritative refresh fails", async () => {
     useNotesUiStore().isNoteAdding = true;
     const wrapper = await mountSuspended(NotesContent, {
@@ -1170,7 +1340,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -1206,7 +1376,7 @@ describe("NotesContent", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();

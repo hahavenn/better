@@ -4,9 +4,11 @@
       "add_description": "Add description",
       "add_name": "Add name",
       "delete": "Delete space {name}",
+      "delete_space": "Delete space",
       "duplicate": "Duplicate",
       "edit_description": "Edit description",
       "edit_name": "Edit name",
+      "exit_fullscreen": "Exit fullscreen",
       "menu": "Space actions",
       "start_tutorial": "Start tutorial"
     },
@@ -51,9 +53,11 @@
       "add_description": "Добавить описание",
       "add_name": "Добавить название",
       "delete": "Удалить пространство {name}",
+      "delete_space": "Удалить пространство",
       "duplicate": "Дублировать",
       "edit_description": "Изменить описание",
       "edit_name": "Изменить название",
+      "exit_fullscreen": "Выйти из полноэкранного режима",
       "menu": "Действия с пространством",
       "start_tutorial": "Запустить обучение"
     },

@@ -1,6 +1,8 @@
+import { storeToRefs } from "pinia";
 import {
   type ComputedRef,
   computed,
+  onScopeDispose,
   type Ref,
   shallowRef,
   watch,
@@ -11,6 +13,7 @@ import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/inde
 import NotesHelper from "~~/shared/helpers/spaces/values/notes/index.js";
 
 import useNotesStore from "~/stores/spaces/values/notes/index.ts";
+import useNotesUiStore from "~/stores/spaces/values/notes/ui.ts";
 
 import useActiveSpace from "~/composables/useActiveSpace.js";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
@@ -62,6 +65,15 @@ export default function (options: UseNotesDragAndDropOptions) {
   const { notesListRef, notes, refresh } = options;
 
   const notesStore = useNotesStore();
+  const notesUiStore = useNotesUiStore();
+  const {
+    isNativeDragging,
+    isNoteDragging,
+    isNoteReordering: isPersisting,
+  } = storeToRefs(notesUiStore);
+  let generation = 0;
+  let pendingGeneration: number | null = null;
+  let disposed = false;
   const activeSpace = useActiveSpace();
   const containerLoading = useContainerLoading();
 
@@ -80,15 +92,6 @@ export default function (options: UseNotesDragAndDropOptions) {
    * not flicker back to the (stale) server order mid-persist
    */
   const orderOverride = shallowRef<NoteBaseWithItems["id"][] | null>(null);
-
-  /**
-   * Is an `afterId` persist (patch chain + refresh) currently running
-   *
-   * @description
-   * While persisting, `onDragend` (which fires right after the drop) must
-   * not reset the override — the persist owns the cleanup
-   */
-  const isPersisting = shallowRef(false);
 
   /**
    * Ghost element of the dragged note card (its clone under the cursor)
@@ -132,6 +135,7 @@ export default function (options: UseNotesDragAndDropOptions) {
    * Drop the drag & drop state entirely
    */
   function __clearDragState() {
+    isNativeDragging.value = false;
     draggedNoteId.value = null;
     orderOverride.value = null;
     __removeDragGhost();
@@ -204,7 +208,10 @@ export default function (options: UseNotesDragAndDropOptions) {
    */
   async function __persistOrder() {
     const spaceId = activeSpace.value?.id;
+    const operationGeneration = generation;
     draggedNoteId.value = null;
+    isNativeDragging.value = false;
+    __removeDragGhost();
 
     if (!spaceId || orderOverride.value === null) {
       orderOverride.value = null;
@@ -217,35 +224,95 @@ export default function (options: UseNotesDragAndDropOptions) {
       return;
     }
 
-    await containerLoading.track(async () => {
-      isPersisting.value = true;
+    const isCurrent = () =>
+      !disposed &&
+      generation === operationGeneration &&
+      activeSpace.value?.id === spaceId &&
+      isNoteDragging.value;
 
-      let failed = false;
-      for (const { noteId, afterId } of updates) {
-        // biome-ignore lint/performance/noAwaitInLoops: updates are sequential by design — a chain is re-linked in order
-        const result = await notesStore.update(spaceId, noteId, {
-          afterId,
-        });
-        if (!result.ok) {
-          failed = true;
-          break;
+    pendingGeneration = operationGeneration;
+    isPersisting.value = true;
+    try {
+      await containerLoading.track(async () => {
+        let failed = false;
+        for (const { noteId, afterId } of updates) {
+          if (!isCurrent()) {
+            return;
+          }
+          // biome-ignore lint/performance/noAwaitInLoops: ordering links must be persisted sequentially
+          const result = await notesStore.update(spaceId, noteId, {
+            afterId,
+          });
+          if (!isCurrent()) {
+            return;
+          }
+          if (!result.ok) {
+            failed = true;
+            break;
+          }
         }
-      }
 
-      if (failed) {
-        // Roll back to the server order — the refresh re-fetches the actual
-        // state, dropping the failed preview
-        orderOverride.value = null;
+        if (isCurrent()) {
+          if (failed) {
+            orderOverride.value = null;
+          }
+          await refresh();
+        }
+      });
+    } finally {
+      if (pendingGeneration === operationGeneration) {
+        pendingGeneration = null;
         isPersisting.value = false;
-        await refresh();
-        return;
+        orderOverride.value = null;
       }
-
-      await refresh();
-      orderOverride.value = null;
-      isPersisting.value = false;
-    });
+    }
   }
+
+  /**
+   * Invalidate the old owner before releasing previews and pending UI.
+   *
+   * @description
+   * Late requests may finish, but cannot patch further links or clear a newer
+   * operation. The application request owner separately cancels session work.
+   */
+  function __release() {
+    generation += 1;
+    if (pendingGeneration !== null) {
+      pendingGeneration = null;
+      isPersisting.value = false;
+    }
+    __clearDragState();
+  }
+
+  watch(
+    isNoteDragging,
+    (enabled) => {
+      if (!enabled) {
+        __release();
+      }
+    },
+    {
+      flush: "sync",
+    },
+  );
+  watch(() => activeSpace.value?.id, __release, {
+    flush: "sync",
+  });
+  watch(
+    () => notesUiStore.dragCancelRequest,
+    () => {
+      if (draggedNoteId.value !== null) {
+        __clearDragState();
+      }
+    },
+    {
+      flush: "sync",
+    },
+  );
+  onScopeDispose(() => {
+    disposed = true;
+    __release();
+  });
 
   // The server order may change while an override is held (e.g. the
   // space switched mid-drag) — drop the override when it no longer
@@ -330,7 +397,13 @@ export default function (options: UseNotesDragAndDropOptions) {
    * @param event - Dragstart event on the handle button
    */
   function onDragstart(noteId: NoteBaseWithItems["id"], event: DragEvent) {
+    if (disposed || !isNoteDragging.value || isPersisting.value) {
+      event.preventDefault();
+      return;
+    }
+    __clearDragState();
     draggedNoteId.value = noteId;
+    isNativeDragging.value = true;
 
     if (event.dataTransfer === null) {
       return;
@@ -396,7 +469,7 @@ export default function (options: UseNotesDragAndDropOptions) {
   async function onListDrop(event: DragEvent) {
     event.preventDefault();
 
-    if (draggedNoteId.value === null) {
+    if (draggedNoteId.value === null || isPersisting.value) {
       return;
     }
     if (orderOverride.value === null) {
@@ -468,6 +541,9 @@ export default function (options: UseNotesDragAndDropOptions) {
     noteId: NoteBaseWithItems["id"],
     direction: "up" | "down" | "left" | "right",
   ) {
+    if (disposed || !isNoteDragging.value || isPersisting.value) {
+      return;
+    }
     const offset =
       direction === "left"
         ? -1

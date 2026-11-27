@@ -18,6 +18,8 @@ Guidelines for AI coding agents working in this repository.
 > Agents **do have terminal access** in this project. Run any command from the list below yourself (dev, build, tests, lint/format, etc.) — do not ask the user to run commands instead.
 
 ```bash
+npm run db:test              # start the local PostgreSQL cluster and prepare the test database
+npm run dev:test             # start the dedicated test app on port 3002 (keep db:test running)
 npm run typecheck            # regenerate types and check all source/test contexts sequentially
 npm run test:api             # run the API test project
 npm run test:nuxt            # run the Nuxt component test project
@@ -31,6 +33,8 @@ npm run biome:full           # check & fix lint/format (full diagnostics shown)
 ```
 
 Project docs (run with `npm run dev`) are available through Nuxt at `http://localhost:3000/docs/`. Port `3001` is the internal direct VitePress server used by `docs:dev`.
+
+Agents must start the required test services themselves with `npm run db:test` and `npm run dev:test` before API or Playwright checks when those services are not already running. Keep both processes running for the checks; do not ask the developer to start them and do not substitute a temporary database merely because `.postgres/` is ignored. These commands are explicitly authorized to manage their local test infrastructure and generated runtime files, including the PostgreSQL cluster under `.postgres/`. Manual changes to cluster files and local environment files remain prohibited.
 
 Domain selection uses native tags from `tests/tags.ts`: `profile`, `settings`, `auth`, `spaces`, `files`, `error-reports` and `space/<type>` (currently `space/notes`). Vitest commands accept `-- --tags-filter=settings`; Playwright commands accept `-- --grep=@settings`. New and changed tests for a cataloged domain must carry the corresponding tags, directly or by inheritance; follow `tests/AGENTS.md` for ownership and intersections. Keep package.json commands at the suite level rather than adding per-domain aliases. See [Selecting a domain](docs/src/testing/_.md#selecting-a-domain) for the catalog, examples, listing and setup requirements; the verification scope rules below still apply.
 
@@ -179,7 +183,7 @@ Rules:
 
 - **Do not install new dependencies** without explicit user confirmation.
 - Do not modify local environment files such as `.env`, `.env.local`, or any other ignored `.env*` files. The tracked `.env.example` is the exception: update it whenever environment variables are added, renamed, or removed so that it remains the complete configuration template.
-- Do not modify the project-local `.postgres/` cluster or any files ignored by `.gitignore`.
+- Do not manually modify the project-local `.postgres/` cluster or files ignored by `.gitignore`. Running the documented test-service and verification commands is allowed and required; in particular, `npm run db:test` may initialize/start the cluster and prepare the test database, and `npm run dev:test` may create its generated runtime files.
 - Do not run `git commit` / `git push` or other git mutations unless explicitly asked.
 - Make minimal changes; follow existing code style and patterns in neighboring files.
 - Do not disable lint rules or tsconfig strictness to make code pass — fix the code instead.

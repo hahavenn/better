@@ -47,7 +47,7 @@ function mountSelectionActions(
 
 function getIndicator() {
   const indicator = document.body.querySelector<HTMLElement>(
-    ".selection_indicator",
+    "[data-context-bar] > .loading_outline",
   );
   if (!indicator) {
     throw new Error("Selection indicator must be teleported to body");
@@ -58,7 +58,9 @@ function getIndicator() {
 
 function getTriggerButtons() {
   return Array.from(
-    getIndicator().querySelectorAll<HTMLButtonElement>("button"),
+    getIndicator().querySelectorAll<HTMLButtonElement>(
+      '[aria-haspopup="true"], button[data-action-log]',
+    ),
   );
 }
 
@@ -169,7 +171,7 @@ describe("SelectionActions", () => {
         LOADING_GRADIENT_CLASS_REGEX.test(className),
       ),
     ).toHaveLength(1);
-    expect(indicator.hasAttribute("aria-busy")).toBe(false);
+    expect(indicator.getAttribute("aria-busy")).toBe("false");
     expect(indicator.classList).not.toContain("pending");
     wrapper.unmount();
   });

@@ -29,7 +29,7 @@ export default async function (
   });
   await page.evaluate(async () => document.fonts.ready);
   await expect(page.locator("[aria-busy='true']")).toHaveCount(0);
-  await expect(page).toHaveScreenshot(name, {
+  await expect.soft(page).toHaveScreenshot(name, {
     fullPage: options.fullPage ?? true,
   });
 }

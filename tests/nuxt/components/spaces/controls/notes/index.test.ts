@@ -25,7 +25,7 @@ vi.mock("~/composables/useBreakpoints.ts", () => ({
 
 describe("NotesControls", () => {
   beforeEach(() => {
-    useNotesUiStore().isNoteAdding = false;
+    useNotesUiStore().reset();
     breakpoints.isDesktop.value = true;
     breakpoints.isMobile.value = false;
   });
@@ -38,6 +38,23 @@ describe("NotesControls", () => {
 
     await wrapper.find("button").trigger("click");
     expect(useNotesUiStore().isNoteAdding).toBe(false);
+  });
+
+  it("switches a bottom draft to the head and guards the pending creation", async () => {
+    const store = useNotesUiStore();
+    store.isNoteAdding = true;
+    store.noteAddingPosition = "end";
+    const wrapper = await mountSuspended(NotesControls);
+    expect(wrapper.get("button").attributes("aria-pressed")).toBe("false");
+    await wrapper.get("button").trigger("click");
+    expect(store.isNoteAdding).toBe(true);
+    expect(store.noteAddingPosition).toBe("start");
+    store.isNoteCreating = true;
+    await wrapper.vm.$nextTick();
+    await wrapper.get("button").trigger("click");
+    expect(wrapper.get("button").attributes()).toHaveProperty("disabled");
+    expect(store.isNoteAdding).toBe(true);
+    wrapper.unmount();
   });
 
   it("renders a labelled square button on mobile", async () => {

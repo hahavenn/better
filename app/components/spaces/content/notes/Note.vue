@@ -52,6 +52,7 @@
       <UiButton
         class="drag_handle"
         data-action-log="note.reorder"
+        data-note-drag-handle
         draggable="true"
         ref="dragHandleRef"
         :aria-describedby="noteReorderHintId"
@@ -937,7 +938,25 @@ const addItemBtnRef =
 const notesFullSpace = useNotesFullSpace();
 
 const isItemSelectionActionsOpen = shallowRef(false);
-const isItemSelectionPending = shallowRef(false);
+const isItemSelectionPending = defineModel<boolean>("itemSelectionPending", {
+  default: false,
+});
+let itemSelectionGeneration = 0;
+
+/**
+ * Capture this card's selection lifetime before awaiting feature work.
+ *
+ * @return Check that rejects completion from a previous selection or card
+ */
+function captureItemSelection(): () => boolean {
+  const generation = itemSelectionGeneration;
+  return () =>
+    props.itemSelectionActive && itemSelectionGeneration === generation;
+}
+
+onBeforeUnmount(() => {
+  itemSelectionGeneration += 1;
+});
 const isDeleteSelectedItemsDialogOpen = shallowRef(false);
 const isNavigatingWithSelectedItems = shallowRef(false);
 const itemSelectionView = shallowRef<"actions" | "notes" | "spaces">("actions");
@@ -1043,7 +1062,11 @@ async function selectItemTransferSpace(spaceId: SpaceBase["id"]) {
     targetNotes = notesFullSpace.value?.values ?? [];
   } else {
     isItemSelectionPending.value = true;
+    const isCurrent = captureItemSelection();
     const result = await spacesStore.getFull(spaceId);
+    if (!isCurrent()) {
+      return;
+    }
     isItemSelectionPending.value = false;
     if (!(result.ok && result.data.type === SPACE_TYPES.NOTES)) {
       selectedItemTransferSpaceId.value = null;
@@ -1068,18 +1091,22 @@ async function duplicateSelectedItems() {
     return;
   }
 
+  const isCurrent = captureItemSelection();
   isItemSelectionPending.value = true;
   let succeeded = false;
   await containerLoading.track(async () => {
     const result = await noteItemsStore.duplicateMany(spaceId, props.note.id, [
       ...props.selectedItemIds,
     ]);
-    if (!result.ok) {
+    if (!(result.ok && isCurrent())) {
       return;
     }
     succeeded = true;
     await refreshInject?.();
   });
+  if (!isCurrent()) {
+    return;
+  }
   isItemSelectionPending.value = false;
 
   if (!succeeded) {
@@ -1105,6 +1132,7 @@ async function transferSelectedItems(targetNoteId: NoteBaseWithItems["id"]) {
   }
 
   selectedItemTransferNoteId.value = targetNoteId;
+  const isCurrent = captureItemSelection();
   isItemSelectionPending.value = true;
   const result = await noteItemsStore[
     operation === "copy" ? "copyMany" : "moveMany"
@@ -1115,6 +1143,9 @@ async function transferSelectedItems(targetNoteId: NoteBaseWithItems["id"]) {
     targetNoteId,
     targetSpaceId,
   });
+  if (!isCurrent()) {
+    return;
+  }
   selectedItemTransferNoteId.value = null;
 
   if (!result.ok) {
@@ -1124,6 +1155,9 @@ async function transferSelectedItems(targetNoteId: NoteBaseWithItems["id"]) {
 
   if (operation === "move" || targetSpaceId === sourceSpaceId) {
     await refreshInject?.();
+  }
+  if (!isCurrent()) {
+    return;
   }
   isItemSelectionPending.value = false;
   toast.show({
@@ -1145,6 +1179,7 @@ async function transferSelectedItemsToNewSpace() {
   }
 
   isNavigatingWithSelectedItems.value = true;
+  const isCurrent = captureItemSelection();
   isItemSelectionPending.value = true;
   if (operation === "copy") {
     creationStore.setPreset(noteItemsToCreationPreset(selectedItems.value));
@@ -1168,6 +1203,9 @@ async function transferSelectedItemsToNewSpace() {
       type: SPACE_TYPES.NOTES,
     },
   });
+  if (!isCurrent()) {
+    return;
+  }
   if (navigationResult === false) {
     creationStore.reset();
     isNavigatingWithSelectedItems.value = false;
@@ -1198,18 +1236,22 @@ async function deleteSelectedItems() {
     return;
   }
 
+  const isCurrent = captureItemSelection();
   isItemSelectionPending.value = true;
   let succeeded = false;
   await containerLoading.track(async () => {
     const result = await noteItemsStore.removeMany(spaceId, props.note.id, [
       ...props.selectedItemIds,
     ]);
-    if (!result.ok) {
+    if (!(result.ok && isCurrent())) {
       return;
     }
     succeeded = true;
     await refreshInject?.();
   });
+  if (!isCurrent()) {
+    return;
+  }
   isItemSelectionPending.value = false;
 
   if (!succeeded) {
@@ -1226,9 +1268,13 @@ async function deleteSelectedItems() {
 watch(
   () => props.itemSelectionActive,
   (isActive) => {
+    itemSelectionGeneration += 1;
     if (!isActive) {
       resetItemSelectionState();
     }
+  },
+  {
+    flush: "sync",
   },
 );
 

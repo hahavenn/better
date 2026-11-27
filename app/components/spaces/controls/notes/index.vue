@@ -1,9 +1,10 @@
 <template>
   <UiButton
     data-action-log="note.create.open"
-    :aria-label="isMobile ? t('add_note') : undefined"
-    :aria-pressed="isNoteAdding"
+    :aria-label="isMobile ? t('spaces.notes.add_note') : undefined"
+    :aria-pressed="isNoteAdding && noteAddingPosition === 'start'"
     :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ADD_NOTE"
+    :disabled="isNoteCreating"
     :icon="{
       icon: 'add',
     }"
@@ -14,15 +15,10 @@
     @click="toggleAddNote"
   >
     <span v-if="!isMobile">
-      {{ t("add_note") }}
+      {{ t("spaces.notes.add_note") }}
     </span>
   </UiButton>
 </template>
-
-<i18n
-  lang="json"
-  src="./index.locales.json"
-></i18n>
 
 <script
   lang="ts"
@@ -41,17 +37,28 @@ import useBreakpoints from "~/composables/useBreakpoints.ts";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 
 const { t } = useI18n({
-  useScope: "local",
+  useScope: "global",
 });
 
 const { isMobile, isDesktop } = useBreakpoints();
 
-const { isNoteAdding } = storeToRefs(useNotesUiStore());
+const { isNoteAdding, isNoteCreating, noteAddingPosition } = storeToRefs(
+  useNotesUiStore(),
+);
 
 /**
  * Toggle the new-note placeholder mode
  */
 function toggleAddNote() {
-  isNoteAdding.value = !isNoteAdding.value;
+  if (isNoteCreating.value) {
+    return;
+  }
+  if (isNoteAdding.value && noteAddingPosition.value === "start") {
+    isNoteAdding.value = false;
+    return;
+  }
+
+  noteAddingPosition.value = "start";
+  isNoteAdding.value = true;
 }
 </script>

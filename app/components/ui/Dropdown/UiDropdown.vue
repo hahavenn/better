@@ -13,6 +13,7 @@
     <UiTransitionFade>
       <div
         class="dropdown_panel"
+        data-context-overlay
         v-if="open"
         ref="panelRef"
         :aria-busy="isVisualLoading"

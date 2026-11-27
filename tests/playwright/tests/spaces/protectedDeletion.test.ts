@@ -52,14 +52,39 @@ test("requires the current password to delete a protected space", {
   ).toBeChecked();
   await page.keyboard.press("Escape");
 
+  const headerDelete = page.getByRole("button", {
+    name: "Delete space Protected space",
+  });
+  await expect(headerDelete).toHaveCount(
+    (page.viewportSize()?.width ?? 0) < 768 ? 0 : 1,
+  );
+  await page.locator('[data-action-log="space.menu.toggle"]').click();
   await page
     .getByRole("button", {
-      name: "Delete space Protected space",
+      name: "Delete space",
+      exact: true,
     })
     .click();
   const dialog = page.getByRole("alertdialog", {
     name: "Delete space",
   });
+  await dialog
+    .getByRole("button", {
+      name: "Cancel",
+      exact: true,
+    })
+    .click();
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    page.locator('[data-action-log="space.menu.toggle"]'),
+  ).toBeFocused();
+  await page.locator('[data-action-log="space.menu.toggle"]').click();
+  await page
+    .getByRole("button", {
+      name: "Delete space",
+      exact: true,
+    })
+    .click();
   const passwordInput = dialog.getByLabel("Current password");
   await passwordInput.fill("incorrect-password");
   await dialog

@@ -1,5 +1,9 @@
 {
   "en": {
+    "drag_mode": {
+      "close": "Turn off drag mode",
+      "title": "Drag mode"
+    },
     "empty": {
       "action": "Create your first note",
       "title": "Nothing here yet"
@@ -28,6 +32,10 @@
     }
   },
   "ru": {
+    "drag_mode": {
+      "close": "Выключить режим перетаскивания",
+      "title": "Режим перетаскивания"
+    },
     "empty": {
       "action": "Создать первую заметку",
       "title": "Здесь пока пусто"

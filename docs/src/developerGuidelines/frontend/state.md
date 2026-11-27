@@ -52,3 +52,9 @@ The Notes controls, options, content, and note cards are sibling branches render
 Use `shallowRef` for primitives and objects that are replaced as a whole. Use `ref` only when consumers rely on deep reactive mutation of nested properties. Prefer computed state over manually synchronized copies when a value can be derived from existing sources.
 
 State exposed for reading should normally use computed values or readonly interfaces, while changes go through explicit store actions or component handlers.
+
+## Exclusive contextual modes
+
+Use `useContextMode` when participating feature modes must share one contextual panel. Its application-instance Pinia controller owns only the active activation and callbacks; feature data stays with its existing owner. `activate()` completes the previous mode or returns `false` while it is blocked. `close()` respects the owner guard, whereas `reset()` and scope disposal force cleanup. Use `capture()` before asynchronous work and check the returned predicate before modifying UI after awaiting a result. `useSelectionContext` supplies this ownership around the independent `useSelection` helper. Session reset releases the controller along with feature stores.
+
+Render `ContextBar` for a simple status and close action, or `SelectionActions` for a selection summary and bulk actions. These components remain visual consumers rather than activation mechanisms. The app installs the shared Escape coordinator once; avoid competing feature Escape handlers that close another layer on the same key event. See [Notes modes](../../entities/spaces/notes/frontend.md#exclusive-contextual-modes) for the current participants and keyboard priority.

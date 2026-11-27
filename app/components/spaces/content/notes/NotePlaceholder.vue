@@ -1,5 +1,8 @@
 <template>
-  <li class="note_placeholder">
+  <component
+    class="note_placeholder"
+    :is="props.position === 'end' ? 'div' : 'li'"
+  >
     <form
       ref="formRef"
       :data-tutorial-target="NOTES_TUTORIAL_TARGETS.CREATE_NOTE_FORM"
@@ -27,7 +30,7 @@
         @enter="submitHandler"
       />
     </form>
-  </li>
+  </component>
 </template>
 
 <i18n
@@ -40,13 +43,25 @@
   setup
 >
 import { storeToRefs } from "pinia";
-import { onMounted, shallowRef, useTemplateRef, watch } from "vue";
+import {
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { useI18n } from "#imports";
 
-import { ADD_NOTE_CONTROL_ID } from "~/constants/spaces/domIds.js";
+import {
+  ADD_NOTE_CONTROL_ID,
+  ADD_NOTE_END_CONTROL_ID,
+} from "~/constants/spaces/domIds.js";
 import { NOTES_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/notes.js";
 
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.ts";
+
+import useActiveSpace from "~/composables/useActiveSpace.js";
 
 import UiInput from "~/components/ui/Input/UiInput.vue";
 
@@ -75,24 +90,42 @@ const props = withDefaults(
      * from interaction and `aria-busy` marks it as updating
      */
     isLoading?: boolean;
+
+    /**
+     * Form location, native container and focus restoration target.
+     *
+     * @description
+     * The start form is a list item. The end form sits below the grid and
+     * lets native focus reveal the input above the mobile keyboard.
+     */
+    position?: "start" | "end";
   }>(),
   {
     isLoading: false,
+    position: "start",
   },
 );
 
 const { isNoteAdding } = storeToRefs(useNotesUiStore());
+const activeSpace = useActiveSpace();
 
 const formRef = useTemplateRef("formRef");
 const inputRef = useTemplateRef("inputRef");
 const nameValue = shallowRef("");
 let isPointerInteractionInside = false;
+let pointerFrameId: number | null = null;
+
+onBeforeUnmount(() => {
+  if (pointerFrameId !== null) {
+    cancelAnimationFrame(pointerFrameId);
+  }
+});
 
 // The placeholder is mounted only when shown (v-if), so mounting is the
 // show moment — focus the input right away
 onMounted(() => {
   inputRef.value?.focus({
-    preventScroll: true,
+    preventScroll: props.position === "start",
   });
 });
 
@@ -106,7 +139,7 @@ watch(
     }
 
     inputRef.value?.focus({
-      preventScroll: true,
+      preventScroll: props.position === "start",
     });
   },
 );
@@ -115,12 +148,27 @@ watch(
  * Hide the placeholder (leave the "add note" mode)
  */
 function hide(restoreFocus = false) {
+  if (props.isLoading) {
+    return;
+  }
+
+  const spaceId = activeSpace.value?.id;
+  const restoreFocusId =
+    props.position === "end" ? ADD_NOTE_END_CONTROL_ID : ADD_NOTE_CONTROL_ID;
   isNoteAdding.value = false;
   nameValue.value = "";
 
   if (restoreFocus) {
-    requestAnimationFrame(() => {
-      document.getElementById(ADD_NOTE_CONTROL_ID)?.focus();
+    nextTick(() => {
+      if (activeSpace.value?.id !== spaceId || isNoteAdding.value) {
+        return;
+      }
+      const target =
+        document.getElementById(restoreFocusId) ??
+        document.getElementById(ADD_NOTE_CONTROL_ID);
+      target?.focus({
+        preventScroll: true,
+      });
     });
   }
 }
@@ -135,7 +183,11 @@ function hide(restoreFocus = false) {
 function formPointerdownHandler() {
   isPointerInteractionInside = true;
 
-  requestAnimationFrame(() => {
+  if (pointerFrameId !== null) {
+    cancelAnimationFrame(pointerFrameId);
+  }
+  pointerFrameId = requestAnimationFrame(() => {
+    pointerFrameId = null;
     isPointerInteractionInside = false;
   });
 }
@@ -176,6 +228,9 @@ function formFocusoutHandler(event: FocusEvent) {
  * trimmed name is emitted.
  */
 function submitHandler() {
+  if (props.isLoading) {
+    return;
+  }
   const trimmedName = nameValue.value.trim();
   const name = trimmedName.length === 0 ? null : trimmedName;
 

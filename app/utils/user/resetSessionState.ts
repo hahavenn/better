@@ -1,5 +1,6 @@
 import tutorialOffer from "~/utils/spaces/tutorialOffer.js";
 
+import useContextModeStore from "~/stores/contextMode.js";
 import usePreviewsStore from "~/stores/previews/index.js";
 import useProfileDraftStore from "~/stores/profile/draft.js";
 import useSelectionStore from "~/stores/selection/index.js";
@@ -17,6 +18,7 @@ import useUserSettingsStore from "~/stores/userSettings/index.js";
  * Extend this function whenever another session-dependent store is added.
  */
 export default function () {
+  useContextModeStore().reset();
   useProfileDraftStore().reset();
   useUploadsStore().reset();
   useNoteUploadsStore().reset();

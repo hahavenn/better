@@ -45,7 +45,7 @@
       </li>
 
       <NotePlaceholder
-        v-if="isNoteAdding"
+        v-if="isNoteAdding && noteAddingPosition === 'start'"
         :class="{
           empty_note_item: isNotesEmpty,
         }"
@@ -56,6 +56,7 @@
       <Note
         v-for="note in displayNotes"
         :key="note.id"
+        v-model:item-selection-pending="isItemSelectionPending"
         :item-selection-active="
           isItemSelectionActive && activeItemSelectionNoteId === note.id
         "
@@ -68,6 +69,48 @@
       />
     </ul>
 
+    <div
+      class="notes_end_actions"
+      v-if="
+        isEndNoteAdding ||
+        (isMobile && notesFullSpace !== null && !isNotesEmpty && !isNoteAdding)
+      "
+      ref="endActionsRef"
+    >
+      <NotePlaceholder
+        position="end"
+        v-if="isEndNoteAdding"
+        :is-loading="isCreating"
+        @create="createNote"
+      />
+      <UiButton
+        data-action-log="note.create.openAtEnd"
+        v-else
+        :icon="{
+          icon: 'add',
+        }"
+        :id="ADD_NOTE_END_CONTROL_ID"
+        @click="openAddNoteAtEnd"
+      >
+        {{ $t("spaces.notes.add_note") }}
+      </UiButton>
+    </div>
+
+    <ContextBar
+      close-action-log="note.dragMode.close"
+      v-if="isNoteDragging"
+      :close-label="t('drag_mode.close')"
+      :is-loading="isNoteReordering"
+      @close="notesUiStore.stopDragging"
+    >
+      <span
+        class="drag_mode_summary"
+        role="status"
+      >
+        {{ t("drag_mode.title") }}
+      </span>
+    </ContextBar>
+
     <SelectionActions
       delete-action-log="note.selection.delete.request"
       reset-action-log="note.selection.reset"
@@ -76,7 +119,7 @@
       :delete-action="requestSelectedDeletion"
       :is-loading="isSelectionMutationPending"
       :selected-count="selectedIds.length"
-      @reset="selectionStore.reset"
+      @reset="selectionStore.close"
     >
       <template v-if="selectionActionsView === 'actions'">
         <UiButton
@@ -273,6 +316,7 @@ import {
   computed,
   inject,
   nextTick,
+  onBeforeUnmount,
   onMounted,
   onUnmounted,
   provide,
@@ -290,7 +334,10 @@ import type {
 } from "~~/shared/types/spaces/values/notes/index.js";
 
 import PATHS from "~/constants/app/paths.js";
-import { ADD_NOTE_CONTROL_ID } from "~/constants/spaces/domIds.js";
+import {
+  ADD_NOTE_CONTROL_ID,
+  ADD_NOTE_END_CONTROL_ID,
+} from "~/constants/spaces/domIds.js";
 import { NOTES_TUTORIAL_EVENTS } from "~/constants/spaces/tutorialEvents/notes.js";
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
@@ -304,16 +351,18 @@ import useNotesStore from "~/stores/spaces/values/notes/index.ts";
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.ts";
 
 import useActiveSpace from "~/composables/useActiveSpace.js";
+import useBreakpoints from "~/composables/useBreakpoints.ts";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useNotesDragAndDrop from "~/composables/useNotesDragAndDrop.js";
 import useNotesFullSpace from "~/composables/useNotesFullSpace.js";
 import useNotesMasonry from "~/composables/useNotesMasonry.ts";
-import useSelection from "~/composables/useSelection.ts";
+import useSelectionContext from "~/composables/useSelectionContext.js";
 import useToast from "~/composables/useToast.js";
 
 import { SpaceTutorialEventChannelKey } from "~/components/spaces/tutorial/provideInject.js";
 import { notesDragAndDropKey, notesRefreshKey } from "./provideInject.js";
 
+import ContextBar from "~/components/shared/ContextBar/ContextBar.vue";
 import EmptyStateAction from "~/components/shared/EmptyStateAction/EmptyStateAction.vue";
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
 import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
@@ -332,17 +381,21 @@ const spacesStore = useSpacesStore();
 const creationStore = useSpaceCreationStore();
 const notesStore = useNotesStore();
 const selectionStore = useSelectionStore();
-const { isActive: isSelectionActive, selectedIds } =
-  storeToRefs(selectionStore);
+const {
+  isActive: isSelectionActive,
+  isPending: isSelectionMutationPending,
+  selectedIds,
+} = storeToRefs(selectionStore);
 const {
   isActive: isItemSelectionActive,
+  isPending: isItemSelectionPending,
   selectedIds: selectedItemIds,
   activate: activateItemSelection,
   reconcile: reconcileItemSelection,
   reset: resetLocalItemSelection,
   selectAll: selectAllItems,
   toggle: toggleSelectedItem,
-} = useSelection();
+} = useSelectionContext();
 const activeItemSelectionNoteId = shallowRef<NoteBase["id"] | null>(null);
 const activeSpace = useActiveSpace();
 const containerLoading = useContainerLoading();
@@ -350,7 +403,21 @@ const toast = useToast();
 const tutorialEventChannel = inject(SpaceTutorialEventChannelKey, null);
 
 const notesUiStore = useNotesUiStore();
-const { isDeleteAllDialogOpen, isNoteAdding } = storeToRefs(notesUiStore);
+const {
+  isDeleteAllDialogOpen,
+  isNoteAdding,
+  isNoteCreating: isCreating,
+  isNoteDragging,
+  isNoteReordering,
+  noteAddingPosition,
+} = storeToRefs(notesUiStore);
+
+const { isMobile } = useBreakpoints();
+const isEndNoteAdding = computed(
+  () => isNoteAdding.value && noteAddingPosition.value === "end",
+);
+const endActionsRef = useTemplateRef<HTMLElement>("endActionsRef");
+let notesGeneration = 0;
 
 const notesHeadingId = computed(() => `notes_${activeSpace.value?.id}`);
 
@@ -362,7 +429,30 @@ function focusAddNoteControl() {
  * Open the existing add-note form from the empty-state card.
  */
 function openAddNote() {
+  if (isCreating.value) {
+    return;
+  }
+  noteAddingPosition.value = "start";
   isNoteAdding.value = true;
+}
+
+/**
+ * Reveal the creation form after the complete mobile notes grid.
+ */
+function openAddNoteAtEnd() {
+  if (isCreating.value) {
+    return;
+  }
+  noteAddingPosition.value = "end";
+  isNoteAdding.value = true;
+  nextTick(() => {
+    if (isEndNoteAdding.value) {
+      endActionsRef.value?.scrollIntoView({
+        behavior: "instant",
+        block: "nearest",
+      });
+    }
+  });
 }
 
 /**
@@ -393,10 +483,15 @@ async function __refresh(
     return false;
   }
 
+  const generation = notesGeneration;
   const result = await spacesStore.fetchFull(spaceId, {
     onError,
   });
-  if (!result.ok) {
+  if (
+    !result.ok ||
+    generation !== notesGeneration ||
+    activeSpace.value?.id !== spaceId
+  ) {
     return false;
   }
 
@@ -451,9 +546,13 @@ async function normalizeNotesOrder() {
     return;
   }
 
+  const generation = notesGeneration;
   const updates = NotesHelper.getAfterIdUpdates(sortedNotes.value);
 
   for (const { noteId, afterId } of updates) {
+    if (generation !== notesGeneration || activeSpace.value?.id !== spaceId) {
+      return;
+    }
     // biome-ignore lint/performance/noAwaitInLoops: updates are sequential by design — a chain is re-linked in order
     await notesStore.update(
       spaceId,
@@ -470,6 +569,9 @@ async function normalizeNotesOrder() {
 }
 
 onMounted(load);
+onBeforeUnmount(() => {
+  notesGeneration += 1;
+});
 onUnmounted(() => {
   notesUiStore.reset();
   resetItemSelection();
@@ -477,6 +579,7 @@ onUnmounted(() => {
 watch(
   () => activeSpace.value?.id,
   () => {
+    notesGeneration += 1;
     // The "add note" and "drag" modes belong to the previous space —
     // reset them
     notesUiStore.reset();
@@ -496,8 +599,9 @@ function startItemSelection(noteId: NoteBase["id"], selectAll: boolean) {
     return;
   }
 
-  selectionStore.reset();
-  activateItemSelection();
+  if (!activateItemSelection()) {
+    return;
+  }
   activeItemSelectionNoteId.value = noteId;
   if (selectAll) {
     selectAllItems(note.items.map(({ id }) => id));
@@ -522,10 +626,31 @@ const notes = computed<NoteBaseWithItems[]>(
 );
 
 watch(
-  isSelectionActive,
+  isItemSelectionActive,
   (isActive) => {
-    if (isActive) {
-      resetItemSelection();
+    if (!isActive) {
+      activeItemSelectionNoteId.value = null;
+    }
+  },
+  {
+    flush: "sync",
+  },
+);
+watch(
+  [
+    isSelectionActive,
+    isItemSelectionActive,
+    isNoteDragging,
+  ],
+  (active, previous) => {
+    if (
+      previous.some((wasActive, index) => wasActive && !active[index]) &&
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement.closest(
+        "[data-context-bar], [data-note-drag-handle]",
+      ) !== null
+    ) {
+      focusAddNoteControl();
     }
   },
   {
@@ -551,7 +676,6 @@ watch(
 const isSelectionActionsOpen = shallowRef(false);
 const isDeleteAllPending = shallowRef(false);
 const isDeleteSelectedDialogOpen = shallowRef(false);
-const isSelectionMutationPending = shallowRef(false);
 const pendingDeleteIds = shallowRef<NoteBase["id"][]>([]);
 const selectionActionsView = shallowRef<"actions" | "copy" | "move">("actions");
 const pendingCopyNotes = shallowRef<NoteBaseWithItems[]>([]);
@@ -578,11 +702,20 @@ function resetSelectedCopy() {
   isNavigatingToCreate.value = false;
 }
 
-watch(isSelectionActive, (isActive) => {
-  if (!isActive) {
-    resetSelectedCopy();
-  }
-});
+watch(
+  isSelectionActive,
+  (isActive) => {
+    if (!isActive) {
+      isSelectionActionsOpen.value = false;
+      isDeleteSelectedDialogOpen.value = false;
+      pendingDeleteIds.value = [];
+      resetSelectedCopy();
+    }
+  },
+  {
+    flush: "sync",
+  },
+);
 
 /**
  * Capture selected notes and apply their checklist target immediately.
@@ -618,6 +751,7 @@ async function setSelectedChecklist(
     return;
   }
 
+  const isCurrent = selectionStore.capture();
   isSelectionMutationPending.value = true;
   let isUpdated = false;
 
@@ -629,7 +763,7 @@ async function setSelectedChecklist(
         id,
       })),
     );
-    if (!result.ok) {
+    if (!(result.ok && isCurrent())) {
       return;
     }
 
@@ -639,6 +773,9 @@ async function setSelectedChecklist(
     }
   });
 
+  if (!isCurrent()) {
+    return;
+  }
   isSelectionMutationPending.value = false;
   if (!(isUpdated && activeSpace.value?.id === spaceId)) {
     return;
@@ -701,10 +838,14 @@ async function transferSelectedToSpace(targetSpaceId: SpaceBase["id"]) {
   }
 
   selectedCopyTargetId.value = targetSpaceId;
+  const isCurrent = selectionStore.capture();
   isSelectionMutationPending.value = true;
   const result = await notesStore[
     operation === "copy" ? "copyMany" : "moveMany"
   ](sourceSpaceId, noteIds, targetSpaceId);
+  if (!isCurrent()) {
+    return;
+  }
   selectedCopyTargetId.value = null;
 
   if (!result.ok) {
@@ -714,6 +855,9 @@ async function transferSelectedToSpace(targetSpaceId: SpaceBase["id"]) {
 
   if (operation === "move" && activeSpace.value?.id === sourceSpaceId) {
     await __refresh();
+  }
+  if (!isCurrent()) {
+    return;
   }
   isSelectionMutationPending.value = false;
 
@@ -744,6 +888,7 @@ async function transferSelectedToNewSpace() {
   }
 
   isNavigatingToCreate.value = true;
+  const isCurrent = selectionStore.capture();
   isSelectionMutationPending.value = true;
   if (operation === "copy") {
     creationStore.setPreset(toCreationPreset(pendingCopyNotes.value));
@@ -764,6 +909,9 @@ async function transferSelectedToNewSpace() {
       type: SPACE_TYPES.NOTES,
     },
   });
+  if (!isCurrent()) {
+    return;
+  }
   if (navigationResult === false) {
     creationStore.reset();
     isNavigatingToCreate.value = false;
@@ -792,12 +940,13 @@ async function duplicateSelectedNotes() {
     ...selectedIds.value,
   ];
   isSelectionActionsOpen.value = false;
+  const isCurrent = selectionStore.capture();
   isSelectionMutationPending.value = true;
   let isDuplicated = false;
 
   await containerLoading.track(async () => {
     const result = await notesStore.duplicateMany(spaceId, noteIds);
-    if (!result.ok) {
+    if (!(result.ok && isCurrent())) {
       return;
     }
 
@@ -807,6 +956,9 @@ async function duplicateSelectedNotes() {
     }
   });
 
+  if (!isCurrent()) {
+    return;
+  }
   isSelectionMutationPending.value = false;
 
   if (!(isDuplicated && activeSpace.value?.id === spaceId)) {
@@ -857,12 +1009,13 @@ async function deleteSelectedNotes() {
   const noteIds = [
     ...pendingDeleteIds.value,
   ];
+  const isCurrent = selectionStore.capture();
   isSelectionMutationPending.value = true;
   let isDeleted = false;
 
   await containerLoading.track(async () => {
     const result = await notesStore.removeMany(spaceId, noteIds);
-    if (!result.ok) {
+    if (!(result.ok && isCurrent())) {
       return;
     }
 
@@ -872,6 +1025,9 @@ async function deleteSelectedNotes() {
     }
   });
 
+  if (!isCurrent()) {
+    return;
+  }
   isSelectionMutationPending.value = false;
 
   if (!isDeleted) {
@@ -1020,28 +1176,15 @@ const isProgressBarVisible = computed(
 );
 
 /**
- * Whether the note creation request is in flight
+ * Create a note at the insertion point selected by its opening control.
  *
  * @description
- * Puts the placeholder input into the loading state (spinner on its button,
- * blocked input) and blocks repeated submits until the creation is finished
- */
-const isCreating = shallowRef(false);
-
-/**
- * Create a new note and refresh the full space
+ * The upper form creates a new head and re-links the previous first note.
+ * The mobile footer instead links directly to the last note, preserving its
+ * final position through refresh. Capture the origin and generation before
+ * awaiting requests so old completions cannot alter a different space's UI.
  *
- * @description
- * The note is completable by default when the space progress bar is
- * enabled and is created with `afterId: null` (a new list head). The server
- * returns notes in insertion order, so the former first note would arrive
- * before the created one and head notes are sorted by arrival order — the
- * two would swap places. To keep the created note first, the former first
- * note is re-linked to it (`afterId` = the created note's id) right away,
- * before the refresh; the refresh then only normalizes any remaining
- * divergences
- *
- * @param name - Name of the note to create, or `null` for an untitled note
+ * @param name - Name of the note to create, or null for an untitled note
  */
 async function createNote(name: string | null) {
   const spaceId = activeSpace.value?.id;
@@ -1049,72 +1192,108 @@ async function createNote(name: string | null) {
     return;
   }
 
+  const generation = notesGeneration;
+  const position = noteAddingPosition.value;
+  const afterId =
+    position === "end" ? (sortedNotes.value.at(-1)?.id ?? null) : null;
+  const isCurrent = () =>
+    notesGeneration === generation && activeSpace.value?.id === spaceId;
+  let wasCreated = false;
+  let wasRefreshed = false;
   isCreating.value = true;
 
-  await containerLoading.track(
-    async () => {
-      const result = await notesStore.create(spaceId, [
-        {
-          id: null,
-          name,
-          canBeComplete: isProgressBarVisible.value,
-          spaceId,
-          afterId: null,
-          // Timestamps are generated by the server (null = nothing to put in
-          // them) — this is the online path
-          createdAt: null,
-          updatedAt: null,
-          items: [],
-        },
-      ]);
-
-      if (!result.ok) {
-        // The error toast is shown by the store request; the placeholder
-        // stays open with the entered name, so the user can retry
-        return;
-      }
-
-      const [createdNote] = result.data.success;
-      if (!createdNote) {
-        return;
-      }
-
-      const formerFirstNote = sortedNotes.value[0];
-
-      if (formerFirstNote) {
-        // A background re-link — the following refresh normalizes the order
-        // anyway, so its failure must not interrupt the user
-        await notesStore.update(
-          spaceId,
-          formerFirstNote.id,
+  try {
+    await containerLoading.track(
+      async () => {
+        const result = await notesStore.create(spaceId, [
           {
-            afterId: createdNote.id,
+            id: null,
+            name,
+            canBeComplete: isProgressBarVisible.value,
+            spaceId,
+            afterId,
+            // The online path delegates timestamp generation to the server.
+            createdAt: null,
+            updatedAt: null,
+            items: [],
           },
-          {
-            onError: "silent",
-          },
-        );
-      }
+        ]);
 
-      isNoteAdding.value = false;
-      const isRefreshed = await __refresh();
-      if (!(isRefreshed && activeSpace.value?.id === spaceId)) {
-        return;
-      }
+        if (!(result.ok && isCurrent())) {
+          return;
+        }
 
-      await nextTick();
-      tutorialEventChannel?.emit(NOTES_TUTORIAL_EVENTS.NOTE_CREATED);
-    },
-    {
-      blocking: false,
-    },
-  );
+        const [createdNote] = result.data.success;
+        if (!createdNote) {
+          return;
+        }
+        wasCreated = true;
 
-  isCreating.value = false;
+        const formerFirstNote =
+          position === "start" ? sortedNotes.value[0] : null;
+        if (formerFirstNote) {
+          await notesStore.update(
+            spaceId,
+            formerFirstNote.id,
+            {
+              afterId: createdNote.id,
+            },
+            {
+              onError: "silent",
+            },
+          );
+          if (!isCurrent()) {
+            return;
+          }
+        }
+
+        wasRefreshed = await __refresh();
+        if (isCurrent()) {
+          isNoteAdding.value = false;
+          isCreating.value = false;
+        }
+      },
+      {
+        blocking: false,
+      },
+    );
+  } finally {
+    if (isCurrent()) {
+      isCreating.value = false;
+    }
+  }
+
+  if (!(wasCreated && isCurrent())) {
+    return;
+  }
+  await nextTick();
+  if (!isCurrent()) {
+    return;
+  }
+
+  if (position === "end") {
+    const target =
+      document.getElementById(ADD_NOTE_END_CONTROL_ID) ??
+      document.getElementById(ADD_NOTE_CONTROL_ID);
+    target?.focus({
+      preventScroll: true,
+    });
+  }
+  if (wasRefreshed) {
+    tutorialEventChannel?.emit(NOTES_TUTORIAL_EVENTS.NOTE_CREATED);
+  }
 }
 </script>
 
 <style scoped>
+.drag_mode_summary {
+  align-self: center;
+  overflow: hidden;
+  padding-inline: var(--s-6);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .notes {
   display: flex;
   flex-grow: 1;
@@ -1122,6 +1301,10 @@ async function createNote(name: string | null) {
   gap: var(--s-8);
 
   min-height: 0;
+
+  .notes_end_actions {
+    width: 100%;
+  }
 
   ul {
     --notes-column-count: 1;

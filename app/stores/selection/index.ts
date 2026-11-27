@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 
-import useSelection from "~/composables/useSelection.ts";
+import useSelectionContext from "~/composables/useSelectionContext.js";
 
 /**
  * Selection shared by the single active selectable list on the page.
@@ -9,6 +9,6 @@ import useSelection from "~/composables/useSelection.ts";
  * active context changes or unmounts. Session cleanup provides an additional
  * boundary so entity ids cannot leak to another authenticated user
  */
-const useSelectionStore = defineStore("selection", () => useSelection());
+const useSelectionStore = defineStore("selection", () => useSelectionContext());
 
 export default useSelectionStore;

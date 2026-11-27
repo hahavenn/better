@@ -38,7 +38,13 @@ test("does not show success toasts after they are disabled", {
   await page.goto("/en");
   await page
     .getByRole("button", {
-      name: "Delete space Toast settings space",
+      name: "Space actions",
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Delete space",
+      exact: true,
     })
     .click();
   await page

@@ -491,7 +491,7 @@ describe("Note", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();
@@ -539,7 +539,7 @@ describe("Note", () => {
 
     document.body
       .querySelector<HTMLButtonElement>(
-        '.selection_indicator [aria-haspopup="true"]',
+        '[data-context-bar] [aria-haspopup="true"]',
       )
       ?.click();
     await flushPromises();

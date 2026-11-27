@@ -36,7 +36,7 @@ Use a separate space when a group of notes has its own purpose or lifecycle. For
 
 ## Add notes and items
 
-Select **Add note** in the space header, enter a name, and press <kbd>Enter</kbd> or use the confirmation button. New notes appear at the beginning of the space.
+Select **Add note** in the space header, enter a name, and press <kbd>Enter</kbd> or use the confirmation button. Notes created from the header appear at the beginning of the space. On mobile, another **Add note** button appears below the last note; it opens the form there and keeps the created note at the end, including after a reload. You can leave the name blank to create an untitled note. Only one creation form opens at a time, and a failed request keeps your draft for retry.
 
 Each note card has an **Add note item** control. Enter an item and press <kbd>Enter</kbd>; the input stays open so you can add several items in succession. Press <kbd>Escape</kbd> to close it. Use the note's actions menu to edit its name, add another item, duplicate the complete note, copy or move it to another Notes space, delete it, or switch its **Checklist** behavior.
 
@@ -64,7 +64,7 @@ Copying and duplicating selected notes do not require confirmation because the o
 
 Open a note's actions menu and choose **Select items** to enter selection mode without choosing anything yet, or choose **Select all items** to select the full note immediately. Selection is limited to one note at a time: starting it in another note replaces the current item selection, and starting note selection ends item selection. The active note has a moving gradient outline, expands to show its rows, and replaces completion controls or bullets with selection checkboxes. Its expand control remains available, while adding and editing items are paused until selection ends.
 
-Choose individual rows or use **Select all items** to fill a partial selection. Once every item is selected, the same menu command becomes **Clear selection**. You can also close the selection from the indicator.
+Choose individual rows or use **Select all items** to fill a partial selection. Once every item is selected, the same menu command becomes **Clear selection**. You can also close the selection from the indicator. Note selection, item selection and drag mode are mutually exclusive: starting one ends the previous mode. While an action is saving, wait for it to finish before switching modes.
 
 The selection indicator supports **Duplicate selected**, **Copy selected to…**, **Move selected to…**, and **Delete selected**. Copy and move first ask for a Notes space and then a destination note; the source note is excluded when choosing inside the current space. Choosing **Create** opens normal space creation and places copied items, or safely moves the selected items after the space is created. Items keep their source order, and completion is reset when the destination note is not a checklist.
 
@@ -92,7 +92,7 @@ The progress bar counts only items in **Before release** and **After release**.
 
 Notes flow from left to right into additional columns as the available screen width grows. Cards stack independently inside each column, so a shorter note is followed immediately by the next note in that column instead of leaving empty space beside a taller card. Use the expand/collapse control at the upper right of a card, next to its actions menu, to show or hide its items. The bottom of the card contains a single full-width plus button for adding an item.
 
-On desktop, enable **Drag mode** in the space actions menu to reveal a handle on every note. Drag a handle to a new position, or focus it and use <kbd>Alt</kbd> with an arrow key. Left and right move one position; up and down move by one logical row, even when cards in the masonry columns have different heights. The saved order remains after a reload. Drag mode itself is temporary and turns off after a reload or when you leave the space.
+On desktop, enable **Drag mode** in the space actions menu to reveal a handle on every note. Drag a handle to a new position, or focus it and use <kbd>Alt</kbd> with an arrow key. Left and right move one position; up and down move by one logical row, even when cards in the masonry columns have different heights. The saved order remains after a reload. The **Drag mode** panel stays visible while reordering is enabled. Use its close button or press <kbd>Escape</kbd> to finish the mode; completed moves remain saved. During an active drag, the first <kbd>Escape</kbd> cancels only that move. Drag mode itself is temporary and turns off after a reload or when you leave the space.
 
 ## Space actions and settings
 
@@ -102,7 +102,7 @@ Open the three-dot **Space actions** menu in the space header to manage the spac
 
 Reading the menu from top to bottom:
 
-1. **Space content** — edit the name or description, duplicate the space, or open this documentation.
+1. **Actions** — edit the name or description, duplicate the space, open this documentation or the tutorial, or choose **Delete space**.
 2. **Space display** — pin the space in the list or use fullscreen mode.
 3. **Notes behavior** — show progress, choose the initial expanded state, skip deletion confirmation, or temporarily enable note reordering.
 4. **Space information** — review the last-modified and creation dates. These rows are informational rather than actions.
@@ -113,7 +113,10 @@ The common actions let you:
 - duplicate the space with its notes, items, and Notes settings;
 - open this documentation for the current space type;
 - pin the space in the space list;
-- enter or leave fullscreen mode.
+- enter or leave fullscreen mode;
+- delete the space after confirmation.
+
+While fullscreen is active, the bordered exit button beside **Add note** lets you return to the normal layout. Desktop shows the label; narrower screens show an icon with a tooltip. Leaving fullscreen keeps your current selection or drag mode. Its contextual panel stays above the space controls.
 
 The Notes settings are:
 
@@ -148,6 +151,8 @@ Notes does not currently provide a trash folder or restore action. The scope of 
 | Note           | The note and all of its items.                     | Shown by default. |
 | Space          | The space, all notes, all items, and its settings. | Always shown.     |
 
+**Delete space** is available in the space actions menu on every device. Tablet and desktop also show a trash button in the header; mobile uses the menu entry. Both open confirmation, and a protected space also requires your current password.
+
 The **Delete without confirmation** setting applies only to notes and their items; it does not bypass confirmation when deleting the entire space. Enable it only when speed is more important than protection from accidental clicks.
 
 ## Desktop, tablet, and mobile
@@ -163,7 +168,7 @@ The core actions—creating, editing, completing, duplicating, and deleting note
 All actions are reachable by keyboard. Useful shortcuts include:
 
 - <kbd>Enter</kbd> to submit a focused note or item input;
-- <kbd>Escape</kbd> to close an input, menu, or dialog;
+- <kbd>Escape</kbd> to close the current input, menu or dialog first, then the active selection or drag mode, then fullscreen on a later press; holding the key does not dismiss successive layers;
 - <kbd>Alt</kbd> + arrow keys to move a note while its desktop drag handle is focused;
 - <kbd>F</kbd> to toggle fullscreen while focus is outside an editable field;
 - <kbd>Delete</kbd> to request deletion of the active space while focus is outside an editable field.

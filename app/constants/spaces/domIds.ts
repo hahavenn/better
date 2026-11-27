@@ -8,6 +8,7 @@
  */
 export const SPACE_PANEL_ID = "space-panel";
 export const ADD_NOTE_CONTROL_ID = "add-note-control";
+export const ADD_NOTE_END_CONTROL_ID = "add-note-end-control";
 
 /**
  * Builds the DOM id of a space tab

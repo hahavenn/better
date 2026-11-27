@@ -3,8 +3,9 @@
  *
  * @module-tag space/notes
  */
+import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { computed, shallowRef, watch } from "vue";
+import { computed, effectScope, onScopeDispose, shallowRef, watch } from "vue";
 
 import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
 
@@ -28,6 +29,7 @@ const { activeSpace, containerLoading, getUpdatesMock, notesStore } =
 
 vi.mock("#imports", () => ({
   computed,
+  onScopeDispose,
   shallowRef,
   watch,
 }));
@@ -50,6 +52,8 @@ vi.mock("~~/app/composables/useContainerLoading.ts", () => ({
   default: () => containerLoading,
 }));
 
+import useNotesUiStore from "~~/app/stores/spaces/values/notes/ui.js";
+
 import useNotesDragAndDrop from "~~/app/composables/useNotesDragAndDrop.js";
 
 function note(id: string): NoteBaseWithItems {
@@ -60,6 +64,8 @@ function note(id: string): NoteBaseWithItems {
 
 describe("useNotesDragAndDrop", () => {
   beforeEach(() => {
+    setActivePinia(createPinia());
+    useNotesUiStore().isNoteDragging = true;
     activeSpace.value = {
       id: "space-id",
     };
@@ -70,6 +76,58 @@ describe("useNotesDragAndDrop", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("releases pending ownership on disposal and rejects late patch-chain completion", async () => {
+    const scope = effectScope();
+    let finish: ((value: { ok: true }) => void) | undefined;
+    notesStore.update.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    getUpdatesMock.mockReturnValue([
+      {
+        noteId: "a",
+        afterId: "b",
+      },
+      {
+        noteId: "c",
+        afterId: "a",
+      },
+    ]);
+    const refresh = vi.fn(async () => undefined);
+    const drag = scope.run(() =>
+      useNotesDragAndDrop({
+        notes: computed(() => [
+          note("a"),
+          note("b"),
+          note("c"),
+        ]),
+        notesListRef: shallowRef(null),
+        refresh,
+      }),
+    );
+    if (!drag) {
+      throw new Error("Drag owner not created");
+    }
+    const operation = drag.moveNote("a", "right");
+    expect(useNotesUiStore().isNoteReordering).toBe(true);
+    expect(useNotesUiStore().stopDragging()).toBe(false);
+    await drag.moveNote("c", "left");
+    expect(notesStore.update).toHaveBeenCalledOnce();
+    scope.stop();
+    expect(useNotesUiStore().isNoteReordering).toBe(false);
+    useNotesUiStore().isNoteReordering = true;
+    finish?.({
+      ok: true,
+    });
+    await operation;
+    expect(notesStore.update).toHaveBeenCalledOnce();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(useNotesUiStore().isNoteReordering).toBe(true);
+    await drag.moveNote("a", "right");
+    expect(notesStore.update).toHaveBeenCalledOnce();
   });
 
   it("moves a note by keyboard, persists updates and refreshes", async () => {

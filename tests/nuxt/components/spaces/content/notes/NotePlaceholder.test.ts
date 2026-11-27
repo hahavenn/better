@@ -5,6 +5,7 @@
  */
 
 import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
@@ -15,13 +16,17 @@ import NotePlaceholder from "~/components/spaces/content/notes/NotePlaceholder.v
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 
+enableAutoUnmount(afterEach);
+
 describe("NotePlaceholder", () => {
   beforeEach(() => {
+    useNotesUiStore().reset();
     useNotesUiStore().isNoteAdding = true;
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    document.body.innerHTML = "";
   });
 
   it("emits a trimmed non-empty note name", async () => {
@@ -116,6 +121,47 @@ describe("NotePlaceholder", () => {
 
     expect(useNotesUiStore().isNoteAdding).toBe(true);
   });
+  it("renders the bottom form outside the list and returns Escape focus to its own button", async () => {
+    const button = document.createElement("button");
+    button.id = "add-note-end-control";
+    document.body.append(button);
+    const wrapper = await mountSuspended(NotePlaceholder, {
+      attachTo: document.body,
+      props: {
+        position: "end",
+      },
+    });
+    expect(wrapper.element.tagName).toBe("DIV");
+    expect(document.activeElement).toBe(wrapper.get("input").element);
+    await wrapper.get("input").trigger("keydown", {
+      key: "Escape",
+    });
+    await flushPromises();
+    expect(useNotesUiStore().isNoteAdding).toBe(false);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("blocks all submit paths while pending and releases a pointer frame on unmount", async () => {
+    const requestFrame = vi
+      .spyOn(globalThis, "requestAnimationFrame")
+      .mockReturnValue(123);
+    const cancelFrame = vi.spyOn(globalThis, "cancelAnimationFrame");
+    const wrapper = await mountSuspended(NotePlaceholder, {
+      props: {
+        isLoading: true,
+      },
+    });
+    await wrapper.get("form").trigger("pointerdown");
+    await wrapper.get("form").trigger("submit");
+    await wrapper.get("input").trigger("keydown", {
+      key: "Enter",
+    });
+    expect(wrapper.emitted("create")).toBeUndefined();
+    expect(requestFrame).toHaveBeenCalled();
+    wrapper.unmount();
+    expect(cancelFrame).toHaveBeenCalledWith(123);
+  });
+
   it("keeps the draft while its embedded create action follows the theme", async () => {
     const theme = themePalette("blue");
     const wrapper = await mountSuspended(NotePlaceholder, {

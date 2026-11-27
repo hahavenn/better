@@ -6,7 +6,7 @@
   <UiButton
     data-action-log="note.selection.start"
     :content-align="'left'"
-    :disabled="isSelectionActive"
+    :disabled="isSelectionActive || isContextSwitchBlocked"
     :icon="{
       icon: 'check_circle',
     }"
@@ -25,7 +25,7 @@
         ? 'note.selection.clearAll'
         : 'note.selection.selectAll'
     "
-    :disabled="notes.length === 0"
+    :disabled="notes.length === 0 || isContextSwitchBlocked"
     :icon="{
       icon: areAllNotesSelected ? 'close' : 'check_circle',
     }"
@@ -129,7 +129,9 @@
     no-background
     v-if="isDesktop"
     v-model="isNoteDragging"
+    :disabled="isContextSwitchBlocked"
     :label="t('drag_mode')"
+    @toggle="emit('close')"
   />
 </template>
 
@@ -148,6 +150,7 @@ import { useI18n } from "#imports";
 
 import type { NotesSettings } from "~~/shared/types/spaces/settings/notes.js";
 
+import useContextModeStore from "~/stores/contextMode.js";
 import useSelectionStore from "~/stores/selection/index.js";
 import useSpacesStore from "~/stores/spaces/index.ts";
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.ts";
@@ -166,6 +169,9 @@ const { t } = useI18n({
 });
 
 const spacesStore = useSpacesStore();
+const { isBlocked: isContextSwitchBlocked } = storeToRefs(
+  useContextModeStore(),
+);
 const selectionStore = useSelectionStore();
 const activeSpace = useActiveSpace();
 const containerLoading = useContainerLoading();
@@ -182,8 +188,9 @@ const emit = defineEmits<{
  * Start note selection and close the space actions dropdown.
  */
 function startSelection() {
-  selectionStore.activate();
-  emit("close");
+  if (selectionStore.activate()) {
+    emit("close");
+  }
 }
 
 /**
@@ -205,15 +212,15 @@ const areAllNotesSelected = computed(
  * Select every current note, or clear the selection and end selection mode.
  */
 function toggleAllNotes() {
-  if (notes.value.length === 0) {
+  if (notes.value.length === 0 || selectionStore.isPending) {
     return;
   }
 
   if (areAllNotesSelected.value) {
-    selectionStore.reset();
+    selectionStore.close();
   } else {
-    if (!isSelectionActive.value) {
-      selectionStore.activate();
+    if (!(isSelectionActive.value || selectionStore.activate())) {
+      return;
     }
     selectionStore.selectAll(notes.value.map((note) => note.id));
   }

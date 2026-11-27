@@ -27,6 +27,23 @@
       </h1>
 
       <div class="controls">
+        <UiButton
+          data-action-log="space.fullscreen.exit"
+          v-if="isFullscreenModel"
+          :aria-label="t('actions.exit_fullscreen')"
+          :icon="{
+            icon: 'fullscreen_exit',
+          }"
+          :no-background="true"
+          :square="!isDesktop"
+          :title="t('actions.exit_fullscreen')"
+          @click="exitFullscreen"
+        >
+          <span v-if="isDesktop">
+            {{ t("actions.exit_fullscreen") }}
+          </span>
+        </UiButton>
+
         <component :is="controlsComponent" />
 
         <UiDropdown
@@ -37,6 +54,7 @@
             <UiButton
               aria-haspopup="true"
               data-action-log="space.menu.toggle"
+              ref="spaceMenuButtonRef"
               :aria-controls="panelId"
               :aria-expanded="open"
               :aria-label="t('actions.menu')"
@@ -154,6 +172,25 @@
             <span>{{ t("actions.start_tutorial") }}</span>
           </UiButton>
 
+          <UiButton
+            data-action-log="space.delete.request"
+            palette="red"
+            :content-align="'left'"
+            :icon="{
+              icon: 'delete',
+              fixedState: true,
+              palette: 'red',
+              state: 'active',
+            }"
+            :no-background="true"
+            :no-border="true"
+            :size="'--s-13'"
+            :use-thematic-palette="false"
+            @click="requestDeletionFromMenu"
+          >
+            <span>{{ t("actions.delete_space") }}</span>
+          </UiButton>
+
           <UiDivider :thickness="'--s-1'" />
 
           <strong class="dropdown_heading">
@@ -223,6 +260,7 @@
           data-action-log="space.delete.request"
           palette="red"
           square
+          v-if="!isMobile"
           :aria-label="
             t('actions.delete', {
               name: activeSpace?.name ?? $t('spaces.untitled'),
@@ -373,7 +411,7 @@ const spacesStore = useSpacesStore();
 const activeSpaceStore = useActiveSpaceStore();
 const activeSpace = useActiveSpace();
 const containerLoading = useContainerLoading();
-const { isDesktop } = useBreakpoints();
+const { isDesktop, isMobile } = useBreakpoints();
 const { locale, t } = useI18n({
   useScope: "local",
 });
@@ -491,6 +529,8 @@ const descriptionFieldRef = useTemplateRef<
 
 const moreDropdownRef =
   useTemplateRef<InstanceType<typeof UiDropdown>>("moreDropdownRef");
+const spaceMenuButtonRef =
+  useTemplateRef<InstanceType<typeof UiButton>>("spaceMenuButtonRef");
 const spaceTutorialRef =
   useTemplateRef<InstanceType<typeof SpaceTutorial>>("spaceTutorialRef");
 
@@ -582,6 +622,19 @@ const deletionPasswordError = shallowRef<string | null>(null);
  * refetch round trip is finished
  */
 const isDeleting = shallowRef(false);
+
+/**
+ * Open the existing space deletion confirmation from its actions menu.
+ *
+ * @description
+ * Move focus to the persistent menu trigger before the menu item disappears,
+ * giving the confirmation dialog a stable focus target to restore on cancel.
+ */
+function requestDeletionFromMenu() {
+  moreDropdownRef.value?.toggle();
+  spaceMenuButtonRef.value?.focus();
+  isDeleteDialogOpen.value = true;
+}
 
 /**
  * Is the active space pinned to the top of the spaces list
@@ -801,6 +854,23 @@ async function disableDeletionProtection(password: string) {
  */
 const isFullscreenModel = shallowRef(false);
 
+/**
+ * Leave fullscreen while preserving the active feature context.
+ *
+ * @description
+ * The exit control disappears on completion, so restore focus to the stable
+ * space menu after Vue updates the header. Selection and drag mode keep their
+ * own independent state.
+ */
+function exitFullscreen() {
+  if (!isFullscreenModel.value) {
+    return;
+  }
+
+  isFullscreenModel.value = false;
+  nextTick(() => spaceMenuButtonRef.value?.focus());
+}
+
 watch(isFullscreenModel, (fullscreen) => {
   document.body.classList.toggle("fullscreen-mode", fullscreen);
 });
@@ -814,9 +884,12 @@ onBeforeUnmount(() => {
 
 /**
  * Route the Delete key to an active selection or the space, toggle the
- * fullscreen mode on the `F` key press, leave fullscreen on Escape
+ * fullscreen mode on the `F` key press, leave fullscreen on unclaimed Escape
  *
  * @description
+ * Escape reaches this handler only after overlays and an active context have
+ * had priority in the application capture handler.
+ *
  * An open feature menu gets the first chance to own Delete independently of
  * browser focus. Otherwise an active `SelectionActions` owns Delete even when
  * its entities do not support deletion; its registered no-op prevents a
@@ -835,6 +908,7 @@ function onKeydown(event: KeyboardEvent) {
   const isFullscreenKey = event.code === "KeyF";
 
   if (
+    event.defaultPrevented ||
     (event.key !== "Delete" && event.key !== "Escape" && !isFullscreenKey) ||
     isDeleteDialogOpen.value ||
     document.querySelector('[role="dialog"], [role="alertdialog"]') !== null ||

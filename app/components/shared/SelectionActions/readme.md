@@ -1,6 +1,6 @@
 # SelectionActions
 
-`SelectionActions` is the shared application indicator and action dropdown for an active feature-owned selection. It renders in `body`, centered at `calc(var(--header-size) + var(--s-3))`, so the application header remains unobstructed.
+`SelectionActions` is the shared application indicator and action dropdown for an active feature-owned selection. It uses [`ContextBar`](../ContextBar/readme.md) for its teleported visual shell and close control. The shared position is below the application header in normal mode and in a reserved top row in fullscreen.
 
 The indicator and dropdown panel both expand to their shared maximum width `var(--s-18)`. Near viewport edges they shrink to fit the available width.
 
@@ -71,3 +71,7 @@ The indicator always shows the existing animated gradient outline with a random 
 ## Accessibility and focus
 
 When actions exist, the left button exposes `aria-expanded` and `aria-controls`, has visible selected-count text, and switches between `expand_circle_down` and `expand_circle_up`; without actions the same text is a non-interactive summary. The icon-only reset button has a localized accessible name. `UiDropdown` provides keyboard closing and restores focus to the left trigger when focus was inside the panel as it closed.
+
+## Exclusive context ownership
+
+The visual component does not open, register or arbitrate application modes. Features use `useSelectionContext` or another `useContextMode` owner before rendering it. Closing the panel must complete the feature mode. The application Escape handler gives an open actions dropdown priority, then closes the active mode through its guard. A blocking mutation must set both the feature pending state and `is-loading`; lifecycle cleanup still forcibly releases the owner. Captured async results must be rejected after activation changes.

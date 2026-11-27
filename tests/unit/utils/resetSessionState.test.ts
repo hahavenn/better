@@ -6,6 +6,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
+  contextResetMock,
   uploadsResetMock,
   previewsResetMock,
   noteUploadsResetMock,
@@ -17,6 +18,7 @@ const {
   tutorialOfferClearMock,
   profileResetMock,
 } = vi.hoisted(() => ({
+  contextResetMock: vi.fn(),
   uploadsResetMock: vi.fn(),
   previewsResetMock: vi.fn(),
   noteUploadsResetMock: vi.fn(),
@@ -27,6 +29,12 @@ const {
   spacesResetMock: vi.fn(),
   tutorialOfferClearMock: vi.fn(),
   profileResetMock: vi.fn(),
+}));
+
+vi.mock("~~/app/stores/contextMode.js", () => ({
+  default: () => ({
+    reset: contextResetMock,
+  }),
 }));
 
 vi.mock("~~/app/utils/spaces/tutorialOffer.js", () => ({
@@ -100,6 +108,7 @@ describe("resetSessionState", () => {
     ],
   }, () => {
     resetSessionState();
+    expect(contextResetMock).toHaveBeenCalledOnce();
     expect(uploadsResetMock).toHaveBeenCalledOnce();
     expect(previewsResetMock).toHaveBeenCalledOnce();
     expect(noteUploadsResetMock).toHaveBeenCalledOnce();

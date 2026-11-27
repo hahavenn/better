@@ -23,7 +23,11 @@ import THEME_PALETTE_KEY from "~/constants/color/themePaletteKey.js";
 import useThemePaletteStore from "~/stores/themePalette.js";
 import useUserSettingsStore from "~/stores/userSettings/index.js";
 
+import useContextModeEscape from "~/composables/useContextModeEscape.js";
+
 import AppShell from "~/components/AppShell.vue";
+
+useContextModeEscape();
 
 const { finalizePendingLocaleChange, t } = useI18n();
 const { loggedIn } = useUserSession();

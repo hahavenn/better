@@ -9,6 +9,7 @@ import THEME_PALETTE_KEY from "~/constants/color/themePaletteKey.js";
 import { DEFAULT_USER_SETTINGS } from "~~/shared/constants/users.js";
 
 import useActionLoggerStore from "~/stores/actionLogger/index.js";
+import useContextModeStore from "~/stores/contextMode.js";
 import useThemePaletteStore from "~/stores/themePalette.js";
 import useUserSettingsStore from "~/stores/userSettings/index.js";
 
@@ -269,6 +270,36 @@ describe("app", () => {
         })
         .props("isLoading"),
     ).toBe(true);
+  });
+
+  it("installs and releases application-level Escape ownership", async () => {
+    const wrapper = await mountApp();
+    const cleanup = vi.fn();
+    const store = useContextModeStore();
+    store.activate({
+      owner: Symbol("test context"),
+      onClose: cleanup,
+    });
+    globalThis.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+      }),
+    );
+    expect(cleanup).toHaveBeenCalledOnce();
+    wrapper.unmount();
+    store.activate({
+      owner: Symbol("test context"),
+      onClose: cleanup,
+    });
+    globalThis.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+      }),
+    );
+    expect(cleanup).toHaveBeenCalledOnce();
+    store.reset();
   });
 
   it("adds a header border after the page is scrolled", async () => {
