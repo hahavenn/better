@@ -109,6 +109,8 @@ The store does not optimistically rewrite every representation after a mutation.
 
 `SpacesTabList.vue` provides tab keyboard navigation and accessible selected state. Desktop tab buttons use the thematic palette by default, including their pin/unpin icons. Inactive tabs have a transparent background at rest; the selected tab uses the thematic active fill, and hover, press and keyboard focus use the same palette. The mobile select also uses the thematic palette by default, including its outline, icon and options. The separator between the switcher and the collection creation button uses the same default thematic palette through `UiDivider`. `ActiveSpace.vue` and the tab list both expose pin controls backed by the same server setting and then refresh affected state.
 
+When desktop tabs overflow, an ordinary vertical mouse wheel over the list scrolls the tabs horizontally. Native horizontal gestures, Shift-wheel and Ctrl-wheel zoom retain their browser behavior. At either end of the list, or when all tabs fit, vertical wheel events remain available for page scrolling. The mobile switcher remains a select.
+
 ## Loading and errors
 
 Space stores use `useSafeFetch`, which returns explicit results and produces consistent localized error toasts. Components wrap region changes with `useContainerLoading`; initial loads and user-blocking changes may block the container, while background full-space refreshes use a non-blocking outline.

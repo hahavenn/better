@@ -204,6 +204,180 @@ describe("SpacesTabList", () => {
     expect(wrapper.emitted("select")).toHaveLength(1);
   });
 
+  it("scrolls tabs with a vertical wheel and releases page scrolling at the edges", async () => {
+    const wrapper = await mountSuspended(SpacesTabList, {
+      props: {
+        mobileMaxWidth: undefined,
+      },
+    });
+    const tablist = wrapper.get('[role="tablist"]').element as HTMLElement;
+    Object.defineProperties(tablist, {
+      clientWidth: {
+        configurable: true,
+        value: 300,
+      },
+      scrollWidth: {
+        configurable: true,
+        value: 800,
+      },
+    });
+    const scrollTo = vi
+      .spyOn(tablist, "scrollTo")
+      .mockImplementation((options: ScrollToOptions | number | undefined) => {
+        if (typeof options === "object") {
+          tablist.scrollLeft = options.left ?? 0;
+        }
+      });
+    const wheel = (options: WheelEventInit) => {
+      const event = new WheelEvent("wheel", {
+        cancelable: true,
+        ...options,
+      });
+      // happy-dom's WheelEvent does not inherit MouseEvent modifier keys.
+      Object.defineProperties(event, {
+        ctrlKey: {
+          value: options.ctrlKey ?? false,
+        },
+        shiftKey: {
+          value: options.shiftKey ?? false,
+        },
+      });
+      tablist.dispatchEvent(event);
+      return event;
+    };
+
+    expect(
+      wheel({
+        deltaY: 120,
+      }).defaultPrevented,
+    ).toBe(true);
+    expect(tablist.scrollLeft).toBe(120);
+    expect(scrollTo).toHaveBeenLastCalledWith({
+      left: 120,
+      behavior: "instant",
+    });
+    expect(
+      wheel({
+        deltaY: -40,
+      }).defaultPrevented,
+    ).toBe(true);
+    expect(tablist.scrollLeft).toBe(80);
+    expect(
+      wheel({
+        deltaY: 1000,
+      }).defaultPrevented,
+    ).toBe(true);
+    expect(tablist.scrollLeft).toBe(500);
+    expect(
+      wheel({
+        deltaY: 120,
+      }).defaultPrevented,
+    ).toBe(false);
+    expect(
+      wheel({
+        deltaY: -1000,
+      }).defaultPrevented,
+    ).toBe(true);
+    expect(tablist.scrollLeft).toBe(0);
+    expect(
+      wheel({
+        deltaY: -120,
+      }).defaultPrevented,
+    ).toBe(false);
+
+    scrollTo.mockClear();
+    for (const options of [
+      {
+        deltaX: 120,
+      },
+      {
+        deltaX: 20,
+        deltaY: 100,
+      },
+      {
+        ctrlKey: true,
+        deltaY: 120,
+      },
+      {
+        shiftKey: true,
+        deltaY: 120,
+      },
+      {
+        deltaY: 0,
+      },
+    ]) {
+      expect(wheel(options).defaultPrevented).toBe(false);
+    }
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    Object.defineProperty(tablist, "scrollWidth", {
+      value: 300,
+    });
+    expect(
+      wheel({
+        deltaY: 120,
+      }).defaultPrevented,
+    ).toBe(false);
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(setActiveMock).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it("normalizes line and page wheel units and releases the desktop listener", async () => {
+    const wrapper = await mountSuspended(SpacesTabList, {
+      attachTo: document.body,
+      props: {
+        mobileMaxWidth: undefined,
+      },
+    });
+    const tablist = wrapper.get('[role="tablist"]').element as HTMLElement;
+    tablist.style.lineHeight = "20px";
+    Object.defineProperties(tablist, {
+      clientWidth: {
+        value: 300,
+      },
+      scrollWidth: {
+        value: 1000,
+      },
+    });
+    const scrollTo = vi.spyOn(tablist, "scrollTo");
+    tablist.dispatchEvent(
+      new WheelEvent("wheel", {
+        cancelable: true,
+        deltaY: 3,
+        deltaMode: WheelEvent.DOM_DELTA_LINE,
+      }),
+    );
+    expect(scrollTo).toHaveBeenLastCalledWith({
+      left: 60,
+      behavior: "instant",
+    });
+    tablist.scrollLeft = 60;
+    tablist.dispatchEvent(
+      new WheelEvent("wheel", {
+        cancelable: true,
+        deltaY: 1,
+        deltaMode: WheelEvent.DOM_DELTA_PAGE,
+      }),
+    );
+    expect(scrollTo).toHaveBeenLastCalledWith({
+      left: 360,
+      behavior: "instant",
+    });
+
+    isMobile.value = true;
+    await wrapper.vm.$nextTick();
+    scrollTo.mockClear();
+    const event = new WheelEvent("wheel", {
+      cancelable: true,
+      deltaY: 120,
+    });
+    tablist.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(scrollTo).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
   it("supports automatic keyboard activation", async () => {
     const wrapper = await mountSuspended(SpacesTabList, {
       attachTo: document.body,

@@ -181,6 +181,55 @@ const { pinnedSpaces, regularSpaces } = useSpacesOrder();
 const tablistRef = useTemplateRef<HTMLElement>("tablistRef");
 
 /**
+ * Scroll overflowing tabs horizontally with a vertical mouse wheel.
+ *
+ * @description
+ * Native horizontal gestures, Shift-wheel and zoom gestures keep their
+ * browser behavior. Vertical page scrolling is prevented only when the
+ * tab list can move in the requested direction.
+ *
+ * @param event - Wheel event over the desktop tab list
+ */
+function onWheel(event: WheelEvent) {
+  const tablist = tablistRef.value;
+  if (
+    !tablist ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.deltaX !== 0 ||
+    event.deltaY === 0
+  ) {
+    return;
+  }
+
+  const unit =
+    event.deltaMode === WheelEvent.DOM_DELTA_LINE
+      ? Number.parseFloat(getComputedStyle(tablist).lineHeight) || 16
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+        ? tablist.clientWidth
+        : 1;
+  const left = Math.max(
+    0,
+    Math.min(
+      tablist.scrollWidth - tablist.clientWidth,
+      tablist.scrollLeft + event.deltaY * unit,
+    ),
+  );
+  if (left === tablist.scrollLeft) {
+    return;
+  }
+
+  event.preventDefault();
+  tablist.scrollTo({
+    left,
+    behavior: "instant",
+  });
+}
+useEventListener(tablistRef, "wheel", onWheel, {
+  passive: false,
+});
+
+/**
  * Non-empty space groups in display order
  *
  * @description
