@@ -68,8 +68,7 @@ Arrow Up/Down opens the list and moves the active option; Home/End jump to the
 edges; Enter or Space selects; Escape closes. A click outside also closes the
 list. The active option stays visible while navigating.
 
-The list shows at most six rows before scrolling. Its width is capped to the
-viewport and recalculated while open on resize.
+The list is at most half the current viewport height (`50dvh`), with internal scrolling for longer lists. Its width is capped to the viewport and recalculated while open on resize.
 
 `noBorder` and `noBackground` affect only the combobox trigger. The listbox keeps its regular neutral background and palette border.
 

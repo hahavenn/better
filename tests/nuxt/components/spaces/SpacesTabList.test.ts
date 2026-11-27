@@ -11,6 +11,8 @@ import { computed, reactive, shallowRef } from "vue";
 import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 
 const activeSpace = shallowRef<Space | null>(null);
@@ -164,6 +166,7 @@ describe("SpacesTabList", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     if (previousActionLogger) {
       globalThis.betterActionLogger = previousActionLogger;
     } else {
@@ -202,6 +205,140 @@ describe("SpacesTabList", () => {
 
     expect(setActiveMock).toHaveBeenCalledWith("second");
     expect(wrapper.emitted("select")).toHaveLength(1);
+  });
+
+  it("opens a filled button dropdown with ordered spaces and the current selection", async () => {
+    const wrapper = await mountSuspended(SpacesTabList, {
+      attachTo: document.body,
+      props: {
+        mobileMaxWidth: undefined,
+      },
+    });
+    const dropdown = wrapper.getComponent(UiDropdown);
+    const trigger = dropdown.getComponent(UiButton);
+
+    expect(wrapper.findComponent(UiSelect).exists()).toBe(false);
+    expect(trigger.props()).toMatchObject({
+      square: true,
+    });
+    expect(trigger.props("noBackground")).toBeFalsy();
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(trigger.getComponent(UiIcon).props("icon")).toBe("expand");
+    await trigger.trigger("click");
+
+    const group = dropdown.get("fieldset");
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    expect(trigger.getComponent(UiIcon).props("icon")).toBe("collapse");
+    expect(group.findAll("button").map((button) => button.text())).toEqual([
+      "Pinned",
+      "First",
+      "Second",
+    ]);
+    expect(group.get('button[aria-pressed="true"]').text()).toBe("First");
+    expect(document.activeElement).toBe(
+      group.get('button[aria-pressed="true"]').element,
+    );
+    expect(
+      wrapper
+        .findAllComponents(UiIcon)
+        .filter((icon) => group.element.contains(icon.element))
+        .map((icon) => icon.props("icon")),
+    ).toEqual([
+      "keep",
+      "check",
+    ]);
+    expect(loggerAddMock).not.toHaveBeenCalled();
+
+    await group.findAll("button")[2]?.trigger("click");
+    expect(setActiveMock).toHaveBeenCalledExactlyOnceWith("second");
+    expect(loggerAddMock).toHaveBeenCalledExactlyOnceWith("space.open");
+    expect(wrapper.emitted("select")).toHaveLength(1);
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(trigger.element);
+    wrapper.unmount();
+  });
+
+  it("reflects external selection and closes a current-space choice without logging", async () => {
+    const wrapper = await mountSuspended(SpacesTabList, {
+      props: {
+        mobileMaxWidth: undefined,
+      },
+    });
+    const dropdown = wrapper.getComponent(UiDropdown);
+    const trigger = dropdown.getComponent(UiButton);
+    await trigger.trigger("click");
+    activeSpace.value = regularSpaces.value[1] ?? null;
+    await wrapper.vm.$nextTick();
+
+    const current = dropdown.get('button[aria-pressed="true"]');
+    expect(current.text()).toBe("Second");
+    await current.trigger("click");
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(setActiveMock).not.toHaveBeenCalled();
+    expect(loggerAddMock).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it("moves dropdown focus with arrows and restores the trigger on Escape", async () => {
+    const wrapper = await mountSuspended(SpacesTabList, {
+      attachTo: document.body,
+      props: {
+        mobileMaxWidth: undefined,
+      },
+    });
+    const dropdown = wrapper.getComponent(UiDropdown);
+    const trigger = dropdown.getComponent(UiButton);
+    await trigger.trigger("click");
+    const group = dropdown.get("fieldset");
+    const buttons = group.findAll("button");
+    await group.trigger("keydown", {
+      key: "ArrowDown",
+    });
+    expect(document.activeElement).toBe(buttons[2]?.element);
+    await group.trigger("keydown", {
+      key: "ArrowUp",
+    });
+    expect(document.activeElement).toBe(buttons[1]?.element);
+    await group.trigger("keydown", {
+      key: "Home",
+    });
+    expect(document.activeElement).toBe(buttons[0]?.element);
+    await group.trigger("keydown", {
+      key: "End",
+    });
+    expect(document.activeElement).toBe(buttons[2]?.element);
+    expect(setActiveMock).not.toHaveBeenCalled();
+    await group.trigger("keydown", {
+      key: "Escape",
+    });
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(trigger.element);
+    wrapper.unmount();
+  });
+
+  it("releases an open desktop dropdown when switching to mobile", async () => {
+    const wrapper = await mountSuspended(SpacesTabList, {
+      props: {
+        mobileMaxWidth: undefined,
+      },
+    });
+    await wrapper
+      .getComponent(UiDropdown)
+      .getComponent(UiButton)
+      .trigger("click");
+    isMobile.value = true;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.findComponent(UiDropdown).exists()).toBe(false);
+    expect(wrapper.findAllComponents(UiSelect)).toHaveLength(1);
+    isMobile.value = false;
+    await wrapper.vm.$nextTick();
+    expect(
+      wrapper
+        .getComponent(UiDropdown)
+        .getComponent(UiButton)
+        .attributes("aria-expanded"),
+    ).toBe("false");
+    wrapper.unmount();
   });
 
   it("scrolls tabs with a vertical wheel and releases page scrolling at the edges", async () => {
@@ -321,6 +458,114 @@ describe("SpacesTabList", () => {
     expect(scrollTo).not.toHaveBeenCalled();
     expect(setActiveMock).not.toHaveBeenCalled();
     wrapper.unmount();
+  });
+
+  it("updates scroll controls from measurements and releases observers and listeners", async () => {
+    const observers: ResizeObserverMock[] = [];
+    class ResizeObserverMock implements ResizeObserver {
+      callback: ResizeObserverCallback;
+      observe = vi.fn<(target: Element) => void>();
+      unobserve = vi.fn<(target: Element) => void>();
+      disconnect = vi.fn();
+
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback;
+        observers.push(this);
+      }
+    }
+    vi.stubGlobal("ResizeObserver", ResizeObserverMock);
+    const wrapper = await mountSuspended(SpacesTabList, {
+      attachTo: document.body,
+      props: {
+        mobileMaxWidth: undefined,
+      },
+    });
+    const tablist = wrapper.get('[role="tablist"]').element as HTMLElement;
+    let contentWidth = 900;
+    Object.defineProperties(tablist, {
+      clientWidth: {
+        configurable: true,
+        value: 300,
+      },
+      scrollWidth: {
+        configurable: true,
+        get: () => contentWidth,
+      },
+    });
+    const observer = observers.find((entry) =>
+      entry.observe.mock.calls.some(([element]) => element === tablist),
+    );
+    if (!observer) {
+      throw new Error("Tab viewport observer was not registered");
+    }
+    observer.callback([], observer);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-action-log="space.scrollLeft"]').exists()).toBe(
+      false,
+    );
+    expect(wrapper.find('[data-action-log="space.scrollRight"]').exists()).toBe(
+      true,
+    );
+    expect(observer?.observe).toHaveBeenCalledTimes(2);
+    const scrollTo = vi
+      .spyOn(tablist, "scrollTo")
+      .mockImplementation((options: ScrollToOptions | number | undefined) => {
+        if (typeof options === "object") {
+          tablist.scrollLeft = options.left ?? 0;
+        }
+      });
+    await wrapper.get('[data-action-log="space.scrollRight"]').trigger("click");
+    expect(scrollTo).toHaveBeenLastCalledWith({
+      left: 300,
+      behavior: "instant",
+    });
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-action-log="space.scrollRight"]').element,
+    );
+    await wrapper.get('[data-action-log="space.scrollRight"]').trigger("click");
+    expect(scrollTo).toHaveBeenLastCalledWith({
+      left: 600,
+      behavior: "instant",
+    });
+    expect(wrapper.find('[data-action-log="space.scrollRight"]').exists()).toBe(
+      false,
+    );
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-action-log="space.scrollLeft"]').element,
+    );
+    await wrapper.get('[data-action-log="space.scrollLeft"]').trigger("click");
+    expect(scrollTo).toHaveBeenLastCalledWith({
+      left: 300,
+      behavior: "instant",
+    });
+
+    contentWidth = 300;
+    tablist.scrollLeft = 0;
+    observer?.callback([], observer);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-action-log="space.scrollLeft"]').exists()).toBe(
+      false,
+    );
+    expect(wrapper.find('[data-action-log="space.scrollRight"]').exists()).toBe(
+      false,
+    );
+    const removeListener = vi.spyOn(tablist, "removeEventListener");
+    isMobile.value = true;
+    await wrapper.vm.$nextTick();
+    expect(observer?.disconnect).toHaveBeenCalledOnce();
+    expect(
+      removeListener.mock.calls.some(([event]) => event === "scroll"),
+    ).toBe(true);
+    isMobile.value = false;
+    await wrapper.vm.$nextTick();
+    const newTablist = wrapper.get('[role="tablist"]').element;
+    const newObserver = observers.find((entry) =>
+      entry.observe.mock.calls.some(([element]) => element === newTablist),
+    );
+    expect(newObserver).toBeDefined();
+    wrapper.unmount();
+    expect(newObserver?.disconnect).toHaveBeenCalledOnce();
+    expect(setActiveMock).not.toHaveBeenCalled();
   });
 
   it("normalizes line and page wheel units and releases the desktop listener", async () => {

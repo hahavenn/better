@@ -28,7 +28,7 @@ useSpacesStore ───── space list + one full space
 
 | Component              | Responsibility                                                                                                                                                                                   |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `SpacesTabList.vue`    | Renders desktop tabs or a mobile select, switches the active space, groups pinned and regular spaces, and coordinates pointer and keyboard reordering.                                           |
+| `SpacesTabList.vue`    | Renders desktop tabs with a space-list dropdown or a mobile select, switches the active space, groups pinned and regular spaces, and coordinates pointer and keyboard reordering.                |
 | `ActiveSpace.vue`      | Renders common name and description editing, pinning, deletion protection, fullscreen mode, duplication, deletion, and the registered type controls, options, content, and tutorial coordinator. |
 | `CreateSpace.vue`      | Collects common fields, base settings, type, and type settings; creates the space, refreshes the list, and selects the created entity.                                                           |
 | `SpaceBaseOptions.vue` | Edits the shared creation-time `baseSettings` model: pinning and deletion protection.                                                                                                            |
@@ -109,7 +109,11 @@ The store does not optimistically rewrite every representation after a mutation.
 
 `SpacesTabList.vue` provides tab keyboard navigation and accessible selected state. Desktop tab buttons use the thematic palette by default, including their pin/unpin icons. Inactive tabs have a transparent background at rest; the selected tab uses the thematic active fill, and hover, press and keyboard focus use the same palette. The mobile select also uses the thematic palette by default, including its outline, icon and options. The separator between the switcher and the collection creation button uses the same default thematic palette through `UiDivider`. `ActiveSpace.vue` and the tab list both expose pin controls backed by the same server setting and then refresh affected state.
 
-When desktop tabs overflow, an ordinary vertical mouse wheel over the list scrolls the tabs horizontally. Native horizontal gestures, Shift-wheel and Ctrl-wheel zoom retain their browser behavior. At either end of the list, or when all tabs fit, vertical wheel events remain available for page scrolling. The mobile switcher remains a select.
+When desktop tabs overflow, their horizontal scrollbar is hidden while scrolling remains available. Transparent arrow buttons appear over the edges that have more content to scroll to; a translucent blurred gradient beneath each button fades tabs as they pass underneath. Each click moves by the total scrollable content width divided by the number of spaces, clamped to the scroll limits. The buttons update after scrolling, viewport resizing and changes to tab content, and disappear at their respective edges. An ordinary vertical mouse wheel over the list scrolls the tabs horizontally. Native horizontal gestures, Shift-wheel and Ctrl-wheel zoom retain their browser behavior. At either end of the list, or when all tabs fit, vertical wheel events remain available for page scrolling.
+
+A square, filled button to the left of the desktop tabs opens a dropdown of all spaces in the same order, with pin icons and a checkmark for the current space. It remains visible when all tabs fit and stays outside the horizontally scrolling area. Its expand/collapse icon reflects whether the list is open. Opening focuses the current space; Arrow Up/Down and Home/End move focus, while Enter/Space activates a choice. Choosing a space closes the dropdown and focuses its tab. Escape or an outside click also closes it.
+
+The mobile switcher remains a select without an additional button; its option list is at most half the current viewport height and scrolls internally.
 
 ## Loading and errors
 

@@ -565,7 +565,7 @@ defineExpose({
 
       min-width: calc(100% + var(--s-1) * 2);
       max-width: v-bind(listboxMaxWidth);
-      max-height: calc(v-bind(size) * 6);
+      max-height: 50dvh;
       overflow-y: auto;
       border-style: solid;
       border-width: var(--border-width);
