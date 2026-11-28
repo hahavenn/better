@@ -260,6 +260,7 @@ import useSpacesStore from "~/stores/spaces/index.ts";
 
 import useActiveSpace from "~/composables/useActiveSpace";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
+import useReducedMotion from "~/composables/useReducedMotion.js";
 import useSpacesOrder from "~/composables/useSpacesOrder";
 import useSpacesTabsDragAndDrop from "~/composables/useSpacesTabsDragAndDrop";
 
@@ -285,6 +286,7 @@ const { spaces } = storeToRefs(spacesStore);
 const activeSpaceStore = useActiveSpaceStore();
 const activeSpace = useActiveSpace();
 const { isMobile } = useBreakpoints();
+const reducedMotion = useReducedMotion();
 const { t } = useI18n({
   useScope: "local",
 });
@@ -314,10 +316,18 @@ const canScrollRight = shallowRef(false);
  */
 function __updateScrollEdges() {
   const tablist = tablistRef.value;
-  canScrollLeft.value = tablist !== null && tablist.scrollLeft > 1;
-  canScrollRight.value =
+  const left = tablist !== null && tablist.scrollLeft > 1;
+  const right =
     tablist !== null &&
     tablist.scrollWidth - tablist.clientWidth - tablist.scrollLeft > 1;
+  const focusedElement = tablist?.ownerDocument.activeElement;
+  if (!left && scrollLeftButtonRef.value?.$el === focusedElement) {
+    scrollRightButtonRef.value?.focus();
+  } else if (!right && scrollRightButtonRef.value?.$el === focusedElement) {
+    scrollLeftButtonRef.value?.focus();
+  }
+  canScrollLeft.value = left;
+  canScrollRight.value = right;
 }
 useEventListener(tablistRef, "scroll", __updateScrollEdges, {
   passive: true,
@@ -358,7 +368,7 @@ async function onScrollTabs(direction: -1 | 1) {
 
   tablist.scrollTo({
     left,
-    behavior: "instant",
+    behavior: reducedMotion.value ? "instant" : "smooth",
   });
   __updateScrollEdges();
   await nextTick();

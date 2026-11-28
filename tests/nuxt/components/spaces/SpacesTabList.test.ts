@@ -17,6 +17,7 @@ import UiSelect from "~/components/ui/Select/UiSelect.vue";
 
 const activeSpace = shallowRef<Space | null>(null);
 const isMobile = shallowRef(false);
+const reducedMotion = shallowRef(false);
 const pinnedSpaces = shallowRef<Space[]>([]);
 const regularSpaces = shallowRef<Space[]>([]);
 const spaces = shallowRef<Space[]>([]);
@@ -55,6 +56,10 @@ vi.mock("~/composables/useBreakpoints.ts", () => ({
   default: () => ({
     isMobile,
   }),
+}));
+
+vi.mock("~/composables/useReducedMotion.js", () => ({
+  default: () => reducedMotion,
 }));
 
 vi.mock("~/composables/useSpacesOrder.ts", () => ({
@@ -127,6 +132,7 @@ describe("SpacesTabList", () => {
     const second = space("second", false, "Second");
 
     isMobile.value = false;
+    reducedMotion.value = false;
     pinnedSpaces.value = [
       pinned,
     ];
@@ -517,7 +523,7 @@ describe("SpacesTabList", () => {
     await wrapper.get('[data-action-log="space.scrollRight"]').trigger("click");
     expect(scrollTo).toHaveBeenLastCalledWith({
       left: 300,
-      behavior: "instant",
+      behavior: "smooth",
     });
     expect(document.activeElement).toBe(
       wrapper.get('[data-action-log="space.scrollRight"]').element,
@@ -525,7 +531,7 @@ describe("SpacesTabList", () => {
     await wrapper.get('[data-action-log="space.scrollRight"]').trigger("click");
     expect(scrollTo).toHaveBeenLastCalledWith({
       left: 600,
-      behavior: "instant",
+      behavior: "smooth",
     });
     expect(wrapper.find('[data-action-log="space.scrollRight"]').exists()).toBe(
       false,
@@ -536,7 +542,7 @@ describe("SpacesTabList", () => {
     await wrapper.get('[data-action-log="space.scrollLeft"]').trigger("click");
     expect(scrollTo).toHaveBeenLastCalledWith({
       left: 300,
-      behavior: "instant",
+      behavior: "smooth",
     });
 
     contentWidth = 300;
@@ -567,6 +573,71 @@ describe("SpacesTabList", () => {
     expect(newObserver?.disconnect).toHaveBeenCalledOnce();
     expect(setActiveMock).not.toHaveBeenCalled();
   });
+
+  it.each([
+    false,
+    true,
+  ])(
+    "retains focus when deferred scrolling reaches an edge (reduced motion: %s)",
+    async (reduce) => {
+      reducedMotion.value = reduce;
+      const wrapper = await mountSuspended(SpacesTabList, {
+        attachTo: document.body,
+        props: {
+          mobileMaxWidth: undefined,
+        },
+      });
+      const tablist = wrapper.get('[role="tablist"]').element as HTMLElement;
+      Object.defineProperties(tablist, {
+        clientWidth: {
+          value: 300,
+        },
+        scrollWidth: {
+          value: 900,
+        },
+      });
+      tablist.scrollLeft = 300;
+      tablist.dispatchEvent(new Event("scroll"));
+      await wrapper.vm.$nextTick();
+      const scrollTo = vi
+        .spyOn(tablist, "scrollTo")
+        .mockImplementation(() => undefined);
+      await wrapper
+        .get('[data-action-log="space.scrollRight"]')
+        .trigger("click");
+      expect(scrollTo).toHaveBeenLastCalledWith({
+        left: 600,
+        behavior: reduce ? "instant" : "smooth",
+      });
+      tablist.scrollLeft = 600;
+      tablist.dispatchEvent(new Event("scroll"));
+      await wrapper.vm.$nextTick();
+      expect(
+        wrapper.find('[data-action-log="space.scrollRight"]').exists(),
+      ).toBe(false);
+      expect(document.activeElement).toBe(
+        wrapper.get('[data-action-log="space.scrollLeft"]').element,
+      );
+      tablist.scrollLeft = 300;
+      await wrapper
+        .get('[data-action-log="space.scrollLeft"]')
+        .trigger("click");
+      expect(scrollTo).toHaveBeenLastCalledWith({
+        left: 0,
+        behavior: reduce ? "instant" : "smooth",
+      });
+      tablist.scrollLeft = 0;
+      tablist.dispatchEvent(new Event("scroll"));
+      await wrapper.vm.$nextTick();
+      expect(
+        wrapper.find('[data-action-log="space.scrollLeft"]').exists(),
+      ).toBe(false);
+      expect(document.activeElement).toBe(
+        wrapper.get('[data-action-log="space.scrollRight"]').element,
+      );
+      wrapper.unmount();
+    },
+  );
 
   it("normalizes line and page wheel units and releases the desktop listener", async () => {
     const wrapper = await mountSuspended(SpacesTabList, {

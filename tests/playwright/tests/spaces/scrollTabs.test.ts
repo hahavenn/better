@@ -37,6 +37,9 @@ test(
       ),
       Cookie,
     );
+    await page.emulateMedia({
+      reducedMotion: "no-preference",
+    });
     await page.goto("/en");
 
     if (testInfo.project.name.startsWith("mobile")) {
@@ -109,7 +112,15 @@ test(
     );
     await expect(leftArrow).toHaveCount(0);
     const step = await tablist.evaluate((element) => element.scrollWidth / 16);
-    await rightArrow.click();
+    const positionAfterClick = await rightArrow.evaluate((button) => {
+      if (!(button instanceof HTMLButtonElement)) {
+        throw new TypeError("Expected a scroll button");
+      }
+      button.click();
+      return document.getElementById(button.getAttribute("aria-controls") ?? "")
+        ?.scrollLeft;
+    });
+    expect(positionAfterClick).toBe(0);
     await expect
       .poll(async () =>
         Math.abs(
@@ -125,6 +136,38 @@ test(
       .toBe(0);
     await expect(leftArrow).toHaveCount(0);
     await expect(rightArrow).toBeFocused();
+    await page.emulateMedia({
+      reducedMotion: "reduce",
+    });
+    // Media-query change events are delivered at the next rendering update.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+    );
+    const reducedMotionPosition = await rightArrow.evaluate((button) => {
+      if (!(button instanceof HTMLButtonElement)) {
+        throw new TypeError("Expected a scroll button");
+      }
+      button.click();
+      return document.getElementById(button.getAttribute("aria-controls") ?? "")
+        ?.scrollLeft;
+    });
+    expect(Math.abs((reducedMotionPosition ?? -1) - step)).toBeLessThanOrEqual(
+      1,
+    );
+    await tablist.evaluate((element) =>
+      element.scrollTo({
+        left: 0,
+        behavior: "instant",
+      }),
+    );
+    await page.emulateMedia({
+      reducedMotion: "no-preference",
+    });
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+    );
     await tablist.hover();
     await page.mouse.wheel(0, 240);
     await expect
