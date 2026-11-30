@@ -1,6 +1,8 @@
 import { expect } from "@playwright/test";
 
 import UserProfilesHelper from "~~/tests/helpers/userProfiles/index.js";
+import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
+import colors from "~~/tests/playwright/helpers/colors.js";
 import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
 import capture from "~~/tests/playwright/helpers/visual.js";
 
@@ -65,5 +67,46 @@ test("matches the populated profile editor layout", {
       expect(cancel.width).toBeCloseTo(save.width, 0);
     }
   }).toPass();
+  const cancel = page.getByRole("button", {
+    name: "Cancel",
+    exact: true,
+  });
+  const save = page.getByRole("button", {
+    name: "Save",
+    exact: true,
+  });
+  const expected = await colors(page, {
+    neutralText: "--plt-neutral-surface-text-default",
+    neutralHover: "--plt-neutral-bg-hover",
+    thematicFill: "--plt-forest-bg-default",
+  });
+  await page.mouse.move(0, 0);
+  await expect(cancel).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(cancel).toHaveCSS("color", expected.neutralText);
   await capture(page, "profile-edit.png");
+
+  await UserSettingsHelper.update(Cookie, {
+    themePalette: "forest",
+  });
+  await page.reload();
+  await waitForNuxtHydration(page);
+  await page
+    .getByRole("button", {
+      name: "Edit",
+      exact: true,
+    })
+    .click();
+  await page.mouse.move(0, 0);
+  await expect(cancel).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(cancel).toHaveCSS("color", expected.neutralText);
+  await expect(save).toHaveCSS("background-color", expected.thematicFill);
+  await cancel.hover();
+  await expect(cancel).toHaveCSS("background-color", expected.neutralHover);
+  await cancel.click();
+  await expect(
+    page.getByRole("button", {
+      name: "Edit",
+      exact: true,
+    }),
+  ).toBeVisible();
 });

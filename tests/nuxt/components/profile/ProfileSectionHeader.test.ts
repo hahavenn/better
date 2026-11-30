@@ -6,6 +6,7 @@
 
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { describe, expect, it } from "vitest";
+import { nextTick } from "vue";
 
 import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
 
@@ -34,7 +35,7 @@ describe("ProfileSectionHeader", () => {
       "check",
     ]);
     expect(buttons.map((x) => x.props("palette"))).toEqual([
-      "red",
+      "neutral",
       "forest",
     ]);
     expect(
@@ -52,7 +53,7 @@ describe("ProfileSectionHeader", () => {
       wrapper.get('[data-action-log="profile.cancel"]').attributes(),
     ).toHaveProperty("disabled");
   });
-  it("keeps editing actions thematic and only removes the Edit fill", async () => {
+  it("keeps Cancel transparent and neutral while Edit and Save follow theme changes", async () => {
     const theme = themePalette("blue");
     const wrapper = await mountSuspended(ProfileSectionHeader, {
       global: {
@@ -78,14 +79,26 @@ describe("ProfileSectionHeader", () => {
         .findAllComponents(UiButton)
         .map((button) => button.props("useThematicPalette")),
     ).toEqual([
-      true,
+      false,
       true,
     ]);
+    expect(wrapper.findAllComponents(UiButton)[0]?.props()).toMatchObject({
+      noBackground: true,
+      palette: "neutral",
+    });
     expect(
       wrapper.findAllComponents(UiIcon).map((icon) => icon.props("palette")),
     ).toEqual([
+      "neutral",
       "blue",
-      "blue",
+    ]);
+    theme.palette.value = "forest";
+    await nextTick();
+    expect(
+      wrapper.findAllComponents(UiIcon).map((icon) => icon.props("palette")),
+    ).toEqual([
+      "neutral",
+      "forest",
     ]);
     wrapper.unmount();
   });

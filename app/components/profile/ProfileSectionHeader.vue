@@ -5,11 +5,13 @@
       <template v-if="props.editing">
         <UiButton
           data-action-log="profile.cancel"
-          palette="red"
+          no-background
+          palette="neutral"
           :disabled="props.isSaving"
           :icon="{
             icon: 'close',
           }"
+          :use-thematic-palette="false"
           @click="emit('cancel')"
           >{{
             t("cancel")
