@@ -34,6 +34,7 @@ describe("userSettings service getByUserId", () => {
         infoToastsEnabled: false,
         successToastsEnabled: false,
         themePalette: "forest",
+        uploadsAutoExpandEnabled: true,
         userId: "user-id",
       },
     });
@@ -47,6 +48,7 @@ describe("userSettings service getByUserId", () => {
         infoToastsEnabled: false,
         successToastsEnabled: false,
         themePalette: "forest",
+        uploadsAutoExpandEnabled: true,
       },
     });
     expect(userSettingsRepositoryMock.getByUserId).toHaveBeenCalledWith(

@@ -1,0 +1,8 @@
+{
+  "en": {
+    "auto_expand": "Automatically expand the uploads panel when files are added or after a file finishes uploading"
+  },
+  "ru": {
+    "auto_expand": "Автоматически разворачивать панель загрузок при добавлении файлов и после завершения загрузки файла"
+  }
+}

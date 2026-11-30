@@ -2,6 +2,7 @@
   <div class="application_settings">
     <AnimationsSettings />
     <ThemePaletteSettings />
+    <UploadsSettings />
   </div>
 </template>
 
@@ -11,6 +12,7 @@
 >
 import AnimationsSettings from "~/components/settings/application/AnimationsSettings.vue";
 import ThemePaletteSettings from "~/components/settings/application/ThemePaletteSettings.vue";
+import UploadsSettings from "~/components/settings/application/UploadsSettings.vue";
 </script>
 
 <style scoped>

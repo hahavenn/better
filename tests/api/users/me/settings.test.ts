@@ -136,6 +136,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
+        uploadsAutoExpandEnabled: true,
       });
       await expect(
         UserSettingsHelper.getByUserIdFromDb(registered.user.id),
@@ -145,6 +146,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
+        uploadsAutoExpandEnabled: true,
         userId: registered.user.id,
       });
     });
@@ -169,6 +171,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
+        uploadsAutoExpandEnabled: true,
       });
       const persistedResponse = await getSettings(registered.Cookie);
       expect(persistedResponse.status).toBe(200);
@@ -178,6 +181,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
+        uploadsAutoExpandEnabled: true,
       });
       await expect(
         UserSettingsHelper.getByUserIdFromDb(registered.user.id),
@@ -187,6 +191,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
+        uploadsAutoExpandEnabled: true,
         userId: registered.user.id,
       });
     });
@@ -324,6 +329,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
           infoToastsEnabled: true,
           successToastsEnabled: true,
           themePalette,
+          uploadsAutoExpandEnabled: true,
         });
         await expect(
           (await getSettings(registered.Cookie)).json(),
@@ -366,6 +372,111 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         UserSettingsHelper.getByUserIdFromDb(registered.user.id),
       ).resolves.toMatchObject({
         themePalette: "neutral",
+      });
+    });
+  });
+
+  describe("uploadsAutoExpandEnabled", {
+    tags: [
+      "files",
+    ],
+  }, () => {
+    it("defaults to true and preserves each saved value across unrelated updates and accounts", async () => {
+      const first = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+      const second = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+      await expect(
+        (await getSettings(first.Cookie)).json(),
+      ).resolves.toMatchObject({
+        uploadsAutoExpandEnabled: true,
+      });
+      expect(
+        (
+          await updateSettings(
+            {
+              uploadsAutoExpandEnabled: false,
+            },
+            first.Cookie,
+          )
+        ).status,
+      ).toBe(200);
+      expect(
+        (
+          await updateSettings(
+            {
+              animationsDisabled: true,
+            },
+            first.Cookie,
+          )
+        ).status,
+      ).toBe(200);
+      await expect(
+        (await getSettings(first.Cookie)).json(),
+      ).resolves.toMatchObject({
+        uploadsAutoExpandEnabled: false,
+      });
+      await expect(
+        UserSettingsHelper.getByUserIdFromDb(first.user.id),
+      ).resolves.toMatchObject({
+        uploadsAutoExpandEnabled: false,
+      });
+      await expect(
+        (await getSettings(second.Cookie)).json(),
+      ).resolves.toMatchObject({
+        uploadsAutoExpandEnabled: true,
+      });
+      const response = await updateSettings(
+        {
+          uploadsAutoExpandEnabled: true,
+        },
+        first.Cookie,
+      );
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({
+        uploadsAutoExpandEnabled: true,
+      });
+      await expect(
+        (await getSettings(first.Cookie)).json(),
+      ).resolves.toMatchObject({
+        uploadsAutoExpandEnabled: true,
+      });
+      await expect(
+        UserSettingsHelper.getByUserIdFromDb(first.user.id),
+      ).resolves.toMatchObject({
+        uploadsAutoExpandEnabled: true,
+      });
+    });
+
+    it.each([
+      null,
+      "false",
+      0,
+      [],
+      {},
+    ])("rejects invalid preference %j", async (uploadsAutoExpandEnabled) => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+      expect(
+        (
+          await updateSettings(
+            {
+              uploadsAutoExpandEnabled,
+            },
+            registered.Cookie,
+          )
+        ).status,
+      ).toBe(422);
+      await expect(
+        UserSettingsHelper.getByUserIdFromDb(registered.user.id),
+      ).resolves.toMatchObject({
+        uploadsAutoExpandEnabled: true,
       });
     });
   });

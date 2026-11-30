@@ -34,6 +34,7 @@ describe("userSettings service updateByUserId", () => {
         infoToastsEnabled: false,
         successToastsEnabled: false,
         themePalette: "neutral",
+        uploadsAutoExpandEnabled: true,
         userId: "user-id",
       },
     });
@@ -51,6 +52,7 @@ describe("userSettings service updateByUserId", () => {
         infoToastsEnabled: false,
         successToastsEnabled: false,
         themePalette: "neutral",
+        uploadsAutoExpandEnabled: true,
       },
     });
     expect(userSettingsRepositoryMock.updateByUserId).toHaveBeenCalledWith(
@@ -73,6 +75,7 @@ describe("userSettings service updateByUserId", () => {
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette,
+        uploadsAutoExpandEnabled: true,
       };
       userSettingsRepositoryMock.updateByUserId.mockResolvedValue({
         data: {

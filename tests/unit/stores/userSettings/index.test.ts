@@ -40,6 +40,7 @@ describe("userSettings store", () => {
         infoToastsEnabled: false,
         successToastsEnabled: false,
         themePalette: "neutral",
+        uploadsAutoExpandEnabled: true,
       },
       ok: true,
     });
@@ -56,6 +57,7 @@ describe("userSettings store", () => {
       infoToastsEnabled: false,
       successToastsEnabled: false,
       themePalette: "neutral",
+      uploadsAutoExpandEnabled: true,
     });
     expect(store.isLoaded).toBe(true);
     expect(requestMock).toHaveBeenCalledOnce();
@@ -70,6 +72,7 @@ describe("userSettings store", () => {
             infoToastsEnabled: boolean;
             successToastsEnabled: boolean;
             themePalette: ThemePalette;
+            uploadsAutoExpandEnabled: boolean;
           };
           ok: true;
         }) => void)
@@ -92,6 +95,7 @@ describe("userSettings store", () => {
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
+        uploadsAutoExpandEnabled: true,
       },
       ok: true,
     });
@@ -136,6 +140,7 @@ describe("userSettings store", () => {
           infoToastsEnabled: false,
           successToastsEnabled: true,
           themePalette: "neutral",
+          uploadsAutoExpandEnabled: true,
         },
         ok: true,
       })
@@ -146,6 +151,7 @@ describe("userSettings store", () => {
           infoToastsEnabled: false,
           successToastsEnabled: false,
           themePalette: "neutral",
+          uploadsAutoExpandEnabled: true,
         },
         ok: true,
       });
@@ -162,6 +168,7 @@ describe("userSettings store", () => {
       infoToastsEnabled: false,
       successToastsEnabled: false,
       themePalette: "neutral",
+      uploadsAutoExpandEnabled: true,
     });
     expect(requestMock).toHaveBeenNthCalledWith(1, "/api/users/me/settings", {
       body: {
@@ -191,6 +198,7 @@ describe("userSettings store", () => {
       infoToastsEnabled: false,
       successToastsEnabled: false,
       themePalette: "forest",
+      uploadsAutoExpandEnabled: true,
     };
     store.isLoaded = true;
 
@@ -202,6 +210,7 @@ describe("userSettings store", () => {
       infoToastsEnabled: true,
       successToastsEnabled: true,
       themePalette: "neutral",
+      uploadsAutoExpandEnabled: true,
     });
     expect(store.isLoaded).toBe(false);
   });

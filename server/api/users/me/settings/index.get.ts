@@ -21,6 +21,7 @@ defineRouteMeta({
               infoToastsEnabled: true,
               successToastsEnabled: true,
               themePalette: "neutral",
+              uploadsAutoExpandEnabled: true,
             },
           },
         },

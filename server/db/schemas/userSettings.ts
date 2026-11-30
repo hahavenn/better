@@ -58,4 +58,13 @@ export const userSettingsTable = pgTable("user_settings", {
    * never persisted here.
    */
   themePalette: text().$type<ThemePalette>().default("neutral").notNull(),
+
+  /**
+   * Automatically expand uploads when files are added or successfully published.
+   *
+   * @description
+   * Enabled by default for both new and existing accounts. Manual panel
+   * controls remain available when automatic expansion is disabled.
+   */
+  uploadsAutoExpandEnabled: boolean().default(true).notNull(),
 });

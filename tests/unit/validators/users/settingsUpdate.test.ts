@@ -133,6 +133,36 @@ describe("users settingsUpdate validator", () => {
     });
   });
 
+  it.each([
+    true,
+    false,
+  ])("accepts uploads auto expansion %s", (uploadsAutoExpandEnabled) => {
+    const data = {
+      uploadsAutoExpandEnabled,
+    };
+    expect(UsersValidator.settingsUpdate(data)).toMatchObject({
+      success: true,
+      data,
+    });
+  });
+
+  it.each([
+    null,
+    "false",
+    0,
+    [],
+    {},
+  ])(
+    "rejects invalid uploads auto expansion %j",
+    (uploadsAutoExpandEnabled) => {
+      expect(
+        UsersValidator.settingsUpdate({
+          uploadsAutoExpandEnabled,
+        }).success,
+      ).toBe(false);
+    },
+  );
+
   it("rejects an empty update", () => {
     expect(UsersValidator.settingsUpdate({}).success).toBe(false);
   });

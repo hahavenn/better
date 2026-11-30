@@ -79,7 +79,8 @@
       },
       "application": {
         "animations": "Animations",
-        "themePalette": "Theme color"
+        "themePalette": "Theme color",
+        "uploads": "Uploads"
       },
       "notifications": {
         "toasts": "Pop-up notifications"

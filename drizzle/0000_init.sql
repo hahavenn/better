@@ -122,7 +122,8 @@ CREATE TABLE "user_settings" (
 	"animationsDisabled" boolean DEFAULT false NOT NULL,
 	"infoToastsEnabled" boolean DEFAULT true NOT NULL,
 	"successToastsEnabled" boolean DEFAULT true NOT NULL,
-	"themePalette" text DEFAULT 'neutral' NOT NULL
+	"themePalette" text DEFAULT 'neutral' NOT NULL,
+	"uploadsAutoExpandEnabled" boolean DEFAULT true NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "users" (

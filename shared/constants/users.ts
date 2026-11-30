@@ -32,4 +32,5 @@ export const DEFAULT_USER_SETTINGS = {
   infoToastsEnabled: true,
   successToastsEnabled: true,
   themePalette: "neutral",
+  uploadsAutoExpandEnabled: true,
 } as const satisfies UserSettings;

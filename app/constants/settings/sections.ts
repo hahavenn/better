@@ -55,6 +55,10 @@ const SETTINGS_SECTIONS = {
         id: "theme-color",
         titleKey: "settings.subsections.application.themePalette",
       },
+      uploads: {
+        id: "uploads",
+        titleKey: "settings.subsections.application.uploads",
+      },
     },
     titleKey: "settings.sections.application",
   },

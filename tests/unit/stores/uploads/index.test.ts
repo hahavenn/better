@@ -14,6 +14,7 @@ import {
   type Mock,
   vi,
 } from "vitest";
+import { shallowRef } from "vue";
 
 import type { UploadConsumerAdapter } from "~~/app/types/uploads.js";
 
@@ -21,6 +22,7 @@ import createTask from "~~/tests/helpers/uploads/__createTask.js";
 
 import useRequestsStore from "~~/app/stores/requests.js";
 import useUploadsStore from "~~/app/stores/uploads/index.js";
+import useUserSettingsStateStore from "~~/app/stores/userSettings/state.js";
 
 const mocks = vi.hoisted(() => ({
   consumers: new Map<string, () => UploadConsumerAdapter>(),
@@ -55,6 +57,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("#imports", () => ({
+  shallowRef,
   useUserSession: () => ({
     user: mocks.user,
   }),
@@ -251,6 +254,7 @@ describe("upload queue", () => {
     expect(mocks.cache.save).toHaveBeenCalledTimes(2);
     mocks.transfers[0]?.options.onSuccess?.({} as never);
     await vi.waitFor(() => expect(store.tasks[0]?.status).toBe("complete"));
+    store.isOpen = false;
     await store.enqueue(
       [
         first,
@@ -260,6 +264,7 @@ describe("upload queue", () => {
         "source-a",
       ],
     );
+    expect(store.isOpen).toBe(false);
     expect(mocks.reserve).toHaveBeenCalledTimes(2);
     expect(mocks.complete).toHaveBeenCalledTimes(1);
     expect(store.tasks).toHaveLength(2);
@@ -342,6 +347,7 @@ describe("upload queue", () => {
     if (!task) {
       throw new Error("missing task");
     }
+    store.isOpen = false;
     mocks.transfers[0]?.options.onProgress?.(2, 4);
     store.pause(task.id);
     await vi.waitFor(() =>
@@ -353,6 +359,7 @@ describe("upload queue", () => {
       gradientType: task.gradientType,
     });
     expect(store.hasFile(task.id)).toBe(true);
+    expect(store.isOpen).toBe(false);
     await store.resume(task.id);
     await transmitting(2);
     expect(mocks.reserve).toHaveBeenCalledTimes(1);
@@ -576,6 +583,7 @@ describe("automatic and manual upload recovery", () => {
       status: "uploading",
     });
     expect(mocks.restore).toHaveBeenCalledOnce();
+    expect(store.isOpen).toBe(false);
     expect(mocks.reserve).not.toHaveBeenCalled();
     expect(
       Reflect.get(globalThis, "betterActionLogger").add,
@@ -720,6 +728,7 @@ describe("automatic and manual upload recovery", () => {
     const task = store.tasks[0];
     const pending = store.restore();
     await vi.waitFor(() => expect(mocks.restore).toHaveBeenCalled());
+    store.isOpen = false;
     await store.cancel(task?.id ?? "");
     restore?.({
       ok: true,
@@ -730,6 +739,7 @@ describe("automatic and manual upload recovery", () => {
     await pending;
     expect(store.tasks).toEqual([]);
     expect(mocks.cache.remove).toHaveBeenCalledWith(task?.id);
+    expect(store.isOpen).toBe(false);
   });
 
   it("does not restore a cancelled selection from a late browser cache read", async () => {
@@ -952,5 +962,127 @@ describe("automatic and manual upload recovery", () => {
     await Promise.resolve();
     expect(store.tasks[0]?.status).toBe("paused");
     expect(mocks.transfers).toHaveLength(1);
+  });
+});
+
+describe("uploads panel automatic expansion", {
+  tags: [
+    "settings",
+  ],
+}, () => {
+  it.each([
+    true,
+    false,
+  ])(
+    "uses preference %s when adding files without collapsing an open panel",
+    async (enabled) => {
+      const preferences = useUserSettingsStateStore();
+      preferences.settings.uploadsAutoExpandEnabled = enabled;
+      const store = useUploadsStore();
+      await store.enqueue(
+        [
+          file(),
+        ],
+        TARGET,
+      );
+      expect(store.isOpen).toBe(enabled);
+      store.isOpen = true;
+      preferences.settings.uploadsAutoExpandEnabled = false;
+      await store.enqueue(
+        [
+          file("another"),
+        ],
+        TARGET,
+      );
+      expect(store.isOpen).toBe(true);
+    },
+  );
+
+  it.each([
+    true,
+    false,
+  ])(
+    "uses the current preference %s only after publication of one file",
+    async (enabled) => {
+      const pending = Promise.withResolvers<unknown>();
+      mocks.finish.mockReturnValue(pending.promise);
+      const preferences = useUserSettingsStateStore();
+      preferences.settings.uploadsAutoExpandEnabled = !enabled;
+      const store = useUploadsStore();
+      await store.enqueue(
+        [
+          file(),
+          file("second"),
+        ],
+        TARGET,
+      );
+      await transmitting(2);
+      store.isOpen = false;
+      mocks.transfers[0]?.options.onProgress?.(4, 4);
+      expect(store.isOpen).toBe(false);
+      mocks.transfers[0]?.options.onSuccess?.({} as never);
+      await vi.waitFor(() => expect(store.tasks[0]?.status).toBe("finalizing"));
+      expect(store.isOpen).toBe(false);
+      preferences.settings = {
+        ...preferences.settings,
+        uploadsAutoExpandEnabled: enabled,
+      };
+      expect(store.isOpen).toBe(false);
+      pending.resolve({
+        ok: true,
+        data: {
+          fileId: "published",
+          target: TARGET,
+        },
+      });
+      await vi.waitFor(() => expect(store.tasks[0]?.status).toBe("complete"));
+      expect(store.isOpen).toBe(enabled);
+      expect(store.pendingCount).toBe(1);
+      expect(mocks.complete).toHaveBeenCalledOnce();
+    },
+  );
+
+  it("does not expand after failed publication", async () => {
+    mocks.finish.mockResolvedValue(fail(500));
+    const store = useUploadsStore();
+    await store.enqueue(
+      [
+        file(),
+      ],
+      TARGET,
+    );
+    await transmitting();
+    store.isOpen = false;
+    mocks.transfers[0]?.options.onSuccess?.({} as never);
+    await vi.waitFor(() => expect(store.tasks[0]?.status).toBe("error"));
+    expect(store.isOpen).toBe(false);
+    expect(mocks.complete).not.toHaveBeenCalled();
+  });
+
+  it("ignores publication from a previous session", async () => {
+    const pending = Promise.withResolvers<unknown>();
+    mocks.finish.mockReturnValue(pending.promise);
+    const store = useUploadsStore();
+    await store.enqueue(
+      [
+        file(),
+      ],
+      TARGET,
+    );
+    await transmitting();
+    mocks.transfers[0]?.options.onSuccess?.({} as never);
+    await vi.waitFor(() => expect(store.tasks[0]?.status).toBe("finalizing"));
+    store.reset();
+    pending.resolve({
+      ok: true,
+      data: {
+        fileId: "old-session",
+        target: TARGET,
+      },
+    });
+    await pending.promise;
+    expect(store.isOpen).toBe(false);
+    expect(store.tasks).toEqual([]);
+    expect(mocks.complete).not.toHaveBeenCalled();
   });
 });

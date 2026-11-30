@@ -38,6 +38,7 @@ describe("userSettings repository runCreateTransaction", () => {
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
+        uploadsAutoExpandEnabled: true,
         userId: "user-id",
       }),
     ).rejects.toBe(error);
@@ -53,6 +54,7 @@ describe("userSettings repository runCreateTransaction", () => {
           infoToastsEnabled: true,
           successToastsEnabled: true,
           themePalette: "neutral",
+          uploadsAutoExpandEnabled: true,
           userId: "user-id",
         },
       ),

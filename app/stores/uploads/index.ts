@@ -19,6 +19,7 @@ import createUploadRecovery from "~/utils/uploads/recovery/index.js";
 
 import useRequestsStore from "~/stores/requests.js";
 import useSessionLifecycleStore from "~/stores/sessionLifecycle.js";
+import useUserSettingsStateStore from "~/stores/userSettings/state.js";
 
 import useSafeFetch from "~/composables/useSafeFetch.js";
 
@@ -35,6 +36,7 @@ const useUploadsStore = defineStore("uploads", () => {
   const request = useSafeFetch();
   const lifecycle = useSessionLifecycleStore();
   const requests = useRequestsStore();
+  const userSettings = useUserSettingsStateStore();
   const { user } = useUserSession();
 
   /**
@@ -506,6 +508,9 @@ const useUploadsStore = defineStore("uploads", () => {
         fileId: finished.data.fileId,
         target: finished.data.target,
       });
+      if (userSettings.settings.uploadsAutoExpandEnabled) {
+        isOpen.value = true;
+      }
       const completed = __task(id);
       if (completed) {
         await consumer.onComplete?.(completed);
@@ -692,7 +697,9 @@ const useUploadsStore = defineStore("uploads", () => {
       ...tasks.value,
       ...added,
     ];
-    isOpen.value = true;
+    if (added.length > 0 && userSettings.settings.uploadsAutoExpandEnabled) {
+      isOpen.value = true;
+    }
     if (!globalThis.navigator.onLine) {
       for (const task of added) {
         __patch(task.id, {

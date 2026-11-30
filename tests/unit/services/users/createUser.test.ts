@@ -98,6 +98,7 @@ describe("users service createUser", () => {
       infoToastsEnabled: true,
       successToastsEnabled: true,
       themePalette: "neutral",
+      uploadsAutoExpandEnabled: true,
       userId: created?.id,
     });
 

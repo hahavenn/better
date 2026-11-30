@@ -71,6 +71,7 @@ describe("settings section pages", () => {
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
+        uploadsAutoExpandEnabled: true,
       },
       ok: true,
     });
@@ -109,6 +110,7 @@ describe("settings section pages", () => {
     ).toEqual([
       "animations",
       "theme-color",
+      "uploads",
     ]);
     expect(wrapper.get(".settings_subsection").attributes("id")).toBe(
       SETTINGS_SECTIONS.application.subsections.animations.id,
@@ -139,6 +141,7 @@ describe("settings section pages", () => {
           infoToastsEnabled: true,
           successToastsEnabled: false,
           themePalette: "neutral",
+          uploadsAutoExpandEnabled: true,
         },
         ok: true,
       })
@@ -149,6 +152,7 @@ describe("settings section pages", () => {
           infoToastsEnabled: false,
           successToastsEnabled: false,
           themePalette: "neutral",
+          uploadsAutoExpandEnabled: true,
         },
         ok: true,
       });

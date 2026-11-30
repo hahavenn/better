@@ -63,6 +63,7 @@ describe("SettingsNavigation", () => {
       "Delete account",
       "Animations",
       "Theme color",
+      "Uploads",
       "Pop-up notifications",
     ]);
     expect(subsectionLinks.map((link) => link.attributes("href"))).toEqual([
@@ -71,6 +72,7 @@ describe("SettingsNavigation", () => {
       "/en/settings/account#delete-account",
       "/en/settings/application#animations",
       "/en/settings/application#theme-color",
+      "/en/settings/application#uploads",
       "/en/settings/notifications#pop-up-notifications",
     ]);
     expect(
@@ -78,6 +80,7 @@ describe("SettingsNavigation", () => {
     ).toEqual([
       undefined,
       "location",
+      undefined,
       undefined,
       undefined,
       undefined,

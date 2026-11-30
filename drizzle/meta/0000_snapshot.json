@@ -1,5 +1,5 @@
 {
-  "id": "4c5d3bac-8ae2-4f38-acac-1a9798ca2dea",
+  "id": "391f4324-aa6e-4ab7-8582-bb6de59d8f60",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1110,6 +1110,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'neutral'"
+        },
+        "uploadsAutoExpandEnabled": {
+          "name": "uploadsAutoExpandEnabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
         }
       },
       "indexes": {},

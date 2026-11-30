@@ -79,7 +79,8 @@
       },
       "application": {
         "animations": "Анимации",
-        "themePalette": "Тематический цвет"
+        "themePalette": "Тематический цвет",
+        "uploads": "Загрузки"
       },
       "notifications": {
         "toasts": "Всплывающие уведомления"

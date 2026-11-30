@@ -16,5 +16,6 @@ const UserSettingsSchema = z.strictObject({
   infoToastsEnabled: z.boolean(),
   successToastsEnabled: z.boolean(),
   themePalette: ThemePaletteSchema,
+  uploadsAutoExpandEnabled: z.boolean(),
 });
 export default UserSettingsSchema;
