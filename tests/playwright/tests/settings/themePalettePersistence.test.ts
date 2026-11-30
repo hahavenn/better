@@ -30,7 +30,7 @@ test("saves a fixed theme, preserves SSR colors and restores neutral", {
   const swatches = picker.getByRole("button");
   await expect(swatches).toHaveCount(palettes.length);
   const fills = await swatches.evaluateAll((elements) =>
-    elements.map((element) => getComputedStyle(element).backgroundColor),
+    elements.map((element) => getComputedStyle(element).backgroundImage),
   );
   expect(new Set(fills).size).toBe(palettes.length);
   const boxes = await swatches.evaluateAll((elements) =>

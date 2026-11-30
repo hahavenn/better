@@ -31,8 +31,12 @@ const props = withDefaults(
   },
 );
 
-const colorDefault = computed(() => `var(--plt-${props.palette}-text-default)`);
-const colorHover = computed(() => `var(--plt-${props.palette}-text-hover)`);
+const colorDefault = computed(
+  () => `var(--plt-${props.palette}-surface-text-default)`,
+);
+const colorHover = computed(
+  () => `var(--plt-${props.palette}-surface-text-hover)`,
+);
 </script>
 
 <style scoped>

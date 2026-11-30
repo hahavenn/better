@@ -1,5 +1,5 @@
 :root {
   --status-error: var(--plt-red-text-default);
   --status-warning: var(--plt-amber-text-default);
-  --status-success: var(--plt-forest-text-default);
+  --status-success: var(--plt-forest-surface-text-default);
 }

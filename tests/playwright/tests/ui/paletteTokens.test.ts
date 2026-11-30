@@ -47,7 +47,7 @@ test("keeps palette borders, icons, status aliases and shared surfaces consisten
     warning: "--status-warning",
     amber: "--plt-amber-text-default",
     success: "--status-success",
-    forest: "--plt-forest-text-default",
+    forest: "--plt-forest-surface-text-default",
     surface: "--surface-default",
     outer: "--surface-page",
   });
@@ -70,5 +70,93 @@ test("keeps palette borders, icons, status aliases and shared surfaces consisten
       "background-color",
       semantic.surface,
     );
+  }
+  const contrast = await page.evaluate(() => {
+    const names = [
+      "forest",
+      "raspberry",
+      "terracotta",
+      "emerald",
+      "teal",
+      "cobalt",
+      "plum",
+      "ruby",
+      "burntOrange",
+      "mustard",
+      "olive",
+      "ocean",
+      "fuchsia",
+      "burgundy",
+      "aubergine",
+      "rose",
+      "peach",
+      "lavender",
+      "mint",
+    ];
+    const probe = document.createElement("span");
+    probe.style.transition = "none";
+    document.body.append(probe);
+    const context = document.createElement("canvas").getContext("2d");
+    if (!context) {
+      throw new Error("Canvas color normalization unavailable");
+    }
+    const luminance = (token: string) => {
+      probe.style.color = `var(${token})`;
+      context.fillStyle = getComputedStyle(probe).color;
+      context.fillRect(0, 0, 1, 1);
+      const channels = Array.from(context.getImageData(0, 0, 1, 1).data)
+        .slice(0, 3)
+        .map((value) => {
+          const channel = value / 255;
+          return channel <= 0.040_45
+            ? channel / 12.92
+            : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+      return (
+        (channels[0] ?? 0) * 0.2126 +
+        (channels[1] ?? 0) * 0.7152 +
+        (channels[2] ?? 0) * 0.0722
+      );
+    };
+    const ratio = (a: number, b: number) =>
+      (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const surfaces = [
+      luminance("--surface-default"),
+      luminance("--ui-container-bg"),
+    ];
+    try {
+      return names.flatMap((name) =>
+        [
+          "default",
+          "hover",
+          "active",
+          "focus",
+        ].map((state) => ({
+          name,
+          state,
+          fill: ratio(
+            luminance(`--plt-${name}-text-${state}`),
+            luminance(`--plt-${name}-bg-${state}`),
+          ),
+          surface: Math.min(
+            ...surfaces.map((surface) =>
+              ratio(luminance(`--plt-${name}-surface-text-${state}`), surface),
+            ),
+          ),
+        })),
+      );
+    } finally {
+      probe.remove();
+    }
+  });
+  for (const entry of contrast) {
+    expect(
+      entry.fill,
+      `${entry.name} ${entry.state} on-fill contrast`,
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      entry.surface,
+      `${entry.name} ${entry.state} on-surface contrast`,
+    ).toBeGreaterThanOrEqual(4.5);
   }
 });

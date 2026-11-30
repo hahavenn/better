@@ -21,7 +21,6 @@
     <UiDropdown
       class="palette_dropdown"
       v-model:open="open"
-      :is-loading="userSettingsStore.isSaving"
     >
       <template #trigger="{ panelId, toggle }">
         <UiButton
@@ -57,7 +56,7 @@
             :key="palette"
             :aria-label="t(`palettes.${palette}`)"
             :aria-pressed="selected === palette"
-            :disabled="blocked"
+            :disabled="unavailable"
             :palette="palette"
             :size="'--s-13'"
             :title="t(`palettes.${palette}`)"
@@ -65,15 +64,16 @@
             @click="select(palette)"
           >
             <UiIcon
+              class="selection_indicator"
               icon="check"
+              palette="neutral"
               v-if="selected === palette"
-              :palette="palette"
             />
           </UiButton>
         </fieldset>
         <UiDivider :thickness="'--s-1'" />
         <UiCheckbox
-          :disabled="blocked"
+          :disabled="unavailable"
           :label="t('random')"
           :model-value="selected === 'random'"
           @update:model-value="select($event ? 'random' : lastFixedPalette)"
@@ -124,12 +124,10 @@ const lastFixedPalette = shallowRef<Exclude<ThemePalette, "random">>("neutral");
 const selectedName = computed(() =>
   selected.value === "random" ? t("random") : t(`palettes.${selected.value}`),
 );
-const blocked = computed(
-  () =>
-    userSettingsStore.isLoading ||
-    userSettingsStore.isSaving ||
-    !userSettingsStore.isLoaded,
+const unavailable = computed(
+  () => userSettingsStore.isLoading || !userSettingsStore.isLoaded,
 );
+const blocked = computed(() => unavailable.value || userSettingsStore.isSaving);
 const resolvedPalette = computed(() =>
   userSettingsStore.isLoaded ? themePaletteStore.palette : "neutral",
 );
@@ -167,7 +165,11 @@ watch(open, async (isOpen) => {
 });
 
 /**
- * Save the selected preference while preserving rollback and focus behavior.
+ * Close the picker before saving the selected preference.
+ *
+ * @description
+ * Keep outgoing choices visually stable while the store saves optimistically.
+ * Failed saves roll back without reopening; completion restores trigger focus.
  *
  * @param palette - Registered palette or random mode
  */
@@ -183,16 +185,10 @@ async function select(palette: ThemePalette) {
   }
 
   globalThis.betterActionLogger?.add("userSettings.themePalette.change");
-  const saved = await userSettingsStore.update("themePalette", palette);
-  if (saved) {
-    open.value = false;
-  }
+  open.value = false;
+  await userSettingsStore.update("themePalette", palette);
   await nextTick();
-  if (saved) {
-    triggerRef.value?.focus();
-  } else {
-    focusSelection();
-  }
+  triggerRef.value?.focus();
 }
 </script>
 
@@ -210,6 +206,27 @@ async function select(palette: ThemePalette) {
   flex-direction: column;
   gap: var(--s-5);
 
+  --palette-selection-color: #000000;
+
+  @media (prefers-color-scheme: dark) {
+    --palette-selection-color: #ffffff;
+  }
+
+  :deep(.selection_indicator) {
+    align-items: center;
+    justify-content: center;
+    width: var(--s-9);
+    height: var(--s-9);
+    background: var(--surface-default);
+    border-radius: var(--br-3);
+
+    svg {
+      width: var(--s-7);
+      height: var(--s-7);
+      fill: var(--palette-selection-color) !important;
+    }
+  }
+
   .palette_grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, var(--s-13));
@@ -221,7 +238,11 @@ async function select(palette: ThemePalette) {
   }
 
   .palette_option:not(:disabled) {
-    background: var(--ui-button-bg-default);
+    background: linear-gradient(
+      135deg,
+      var(--ui-button-bg-default) 75%,
+      var(--ui-button-text-default) 75%
+    );
     border-color: var(--ui-button-bg-default);
     color: var(--ui-button-text-default);
   }

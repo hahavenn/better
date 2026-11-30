@@ -233,16 +233,16 @@ const bgColorDisabled = computed(
 );
 
 const iconColorDefault = computed(() =>
-  getIconColor(props.icon, palette.value, "default"),
+  getIconColor(props.icon, palette.value, "default", true),
 );
 const iconColorHover = computed(() =>
-  getIconColor(props.icon, palette.value, "hover"),
+  getIconColor(props.icon, palette.value, "hover", true),
 );
 const iconColorActive = computed(() =>
-  getIconColor(props.icon, palette.value, "active"),
+  getIconColor(props.icon, palette.value, "active", true),
 );
 const iconColorFocus = computed(() =>
-  getIconColor(props.icon, palette.value, "focus"),
+  getIconColor(props.icon, palette.value, "focus", true),
 );
 const iconColorDisabled = computed(
   () => `var(--plt-${palette.value}-text-disabled)`,

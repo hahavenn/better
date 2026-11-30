@@ -165,3 +165,5 @@ You can listen for different events on UiInput component
 - `enter` — Enter is pressed in the input
 - `cancel` — Escape is pressed in the input
 - `emptyBackspace` — Backspace is pressed while the input is empty
+
+The embedded icon button uses the palette's on-fill foreground, including white for saturated palettes, because it has a palette fill in every enabled state. Field text retains its neutral foreground. Disabled/loading icon colors use the control palette's disabled foreground even with explicit icon colors or fixed states.

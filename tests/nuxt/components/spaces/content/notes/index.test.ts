@@ -133,6 +133,16 @@ vi.mock("~/stores/spaces/values/notes/index.ts", () => ({
     update: mocks.update,
   }),
 }));
+vi.mock("~/stores/spaces/values/notes/recordings/index.js", () => ({
+  default: () => ({
+    records: [],
+    current: null,
+    restore: vi.fn(),
+    leaveNote: vi.fn(),
+    focusNote: vi.fn(),
+    updateDestination: vi.fn(),
+  }),
+}));
 vi.mock("~/composables/useActiveSpace.js", () => ({
   default: () => {
     const activeSpace = shallowRef({

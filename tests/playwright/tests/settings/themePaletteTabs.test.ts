@@ -98,10 +98,16 @@ test("synchronizes successfully saved colors between open tabs without reloading
       .click();
     await expect(
       page.getByRole("button", {
-        name: "Neutral",
+        name: "Choose theme color: Neutral",
         exact: true,
       }),
     ).toBeFocused();
+    await expect(
+      page.getByRole("dialog", {
+        name: "Theme color",
+        exact: true,
+      }),
+    ).toBeHidden();
     await expect(
       other.getByRole("button", {
         name: "Choose theme color: Neutral",

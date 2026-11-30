@@ -254,27 +254,52 @@ const bgColorDisabled = computed(
 );
 
 const iconColorDefault = computed(
-  () => `var(--plt-${palette.value}-text-default)`,
+  () => `var(--plt-${palette.value}-surface-text-default)`,
 );
-const iconColorHover = computed(() => `var(--plt-${palette.value}-text-hover)`);
+const iconColorHover = computed(
+  () => `var(--plt-${palette.value}-surface-text-hover)`,
+);
 const iconColorActive = computed(
-  () => `var(--plt-${palette.value}-text-active)`,
+  () => `var(--plt-${palette.value}-surface-text-active)`,
 );
-const iconColorFocus = computed(() => `var(--plt-${palette.value}-text-focus)`);
+const iconColorFocus = computed(
+  () => `var(--plt-${palette.value}-surface-text-focus)`,
+);
 const iconColorDisabled = computed(
   () => `var(--plt-${palette.value}-text-disabled)`,
 );
+const fillColorDefault = computed(
+  () => `var(--plt-${palette.value}-text-default)`,
+);
+const fillColorHover = computed(() => `var(--plt-${palette.value}-text-hover)`);
+const fillColorActive = computed(
+  () => `var(--plt-${palette.value}-text-active)`,
+);
+const fillColorFocus = computed(() => `var(--plt-${palette.value}-text-focus)`);
+const leadingFillColorDefault = computed(() =>
+  getIconColor(props.icon, palette.value, "default", true),
+);
+const leadingFillColorHover = computed(() =>
+  getIconColor(props.icon, palette.value, "hover", true),
+);
+const leadingFillColorActive = computed(() =>
+  getIconColor(props.icon, palette.value, "active", true),
+);
+const leadingFillColorFocus = computed(() =>
+  getIconColor(props.icon, palette.value, "focus", true),
+);
+
 const leadingIconColorDefault = computed(() =>
-  getIconColor(props.icon, palette.value, "default"),
+  getIconColor(props.icon, palette.value, "default", false),
 );
 const leadingIconColorHover = computed(() =>
-  getIconColor(props.icon, palette.value, "hover"),
+  getIconColor(props.icon, palette.value, "hover", false),
 );
 const leadingIconColorActive = computed(() =>
-  getIconColor(props.icon, palette.value, "active"),
+  getIconColor(props.icon, palette.value, "active", false),
 );
 const leadingIconColorFocus = computed(() =>
-  getIconColor(props.icon, palette.value, "focus"),
+  getIconColor(props.icon, palette.value, "focus", false),
 );
 
 function isSelected(option: UiSelectOption) {
@@ -445,7 +470,10 @@ defineExpose({
 
   .select_wrp {
     --ui-select-accent: v-bind(bgColorDefault);
-    --ui-select-icon-color: v-bind(iconColorDefault);
+    --ui-select-icon-color: var(--ui-select-surface-color);
+    --ui-select-surface-color: v-bind(iconColorDefault);
+    --ui-select-fill-color: v-bind(fillColorDefault);
+    --ui-select-leading-fill-color: v-bind(leadingFillColorDefault);
     --ui-select-text: var(--ui-select-icon-color);
     --ui-select-leading-icon-color: v-bind(leadingIconColorDefault);
 
@@ -474,11 +502,17 @@ defineExpose({
     &.interactiveBackground:not(.disabled) {
       &:active,
       &:focus-visible {
+        --ui-select-icon-color: var(--ui-select-fill-color);
+        --ui-select-leading-icon-color: var(--ui-select-leading-fill-color);
+
         background-color: var(--ui-select-accent);
       }
 
       @media (hover: hover) {
         &:hover {
+          --ui-select-icon-color: var(--ui-select-fill-color);
+          --ui-select-leading-icon-color: var(--ui-select-leading-fill-color);
+
           background-color: var(--ui-select-accent);
         }
       }
@@ -487,14 +521,18 @@ defineExpose({
     @media (hover: hover) {
       &:hover {
         --ui-select-accent: v-bind(bgColorHover);
-        --ui-select-icon-color: v-bind(iconColorHover);
+        --ui-select-surface-color: v-bind(iconColorHover);
+        --ui-select-fill-color: v-bind(fillColorHover);
+        --ui-select-leading-fill-color: v-bind(leadingFillColorHover);
         --ui-select-leading-icon-color: v-bind(leadingIconColorHover);
       }
     }
 
     &:focus-visible {
       --ui-select-accent: v-bind(bgColorFocus);
-      --ui-select-icon-color: v-bind(iconColorFocus);
+      --ui-select-surface-color: v-bind(iconColorFocus);
+      --ui-select-fill-color: v-bind(fillColorFocus);
+      --ui-select-leading-fill-color: v-bind(leadingFillColorFocus);
       --ui-select-leading-icon-color: v-bind(leadingIconColorFocus);
 
       outline: var(--outline-1) solid
@@ -504,7 +542,9 @@ defineExpose({
 
     &:active {
       --ui-select-accent: v-bind(bgColorActive);
-      --ui-select-icon-color: v-bind(iconColorActive);
+      --ui-select-surface-color: v-bind(iconColorActive);
+      --ui-select-fill-color: v-bind(fillColorActive);
+      --ui-select-leading-fill-color: v-bind(leadingFillColorActive);
       --ui-select-leading-icon-color: v-bind(leadingIconColorActive);
     }
 
@@ -557,6 +597,8 @@ defineExpose({
     }
 
     .listbox_wrp {
+      --ui-select-icon-color: var(--ui-select-surface-color);
+      --ui-select-text: var(--ui-select-surface-color);
       --border-width: var(--s-1);
 
       position: absolute;
@@ -592,14 +634,14 @@ defineExpose({
         cursor: pointer;
 
         &.active {
-          --ui-select-option-text: var(--ui-select-icon-color);
+          --ui-select-option-text: var(--ui-select-fill-color);
 
           background: var(--ui-select-accent);
         }
 
         @media (hover: hover) {
           &:hover {
-            --ui-select-option-text: var(--ui-select-icon-color);
+            --ui-select-option-text: var(--ui-select-fill-color);
 
             background: var(--ui-select-accent);
           }
@@ -613,7 +655,10 @@ defineExpose({
         }
 
         :deep(svg) {
-          fill: var(--ui-select-icon-color) !important;
+          fill: var(
+            --ui-select-option-text,
+            var(--ui-select-icon-color)
+          ) !important;
         }
 
         .check {

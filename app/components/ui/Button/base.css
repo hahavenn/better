@@ -34,7 +34,10 @@
   }
 
   &.noBackground {
+    --ui-button-icon-color: var(--ui-button-icon-surface);
+
     background: transparent;
+    color: var(--ui-button-text-surface);
   }
 
   @media (hover: hover) {

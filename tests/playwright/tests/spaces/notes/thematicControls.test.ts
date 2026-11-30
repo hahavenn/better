@@ -106,7 +106,7 @@ test("uses thematic controls and scrollbars with neutral fields and fixed destru
         name: "Spaces",
       })
     : switcher;
-  await expect(scroll).toHaveCSS("scrollbar-width", "thin");
+  await expect(scroll).toHaveCSS("scrollbar-width", mobile ? "thin" : "none");
   await expect(scroll).toHaveCSS(
     "scrollbar-color",
     `${expected.scrollbar} rgba(0, 0, 0, 0)`,

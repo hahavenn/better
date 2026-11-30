@@ -177,6 +177,137 @@
       </section>
 
       <section
+        aria-labelledby="live-previews"
+        class="variant_group"
+      >
+        <h3 id="live-previews">Live foregrounds and interactions</h3>
+        <div class="notification_grid">
+          <UiButton
+            no-background
+            :icon="{
+              icon: 'add',
+            }"
+            :palette="palette"
+            :use-thematic-palette="false"
+            >Surface action</UiButton
+          >
+          <UiLinkButton
+            no-background
+            to="#live-previews"
+            :icon="{
+              icon: 'add',
+            }"
+            :palette="palette"
+            :use-thematic-palette="false"
+            >Surface link</UiLinkButton
+          >
+          <UiButton
+            :icon="{
+              icon: 'add',
+            }"
+            :palette="palette"
+            :use-thematic-palette="false"
+            >Filled action</UiButton
+          >
+          <UiButton
+            disabled
+            no-background
+            :icon="{
+              icon: 'add',
+            }"
+            :palette="palette"
+            :use-thematic-palette="false"
+            >Disabled action</UiButton
+          >
+          <UiButton
+            is-loading
+            no-background
+            :icon="{
+              icon: 'add',
+            }"
+            :palette="palette"
+            :use-thematic-palette="false"
+            >Loading action</UiButton
+          >
+          <UiInput
+            label="Live field"
+            model-value="Example"
+            :button="{
+              ariaLabel: 'Field action',
+              type: 'button',
+            }"
+            :icon="{
+              icon: 'check',
+            }"
+            :palette="palette"
+            :use-thematic-palette="false"
+          />
+          <UiSelect
+            label="Surface select"
+            :icon="{
+              icon: 'check',
+            }"
+            :model-value="LIVE_OPTIONS[0] ?? null"
+            :options="LIVE_OPTIONS"
+            :palette="palette"
+            :use-thematic-palette="false"
+          />
+          <UiSelect
+            interactive-background
+            label="Interactive select"
+            no-background
+            :icon="{
+              icon: 'check',
+            }"
+            :model-value="LIVE_OPTIONS[0] ?? null"
+            :options="LIVE_OPTIONS"
+            :palette="palette"
+            :use-thematic-palette="false"
+          />
+          <UiCheckbox
+            label="Surface checkbox"
+            :model-value="true"
+            :palette="palette"
+            :use-thematic-palette="false"
+          />
+          <UiCheckbox
+            label="Transparent checkbox"
+            no-background
+            :model-value="true"
+            :palette="palette"
+            :use-thematic-palette="false"
+          />
+          <UiCheckbox
+            full-hover
+            label="Full hover checkbox"
+            :model-value="true"
+            :palette="palette"
+            :use-thematic-palette="false"
+          />
+          <span
+            aria-label="Standalone palette icon"
+            role="img"
+            ><UiIcon
+              icon="check"
+              :palette="palette"
+            /></span
+          >
+          <UiIconText
+            hover-enable
+            :palette="palette"
+          >
+            <template #icon
+              ><UiIcon
+                icon="check"
+                :palette="palette"
+              /></template
+            >
+            <template #text>Palette caption</template>
+          </UiIconText>
+        </div>
+      </section>
+
+      <section
         aria-labelledby="dropdown-previews"
         class="variant_group"
       >
@@ -360,6 +491,7 @@ import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiContainer from "~/components/ui/Container/UiContainer.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
+import UiIconText from "~/components/ui/Icon/UiIconText.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
@@ -383,6 +515,19 @@ const palette = computed(
     palettes.find((paletteName) => paletteName === selectedPalette.value?.id) ??
     DEFAULT_PALETTE,
 );
+
+const LIVE_OPTIONS: UiSelectOption[] = [
+  {
+    id: "first",
+    name: "First option",
+    icon: "check",
+  },
+  {
+    id: "second",
+    name: "Second option",
+    icon: "add",
+  },
+];
 
 const STATES = [
   "default",
@@ -461,6 +606,7 @@ function __previewStyle(
   return {
     "--preview-bg": `var(--plt-${paletteName}-bg-${tokenState})`,
     "--preview-text": `var(--plt-${paletteName}-text-${tokenState})`,
+    "--preview-surface-text": `var(--plt-${paletteName}-surface-text-${tokenState})`,
     "--preview-button-border": `var(--plt-${paletteName}-${tokenState === "focus" || tokenState === "disabled" ? "border" : "bg"}-${tokenState})`,
     "--preview-checkbox-bg": `var(--plt-${paletteName}-bg-${checkboxState})`,
     "--preview-checkbox-default-bg": `var(--plt-${paletteName}-bg-default)`,
@@ -575,7 +721,7 @@ function __previewStyle(
     }
 
     :deep(.preview_collapse svg) {
-      fill: var(--preview-text) !important;
+      fill: var(--preview-surface-text) !important;
     }
 
     /* Freeze the existing menu inside an inert visual preview. */
@@ -593,8 +739,10 @@ function __previewStyle(
   &.focus {
     :deep(.select_wrp) {
       --ui-select-accent: var(--preview-bg);
-      --ui-select-icon-color: var(--preview-text);
-      --ui-select-leading-icon-color: var(--preview-text);
+      --ui-select-surface-color: var(--preview-surface-text);
+      --ui-select-fill-color: var(--preview-text);
+      --ui-select-icon-color: var(--preview-surface-text);
+      --ui-select-leading-icon-color: var(--preview-surface-text);
     }
 
     :deep(.input_wrp) {

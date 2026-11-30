@@ -50,7 +50,19 @@ test("chooses palettes and random mode by keyboard with restored focus", {
       exact: true,
     }),
   ).toBeFocused();
-  await page.keyboard.press("Tab");
+  await (await picker.getByRole("button").all()).reduce(
+    async (previous, option) => {
+      const afterSelected = await previous;
+      if (afterSelected) {
+        await page.keyboard.press("Tab");
+        await expect(option).toBeFocused();
+      }
+      return (
+        afterSelected || (await option.getAttribute("aria-pressed")) === "true"
+      );
+    },
+    Promise.resolve(false),
+  );
   await page.keyboard.press("Tab");
   await expect(
     picker.getByRole("checkbox", {

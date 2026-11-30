@@ -22,6 +22,7 @@ import ThemePaletteSettings from "~/components/settings/application/ThemePalette
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import messages from "~/components/settings/application/ThemePaletteSettings.locales.json" with {
   type: "json",
 };
@@ -137,7 +138,24 @@ describe("ThemePaletteSettings", () => {
     expect(add).not.toHaveBeenCalled();
   });
 
-  it("previews an optimistic change, blocks repeats and returns focus after save", async () => {
+  it("keeps palette choices enabled and the popup visually idle during a pending save", async () => {
+    const { wrapper, store } = await mountPicker("blue");
+    const trigger = await openPicker(wrapper);
+    store.isSaving = true;
+    try {
+      await wrapper.vm.$nextTick();
+      expect(trigger.attributes()).toHaveProperty("disabled");
+      expect(wrapper.getComponent(UiDropdown).props("isLoading")).toBe(false);
+      for (const swatch of wrapper.get("fieldset").findAll("button")) {
+        expect(swatch.attributes()).not.toHaveProperty("disabled");
+      }
+      expect(wrapper.getComponent(UiCheckbox).props("disabled")).toBe(false);
+    } finally {
+      store.isSaving = false;
+    }
+  });
+
+  it("closes before saving, previews the change and blocks duplicate requests", async () => {
     let finish: ((value: unknown) => void) | undefined;
     requestMock.mockReturnValue(
       new Promise((resolve) => {
@@ -155,29 +173,32 @@ describe("ThemePaletteSettings", () => {
     const { wrapper, store } = await mountPicker();
     const trigger = await openPicker(wrapper);
     await wrapper.get('button[aria-label="Forest"]').trigger("click");
-    expect(store.settings.themePalette).toBe("forest");
-    expect(trigger.text()).toBe("Forest");
-    expect(wrapper.getComponent(UiDropdown).props("isLoading")).toBe(true);
-    expect(wrapper.get('button[aria-label="Red"]').attributes()).toHaveProperty(
-      "disabled",
-    );
-    await wrapper.get('button[aria-label="Red"]').trigger("click");
-    expect(requestMock).toHaveBeenCalledOnce();
-    expect(add).toHaveBeenCalledExactlyOnceWith(
-      "userSettings.themePalette.change",
-    );
-    finish?.({
-      ok: true,
-      data: {
-        ...store.settings,
-      },
-    });
+    try {
+      expect(store.settings.themePalette).toBe("forest");
+      expect(trigger.text()).toBe("Forest");
+      expect(store.isSaving).toBe(true);
+      expect(trigger.attributes("aria-expanded")).toBe("false");
+      expect(wrapper.getComponent(UiDropdown).props("isLoading")).toBe(false);
+      expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+      await trigger.trigger("click");
+      expect(requestMock).toHaveBeenCalledOnce();
+      expect(add).toHaveBeenCalledExactlyOnceWith(
+        "userSettings.themePalette.change",
+      );
+    } finally {
+      finish?.({
+        ok: true,
+        data: {
+          ...store.settings,
+        },
+      });
+    }
     await flushPromises();
     expect(trigger.attributes("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(trigger.element);
   });
 
-  it("rolls back a rejected change and keeps the selected option focused for retry", async () => {
+  it("rolls back a rejected change while closed and allows retry after reopening", async () => {
     requestMock.mockResolvedValue({
       ok: false,
       error: {
@@ -191,8 +212,8 @@ describe("ThemePaletteSettings", () => {
     await flushPromises();
     expect(store.settings.themePalette).toBe("red");
     expect(trigger.text()).toBe("Red");
-    expect(trigger.attributes("aria-expanded")).toBe("true");
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Red");
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(trigger.element);
     expect(wrapper.getComponent(UiDropdown).props("isLoading")).toBe(false);
     requestMock.mockResolvedValue({
       ok: true,
@@ -201,6 +222,8 @@ describe("ThemePaletteSettings", () => {
         themePalette: "forest",
       },
     });
+    await openPicker(wrapper);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Red");
     await wrapper.get('button[aria-label="Forest"]').trigger("click");
     await flushPromises();
     expect(store.settings.themePalette).toBe("forest");
@@ -310,5 +333,16 @@ describe("ThemePaletteSettings", () => {
     } finally {
       i18n.locale.value = previous;
     }
+  });
+  it("marks the selected saturated swatch independently of its palette", async () => {
+    const { wrapper } = await mountPicker("cobalt");
+    await openPicker(wrapper);
+    const selected = wrapper
+      .findAllComponents(UiButton)
+      .find((button) => button.attributes("aria-pressed") === "true");
+    expect(selected?.getComponent(UiIcon).props()).toMatchObject({
+      palette: "neutral",
+      onFill: false,
+    });
   });
 });

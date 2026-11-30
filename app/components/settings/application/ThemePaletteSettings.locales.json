@@ -23,7 +23,25 @@
       "blue": "Blue",
       "indigo": "Indigo",
       "violet": "Violet",
-      "magenta": "Magenta"
+      "magenta": "Magenta",
+      "rose": "Rose",
+      "peach": "Peach",
+      "lavender": "Lavender",
+      "mint": "Mint",
+      "raspberry": "Raspberry",
+      "terracotta": "Terracotta",
+      "emerald": "Emerald",
+      "teal": "Teal",
+      "cobalt": "Cobalt",
+      "plum": "Plum",
+      "ruby": "Ruby",
+      "burntOrange": "Deep orange",
+      "mustard": "Mustard",
+      "olive": "Olive",
+      "ocean": "Ocean",
+      "fuchsia": "Fuchsia",
+      "burgundy": "Burgundy",
+      "aubergine": "Aubergine"
     }
   },
   "ru": {
@@ -50,7 +68,25 @@
       "blue": "Синий",
       "indigo": "Индиго",
       "violet": "Фиолетовый",
-      "magenta": "Пурпурный"
+      "magenta": "Пурпурный",
+      "rose": "Розовый",
+      "peach": "Персиковый",
+      "lavender": "Лавандовый",
+      "mint": "Мятный",
+      "raspberry": "Малиновый",
+      "terracotta": "Терракотовый",
+      "emerald": "Изумрудный",
+      "teal": "Морская волна",
+      "cobalt": "Кобальтовый",
+      "plum": "Сливовый",
+      "ruby": "Рубиновый",
+      "burntOrange": "Насыщенный оранжевый",
+      "mustard": "Горчичный",
+      "olive": "Оливковый",
+      "ocean": "Океанский",
+      "fuchsia": "Фуксия",
+      "burgundy": "Бордовый",
+      "aubergine": "Баклажановый"
     }
   }
 }

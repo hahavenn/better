@@ -46,6 +46,12 @@
 
   --plt-red-icon-default: var(--plt-red-text-default);
 
+  --plt-red-surface-text-default: var(--plt-red-text-default);
+  --plt-red-surface-text-hover: var(--plt-red-text-hover);
+  --plt-red-surface-text-active: var(--plt-red-text-active);
+  --plt-red-surface-text-focus: var(--plt-red-text-focus);
+  --plt-red-surface-text-disabled: var(--plt-red-text-disabled);
+
   @media (prefers-color-scheme: dark) {
     --plt-red-border-default: var(--plt-red-bg-default);
     --plt-red-border-hover: #ff3b30;
@@ -114,6 +120,12 @@
   );
 
   --plt-vermilion-icon-default: var(--plt-vermilion-text-default);
+
+  --plt-vermilion-surface-text-default: var(--plt-vermilion-text-default);
+  --plt-vermilion-surface-text-hover: var(--plt-vermilion-text-hover);
+  --plt-vermilion-surface-text-active: var(--plt-vermilion-text-active);
+  --plt-vermilion-surface-text-focus: var(--plt-vermilion-text-focus);
+  --plt-vermilion-surface-text-disabled: var(--plt-vermilion-text-disabled);
 
   @media (prefers-color-scheme: dark) {
     --plt-vermilion-border-default: var(--plt-vermilion-bg-default);
@@ -184,6 +196,12 @@
 
   --plt-orange-icon-default: var(--plt-orange-text-default);
 
+  --plt-orange-surface-text-default: var(--plt-orange-text-default);
+  --plt-orange-surface-text-hover: var(--plt-orange-text-hover);
+  --plt-orange-surface-text-active: var(--plt-orange-text-active);
+  --plt-orange-surface-text-focus: var(--plt-orange-text-focus);
+  --plt-orange-surface-text-disabled: var(--plt-orange-text-disabled);
+
   @media (prefers-color-scheme: dark) {
     --plt-orange-border-default: var(--plt-orange-bg-default);
     --plt-orange-border-hover: #ff9800;
@@ -252,6 +270,12 @@
   );
 
   --plt-amber-icon-default: var(--plt-amber-text-default);
+
+  --plt-amber-surface-text-default: var(--plt-amber-text-default);
+  --plt-amber-surface-text-hover: var(--plt-amber-text-hover);
+  --plt-amber-surface-text-active: var(--plt-amber-text-active);
+  --plt-amber-surface-text-focus: var(--plt-amber-text-focus);
+  --plt-amber-surface-text-disabled: var(--plt-amber-text-disabled);
 
   @media (prefers-color-scheme: dark) {
     --plt-amber-border-default: var(--plt-amber-bg-default);
@@ -322,6 +346,12 @@
 
   --plt-yellow-icon-default: var(--plt-yellow-text-default);
 
+  --plt-yellow-surface-text-default: var(--plt-yellow-text-default);
+  --plt-yellow-surface-text-hover: var(--plt-yellow-text-hover);
+  --plt-yellow-surface-text-active: var(--plt-yellow-text-active);
+  --plt-yellow-surface-text-focus: var(--plt-yellow-text-focus);
+  --plt-yellow-surface-text-disabled: var(--plt-yellow-text-disabled);
+
   @media (prefers-color-scheme: dark) {
     --plt-yellow-border-default: var(--plt-yellow-bg-default);
     --plt-yellow-border-hover: #ffee58;
@@ -390,6 +420,12 @@
   );
 
   --plt-chartreuse-icon-default: var(--plt-chartreuse-text-default);
+
+  --plt-chartreuse-surface-text-default: var(--plt-chartreuse-text-default);
+  --plt-chartreuse-surface-text-hover: var(--plt-chartreuse-text-hover);
+  --plt-chartreuse-surface-text-active: var(--plt-chartreuse-text-active);
+  --plt-chartreuse-surface-text-focus: var(--plt-chartreuse-text-focus);
+  --plt-chartreuse-surface-text-disabled: var(--plt-chartreuse-text-disabled);
 
   @media (prefers-color-scheme: dark) {
     --plt-chartreuse-border-default: var(--plt-chartreuse-bg-default);
@@ -460,6 +496,12 @@
 
   --plt-green-icon-default: var(--plt-green-text-default);
 
+  --plt-green-surface-text-default: var(--plt-green-text-default);
+  --plt-green-surface-text-hover: var(--plt-green-text-hover);
+  --plt-green-surface-text-active: var(--plt-green-text-active);
+  --plt-green-surface-text-focus: var(--plt-green-text-focus);
+  --plt-green-surface-text-disabled: var(--plt-green-text-disabled);
+
   @media (prefers-color-scheme: dark) {
     --plt-green-border-default: var(--plt-green-bg-default);
     --plt-green-border-hover: #66bb6a;
@@ -492,75 +534,6 @@
     );
 
     --plt-green-icon-default: var(--plt-green-text-default);
-  }
-}
-
-/* forest */
-:root {
-  --plt-forest-border-default: var(--plt-forest-bg-default);
-  --plt-forest-border-hover: var(--plt-forest-bg-hover);
-  --plt-forest-border-active: var(--plt-forest-bg-active);
-  --plt-forest-border-focus: #17652a;
-  --plt-forest-border-disabled: color-mix(
-    in srgb,
-    #26913c 35%,
-    var(--plt-disabled-border)
-  );
-
-  --plt-forest-bg-default: #3bb54a;
-  --plt-forest-bg-hover: #31aa40;
-  --plt-forest-bg-active: #2a9f38;
-  --plt-forest-bg-focus: var(--plt-forest-bg-active);
-  --plt-forest-bg-disabled: color-mix(
-    in srgb,
-    #e4f2e7 35%,
-    var(--plt-disabled-bg)
-  );
-
-  --plt-forest-text-default: #00220a;
-  --plt-forest-text-hover: var(--plt-forest-text-default);
-  --plt-forest-text-active: var(--plt-forest-text-default);
-  --plt-forest-text-focus: var(--plt-forest-text-default);
-  --plt-forest-text-disabled: color-mix(
-    in srgb,
-    #236831 35%,
-    var(--plt-disabled-text)
-  );
-
-  --plt-forest-icon-default: var(--plt-forest-text-default);
-
-  @media (prefers-color-scheme: dark) {
-    --plt-forest-border-default: var(--plt-forest-bg-default);
-    --plt-forest-border-hover: var(--plt-forest-bg-hover);
-    --plt-forest-border-active: var(--plt-forest-bg-active);
-    --plt-forest-border-focus: #71c982;
-    --plt-forest-border-disabled: color-mix(
-      in srgb,
-      #67a875 35%,
-      var(--plt-disabled-border)
-    );
-
-    --plt-forest-bg-default: #176b2c;
-    --plt-forest-bg-hover: #1c7632;
-    --plt-forest-bg-active: #238039;
-    --plt-forest-bg-focus: var(--plt-forest-bg-active);
-    --plt-forest-bg-disabled: color-mix(
-      in srgb,
-      #152b1a 35%,
-      var(--plt-disabled-bg)
-    );
-
-    --plt-forest-text-default: #effff2;
-    --plt-forest-text-hover: var(--plt-forest-text-default);
-    --plt-forest-text-active: var(--plt-forest-text-default);
-    --plt-forest-text-focus: var(--plt-forest-text-default);
-    --plt-forest-text-disabled: color-mix(
-      in srgb,
-      #8ab894 35%,
-      var(--plt-disabled-text)
-    );
-
-    --plt-forest-icon-default: var(--plt-forest-text-default);
   }
 }
 
@@ -597,6 +570,12 @@
   );
 
   --plt-lime-icon-default: var(--plt-lime-text-default);
+
+  --plt-lime-surface-text-default: var(--plt-lime-text-default);
+  --plt-lime-surface-text-hover: var(--plt-lime-text-hover);
+  --plt-lime-surface-text-active: var(--plt-lime-text-active);
+  --plt-lime-surface-text-focus: var(--plt-lime-text-focus);
+  --plt-lime-surface-text-disabled: var(--plt-lime-text-disabled);
 
   @media (prefers-color-scheme: dark) {
     --plt-lime-border-default: var(--plt-lime-bg-default);
@@ -667,6 +646,12 @@
 
   --plt-cyan-icon-default: var(--plt-cyan-text-default);
 
+  --plt-cyan-surface-text-default: var(--plt-cyan-text-default);
+  --plt-cyan-surface-text-hover: var(--plt-cyan-text-hover);
+  --plt-cyan-surface-text-active: var(--plt-cyan-text-active);
+  --plt-cyan-surface-text-focus: var(--plt-cyan-text-focus);
+  --plt-cyan-surface-text-disabled: var(--plt-cyan-text-disabled);
+
   @media (prefers-color-scheme: dark) {
     --plt-cyan-border-default: var(--plt-cyan-bg-default);
     --plt-cyan-border-hover: #4dd0e1;
@@ -735,6 +720,12 @@
   );
 
   --plt-azure-icon-default: var(--plt-azure-text-default);
+
+  --plt-azure-surface-text-default: var(--plt-azure-text-default);
+  --plt-azure-surface-text-hover: var(--plt-azure-text-hover);
+  --plt-azure-surface-text-active: var(--plt-azure-text-active);
+  --plt-azure-surface-text-focus: var(--plt-azure-text-focus);
+  --plt-azure-surface-text-disabled: var(--plt-azure-text-disabled);
 
   @media (prefers-color-scheme: dark) {
     --plt-azure-border-default: var(--plt-azure-bg-default);
@@ -805,6 +796,12 @@
 
   --plt-blue-icon-default: var(--plt-blue-text-default);
 
+  --plt-blue-surface-text-default: var(--plt-blue-text-default);
+  --plt-blue-surface-text-hover: var(--plt-blue-text-hover);
+  --plt-blue-surface-text-active: var(--plt-blue-text-active);
+  --plt-blue-surface-text-focus: var(--plt-blue-text-focus);
+  --plt-blue-surface-text-disabled: var(--plt-blue-text-disabled);
+
   @media (prefers-color-scheme: dark) {
     --plt-blue-border-default: var(--plt-blue-bg-default);
     --plt-blue-border-hover: #5588cc;
@@ -873,6 +870,12 @@
   );
 
   --plt-indigo-icon-default: var(--plt-indigo-text-default);
+
+  --plt-indigo-surface-text-default: var(--plt-indigo-text-default);
+  --plt-indigo-surface-text-hover: var(--plt-indigo-text-hover);
+  --plt-indigo-surface-text-active: var(--plt-indigo-text-active);
+  --plt-indigo-surface-text-focus: var(--plt-indigo-text-focus);
+  --plt-indigo-surface-text-disabled: var(--plt-indigo-text-disabled);
 
   @media (prefers-color-scheme: dark) {
     --plt-indigo-border-default: var(--plt-indigo-bg-default);
@@ -943,6 +946,12 @@
 
   --plt-violet-icon-default: var(--plt-violet-text-default);
 
+  --plt-violet-surface-text-default: var(--plt-violet-text-default);
+  --plt-violet-surface-text-hover: var(--plt-violet-text-hover);
+  --plt-violet-surface-text-active: var(--plt-violet-text-active);
+  --plt-violet-surface-text-focus: var(--plt-violet-text-focus);
+  --plt-violet-surface-text-disabled: var(--plt-violet-text-disabled);
+
   @media (prefers-color-scheme: dark) {
     --plt-violet-border-default: var(--plt-violet-bg-default);
     --plt-violet-border-hover: #b070d9;
@@ -1012,6 +1021,12 @@
 
   --plt-magenta-icon-default: var(--plt-magenta-text-default);
 
+  --plt-magenta-surface-text-default: var(--plt-magenta-text-default);
+  --plt-magenta-surface-text-hover: var(--plt-magenta-text-hover);
+  --plt-magenta-surface-text-active: var(--plt-magenta-text-active);
+  --plt-magenta-surface-text-focus: var(--plt-magenta-text-focus);
+  --plt-magenta-surface-text-disabled: var(--plt-magenta-text-disabled);
+
   @media (prefers-color-scheme: dark) {
     --plt-magenta-border-default: var(--plt-magenta-bg-default);
     --plt-magenta-border-hover: #f08ab1;
@@ -1069,6 +1084,12 @@
 
   --plt-neutral-icon-default: var(--plt-neutral-text-default);
 
+  --plt-neutral-surface-text-default: var(--plt-neutral-text-default);
+  --plt-neutral-surface-text-hover: var(--plt-neutral-text-hover);
+  --plt-neutral-surface-text-active: var(--plt-neutral-text-active);
+  --plt-neutral-surface-text-focus: var(--plt-neutral-text-focus);
+  --plt-neutral-surface-text-disabled: var(--plt-neutral-text-disabled);
+
   @media (prefers-color-scheme: dark) {
     --plt-neutral-border-default: var(--plt-neutral-bg-default);
     --plt-neutral-border-hover: var(--plt-neutral-bg-hover);
@@ -1089,5 +1110,774 @@
     --plt-neutral-text-disabled: var(--plt-disabled-text);
 
     --plt-neutral-icon-default: var(--plt-neutral-text-default);
+  }
+}
+
+/* rose */
+:root {
+  --plt-rose-border-default: var(--plt-rose-bg-default);
+  --plt-rose-border-hover: var(--plt-rose-bg-hover);
+  --plt-rose-border-active: var(--plt-rose-bg-active);
+  --plt-rose-border-focus: var(--plt-rose-surface-text-focus);
+  --plt-rose-border-disabled: var(--plt-disabled-border);
+
+  --plt-rose-bg-default: #f7ccd9;
+  --plt-rose-bg-hover: color-mix(in srgb, #f7ccd9 75%, white);
+  --plt-rose-bg-active: color-mix(in srgb, #f7ccd9 90%, #78334c);
+  --plt-rose-bg-focus: var(--plt-rose-bg-active);
+  --plt-rose-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-rose-text-default: #78334c;
+  --plt-rose-text-hover: #78334c;
+  --plt-rose-text-active: #78334c;
+  --plt-rose-text-focus: #78334c;
+  --plt-rose-text-disabled: var(--plt-disabled-text);
+
+  --plt-rose-surface-text-default: var(--plt-rose-text-default);
+  --plt-rose-surface-text-hover: var(--plt-rose-text-hover);
+  --plt-rose-surface-text-active: var(--plt-rose-text-active);
+  --plt-rose-surface-text-focus: var(--plt-rose-text-focus);
+  --plt-rose-surface-text-disabled: var(--plt-rose-text-disabled);
+  --plt-rose-icon-default: var(--plt-rose-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-rose-bg-default: color-mix(in srgb, #f7ccd9 20%, #121212);
+    --plt-rose-bg-hover: color-mix(in srgb, #f7ccd9 30%, #121212);
+    --plt-rose-bg-active: color-mix(in srgb, #f7ccd9 25%, #121212);
+    --plt-rose-text-default: #f7ccd9;
+    --plt-rose-text-hover: #f7ccd9;
+    --plt-rose-text-active: #f7ccd9;
+    --plt-rose-text-focus: #f7ccd9;
+  }
+}
+
+/* peach */
+:root {
+  --plt-peach-border-default: var(--plt-peach-bg-default);
+  --plt-peach-border-hover: var(--plt-peach-bg-hover);
+  --plt-peach-border-active: var(--plt-peach-bg-active);
+  --plt-peach-border-focus: var(--plt-peach-surface-text-focus);
+  --plt-peach-border-disabled: var(--plt-disabled-border);
+
+  --plt-peach-bg-default: #f7d1b5;
+  --plt-peach-bg-hover: color-mix(in srgb, #f7d1b5 75%, white);
+  --plt-peach-bg-active: color-mix(in srgb, #f7d1b5 90%, #783f20);
+  --plt-peach-bg-focus: var(--plt-peach-bg-active);
+  --plt-peach-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-peach-text-default: #783f20;
+  --plt-peach-text-hover: #783f20;
+  --plt-peach-text-active: #783f20;
+  --plt-peach-text-focus: #783f20;
+  --plt-peach-text-disabled: var(--plt-disabled-text);
+
+  --plt-peach-surface-text-default: var(--plt-peach-text-default);
+  --plt-peach-surface-text-hover: var(--plt-peach-text-hover);
+  --plt-peach-surface-text-active: var(--plt-peach-text-active);
+  --plt-peach-surface-text-focus: var(--plt-peach-text-focus);
+  --plt-peach-surface-text-disabled: var(--plt-peach-text-disabled);
+  --plt-peach-icon-default: var(--plt-peach-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-peach-bg-default: color-mix(in srgb, #f7d1b5 20%, #121212);
+    --plt-peach-bg-hover: color-mix(in srgb, #f7d1b5 30%, #121212);
+    --plt-peach-bg-active: color-mix(in srgb, #f7d1b5 25%, #121212);
+    --plt-peach-text-default: #f7d1b5;
+    --plt-peach-text-hover: #f7d1b5;
+    --plt-peach-text-active: #f7d1b5;
+    --plt-peach-text-focus: #f7d1b5;
+  }
+}
+
+/* lavender */
+:root {
+  --plt-lavender-border-default: var(--plt-lavender-bg-default);
+  --plt-lavender-border-hover: var(--plt-lavender-bg-hover);
+  --plt-lavender-border-active: var(--plt-lavender-bg-active);
+  --plt-lavender-border-focus: var(--plt-lavender-surface-text-focus);
+  --plt-lavender-border-disabled: var(--plt-disabled-border);
+
+  --plt-lavender-bg-default: #dcd2f5;
+  --plt-lavender-bg-hover: color-mix(in srgb, #dcd2f5 75%, white);
+  --plt-lavender-bg-active: color-mix(in srgb, #dcd2f5 90%, #4f387e);
+  --plt-lavender-bg-focus: var(--plt-lavender-bg-active);
+  --plt-lavender-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-lavender-text-default: #4f387e;
+  --plt-lavender-text-hover: #4f387e;
+  --plt-lavender-text-active: #4f387e;
+  --plt-lavender-text-focus: #4f387e;
+  --plt-lavender-text-disabled: var(--plt-disabled-text);
+
+  --plt-lavender-surface-text-default: var(--plt-lavender-text-default);
+  --plt-lavender-surface-text-hover: var(--plt-lavender-text-hover);
+  --plt-lavender-surface-text-active: var(--plt-lavender-text-active);
+  --plt-lavender-surface-text-focus: var(--plt-lavender-text-focus);
+  --plt-lavender-surface-text-disabled: var(--plt-lavender-text-disabled);
+  --plt-lavender-icon-default: var(--plt-lavender-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-lavender-bg-default: color-mix(in srgb, #dcd2f5 20%, #121212);
+    --plt-lavender-bg-hover: color-mix(in srgb, #dcd2f5 30%, #121212);
+    --plt-lavender-bg-active: color-mix(in srgb, #dcd2f5 25%, #121212);
+    --plt-lavender-text-default: #dcd2f5;
+    --plt-lavender-text-hover: #dcd2f5;
+    --plt-lavender-text-active: #dcd2f5;
+    --plt-lavender-text-focus: #dcd2f5;
+  }
+}
+
+/* mint */
+:root {
+  --plt-mint-border-default: var(--plt-mint-bg-default);
+  --plt-mint-border-hover: var(--plt-mint-bg-hover);
+  --plt-mint-border-active: var(--plt-mint-bg-active);
+  --plt-mint-border-focus: var(--plt-mint-surface-text-focus);
+  --plt-mint-border-disabled: var(--plt-disabled-border);
+
+  --plt-mint-bg-default: #c8ebdd;
+  --plt-mint-bg-hover: color-mix(in srgb, #c8ebdd 75%, white);
+  --plt-mint-bg-active: color-mix(in srgb, #c8ebdd 90%, #235c49);
+  --plt-mint-bg-focus: var(--plt-mint-bg-active);
+  --plt-mint-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-mint-text-default: #235c49;
+  --plt-mint-text-hover: #235c49;
+  --plt-mint-text-active: #235c49;
+  --plt-mint-text-focus: #235c49;
+  --plt-mint-text-disabled: var(--plt-disabled-text);
+
+  --plt-mint-surface-text-default: var(--plt-mint-text-default);
+  --plt-mint-surface-text-hover: var(--plt-mint-text-hover);
+  --plt-mint-surface-text-active: var(--plt-mint-text-active);
+  --plt-mint-surface-text-focus: var(--plt-mint-text-focus);
+  --plt-mint-surface-text-disabled: var(--plt-mint-text-disabled);
+  --plt-mint-icon-default: var(--plt-mint-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-mint-bg-default: color-mix(in srgb, #c8ebdd 20%, #121212);
+    --plt-mint-bg-hover: color-mix(in srgb, #c8ebdd 30%, #121212);
+    --plt-mint-bg-active: color-mix(in srgb, #c8ebdd 25%, #121212);
+    --plt-mint-text-default: #c8ebdd;
+    --plt-mint-text-hover: #c8ebdd;
+    --plt-mint-text-active: #c8ebdd;
+    --plt-mint-text-focus: #c8ebdd;
+  }
+}
+
+/* forest */
+:root {
+  --plt-forest-border-default: var(--plt-forest-bg-default);
+  --plt-forest-border-hover: var(--plt-forest-bg-hover);
+  --plt-forest-border-on-fill-hover: var(--plt-forest-text-hover);
+  --plt-forest-border-active: var(--plt-forest-bg-active);
+  --plt-forest-border-focus: var(--plt-forest-surface-text-focus);
+  --plt-forest-border-disabled: var(--plt-disabled-border);
+
+  --plt-forest-bg-default: #23813b;
+  --plt-forest-bg-hover: color-mix(in srgb, #23813b 90%, black);
+  --plt-forest-bg-active: color-mix(in srgb, #23813b 80%, black);
+  --plt-forest-bg-focus: var(--plt-forest-bg-active);
+  --plt-forest-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-forest-text-default: #ffffff;
+  --plt-forest-text-hover: #ffffff;
+  --plt-forest-text-active: #ffffff;
+  --plt-forest-text-focus: #ffffff;
+  --plt-forest-text-disabled: var(--plt-disabled-text);
+
+  --plt-forest-surface-text-default: var(--plt-forest-bg-default);
+  --plt-forest-surface-text-hover: var(--plt-forest-bg-hover);
+  --plt-forest-surface-text-active: var(--plt-forest-bg-active);
+  --plt-forest-surface-text-focus: var(--plt-forest-bg-focus);
+  --plt-forest-surface-text-disabled: var(--plt-forest-text-disabled);
+  --plt-forest-icon-default: var(--plt-forest-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-forest-bg-default: color-mix(in srgb, #23813b 90%, #121212);
+    --plt-forest-bg-hover: color-mix(in srgb, #23813b 100%, #121212);
+    --plt-forest-bg-active: color-mix(in srgb, #23813b 80%, #121212);
+    --plt-forest-surface-text-default: color-mix(in srgb, #23813b 35%, white);
+    --plt-forest-surface-text-hover: color-mix(in srgb, #23813b 25%, white);
+    --plt-forest-surface-text-active: color-mix(in srgb, #23813b 20%, white);
+    --plt-forest-surface-text-focus: color-mix(in srgb, #23813b 20%, white);
+  }
+}
+
+/* raspberry */
+:root {
+  --plt-raspberry-border-default: var(--plt-raspberry-bg-default);
+  --plt-raspberry-border-hover: var(--plt-raspberry-bg-hover);
+  --plt-raspberry-border-on-fill-hover: var(--plt-raspberry-text-hover);
+  --plt-raspberry-border-active: var(--plt-raspberry-bg-active);
+  --plt-raspberry-border-focus: var(--plt-raspberry-surface-text-focus);
+  --plt-raspberry-border-disabled: var(--plt-disabled-border);
+
+  --plt-raspberry-bg-default: #b42345;
+  --plt-raspberry-bg-hover: color-mix(in srgb, #b42345 90%, black);
+  --plt-raspberry-bg-active: color-mix(in srgb, #b42345 80%, black);
+  --plt-raspberry-bg-focus: var(--plt-raspberry-bg-active);
+  --plt-raspberry-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-raspberry-text-default: #ffffff;
+  --plt-raspberry-text-hover: #ffffff;
+  --plt-raspberry-text-active: #ffffff;
+  --plt-raspberry-text-focus: #ffffff;
+  --plt-raspberry-text-disabled: var(--plt-disabled-text);
+
+  --plt-raspberry-surface-text-default: var(--plt-raspberry-bg-default);
+  --plt-raspberry-surface-text-hover: var(--plt-raspberry-bg-hover);
+  --plt-raspberry-surface-text-active: var(--plt-raspberry-bg-active);
+  --plt-raspberry-surface-text-focus: var(--plt-raspberry-bg-focus);
+  --plt-raspberry-surface-text-disabled: var(--plt-raspberry-text-disabled);
+  --plt-raspberry-icon-default: var(--plt-raspberry-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-raspberry-bg-default: color-mix(in srgb, #b42345 90%, #121212);
+    --plt-raspberry-bg-hover: color-mix(in srgb, #b42345 100%, #121212);
+    --plt-raspberry-bg-active: color-mix(in srgb, #b42345 80%, #121212);
+    --plt-raspberry-surface-text-default: color-mix(
+      in srgb,
+      #b42345 35%,
+      white
+    );
+    --plt-raspberry-surface-text-hover: color-mix(in srgb, #b42345 25%, white);
+    --plt-raspberry-surface-text-active: color-mix(in srgb, #b42345 20%, white);
+    --plt-raspberry-surface-text-focus: color-mix(in srgb, #b42345 20%, white);
+  }
+}
+
+/* terracotta */
+:root {
+  --plt-terracotta-border-default: var(--plt-terracotta-bg-default);
+  --plt-terracotta-border-hover: var(--plt-terracotta-bg-hover);
+  --plt-terracotta-border-on-fill-hover: var(--plt-terracotta-text-hover);
+  --plt-terracotta-border-active: var(--plt-terracotta-bg-active);
+  --plt-terracotta-border-focus: var(--plt-terracotta-surface-text-focus);
+  --plt-terracotta-border-disabled: var(--plt-disabled-border);
+
+  --plt-terracotta-bg-default: #a94b24;
+  --plt-terracotta-bg-hover: color-mix(in srgb, #a94b24 90%, black);
+  --plt-terracotta-bg-active: color-mix(in srgb, #a94b24 80%, black);
+  --plt-terracotta-bg-focus: var(--plt-terracotta-bg-active);
+  --plt-terracotta-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-terracotta-text-default: #ffffff;
+  --plt-terracotta-text-hover: #ffffff;
+  --plt-terracotta-text-active: #ffffff;
+  --plt-terracotta-text-focus: #ffffff;
+  --plt-terracotta-text-disabled: var(--plt-disabled-text);
+
+  --plt-terracotta-surface-text-default: var(--plt-terracotta-bg-default);
+  --plt-terracotta-surface-text-hover: var(--plt-terracotta-bg-hover);
+  --plt-terracotta-surface-text-active: var(--plt-terracotta-bg-active);
+  --plt-terracotta-surface-text-focus: var(--plt-terracotta-bg-focus);
+  --plt-terracotta-surface-text-disabled: var(--plt-terracotta-text-disabled);
+  --plt-terracotta-icon-default: var(--plt-terracotta-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-terracotta-bg-default: color-mix(in srgb, #a94b24 90%, #121212);
+    --plt-terracotta-bg-hover: color-mix(in srgb, #a94b24 100%, #121212);
+    --plt-terracotta-bg-active: color-mix(in srgb, #a94b24 80%, #121212);
+    --plt-terracotta-surface-text-default: color-mix(
+      in srgb,
+      #a94b24 35%,
+      white
+    );
+    --plt-terracotta-surface-text-hover: color-mix(in srgb, #a94b24 25%, white);
+    --plt-terracotta-surface-text-active: color-mix(
+      in srgb,
+      #a94b24 20%,
+      white
+    );
+    --plt-terracotta-surface-text-focus: color-mix(in srgb, #a94b24 20%, white);
+  }
+}
+
+/* emerald */
+:root {
+  --plt-emerald-border-default: var(--plt-emerald-bg-default);
+  --plt-emerald-border-hover: var(--plt-emerald-bg-hover);
+  --plt-emerald-border-on-fill-hover: var(--plt-emerald-text-hover);
+  --plt-emerald-border-active: var(--plt-emerald-bg-active);
+  --plt-emerald-border-focus: var(--plt-emerald-surface-text-focus);
+  --plt-emerald-border-disabled: var(--plt-disabled-border);
+
+  --plt-emerald-bg-default: #137548;
+  --plt-emerald-bg-hover: color-mix(in srgb, #137548 90%, black);
+  --plt-emerald-bg-active: color-mix(in srgb, #137548 80%, black);
+  --plt-emerald-bg-focus: var(--plt-emerald-bg-active);
+  --plt-emerald-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-emerald-text-default: #ffffff;
+  --plt-emerald-text-hover: #ffffff;
+  --plt-emerald-text-active: #ffffff;
+  --plt-emerald-text-focus: #ffffff;
+  --plt-emerald-text-disabled: var(--plt-disabled-text);
+
+  --plt-emerald-surface-text-default: var(--plt-emerald-bg-default);
+  --plt-emerald-surface-text-hover: var(--plt-emerald-bg-hover);
+  --plt-emerald-surface-text-active: var(--plt-emerald-bg-active);
+  --plt-emerald-surface-text-focus: var(--plt-emerald-bg-focus);
+  --plt-emerald-surface-text-disabled: var(--plt-emerald-text-disabled);
+  --plt-emerald-icon-default: var(--plt-emerald-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-emerald-bg-default: color-mix(in srgb, #137548 90%, #121212);
+    --plt-emerald-bg-hover: color-mix(in srgb, #137548 100%, #121212);
+    --plt-emerald-bg-active: color-mix(in srgb, #137548 80%, #121212);
+    --plt-emerald-surface-text-default: color-mix(in srgb, #137548 35%, white);
+    --plt-emerald-surface-text-hover: color-mix(in srgb, #137548 25%, white);
+    --plt-emerald-surface-text-active: color-mix(in srgb, #137548 20%, white);
+    --plt-emerald-surface-text-focus: color-mix(in srgb, #137548 20%, white);
+  }
+}
+
+/* teal */
+:root {
+  --plt-teal-border-default: var(--plt-teal-bg-default);
+  --plt-teal-border-hover: var(--plt-teal-bg-hover);
+  --plt-teal-border-on-fill-hover: var(--plt-teal-text-hover);
+  --plt-teal-border-active: var(--plt-teal-bg-active);
+  --plt-teal-border-focus: var(--plt-teal-surface-text-focus);
+  --plt-teal-border-disabled: var(--plt-disabled-border);
+
+  --plt-teal-bg-default: #0f7075;
+  --plt-teal-bg-hover: color-mix(in srgb, #0f7075 90%, black);
+  --plt-teal-bg-active: color-mix(in srgb, #0f7075 80%, black);
+  --plt-teal-bg-focus: var(--plt-teal-bg-active);
+  --plt-teal-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-teal-text-default: #ffffff;
+  --plt-teal-text-hover: #ffffff;
+  --plt-teal-text-active: #ffffff;
+  --plt-teal-text-focus: #ffffff;
+  --plt-teal-text-disabled: var(--plt-disabled-text);
+
+  --plt-teal-surface-text-default: var(--plt-teal-bg-default);
+  --plt-teal-surface-text-hover: var(--plt-teal-bg-hover);
+  --plt-teal-surface-text-active: var(--plt-teal-bg-active);
+  --plt-teal-surface-text-focus: var(--plt-teal-bg-focus);
+  --plt-teal-surface-text-disabled: var(--plt-teal-text-disabled);
+  --plt-teal-icon-default: var(--plt-teal-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-teal-bg-default: color-mix(in srgb, #0f7075 90%, #121212);
+    --plt-teal-bg-hover: color-mix(in srgb, #0f7075 100%, #121212);
+    --plt-teal-bg-active: color-mix(in srgb, #0f7075 80%, #121212);
+    --plt-teal-surface-text-default: color-mix(in srgb, #0f7075 35%, white);
+    --plt-teal-surface-text-hover: color-mix(in srgb, #0f7075 25%, white);
+    --plt-teal-surface-text-active: color-mix(in srgb, #0f7075 20%, white);
+    --plt-teal-surface-text-focus: color-mix(in srgb, #0f7075 20%, white);
+  }
+}
+
+/* cobalt */
+:root {
+  --plt-cobalt-border-default: var(--plt-cobalt-bg-default);
+  --plt-cobalt-border-hover: var(--plt-cobalt-bg-hover);
+  --plt-cobalt-border-on-fill-hover: var(--plt-cobalt-text-hover);
+  --plt-cobalt-border-active: var(--plt-cobalt-bg-active);
+  --plt-cobalt-border-focus: var(--plt-cobalt-surface-text-focus);
+  --plt-cobalt-border-disabled: var(--plt-disabled-border);
+
+  --plt-cobalt-bg-default: #285ac5;
+  --plt-cobalt-bg-hover: color-mix(in srgb, #285ac5 90%, black);
+  --plt-cobalt-bg-active: color-mix(in srgb, #285ac5 80%, black);
+  --plt-cobalt-bg-focus: var(--plt-cobalt-bg-active);
+  --plt-cobalt-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-cobalt-text-default: #ffffff;
+  --plt-cobalt-text-hover: #ffffff;
+  --plt-cobalt-text-active: #ffffff;
+  --plt-cobalt-text-focus: #ffffff;
+  --plt-cobalt-text-disabled: var(--plt-disabled-text);
+
+  --plt-cobalt-surface-text-default: var(--plt-cobalt-bg-default);
+  --plt-cobalt-surface-text-hover: var(--plt-cobalt-bg-hover);
+  --plt-cobalt-surface-text-active: var(--plt-cobalt-bg-active);
+  --plt-cobalt-surface-text-focus: var(--plt-cobalt-bg-focus);
+  --plt-cobalt-surface-text-disabled: var(--plt-cobalt-text-disabled);
+  --plt-cobalt-icon-default: var(--plt-cobalt-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-cobalt-bg-default: color-mix(in srgb, #285ac5 90%, #121212);
+    --plt-cobalt-bg-hover: color-mix(in srgb, #285ac5 100%, #121212);
+    --plt-cobalt-bg-active: color-mix(in srgb, #285ac5 80%, #121212);
+    --plt-cobalt-surface-text-default: color-mix(in srgb, #285ac5 35%, white);
+    --plt-cobalt-surface-text-hover: color-mix(in srgb, #285ac5 25%, white);
+    --plt-cobalt-surface-text-active: color-mix(in srgb, #285ac5 20%, white);
+    --plt-cobalt-surface-text-focus: color-mix(in srgb, #285ac5 20%, white);
+  }
+}
+
+/* plum */
+:root {
+  --plt-plum-border-default: var(--plt-plum-bg-default);
+  --plt-plum-border-hover: var(--plt-plum-bg-hover);
+  --plt-plum-border-on-fill-hover: var(--plt-plum-text-hover);
+  --plt-plum-border-active: var(--plt-plum-bg-active);
+  --plt-plum-border-focus: var(--plt-plum-surface-text-focus);
+  --plt-plum-border-disabled: var(--plt-disabled-border);
+
+  --plt-plum-bg-default: #7040b3;
+  --plt-plum-bg-hover: color-mix(in srgb, #7040b3 90%, black);
+  --plt-plum-bg-active: color-mix(in srgb, #7040b3 80%, black);
+  --plt-plum-bg-focus: var(--plt-plum-bg-active);
+  --plt-plum-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-plum-text-default: #ffffff;
+  --plt-plum-text-hover: #ffffff;
+  --plt-plum-text-active: #ffffff;
+  --plt-plum-text-focus: #ffffff;
+  --plt-plum-text-disabled: var(--plt-disabled-text);
+
+  --plt-plum-surface-text-default: var(--plt-plum-bg-default);
+  --plt-plum-surface-text-hover: var(--plt-plum-bg-hover);
+  --plt-plum-surface-text-active: var(--plt-plum-bg-active);
+  --plt-plum-surface-text-focus: var(--plt-plum-bg-focus);
+  --plt-plum-surface-text-disabled: var(--plt-plum-text-disabled);
+  --plt-plum-icon-default: var(--plt-plum-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-plum-bg-default: color-mix(in srgb, #7040b3 90%, #121212);
+    --plt-plum-bg-hover: color-mix(in srgb, #7040b3 100%, #121212);
+    --plt-plum-bg-active: color-mix(in srgb, #7040b3 80%, #121212);
+    --plt-plum-surface-text-default: color-mix(in srgb, #7040b3 35%, white);
+    --plt-plum-surface-text-hover: color-mix(in srgb, #7040b3 25%, white);
+    --plt-plum-surface-text-active: color-mix(in srgb, #7040b3 20%, white);
+    --plt-plum-surface-text-focus: color-mix(in srgb, #7040b3 20%, white);
+  }
+}
+
+/* ruby */
+:root {
+  --plt-ruby-border-default: var(--plt-ruby-bg-default);
+  --plt-ruby-border-hover: var(--plt-ruby-bg-hover);
+  --plt-ruby-border-on-fill-hover: var(--plt-ruby-text-hover);
+  --plt-ruby-border-active: var(--plt-ruby-bg-active);
+  --plt-ruby-border-focus: var(--plt-ruby-surface-text-focus);
+  --plt-ruby-border-disabled: var(--plt-disabled-border);
+
+  --plt-ruby-bg-default: #c62828;
+  --plt-ruby-bg-hover: color-mix(in srgb, #c62828 90%, black);
+  --plt-ruby-bg-active: color-mix(in srgb, #c62828 80%, black);
+  --plt-ruby-bg-focus: var(--plt-ruby-bg-active);
+  --plt-ruby-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-ruby-text-default: #ffffff;
+  --plt-ruby-text-hover: #ffffff;
+  --plt-ruby-text-active: #ffffff;
+  --plt-ruby-text-focus: #ffffff;
+  --plt-ruby-text-disabled: var(--plt-disabled-text);
+
+  --plt-ruby-surface-text-default: var(--plt-ruby-bg-default);
+  --plt-ruby-surface-text-hover: var(--plt-ruby-bg-hover);
+  --plt-ruby-surface-text-active: var(--plt-ruby-bg-active);
+  --plt-ruby-surface-text-focus: var(--plt-ruby-bg-focus);
+  --plt-ruby-surface-text-disabled: var(--plt-ruby-text-disabled);
+  --plt-ruby-icon-default: var(--plt-ruby-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-ruby-bg-default: color-mix(in srgb, #c62828 90%, #121212);
+    --plt-ruby-bg-hover: color-mix(in srgb, #c62828 100%, #121212);
+    --plt-ruby-bg-active: color-mix(in srgb, #c62828 80%, #121212);
+    --plt-ruby-surface-text-default: color-mix(in srgb, #c62828 35%, white);
+    --plt-ruby-surface-text-hover: color-mix(in srgb, #c62828 25%, white);
+    --plt-ruby-surface-text-active: color-mix(in srgb, #c62828 20%, white);
+    --plt-ruby-surface-text-focus: color-mix(in srgb, #c62828 20%, white);
+  }
+}
+
+/* burntOrange */
+:root {
+  --plt-burntOrange-border-default: var(--plt-burntOrange-bg-default);
+  --plt-burntOrange-border-hover: var(--plt-burntOrange-bg-hover);
+  --plt-burntOrange-border-on-fill-hover: var(--plt-burntOrange-text-hover);
+  --plt-burntOrange-border-active: var(--plt-burntOrange-bg-active);
+  --plt-burntOrange-border-focus: var(--plt-burntOrange-surface-text-focus);
+  --plt-burntOrange-border-disabled: var(--plt-disabled-border);
+
+  --plt-burntOrange-bg-default: #bc4b08;
+  --plt-burntOrange-bg-hover: color-mix(in srgb, #bc4b08 90%, black);
+  --plt-burntOrange-bg-active: color-mix(in srgb, #bc4b08 80%, black);
+  --plt-burntOrange-bg-focus: var(--plt-burntOrange-bg-active);
+  --plt-burntOrange-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-burntOrange-text-default: #ffffff;
+  --plt-burntOrange-text-hover: #ffffff;
+  --plt-burntOrange-text-active: #ffffff;
+  --plt-burntOrange-text-focus: #ffffff;
+  --plt-burntOrange-text-disabled: var(--plt-disabled-text);
+
+  --plt-burntOrange-surface-text-default: var(--plt-burntOrange-bg-default);
+  --plt-burntOrange-surface-text-hover: var(--plt-burntOrange-bg-hover);
+  --plt-burntOrange-surface-text-active: var(--plt-burntOrange-bg-active);
+  --plt-burntOrange-surface-text-focus: var(--plt-burntOrange-bg-focus);
+  --plt-burntOrange-surface-text-disabled: var(--plt-burntOrange-text-disabled);
+  --plt-burntOrange-icon-default: var(--plt-burntOrange-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-burntOrange-bg-default: color-mix(in srgb, #bc4b08 90%, #121212);
+    --plt-burntOrange-bg-hover: color-mix(in srgb, #bc4b08 100%, #121212);
+    --plt-burntOrange-bg-active: color-mix(in srgb, #bc4b08 80%, #121212);
+    --plt-burntOrange-surface-text-default: color-mix(
+      in srgb,
+      #bc4b08 35%,
+      white
+    );
+    --plt-burntOrange-surface-text-hover: color-mix(
+      in srgb,
+      #bc4b08 25%,
+      white
+    );
+    --plt-burntOrange-surface-text-active: color-mix(
+      in srgb,
+      #bc4b08 20%,
+      white
+    );
+    --plt-burntOrange-surface-text-focus: color-mix(
+      in srgb,
+      #bc4b08 20%,
+      white
+    );
+  }
+}
+
+/* mustard */
+:root {
+  --plt-mustard-border-default: var(--plt-mustard-bg-default);
+  --plt-mustard-border-hover: var(--plt-mustard-bg-hover);
+  --plt-mustard-border-on-fill-hover: var(--plt-mustard-text-hover);
+  --plt-mustard-border-active: var(--plt-mustard-bg-active);
+  --plt-mustard-border-focus: var(--plt-mustard-surface-text-focus);
+  --plt-mustard-border-disabled: var(--plt-disabled-border);
+
+  --plt-mustard-bg-default: #8a6500;
+  --plt-mustard-bg-hover: color-mix(in srgb, #8a6500 90%, black);
+  --plt-mustard-bg-active: color-mix(in srgb, #8a6500 80%, black);
+  --plt-mustard-bg-focus: var(--plt-mustard-bg-active);
+  --plt-mustard-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-mustard-text-default: #ffffff;
+  --plt-mustard-text-hover: #ffffff;
+  --plt-mustard-text-active: #ffffff;
+  --plt-mustard-text-focus: #ffffff;
+  --plt-mustard-text-disabled: var(--plt-disabled-text);
+
+  --plt-mustard-surface-text-default: var(--plt-mustard-bg-default);
+  --plt-mustard-surface-text-hover: var(--plt-mustard-bg-hover);
+  --plt-mustard-surface-text-active: var(--plt-mustard-bg-active);
+  --plt-mustard-surface-text-focus: var(--plt-mustard-bg-focus);
+  --plt-mustard-surface-text-disabled: var(--plt-mustard-text-disabled);
+  --plt-mustard-icon-default: var(--plt-mustard-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-mustard-bg-default: color-mix(in srgb, #8a6500 90%, #121212);
+    --plt-mustard-bg-hover: color-mix(in srgb, #8a6500 100%, #121212);
+    --plt-mustard-bg-active: color-mix(in srgb, #8a6500 80%, #121212);
+    --plt-mustard-surface-text-default: color-mix(in srgb, #8a6500 35%, white);
+    --plt-mustard-surface-text-hover: color-mix(in srgb, #8a6500 25%, white);
+    --plt-mustard-surface-text-active: color-mix(in srgb, #8a6500 20%, white);
+    --plt-mustard-surface-text-focus: color-mix(in srgb, #8a6500 20%, white);
+  }
+}
+
+/* olive */
+:root {
+  --plt-olive-border-default: var(--plt-olive-bg-default);
+  --plt-olive-border-hover: var(--plt-olive-bg-hover);
+  --plt-olive-border-on-fill-hover: var(--plt-olive-text-hover);
+  --plt-olive-border-active: var(--plt-olive-bg-active);
+  --plt-olive-border-focus: var(--plt-olive-surface-text-focus);
+  --plt-olive-border-disabled: var(--plt-disabled-border);
+
+  --plt-olive-bg-default: #66751f;
+  --plt-olive-bg-hover: color-mix(in srgb, #66751f 90%, black);
+  --plt-olive-bg-active: color-mix(in srgb, #66751f 80%, black);
+  --plt-olive-bg-focus: var(--plt-olive-bg-active);
+  --plt-olive-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-olive-text-default: #ffffff;
+  --plt-olive-text-hover: #ffffff;
+  --plt-olive-text-active: #ffffff;
+  --plt-olive-text-focus: #ffffff;
+  --plt-olive-text-disabled: var(--plt-disabled-text);
+
+  --plt-olive-surface-text-default: var(--plt-olive-bg-default);
+  --plt-olive-surface-text-hover: var(--plt-olive-bg-hover);
+  --plt-olive-surface-text-active: var(--plt-olive-bg-active);
+  --plt-olive-surface-text-focus: var(--plt-olive-bg-focus);
+  --plt-olive-surface-text-disabled: var(--plt-olive-text-disabled);
+  --plt-olive-icon-default: var(--plt-olive-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-olive-bg-default: color-mix(in srgb, #66751f 90%, #121212);
+    --plt-olive-bg-hover: color-mix(in srgb, #66751f 100%, #121212);
+    --plt-olive-bg-active: color-mix(in srgb, #66751f 80%, #121212);
+    --plt-olive-surface-text-default: color-mix(in srgb, #66751f 35%, white);
+    --plt-olive-surface-text-hover: color-mix(in srgb, #66751f 25%, white);
+    --plt-olive-surface-text-active: color-mix(in srgb, #66751f 20%, white);
+    --plt-olive-surface-text-focus: color-mix(in srgb, #66751f 20%, white);
+  }
+}
+
+/* ocean */
+:root {
+  --plt-ocean-border-default: var(--plt-ocean-bg-default);
+  --plt-ocean-border-hover: var(--plt-ocean-bg-hover);
+  --plt-ocean-border-on-fill-hover: var(--plt-ocean-text-hover);
+  --plt-ocean-border-active: var(--plt-ocean-bg-active);
+  --plt-ocean-border-focus: var(--plt-ocean-surface-text-focus);
+  --plt-ocean-border-disabled: var(--plt-disabled-border);
+
+  --plt-ocean-bg-default: #006a9c;
+  --plt-ocean-bg-hover: color-mix(in srgb, #006a9c 90%, black);
+  --plt-ocean-bg-active: color-mix(in srgb, #006a9c 80%, black);
+  --plt-ocean-bg-focus: var(--plt-ocean-bg-active);
+  --plt-ocean-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-ocean-text-default: #ffffff;
+  --plt-ocean-text-hover: #ffffff;
+  --plt-ocean-text-active: #ffffff;
+  --plt-ocean-text-focus: #ffffff;
+  --plt-ocean-text-disabled: var(--plt-disabled-text);
+
+  --plt-ocean-surface-text-default: var(--plt-ocean-bg-default);
+  --plt-ocean-surface-text-hover: var(--plt-ocean-bg-hover);
+  --plt-ocean-surface-text-active: var(--plt-ocean-bg-active);
+  --plt-ocean-surface-text-focus: var(--plt-ocean-bg-focus);
+  --plt-ocean-surface-text-disabled: var(--plt-ocean-text-disabled);
+  --plt-ocean-icon-default: var(--plt-ocean-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-ocean-bg-default: color-mix(in srgb, #006a9c 90%, #121212);
+    --plt-ocean-bg-hover: color-mix(in srgb, #006a9c 100%, #121212);
+    --plt-ocean-bg-active: color-mix(in srgb, #006a9c 80%, #121212);
+    --plt-ocean-surface-text-default: color-mix(in srgb, #006a9c 35%, white);
+    --plt-ocean-surface-text-hover: color-mix(in srgb, #006a9c 25%, white);
+    --plt-ocean-surface-text-active: color-mix(in srgb, #006a9c 20%, white);
+    --plt-ocean-surface-text-focus: color-mix(in srgb, #006a9c 20%, white);
+  }
+}
+
+/* fuchsia */
+:root {
+  --plt-fuchsia-border-default: var(--plt-fuchsia-bg-default);
+  --plt-fuchsia-border-hover: var(--plt-fuchsia-bg-hover);
+  --plt-fuchsia-border-on-fill-hover: var(--plt-fuchsia-text-hover);
+  --plt-fuchsia-border-active: var(--plt-fuchsia-bg-active);
+  --plt-fuchsia-border-focus: var(--plt-fuchsia-surface-text-focus);
+  --plt-fuchsia-border-disabled: var(--plt-disabled-border);
+
+  --plt-fuchsia-bg-default: #ac1685;
+  --plt-fuchsia-bg-hover: color-mix(in srgb, #ac1685 90%, black);
+  --plt-fuchsia-bg-active: color-mix(in srgb, #ac1685 80%, black);
+  --plt-fuchsia-bg-focus: var(--plt-fuchsia-bg-active);
+  --plt-fuchsia-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-fuchsia-text-default: #ffffff;
+  --plt-fuchsia-text-hover: #ffffff;
+  --plt-fuchsia-text-active: #ffffff;
+  --plt-fuchsia-text-focus: #ffffff;
+  --plt-fuchsia-text-disabled: var(--plt-disabled-text);
+
+  --plt-fuchsia-surface-text-default: var(--plt-fuchsia-bg-default);
+  --plt-fuchsia-surface-text-hover: var(--plt-fuchsia-bg-hover);
+  --plt-fuchsia-surface-text-active: var(--plt-fuchsia-bg-active);
+  --plt-fuchsia-surface-text-focus: var(--plt-fuchsia-bg-focus);
+  --plt-fuchsia-surface-text-disabled: var(--plt-fuchsia-text-disabled);
+  --plt-fuchsia-icon-default: var(--plt-fuchsia-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-fuchsia-bg-default: color-mix(in srgb, #ac1685 90%, #121212);
+    --plt-fuchsia-bg-hover: color-mix(in srgb, #ac1685 100%, #121212);
+    --plt-fuchsia-bg-active: color-mix(in srgb, #ac1685 80%, #121212);
+    --plt-fuchsia-surface-text-default: color-mix(in srgb, #ac1685 35%, white);
+    --plt-fuchsia-surface-text-hover: color-mix(in srgb, #ac1685 25%, white);
+    --plt-fuchsia-surface-text-active: color-mix(in srgb, #ac1685 20%, white);
+    --plt-fuchsia-surface-text-focus: color-mix(in srgb, #ac1685 20%, white);
+  }
+}
+
+/* burgundy */
+:root {
+  --plt-burgundy-border-default: var(--plt-burgundy-bg-default);
+  --plt-burgundy-border-hover: var(--plt-burgundy-bg-hover);
+  --plt-burgundy-border-on-fill-hover: var(--plt-burgundy-text-hover);
+  --plt-burgundy-border-active: var(--plt-burgundy-bg-active);
+  --plt-burgundy-border-focus: var(--plt-burgundy-surface-text-focus);
+  --plt-burgundy-border-disabled: var(--plt-disabled-border);
+
+  --plt-burgundy-bg-default: #801d3f;
+  --plt-burgundy-bg-hover: color-mix(in srgb, #801d3f 90%, black);
+  --plt-burgundy-bg-active: color-mix(in srgb, #801d3f 80%, black);
+  --plt-burgundy-bg-focus: var(--plt-burgundy-bg-active);
+  --plt-burgundy-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-burgundy-text-default: #ffffff;
+  --plt-burgundy-text-hover: #ffffff;
+  --plt-burgundy-text-active: #ffffff;
+  --plt-burgundy-text-focus: #ffffff;
+  --plt-burgundy-text-disabled: var(--plt-disabled-text);
+
+  --plt-burgundy-surface-text-default: var(--plt-burgundy-bg-default);
+  --plt-burgundy-surface-text-hover: var(--plt-burgundy-bg-hover);
+  --plt-burgundy-surface-text-active: var(--plt-burgundy-bg-active);
+  --plt-burgundy-surface-text-focus: var(--plt-burgundy-bg-focus);
+  --plt-burgundy-surface-text-disabled: var(--plt-burgundy-text-disabled);
+  --plt-burgundy-icon-default: var(--plt-burgundy-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-burgundy-bg-default: color-mix(in srgb, #801d3f 90%, #121212);
+    --plt-burgundy-bg-hover: color-mix(in srgb, #801d3f 100%, #121212);
+    --plt-burgundy-bg-active: color-mix(in srgb, #801d3f 80%, #121212);
+    --plt-burgundy-surface-text-default: color-mix(in srgb, #801d3f 35%, white);
+    --plt-burgundy-surface-text-hover: color-mix(in srgb, #801d3f 25%, white);
+    --plt-burgundy-surface-text-active: color-mix(in srgb, #801d3f 20%, white);
+    --plt-burgundy-surface-text-focus: color-mix(in srgb, #801d3f 20%, white);
+  }
+}
+
+/* aubergine */
+:root {
+  --plt-aubergine-border-default: var(--plt-aubergine-bg-default);
+  --plt-aubergine-border-hover: var(--plt-aubergine-bg-hover);
+  --plt-aubergine-border-on-fill-hover: var(--plt-aubergine-text-hover);
+  --plt-aubergine-border-active: var(--plt-aubergine-bg-active);
+  --plt-aubergine-border-focus: var(--plt-aubergine-surface-text-focus);
+  --plt-aubergine-border-disabled: var(--plt-disabled-border);
+
+  --plt-aubergine-bg-default: #552568;
+  --plt-aubergine-bg-hover: color-mix(in srgb, #552568 90%, black);
+  --plt-aubergine-bg-active: color-mix(in srgb, #552568 80%, black);
+  --plt-aubergine-bg-focus: var(--plt-aubergine-bg-active);
+  --plt-aubergine-bg-disabled: var(--plt-disabled-bg);
+
+  --plt-aubergine-text-default: #ffffff;
+  --plt-aubergine-text-hover: #ffffff;
+  --plt-aubergine-text-active: #ffffff;
+  --plt-aubergine-text-focus: #ffffff;
+  --plt-aubergine-text-disabled: var(--plt-disabled-text);
+
+  --plt-aubergine-surface-text-default: var(--plt-aubergine-bg-default);
+  --plt-aubergine-surface-text-hover: var(--plt-aubergine-bg-hover);
+  --plt-aubergine-surface-text-active: var(--plt-aubergine-bg-active);
+  --plt-aubergine-surface-text-focus: var(--plt-aubergine-bg-focus);
+  --plt-aubergine-surface-text-disabled: var(--plt-aubergine-text-disabled);
+  --plt-aubergine-icon-default: var(--plt-aubergine-text-default);
+
+  @media (prefers-color-scheme: dark) {
+    --plt-aubergine-bg-default: color-mix(in srgb, #552568 90%, #121212);
+    --plt-aubergine-bg-hover: color-mix(in srgb, #552568 100%, #121212);
+    --plt-aubergine-bg-active: color-mix(in srgb, #552568 80%, #121212);
+    --plt-aubergine-surface-text-default: color-mix(
+      in srgb,
+      #552568 35%,
+      white
+    );
+    --plt-aubergine-surface-text-hover: color-mix(in srgb, #552568 25%, white);
+    --plt-aubergine-surface-text-active: color-mix(in srgb, #552568 20%, white);
+    --plt-aubergine-surface-text-focus: color-mix(in srgb, #552568 20%, white);
   }
 }

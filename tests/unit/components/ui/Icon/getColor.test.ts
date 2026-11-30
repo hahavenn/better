@@ -7,7 +7,7 @@ import getColor from "~~/app/components/ui/Icon/__getColor.js";
 describe("icon foreground precedence", () => {
   it("inherits the control palette and default state", () => {
     expect(getColor(undefined, "forest")).toBe(
-      "var(--plt-forest-text-default)",
+      "var(--plt-forest-surface-text-default)",
     );
   });
 
@@ -20,7 +20,7 @@ describe("icon foreground precedence", () => {
         },
         "neutral",
       ),
-    ).toBe("var(--plt-red-text-focus)");
+    ).toBe("var(--plt-red-surface-text-focus)");
   });
 
   it.each<UiIconState>([
@@ -37,7 +37,7 @@ describe("icon foreground precedence", () => {
         "blue",
         state,
       ),
-    ).toBe(`var(--plt-red-text-${state})`);
+    ).toBe(`var(--plt-red-surface-text-${state})`);
   });
 
   it.each<UiIconState>([
@@ -56,7 +56,7 @@ describe("icon foreground precedence", () => {
         "blue",
         state,
       ),
-    ).toBe("var(--plt-red-text-focus)");
+    ).toBe("var(--plt-red-surface-text-focus)");
     expect(
       getColor(
         {
@@ -65,7 +65,7 @@ describe("icon foreground precedence", () => {
         "forest",
         state,
       ),
-    ).toBe("var(--plt-forest-text-default)");
+    ).toBe("var(--plt-forest-surface-text-default)");
   });
 
   it("mutes fixed and unfixed icons with the blocked control palette", () => {
@@ -93,7 +93,9 @@ describe("icon foreground precedence", () => {
       state: "focus",
       fixedState: true,
     };
-    expect(getColor(icon, "red", "hover")).toBe("var(--plt-red-text-focus)");
+    expect(getColor(icon, "red", "hover")).toBe(
+      "var(--plt-red-surface-text-focus)",
+    );
     expect(
       getColor(
         {
@@ -103,7 +105,7 @@ describe("icon foreground precedence", () => {
         "blue",
         "hover",
       ),
-    ).toBe("var(--plt-blue-text-active)");
+    ).toBe("var(--plt-blue-surface-text-active)");
     expect(
       getColor(
         {
@@ -113,6 +115,31 @@ describe("icon foreground precedence", () => {
         "blue",
         "hover",
       ),
-    ).toBe("var(--plt-blue-text-hover)");
+    ).toBe("var(--plt-blue-surface-text-hover)");
+  });
+  it("uses on-fill colors only when the rendering context supplies a fill", () => {
+    const icon = {
+      palette: "cobalt" as const,
+      state: "focus" as const,
+      fixedState: true,
+    };
+    expect(getColor(icon, "neutral", "hover", true)).toBe(
+      "var(--plt-cobalt-text-focus)",
+    );
+    expect(getColor(icon, "neutral", "hover", false)).toBe(
+      "var(--plt-cobalt-surface-text-focus)",
+    );
+    expect(
+      getColor(
+        {
+          ...icon,
+          onFill: true,
+        },
+        "neutral",
+      ),
+    ).toBe("var(--plt-cobalt-text-focus)");
+    expect(getColor(icon, "neutral", "disabled", true)).toBe(
+      "var(--plt-neutral-text-disabled)",
+    );
   });
 });

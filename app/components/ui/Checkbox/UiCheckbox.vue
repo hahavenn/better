@@ -100,7 +100,8 @@ const borderColorDefault = computed(
   () => `var(--plt-${palette.value}-border-default)`,
 );
 const borderColorHover = computed(
-  () => `var(--plt-${palette.value}-border-hover)`,
+  () =>
+    `var(--plt-${palette.value}-border-on-fill-hover, var(--plt-${palette.value}-border-hover))`,
 );
 const borderColorFocus = computed(
   () => `var(--plt-${palette.value}-border-focus)`,
@@ -113,13 +114,21 @@ const textColorDisabled = computed(
   () => `var(--plt-${palette.value}-text-disabled)`,
 );
 const textColorDefault = computed(
+  () => `var(--plt-${palette.value}-surface-text-default)`,
+);
+const textColorHover = computed(
+  () => `var(--plt-${palette.value}-surface-text-hover)`,
+);
+const textColorActive = computed(
+  () => `var(--plt-${palette.value}-surface-text-active)`,
+);
+const textColorFocus = computed(
+  () => `var(--plt-${palette.value}-surface-text-focus)`,
+);
+const onFillDefault = computed(
   () => `var(--plt-${palette.value}-text-default)`,
 );
-const textColorHover = computed(() => `var(--plt-${palette.value}-text-hover)`);
-const textColorActive = computed(
-  () => `var(--plt-${palette.value}-text-active)`,
-);
-const textColorFocus = computed(() => `var(--plt-${palette.value}-text-focus)`);
+const onFillHover = computed(() => `var(--plt-${palette.value}-text-hover)`);
 </script>
 
 <style scoped>
@@ -153,6 +162,10 @@ const textColorFocus = computed(() => `var(--plt-${palette.value}-text-focus)`);
   @media (hover: hover) {
     &:hover:where(:not(:disabled)) {
       color: v-bind(textColorHover);
+
+      &.fullHover {
+        color: v-bind(onFillHover);
+      }
     }
 
     &:hover:not(:disabled) .box,
@@ -160,6 +173,10 @@ const textColorFocus = computed(() => `var(--plt-${palette.value}-text-focus)`);
       cursor: pointer;
       background-color: v-bind(bgColorHover);
       border-color: v-bind(borderColorHover);
+    }
+
+    &:hover:not(:disabled) .box {
+      --ui-checkbox-icon-color: v-bind(onFillDefault);
     }
   }
 
@@ -179,6 +196,8 @@ const textColorFocus = computed(() => `var(--plt-${palette.value}-text-focus)`);
   }
 
   .box {
+    --ui-checkbox-icon-color: v-bind(textColorDefault);
+
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -195,10 +214,18 @@ const textColorFocus = computed(() => `var(--plt-${palette.value}-text-focus)`);
     border-radius: var(--s-3);
 
     .ui_checkbox:where(.checked:not(.noBackground), :active, :focus-visible) & {
+      --ui-checkbox-icon-color: v-bind(onFillDefault);
+
       background-color: v-bind(bgColorDefault);
     }
 
+    :deep(svg) {
+      fill: var(--ui-checkbox-icon-color) !important;
+    }
+
     .ui_checkbox:disabled & {
+      --ui-checkbox-icon-color: v-bind(textColorDisabled);
+
       background-color: v-bind(bgColorDisabled);
       border-color: v-bind(borderColorDisabled);
     }

@@ -46,7 +46,21 @@ defineSlots<{
 <style scoped>
 .ui_navigation_trigger {
   @media (prefers-color-scheme: light) {
-    background-color: var(--surface-default);
+    &:not(:disabled, .active, :active, :focus-visible) {
+      --ui-button-icon-color: var(--ui-button-icon-surface);
+
+      background-color: var(--surface-default);
+      color: var(--ui-button-text-surface);
+
+      @media (hover: hover) {
+        &:hover {
+          --ui-button-icon-color: var(--ui-button-icon-hover);
+
+          background-color: var(--ui-button-bg-hover);
+          color: var(--ui-button-text-hover);
+        }
+      }
+    }
   }
 }
 

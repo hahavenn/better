@@ -44,11 +44,13 @@ describe("UiIcon", () => {
     expect(wrapper.props()).toMatchObject({
       state: "default",
       fixedState: false,
+      onFill: false,
     });
     await wrapper.setProps({
       state: "focus",
       fixedState: true,
       palette: "red",
+      onFill: true,
     });
     expect(wrapper.props()).toMatchObject({
       state: "focus",
@@ -58,6 +60,8 @@ describe("UiIcon", () => {
     expect(wrapper.attributes("aria-hidden")).toBe("true");
     expect(wrapper.find("svg").exists()).toBe(true);
     expect(wrapper.attributes()).not.toHaveProperty("state");
+    expect(wrapper.props("onFill")).toBe(true);
+    expect(wrapper.attributes()).not.toHaveProperty("onfill");
     expect(wrapper.attributes()).not.toHaveProperty("fixedstate");
   });
 });
