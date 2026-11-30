@@ -96,3 +96,7 @@ checks the ancestors and logs a `console.warn` when it finds one.
 
 - `toggle()` — opens or closes the panel; the trigger slot normally calls the
   same function received in its slot props
+
+## Scroll ownership
+
+Scrolling inside the open panel keeps it open. A non-loading panel closes when a scroll on the window, document or a scrollable trigger ancestor moves its trigger. Scroll events from the trigger itself or unrelated descendants, including horizontal input scrolling on blur, do not close the menu. The loading state retains the existing closure guards.

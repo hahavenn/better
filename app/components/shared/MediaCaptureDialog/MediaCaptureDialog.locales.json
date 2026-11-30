@@ -1,0 +1,54 @@
+{
+  "en": {
+    "statuses": {
+      "requesting": "Waiting for access",
+      "preparing": "Camera ready",
+      "recording": "Recording",
+      "paused": "Paused",
+      "preview": "Preview",
+      "sending": "Adding",
+      "finalizing": "Preparing recording"
+    },
+    "camera_preview": "Camera preview",
+    "microphone_on": "Microphone on",
+    "microphone_off": "Microphone off",
+    "source_audio_on": "Source audio included",
+    "source_audio_off": "No source audio",
+    "take_photo": "Take photo",
+    "record": "Record",
+    "pause": "Pause",
+    "resume": "Continue",
+    "finish": "Finish",
+    "cancel": "Cancel",
+    "close": "Close camera",
+    "camera": "Camera",
+    "camera_number": "Camera {number}",
+    "microphone": "Microphone"
+  },
+  "ru": {
+    "statuses": {
+      "requesting": "Ожидаем доступ",
+      "preparing": "Камера готова",
+      "recording": "Запись",
+      "paused": "На паузе",
+      "preview": "Предпросмотр",
+      "sending": "Добавление",
+      "finalizing": "Подготовка записи"
+    },
+    "camera_preview": "Предпросмотр камеры",
+    "microphone_on": "Микрофон включён",
+    "microphone_off": "Микрофон выключен",
+    "source_audio_on": "Со звуком источника",
+    "source_audio_off": "Без звука источника",
+    "take_photo": "Сделать фото",
+    "record": "Записать",
+    "pause": "Пауза",
+    "resume": "Продолжить",
+    "finish": "Завершить",
+    "cancel": "Отменить",
+    "close": "Закрыть камеру",
+    "camera": "Камера",
+    "camera_number": "Камера {number}",
+    "microphone": "Микрофон"
+  }
+}

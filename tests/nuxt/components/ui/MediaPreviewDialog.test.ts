@@ -213,3 +213,47 @@ describe("UiMediaPreviewDialog", () => {
     expect(pause).toHaveBeenCalled();
   });
 });
+
+it("intercepts all close paths and suspends its overlay while another dialog owns focus", async () => {
+  const wrapper = await mountSuspended(UiMediaPreviewDialog, {
+    props: {
+      modelValue: true,
+      src: "/draft.png",
+      title: "Draft",
+      type: "image",
+      interceptClose: true,
+    },
+  });
+  document.body.querySelector<HTMLButtonElement>("section button")?.click();
+  globalThis.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Escape",
+    }),
+  );
+  document.body
+    .querySelector<HTMLButtonElement>('button[tabindex="-1"]')
+    ?.click();
+  await nextTick();
+  expect(wrapper.emitted("requestClose")).toHaveLength(3);
+  expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+  await wrapper.setProps({
+    suspended: true,
+  });
+  const overlay = document.body.querySelector<HTMLElement>('[role="dialog"]');
+  expect(overlay?.hasAttribute("inert")).toBe(true);
+  const before = wrapper.emitted("requestClose")?.length;
+  globalThis.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Escape",
+    }),
+  );
+  await nextTick();
+  expect(wrapper.emitted("requestClose")).toHaveLength(before ?? 0);
+  await wrapper.setProps({
+    suspended: false,
+  });
+  expect(document.body.querySelector("img")?.getAttribute("src")).toBe(
+    "/draft.png",
+  );
+  wrapper.unmount();
+});

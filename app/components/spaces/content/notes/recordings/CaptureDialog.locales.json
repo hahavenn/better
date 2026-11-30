@@ -1,0 +1,34 @@
+{
+  "en": {
+    "titles": {
+      "photo": "Take a photo",
+      "video": "Record a video",
+      "screen": "Record screen",
+      "audio": "Record audio"
+    },
+    "add": "Add",
+    "copy": "Copy",
+    "retake": "Retake",
+    "rerecord": "Record again",
+    "keep": "Keep",
+    "delete": "Delete",
+    "delete_title": "Delete captured media?",
+    "delete_description": "This photo or video has not been added to the note. Delete it?"
+  },
+  "ru": {
+    "titles": {
+      "photo": "Сделать фото",
+      "video": "Снять видео",
+      "screen": "Записать экран",
+      "audio": "Записать аудио"
+    },
+    "add": "Добавить",
+    "copy": "Копировать",
+    "retake": "Переснять",
+    "rerecord": "Перезаписать",
+    "keep": "Оставить",
+    "delete": "Удалить",
+    "delete_title": "Удалить снятый материал?",
+    "delete_description": "Фото или видео ещё не добавлено в заметку. Удалить его?"
+  }
+}

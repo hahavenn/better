@@ -6,7 +6,7 @@
 
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FILE_ENDPOINTS } from "~~/shared/constants/files.js";
 import { SPACES_ENDPOINTS } from "~~/shared/constants/spaces/endpoints.js";
@@ -37,6 +37,8 @@ const mocks = vi.hoisted(() => ({
       id: "space-id",
     },
   },
+  clipboardImage: vi.fn(),
+  toast: vi.fn(),
   copy: vi.fn(),
   duplicate: vi.fn(),
   fullSpace: {
@@ -61,9 +63,19 @@ const mocks = vi.hoisted(() => ({
   move: vi.fn(),
   remove: vi.fn(),
   request: vi.fn(),
-  track: vi.fn(async (operation: () => unknown) => operation()),
+  track: vi.fn((operation: () => unknown) => Promise.resolve(operation())),
   update: vi.fn(),
 }));
+
+vi.mock("~/utils/media/copyImage.js", () => ({
+  default: mocks.clipboardImage,
+}));
+vi.mock("~/composables/useToast.js", () => ({
+  default: () => ({
+    show: mocks.toast,
+  }),
+}));
+afterEach(() => vi.unstubAllGlobals());
 
 vi.mock("~/stores/spaces/values/notes/items/noteItems.js", () => ({
   default: () => ({
@@ -1090,4 +1102,168 @@ describe("NoteItem", () => {
     );
     wrapper.unmount();
   });
+  it("copies the full text unchanged and keeps native denial retryable", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal(
+      "navigator",
+      new Proxy(navigator, {
+        get: (target, key) =>
+          key === "clipboard"
+            ? {
+                writeText,
+              }
+            : Reflect.get(target, key),
+      }),
+    );
+    const { wrapper } = await mountItem();
+    const value = "First line\nSecond  line";
+    await wrapper.setProps({
+      noteItem: {
+        ...NOTE_ITEM,
+        value,
+      },
+    });
+    await wrapper
+      .get('[data-action-log="noteItem.menu.toggle"]')
+      .trigger("click");
+    expect(
+      wrapper
+        .find('[data-action-log="noteItem.clipboard.image.copy"]')
+        .exists(),
+    ).toBe(false);
+    await wrapper
+      .get('[data-action-log="noteItem.clipboard.text.copy"]')
+      .trigger("click");
+    await flushPromises();
+    expect(writeText).toHaveBeenCalledWith(value);
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "success",
+      }),
+    );
+    await wrapper
+      .get('[data-action-log="noteItem.menu.toggle"]')
+      .trigger("click");
+    writeText.mockRejectedValueOnce(
+      new DOMException("Denied", "NotAllowedError"),
+    );
+    await wrapper
+      .get('[data-action-log="noteItem.clipboard.text.copy"]')
+      .trigger("click");
+    await flushPromises();
+    expect(mocks.toast).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: "error",
+      }),
+    );
+    expect(
+      wrapper
+        .get('[data-action-log="noteItem.clipboard.text.copy"]')
+        .attributes("disabled"),
+    ).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it("offers separate image/caption actions, hides empty captions and cancels stale copying", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
+    const { wrapper } = await mountItem();
+    const file = createFile({
+      mime: "image/png",
+    });
+    const image = {
+      ...NOTE_ITEM,
+      file,
+      fileId: file.id,
+      type: "image" as const,
+      value: "",
+    };
+    await wrapper.setProps({
+      noteItem: image,
+    });
+    await wrapper
+      .get('[data-action-log="noteItem.menu.toggle"]')
+      .trigger("click");
+    expect(
+      wrapper.find('[data-action-log="noteItem.clipboard.text.copy"]').exists(),
+    ).toBe(false);
+    expect(
+      wrapper
+        .find('[data-action-log="noteItem.clipboard.image.copy"]')
+        .exists(),
+    ).toBe(true);
+    await wrapper.setProps({
+      noteItem: {
+        ...image,
+        value: "Caption",
+      },
+    });
+    expect(
+      wrapper.find('[data-action-log="noteItem.clipboard.text.copy"]').exists(),
+    ).toBe(true);
+    let finish: (() => void) | undefined;
+    mocks.clipboardImage.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    await wrapper
+      .get('[data-action-log="noteItem.clipboard.image.copy"]')
+      .trigger("click");
+    const signal = mocks.clipboardImage.mock.calls[0]?.[1] as AbortSignal;
+    expect(
+      wrapper
+        .get('[data-action-log="noteItem.clipboard.image.copy"]')
+        .attributes(),
+    ).toHaveProperty("disabled");
+    wrapper.unmount();
+    expect(signal.aborted).toBe(true);
+    finish?.();
+    await flushPromises();
+    expect(mocks.toast).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "audio",
+    "video",
+    "pdf",
+    "file",
+  ] as const)(
+    "does not expose clipboard file actions for %s",
+    {
+      tags: [
+        "files",
+      ],
+    },
+    async (type) => {
+      const { wrapper } = await mountItem();
+      const file = createFile();
+      await wrapper.setProps({
+        noteItem: {
+          ...NOTE_ITEM,
+          file,
+          fileId: file.id,
+          type,
+          value: "Caption",
+        },
+      });
+      await wrapper
+        .get('[data-action-log="noteItem.menu.toggle"]')
+        .trigger("click");
+      expect(
+        wrapper
+          .find('[data-action-log="noteItem.clipboard.image.copy"]')
+          .exists(),
+      ).toBe(false);
+      expect(
+        wrapper
+          .find('[data-action-log="noteItem.clipboard.text.copy"]')
+          .exists(),
+      ).toBe(false);
+      wrapper.unmount();
+    },
+  );
 });

@@ -187,10 +187,20 @@ Destructive actions show a confirmation dialog unless **Delete without confirmat
 | A deleted note or item was not confirmed.       | **Delete without confirmation** is enabled. Disable it in **Space actions** to restore confirmation dialogs.     |
 | Too many success or information pop-ups appear. | Open application **Settings → Notifications** and disable the optional notification types you do not need.       |
 
-## Attach files
+## Add attachment
 
-Open the add-item form and choose **Attach files**, drop files on a note card, or paste files into the form. Each file uploads immediately and becomes its own item; the text field remains a separate draft. Use a file item's edit action to add or clear its caption.
+Open the add-item form and choose **Add attachment → Add files**, drop files on a note card, or paste files into the form. Each file uploads immediately and becomes its own item; the text field remains a separate draft. Use a file item's edit action to add or clear its caption.
 
 Select an image or video to open an enlarged viewer, use the inline audio player's Play/Pause and seek bar, open PDF documents in a new tab, or download other files. Press the audio multiplier to cycle through 1×, 1.25×, 1.5× and 2×, then back to 1×. Audio loads after Play, so its duration first appears when metadata is ready. A playback error offers retry. Every file item offers **Download** in its menu. Large or unsupported media uses a file card instead of an automatic preview.
 
 The bottom-right **Uploads** panel remains available while switching spaces. Pause to retain accepted data, resume to continue, or cancel to discard an unfinished upload. After reloading, use **Select file to continue** and choose the same original. Interrupted uploads are kept for seven days after their last activity. A gray note outline means its uploads are waiting for a connection. See [Files in Notes](./files.md) for the complete behavior.
+
+## Record photos, video and audio
+
+Open a note's add-item form and choose **Add attachment**. You can select existing photos/videos/files, take a photo, record camera video or record audio. Supported browsers also offer screen recording: choose whether to include your microphone, then select the source in the browser's picker. The browser may ask for camera or microphone access. Use HTTPS or localhost; plain HTTP on a local network may not support capture.
+
+Audio has Send, Pause/Continue and Delete controls. Send adds the available recording immediately. Unfinished audio stays in a list in its original note, including after leaving the note. On return or reload, a locally saved draft can be continued, sent or deleted. Starting another recording pauses the previous one. A warning beside a draft means it is not being saved locally; keep the page open until you send it if you need that audio.
+
+Audio drafts belong to this browser and account. Clearing browser data can remove them. Sudden closure can lose the most recent unfinished block. There is no app-imposed duration or draft-count limit, but device storage is finite. Video and screen recordings are not restored after closing the page.
+
+Photos and completed video/screen recordings open a preview before Add. You can retake/re-record or confirm deletion when closing an unsent preview. Copy in a photo preview copies the image while keeping it open. An existing text item's menu can copy its text; an image item's menu can separately copy the image or a nonempty caption. Image copying uses PNG, and the receiving app must support pasting that format.

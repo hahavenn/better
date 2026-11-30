@@ -18,7 +18,9 @@
       "move_to": "Move to…",
       "create_space": "Create",
       "delete_item": "Delete note item",
-      "select_item": "Select note item {value}"
+      "select_item": "Select note item {value}",
+      "copy_image_clipboard": "Copy image to clipboard",
+      "copy_text_clipboard": "Copy text to clipboard"
     },
     "delete_confirm_title": "Delete note item",
     "delete_confirm_description": "Are you sure you want to delete the note item \"{value}\"? This action cannot be undone",
@@ -44,7 +46,9 @@
       "move_to": "Переместить в…",
       "create_space": "Создать",
       "delete_item": "Удалить пункт",
-      "select_item": "Выбрать пункт {value}"
+      "select_item": "Выбрать пункт {value}",
+      "copy_image_clipboard": "Скопировать изображение в буфер",
+      "copy_text_clipboard": "Скопировать текст в буфер"
     },
     "delete_confirm_title": "Удалить пункт",
     "delete_confirm_description": "Вы уверены, что хотите удалить пункт «{value}»? Это действие нельзя отменить",

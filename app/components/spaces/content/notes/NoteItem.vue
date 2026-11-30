@@ -147,7 +147,7 @@
       ref="noteDropdownRef"
       v-model:open="isActionsOpen"
       :align="'right'"
-      :is-loading="isTransferPending"
+      :is-loading="isTransferPending || copying !== null"
       @keydown="onDropdownKeydown"
       @open-change="onDropdownOpenChange"
     >
@@ -174,6 +174,40 @@
       </template>
 
       <template v-if="dropdownView === 'actions'">
+        <UiButton
+          data-action-log="noteItem.clipboard.image.copy"
+          v-if="canCopyImage"
+          :content-align="'left'"
+          :disabled="copying !== null"
+          :icon="{
+            icon: 'copy',
+          }"
+          :is-loading="copying === 'image'"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          :wrap-text="true"
+          @click="copyToClipboard('image')"
+        >
+          {{ t("actions.copy_image_clipboard") }}
+        </UiButton>
+        <UiButton
+          data-action-log="noteItem.clipboard.text.copy"
+          v-if="canCopyText"
+          :content-align="'left'"
+          :disabled="copying !== null"
+          :icon="{
+            icon: 'copy',
+          }"
+          :is-loading="copying === 'text'"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          :wrap-text="true"
+          @click="copyToClipboard('text')"
+        >
+          {{ t("actions.copy_text_clipboard") }}
+        </UiButton>
         <UiLinkButton
           data-action-log="noteItem.download"
           download
@@ -465,11 +499,14 @@ import { NOTES_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/notes
 import { FILE_ENDPOINTS } from "~~/shared/constants/files.js";
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
+import abortable from "~/utils/fetch/abortable.js";
+import copyImage from "~/utils/media/copyImage.js";
 import parseTextLinks from "~/utils/spaces/values/notes/items/parseTextLinks.js";
 import toCreationPreset from "~/utils/spaces/values/notes/items/toCreationPreset.js";
 import createUploadTarget from "~/utils/spaces/values/notes/uploads/createTarget.js";
 import readUploadTarget from "~/utils/spaces/values/notes/uploads/readTarget.js";
 
+import useRequestsStore from "~/stores/requests.js";
 import useSpaceCreationStore from "~/stores/spaces/creation.js";
 import useSpacesStore from "~/stores/spaces/index.js";
 import useNoteItemsStore from "~/stores/spaces/values/notes/items/noteItems.js";
@@ -478,6 +515,7 @@ import useUploadsStore from "~/stores/uploads/index.js";
 import useActiveSpace from "~/composables/useActiveSpace.js";
 import useContainerLoading from "~/composables/useContainerLoading.ts";
 import useNotesFullSpace from "~/composables/useNotesFullSpace.js";
+import useSafeFetch from "~/composables/useSafeFetch.js";
 import useToast from "~/composables/useToast.js";
 
 import { ActiveSpaceDeleteActionRegistrationKey } from "~/components/spaces/provideInject.js";
@@ -561,6 +599,8 @@ const spacesStore = useSpacesStore();
 const creationStore = useSpaceCreationStore();
 const toast = useToast();
 const uploadsStore = useUploadsStore();
+const requests = useRequestsStore();
+const request = useSafeFetch();
 const { spaces } = storeToRefs(spacesStore);
 
 const replacementInputRef = useTemplateRef<HTMLInputElement>(
@@ -677,6 +717,136 @@ const selectedSpaceName = computed(() => {
   const space = spaces.value.find(({ id }) => id === selectedSpaceId.value);
   return space?.name ?? t("untitled_space");
 });
+
+const canCopyImage = computed(
+  () => props.noteItem.type === "image" && props.noteItem.file !== null,
+);
+const canCopyText = computed(
+  () =>
+    (props.noteItem.type === "text" || props.noteItem.type === "image") &&
+    props.noteItem.value.trim().length > 0,
+);
+// One item owns one clipboard operation; replacing its content cancels that work.
+const copying = shallowRef<"image" | "text" | null>(null);
+let clipboardController: AbortController | null = null;
+
+/**
+ * Release pending original loading and silence feedback from obsolete content.
+ */
+function cancelClipboard() {
+  clipboardController?.abort();
+  clipboardController = null;
+  copying.value = null;
+}
+
+watch(
+  [
+    () => props.noteId,
+    () => props.noteItem.id,
+    () => props.noteItem.file?.id,
+    () => props.noteItem.type,
+    () => props.noteItem.value,
+    () => props.selectionActive,
+    activeSpaceId,
+    () => requests.isBlocked,
+  ],
+  cancelClipboard,
+  {
+    flush: "sync",
+  },
+);
+onBeforeUnmount(cancelClipboard);
+
+/**
+ * Copy an item's text or original image without changing its content.
+ *
+ * @description
+ * Start clipboard writing in the click stack, even when image bytes still need
+ * loading. The lazy loader uses the session-aware API wrapper and shares the
+ * conversion's cancellation boundary. Native clipboard writes cannot be undone.
+ *
+ * @param kind - Separate clipboard representation explicitly chosen by the user.
+ * @return Completion of the operation and its localized feedback.
+ */
+async function copyToClipboard(kind: "image" | "text") {
+  if (
+    copying.value !== null ||
+    isTransferPending.value ||
+    requests.isBlocked ||
+    props.selectionActive ||
+    !(kind === "image" ? canCopyImage.value : canCopyText.value)
+  ) {
+    return;
+  }
+  const file = props.noteItem.file;
+  const value = props.noteItem.value;
+  const controller = new AbortController();
+  clipboardController = controller;
+  const signal = AbortSignal.any([
+    controller.signal,
+    requests.getSignal(),
+  ]);
+  copying.value = kind;
+  try {
+    if (kind === "image" && file) {
+      await copyImage(async (sourceSignal) => {
+        const result = await request<Blob>(
+          FILE_ENDPOINTS.CONTENT(file.id),
+          {
+            responseType: "blob",
+            signal: sourceSignal,
+          },
+          {
+            onError: "silent",
+          },
+        );
+        if (!result.ok) {
+          if (result.error.cancelled || result.error.code === 401) {
+            controller.abort();
+          }
+          throw new Error("Image original unavailable");
+        }
+        return result.data;
+      }, signal);
+    } else {
+      if (!navigator.clipboard?.writeText) {
+        throw new DOMException(
+          "Text clipboard unavailable",
+          "NotSupportedError",
+        );
+      }
+      await abortable(() => navigator.clipboard.writeText(value), signal);
+    }
+    if (!signal.aborted) {
+      isActionsOpen.value = false;
+      toast.show({
+        type: "success",
+        description: t(`clipboard.${kind}_copied`),
+      });
+    }
+  } catch (error) {
+    if (!signal.aborted) {
+      const key =
+        error instanceof DOMException && error.name === "NotSupportedError"
+          ? `${kind}_unavailable`
+          : error instanceof DOMException &&
+              (error.name === "NotAllowedError" ||
+                error.name === "SecurityError")
+            ? "denied"
+            : "failed";
+      toast.show({
+        type: "error",
+        description: t(`clipboard.${key}`),
+      });
+    }
+  } finally {
+    controller.abort();
+    if (clipboardController === controller) {
+      clipboardController = null;
+      copying.value = null;
+    }
+  }
+}
 
 /**
  * Update the note item's complete state and re-fetch the full space

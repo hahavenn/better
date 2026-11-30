@@ -537,3 +537,30 @@ describe("UiDropdown", () => {
     wrapper.unmount();
   });
 });
+
+it("ignores trigger/input scrolling but closes when its ancestor scrolls", async () => {
+  const wrapper = await mountDropdown();
+  const input = document.createElement("input");
+  wrapper.element.append(input);
+  await wrapper.get("#dropdown-trigger").trigger("click");
+  input.dispatchEvent(
+    new Event("scroll", {
+      bubbles: false,
+    }),
+  );
+  wrapper.get("#dropdown-trigger").element.dispatchEvent(
+    new Event("scroll", {
+      bubbles: false,
+    }),
+  );
+  await nextTick();
+  expect(wrapper.get("#dropdown-trigger").attributes("aria-expanded")).toBe(
+    "true",
+  );
+  document.dispatchEvent(new Event("scroll"));
+  await nextTick();
+  expect(wrapper.get("#dropdown-trigger").attributes("aria-expanded")).toBe(
+    "false",
+  );
+  wrapper.unmount();
+});

@@ -437,10 +437,16 @@ useEventListener(
     const target = event.target;
     const isPanelScroll =
       target instanceof Node && panelRef.value?.contains(target);
+    // Input text scrolling on blur does not move the dropdown anchor.
+    const movesTrigger =
+      target instanceof Node &&
+      rootRef.value !== null &&
+      target.contains(rootRef.value);
 
     if (
       open.value &&
       !props.isLoading &&
+      movesTrigger &&
       !(isPanelScroll || isPanelPointerDown)
     ) {
       open.value = false;

@@ -1,0 +1,60 @@
+{
+  "en": {
+    "kinds": {
+      "audio": "Audio",
+      "photo": "Photo",
+      "video": "Video",
+      "screen": "Screen recording"
+    },
+    "statuses": {
+      "requesting": "Waiting for access",
+      "recording": "Recording",
+      "paused": "Paused",
+      "preparing": "Preparing",
+      "preview": "Ready to add",
+      "sending": "Adding",
+      "finalizing": "Preparing recording"
+    },
+    "level": "Microphone level",
+    "send": "Send recording",
+    "retry": "Retry sending",
+    "pause": "Pause",
+    "resume": "Continue recording",
+    "finish": "Finish recording",
+    "preview": "Preview",
+    "cancel": "Cancel recording",
+    "keep": "Keep recording",
+    "delete": "Delete",
+    "delete_title": "Delete recording?",
+    "delete_description": "The recording will be deleted from this device."
+  },
+  "ru": {
+    "kinds": {
+      "audio": "Аудио",
+      "photo": "Фото",
+      "video": "Видео",
+      "screen": "Запись экрана"
+    },
+    "statuses": {
+      "requesting": "Ожидаем доступ",
+      "recording": "Запись",
+      "paused": "На паузе",
+      "preparing": "Подготовка",
+      "preview": "Можно добавить",
+      "sending": "Добавление",
+      "finalizing": "Подготовка записи"
+    },
+    "level": "Уровень микрофона",
+    "send": "Отправить запись",
+    "retry": "Повторить отправку",
+    "pause": "Пауза",
+    "resume": "Продолжить запись",
+    "finish": "Завершить запись",
+    "preview": "Предпросмотр",
+    "cancel": "Отменить запись",
+    "keep": "Оставить запись",
+    "delete": "Удалить",
+    "delete_title": "Удалить запись?",
+    "delete_description": "Запись будет удалена с этого устройства."
+  }
+}

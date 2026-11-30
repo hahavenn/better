@@ -46,8 +46,7 @@
       "untitled_note": "Untitled"
     },
     "delete_confirm_title": "Delete note",
-    "delete_confirm_description": "Are you sure you want to delete the note \"{name}\"? This action cannot be undone Any unfinished uploads for this note will be cancelled.",
-    "attach_files": "Attach files"
+    "delete_confirm_description": "Are you sure you want to delete the note \"{name}\"? This action cannot be undone Any unfinished uploads for this note will be cancelled."
   },
   "ru": {
     "new_item_label": "Введите новый пункт",
@@ -96,7 +95,6 @@
       "untitled_note": "Без названия"
     },
     "delete_confirm_title": "Удалить заметку",
-    "delete_confirm_description": "Вы уверены, что хотите удалить заметку «{name}»? Это действие нельзя отменить. Незавершённые загрузки этой заметки будут отменены.",
-    "attach_files": "Прикрепить файлы"
+    "delete_confirm_description": "Вы уверены, что хотите удалить заметку «{name}»? Это действие нельзя отменить. Незавершённые загрузки этой заметки будут отменены."
   }
 }

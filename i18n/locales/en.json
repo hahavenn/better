@@ -152,5 +152,25 @@
       "phones": "Use no more than 10 entries.",
       "links": "Use no more than 10 entries."
     }
+  },
+  "recordings": {
+    "interrupted": "Recording paused because its source was interrupted. You can continue, send the recorded part or cancel.",
+    "errors": {
+      "denied": "Camera, microphone or screen access was not granted. Check your browser permissions and try again.",
+      "unavailable": "The camera or microphone is unavailable. Check the device and try again.",
+      "unsupported": "This browser does not support this recording source. You can attach an existing file.",
+      "interrupted": "Recording was interrupted. You can send the recorded part or continue.",
+      "storage": "The draft is not being saved on this device.",
+      "busy": "This draft is open in another tab. Close it there and try again.",
+      "failed": "The recording could not be completed. Your available recording has been kept."
+    }
+  },
+  "clipboard": {
+    "image_copied": "Image copied",
+    "image_unavailable": "This browser does not support copying images",
+    "denied": "The browser did not allow copying to the clipboard",
+    "failed": "Could not copy to the clipboard",
+    "text_copied": "Text copied",
+    "text_unavailable": "This browser does not support copying text"
   }
 }

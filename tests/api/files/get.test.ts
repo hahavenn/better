@@ -46,15 +46,42 @@ describe("GET and HEAD original", () => {
       expect(
         (await ApiHelper.fetch(FILE_ENDPOINTS.CONTENT(file.id), {})).status,
       ).toBe(401);
-      expect(
+      await Promise.all(
         (
-          await ApiHelper.fetch(FILE_ENDPOINTS.CONTENT(file.id), {
-            headers: {
-              Cookie: foreign.Cookie,
+          [
+            [
+              "GET",
+              "",
+            ],
+            [
+              "GET",
+              "?download=1",
+            ],
+            [
+              "HEAD",
+              "",
+            ],
+            [
+              "HEAD",
+              "?download=1",
+            ],
+          ] as const
+        ).map(async ([method, suffix]) => {
+          const response = await ApiHelper.fetch(
+            `${FILE_ENDPOINTS.CONTENT(file.id)}${suffix}`,
+            {
+              method,
+              headers: {
+                Cookie: foreign.Cookie,
+                Range: "bytes=0-1",
+              },
             },
-          })
-        ).status,
-      ).toBe(404);
+          );
+          expect(response.status).toBe(404);
+          expect(response.headers.get("Content-Range")).toBeNull();
+          expect(response.headers.get("Content-Disposition")).toBeNull();
+        }),
+      );
       expect(
         (
           await ApiHelper.fetch(FILE_ENDPOINTS.CONTENT("invalid"), {

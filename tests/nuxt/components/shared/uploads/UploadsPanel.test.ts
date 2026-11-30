@@ -17,6 +17,7 @@ import themePalette from "~~/tests/nuxt/helpers/themePalette.js";
 import UploadsPanel from "~/components/shared/uploads/UploadsPanel.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
+import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 
@@ -351,4 +352,36 @@ describe("UploadsPanel", () => {
     expect(mocks.store.cancel).not.toHaveBeenCalled();
     wrapper.unmount();
   });
+});
+
+it("retains all upload rows inside the thematic custom scroll and uses active red deletion icons", async () => {
+  mocks.store.tasks = Array.from(
+    {
+      length: 20,
+    },
+    (_, index) =>
+      createTask({
+        name: `upload-${index}.bin`,
+      }),
+  );
+  const wrapper = await mountSuspended(UploadsPanel, {
+    global: {
+      provide: themePalette("violet").provide,
+    },
+  });
+  expect(wrapper.findComponent(UiCustomScroll).exists()).toBe(true);
+  expect(document.body.textContent).toContain("upload-0.bin");
+  expect(document.body.textContent).toContain("upload-19.bin");
+  const clear = wrapper
+    .findAllComponents(UiButton)
+    .find(
+      (button) =>
+        button.attributes("data-action-log") === "uploads.completed.clear",
+    );
+  expect(clear?.getComponent(UiIcon).props()).toMatchObject({
+    palette: "red",
+    fixedState: true,
+    state: "active",
+  });
+  wrapper.unmount();
 });

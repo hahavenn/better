@@ -327,3 +327,37 @@ describe("UiLinkButton", () => {
     },
   );
 });
+
+describe("optional wrapping", () => {
+  it.each([
+    UiButton,
+    UiLinkButton,
+  ])(
+    "keeps slot labels, icon and native semantics while toggling wrap for %s",
+    async (component) => {
+      const wrapper = await mountSuspended(component, {
+        props: {
+          to: "/en/profile",
+          icon: {
+            icon: "copy",
+          },
+          wrapText: true,
+        },
+        slots: {
+          default: "<strong>Copy image</strong> to clipboard",
+        },
+      });
+      expect(wrapper.props("wrapText")).toBe(true);
+      expect(wrapper.get("strong").text()).toBe("Copy image");
+      expect(wrapper.getComponent(UiIcon).props("icon")).toBe("copy");
+      await wrapper.setProps({
+        wrapText: false,
+      });
+      expect(wrapper.text()).toBe("Copy image to clipboard");
+      expect(
+        wrapper.find(component === UiButton ? "button" : "a").exists(),
+      ).toBe(true);
+      wrapper.unmount();
+    },
+  );
+});

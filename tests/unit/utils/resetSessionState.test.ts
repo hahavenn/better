@@ -6,6 +6,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
+  recordingsResetMock,
   contextResetMock,
   uploadsResetMock,
   previewsResetMock,
@@ -18,6 +19,7 @@ const {
   tutorialOfferClearMock,
   profileResetMock,
 } = vi.hoisted(() => ({
+  recordingsResetMock: vi.fn(),
   contextResetMock: vi.fn(),
   uploadsResetMock: vi.fn(),
   previewsResetMock: vi.fn(),
@@ -95,6 +97,12 @@ vi.mock("~~/app/stores/spaces/values/notes/uploads.js", () => ({
   }),
 }));
 
+vi.mock("~~/app/stores/spaces/values/notes/recordings/index.js", () => ({
+  default: () => ({
+    reset: recordingsResetMock,
+  }),
+}));
+
 import resetSessionState from "~~/app/utils/user/resetSessionState.js";
 
 describe("resetSessionState", () => {
@@ -108,6 +116,10 @@ describe("resetSessionState", () => {
     ],
   }, () => {
     resetSessionState();
+    expect(recordingsResetMock).toHaveBeenCalledOnce();
+    expect(recordingsResetMock.mock.invocationCallOrder[0]).toBeLessThan(
+      uploadsResetMock.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY,
+    );
     expect(contextResetMock).toHaveBeenCalledOnce();
     expect(uploadsResetMock).toHaveBeenCalledOnce();
     expect(previewsResetMock).toHaveBeenCalledOnce();

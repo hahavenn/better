@@ -1322,16 +1322,16 @@ async function createNote(name: string | null) {
       align-items: start;
     }
 
-    @media (width >= 33.5rem) {
+    @media (width >= 41rem) {
       --notes-column-count: 2;
     }
-    @media (width >= 49.125rem) {
+    @media (width >= 58rem) {
       --notes-column-count: 3;
     }
-    @media (width >= 64.625rem) {
+    @media (width >= 80rem) {
       --notes-column-count: 4;
     }
-    @media (width >= 80rem) {
+    @media (width >= 99rem) {
       --notes-column-count: 5;
     }
 

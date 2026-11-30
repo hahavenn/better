@@ -6,6 +6,7 @@ import useProfileDraftStore from "~/stores/profile/draft.js";
 import useSelectionStore from "~/stores/selection/index.js";
 import useSpaceCreationStore from "~/stores/spaces/creation.js";
 import useSpacesStore from "~/stores/spaces/index.js";
+import useRecordingsStore from "~/stores/spaces/values/notes/recordings/index.js";
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.js";
 import useNoteUploadsStore from "~/stores/spaces/values/notes/uploads.js";
 import useUploadsStore from "~/stores/uploads/index.js";
@@ -20,6 +21,8 @@ import useUserSettingsStore from "~/stores/userSettings/index.js";
 export default function () {
   useContextModeStore().reset();
   useProfileDraftStore().reset();
+  // Close capture owners before clearing upload/recovery state they reference.
+  useRecordingsStore().reset();
   useUploadsStore().reset();
   useNoteUploadsStore().reset();
   usePreviewsStore().reset();

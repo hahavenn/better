@@ -1,6 +1,5 @@
 import { defineStore } from "pinia";
 import { Upload } from "tus-js-client";
-import { v4 } from "uuid";
 import { computed, shallowRef, watch } from "vue";
 import { useUserSession } from "#imports";
 
@@ -12,6 +11,7 @@ import {
   MAX_PARALLEL_UPLOADS,
 } from "~~/shared/constants/files.js";
 
+import createLocalId from "~/utils/createLocalId.js";
 import pickGradientType from "~/utils/loading/pickGradientType.js";
 import __uploadConsumerMap from "~/utils/uploads/consumers/_.js";
 import fingerprint from "~/utils/uploads/fingerprint.js";
@@ -610,10 +610,20 @@ const useUploadsStore = defineStore("uploads", () => {
   /**
    * Reserve a batch before sending, retaining original selection order.
    *
+   * @description
+   * A recoverable source may supply the same operation IDs after retry/reload.
+   * Reuse matching queue tasks rather than creating a second client upload;
+   * ordinary picker selections receive fresh browser-generated IDs.
+   *
    * @param originals - Selected, pasted or dropped files
    * @param target - Consumer-owned destination carried without interpretation
+   * @param sourceIds - Stable operation ids for an owner's recoverable handoff
    */
-  async function enqueue(originals: File[], target: UploadTarget) {
+  async function enqueue(
+    originals: File[],
+    target: UploadTarget,
+    sourceIds?: readonly string[],
+  ) {
     if (originals.length === 0 || requests.isBlocked) {
       return;
     }
@@ -622,8 +632,40 @@ const useUploadsStore = defineStore("uploads", () => {
     }
     const epoch = generation;
     const now = new Date().toISOString();
-    const added: UploadTask[] = originals.map((file) => ({
-      id: v4(),
+    const selections = originals.map((file, index) => ({
+      file,
+      id: sourceIds?.[index] ?? createLocalId(),
+    }));
+    // Keep each source paired with its ID when existing tasks are filtered out.
+    const fresh = selections.filter((selection) => !__task(selection.id));
+    await Promise.all(
+      selections
+        .filter((selection) => __task(selection.id))
+        .map(async (selection) => {
+          const existing = __task(selection.id);
+          if (!existing || existing.status === "complete") {
+            return;
+          }
+          if (
+            !globalThis.navigator.onLine &&
+            existing.status !== "finalizing"
+          ) {
+            files.set(existing.id, selection.file);
+            __recovery()?.save(existing, selection.file);
+            __patch(existing.id, {
+              status: "waiting",
+              error: null,
+            });
+            return;
+          }
+          await resume(existing.id, selection.file);
+        }),
+    );
+    if (epoch !== generation || requests.isBlocked) {
+      return;
+    }
+    const added: UploadTask[] = fresh.map(({ file, id }) => ({
+      id,
       mime: file.type.toLowerCase() || "application/octet-stream",
       name: file.name || "file",
       size: file.size,
@@ -640,7 +682,7 @@ const useUploadsStore = defineStore("uploads", () => {
       status: "reserving",
     }));
     for (const [index, task] of added.entries()) {
-      const file = originals[index];
+      const file = fresh[index]?.file;
       if (file) {
         files.set(task.id, file);
         __recovery()?.save(task, file);

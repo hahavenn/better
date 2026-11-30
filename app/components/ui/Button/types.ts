@@ -64,6 +64,17 @@ type UiButtonVisualProps = {
   maxWidth?: string;
 
   /**
+   * Wrap slot text while keeping the icon aligned with its first line.
+   *
+   * @description
+   * The control grows beyond its minimum size when needed. With maxWidth,
+   * text wraps within that width instead of using single-line ellipsis.
+   *
+   * @default false
+   */
+  wrapText?: boolean;
+
+  /**
    * Horizontal alignment of the button content
    *
    * @default "center"

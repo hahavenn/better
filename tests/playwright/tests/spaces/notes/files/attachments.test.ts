@@ -7,6 +7,8 @@ import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
+const TRANSPARENT_SCROLL_TRACK_REGEX = /transparent|rgba\(0, 0, 0, 0\)/;
+
 const DOWNLOAD_QUERY = /download=1/;
 
 /**
@@ -147,6 +149,22 @@ test("attaches media and files, opens originals and downloads through the previe
       exact: true,
     }),
   ).toBeVisible();
+  const uploadList = panel.getByRole("list");
+  await expect(uploadList).toHaveCSS("scrollbar-width", "thin");
+  expect(
+    await uploadList.evaluate((list) => getComputedStyle(list).scrollbarColor),
+  ).toMatch(TRANSPARENT_SCROLL_TRACK_REGEX);
+  const overflow = await uploadList.evaluate((list) => ({
+    content: list.scrollHeight,
+    visible: list.clientHeight,
+  }));
+  expect(overflow.content).toBeGreaterThan(overflow.visible);
+  await uploadList.evaluate((list) => {
+    list.scrollTop = list.scrollHeight;
+  });
+  await expect
+    .poll(() => uploadList.evaluate((list) => list.scrollTop))
+    .toBeGreaterThan(0);
   const image = note.getByRole("button", {
     name: "Open sampleImage.png",
     exact: true,

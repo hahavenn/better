@@ -1,0 +1,30 @@
+{
+  "en": {
+    "add_attachment": "Add attachment",
+    "audio": "Record audio",
+    "photo": "Take photo",
+    "video": "Record video",
+    "screen": "Record screen",
+    "choose_photo": "Choose photos",
+    "choose_video": "Choose videos",
+    "choose_file": "Add files",
+    "microphone": "Microphone",
+    "screen_audio_hint": "You can include tab or system audio in the next window if your browser supports it.",
+    "choose_screen": "Choose screen and start",
+    "cancel": "Cancel"
+  },
+  "ru": {
+    "add_attachment": "Добавить вложение",
+    "audio": "Записать аудио",
+    "photo": "Сделать фото",
+    "video": "Снять видео",
+    "screen": "Записать экран",
+    "choose_photo": "Выбрать фото",
+    "choose_video": "Выбрать видео",
+    "choose_file": "Добавить файл",
+    "microphone": "Микрофон",
+    "screen_audio_hint": "В следующем окне можно включить звук вкладки или системы, если браузер это поддерживает.",
+    "choose_screen": "Выбрать экран и начать",
+    "cancel": "Отменить"
+  }
+}

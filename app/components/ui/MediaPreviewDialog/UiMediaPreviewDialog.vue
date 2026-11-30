@@ -8,6 +8,10 @@
         v-if="model"
         :aria-busy="!isReady"
         :aria-labelledby="titleId"
+        :class="{
+          suspended: props.suspended,
+        }"
+        :inert="props.suspended"
       >
         <button
           class="preview_backdrop"
@@ -40,6 +44,7 @@
                 :icon="{
                   icon: 'close',
                 }"
+                :no-background="true"
                 :square="true"
                 @click="close()"
               />
@@ -131,6 +136,7 @@ const model = defineModel<boolean>({
 });
 const emit = defineEmits<{
   cancel: [];
+  requestClose: [];
 }>();
 const slots = defineSlots<{
   footer?: () => unknown;
@@ -179,10 +185,21 @@ function restoreFocus() {
 /**
  * Close the viewer and optionally report a cancellation.
  *
+ * @description
+ * Intercepted close requests leave the model and source mounted so the caller
+ * can confirm disposal before releasing captured media.
+ *
  * @param cancelled - Whether Escape or the backdrop initiated closing.
  */
 function close(cancelled = false) {
+  if (!model.value || props.suspended) {
+    return;
+  }
   stopPlayback();
+  if (props.interceptClose) {
+    emit("requestClose");
+    return;
+  }
   model.value = false;
   if (cancelled) {
     emit("cancel");
@@ -196,6 +213,9 @@ function close(cancelled = false) {
  * The backdrop remains operable before the measured panel is revealed.
  */
 function focusViewer() {
+  if (props.suspended) {
+    return;
+  }
   if (isReady.value) {
     panelRef.value?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus();
     return;
@@ -210,7 +230,15 @@ function focusViewer() {
  */
 function onKeydown(event: KeyboardEvent) {
   const panel = panelRef.value;
-  if (!(model.value && panel)) {
+  if (!(model.value && panel) || props.suspended) {
+    return;
+  }
+  const targetDialog =
+    event.target instanceof Element
+      ? event.target.closest('[role="dialog"], [role="alertdialog"]')
+      : null;
+  // A confirmation can close before this event reaches the window listener.
+  if (targetDialog && !targetDialog.contains(panel)) {
     return;
   }
   if (event.key === "Escape") {
@@ -325,6 +353,9 @@ function updateAspectRatio() {
  * Reveal the panel only after dimensions and the resulting layout are ready.
  */
 function fitMedia() {
+  if (props.suspended) {
+    return;
+  }
   const viewer = viewerRef.value;
   const panel = panelRef.value;
   const heading = headingRef.value;
@@ -438,6 +469,23 @@ watch(isReady, async () => {
   }
 });
 
+// A nested confirmation owns focus while this viewer keeps its decoded source.
+// Refit after it becomes visible again; hidden dimensions cannot size the panel.
+watch(
+  () => props.suspended,
+  async (suspended) => {
+    if (suspended) {
+      stopPlayback();
+      return;
+    }
+    await nextTick();
+    if (model.value && !props.suspended) {
+      fitMedia();
+      focusViewer();
+    }
+  },
+);
+
 watch(
   [
     model,
@@ -460,6 +508,10 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
+
+  &.suspended {
+    display: none;
+  }
 
   .preview_backdrop {
     position: absolute;

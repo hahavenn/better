@@ -133,7 +133,7 @@ test(
     ).toHaveText(NOTE_NAMES);
 
     const columnCount = testInfo.project.name.startsWith("desktop")
-      ? 5
+      ? 4
       : testInfo.project.name.startsWith("tablet")
         ? 2
         : 1;
@@ -155,35 +155,35 @@ test(
     await (
       [
         [
-          535,
+          655,
           1,
         ],
         [
-          536,
+          656,
           2,
         ],
         [
-          785,
+          927,
           2,
         ],
         [
-          786,
+          928,
           3,
-        ],
-        [
-          1033,
-          3,
-        ],
-        [
-          1034,
-          4,
         ],
         [
           1279,
-          4,
+          3,
         ],
         [
           1280,
+          4,
+        ],
+        [
+          1583,
+          4,
+        ],
+        [
+          1584,
           5,
         ],
       ] as const

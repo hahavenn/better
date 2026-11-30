@@ -431,6 +431,12 @@
           />
         </li>
 
+        <RecordingDrafts
+          :disabled="props.itemSelectionActive"
+          :note-id="props.note.id"
+          @resize="onRecordingsResize"
+        />
+
         <form
           v-show="isEnterNewItemVisible && !props.itemSelectionActive"
           ref="addItemFormRef"
@@ -456,31 +462,16 @@
             @emptyBackspace="cancelAddInputHandler"
             @enter="addItemSubmitHandler"
           />
-          <UiButton
+          <AttachmentMenu
             class="attach_files"
-            data-action-log="noteItem.attach.open"
-            :content-align="'left'"
-            :data-tutorial-target="NOTES_TUTORIAL_TARGETS.ATTACH_FILES"
-            :icon="{
-              icon: 'attach_file',
-            }"
-            :no-background="true"
-            :no-border="true"
-            @click="chooseFiles"
-            >{{
-              t("attach_files")
-            }}</UiButton
-          >
-          <input
-            class="a11y_visible"
-            multiple
-            tabindex="-1"
-            type="file"
-            ref="attachmentInputRef"
-            :aria-label="t('attach_files')"
-            @cancel="onFilePickerCancelled"
-            @change="onFilesChosen"
-          >
+            :disabled="props.itemSelectionActive"
+            :note-id="props.note.id"
+            :space-id="props.note.spaceId"
+            @busy="isChoosingFiles = $event"
+            @files="enqueueFiles"
+            @picker-closed="enterNewItemRef?.focus()"
+            @selected="isItemsExpanded = true"
+          />
         </form>
       </ul>
     </UiCustomScroll>
@@ -745,6 +736,7 @@ import useSpaceCreationStore from "~/stores/spaces/creation.js";
 import useSpacesStore from "~/stores/spaces/index.js";
 import useNotesStore from "~/stores/spaces/values/notes/index.ts";
 import useNoteItemsStore from "~/stores/spaces/values/notes/items/noteItems.js";
+import useRecordingsStore from "~/stores/spaces/values/notes/recordings/index.js";
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.ts";
 import useNoteUploadsStore from "~/stores/spaces/values/notes/uploads.js";
 import useUploadsStore from "~/stores/uploads/index.js";
@@ -772,7 +764,9 @@ import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
+import AttachmentMenu from "./attachments/AttachmentMenu.vue";
 import NoteItem from "./NoteItem.vue";
+import RecordingDrafts from "./recordings/RecordingDrafts.vue";
 
 const { t } = useI18n({
   useScope: "local",
@@ -783,9 +777,8 @@ const activeSpace = useActiveSpace();
 const containerLoading = useContainerLoading();
 const uploadsStore = useUploadsStore();
 const noteUploadsStore = useNoteUploadsStore();
+const recordingsStore = useRecordingsStore();
 const noteRootRef = useTemplateRef<HTMLElement>("noteRootRef");
-const attachmentInputRef =
-  useTemplateRef<HTMLInputElement>("attachmentInputRef");
 const isChoosingFiles = shallowRef(false);
 const isFileDragOver = shallowRef(false);
 const fileDropMaskId = `note-file-drop-${useId()}`;
@@ -839,6 +832,21 @@ const props = defineProps<{
   note: NoteBaseWithItems;
   selectedItemIds: readonly NoteItemBase["id"][];
 }>();
+
+// A moved note keeps its drafts, but their eventual upload destination changes.
+watch(
+  () => props.note.spaceId,
+  (spaceId) => {
+    recordingsStore.updateDestination(props.note.id, spaceId);
+  },
+  {
+    immediate: true,
+  },
+);
+
+useEventListener(noteRootRef, "focusin", () => {
+  recordingsStore.focusNote(props.note.id);
+});
 
 const selected = computed({
   get: () => selectedIds.value.includes(props.note.id),
@@ -904,6 +912,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   unregisterActiveSpaceDeleteAction?.();
+  recordingsStore.leaveNote(props.note.id);
 });
 const { expansionRequest, isNoteDragging } = storeToRefs(useNotesUiStore());
 
@@ -1392,12 +1401,15 @@ async function focusAndRevealAddItemInput() {
  * moves between the form's own elements (input, submit button) without
  * hiding it — checked via `relatedTarget`
  */
-function addItemFormFocusoutHandler(event: FocusEvent) {
+async function addItemFormFocusoutHandler(event: FocusEvent) {
+  // A button can blur before its click opens a picker or attachment menu.
+  await nextTick();
   // While the item is being added the input is `inert`, which blurs it
   // programmatically — the user has not left the form, so it must stay open
   if (
     isAddingItem.value ||
     isChoosingFiles.value ||
+    recordingsStore.records.some((record) => record.noteId === props.note.id) ||
     newItemValue.value.length > 0
   ) {
     return;
@@ -1905,27 +1917,23 @@ function requestDeleteFromMenu(): boolean {
 }
 
 /**
- * Open the native picker while preserving the text form's focus lifecycle.
+ * Reveal recording drafts and remeasure the expanded note after UI changes.
  *
- * @return Nothing
+ * @description
+ * The child reports layout-changing state, not each timer or meter update.
+ * Waiting for the DOM keeps accordion and masonry measurements current.
+ *
+ * @return Completion of the updated note layout measurement.
  */
-function chooseFiles() {
-  isChoosingFiles.value = true;
-  attachmentInputRef.value?.click();
-}
-function onFilePickerCancelled() {
-  isChoosingFiles.value = false;
-  enterNewItemRef.value?.focus();
-}
-function onFilesChosen(event: Event) {
-  const input = event.target as HTMLInputElement;
-  const files = [
-    ...(input.files ?? []),
-  ];
-  isChoosingFiles.value = false;
-  input.value = "";
-  enterNewItemRef.value?.focus();
-  enqueueFiles(files);
+async function onRecordingsResize() {
+  recordingsStore.updateDestination(props.note.id, props.note.spaceId);
+  if (
+    recordingsStore.records.some((record) => record.noteId === props.note.id)
+  ) {
+    isItemsExpanded.value = true;
+  }
+  await nextTick();
+  recalculateAccordionHeight();
 }
 function enqueueFiles(files: File[]) {
   if (props.itemSelectionActive || files.length === 0) {

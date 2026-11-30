@@ -75,7 +75,7 @@ const mocks = vi.hoisted(() => ({
   setPostAction: vi.fn(),
   setPreset: vi.fn(),
   showToast: vi.fn(),
-  track: vi.fn(async (operation: () => unknown) => operation()),
+  track: vi.fn((operation: () => unknown) => Promise.resolve(operation())),
   update: vi.fn(),
   spaces: {
     __v_isRef: true,
@@ -88,6 +88,17 @@ const mocks = vi.hoisted(() => ({
       type: string;
     }>;
   },
+}));
+
+vi.mock("~/stores/spaces/values/notes/recordings/index.js", () => ({
+  default: () => ({
+    records: [],
+    current: null,
+    restore: vi.fn(),
+    leaveNote: vi.fn(),
+    focusNote: vi.fn(),
+    updateDestination: vi.fn(),
+  }),
 }));
 
 vi.mock("~/stores/uploads/index.js", () => ({

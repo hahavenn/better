@@ -29,6 +29,7 @@ export default defineConfig({
           exclude: [
             "tests/unit/stores/uploads/**/*.test.ts",
             "tests/unit/stores/previews/**/*.test.ts",
+            "tests/unit/stores/spaces/values/notes/recordings.test.ts",
           ],
           include: [
             "tests/{e2e,unit}/*.{test,spec}.ts",
@@ -55,6 +56,7 @@ export default defineConfig({
           include: [
             "tests/unit/stores/uploads/**/*.test.ts",
             "tests/unit/stores/previews/**/*.test.ts",
+            "tests/unit/stores/spaces/values/notes/recordings.test.ts",
           ],
           name: "unitBrowser",
         },

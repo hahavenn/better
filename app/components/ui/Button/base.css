@@ -113,4 +113,37 @@
   &.alignLeft > .content {
     justify-content: flex-start;
   }
+
+  &.wrapText {
+    flex-basis: auto;
+    min-width: 0;
+    height: auto;
+    padding-block: var(--s-3);
+    white-space: normal;
+
+    &.alignLeft {
+      text-align: left;
+    }
+
+    > .content {
+      display: flex;
+      align-items: flex-start;
+      min-width: 0;
+      max-width: var(--ui-button-max-width);
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+
+      .icon {
+        align-items: center;
+        height: 1lh;
+      }
+
+      .label {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        white-space: normal;
+      }
+    }
+  }
 }

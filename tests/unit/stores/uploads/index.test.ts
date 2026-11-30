@@ -191,6 +191,80 @@ async function transmitting(count = 1) {
 }
 
 describe("upload queue", () => {
+  it("reuses recoverable source IDs while retaining each new file's pairing", async () => {
+    const store = useUploadsStore();
+    const first = file("first");
+    const second = file("second");
+    await store.enqueue(
+      [
+        first,
+      ],
+      TARGET,
+      [
+        "source-a",
+      ],
+    );
+    await transmitting();
+    await store.enqueue(
+      [
+        first,
+        second,
+      ],
+      TARGET,
+      [
+        "source-a",
+        "source-b",
+      ],
+    );
+    await transmitting(2);
+    expect(
+      store.tasks.map(({ id, name }) => ({
+        id,
+        name,
+      })),
+    ).toEqual([
+      {
+        id: "source-a",
+        name: "first",
+      },
+      {
+        id: "source-b",
+        name: "second",
+      },
+    ]);
+    expect(mocks.transfers.map(({ file: original }) => original)).toEqual([
+      first,
+      second,
+    ]);
+    expect(
+      mocks.reserve.mock.calls.map(([tasks]) =>
+        tasks.map(({ id }: { id: string }) => id),
+      ),
+    ).toEqual([
+      [
+        "source-a",
+      ],
+      [
+        "source-b",
+      ],
+    ]);
+    expect(mocks.cache.save).toHaveBeenCalledTimes(2);
+    mocks.transfers[0]?.options.onSuccess?.({} as never);
+    await vi.waitFor(() => expect(store.tasks[0]?.status).toBe("complete"));
+    await store.enqueue(
+      [
+        first,
+      ],
+      TARGET,
+      [
+        "source-a",
+      ],
+    );
+    expect(mocks.reserve).toHaveBeenCalledTimes(2);
+    expect(mocks.complete).toHaveBeenCalledTimes(1);
+    expect(store.tasks).toHaveLength(2);
+  });
+
   it("reserves selection order, retains originals and runs only two workers", async () => {
     const store = useUploadsStore();
     await store.enqueue(

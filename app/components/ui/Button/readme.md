@@ -91,6 +91,23 @@ icon is fully managed from the button — no `UiIcon` inside the slot:
 - when `icon.scale` is omitted, the icon scale follows the effective button size proportionally (`--s-16` gives `1`); an explicit `icon.scale` overrides this default (e.g. for a rotating `add` icon that turns into a cross)
 - when the slot is empty the control becomes icon-only — pair it with `square` and an accessible name (`aria-label`)
 
+## Text wrapping
+
+Both controls accept `wrapText?: boolean`, default `false`. Set `:wrap-text="true"` for long labels in constrained containers. Text wraps, including an unbroken word when necessary, and the control grows above its `size` minimum. The icon or loading spinner remains aligned with the first text line. This works with left and center content alignment, and without an icon. With `max-width`, text wraps within that content width instead of using the single-line ellipsis. Keep `square` for icon-only controls; do not combine a long label with a square button.
+
+```html
+<UiButton
+  :content-align="'left'"
+  :icon="{ icon: 'copy' }"
+  :wrap-text="true"
+  @click="copyImage"
+>
+  {{ copyImageLabel }}
+</UiButton>
+```
+
+Omitting `wrap-text` preserves the single-line slot layout and fixed size. The component supplies its own text wrapper only in wrapping mode; consumers do not need label-specific CSS.
+
 ## Loading state
 
 `isLoading` shows the spinning `progress_activity` icon and blocks the button:

@@ -48,6 +48,9 @@
               "
               :icon="{
                 icon: 'close',
+                fixedState: true,
+                palette: 'red',
+                state: 'active',
               }"
               :no-background="true"
               :no-border="true"
@@ -62,167 +65,174 @@
           class="header_divider"
           :thickness="'--s-1'"
         />
-        <ul>
-          <li
-            v-for="(task, index) in uploads.tasks"
-            :key="task.id"
-          >
-            <UiDivider
-              class="file_divider"
-              thickness="--s-1"
-              v-if="index > 0"
-            />
-            <div class="file_content">
-              <div class="file_header">
-                <strong
-                  class="file_heading"
-                  :title="task.name"
-                  >{{
-                    task.name
-                  }}</strong
-                >
-                <UiButton
-                  data-action-log="upload.destination.open"
-                  v-if="uploads.canOpenDestination(task.id)"
-                  :aria-label="
-                    t('go', {
-                      name: task.name,
-                    })
-                  "
-                  :disabled="navigatingId !== null && navigatingId !== task.id"
-                  :icon="{
-                    icon: 'arrow_back',
-                    rotateTurn: 0.5,
-                  }"
-                  :is-loading="navigatingId === task.id"
-                  :no-background="true"
-                  :no-border="true"
-                  :square="true"
-                  :title="
-                    t('go', {
-                      name: task.name,
-                    })
-                  "
-                  @click="go(task)"
-                />
-              </div>
-              <p
-                class="text_small"
-                role="status"
-              >
-                {{ $t(`uploads.statuses.${task.status}`) }}
-              </p>
-              <div class="progress_row">
-                <div class="progress_content">
-                  <ProgressBar
-                    class="file_progress"
-                    :animated="
-                      [
-                        'uploading',
-                        'paused',
-                        'waiting',
-                        'reselect',
-                      ].includes(task.status)
-                    "
-                    :aria="{
-                      label: task.name,
-                    }"
-                    :completed="
-                      task.status === 'complete'
-                        ? Math.max(1, task.size)
-                        : task.bytes
-                    "
-                    :gradient="
-                      [
-                        'paused',
-                        'waiting',
-                        'reselect',
-                      ].includes(task.status)
-                        ? 'neutral'
-                        : task.gradientType
-                    "
-                    :segmented="false"
-                    :total="Math.max(1, task.size)"
-                  />
-                  <span class="text_small">{{
-                    t("progress", {
-                      percentage: formatPercentage(task),
-                      sent: formatBytes(task.bytes),
-                      total: formatBytes(task.size),
-                    })
-                  }}</span>
-                </div>
-                <div class="progress_controls">
+        <UiCustomScroll>
+          <ul>
+            <li
+              v-for="(task, index) in uploads.tasks"
+              :key="task.id"
+            >
+              <UiDivider
+                class="file_divider"
+                thickness="--s-1"
+                v-if="index > 0"
+              />
+              <div class="file_content">
+                <div class="file_header">
+                  <strong
+                    class="file_heading"
+                    :title="task.name"
+                    >{{
+                      task.name
+                    }}</strong
+                  >
                   <UiButton
-                    v-if="pausable(task)"
-                    :aria-label="t('pause')"
+                    data-action-log="upload.destination.open"
+                    v-if="uploads.canOpenDestination(task.id)"
+                    :aria-label="
+                      t('go', {
+                        name: task.name,
+                      })
+                    "
+                    :disabled="
+                      navigatingId !== null && navigatingId !== task.id
+                    "
                     :icon="{
-                      icon: 'pause',
+                      icon: 'arrow_back',
+                      rotateTurn: 0.5,
                     }"
+                    :is-loading="navigatingId === task.id"
                     :no-background="true"
                     :no-border="true"
                     :square="true"
-                    @click="uploads.pause(task.id)"
-                  />
-                  <UiButton
-                    v-if="resumable(task) && uploads.hasFile(task.id)"
-                    :aria-label="t('resume')"
-                    :disabled="resuming.has(task.id)"
-                    :icon="{
-                      icon: 'play_arrow',
-                    }"
-                    :no-background="true"
-                    :no-border="true"
-                    :square="true"
-                    @click="resumeTask(task.id)"
-                  />
-                  <UiButton
-                    palette="red"
-                    v-if="
-                      ![
-                        'complete',
-                        'finalizing',
-                        'reserving',
-                      ].includes(task.status)
+                    :title="
+                      t('go', {
+                        name: task.name,
+                      })
                     "
-                    :aria-label="t('cancel')"
-                    :icon="{
-                      icon: 'close',
-                    }"
-                    :no-background="true"
-                    :no-border="true"
-                    :square="true"
-                    :use-thematic-palette="false"
-                    @click="cancelId = task.id"
+                    @click="go(task)"
                   />
                 </div>
-              </div>
-              <p
-                class="upload_error text_small"
-                role="alert"
-                v-if="task.error"
-              >
-                {{ $t(`uploads.errors.${task.error}`) }}
-              </p>
-              <div
-                class="file_actions"
-                v-if="resumable(task) && !uploads.hasFile(task.id)"
-              >
-                <UiButton
-                  class="file_reselect"
-                  :icon="{
-                    icon: 'attach_file',
-                  }"
-                  :no-background="true"
-                  @click="choose(task.id)"
-                  >{{
-                    t("choose")
-                  }}</UiButton
+                <p
+                  class="text_small"
+                  role="status"
                 >
+                  {{ $t(`uploads.statuses.${task.status}`) }}
+                </p>
+                <div class="progress_row">
+                  <div class="progress_content">
+                    <ProgressBar
+                      class="file_progress"
+                      :animated="
+                        [
+                          'uploading',
+                          'paused',
+                          'waiting',
+                          'reselect',
+                        ].includes(task.status)
+                      "
+                      :aria="{
+                        label: task.name,
+                      }"
+                      :completed="
+                        task.status === 'complete'
+                          ? Math.max(1, task.size)
+                          : task.bytes
+                      "
+                      :gradient="
+                        [
+                          'paused',
+                          'waiting',
+                          'reselect',
+                        ].includes(task.status)
+                          ? 'neutral'
+                          : task.gradientType
+                      "
+                      :segmented="false"
+                      :total="Math.max(1, task.size)"
+                    />
+                    <span class="text_small">{{
+                      t("progress", {
+                        percentage: formatPercentage(task),
+                        sent: formatBytes(task.bytes),
+                        total: formatBytes(task.size),
+                      })
+                    }}</span>
+                  </div>
+                  <div class="progress_controls">
+                    <UiButton
+                      v-if="pausable(task)"
+                      :aria-label="t('pause')"
+                      :icon="{
+                        icon: 'pause',
+                      }"
+                      :no-background="true"
+                      :no-border="true"
+                      :square="true"
+                      @click="uploads.pause(task.id)"
+                    />
+                    <UiButton
+                      v-if="resumable(task) && uploads.hasFile(task.id)"
+                      :aria-label="t('resume')"
+                      :disabled="resuming.has(task.id)"
+                      :icon="{
+                        icon: 'play_arrow',
+                      }"
+                      :no-background="true"
+                      :no-border="true"
+                      :square="true"
+                      @click="resumeTask(task.id)"
+                    />
+                    <UiButton
+                      palette="red"
+                      v-if="
+                        ![
+                          'complete',
+                          'finalizing',
+                          'reserving',
+                        ].includes(task.status)
+                      "
+                      :aria-label="t('cancel')"
+                      :icon="{
+                        icon: 'close',
+                        fixedState: true,
+                        palette: 'red',
+                        state: 'active',
+                      }"
+                      :no-background="true"
+                      :no-border="true"
+                      :square="true"
+                      :use-thematic-palette="false"
+                      @click="cancelId = task.id"
+                    />
+                  </div>
+                </div>
+                <p
+                  class="upload_error text_small"
+                  role="alert"
+                  v-if="task.error"
+                >
+                  {{ $t(`uploads.errors.${task.error}`) }}
+                </p>
+                <div
+                  class="file_actions"
+                  v-if="resumable(task) && !uploads.hasFile(task.id)"
+                >
+                  <UiButton
+                    class="file_reselect"
+                    :icon="{
+                      icon: 'attach_file',
+                    }"
+                    :no-background="true"
+                    @click="choose(task.id)"
+                    >{{
+                      t("choose")
+                    }}</UiButton
+                  >
+                </div>
               </div>
-            </div>
-          </li>
-        </ul>
+            </li>
+          </ul>
+        </UiCustomScroll>
       </template>
       <input
         class="a11y_visible"
@@ -279,6 +289,7 @@ import useUploadsStore from "~/stores/uploads/index.js";
 import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
+import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 
 const { t, locale } = useI18n({
