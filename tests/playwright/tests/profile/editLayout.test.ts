@@ -83,6 +83,13 @@ test("matches the populated profile editor layout", {
   await page.mouse.move(0, 0);
   await expect(cancel).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(cancel).toHaveCSS("color", expected.neutralText);
+  const links = page.getByRole("group", {
+    name: "Links",
+    exact: true,
+  });
+  await expect(links.locator('[aria-hidden="true"] svg')).toHaveCount(
+    profile.links.length * 2 + 1,
+  );
   await capture(page, "profile-edit.png");
 
   await UserSettingsHelper.update(Cookie, {

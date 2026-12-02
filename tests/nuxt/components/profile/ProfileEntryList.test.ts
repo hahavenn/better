@@ -26,7 +26,7 @@ describe("ProfileEntryList", () => {
     "phones",
     "links",
   ] as const)(
-    "hides blank %s rows and renders arbitrary values as literal links",
+    "hides blank %s rows and renders arbitrary values without changing their text",
     async (kind) => {
       const wrapper = await mountSuspended(ProfileEntryList, {
         props: {
@@ -60,27 +60,114 @@ describe("ProfileEntryList", () => {
           {
             emails: "mailto:",
             phones: "tel:",
-            links: "",
+            links: "https://",
           }[kind]
         }not a real address`,
       );
       expect(anchors[0]?.attributes("data-action-log")).toBe(
         `profile.${kind}.open`,
       );
+      expect(anchors[0]?.text()).toBe("not a real address");
       if (kind === "links") {
         expect(anchors[0]?.attributes()).toMatchObject({
           target: "_blank",
           rel: "noopener noreferrer",
         });
-      } else {
-        expect(
-          wrapper.findAllComponents(UiIcon).map((icon) => icon.props("icon")),
-        ).toEqual([
-          kind === "emails" ? "mail" : "call",
-          kind === "emails" ? "mail" : "call",
-        ]);
       }
+      const iconName = {
+        emails: "mail",
+        phones: "call",
+        links: "link",
+      }[kind];
+      const icons = wrapper.findAllComponents(UiIcon);
+      expect(icons.map((icon) => icon.props("icon"))).toEqual([
+        iconName,
+        iconName,
+      ]);
+      expect(
+        icons.every((icon) => icon.attributes("aria-hidden") === "true"),
+      ).toBe(true);
       expect(wrapper.find("input").exists()).toBe(false);
+    },
+  );
+
+  it.each([
+    [
+      "lab4u.ru",
+      "https://lab4u.ru",
+    ],
+    [
+      "www.example.test",
+      "https://www.example.test",
+    ],
+    [
+      "example.test/path?q=value#section",
+      "https://example.test/path?q=value#section",
+    ],
+    [
+      "example.test:8080/path",
+      "https://example.test:8080/path",
+    ],
+    [
+      "localhost:3000/path",
+      "https://localhost:3000/path",
+    ],
+    [
+      "https://example.test/path",
+      "https://example.test/path",
+    ],
+    [
+      "http://example.test/path",
+      "http://example.test/path",
+    ],
+    [
+      "HTTPS://example.test/path",
+      "HTTPS://example.test/path",
+    ],
+    [
+      "//example.test/path",
+      "https://example.test/path",
+    ],
+    [
+      "ftp://example.test/file",
+      "ftp://example.test/file",
+    ],
+    [
+      "mailto:person@example.test",
+      "mailto:person@example.test",
+    ],
+    [
+      "tel:123456789",
+      "tel:123456789",
+    ],
+  ])(
+    "opens %s at %s while preserving its text and editor value",
+    async (value, href) => {
+      const wrapper = await mountSuspended(ProfileEntryList, {
+        props: {
+          kind: "links",
+          title: "Links",
+          editing: false,
+          errors: {},
+          modelValue: [
+            {
+              label: "Website",
+              value,
+            },
+          ],
+        },
+      });
+      expect(wrapper.get("a").attributes()).toMatchObject({
+        href,
+        target: "_blank",
+        rel: "noopener noreferrer",
+      });
+      expect(wrapper.get("a").text()).toBe(value);
+      await wrapper.setProps({
+        editing: true,
+      });
+      expect(wrapper.findAll("input")[1]?.element.value).toBe(value);
+      expect(wrapper.emitted("update:modelValue")).toBeUndefined();
     },
   );
 
@@ -88,22 +175,25 @@ describe("ProfileEntryList", () => {
     const wrapper = await mountSuspended(ProfileEntryList, {
       attachTo: document.body,
       props: {
-        kind: "emails",
-        title: "Email addresses",
+        kind: "links",
+        title: "Links",
         editing: true,
         errors: {},
         modelValue: [],
       },
     });
-    await wrapper
-      .get('[data-action-log="profile.emails.add"]')
-      .trigger("click");
+    await wrapper.get('[data-action-log="profile.links.add"]').trigger("click");
     const inputs = wrapper.findAll("input");
     expect(inputs).toHaveLength(2);
     expect(wrapper.findAll("label").map((label) => label.text())).toEqual([
       "Name",
-      "Email",
+      "Link",
     ]);
+    const entryIcon = wrapper
+      .findAllComponents(UiIcon)
+      .filter((icon) => icon.props("icon") === "link");
+    expect(entryIcon).toHaveLength(1);
+    expect(entryIcon[0]?.attributes("aria-hidden")).toBe("true");
     expect(document.activeElement).toBe(inputs[0]?.element);
     expect(inputs[1]?.attributes("type")).toBe("text");
     expect(inputs[1]?.attributes()).not.toHaveProperty("required");
@@ -116,12 +206,17 @@ describe("ProfileEntryList", () => {
         value: "arbitrary",
       },
     ]);
-    const remove = wrapper.get('[data-action-log="profile.emails.remove"]');
+    const remove = wrapper.get('[data-action-log="profile.links.remove"]');
     expect(remove.attributes("aria-label")).toContain("Delete entry 1");
     await remove.trigger("click");
     expect(wrapper.findAll("input")).toHaveLength(0);
+    expect(
+      wrapper
+        .findAllComponents(UiIcon)
+        .some((icon) => icon.props("icon") === "link"),
+    ).toBe(false);
     expect(document.activeElement).toBe(
-      wrapper.get('[data-action-log="profile.emails.add"]').element,
+      wrapper.get('[data-action-log="profile.links.add"]').element,
     );
   });
 

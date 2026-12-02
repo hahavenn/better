@@ -75,7 +75,7 @@
           <strong v-if="row.label">{{ row.label }}: </strong>
           <a
             :data-action-log="`profile.${props.kind}.open`"
-            :href="`${entryProtocol}${row.value}`"
+            :href="__getEntryHref(row.value)"
             :rel="props.kind === 'links' ? 'noopener noreferrer' : undefined"
             :target="props.kind === 'links' ? '_blank' : undefined"
             >{{
@@ -135,6 +135,10 @@ import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 
+const LINK_PROTOCOL_REGEX = /^[a-z][a-z\d+.-]*:/iu;
+const LINK_HOST_PORT_REGEX =
+  /^(?:localhost|[^:/?#\s]+\.[^:/?#\s]+):\d+(?:[/?#]|$)/iu;
+
 const props = defineProps<{
   kind: "emails" | "phones" | "links";
   title: string;
@@ -160,24 +164,39 @@ const visibleRows = computed(() =>
 );
 const rowsRef = useTemplateRef<HTMLElement>("rowsRef");
 const addRef = useTemplateRef<InstanceType<typeof UiButton>>("addRef");
-const entryProtocol = computed(
-  () =>
-    ({
-      emails: "mailto:",
-      phones: "tel:",
-      links: "",
-    })[props.kind],
-);
 const entryIcon = computed(
   () =>
     (
       ({
         emails: "mail",
         phones: "call",
-        links: null,
+        links: "link",
       }) as const
     )[props.kind],
 );
+
+/**
+ * Build a contact destination without changing the entered value.
+ *
+ * @description
+ * Scheme-less web addresses use HTTPS. Explicit protocols remain unchanged;
+ * a numeric host port is not a protocol.
+ *
+ * @param value - Original contact value
+ * @return Navigation destination for the contact kind
+ */
+function __getEntryHref(value: string): string {
+  if (props.kind === "emails") {
+    return `mailto:${value}`;
+  }
+  if (props.kind === "phones") {
+    return `tel:${value}`;
+  }
+  if (LINK_PROTOCOL_REGEX.test(value) && !LINK_HOST_PORT_REGEX.test(value)) {
+    return value;
+  }
+  return value.startsWith("//") ? `https:${value}` : `https://${value}`;
+}
 
 /**
  * Publish list values while keeping editor-only row keys out of the DTO.

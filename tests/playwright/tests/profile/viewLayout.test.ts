@@ -43,5 +43,12 @@ test("matches the populated profile view layout", {
       expect(edit.x).toBeCloseTo(form.x, 0);
     }
   }).toPass();
+  const links = page.getByRole("group", {
+    name: "Links",
+    exact: true,
+  });
+  await expect(links.locator('[aria-hidden="true"] svg')).toHaveCount(
+    profile.links.length,
+  );
   await capture(page, "profile-view.png");
 });

@@ -81,7 +81,7 @@ test("edits, normalizes and reloads the complete private profile", {
   }
   await fillEntry("Email addresses", "Email", "Personal", "not a mailbox");
   await fillEntry("Phone numbers", "Phone", "Work", "call later");
-  await fillEntry("Links", "Link", "Website", "https://example.test/profile");
+  await fillEntry("Links", "Link", "Website", "lab4u.ru");
   const emails = page.getByRole("group", {
     name: "Email addresses",
     exact: true,
@@ -139,6 +139,12 @@ test("edits, normalizes and reloads the complete private profile", {
         value: "not a mailbox",
       },
     ],
+    links: [
+      {
+        label: "Website",
+        value: "lab4u.ru",
+      },
+    ],
   });
   await page.reload();
   await waitForNuxtHydration(page);
@@ -154,12 +160,13 @@ test("edits, normalizes and reloads the complete private profile", {
     }),
   ).toBeVisible();
   const website = page.getByRole("link", {
-    name: "https://example.test/profile",
+    name: "lab4u.ru",
     exact: true,
   });
   await expect(website).toHaveAttribute("target", "_blank");
+  await expect(website).toHaveAttribute("href", "https://lab4u.ru");
   await expect(website).toHaveCSS("text-decoration-line", "underline");
-  await page.context().route("https://example.test/**", (route) =>
+  await page.context().route("https://lab4u.ru/**", (route) =>
     route.fulfill({
       contentType: "text/html",
       body: "<title>Example</title>",
@@ -169,10 +176,17 @@ test("edits, normalizes and reloads the complete private profile", {
   await website.click();
   const popup = await popupPromise;
   await popup.waitForLoadState();
+  await expect(popup).toHaveURL("https://lab4u.ru/");
   expect(await popup.evaluate(() => window.opener)).toBeNull();
   await popup.close();
   await page.goto("/ru/profile");
   await waitForNuxtHydration(page);
+  await expect(
+    page.getByRole("link", {
+      name: "lab4u.ru",
+      exact: true,
+    }),
+  ).toHaveAttribute("href", "https://lab4u.ru");
   await expect(
     page.getByText("29 февраля 2000 г.", {
       exact: true,
@@ -189,6 +203,16 @@ test("edits, normalizes and reloads the complete private profile", {
       exact: true,
     }),
   ).toHaveValue("2000-02-29");
+  await expect(
+    page
+      .getByRole("group", {
+        name: "Ссылки",
+        exact: true,
+      })
+      .getByLabel("Ссылка", {
+        exact: true,
+      }),
+  ).toHaveValue("lab4u.ru");
   await page
     .getByRole("button", {
       name: "Отменить",
