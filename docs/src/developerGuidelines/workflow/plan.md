@@ -22,6 +22,26 @@ A plan is a working route, not a formal file list. It should explain what change
 - Record deviations, new decisions, risks, and impossible steps explicitly.
 - Scale plan detail to task complexity and risk. A small local change may use a short plan if it still preserves every applicable contract and check.
 
+## Two-phase execution
+
+By default, source-code implementation tasks have two execution phases separated by explicit developer approval. Represent both phases and their checkpoint in root `/plan.md` before implementation. Approval of the idea or plan and choosing direct implementation authorize source-code work, but do not authorize phase 2. A planning-only request authorizes neither phase.
+
+### Phase 1: source code and developer review
+
+Implement the complete application source code needed for the approved behavior. This includes applicable shared schemas and types, backend and frontend code, configuration, generated migrations, localized product strings and source-owned OpenAPI metadata. Preserve the existing architectural and lifecycle rules.
+
+Do not create or modify tests, test fixtures, visual baselines or project documentation yet. Source-code formatting, running the app and source-level diagnostics may support inspection; do not edit tests to resolve test-context failures during this phase. Record deferred checks and any failures honestly rather than declaring the task verified.
+
+Hand off a concrete result: describe the implemented behavior, changed source files, how the developer can inspect it, and pending tests, documentation and verification. Update root `/plan.md` to show that source code awaits developer review, then stop. Incorporate requested corrections into this phase and present the revised result. Corrections alone do not authorize phase 2.
+
+### Phase 2: tests, documentation and final verification
+
+Start only after the developer explicitly approves the resulting source code. Record that approval in root `/plan.md`. Add or update the required tests, fixtures, visual baselines and documentation, run applicable focused checks and mandatory verification, remediate findings, and perform the final review through [`review.md`](./review.md).
+
+The task remains incomplete between phases. Requirements to update tests and documentation in the same task apply across both phases; they do not require or authorize doing that work before source approval. Keep deferred work visible until completed. If verification requires material source changes, follow the existing plan-change and idea-reconciliation rules rather than silently changing the approved contract.
+
+The developer may explicitly request another order or authorize both phases together; record the instruction and follow it without asking again. Tasks limited to documentation or planning have no source-code checkpoint and complete their requested scope with applicable checks.
+
 ## 1. Inputs and idea readiness
 
 Before planning, collect or confirm:
@@ -131,13 +151,13 @@ Map dependencies before numbering steps:
 - Which steps touch the same files and must not run in parallel?
 - Where is a checkpoint needed before a difficult-to-reverse change?
 
-Order steps so that:
+Order steps within their authorized execution phase so that:
 
 - every step has its prerequisites;
 - a public contract and its consumers diverge for as little time as possible;
 - schemas, types, runtime validation, and response shapes change together;
 - migrations and application code are compatible in the required order;
-- focused tests run immediately after the behavior they verify changes;
+- during phase 2, focused tests run as their coverage is added or updated;
 - documentation changes with the finalized contract;
 - destructive or risky operations run only after their exact target and preconditions are verified.
 
@@ -259,7 +279,8 @@ For each material behavior, determine:
 
 Distribute checks throughout implementation:
 
-- run only changed test files or the narrowest suitable command during a step;
+- during phase 1, use source-level diagnostics and app inspection as needed and record tests and final verification as deferred;
+- during phase 2, run only changed test files or the narrowest suitable command during a step;
 - do not defer focused tests until the end;
 - run both `npm run biome` and `npm run typecheck` after every complete task, including documentation-only tasks, and resolve every diagnostic;
 - run full `test:unit`, `test:nuxt`, `test:api`, and `test:playwright` suites only when the developer explicitly requests them;
@@ -339,6 +360,7 @@ At minimum, root `/plan.md` should contain:
 - the approved product contract, scope, and non-goals needed during implementation;
 - accepted architectural decisions and implementation constraints;
 - numbered implementation steps with their dependencies, completion conditions, and verification methods;
+- separate source-code and tests/documentation phases, the developer-approval checkpoint, and its current authorization status;
 - the file map, including each file's purpose and expected change;
 - the testing and documentation plan;
 - known risks, blockers, checkpoints, and recovery conditions;
@@ -376,8 +398,8 @@ For every step:
 1. Confirm its preconditions and continued relevance.
 2. Inspect exact files and consumers before editing.
 3. Make the smallest coherent set of changes.
-4. Update related tests and documentation in the same step.
-5. Run focused checks.
+4. During phase 2, update related tests and documentation; during phase 1, record this work as deferred.
+5. Run checks appropriate to the current phase.
 6. Resolve discovered problems before continuing.
 7. Compare the actual result with the completion condition.
 8. Record status, deviations, new risks, and decisions.
@@ -392,10 +414,14 @@ After a logical slice, verify:
 - the implemented contract still matches the idea and later steps;
 - no new consumers or dependencies were missed;
 - public shapes, transactions, and ownership rules remain intact;
-- focused tests pass;
+- source diagnostics and app inspection support the phase 1 handoff; focused tests pass during phase 2;
 - later steps need no adjustment beyond implementation details.
 
-### 12.5. Parallel work
+### 12.5. Developer source-code approval
+
+When phase 1 is ready, present the source-code result and inspection instructions, identify pending tests and documentation, and stop for the developer's review. Keep root `/plan.md` current with requested corrections and the code's review status. Start phase 2 only after explicit approval of the resulting source code, unless the developer has already explicitly authorized both phases together. Do not mark the task complete at this checkpoint.
+
+### 12.6. Parallel work
 
 Run only independent steps with non-overlapping files, contracts, and migration state in parallel. Define owners, fixed shared contracts, prohibited file overlap, integration order, and post-integration checks first.
 
@@ -450,6 +476,7 @@ For a long-running task, keep every step in one of these states:
 
 - not started;
 - in progress;
+- awaiting developer source-code review, with tests and documentation deferred;
 - completed and verified;
 - changed with an explanation;
 - blocked with a reason.
@@ -458,7 +485,7 @@ Record a short verification result for completed steps, not only that files were
 
 ## 16. Execution result
 
-Before handing the result to review, prepare a factual summary:
+After phase 2, before handing the result to final review, prepare a factual summary:
 
 1. What was implemented.
 2. Which user scenarios and acceptance criteria are covered.
@@ -476,6 +503,7 @@ Describe the actual result rather than repeating the plan's original intent.
 
 The implementation is ready for [`review.md`](./review.md) when:
 
+- the developer approved the phase 1 source-code result and phase 2 was completed, or explicitly authorized another execution order that has been fulfilled;
 - every required step is complete or its change was explicitly approved;
 - observable behavior matches the approved idea;
 - acceptance criteria have implementations and verification methods;

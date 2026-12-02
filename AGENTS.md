@@ -80,6 +80,17 @@ The canonical task workflow lives in [`docs/src/developerGuidelines/workflow/`](
 - Scale the depth of each stage to the task's complexity and risk. The checklists are completeness guides rather than questionnaires that require asking every item separately.
 - If planning, implementation or review uncovers a decision that materially changes the product contract, architecture or scope, return to the idea stage and explicitly reconcile the change before continuing.
 
+### Two-phase implementation
+
+Source-code implementation tasks use two phases by default:
+
+1. **Source code and developer review.** Implement all application source code required by the approved idea, including schemas, migrations, configuration, localization and source-owned API metadata where applicable. Do not create or update tests, test fixtures, visual baselines or project documentation during this phase. Present the working result, explain how to inspect it, record deferred verification in `/plan.md`, and stop for the developer's review and corrections.
+2. **Tests, documentation and final verification.** Begin only after the developer explicitly approves the source-code result. Add or update tests and documentation, run the required checks, fix findings and complete the final review.
+
+Approval of an idea or plan, a request for direct implementation, and feedback containing corrections do not by themselves authorize phase 2. Incorporate corrections into phase 1 and wait for explicit approval of the resulting source code. The developer may explicitly request a different phase order or authorize both phases together; record that instruction in `/plan.md`.
+
+Source-code formatting, running the app and source-level diagnostics may support phase 1. Do not edit tests to clear diagnostics before phase 2; record any pending test-context failures. Requirements to add tests and documentation in the same task apply across both phases, and the task is not complete after phase 1. Each implementation plan must separate the phases and record the developer-approval checkpoint. A planning-only request authorizes neither phase. Tasks that only change documentation or planning records have no source-code approval checkpoint and follow their requested scope and applicable verification requirements.
+
 ## Architecture Rules
 
 - Space types are vertical feature packages. The common space layer owns the stable space envelope, cross-type lifecycle and generic contracts; it may transport type-specific `settings` and `values` as opaque discriminated data and select registered schemas, adapters or UI components by `SpaceType`. Construction, inspection, invariants and operations for a concrete type stay in that type's area. Composition roots may import concrete implementations only to register them — they must not implement type-specific behavior or branch directly on a concrete type. Add a generic adapter contract and registry before making a new capability cross-type; follow [`docs/src/developerGuidelines/howToAddSpaceType.md`](docs/src/developerGuidelines/howToAddSpaceType.md) for the complete ownership rules.
@@ -177,7 +188,7 @@ Rules:
 
 - After every completed task, run both `npm run biome` and `npm run typecheck` yourself and fix any failures they report. Both commands are mandatory, including for documentation-only and non-test tasks.
 - `npm run typecheck` generates project sources and Nuxt configuration, checks server declarations before their client/tooling consumers, and checks all test/script contexts sequentially with a bounded heap. Keep static Nuxt types separate from Vitest's runtime mock aliases. Dependency declaration checking follows Nuxt's `skipLibCheck` default; all strict source checks remain enabled. See [type checking](docs/src/testing/_.md#type-checking).
-- During work, run only the specific test files that you modify so their failures can be caught and fixed immediately. Do not run broader test suites after each individual task or step. Run the complete `test:unit`, `test:nuxt`, `test:api`, and `test:playwright` suites only once the whole work is fully finished and the developer explicitly asks for them, then fix any failures they report
+- During phase 2, run only the specific test files that you modify so their failures can be caught and fixed immediately. Do not run broader test suites after each individual task or step. Run the complete `test:unit`, `test:nuxt`, `test:api`, and `test:playwright` suites only once the whole work is fully finished and the developer explicitly asks for them, then fix any failures they report
 
 ## Important Restrictions
 

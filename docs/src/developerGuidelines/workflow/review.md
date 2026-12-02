@@ -6,6 +6,8 @@ This document is a guide for developers and AI agents when reviewing an implemen
 
 The purpose of this stage is to establish from evidence that the implementation matches the approved idea and plan, preserves architectural and product contracts, is sufficiently tested and documented, and contains no unexplained changes or risks.
 
+This guide describes final review after phase 2 of [two-phase execution](./plan.md#two-phase-execution). The developer's source-code inspection after phase 1 is an earlier approval checkpoint: it does not establish test coverage, documentation completeness or task completion. Check that the source-code approval was recorded before phase 2 began, unless the developer explicitly authorized another order or both phases together. Documentation-only and planning-only tasks use the applicable checks without a source-code checkpoint.
+
 Review covers more than changed-code quality. It connects the original problem, acceptance criteria, actual diff, runtime behavior, data, tests, and documentation into one body of evidence that the task is ready.
 
 ## Working principles
