@@ -12,12 +12,13 @@ import ensureAuth from "~~/server/guards/ensureAuth.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Reset acknowledged space tutorials for the authenticated user",
+      "Reset the space-creation and space-type tutorial acknowledgements for the authenticated user",
     responses: {
       200: {
         content: {
           "application/json": {
             example: {
+              acknowledgedSpaceCreationTutorial: false,
               acknowledgedSpaceTutorials: [],
             },
           },
@@ -46,10 +47,13 @@ export default defineEventHandler({
       const settings = await db
         .update(userSettingsTable)
         .set({
+          acknowledgedSpaceCreationTutorial: false,
           acknowledgedSpaceTutorials: [],
         })
         .where(eq(userSettingsTable.userId, userId))
         .returning({
+          acknowledgedSpaceCreationTutorial:
+            userSettingsTable.acknowledgedSpaceCreationTutorial,
           acknowledgedSpaceTutorials:
             userSettingsTable.acknowledgedSpaceTutorials,
         })

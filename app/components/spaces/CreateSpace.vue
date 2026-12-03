@@ -1,34 +1,51 @@
 <template>
   <form class="creation">
-    <h1
-      tabindex="-1"
-      ref="headingRef"
+    <div class="heading">
+      <h1
+        tabindex="-1"
+        ref="headingRef"
+        :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.INTRO"
+      >
+        {{ t("creation_title") }}
+      </h1>
+
+      <SpaceCreationTutorial
+        :pending="isCreating || props.postCreatePending"
+        :space-type="spaceTypeModel ? (spaceTypeModel.id as SpaceType) : null"
+      />
+    </div>
+
+    <div
+      class="details"
+      :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.DETAILS"
     >
-      {{ t("creation_title") }}
-    </h1>
+      <UiInput
+        v-model="spaceNameModel"
+        v-model:is-valid="isNameValid"
+        :label="t('name')"
+        :label-visible="true"
+        :max-length="MAX_SPACE_NAME"
+        :placeholder="t('name_example')"
+      />
 
-    <UiInput
-      v-model="spaceNameModel"
-      v-model:is-valid="isNameValid"
-      :label="t('name')"
-      :label-visible="true"
-      :max-length="MAX_SPACE_NAME"
-      :placeholder="t('name_example')"
+      <UiInput
+        v-model="spaceDescriptionModel"
+        v-model:is-valid="isDescriptionValid"
+        :label="t('description')"
+        :label-visible="true"
+        :max-length="MAX_SPACE_DESCRIPTION"
+        :placeholder="t('description_example')"
+      />
+    </div>
+
+    <SpaceBaseOptions
+      v-model="spaceBaseSettingsModel"
+      :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.BASE_SETTINGS"
     />
-
-    <UiInput
-      v-model="spaceDescriptionModel"
-      v-model:is-valid="isDescriptionValid"
-      :label="t('description')"
-      :label-visible="true"
-      :max-length="MAX_SPACE_DESCRIPTION"
-      :placeholder="t('description_example')"
-    />
-
-    <SpaceBaseOptions v-model="spaceBaseSettingsModel" />
 
     <UiSelect
       v-model="spaceTypeModel"
+      :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.TYPE"
       :highlight="isCreateAttempted && spaceTypeModel === null"
       :label="t('type')"
       :label-visible="true"
@@ -39,7 +56,13 @@
 
     <SpaceOptions
       v-if="spaceTypeModel"
+      :key="spaceTypeModel.id"
       v-model="spaceSettingsModel"
+      :data-tutorial-target="
+        spaceSettingsModel === null
+          ? undefined
+          : SPACE_CREATION_TUTORIAL_TARGETS.SETTINGS
+      "
       :type="spaceTypeModel.id as SpaceType"
     />
 
@@ -49,6 +72,7 @@
     <UiButton
       data-action-log="space.create"
       style="margin-top: var(--s-5);"
+      :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.CREATE"
       :disabled="!(isNameValid && isDescriptionValid)"
       :is-loading="isCreating || props.postCreatePending"
       :type="'button'"
@@ -80,6 +104,7 @@ import type {
   SpaceType,
 } from "~~/shared/types/spaces/core.ts";
 
+import { SPACE_CREATION_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/creation.js";
 import typesOptions from "~/constants/spaces/typesOptions.ts";
 import { DEFAULT_BASE_SETTINGS } from "~~/shared/constants/spaces/baseSettings.js";
 import {
@@ -94,6 +119,7 @@ import useToast from "~/composables/useToast.ts";
 
 import SpaceBaseOptions from "./SpaceBaseOptions.vue";
 import SpaceOptions from "./SpaceOptions.vue";
+import SpaceCreationTutorial from "./tutorial/SpaceCreationTutorial.vue";
 
 const props = defineProps<{
   initialType?: SpaceType | null;
@@ -284,6 +310,18 @@ defineExpose({
 
   @media (width < 80rem) {
     justify-content: flex-start;
+  }
+
+  .heading,
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-7);
+    width: 100%;
+  }
+
+  .heading {
+    gap: var(--s-3);
   }
 
   h1 {

@@ -46,6 +46,7 @@
                 ? t('actions.finish')
                 : t('actions.next')
             "
+            :disabled="currentStep.nextDisabled ?? false"
             :icon="{
               icon: 'arrow_back',
               rotateTurn: 0.5,
@@ -676,6 +677,10 @@ function __clickTarget(target: HTMLElement) {
 }
 
 function next() {
+  if (currentStep.value?.nextDisabled) {
+    return;
+  }
+
   if (currentStepIndex.value >= props.steps.length - 1) {
     complete();
     return;

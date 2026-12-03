@@ -61,6 +61,17 @@ mockNuxtImport("useUserSession", () => () => ({
   user,
 }));
 
+vi.mock("~/components/spaces/tutorial/SpaceCreationTutorial.vue", () => ({
+  default: {
+    name: "SpaceCreationTutorialStub",
+    props: [
+      "spaceType",
+      "pending",
+    ],
+    template: "<div />",
+  },
+}));
+
 vi.mock("~/stores/spaces/index.ts", () => ({
   default: () => ({
     create: createMock,
@@ -129,6 +140,13 @@ describe("CreateSpace", () => {
     await inputs[0]?.setValue("Space");
     await inputs[1]?.setValue("Description");
     await selectNotes(wrapper);
+    expect(
+      wrapper
+        .getComponent({
+          name: "SpaceCreationTutorialStub",
+        })
+        .props("spaceType"),
+    ).toBe("notes");
 
     await wrapper.getComponent(UiButton).trigger("click");
 
@@ -199,6 +217,13 @@ describe("CreateSpace", () => {
     await wrapper.getComponent(UiButton).trigger("click");
 
     expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(true);
+    expect(
+      wrapper
+        .getComponent({
+          name: "SpaceCreationTutorialStub",
+        })
+        .props("pending"),
+    ).toBe(true);
     expect(createMock).not.toHaveBeenCalled();
   });
 
@@ -211,12 +236,26 @@ describe("CreateSpace", () => {
       ok: false,
     });
     const wrapper = await mountSuspended(CreateSpace);
+    await wrapper.get('input[aria-label="Name"]').setValue("Retry name");
+    await wrapper
+      .get('input[aria-label="Description"]')
+      .setValue("Retry description");
     await selectNotes(wrapper);
 
     await wrapper.getComponent(UiButton).trigger("click");
 
     expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(false);
     expect(wrapper.emitted("created")).toBeUndefined();
+    expect(wrapper.get('input[aria-label="Name"]').element).toHaveProperty(
+      "value",
+      "Retry name",
+    );
+    expect(
+      wrapper.get('input[aria-label="Description"]').element,
+    ).toHaveProperty("value", "Retry description");
+    expect(wrapper.getComponent(UiSelect).props("modelValue")).toMatchObject({
+      id: "notes",
+    });
   });
 
   it("preselects an editable initial type and sends its preset", async () => {

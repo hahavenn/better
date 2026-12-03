@@ -33,6 +33,7 @@ describe("userSettings store", () => {
   it("loads settings once", async () => {
     requestMock.mockResolvedValue({
       data: {
+        acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [
           "notes",
         ],
@@ -50,6 +51,7 @@ describe("userSettings store", () => {
     await expect(store.fetchSettings()).resolves.toBe(true);
 
     expect(store.settings).toEqual({
+      acknowledgedSpaceCreationTutorial: false,
       acknowledgedSpaceTutorials: [
         "notes",
       ],
@@ -67,6 +69,7 @@ describe("userSettings store", () => {
     let resolveRequest:
       | ((value: {
           data: {
+            acknowledgedSpaceCreationTutorial: boolean;
             acknowledgedSpaceTutorials: string[];
             animationsDisabled: boolean;
             infoToastsEnabled: boolean;
@@ -90,6 +93,7 @@ describe("userSettings store", () => {
 
     resolveRequest?.({
       data: {
+        acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
         infoToastsEnabled: true,
@@ -135,6 +139,7 @@ describe("userSettings store", () => {
     requestMock
       .mockResolvedValueOnce({
         data: {
+          acknowledgedSpaceCreationTutorial: false,
           acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
           infoToastsEnabled: false,
@@ -146,6 +151,7 @@ describe("userSettings store", () => {
       })
       .mockResolvedValueOnce({
         data: {
+          acknowledgedSpaceCreationTutorial: false,
           acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
           infoToastsEnabled: false,
@@ -163,6 +169,7 @@ describe("userSettings store", () => {
     );
 
     expect(store.settings).toEqual({
+      acknowledgedSpaceCreationTutorial: false,
       acknowledgedSpaceTutorials: [],
       animationsDisabled: false,
       infoToastsEnabled: false,
@@ -191,6 +198,7 @@ describe("userSettings store", () => {
   }, () => {
     const store = useUserSettingsStore();
     store.settings = {
+      acknowledgedSpaceCreationTutorial: true,
       acknowledgedSpaceTutorials: [
         "notes",
       ],
@@ -205,6 +213,7 @@ describe("userSettings store", () => {
     store.reset();
 
     expect(store.settings).toEqual({
+      acknowledgedSpaceCreationTutorial: false,
       acknowledgedSpaceTutorials: [],
       animationsDisabled: false,
       infoToastsEnabled: true,

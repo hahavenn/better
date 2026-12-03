@@ -24,7 +24,7 @@ Keep the implementation local to the `.dev.ts` endpoint while it is used only th
 
 Dev endpoints still return typed responses and define complete OpenAPI metadata. Validate any accepted input in the handler and map failures to explicit HTTP responses.
 
-An operation scoped to the current user still starts with `ensureAuth(event)` even though the handler may access the database directly. For example, `POST /api/dev/users/me/tutorials/reset` accepts no body or user ID, clears only the authenticated user's `acknowledgedSpaceTutorials`, and returns the cleared array for Swagger-based local verification.
+An operation scoped to the current user still starts with `ensureAuth(event)` even though the handler may access the database directly. For example, `POST /api/dev/users/me/tutorials/reset` accepts no body or user ID, resets only the authenticated user's `acknowledgedSpaceCreationTutorial` to `false` and `acknowledgedSpaceTutorials` to `[]`, and returns both cleared acknowledgement fields for Swagger-based local verification.
 
 ## Response types
 

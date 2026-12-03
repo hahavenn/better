@@ -22,6 +22,7 @@ defineRouteMeta({
       content: {
         "application/json": {
           example: {
+            acknowledgedSpaceCreationTutorial: true,
             acknowledgedSpaceTutorials: [
               "notes",
             ],
@@ -39,6 +40,7 @@ defineRouteMeta({
         content: {
           "application/json": {
             example: {
+              acknowledgedSpaceCreationTutorial: true,
               acknowledgedSpaceTutorials: [
                 "notes",
               ],

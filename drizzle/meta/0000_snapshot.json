@@ -1,5 +1,5 @@
 {
-  "id": "391f4324-aa6e-4ab7-8582-bb6de59d8f60",
+  "id": "6e8656ba-a368-429e-bab2-8ad01a810126",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1075,6 +1075,13 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true
+        },
+        "acknowledgedSpaceCreationTutorial": {
+          "name": "acknowledgedSpaceCreationTutorial",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "acknowledgedSpaceTutorials": {
           "name": "acknowledgedSpaceTutorials",

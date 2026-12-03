@@ -34,6 +34,13 @@ export type UiTutorialStep = {
 
   /** Action applied to a visible target before Next advances. */
   nextAction?: UiTutorialNextAction;
+
+  /**
+   * Disable Next while the step waits for a required user choice.
+   *
+   * @default false
+   */
+  nextDisabled?: boolean;
 };
 
 export type UiTutorialError = {

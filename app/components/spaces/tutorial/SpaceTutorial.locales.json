@@ -14,14 +14,9 @@
         "title": "Switch spaces"
       }
     },
-    "errors": {
-      "configuration": "The tutorial could not continue. Please contact the administrator."
-    },
     "offer": {
       "aria_label": "Tutorial offer",
-      "decline": "Not now",
       "description": "Take a short interactive tour of this space. You can restart it later from the space menu.",
-      "start": "Start tutorial",
       "title": "Would you like a quick tour?"
     }
   },
@@ -40,14 +35,9 @@
         "title": "Переключение пространств"
       }
     },
-    "errors": {
-      "configuration": "Не удалось продолжить обучение. Пожалуйста, сообщите администратору."
-    },
     "offer": {
       "aria_label": "Предложение пройти обучение",
-      "decline": "Не сейчас",
       "description": "Пройдите короткое интерактивное обучение работе с этим пространством. Позже его можно будет запустить заново из меню пространства.",
-      "start": "Начать обучение",
       "title": "Хотите быстро познакомиться с пространством?"
     }
   }

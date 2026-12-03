@@ -26,6 +26,15 @@ export const userSettingsTable = pgTable("user_settings", {
     }),
 
   /**
+   * Whether the user acknowledged the space-creation tutorial offer.
+   *
+   * @description
+   * Starts false. Accepting, declining or manually starting the tutorial sets
+   * it to true; manual restart stays available independently of this flag.
+   */
+  acknowledgedSpaceCreationTutorial: boolean().default(false).notNull(),
+
+  /**
    * Space types whose automatic tutorial offer was acknowledged
    */
   acknowledgedSpaceTutorials: text()

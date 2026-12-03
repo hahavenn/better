@@ -41,6 +41,98 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
     });
   }
 
+  describe("acknowledgedSpaceCreationTutorial", {
+    tags: [
+      "spaces",
+    ],
+  }, () => {
+    it("defaults to false, persists across sessions and stays isolated per account", async () => {
+      const password = ApiHelper.generate();
+      const username = ApiHelper.generate();
+      const first = await UsersHelper.register({
+        password,
+        username,
+      });
+      const second = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+      await expect(
+        (await getSettings(first.Cookie)).json(),
+      ).resolves.toMatchObject({
+        acknowledgedSpaceCreationTutorial: false,
+        acknowledgedSpaceTutorials: [],
+      });
+      const response = await updateSettings(
+        {
+          acknowledgedSpaceCreationTutorial: true,
+        },
+        first.Cookie,
+      );
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({
+        acknowledgedSpaceCreationTutorial: true,
+        acknowledgedSpaceTutorials: [],
+      });
+      const signedIn = await UsersHelper.logIn({
+        password,
+        username,
+      });
+      await expect(
+        (await getSettings(signedIn.Cookie)).json(),
+      ).resolves.toMatchObject({
+        acknowledgedSpaceCreationTutorial: true,
+      });
+      expect(
+        await UserSettingsHelper.getByUserIdFromDb(first.user.id),
+      ).toMatchObject({
+        acknowledgedSpaceCreationTutorial: true,
+      });
+      await expect(
+        (await getSettings(second.Cookie)).json(),
+      ).resolves.toMatchObject({
+        acknowledgedSpaceCreationTutorial: false,
+      });
+      expect(
+        (
+          await updateSettings(
+            {
+              acknowledgedSpaceCreationTutorial: false,
+            },
+            first.Cookie,
+          )
+        ).status,
+      ).toBe(200);
+      await expect(
+        (await getSettings(first.Cookie)).json(),
+      ).resolves.toMatchObject({
+        acknowledgedSpaceCreationTutorial: false,
+      });
+    });
+    it.each([
+      null,
+      "true",
+      1,
+      [],
+      {},
+    ])("rejects non-boolean %j", async (acknowledgedSpaceCreationTutorial) => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+      expect(
+        (
+          await updateSettings(
+            {
+              acknowledgedSpaceCreationTutorial,
+            },
+            registered.Cookie,
+          )
+        ).status,
+      ).toBe(422);
+    });
+  });
+
   describe("acknowledgedSpaceTutorials", {
     tags: [
       "spaces",
@@ -131,6 +223,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
 
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toEqual({
+        acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: false,
         infoToastsEnabled: true,
@@ -141,6 +234,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       await expect(
         UserSettingsHelper.getByUserIdFromDb(registered.user.id),
       ).resolves.toEqual({
+        acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: false,
         infoToastsEnabled: true,
@@ -166,6 +260,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
 
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toEqual({
+        acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
         infoToastsEnabled: true,
@@ -176,6 +271,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       const persistedResponse = await getSettings(registered.Cookie);
       expect(persistedResponse.status).toBe(200);
       await expect(persistedResponse.json()).resolves.toEqual({
+        acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
         infoToastsEnabled: true,
@@ -186,6 +282,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       await expect(
         UserSettingsHelper.getByUserIdFromDb(registered.user.id),
       ).resolves.toEqual({
+        acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
         infoToastsEnabled: true,
@@ -324,6 +421,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         );
         expect(response.status).toBe(200);
         await expect(response.json()).resolves.toEqual({
+          acknowledgedSpaceCreationTutorial: false,
           acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
           infoToastsEnabled: true,

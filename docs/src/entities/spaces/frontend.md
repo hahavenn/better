@@ -58,6 +58,14 @@ The optional `type` query parameter supplies the form's initial space type when 
 
 `useSpaceCreationStore` can carry temporary type-specific work across an in-app navigation. It stores either a generic `{ type, values }` preset or a mutually exclusive opaque post-creation action `{ type, data }`; the common store does not know how either type-owned payload is built or interpreted. `CreateSpace.vue` includes preset values only while the selected type matches the preset type. After creation, the page selects a registered type component only when the created type matches the action type, keeps the form pending until that component emits completion, and then owns navigation. Changing the type excludes the preset or skips the post-action. Memory-only creation state is cleared after success, on route leave, logout, and session termination. Refresh therefore removes it while retaining an initial type encoded in the URL.
 
+### Creation tutorial
+
+`SpaceCreationTutorial.vue` offers a non-modal tour after the authenticated account settings load on `/create`. Accepting, declining or manually starting saves `acknowledgedSpaceCreationTutorial: true` through the account settings API before closing the offer or starting the tour. A failed save leaves the offer available for retry. Acknowledgement persists across sessions and devices and is independent of the type tutorial offered inside the created space. The permanent **How do I create a space?** button allows a fresh run at any time while the form and settings are idle.
+
+The tour explains the concept of a space, optional name and description, base settings, type selection, optional type settings, and explicit creation. It explains that the type cannot change after creation and that further spaces may use the same or another type; it does not list the current types. All steps are informational: Next never toggles a setting or submits the form. The type step disables Next until a type is selected; selecting one advances that step, while an initially selected type allows Next immediately. The settings step is skipped when that type has no settings block. Finish closes the tour and leaves submission to the real Create button.
+
+Closing the tour preserves entered values. Leaving the route, starting creation, resetting settings or ending/changing the authenticated session closes the offer and tour and invalidates pending starts, so a late acknowledgement cannot reopen them. Stable targets live in `app/constants/spaces/tutorialTargets/creation.ts`; the common coordinator does not inspect concrete type settings. After successful creation, the existing type-specific offer still follows its separate acknowledgement contract.
+
 ## Type component registries
 
 Space types plug into six optional UI locations:

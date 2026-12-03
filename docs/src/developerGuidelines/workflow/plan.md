@@ -30,7 +30,7 @@ By default, source-code implementation tasks have two execution phases separated
 
 Implement the complete application source code needed for the approved behavior. This includes applicable shared schemas and types, backend and frontend code, configuration, generated migrations, localized product strings and source-owned OpenAPI metadata. Preserve the existing architectural and lifecycle rules.
 
-Do not create or modify tests, test fixtures, visual baselines or project documentation yet. Source-code formatting, running the app and source-level diagnostics may support inspection; do not edit tests to resolve test-context failures during this phase. Record deferred checks and any failures honestly rather than declaring the task verified.
+Do not create or modify tests, test fixtures, visual baselines or project documentation yet. Source-code formatting and source-level diagnostics may support inspection; running the app requires explicit authorization under Development-service authorization below. Do not edit tests to resolve test-context failures during this phase. Record deferred checks and any failures honestly rather than declaring the task verified.
 
 Hand off a concrete result: describe the implemented behavior, changed source files, how the developer can inspect it, and pending tests, documentation and verification. Update root `/plan.md` to show that source code awaits developer review, then stop. Incorporate requested corrections into this phase and present the revised result. Corrections alone do not authorize phase 2.
 
@@ -41,6 +41,14 @@ Start only after the developer explicitly approves the resulting source code. Re
 The task remains incomplete between phases. Requirements to update tests and documentation in the same task apply across both phases; they do not require or authorize doing that work before source approval. Keep deferred work visible until completed. If verification requires material source changes, follow the existing plan-change and idea-reconciliation rules rather than silently changing the approved contract.
 
 The developer may explicitly request another order or authorize both phases together; record the instruction and follow it without asking again. Tasks limited to documentation or planning have no source-code checkpoint and complete their requested scope with applicable checks.
+
+## Development-service authorization
+
+Do not start long-lived ordinary development services, including `npm run dev`, `npm run dev:app`, `npm run docs:dev` and `npm run db:dev`, unless the developer explicitly instructs you to start that service. Neither implementation approval nor the need to inspect or hand off a working result implies that authorization. Source-code handoff may provide inspection instructions without starting the environment. Do not request launch permission merely for convenience when authorized checks can continue without it.
+
+Keep command scopes distinct: permission to regenerate migrations or reinitialize/migrate a database authorizes that command and its internally managed transient startup/shutdown, but not a separate service kept running afterward. Record explicit service authorization, ownership and release conditions in root `/plan.md`. Preserve developer-owned processes unless instructed to stop or restart them, and clean up agent-owned services at the end of their authorized lifetime.
+
+Dedicated test infrastructure remains separately authorized by the repository's testing rules: start `db:test` and `dev:test` when needed for authorized API or Playwright checks. Do not substitute ordinary development services for this test infrastructure.
 
 ## 1. Inputs and idea readiness
 

@@ -16,8 +16,8 @@
     <strong>{{ t("offer.title") }}</strong>
     <p>{{ t("offer.description") }}</p>
 
-    <template #primary>{{ t("offer.start") }}</template>
-    <template #secondary>{{ t("offer.decline") }}</template>
+    <template #primary>{{ $t("action.start_tutorial") }}</template>
+    <template #secondary>{{ $t("action.not_now") }}</template>
   </UiActionPrompt>
 
   <UiTutorial
@@ -236,7 +236,7 @@ function onClose() {
 
 function onError(_error: UiTutorialError) {
   toast.show({
-    description: t("errors.configuration"),
+    description: t("errors.tutorial_configuration"),
     type: "error",
   });
 }

@@ -158,6 +158,68 @@ describe("UiTutorial", () => {
     wrapper.unmount();
   });
 
+  it("disables Next until the consumer permits it without activating the target", async () => {
+    const target = addVisibleTarget(FIRST_STEP.target);
+    addVisibleTarget(SECOND_STEP.target);
+    const click = vi.fn();
+    target.addEventListener("click", click);
+    const wrapper = await mountSuspended(UiTutorial, {
+      props: {
+        modelValue: true,
+        steps: [
+          {
+            ...FIRST_STEP,
+            nextAction: "none",
+            nextDisabled: true,
+          },
+          SECOND_STEP,
+        ],
+      },
+    });
+    await vi.waitFor(() =>
+      expect(
+        document.body.querySelector('button[aria-label="Next"]'),
+      ).not.toBeNull(),
+    );
+    const next = document.body.querySelector<HTMLButtonElement>(
+      'button[aria-label="Next"]',
+    );
+    expect(next?.disabled).toBe(true);
+    next?.click();
+    await flushPromises();
+    expect(
+      document.body.querySelector('[role="dialog"]')?.textContent,
+    ).toContain("First step");
+    expect(click).not.toHaveBeenCalled();
+    await wrapper.setProps({
+      steps: [
+        {
+          ...FIRST_STEP,
+          nextAction: "none",
+          nextDisabled: false,
+        },
+        SECOND_STEP,
+      ],
+    });
+    await vi.waitFor(() =>
+      expect(
+        document.body.querySelector<HTMLButtonElement>(
+          'button[aria-label="Next"]',
+        )?.disabled,
+      ).toBe(false),
+    );
+    document.body
+      .querySelector<HTMLButtonElement>('button[aria-label="Next"]')
+      ?.click();
+    await vi.waitFor(() =>
+      expect(
+        document.body.querySelector('[role="dialog"]')?.textContent,
+      ).toContain("Second step"),
+    );
+    expect(click).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
   it("activates the real target from Next without double advancement", async () => {
     const firstTarget = addVisibleTarget(FIRST_STEP.target);
     addVisibleTarget(SECOND_STEP.target);

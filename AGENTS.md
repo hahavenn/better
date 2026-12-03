@@ -15,7 +15,7 @@ Guidelines for AI coding agents working in this repository.
 ## Commands
 
 > [!IMPORTANT]
-> Agents **do have terminal access** in this project. Run any command from the list below yourself (dev, build, tests, lint/format, etc.) — do not ask the user to run commands instead.
+> Agents **do have terminal access** in this project. Run authorized commands from the list below yourself (build, tests, lint/format, etc.) — do not ask the user to run commands instead. Starting long-lived development services requires an explicit developer instruction; see Development services below.
 
 ```bash
 npm run db:test              # start the local PostgreSQL cluster and prepare the test database
@@ -89,7 +89,15 @@ Source-code implementation tasks use two phases by default:
 
 Approval of an idea or plan, a request for direct implementation, and feedback containing corrections do not by themselves authorize phase 2. Incorporate corrections into phase 1 and wait for explicit approval of the resulting source code. The developer may explicitly request a different phase order or authorize both phases together; record that instruction in `/plan.md`.
 
-Source-code formatting, running the app and source-level diagnostics may support phase 1. Do not edit tests to clear diagnostics before phase 2; record any pending test-context failures. Requirements to add tests and documentation in the same task apply across both phases, and the task is not complete after phase 1. Each implementation plan must separate the phases and record the developer-approval checkpoint. A planning-only request authorizes neither phase. Tasks that only change documentation or planning records have no source-code approval checkpoint and follow their requested scope and applicable verification requirements.
+Source-code formatting and source-level diagnostics may support phase 1; running the app requires explicit authorization under Development services below. Do not edit tests to clear diagnostics before phase 2; record any pending test-context failures. Requirements to add tests and documentation in the same task apply across both phases, and the task is not complete after phase 1. Each implementation plan must separate the phases and record the developer-approval checkpoint. A planning-only request authorizes neither phase. Tasks that only change documentation or planning records have no source-code approval checkpoint and follow their requested scope and applicable verification requirements.
+
+### Development services
+
+Do not start long-lived development services (`npm run dev`, `npm run dev:app`, `npm run docs:dev`, `npm run db:dev`, or equivalents) without an explicit developer instruction authorizing that service. Implementation, verification, preparing a result for review and permission to run terminal commands do not by themselves authorize starting these services. Do not start them merely to make the result convenient to inspect. Use authorized checks and report which behavior still needs inspection instead of introducing an unnecessary launch-approval request.
+
+Authorization to regenerate a migration or reinitialize/migrate a database covers that command and any transient start/stop it manages internally; it does not authorize leaving a separate development database or application running. Record service-specific authorization in `/plan.md`. Do not stop or restart developer-owned services without explicit instruction; clean up services started by the agent when their authorized lifetime ends.
+
+The documented test-infrastructure requirements remain in force: agents must start `db:test` and `dev:test` when required for authorized API or Playwright checks. This exception authorizes the dedicated test services, not ordinary development services.
 
 ## Architecture Rules
 
