@@ -50,6 +50,10 @@ Use `UiDialog` for custom modal content and `UiConfirmDialog` for confirmations,
 
 Do not use `window.confirm` or implement a separate overlay for feature actions. Keep a confirmation dialog open while its async action runs, expose the action's loading state, and close it only after the desired result.
 
+Dialog headers use the built-in UiDialog close button; standalone modal owners reuse UiDialogCloseButton. It is red outlined and transparent at rest, with a fixed active red icon independent of the selected theme. Result actions are filled; auxiliary actions are transparent. Place secondary buttons in `#actions` and acceptance in `#primary-action`; UiDialogActions owns right alignment, full-width primary-first mobile columns and a row fallback below 32rem of visible height. Use `fullscreen="mobile-tablet"` selectively for media preview, camera and image editing. Headers/actions stay outside content scrolling; UiContainer and dialog surfaces share their background. See the [dialog contract](https://github.com/hahavenn/better/blob/main/app/components/ui/Dialog/readme.md).
+
+Active modal surfaces globally suppress the upload-panel positioning offset through body inheritance without changing its measured html value. Background page scrolling remains allowed; modal contents retain their own themed scroll regions. New floating consumers should use the shared offset rather than add component-specific dialog detection.
+
 ## Toasts
 
 Toast state lives in `useToastsStore`; feature code calls the stateless `useToast()` interface. Toast types are `success`, `info`, `warning`, and `error`. Request errors should normally flow through `useSafeFetch` instead of creating ad hoc error messages in every component.

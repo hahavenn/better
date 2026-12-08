@@ -408,7 +408,11 @@ function onKeydown(event: KeyboardEvent) {
       break;
     }
     case "Escape": {
-      open.value = false;
+      if (open.value) {
+        event.preventDefault();
+        event.stopPropagation();
+        open.value = false;
+      }
 
       break;
     }

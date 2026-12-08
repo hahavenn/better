@@ -6,44 +6,43 @@
     :role="props.role"
     @cancel="emit('cancel')"
   >
-    <template #default="{ descriptionId, titleId }">
+    <template #header="{ titleId }">
       <h2 :id="titleId">{{ props.title }}</h2>
-
-      <p
-        v-if="props.description"
-        :id="descriptionId"
-      >
+    </template>
+    <template
+      v-if="props.description"
+      #default="{ descriptionId }"
+    >
+      <p :id="descriptionId">
         {{ props.description }}
       </p>
-
-      <div class="actions">
-        <!-- Cancel button goes first: it receives focus when the dialog opens -->
-        <UiButton
-          no-background
-          palette="neutral"
-          style="width: auto;"
-          ref="cancelBtnRef"
-          :disabled="props.isLoading"
-          :use-thematic-palette="false"
-          @click="onCancel"
-          @keydown="onButtonKeydown($event, 'cancel')"
-        >
-          {{ props.cancelLabel }}
-        </UiButton>
-
-        <UiButton
-          style="width: auto;"
-          ref="confirmBtnRef"
-          :data-action-log="props.confirmActionLog"
-          :is-loading="props.isLoading"
-          :palette="props.type === 'danger' ? 'red' : 'green'"
-          :use-thematic-palette="false"
-          @click="emit('confirm')"
-          @keydown="onButtonKeydown($event, 'confirm')"
-        >
-          {{ props.confirmLabel }}
-        </UiButton>
-      </div>
+    </template>
+    <template #actions>
+      <UiButton
+        autofocus
+        no-background
+        palette="neutral"
+        ref="cancelBtnRef"
+        :disabled="props.isLoading"
+        :use-thematic-palette="false"
+        @click="onCancel"
+        @keydown="onButtonKeydown($event, 'cancel')"
+      >
+        {{ props.cancelLabel }}
+      </UiButton>
+    </template>
+    <template #primary-action>
+      <UiButton
+        ref="confirmBtnRef"
+        :data-action-log="props.confirmActionLog"
+        :is-loading="props.isLoading"
+        :palette="props.type === 'danger' ? 'red' : 'green'"
+        :use-thematic-palette="false"
+        @click="emit('confirm')"
+        @keydown="onButtonKeydown($event, 'confirm')"
+      >
+        {{ props.confirmLabel }}
+      </UiButton>
     </template>
   </UiDialog>
 </template>
@@ -80,27 +79,40 @@ const confirmBtnRef =
   useTemplateRef<InstanceType<typeof UiButton>>("confirmBtnRef");
 
 /**
- * Move focus between the action buttons with arrow keys
+ * Move focus between actions in their current DOM order.
  *
  * @description
- * ArrowRight on the cancel button focuses the confirm button and vice versa.
- * Pressing an arrow at the edge (ArrowLeft on cancel, ArrowRight on confirm)
- * does nothing — focus stays where it is, no wrapping
+ * Right/Down move forward and Left/Up move backward without wrapping.
+ * The native order follows the mobile column or the wider footer row.
  *
- * @param event - Keydown event on one of the action buttons
- * @param button - The button the event was fired on
+ * @param event - Keydown event on one of the action buttons.
+ * @param button - Action that currently owns keyboard focus.
  */
 function onButtonKeydown(event: KeyboardEvent, button: "cancel" | "confirm") {
+  const current = event.currentTarget;
+  const target = button === "cancel" ? confirmBtnRef.value : cancelBtnRef.value;
+  const targetElement = target?.$el;
   if (
-    (button === "cancel" && event.key !== "ArrowRight") ||
-    (button === "confirm" && event.key !== "ArrowLeft")
+    !(current instanceof HTMLElement && targetElement instanceof HTMLElement)
   ) {
     return;
   }
-
+  const backward =
+    current.compareDocumentPosition(targetElement) ===
+    Node.DOCUMENT_POSITION_PRECEDING;
+  const keys = backward
+    ? [
+        "ArrowLeft",
+        "ArrowUp",
+      ]
+    : [
+        "ArrowRight",
+        "ArrowDown",
+      ];
+  if (!keys.includes(event.key)) {
+    return;
+  }
   event.preventDefault();
-
-  const target = button === "cancel" ? confirmBtnRef.value : cancelBtnRef.value;
   target?.focus();
 }
 
@@ -109,12 +121,3 @@ function onCancel() {
   emit("cancel");
 }
 </script>
-
-<style scoped>
-.actions {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-end;
-  gap: var(--s-4);
-}
-</style>

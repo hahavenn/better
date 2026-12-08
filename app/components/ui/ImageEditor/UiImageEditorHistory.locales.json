@@ -1,0 +1,14 @@
+{
+  "en": {
+    "undo": "Undo",
+    "redo": "Redo",
+    "reset": "Restore original",
+    "history": "History"
+  },
+  "ru": {
+    "undo": "Отменить действие",
+    "redo": "Повторить действие",
+    "reset": "Восстановить оригинал",
+    "history": "История изменений"
+  }
+}

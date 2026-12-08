@@ -79,32 +79,6 @@
         <span class="file_size text_small">({{ sizeLabel }})</span>
       </span>
     </a>
-    <UiMediaPreviewDialog
-      v-if="isOpen && (type === 'image' || type === 'video')"
-      v-model="isOpen"
-      :src="url"
-      :title="file.name"
-      :type="type"
-    >
-      <template #footer>
-        <UiLinkButton
-          data-action-log="noteItem.download"
-          download
-          external
-          no-prefetch
-          style="width: fit-content;"
-          :icon="{
-            icon: 'download',
-          }"
-          :no-background="true"
-          :size="'--s-13'"
-          :to="downloadUrl"
-          >{{
-            t("download")
-          }}</UiLinkButton
-        >
-      </template>
-    </UiMediaPreviewDialog>
   </div>
 </template>
 
@@ -132,13 +106,12 @@ import usePreviewsStore from "~/stores/previews/index.js";
 import useSafeFetch from "~/composables/useSafeFetch.js";
 
 import UiAudioPlayer from "~/components/ui/AudioPlayer/UiAudioPlayer.vue";
-import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiMediaPreview from "~/components/ui/MediaPreview/UiMediaPreview.vue";
-import UiMediaPreviewDialog from "~/components/ui/MediaPreviewDialog/UiMediaPreviewDialog.vue";
 
 const emit = defineEmits<{
   resize: [];
+  open: [];
 }>();
 const props = defineProps<{
   file: FileMetadata;
@@ -152,7 +125,6 @@ const request = useSafeFetch();
 const preview = shallowRef<string | null>(null);
 const isPreparing = shallowRef(false);
 const isChecking = shallowRef(false);
-const isOpen = shallowRef(false);
 let requested = false;
 let visible = false;
 let alive = true;
@@ -208,7 +180,7 @@ async function open() {
   });
   isChecking.value = false;
   if (result.ok && alive) {
-    isOpen.value = true;
+    emit("open");
   }
 }
 function logAudio() {

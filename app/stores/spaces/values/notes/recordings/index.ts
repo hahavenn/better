@@ -12,6 +12,7 @@ import type {
 } from "~/types/spaces/values/notes/recordings.js";
 
 import createLocalId from "~/utils/createLocalId.js";
+import isCaptureSupported from "~/utils/media/isCaptureSupported.js";
 import createWave from "~/utils/spaces/values/notes/recordings/createWave.js";
 import createRecovery from "~/utils/spaces/values/notes/recordings/recovery/index.js";
 import startAudio from "~/utils/spaces/values/notes/recordings/startAudio.js";
@@ -571,18 +572,7 @@ const useRecordingsStore = defineStore("noteRecordings", () => {
     if (!cache) {
       return;
     }
-    if (
-      !navigator.mediaDevices?.getUserMedia ||
-      (kind === "screen" && !navigator.mediaDevices.getDisplayMedia) ||
-      (kind === "audio" &&
-        (typeof AudioContext === "undefined" ||
-          typeof AudioWorkletNode === "undefined")) ||
-      (kind !== "audio" &&
-        kind !== "photo" &&
-        (typeof MediaRecorder === "undefined" ||
-          typeof AudioContext === "undefined" ||
-          typeof HTMLCanvasElement.prototype.captureStream !== "function"))
-    ) {
+    if (!isCaptureSupported(kind)) {
       notify("unsupported");
       return;
     }
@@ -1083,16 +1073,18 @@ const useRecordingsStore = defineStore("noteRecordings", () => {
    * Audio checkpoints persist the stable upload identifier before enqueueing.
    * Local source data remains until upload completion or explicit discard.
    * @param id - Audio draft or reviewed photo/video to attach.
+   * @param reviewedPhoto - Applied editor result for a photo preview.
    * @return Completion of upload queue handoff, not necessarily
    * publication.
    */
-  async function send(id: string) {
+  async function send(id: string, reviewedPhoto?: Blob) {
     // Descriptor snapshot used for guards and destination metadata.
     const record = get(id);
     // Runtime owner whose native resources this operation may access.
     const operation = runtime.get(id);
     if (
       !(record && operation) ||
+      requests.isBlocked ||
       operation.busy ||
       [
         "sending",
@@ -1126,6 +1118,17 @@ const useRecordingsStore = defineStore("noteRecordings", () => {
         operation.source.metadata.name,
       );
     } else if (operation.file) {
+      if (
+        record.kind === "photo" &&
+        record.status === "preview" &&
+        reviewedPhoto
+      ) {
+        operation.file = reviewedPhoto;
+        if (operation.url) {
+          URL.revokeObjectURL(operation.url);
+          operation.url = null;
+        }
+      }
       // Choose a file extension matching the actual encoded media type.
       const extension =
         operation.file.type === "image/png"
@@ -1139,7 +1142,9 @@ const useRecordingsStore = defineStore("noteRecordings", () => {
         [
           operation.file,
         ],
-        `${record.name}.${extension}`,
+        operation.file instanceof File && operation.file.name.includes(".")
+          ? operation.file.name
+          : `${record.name}.${extension}`,
         {
           type: operation.file.type.split(";")[0] || "application/octet-stream",
         },

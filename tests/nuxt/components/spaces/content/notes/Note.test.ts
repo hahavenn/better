@@ -22,6 +22,7 @@ import {
 import { ActiveSpaceDeleteActionRegistrationKey } from "~/components/spaces/provideInject.js";
 
 import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
+import MediaReview from "~/components/spaces/content/notes/attachments/MediaReview.vue";
 import Note from "~/components/spaces/content/notes/Note.vue";
 import NoteItem from "~/components/spaces/content/notes/NoteItem.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
@@ -274,6 +275,9 @@ describe("Note", () => {
   ) {
     const wrapper = await mountSuspended(Note, {
       global: {
+        stubs: {
+          MediaReview: true,
+        },
         provide: {
           ...provide,
           [ActiveSpaceDeleteActionRegistrationKey as symbol]: (
@@ -1299,12 +1303,11 @@ describe("Note", () => {
     });
     form.element.dispatchEvent(paste);
     expect(paste.defaultPrevented).toBe(true);
-    expect(mocks.enqueue).toHaveBeenCalledWith(
-      [
-        file,
-      ],
-      expect.any(Object),
-    );
+    await flushPromises();
+    expect(mocks.enqueue).not.toHaveBeenCalled();
+    expect(wrapper.getComponent(MediaReview).props("files")).toEqual([
+      file,
+    ]);
     mocks.enqueue.mockClear();
     const text = new Event("paste", {
       bubbles: true,

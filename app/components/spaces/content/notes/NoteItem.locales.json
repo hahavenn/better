@@ -24,7 +24,6 @@
     },
     "delete_confirm_title": "Delete note item",
     "delete_confirm_description": "Are you sure you want to delete the note item \"{value}\"? This action cannot be undone",
-    "download": "Download",
     "replace_file": "Replace file"
   },
   "ru": {
@@ -52,7 +51,6 @@
     },
     "delete_confirm_title": "Удалить пункт",
     "delete_confirm_description": "Вы уверены, что хотите удалить пункт «{value}»? Это действие нельзя отменить",
-    "download": "Скачать",
     "replace_file": "Заменить файл"
   }
 }

@@ -1,0 +1,32 @@
+.settings,
+.tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+}
+.tools {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.numeric_setting {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  max-width: 100%;
+}
+.crop_input,
+.setting_value {
+  width: var(--numeric-input-width, calc(8ch + var(--s-5)));
+}
+.setting_value {
+  flex: 0 0 var(--numeric-input-width, calc(8ch + var(--s-5)));
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+  > .ui_input {
+    min-width: 0;
+  }
+}

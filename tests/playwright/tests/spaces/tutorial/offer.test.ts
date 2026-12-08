@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
 import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
 import capture from "~~/tests/playwright/helpers/visual.js";
 
@@ -13,7 +14,10 @@ test("offers, declines, remembers, and manually restarts the Notes tutorial", {
     "@spaces",
   ],
 }, async ({ authenticated }) => {
-  const { page } = authenticated;
+  const { Cookie, page } = authenticated;
+  await UserSettingsHelper.update(Cookie, {
+    acknowledgedSpaceCreationTutorial: true,
+  });
   await page.goto("/en/create");
   await waitForNuxtHydration(page);
   await page.getByLabel("Name").fill("Tutorial offer space");
@@ -45,6 +49,7 @@ test("offers, declines, remembers, and manually restarts the Notes tutorial", {
       name: "Add note",
     }),
   ).toBeEnabled();
+  await page.mouse.move(0, 0);
   await capture(page, "tutorial-offer.png");
 
   await offer

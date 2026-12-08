@@ -1,83 +1,42 @@
-# Dialog ui component
+# Dialog ui components
 
-Modal dialog primitive: renders an overlay with a dialog window teleported to
-`body` and handles focus management and accessibility
+`UiDialog` teleports a modal surface to body and owns focus trapping/restoration, Escape/backdrop dismissal and accessible naming. `UiConfirmDialog` adds confirmation actions. The consumer owns persistence and whether to keep the controlled model open during an operation.
 
-- [Usage](#usage)
-- [Props](#props)
-- [Model](#model)
-- [Events](#events)
-- [Slots](#slots)
-- [Loading state](#loading-state)
-- [Animation](#animation)
-
-## Usage
-
-```html
+```vue
 <UiDialog
-  v-model="isOpen"
-  has-description
-  v-slot="{ descriptionId, titleId }"
+  v-model="open"
+  fullscreen="mobile-tablet"
+  :is-loading="saving"
 >
-  <h2 :id="titleId">Title</h2>
-  <p :id="descriptionId">Description</p>
-  <UiButton @click="isOpen = false">Close</UiButton>
+  <template #header="{ titleId }"><h2 :id="titleId">Edit item</h2></template>
+  <template #default="{ descriptionId }"><p :id="descriptionId">Review the result.</p></template>
+  <template #actions><UiButton no-background @click="open = false">Cancel</UiButton></template>
+  <template #primary-action><UiButton @click="save">Save</UiButton></template>
 </UiDialog>
 ```
 
-The default slot exposes `titleId` and `descriptionId`. They are used to wire
-`aria-labelledby` / `aria-describedby` of the dialog window. The ids are also
-available to descendant components via provide/inject (see
-[provideInject.ts](./provideInject.ts)). Set `hasDescription` when the slot
-renders the description immediately; otherwise the dialog detects it after
-opening.
+## Contract
 
-## Behavior
+See [types.ts](./types.ts). Required `modelValue: boolean` controls visibility. `role` defaults to `dialog`, with `alertdialog` for interrupting confirmations. `hasDescription` defaults to false; set it when a description is present immediately, otherwise the dialog detects it after opening. `maxWidth` accepts CSS, including size tokens. `scrollable` defaults to true; false delegates body scrolling to an inner workspace. `actionsDirection` defaults to `row`. `closeActionLog` optionally supplies the consumer-owned semantic target to the built-in close button.
 
-- `Teleport` to `body` — the dialog is not affected by parents' `z-index` or `overflow`
-- On open: focus moves to the first focusable element
-  inside the dialog (or to the dialog container itself when there is none)
-- On close: focus returns to the
-  element that was focused before opening (if it is still in the document)
-- `Esc` and a click on the overlay close the dialog and emit `cancel`
-- `Tab` / `Shift+Tab` are trapped inside the dialog
-- `aria-describedby` is only set when an element with the `descriptionId` id
-  exists in the dialog content
+`fullscreen` defaults to false and accepts true, `mobile` (below 48rem) or `mobile-tablet` (below 80rem). Normal panels remain viewport-bounded; fullscreen removes outer gaps and corner rounding. Visual viewport size/offset follows the on-screen keyboard; listeners exist only while open. The shared surface background matches UiContainer. Header and actions remain outside the central content's themed scroll region. Dialog opening does not lock background scrolling or reserve a permanent scrollbar gutter.
 
-## Props
+## Slots and dismissal
 
-For prop types please see [types.ts](./types.ts)
+`header` and `default` receive `{titleId, descriptionId}`. Assign the title ID to the heading and description ID to an optional description; descendants can also inject these IDs through [provideInject.ts](./provideInject.ts). `header` stays fixed. The dialog always supplies its own close control beside the header: do not add another cross through the slot.
 
-## Model
+`actions` contains secondary actions; `primary-action` contains the result action. The wrapper owns responsive order and alignment. `cancel()` is emitted when the built-in cross, Escape or backdrop closes the model. Loading marks the dialog busy and blocks all three dismissal paths; the consumer may still close its model programmatically. Opening prefers an autofocus control, then the first content/action control; the close button remains the fallback. Closing/unmount restores the previous connected focus target. Tab and Shift+Tab stay inside the active dialog.
 
-- `modelValue: boolean` (required) — dialog visibility
+`UiDialogCloseButton` can also be used by standalone modal owners. Props are optional `disabled` (false) and `actionLog`; event is `click(MouseEvent)`. It has a localized accessible label and tooltip. The button uses a fixed red palette, visible outline and transparent resting background; its close icon uses the fixed active red state, matching destructive workspace controls independently of the selected theme. It has no models, slots, exposed methods or public provide/inject API.
 
-## Events
+## Footer layout and button styling
 
-- `cancel` — when the dialog is closed via `Esc` or an overlay click
+`UiDialogActions` exposes `default` for secondary actions and `primary` for acceptance. Its optional `direction` defaults to row: right-aligned natural-width buttons, secondary first and primary last. At widths below 48rem and a visual viewport height of at least 32rem it stacks full-width buttons, primary first. Shorter mobile viewports use a row to preserve room for content. Explicit column direction applies on wider screens and puts primary first at the right edge. Keyed slot groups preserve controls and restore focus when responsive ordering changes. It has no models, emitted events, methods or provide/inject API.
 
-## Slots
+Result actions such as Add, Save, Apply and Confirm use a filled background. Secondary actions such as Cancel, Edit, Replace, Copy and Retake use `no-background`. Tool buttons are filled only while selected. Ordinary button hover/focus/disabled behavior remains available. Avoid per-consumer footer alignment CSS.
 
-- `default` — dialog content; exposes `titleId` and `descriptionId` to wire
-  `aria-labelledby` / `aria-describedby`
+## Global modal positioning
 
-## Loading state
+While an active `[aria-modal="true"]` surface exists, global CSS on body overrides the inherited `--uploads-panel-height` to zero for all floating consumers. The uploads panel continues measuring its actual height on html. Closing the last modal restores that current value automatically; inert suspended viewers do not activate this rule. Toasts therefore stay at the viewport edge when a dialog covers uploads.
 
-`isLoading` marks the dialog as busy while the operation it was opened for is
-running:
-
-- closing is blocked — `Esc` and an overlay click do nothing, so the pending
-  operation stays on screen (the model can still be reset programmatically by
-  the parent when the operation finishes)
-- the dialog window is marked with `aria-busy`
-- focus moves to the dialog container — the dialog controls are usually
-  disabled while loading, so the focus would otherwise be dropped to the body
-  and the focus trap would lose the dialog
-
-## Animation
-
-The overlay (and the dialog window with it) fades in on open and fades out on
-close through `UiTransitionFade` with the `leave` prop (the `--transition__fade`
-token). While leaving, the overlay ignores pointer events, so a click during the
-fade-out cannot trigger a second close. The animation is disabled under
-`prefers-reduced-motion: reduce`.
+The shared UiTransitionFade controls modal entry/exit and reduced-motion behavior. Leaving overlays ignore pointer input to prevent repeated dismissal. No public methods are exposed by UiDialog.

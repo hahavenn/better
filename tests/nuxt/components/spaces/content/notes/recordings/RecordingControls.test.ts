@@ -230,7 +230,8 @@ describe("note capture wrapper", () => {
       global: {
         stubs: {
           UiMediaPreviewDialog: {
-            template: '<section><slot name="footer" /></section>',
+            template:
+              '<section><slot name="footer" :close-actions="() => {}" :in-menu="false" :file="null" /><slot name="primary-footer" :file="null" /></section>',
             props: [
               "suspended",
               "src",
@@ -279,7 +280,8 @@ describe("note capture wrapper", () => {
       global: {
         stubs: {
           UiMediaPreviewDialog: {
-            template: '<section><slot name="footer" /></section>',
+            template:
+              '<section><slot name="footer" :close-actions="() => {}" :in-menu="false" :file="null" /><slot name="primary-footer" :file="null" /></section>',
             props: [
               "suspended",
               "src",

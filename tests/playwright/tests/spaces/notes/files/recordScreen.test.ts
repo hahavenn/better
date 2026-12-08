@@ -7,6 +7,8 @@ import capture from "~~/tests/playwright/helpers/recordings.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
+const DURATION = /\d+:\d{2}/;
+
 test.use({
   launchOptions: {
     args: [
@@ -59,7 +61,14 @@ test("records a browser-selected tab, pauses, continues and publishes a playable
     }),
   ).toBeVisible();
   await expect
-    .poll(() => dialog.getByRole("status").first().textContent())
+    .poll(() =>
+      dialog
+        .getByRole("status")
+        .filter({
+          hasText: DURATION,
+        })
+        .textContent(),
+    )
     .not.toContain("0:00");
   await dialog
     .getByRole("button", {

@@ -304,3 +304,27 @@ describe("UiInput", () => {
     wrapper.unmount();
   });
 });
+
+it("forwards numeric constraints while keeping its public model textual", async () => {
+  const wrapper = await mountSuspended(UiInput, {
+    props: {
+      modelValue: "12",
+      label: "Angle",
+      type: "number",
+      min: -180,
+      max: 180,
+      step: 1,
+    },
+  });
+  const input = wrapper.get("input");
+  expect(input.attributes()).toMatchObject({
+    min: "-180",
+    max: "180",
+    step: "1",
+  });
+  await input.setValue("24");
+  expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([
+    "24",
+  ]);
+  wrapper.unmount();
+});

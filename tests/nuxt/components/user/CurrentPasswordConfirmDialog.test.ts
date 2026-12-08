@@ -109,7 +109,9 @@ describe("CurrentPasswordConfirmDialog", () => {
         isLoading: true,
       },
     });
-    const buttons = wrapper.findAllComponents(UiButton);
+    const buttons = wrapper
+      .findAllComponents(UiButton)
+      .filter((button) => button.attributes("aria-label") !== "Close dialog");
 
     expect(document.body.querySelector('[role="alertdialog"]')).not.toBeNull();
     expect(buttons[1]?.props("palette")).toBe("red");
@@ -136,7 +138,9 @@ describe("CurrentPasswordConfirmDialog", () => {
         danger,
       },
     });
-    const confirm = wrapper.findAllComponents(UiButton)[1];
+    const confirm = wrapper
+      .findAllComponents(UiButton)
+      .find((button) => button.text() === REQUIRED_PROPS.confirmLabel);
     expect(confirm?.props("useThematicPalette")).toBe(!danger);
     expect(wrapper.getComponent(UiInput).props("useThematicPalette")).toBe(
       true,

@@ -1,6 +1,7 @@
 import type z from "zod";
 
 import type NoteFileUploadDestinationSchema from "~~/shared/schemas/spaces/values/notes/items/files/destination.js";
+import type NoteFileReplacementSchema from "~~/shared/schemas/spaces/values/notes/items/files/replacement.js";
 import type NoteFilesToCreateUploadsSchema from "~~/shared/schemas/spaces/values/notes/items/files/toCreateUploads.js";
 import type NoteFileUploadSchema from "~~/shared/schemas/spaces/values/notes/items/files/upload.js";
 
@@ -14,3 +15,5 @@ export type NoteFileUploadDestinationInput = z.input<
 export type NoteFilesToCreateUploads = z.output<
   typeof NoteFilesToCreateUploadsSchema
 >;
+
+export type NoteFileReplacement = z.output<typeof NoteFileReplacementSchema>;

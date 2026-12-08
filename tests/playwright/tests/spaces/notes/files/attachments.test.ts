@@ -140,6 +140,13 @@ test("attaches media and files, opens originals and downloads through the previe
       buffer: Buffer.from("%PDF-1.4\n%%EOF\n"),
     },
   ]);
+  await page
+    .getByRole("dialog")
+    .getByRole("button", {
+      name: "Add files",
+      exact: true,
+    })
+    .click();
   const panel = page.getByRole("complementary", {
     name: "Uploads",
     exact: true,
@@ -264,7 +271,9 @@ test("attaches media and files, opens originals and downloads through the previe
       };
     });
   expect(geometry.transition).toBe("none");
-  expect(geometry.width).toBeLessThanOrEqual(geometry.viewportWidth * 0.9 + 1);
+  expect(geometry.width).toBeLessThanOrEqual(
+    geometry.viewportWidth * (geometry.viewportWidth >= 1280 ? 0.9 : 1) + 1,
+  );
   expect(geometry.height).toBeLessThanOrEqual(
     geometry.viewportHeight * (geometry.viewportWidth >= 1280 ? 0.9 : 1) + 1,
   );
@@ -310,6 +319,18 @@ test("attaches media and files, opens originals and downloads through the previe
   await capture(page, "image-preview.png", {
     fullPage: false,
   });
+  const download = dialog.getByRole("link", {
+    name: "Download",
+    exact: true,
+  });
+  if (!(await download.isVisible())) {
+    await dialog
+      .getByRole("button", {
+        name: "More",
+        exact: true,
+      })
+      .click();
+  }
   const downloadEvent = page.waitForEvent("download");
   await dialog
     .getByRole("link", {
@@ -320,7 +341,7 @@ test("attaches media and files, opens originals and downloads through the previe
   expect((await downloadEvent).suggestedFilename()).toBe("sampleImage.png");
   await dialog
     .getByRole("button", {
-      name: "Close preview",
+      name: "Close dialog",
     })
     .and(dialog.locator('button:not([tabindex="-1"])'))
     .click();

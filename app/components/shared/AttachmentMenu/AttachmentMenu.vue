@@ -25,6 +25,7 @@
         >
       </template>
       <UiButton
+        v-if="captureSupport.audio"
         :content-align="'left'"
         :data-action-log="props.actionLogs?.audio"
         :icon="{
@@ -39,6 +40,7 @@
         }}</UiButton
       >
       <UiButton
+        v-if="captureSupport.photo"
         :content-align="'left'"
         :data-action-log="props.actionLogs?.photo"
         :icon="{
@@ -53,6 +55,7 @@
         }}</UiButton
       >
       <UiButton
+        v-if="captureSupport.video"
         :content-align="'left'"
         :data-action-log="props.actionLogs?.video"
         :icon="{
@@ -67,7 +70,7 @@
         }}</UiButton
       >
       <UiButton
-        v-if="screenSupported"
+        v-if="captureSupport.screen"
         :content-align="'left'"
         :data-action-log="props.actionLogs?.screen"
         :icon="{
@@ -135,25 +138,35 @@
       @cancel="pickerCancelled"
       @change="filesChosen"
     >
-    <UiDialog v-model="screenOptions">
-      <template #default="{ titleId }">
+    <UiDialog
+      actions-direction="column"
+      v-model="screenOptions"
+    >
+      <template #header="{ titleId }">
         <h2 :id="titleId">{{ t("screen") }}</h2>
+      </template>
+      <template #default>
         <UiCheckbox
           :label="t('microphone')"
           :model-value="screenMicrophone"
           @update:model-value="setMicrophone"
         />
         <p>{{ t("screen_audio_hint") }}</p>
+      </template>
+      <template #primary-action>
         <UiButton
           :data-action-log="props.actionLogs?.screenStart"
           :icon="{
             icon: 'screen_record',
           }"
+          :wrap-text="true"
           @click="startScreen"
           >{{
             t("choose_screen")
           }}</UiButton
         >
+      </template>
+      <template #actions>
         <UiButton
           :no-background="true"
           @click="screenOptions = false"
@@ -180,6 +193,8 @@ import { useI18n } from "#imports";
 
 import type { MediaCaptureKind } from "~/types/media/capture.js";
 import type { AttachmentMenuProps } from "./types.js";
+
+import isCaptureSupported from "~/utils/media/isCaptureSupported.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
@@ -216,11 +231,27 @@ const menuOpen = shallowRef(false);
 const screenOptions = shallowRef(false);
 // Capture preferences are passed to the caller without acquiring devices here.
 const screenMicrophone = shallowRef(false);
-const screenSupported = shallowRef(false);
-
-onMounted(() => {
-  screenSupported.value = Boolean(navigator.mediaDevices?.getDisplayMedia);
+const captureSupport = shallowRef<Record<MediaCaptureKind, boolean>>({
+  audio: false,
+  photo: false,
+  video: false,
+  screen: false,
 });
+
+/**
+ * Refresh capture choices without acquiring devices or requesting permissions.
+ *
+ * @description Runs after hydration and before displaying the menu.
+ */
+function refreshCaptureSupport() {
+  captureSupport.value = {
+    audio: isCaptureSupported("audio"),
+    photo: isCaptureSupported("photo"),
+    video: isCaptureSupported("video"),
+    screen: isCaptureSupported("screen"),
+  };
+}
+onMounted(refreshCaptureSupport);
 
 /**
  * Synchronize dropdown state when it closes through its own keyboard handling.
@@ -228,6 +259,9 @@ onMounted(() => {
  * @param open - Current dropdown visibility.
  */
 function onOpenChange(open: boolean) {
+  if (open) {
+    refreshCaptureSupport();
+  }
   menuOpen.value = open;
 }
 
@@ -237,7 +271,7 @@ function onOpenChange(open: boolean) {
  * @param kind - Chosen recording or camera source.
  */
 function capture(kind: MediaCaptureKind) {
-  if (props.disabled) {
+  if (props.disabled || !isCaptureSupported(kind)) {
     return;
   }
   menuOpen.value = false;
@@ -251,7 +285,7 @@ function capture(kind: MediaCaptureKind) {
  * Source access remains with the consumer's capture handler.
  */
 function openScreenOptions() {
-  if (props.disabled) {
+  if (props.disabled || !isCaptureSupported("screen")) {
     return;
   }
   menuOpen.value = false;
@@ -266,7 +300,7 @@ function openScreenOptions() {
  * No asynchronous boundary precedes the consumer's display source request.
  */
 function startScreen() {
-  if (props.disabled) {
+  if (props.disabled || !isCaptureSupported("screen")) {
     return;
   }
   screenOptions.value = false;

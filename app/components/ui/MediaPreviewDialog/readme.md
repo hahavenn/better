@@ -1,46 +1,39 @@
-# Media preview dialog ui component
+# Media preview dialog
 
-`UiMediaPreviewDialog` is a standalone modal for original images and videos. It owns the Teleport, overlay, accessible panel, keyboard/focus behavior, media decoding, playback, failure messages and proportional layout. The consumer owns access checks, original URLs and feature actions.
+`UiMediaPreviewDialog` owns a modal image/video viewer and optional carousel with local edit/replacement drafts. The consumer supplies media, access checks, persistence and semantic action logging. No upload occurs when the image editor's Apply button returns to this viewer.
 
-## Usage
-
-```html
+```vue
 <UiMediaPreviewDialog
-  v-if="isOpen"
-  v-model="isOpen"
-  :src="originalUrl"
-  :title="fileName"
-  type="image"
+  v-model="open"
+  :items="media"
+  editable
+  replaceable
+  save-label="Save changes"
+  :load-image="loadOriginal"
+  @save="saveResults"
 >
-  <template #footer>
-    <a :href="downloadUrl">Download</a>
+  <template #footer="{ src, closeActions, inMenu }">
+    <UiLinkButton :to="src" :no-border="inMenu" :content-align="inMenu ? 'left' : 'center'" no-background @click="closeActions">Download</UiLinkButton>
   </template>
 </UiMediaPreviewDialog>
 ```
 
-## Props and model
+## Input and models
 
-See [types.ts](./types.ts). `src`, `title` and `type` are required and have no defaults. `type` accepts `"image"` or `"video"`; `title` supplies both the visible heading and the image's alternative text. The required `modelValue: boolean` controls visibility through `v-model`.
+Required `modelValue: boolean` controls visibility. A nonempty `items` array takes precedence over standalone `src` (default empty), `title` (empty), `type` (image) and optional `file: Blob`. Each ordered item carries stable id, title, URL, image/video type and optional bytes/permission overrides. `initialIndex` defaults to zero. Callers filter ordinary files out of the carousel. `editable` and `replaceable` default to false and enable image-only actions. `loadImage(item, signal)` obtains missing bytes through the feature's authenticated request boundary and returns a Blob or null. Honor cancellation.
+
+`fullscreen` defaults to `mobile-tablet`, using the shared dialog breakpoints and visual viewport sizing. `suspended` defaults to false: hide/inert the mounted overlay, stop playback and suspend focus handling while another modal owns interaction. `interceptClose` defaults to false: when enabled, user dismissal emits `requestClose` instead of changing the model, leaving capture-discard decisions to the owner. `isSaving` blocks conflicting actions and shows save loading. `saveLabel` enables built-in saving when nonempty; `saveUnchanged` defaults to false and permits accepting new files without edits. `onAction(suffix)` lets features own semantic logging. See [types.ts](./types.ts).
 
 ## Events and slots
 
-- `cancel` fires when Escape or a backdrop click closes the viewer. The close button updates the visibility model without emitting `cancel`.
-- `footer` is optional and receives no slot props. Supply downloads or other feature-owned controls here; the viewer does not build endpoints or log feature actions.
+`save(outputs)` supplies every item in input order, including unchanged entries. Outputs retain item identity and indicate changed/replaced status; the output file is null when an unchanged remote source has no supplied bytes. Saving does not automatically close the viewer. `cancel()` accompanies accepted dismissal; `requestClose()` is used with interceptClose. The boolean model emits normal updates.
 
-## Behavior
+`footer`, `primary-footer` and `footer-status` all receive `{closeActions, inMenu, item, src, file, outputs, changed}`. `item` preserves original identity; `src` and `file` describe the current local draft. `footer` supplies secondary actions. On mobile they join Edit/Replace in More; use transparent borderless left-aligned buttons and invoke closeActions when accepting a custom action. The menu matches the trigger width. `primary-footer` replaces the built-in save button and stays outside More; `footer-status` supplies persistent messages. UiDialogActions owns footer order and responsive layout. There are no public exposed methods or provide/inject APIs.
 
-The browser renders the original URL directly. Images supply their intrinsic dimensions after loading; videos supply dimensions from metadata and use native controls, autoplay and inline playback. Autoplay remains subject to browser policy. Closing removes the media element and stops playback. Changing the source, type or opening state clears the previous dimensions and failure state.
+## Drafts, fitting and lifetime
 
-On desktop (`width >= 80rem`), the viewer's panel uses `width: fit-content`, `max-width: 90dvw` and `max-height: 90dvh`. It computes its media region within those bounds, measuring its own padding, borders, heading, footer and gaps. Portraits can narrow the panel; landscape media can reduce its height. The panel stays invisible while media dimensions are loading and is revealed after its first layout is calculated, including on smaller screens. A media failure reveals the final error layout instead. Source/type changes and reopening prepare a fresh layout before revealing it. Viewer-owned geometry has no CSS transitions, so the global transition rule cannot animate fitting or distort measurements; the overlay retains its shared opacity fade. Dimensions update after decoding, viewport changes and control resizing. If excessive heading wrapping prevents fitting, it retains the maximum width and constrains the media height; `object-fit: contain` preserves the original proportions. Exceptionally tall controls remain scrollable inside the panel.
+Previous/Next buttons, arrow keys and swipe navigation change slides and stop old video playback. Images expose intrinsic dimensions after load, videos after metadata and use native playback controls. Small images are not enlarged at 100%; larger media fit the viewport. Desktop panel dimensions account for heading, actions, padding and borders. Mobile/tablet fill the viewport; exceptional overflow stays inside themed content scrolling. Loading uses aria-busy; decode failures retain accessible dismissal and localized feedback. Focus stays inside the active viewer and returns to its opener on close. The close button is the shared red outlined control.
 
-Below the desktop breakpoint the standard dialog width remains in use, with media limited to 70dvh. Unsupported media and decoding errors show a localized failure message while keeping the heading, close button and optional footer available. The component creates no thumbnails and stores no media metadata.
+Editing opens UiImageEditor with the original bytes and accepted working history. Apply replaces that slide's displayed draft, retains its position and returns to review. Reopening before publication preserves the original/history. Resetting an un-replaced edit returns to the source. Replace validates image bytes before replacing a draft; unsupported/SVG/failed replacements leave the prior source intact. Video remains view-only. A dirty viewer asks before discarding unless its owner intercepts dismissal. Keep reviewing retains all drafts.
 
-The overlay is teleported to `body` at the dialog stacking level. It carries `role="dialog"`, `aria-modal="true"` and a unique heading identifier, so modal semantics remain available while the panel is preparing. While preparation keeps the panel hidden, the overlay is marked busy and its backdrop close control receives focus; Tab stays on that control, and Escape/backdrop closing remain available. Once the panel is revealed, focus moves to its close button and Tab/Shift+Tab cycle through panel controls, including the optional footer. Descendant transitions are limited to colors and opacity so inherited visibility becomes effective immediately. Closing or unmounting restores focus to the opening control if it still exists. Clicks inside the panel do not close the viewer. Closing pauses video immediately, including during the leave animation. The shared UiTransitionFade supplies enter/leave transitions and reduced-motion behavior. The viewer has no dependency on UiDialog. Close and unavailable messages belong to the adjacent locale catalog.
-
-## Intercepting unsent-media closure
-
-`interceptClose?: boolean` defaults to `false`. When true, the close button, Escape and backdrop emit `requestClose` without changing the model. The consumer decides whether to keep or discard its source and must update the model when closure is accepted. Ordinary viewers keep immediate closing by default.
-
-`suspended?: boolean` defaults to `false`. Use it while a separate confirmation dialog owns focus. The viewer keeps its mounted source, hides its entire overlay, suspends its focus trap and stops playback. Returning to false refits and focuses the viewer. This prevents stacked backdrops and competing focus traps. It does not transfer ownership of the source URL or delete media.
-
-The close control is outlined without a resting fill. The `footer` slot can contain capture-specific actions such as Add, Retake or Copy; the primitive does not implement recording, upload, clipboard operations or deletion confirmation.
+All generated draft URLs, edit-loading controllers, event listeners and media resources belong to this viewer opening. Replacing a draft revokes its previous owned URL; closing, changing source identity or unmounting aborts work and releases all owned URLs. Consumer-supplied URLs remain consumer-owned. No history is persisted by this UI; after server publication, a new edit starts from the finished file.

@@ -21,6 +21,11 @@ li {
   list-style: none;
 }
 
+/* Modal surfaces cover uploads, so floating UI needs no upload-panel offset. */
+body:has([aria-modal="true"]:not([inert])) {
+  --uploads-panel-height: 0px;
+}
+
 a {
   text-decoration: none;
 

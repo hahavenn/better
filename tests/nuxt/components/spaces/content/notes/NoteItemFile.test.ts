@@ -228,12 +228,8 @@ describe("NoteItemFile", () => {
     });
     await flushPromises();
     expect((button.element as HTMLButtonElement).disabled).toBe(false);
-    expect(wrapper.findComponent(UiMediaPreviewDialog).exists()).toBe(true);
-    expect(
-      document.body
-        .querySelector('[data-action-log="noteItem.download"]')
-        ?.getAttribute("href"),
-    ).toContain("download=1");
+    expect(wrapper.emitted("open")).toHaveLength(1);
+    expect(wrapper.findComponent(UiMediaPreviewDialog).exists()).toBe(false);
     wrapper.unmount();
   });
 

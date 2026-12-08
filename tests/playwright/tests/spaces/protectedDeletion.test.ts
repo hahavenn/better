@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
 import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
@@ -7,7 +8,10 @@ import { test } from "~~/tests/playwright/fixtures/test.js";
 test("requires the current password to delete a protected space", {
   tag: "@spaces",
 }, async ({ authenticated }) => {
-  const { page, password } = authenticated;
+  const { Cookie, page, password } = authenticated;
+  await UserSettingsHelper.update(Cookie, {
+    acknowledgedSpaceCreationTutorial: true,
+  });
   await page.goto("/en/create");
   await waitForNuxtHydration(page);
 

@@ -1,10 +1,30 @@
 {
   "en": {
     "close": "Close preview",
-    "unavailable": "Preview unavailable."
+    "unavailable": "Preview unavailable.",
+    "previous": "Previous media",
+    "next": "Next media",
+    "position": "{current} of {total}",
+    "replace": "Replace",
+    "more": "More",
+    "edit_failed": "Could not open this image for editing.",
+    "discard_title": "Discard photo changes?",
+    "discard_description": "Changes in this preview have not been sent yet. Closing will discard them.",
+    "discard": "Discard changes",
+    "keep": "Keep reviewing"
   },
   "ru": {
     "close": "Закрыть просмотр",
-    "unavailable": "Предпросмотр недоступен."
+    "unavailable": "Предпросмотр недоступен.",
+    "previous": "Предыдущее медиа",
+    "next": "Следующее медиа",
+    "position": "{current} из {total}",
+    "replace": "Заменить",
+    "more": "Ещё",
+    "edit_failed": "Не удалось открыть изображение для редактирования.",
+    "discard_title": "Отменить изменения фотографий?",
+    "discard_description": "Применённые в предпросмотре изменения ещё не отправлены. При закрытии они будут потеряны.",
+    "discard": "Отменить изменения",
+    "keep": "Вернуться к просмотру"
   }
 }

@@ -33,61 +33,86 @@
     @take-photo="takePhoto"
   />
   <UiMediaPreviewDialog
-    v-if="record?.status === 'preview' && store.previewUrl"
+    v-if="
+      record?.status === 'preview' && store.previewUrl && !requests.isBlocked
+    "
+    :key="record.id"
+    :editable="record.kind === 'photo'"
+    :file="store.getPhoto(record.id) ?? undefined"
     :intercept-close="true"
     :model-value="true"
+    :on-action="logPhotoAction"
+    :replaceable="record.kind === 'photo'"
     :src="store.previewUrl"
     :suspended="discardOpen"
     :title="t(`titles.${record.kind}`)"
     :type="record.kind === 'photo' ? 'image' : 'video'"
     @request-close="requestClose"
   >
-    <template #footer>
-      <div class="capture_actions">
-        <UiButton
-          data-action-log="noteRecording.retake"
-          v-if="record.kind === 'photo'"
-          :icon="{
-            icon: 'replay',
-          }"
-          :no-background="true"
-          @click="retake"
-        >
-          {{ t("retake") }}
-        </UiButton>
-        <UiButton
-          data-action-log="noteRecording.photo.copy"
-          v-if="record.kind === 'photo'"
-          :icon="{
-            icon: 'copy',
-          }"
-          :is-loading="copying"
-          :no-background="true"
-          @click="copyPhoto"
-        >
-          {{ t("copy") }}
-        </UiButton>
-        <UiButton
-          data-action-log="noteRecording.send"
-          :icon="{
-            icon: 'send',
-          }"
-          @click="store.send(record.id)"
-        >
-          {{ t("add") }}
-        </UiButton>
-        <UiButton
-          data-action-log="noteRecording.retake"
-          v-if="record.kind !== 'photo'"
-          :icon="{
-            icon: 'replay',
-          }"
-          :no-background="true"
-          @click="retake"
-        >
-          {{ t("rerecord") }}
-        </UiButton>
-      </div>
+    <template #footer="{ closeActions, file, inMenu }">
+      <UiButton
+        data-action-log="noteRecording.retake"
+        v-if="record.kind === 'photo'"
+        :content-align="inMenu ? 'left' : 'center'"
+        :icon="{
+          icon: 'replay',
+        }"
+        :no-background="true"
+        :no-border="inMenu"
+        :wrap-text="inMenu"
+        @click="
+          closeActions();
+          retake();
+        "
+      >
+        {{ t("retake") }}
+      </UiButton>
+      <UiButton
+        data-action-log="noteRecording.photo.copy"
+        v-if="record.kind === 'photo'"
+        :content-align="inMenu ? 'left' : 'center'"
+        :icon="{
+          icon: 'copy',
+        }"
+        :is-loading="copying"
+        :no-background="true"
+        :no-border="inMenu"
+        :wrap-text="inMenu"
+        @click="
+          closeActions();
+          copyPhoto(file);
+        "
+      >
+        {{ t("copy") }}
+      </UiButton>
+      <UiButton
+        data-action-log="noteRecording.retake"
+        v-if="record.kind !== 'photo'"
+        :content-align="inMenu ? 'left' : 'center'"
+        :icon="{
+          icon: 'replay',
+        }"
+        :no-background="true"
+        :no-border="inMenu"
+        :wrap-text="inMenu"
+        @click="
+          closeActions();
+          retake();
+        "
+      >
+        {{ t("rerecord") }}
+      </UiButton>
+    </template>
+    <template #primary-footer="{ file }">
+      <UiButton
+        data-action-log="noteRecording.send"
+        :icon="{
+          icon: 'send',
+        }"
+        @click="store.send(record.id, file ?? undefined)"
+      >
+        {{ t("add") }}
+      </UiButton>
     </template>
   </UiMediaPreviewDialog>
   <UiConfirmDialog
@@ -133,6 +158,9 @@ const props = defineProps<{
 const { t } = useI18n({
   useScope: "local",
 });
+const { t: tGlobal } = useI18n({
+  useScope: "global",
+});
 const store = useRecordingsStore();
 const requests = useRequestsStore();
 const toast = useToast();
@@ -177,7 +205,7 @@ onScopeDispose(cancelCopy);
  *
  * @return Completion of clipboard writing and its localized result notice.
  */
-async function copyPhoto() {
+async function copyPhoto(reviewed: Blob | null = null) {
   const current = record.value;
   if (
     copying.value ||
@@ -188,7 +216,7 @@ async function copyPhoto() {
   ) {
     return;
   }
-  const image = store.getPhoto(current.id);
+  const image = reviewed ?? store.getPhoto(current.id);
   if (!image) {
     return;
   }
@@ -200,7 +228,7 @@ async function copyPhoto() {
     if (!controller.signal.aborted) {
       toast.show({
         type: "success",
-        description: t("clipboard.image_copied"),
+        description: tGlobal("clipboard.image_copied"),
       });
     }
   } catch (error) {
@@ -215,7 +243,7 @@ async function copyPhoto() {
             : "failed";
       toast.show({
         type: "error",
-        description: t(`clipboard.${key}`),
+        description: tGlobal(`clipboard.${key}`),
       });
     }
   } finally {
@@ -224,6 +252,13 @@ async function copyPhoto() {
       copying.value = false;
     }
   }
+}
+
+function logPhotoAction(action: string) {
+  if (action === "edit.open" || action === "replace") {
+    cancelCopy();
+  }
+  globalThis.betterActionLogger?.add(`noteRecording.photo.${action}`);
 }
 
 /**
@@ -325,12 +360,3 @@ async function retake() {
   }
 }
 </script>
-
-<style scoped>
-.capture_actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--s-4);
-}
-</style>

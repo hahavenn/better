@@ -167,3 +167,5 @@ You can listen for different events on UiInput component
 - `emptyBackspace` — Backspace is pressed while the input is empty
 
 The embedded icon button uses the palette's on-fill foreground, including white for saturated palettes, because it has a palette fill in every enabled state. Field text retains its neutral foreground. Disabled/loading icon colors use the control palette's disabled foreground even with explicit icon colors or fixed states.
+
+Numeric inputs forward optional `min`, `max` and `step` to the native input. `size` controls input height with the project size scale; compact editor fields use the same height as adjacent buttons. Native input validation does not replace feature-level acceptance or filtering.

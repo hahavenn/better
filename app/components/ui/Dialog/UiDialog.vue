@@ -7,12 +7,13 @@
       <div
         class="ui_dialog"
         v-if="model"
+        :style="viewportStyle"
         @click.self="close"
       >
         <!-- biome-ignore lint/a11y/useAriaPropsSupportedByRole: role is a dynamic prop (dialog / alertdialog), aria-modal is supported by both -->
         <div
           aria-modal="true"
-          class="dialog"
+          class="dialog dialog_surface"
           tabindex="-1"
           ref="dialogRef"
           :aria-busy="props.isLoading ? 'true' : undefined"
@@ -20,12 +21,49 @@
             props.hasDescription || hasDescription ? descriptionId : undefined
           "
           :aria-labelledby="titleId"
+          :class="{
+            fullscreen: isFullscreen,
+          }"
           :role="props.role"
+          :style="{
+            '--dialog-max-width': props.maxWidth,
+          }"
         >
-          <slot
-            :description-id="descriptionId"
-            :title-id="titleId"
-          />
+          <div class="dialog_header">
+            <slot
+              name="header"
+              :description-id="descriptionId"
+              :title-id="titleId"
+            />
+            <UiDialogCloseButton
+              class="dialog_close"
+              :action-log="props.closeActionLog"
+              :disabled="props.isLoading"
+              @click="close"
+            />
+          </div>
+          <UiCustomScroll v-if="slots.default">
+            <div
+              class="dialog_content"
+              :class="{
+                fixed_content: !props.scrollable,
+              }"
+            >
+              <slot
+                :description-id="descriptionId"
+                :title-id="titleId"
+              />
+            </div>
+          </UiCustomScroll>
+          <UiDialogActions
+            v-if="slots.actions || slots['primary-action']"
+            :direction="props.actionsDirection"
+          >
+            <slot name="actions" />
+            <template #primary>
+              <slot name="primary-action" />
+            </template>
+          </UiDialogActions>
         </div>
       </div>
     </UiTransitionFade>
@@ -36,7 +74,7 @@
   lang="ts"
   setup
 >
-import { provide } from "vue";
+import { onBeforeUnmount, provide } from "vue";
 import {
   nextTick,
   shallowRef,
@@ -46,14 +84,19 @@ import {
   watch,
 } from "#imports";
 
-import type { UiDialogProps } from "./types";
+import type { UiDialogProps, UiDialogSlots } from "./types.js";
+
+import useDialogLayout from "~/composables/useDialogLayout.ts";
 
 import {
   UiDialogDescriptionIdKey,
   UiDialogTitleIdKey,
 } from "./provideInject.js";
 
+import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiTransitionFade from "~/components/ui/TransitionFade/UiTransitionFade.vue";
+import UiDialogActions from "./UiDialogActions.vue";
+import UiDialogCloseButton from "./UiDialogCloseButton.vue";
 
 /**
  * Selector of elements that can receive focus inside the dialog
@@ -68,8 +111,13 @@ const FOCUSABLE_SELECTOR = [
 ].join(",");
 
 const props = withDefaults(defineProps<UiDialogProps>(), {
+  actionsDirection: "row",
   role: "dialog",
+  scrollable: true,
+  fullscreen: false,
 });
+
+const slots = defineSlots<UiDialogSlots>();
 
 const emit = defineEmits<{
   cancel: [];
@@ -78,6 +126,11 @@ const emit = defineEmits<{
 const model = defineModel<boolean>({
   required: true,
 });
+
+const { isFullscreen, viewportStyle } = useDialogLayout(
+  () => props.fullscreen,
+  model,
+);
 
 const dialogRef = useTemplateRef<HTMLElement>("dialogRef");
 
@@ -108,8 +161,25 @@ function getFocusableElements(): HTMLElement[] {
 
   return [
     ...dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-  ];
+  ].filter(
+    (element) =>
+      element.getClientRects().length > 0 &&
+      getComputedStyle(element).visibility !== "hidden" &&
+      !element.matches(":disabled") &&
+      !element.closest("[inert]"),
+  );
 }
+
+/**
+ * Return focus to the opener once, including consumer-owned unmounts.
+ */
+function restoreFocus() {
+  if (previouslyFocused && document.contains(previouslyFocused)) {
+    previouslyFocused.focus();
+  }
+  previouslyFocused = null;
+}
+onBeforeUnmount(restoreFocus);
 
 /**
  * Close the dialog and notify the parent
@@ -133,7 +203,15 @@ function close() {
  * @param event - Keydown event on the document
  */
 function onKeydown(event: KeyboardEvent) {
-  if (!model.value) {
+  if (!model.value || event.defaultPrevented) {
+    return;
+  }
+
+  const owner =
+    event.target instanceof Element
+      ? event.target.closest('[role="dialog"], [role="alertdialog"]')
+      : null;
+  if (owner && owner !== dialogRef.value) {
     return;
   }
 
@@ -186,18 +264,25 @@ watch(
 
       await nextTick();
 
+      if (!(model.value && dialogRef.value)) {
+        return;
+      }
+
       hasDescription.value = Boolean(document.getElementById(descriptionId));
 
-      const [firstElement] = getFocusableElements();
-      (firstElement ?? dialogRef.value)?.focus();
+      const elements = getFocusableElements();
+      const initialElement =
+        elements.find((element) => element.hasAttribute("autofocus")) ??
+        elements.find(
+          (element) => !element.classList.contains("dialog_close"),
+        ) ??
+        elements[0];
+      (initialElement ?? dialogRef.value)?.focus();
 
       return;
     }
 
-    if (previouslyFocused && document.contains(previouslyFocused)) {
-      previouslyFocused.focus();
-    }
-    previouslyFocused = null;
+    restoreFocus();
   },
   {
     immediate: true,
@@ -224,6 +309,7 @@ watch(
   position: fixed;
   inset: 0;
   z-index: var(--z-dialog);
+  transition-property: opacity;
 
   display: flex;
   align-items: center;
@@ -237,14 +323,16 @@ watch(
 }
 
 .dialog {
-  width: 90dvw;
-  max-width: 40rem;
+  width: min(90dvw, var(--dialog-viewport-width, 100dvw));
+  max-width: var(--dialog-max-width, 40rem);
   max-height: 100%;
-  overflow-y: auto;
+  overflow: hidden;
+  transition-property:
+    color, background-color, border-color, outline-color, opacity;
 
   padding: var(--s-8);
 
-  background-color: var(--surface-default);
+  background-color: var(--ui-container-bg);
   border: var(--s-1) solid var(--plt-neutral-border-default);
   border-radius: var(--br-3);
 
@@ -253,5 +341,44 @@ watch(
   display: flex;
   flex-direction: column;
   gap: var(--s-8);
+
+  .dialog_header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: var(--s-8);
+    min-width: 0;
+
+    > :slotted(*) {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .dialog_close {
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+  }
+
+  .dialog_content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-8);
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .dialog_content.fixed_content {
+    overflow: hidden;
+  }
 }
 </style>
+
+<style
+  scoped
+  src="./fullscreen.css"
+></style>

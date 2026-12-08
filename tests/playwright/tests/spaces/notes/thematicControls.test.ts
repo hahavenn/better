@@ -67,7 +67,6 @@ test("uses thematic controls and scrollbars with neutral fields and fixed destru
     focusFill: "--plt-blue-bg-focus",
     hover: "--plt-blue-bg-hover",
     active: "--plt-blue-bg-active",
-    focus: "--plt-blue-border-focus",
     text: "--plt-blue-text-default",
     red: "--plt-red-text-active",
     neutral: "--plt-neutral-text-default",
@@ -218,7 +217,7 @@ test("uses thematic controls and scrollbars with neutral fields and fixed destru
   );
   await page.mouse.move(0, 0);
   await expect(panel).toHaveCSS("border-top-width", "2px");
-  await expect(panel).toHaveCSS("border-top-color", expected.focus);
+  await expect(panel).toHaveCSS("border-top-color", expected.border);
   const edit = panel.getByRole("button", {
     name: "Edit name",
     exact: true,

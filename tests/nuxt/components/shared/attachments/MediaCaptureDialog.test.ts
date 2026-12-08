@@ -61,7 +61,7 @@ describe("shared capture screen", () => {
         video,
       ],
     ]);
-    await wrapper.get('button[aria-label="Close camera"]').trigger("click");
+    await wrapper.get('button[aria-label="Close dialog"]').trigger("click");
     expect(wrapper.emitted("requestClose")).toHaveLength(1);
     wrapper.unmount();
     expect(video.srcObject).toBeNull();

@@ -3,9 +3,12 @@ import { expect } from "@playwright/test";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
 import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
+import mediaAction from "~~/tests/playwright/helpers/mediaAction.js";
 import capture from "~~/tests/playwright/helpers/recordings.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
+
+const DURATION = /\d+:\d{2}/;
 
 test.use({
   permissions: [
@@ -47,7 +50,6 @@ test("takes and copies a photo, keeps it through close confirmation and records 
   await page.goto("/en");
   await capture(page, "Camera capture", "Take photo");
   let dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("status")).not.toContainText("0:00");
   await expect
     .poll(() =>
       dialog
@@ -62,12 +64,7 @@ test("takes and copies a photo, keeps it through close confirmation and records 
     })
     .click();
   await expect(page.getByRole("dialog")).toHaveAttribute("aria-busy", "false");
-  await page
-    .getByRole("button", {
-      name: "Copy",
-      exact: true,
-    })
-    .click();
+  await mediaAction(page, "Copy");
   await expect(
     page.getByText("Image copied", {
       exact: true,
@@ -81,7 +78,7 @@ test("takes and copies a photo, keeps it through close confirmation and records 
   await page
     .getByRole("dialog")
     .getByRole("button", {
-      name: "Close preview",
+      name: "Close dialog",
       exact: true,
     })
     .and(page.locator('button:not([tabindex="-1"])'))
@@ -95,12 +92,7 @@ test("takes and copies a photo, keeps it through close confirmation and records 
     .click();
   dialog = page.getByRole("dialog");
   await expect(dialog).toHaveAttribute("aria-busy", "false");
-  await dialog
-    .getByRole("button", {
-      name: "Retake",
-      exact: true,
-    })
-    .click();
+  await mediaAction(page, "Retake");
   await expect
     .poll(() =>
       page
@@ -140,7 +132,13 @@ test("takes and copies a photo, keeps it through close confirmation and records 
   ).toBeVisible();
   await expect
     .poll(() =>
-      page.getByRole("dialog").getByRole("status").first().textContent(),
+      page
+        .getByRole("dialog")
+        .getByRole("status")
+        .filter({
+          hasText: DURATION,
+        })
+        .textContent(),
     )
     .not.toContain("0:00");
   await page

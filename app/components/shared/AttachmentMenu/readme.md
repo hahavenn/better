@@ -16,6 +16,6 @@ See [types.ts](./types.ts). `disabled` defaults to false and guards capture/pick
 
 ## Behavior
 
-Photo/video selection applies `image/*` or `video/*`; **Add files** accepts any file type. These are picker filters rather than guaranteed gallery applications. Record screen appears only when `getDisplayMedia` is available after mounting. Its options explain source-audio dependence and offer a microphone checkbox before the browser picker. Cancelling options performs no capture.
+Photo/video selection applies `image/*` or `video/*`; **Add files** accepts any file type. These are picker filters rather than guaranteed gallery applications. Capture choices appear only when all browser APIs needed by their pipeline are available. Photo requires getUserMedia; audio also requires AudioContext/AudioWorkletNode; video requires AudioContext, MediaRecorder support probing and canvas captureStream; screen additionally requires getDisplayMedia. Capability checks run after mount and on each menu opening, without requesting devices. Its options explain source-audio dependence and offer a microphone checkbox before the browser picker. Cancelling options performs no capture.
 
 The shared dropdown and dialog own keyboard, Escape and focus behavior. Menu choices have transparent backgrounds and borders at rest and use ordinary thematic control states. All messages live in the component's en/ru catalog. There are no models, exposed methods or public slots.

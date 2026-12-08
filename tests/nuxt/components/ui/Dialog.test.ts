@@ -199,7 +199,9 @@ describe("UiDialog", () => {
           '<button id="first-action">First</button><button id="last-action">Last</button>',
       },
     });
-    const first = document.getElementById("first-action");
+    const first = document.querySelector<HTMLButtonElement>(
+      'button[aria-label="Close dialog"]',
+    );
     const last = document.getElementById("last-action");
 
     last?.focus();
@@ -222,4 +224,51 @@ describe("UiDialog", () => {
     expect(document.activeElement).toBe(last);
     wrapper.unmount();
   });
+});
+
+it("owns visual-viewport listeners only while open and provides its close button", async () => {
+  const viewport = Object.assign(new EventTarget(), {
+    width: 600,
+    height: 400,
+    offsetLeft: 4,
+    offsetTop: 8,
+  });
+  vi.stubGlobal("visualViewport", viewport);
+  const added = vi.spyOn(viewport, "addEventListener");
+  const removed = vi.spyOn(viewport, "removeEventListener");
+  const wrapper = await mountSuspended(UiDialog, {
+    props: {
+      modelValue: false,
+      fullscreen: true,
+    },
+  });
+  await wrapper.setProps({
+    modelValue: true,
+  });
+  await nextTick();
+  expect(
+    document.querySelector('button[aria-label="Close dialog"]'),
+  ).not.toBeNull();
+  expect(document.querySelector<HTMLElement>(".ui_dialog")?.style.height).toBe(
+    "400px",
+  );
+  viewport.height = 280;
+  viewport.dispatchEvent(new Event("resize"));
+  await nextTick();
+  expect(document.querySelector<HTMLElement>(".ui_dialog")?.style.height).toBe(
+    "280px",
+  );
+  await wrapper.setProps({
+    modelValue: false,
+  });
+  for (const [type, listener] of added.mock.calls) {
+    expect(
+      removed.mock.calls.some(
+        ([removedType, removedListener]) =>
+          type === removedType && listener === removedListener,
+      ),
+    ).toBe(true);
+  }
+  wrapper.unmount();
+  vi.unstubAllGlobals();
 });

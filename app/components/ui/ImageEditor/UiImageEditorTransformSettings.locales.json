@@ -1,0 +1,16 @@
+{
+  "en": {
+    "flip_horizontal": "Flip horizontally",
+    "flip_vertical": "Flip vertically",
+    "rotate_left": "Rotate 90° left",
+    "rotate_right": "Rotate 90° right",
+    "angle": "Angle"
+  },
+  "ru": {
+    "flip_horizontal": "Отразить по горизонтали",
+    "flip_vertical": "Отразить по вертикали",
+    "rotate_left": "Повернуть на 90° влево",
+    "rotate_right": "Повернуть на 90° вправо",
+    "angle": "Угол"
+  }
+}

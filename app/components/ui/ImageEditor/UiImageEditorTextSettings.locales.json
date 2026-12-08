@@ -1,0 +1,12 @@
+{
+  "en": {
+    "text_color": "Text color",
+    "text_background": "Background",
+    "text_background_color": "Text background color"
+  },
+  "ru": {
+    "text_color": "Цвет текста",
+    "text_background": "Фон",
+    "text_background_color": "Цвет фона текста"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "en": {
+    "tools": "Tools",
+    "brush": "Brush",
+    "eraser": "Eraser",
+    "arrow": "Arrow",
+    "text": "Text",
+    "pan": "Pan",
+    "crop": "Crop",
+    "rotate": "Rotate and flip",
+    "fullscreen": "Enter fullscreen",
+    "exit_fullscreen": "Exit fullscreen",
+    "tool_settings": "Settings",
+    "transform": "Transforms"
+  },
+  "ru": {
+    "tools": "Инструменты",
+    "brush": "Кисть",
+    "eraser": "Ластик",
+    "arrow": "Стрелка",
+    "text": "Текст",
+    "pan": "Перемещение",
+    "crop": "Обрезка",
+    "rotate": "Поворот и отражение",
+    "fullscreen": "На весь экран",
+    "exit_fullscreen": "Выйти из полноэкранного режима",
+    "tool_settings": "Настройки",
+    "transform": "Преобразования"
+  }
+}

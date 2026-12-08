@@ -115,6 +115,7 @@
         :key="props.noteItem.file.id"
         :file="props.noteItem.file"
         :type="props.noteItem.type"
+        @open="emit('mediaOpen')"
         @resize="emit('contentResize')"
       />
     </div>
@@ -223,7 +224,7 @@
           :size="'--s-13'"
           :to="FILE_ENDPOINTS.CONTENT(props.noteItem.file.id, true)"
           >{{
-            t("download")
+            t("action.download")
           }}</UiLinkButton
         >
         <UiButton
@@ -553,6 +554,11 @@ const emit = defineEmits<{
    * The parent recalculates its content after the editor is focused.
    */
   editStart: [];
+  mediaOpen: [];
+  reviewReplacement: [
+    file: File,
+    target: UploadTarget,
+  ];
   contentResize: [];
 
   /**
@@ -660,6 +666,13 @@ function onReplacementChosen(event: Event) {
     return;
   }
   globalThis.betterActionLogger?.add("noteItem.replace");
+  if (
+    (file.type.startsWith("image/") && file.type !== "image/svg+xml") ||
+    file.type.startsWith("video/")
+  ) {
+    emit("reviewReplacement", file, target);
+    return;
+  }
   uploadsStore.enqueue(
     [
       file,

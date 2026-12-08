@@ -20,7 +20,7 @@
     >
       <input
         ref="inputRef"
-        v-model="inputModel"
+        v-model="nativeModel"
         :aria-describedby="effectiveError === null ? undefined : errorId"
         :aria-invalid="props.highlight || effectiveError !== null"
         :aria-label="props.label"
@@ -29,10 +29,13 @@
         :autocomplete="props.autocomplete"
         :disabled="props.disabled"
         :id="id"
+        :max="props.max"
+        :min="props.min"
         :placeholder="props.placeholder"
         :readonly="props.readonly"
         :required="props.required"
         :spellcheck="props.spellcheck"
+        :step="props.step"
         :type="props.type"
         @keydown.backspace="
           () => {
@@ -136,6 +139,20 @@ const emit = defineEmits<{
 
 const inputModel = defineModel<string>({
   required: true,
+});
+/**
+ * Keep the public model textual when Vue parses a native numeric input.
+ *
+ * @description
+ * Native number controls use Vue's numeric conversion automatically. Convert
+ * accepted values back to strings so validation and existing consumers retain
+ * their string contract, while the v-model directive still owns composition.
+ */
+const nativeModel = computed({
+  get: () => inputModel.value,
+  set: (value: string | number) => {
+    inputModel.value = String(value);
+  },
 });
 /**
  * Whether the input value is valid: no external `error` and no `maxLength`

@@ -60,7 +60,22 @@ export type UiInputProps = {
    */
   icon?: UiIconProps;
 
-  type?: "text" | "password" | "email" | "tel" | "url" | "date";
+  type?: "text" | "password" | "email" | "tel" | "url" | "date" | "number";
+
+  /**
+   * @description Lower native bound for a numeric input.
+   */
+  min?: number;
+
+  /**
+   * @description Upper native bound for a numeric input.
+   */
+  max?: number;
+
+  /**
+   * @description Native numeric increment; "any" permits arbitrary decimals.
+   */
+  step?: number | "any";
 
   /**
    * Text inside input label. Used only for a11y techs.

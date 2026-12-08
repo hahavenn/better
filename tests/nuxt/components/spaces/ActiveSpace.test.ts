@@ -837,7 +837,11 @@ describe("ActiveSpace", () => {
     await buttons.at(-1)?.trigger("click");
     await nextTick();
 
-    document.body.querySelectorAll("button")[1]?.click();
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-action-log="space.delete.confirm"]',
+      )
+      ?.click();
     await nextTick();
     await nextTick();
 

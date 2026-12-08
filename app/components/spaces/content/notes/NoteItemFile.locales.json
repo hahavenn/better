@@ -1,13 +1,11 @@
 {
   "en": {
     "open": "Open {name}",
-    "download": "Download",
     "play": "Play video",
     "audio": "Play audio {name}"
   },
   "ru": {
     "open": "Открыть {name}",
-    "download": "Скачать",
     "play": "Воспроизвести видео",
     "audio": "Воспроизвести аудио {name}"
   }

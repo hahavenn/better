@@ -1,0 +1,18 @@
+{
+  "en": {
+    "text_hint": "Draw a text frame and type. The top handle moves the frame; side handles change its width and wrap text. The top-right handle scales the frame and font without changing line breaks. Click the current text to edit it. Confirm with the check button or Ctrl/Command+Enter. Switching tools discards the unconfirmed block.",
+    "curve_hint": "Draw an arrow, then drag its endpoints and middle curve handle. Confirm it with the check button. Keyboard: Space sets the start and end, arrow keys move the cursor and curve, Enter confirms the arrow. Switching tools discards unconfirmed edits.",
+    "crop_hint": "Drag with a mouse or touch to select a crop. Use X, Y, width and height fields for exact pixel coordinates. Confirm the crop with the check button. Switching tools discards it.",
+    "mobile_crop_hint": "Drag to select an area to crop. Confirm with the check button. Switching tools discards the crop.",
+    "canvas_hint": "Draw with a mouse or touch. Keyboard: arrow keys move the cursor, Shift moves faster, Space starts and finishes a stroke. Confirm edits with the check button. Switching tools discards unconfirmed edits. Zoom does not change the file dimensions.",
+    "canvas": "Photo editing canvas"
+  },
+  "ru": {
+    "text_hint": "Выделите рамку и введите текст. Верхний маркер перемещает рамку, боковые изменяют ширину с переносом текста. Правый верхний маркер масштабирует рамку и шрифт без изменения переносов. Нажмите на текущий текст для редактирования. Подтвердите галочкой или Ctrl/Command+Enter. Смена инструмента отменяет неподтверждённый блок.",
+    "curve_hint": "Протяните стрелку, затем перемещайте её концы и средний маркер изгиба. Подтвердите её кнопкой с галочкой. С клавиатуры: пробел задаёт начало и конец, стрелки перемещают указатель и изгиб, Enter подтверждает стрелку. Смена инструмента отменяет неподтверждённые правки.",
+    "crop_hint": "Выделите область мышью или касанием. Точные размеры и положение задаются в полях X, Y, ширины и высоты. Подтвердите обрезку кнопкой с галочкой. Смена инструмента отменяет её.",
+    "mobile_crop_hint": "Выделите область для обрезки касанием и перетаскиванием. Подтвердите кнопкой с галочкой. Смена инструмента отменяет обрезку.",
+    "canvas_hint": "Рисуйте мышью или касанием. С клавиатуры: стрелки перемещают указатель, Shift ускоряет, пробел начинает и заканчивает штрих. Подтвердите изменения кнопкой с галочкой. Смена инструмента отменяет неподтверждённые правки. Приближение не меняет размер файла.",
+    "canvas": "Область редактирования фотографии"
+  }
+}

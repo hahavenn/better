@@ -1,0 +1,16 @@
+{
+  "en": {
+    "ratio": "Aspect ratio",
+    "free": "Free",
+    "width": "Width",
+    "height": "Height",
+    "apply_crop": "Crop"
+  },
+  "ru": {
+    "ratio": "Пропорции",
+    "free": "Свободная",
+    "width": "Ширина",
+    "height": "Высота",
+    "apply_crop": "Обрезать"
+  }
+}

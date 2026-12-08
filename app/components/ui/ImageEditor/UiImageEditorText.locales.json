@@ -1,0 +1,20 @@
+{
+  "en": {
+    "input": "Photo text",
+    "placeholder": "Enter text",
+    "edit": "Edit this text",
+    "move": "Move text with the arrow keys or drag this edge",
+    "resize_left": "Change text width from the left edge with the arrow keys or drag",
+    "resize_right": "Change text width from the right edge with the arrow keys or drag",
+    "scale": "Scale the text frame proportionally with the arrow keys or drag the corner"
+  },
+  "ru": {
+    "input": "Текст на фотографии",
+    "placeholder": "Введите текст",
+    "edit": "Редактировать этот текст",
+    "move": "Переместить текст стрелками клавиатуры или перетаскиванием границы",
+    "resize_left": "Изменить ширину текста за левую границу стрелками клавиатуры или перетаскиванием",
+    "resize_right": "Изменить ширину текста за правую границу стрелками клавиатуры или перетаскиванием",
+    "scale": "Пропорционально изменить размер рамки с текстом стрелками клавиатуры или перетаскиванием угла"
+  }
+}

@@ -88,3 +88,5 @@ With `fitContent`, the caption and arrow stay grouped together as the selection 
 
 - `focus()` — focuses the combobox trigger
 - `blur()` — blurs the combobox trigger
+
+Without a selected option or placeholder, the trigger keeps a nonbreaking-space value so its text line retains the same control geometry.

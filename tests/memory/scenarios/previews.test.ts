@@ -5,10 +5,13 @@ import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
 import NoteFilesHelper from "~~/tests/helpers/spaces/values/notes/items/files/index.js";
 import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
+import mediaAction from "~~/tests/playwright/helpers/mediaAction.js";
 import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
 import objectUrlCount from "../helpers/objectUrlCount.js";
 
 import { test } from "../fixtures.js";
+
+const EDITOR_TITLE = /^Edit(?: photo)?$/;
 
 test("bounds retained media resources across image and video previews", {
   tag: [
@@ -65,6 +68,48 @@ test("bounds retained media resources across image and video previews", {
       name: "memoryImage.png",
       exact: true,
     });
+    await expect(imageDialog).toHaveAttribute("aria-busy", "false");
+    await mediaAction(page, "Edit");
+    const editor = page.getByRole("dialog", {
+      name: EDITOR_TITLE,
+    });
+    await expect(
+      editor.getByRole("button", {
+        name: "Pan",
+        exact: true,
+      }),
+    ).toBeEnabled();
+    await editor
+      .getByRole("button", {
+        name: "Brush",
+        exact: true,
+      })
+      .click();
+    await editor
+      .getByRole("button", {
+        name: "Color",
+        exact: true,
+      })
+      .click();
+    await editor
+      .getByRole("textbox", {
+        name: "HEX",
+        exact: true,
+      })
+      .fill("#ff0000");
+    await editor
+      .getByRole("button", {
+        name: "Confirm color",
+        exact: true,
+      })
+      .click();
+    await editor
+      .getByRole("button", {
+        name: "Close dialog",
+        exact: true,
+      })
+      .click();
+    await expect(editor).toHaveCount(0);
     await expect(imageDialog).toHaveAttribute("aria-busy", "false");
     await page.keyboard.press("Escape");
     await expect(imageDialog).toHaveCount(0);

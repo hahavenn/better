@@ -1,0 +1,36 @@
+{
+  "en": {
+    "label": "Choose color",
+    "square": "Saturation and brightness",
+    "saturation": "Saturation (%)",
+    "brightness": "Brightness (%)",
+    "hue": "Hue (°)",
+    "red": "Red",
+    "green": "Green",
+    "blue": "Blue",
+    "lightness": "Lightness (%)",
+    "opacity": "Opacity",
+    "switch_format": "Color format: {format}. Switch to the next format",
+    "preview": "Color with selected opacity",
+    "copy": "Copy color",
+    "copied": "Color copied",
+    "confirm": "Confirm color"
+  },
+  "ru": {
+    "label": "Выбор цвета",
+    "square": "Насыщенность и яркость",
+    "saturation": "Насыщенность (%)",
+    "brightness": "Яркость (%)",
+    "hue": "Оттенок (°)",
+    "red": "Красный",
+    "green": "Зелёный",
+    "blue": "Синий",
+    "lightness": "Светлота (%)",
+    "opacity": "Непрозрачность",
+    "switch_format": "Формат цвета: {format}. Переключить на следующий формат",
+    "preview": "Цвет с выбранной непрозрачностью",
+    "copy": "Копировать цвет",
+    "copied": "Цвет скопирован",
+    "confirm": "Подтвердить цвет"
+  }
+}

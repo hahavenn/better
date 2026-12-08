@@ -1,25 +1,15 @@
 <template>
   <UiDialog
+    :close-action-log="props.actionLogs?.close"
+    :fullscreen="props.kind === 'screen' ? false : 'mobile-tablet'"
+    :is-loading="props.kind !== 'photo' && props.status === 'finalizing'"
     :model-value="true"
     @update:model-value="emit('requestClose')"
   >
-    <template #default="{ titleId }">
-      <div class="capture_heading">
-        <h2 :id="titleId">{{ props.title }}</h2>
-        <UiButton
-          class="capture_close"
-          v-if="props.kind === 'photo'"
-          :aria-label="t('close')"
-          :data-action-log="props.actionLogs?.close"
-          :icon="{
-            icon: 'close',
-          }"
-          :no-background="true"
-          :square="true"
-          :title="t('close')"
-          @click="emit('requestClose')"
-        />
-      </div>
+    <template #header="{ titleId }">
+      <h2 :id="titleId">{{ props.title }}</h2>
+    </template>
+    <template #default>
       <UiSelect
         v-if="props.kind !== 'screen' && cameras.length > 1"
         :disabled="props.status !== 'preparing'"
@@ -29,32 +19,51 @@
         :options="cameraOptions"
         @selected="changeCamera"
       />
-      <video
-        autoplay
-        class="capture_video"
-        muted
-        playsinline
-        ref="videoRef"
-        :aria-label="t('camera_preview')"
-      />
-      <p role="status">
-        {{ t(`statuses.${props.status}`) }}
-        <template v-if="props.kind !== 'photo'">
-          · {{ formatDuration(props.duration) }}</template
-        >
-      </p>
-      <UiCheckbox
-        v-if="
-          props.kind !== 'photo' &&
-          [
-            'preparing',
-            'paused',
-          ].includes(props.status)
-        "
-        :label="t('microphone')"
-        :model-value="props.microphone"
-        @update:model-value="setMicrophone"
-      />
+      <UiContainer
+        class="capture_preview"
+        padding="var(--s-0)"
+        :blocking="false"
+        :is-loading="previewLoading"
+      >
+        <video
+          autoplay
+          class="capture_video"
+          muted
+          playsinline
+          ref="videoRef"
+          :aria-label="t('camera_preview')"
+        />
+      </UiContainer>
+      <div
+        class="capture_status"
+        v-if="props.kind !== 'photo'"
+      >
+        <p role="status">
+          <span
+            :class="{
+              a11y_visible: props.kind === 'video',
+            }"
+            >{{
+              t(`statuses.${props.status}`)
+            }}</span
+          >
+          <template v-if="props.kind === 'screen'"> · </template>
+          {{ formatDuration(props.duration) }}
+        </p>
+        <UiCheckbox
+          class="capture_microphone"
+          v-if="
+            [
+              'preparing',
+              'paused',
+            ].includes(props.status)
+          "
+          :fit-content="true"
+          :label="t('microphone')"
+          :model-value="props.microphone"
+          @update:model-value="setMicrophone"
+        />
+      </div>
       <p
         class="text_small"
         v-if="props.kind === 'screen'"
@@ -68,88 +77,81 @@
       >
         {{ props.issue }}
       </p>
-      <div class="capture_actions">
-        <UiButton
-          v-if="props.kind === 'photo'"
-          :data-action-log="props.actionLogs?.close"
-          :no-background="true"
-          @click="emit('requestClose')"
-        >
-          {{ t("cancel") }}
-        </UiButton>
-        <UiButton
-          v-if="props.kind === 'photo'"
-          :data-action-log="props.actionLogs?.takePhoto"
-          :disabled="props.status !== 'preparing'"
-          :icon="{
-            icon: 'photo_camera',
-          }"
-          @click="takePhoto"
-          >{{
-            t("take_photo")
-          }}</UiButton
-        >
-        <UiButton
-          v-else-if="props.status === 'preparing'"
-          :data-action-log="props.actionLogs?.record"
-          :icon="{
-            icon: 'videocam',
-          }"
-          @click="emit('record')"
-          >{{
-            t("record")
-          }}</UiButton
-        >
-        <UiButton
-          v-if="props.status === 'recording'"
-          :data-action-log="props.actionLogs?.pause"
-          :icon="{
-            icon: 'pause',
-          }"
-          :no-background="true"
-          @click="emit('pause')"
-          >{{
-            t("pause")
-          }}</UiButton
-        >
-        <UiButton
-          v-else-if="props.status === 'paused'"
-          :data-action-log="props.actionLogs?.resume"
-          :icon="{
-            icon: 'play_arrow',
-          }"
-          :no-background="true"
-          @click="emit('resume')"
-          >{{
-            t("resume")
-          }}</UiButton
-        >
-        <UiButton
-          v-if="
-            [
-              'recording',
-              'paused',
-            ].includes(props.status)
-          "
-          :data-action-log="props.actionLogs?.finish"
-          :icon="{
-            icon: 'stop',
-          }"
-          @click="emit('finish')"
-          >{{
-            t("finish")
-          }}</UiButton
-        >
-        <UiButton
-          v-if="props.kind !== 'photo'"
-          :data-action-log="props.actionLogs?.close"
-          :disabled="props.status === 'finalizing'"
-          :no-background="true"
-          @click="emit('requestClose')"
-        >
-          {{ t("cancel") }}
-        </UiButton>
-      </div>
+    </template>
+    <template #actions>
+      <UiButton
+        :data-action-log="props.actionLogs?.close"
+        :disabled="props.kind !== 'photo' && props.status === 'finalizing'"
+        :no-background="true"
+        @click="emit('requestClose')"
+      >
+        {{ t("cancel") }}
+      </UiButton>
+      <UiButton
+        v-if="props.status === 'recording'"
+        :data-action-log="props.actionLogs?.pause"
+        :icon="{
+          icon: 'pause',
+        }"
+        :no-background="true"
+        @click="emit('pause')"
+        >{{
+          t("pause")
+        }}</UiButton
+      >
+      <UiButton
+        v-else-if="props.status === 'paused'"
+        :data-action-log="props.actionLogs?.resume"
+        :icon="{
+          icon: 'play_arrow',
+        }"
+        :no-background="true"
+        @click="emit('resume')"
+        >{{
+          t("resume")
+        }}</UiButton
+      >
+    </template>
+    <template #primary-action>
+      <UiButton
+        v-if="props.kind === 'photo'"
+        :data-action-log="props.actionLogs?.takePhoto"
+        :disabled="props.status !== 'preparing'"
+        :icon="{
+          icon: 'photo_camera',
+        }"
+        @click="takePhoto"
+        >{{
+          t("take_photo")
+        }}</UiButton
+      >
+      <UiButton
+        v-else-if="props.status === 'preparing'"
+        :data-action-log="props.actionLogs?.record"
+        :icon="{
+          icon: 'videocam',
+        }"
+        @click="emit('record')"
+        >{{
+          t("record")
+        }}</UiButton
+      >
+      <UiButton
+        v-if="
+          [
+            'recording',
+            'paused',
+          ].includes(props.status)
+        "
+        :data-action-log="props.actionLogs?.finish"
+        :icon="{
+          icon: 'stop',
+        }"
+        @click="emit('finish')"
+        >{{
+          t("finish")
+        }}</UiButton
+      >
     </template>
   </UiDialog>
 </template>
@@ -164,7 +166,7 @@
   setup
 >
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
-import { useI18n } from "#imports";
+import { useEventListener, useI18n } from "#imports";
 
 import type { UiSelectOption } from "~/components/ui/Select/types.js";
 import type { MediaCaptureDialogProps } from "./types.js";
@@ -173,6 +175,7 @@ import formatDuration from "~/utils/media/formatDuration.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
+import UiContainer from "~/components/ui/Container/UiContainer.vue";
 import UiDialog from "~/components/ui/Dialog/UiDialog.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 
@@ -198,6 +201,14 @@ const { t } = useI18n({
 });
 // The element borrows the caller's stream; it never owns its device tracks.
 const videoRef = useTemplateRef<HTMLVideoElement>("videoRef");
+const previewReady = shallowRef(false);
+const previewLoading = computed(
+  () =>
+    (props.kind === "photo" || props.kind === "video") &&
+    !previewReady.value &&
+    !props.issue &&
+    (props.status === "requesting" || props.status === "preparing"),
+);
 const cameras = shallowRef<MediaDeviceInfo[]>([]);
 const cameraOptions = computed(() =>
   cameras.value.map((camera, index) => ({
@@ -225,9 +236,32 @@ watch(
     () => props.stream,
   ],
   ([video, stream], _, onCleanup) => {
+    previewReady.value = false;
     if (video) {
+      const updateReadiness = () => {
+        previewReady.value = Boolean(
+          stream &&
+            props.stream === stream &&
+            video.srcObject === stream &&
+            video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+            video.videoWidth > 0 &&
+            video.videoHeight > 0,
+        );
+      };
+      const stopReadinessListener = useEventListener(
+        video,
+        [
+          "loadeddata",
+          "canplay",
+          "emptied",
+        ],
+        updateReadiness,
+      );
       video.srcObject = stream;
+      updateReadiness();
       onCleanup(() => {
+        stopReadinessListener();
+        previewReady.value = false;
         video.srcObject = null;
       });
     }
@@ -308,34 +342,34 @@ function takePhoto() {
 </script>
 
 <style scoped>
-.capture_heading {
+.capture_preview.ui_container {
+  --loader-outline-offset: var(--s-0);
+
+  border: 0;
+  border-radius: var(--br-1);
+}
+
+.capture_status {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: flex-start;
   gap: var(--s-8);
 
-  h2 {
-    min-width: 0;
-    overflow-wrap: anywhere;
+  p {
+    font-variant-numeric: tabular-nums;
   }
 
-  .capture_close {
+  .capture_microphone {
     flex-shrink: 0;
   }
 }
 
 .capture_video {
+  display: block;
   width: 100%;
   max-height: 60dvh;
   object-fit: contain;
   background: var(--surface-page);
   border-radius: var(--br-1);
-}
-
-.capture_actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--s-4);
 }
 </style>

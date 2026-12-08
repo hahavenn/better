@@ -5,15 +5,17 @@
     :is-loading="isSubmitting"
     @cancel="onDialogCancel"
   >
-    <template #default="{ descriptionId, titleId }">
+    <template #header="{ titleId }">
       <h2 :id="titleId">{{ t("title") }}</h2>
-
+    </template>
+    <template #default="{ descriptionId }">
       <p :id="descriptionId">
         {{ t("description") }}
       </p>
 
       <form
         :aria-describedby="formError ? formErrorId : undefined"
+        :id="formId"
         @submit.prevent="confirm"
       >
         <UiInput
@@ -49,25 +51,27 @@
         >
           {{ formError }}
         </p>
-
-        <div class="actions">
-          <UiButton
-            :disabled="isSubmitting"
-            @click="cancel"
-          >
-            {{ $t("action.cancel") }}
-          </UiButton>
-
-          <UiButton
-            data-action-log="user.password.verify"
-            :is-loading="isSubmitting"
-            :palette="'forest'"
-            :type="'submit'"
-          >
-            {{ $t("action.continue") }}
-          </UiButton>
-        </div>
       </form>
+    </template>
+    <template #actions>
+      <UiButton
+        :disabled="isSubmitting"
+        :no-background="true"
+        @click="cancel"
+      >
+        {{ $t("action.cancel") }}
+      </UiButton>
+    </template>
+    <template #primary-action>
+      <UiButton
+        data-action-log="user.password.verify"
+        :form="formId"
+        :is-loading="isSubmitting"
+        :palette="'forest'"
+        :type="'submit'"
+      >
+        {{ $t("action.continue") }}
+      </UiButton>
     </template>
   </UiDialog>
 </template>
@@ -120,6 +124,8 @@ const { t } = useI18n({
   useScope: "local",
 });
 const request = useSafeFetch();
+
+const formId = useId();
 
 const passwordInputRef =
   useTemplateRef<InstanceType<typeof UiInput>>("passwordInputRef");
@@ -228,16 +234,6 @@ form {
 
   .form_error {
     color: var(--plt-red-text-default);
-  }
-
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--s-4);
-
-    & > * {
-      width: auto;
-    }
   }
 }
 </style>

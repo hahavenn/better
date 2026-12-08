@@ -100,4 +100,80 @@ test("keeps notifications above collapsed and expanded uploads with a visible ga
     .toBe(10);
   await page.mouse.move(0, 0);
   await capture(page, "expanded-uploads-toast.png");
+  await toast.hover();
+  const remove = page.locator(
+    '[data-action-log="space.delete.request"]:visible',
+  );
+  if ((await remove.count()) === 0) {
+    await page
+      .getByRole("button", {
+        name: "Space actions",
+        exact: true,
+      })
+      .click();
+  }
+  await remove.click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      getComputedStyle(document.body)
+        .getPropertyValue("--uploads-panel-height")
+        .trim(),
+    ),
+  ).toBe("0px");
+  const toastHost = toast.locator("xpath=ancestor::ul[1]");
+  await expect
+    .poll(async () => {
+      const box = await toastHost.boundingBox();
+      const viewport = page.viewportSize();
+      return box && viewport
+        ? Math.round(viewport.height - box.y - box.height)
+        : null;
+    })
+    .toBe(10);
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width < 768) {
+    const primary = dialog.getByRole("button", {
+      name: "Delete",
+      exact: true,
+    });
+    const secondary = dialog.getByRole("button", {
+      name: "Cancel",
+      exact: true,
+    });
+    const main = await primary.boundingBox();
+    const cancel = await secondary.boundingBox();
+    if (!(main && cancel)) {
+      throw new Error("Missing footer geometry");
+    }
+    expect(main.y).toBeLessThan(cancel.y);
+    expect(main.width).toBeCloseTo(cancel.width, 0);
+    await page.setViewportSize({
+      width: 568,
+      height: 320,
+    });
+    await expect
+      .poll(async () => {
+        const a = await primary.boundingBox();
+        const b = await secondary.boundingBox();
+        return a && b ? Math.abs(a.y - b.y) : null;
+      })
+      .toBe(0);
+    await page.setViewportSize(viewport);
+  }
+  await dialog
+    .getByRole("button", {
+      name: "Cancel",
+      exact: true,
+    })
+    .click();
+  await expect(dialog).toHaveCount(0);
+  expect(
+    await page.evaluate(() =>
+      getComputedStyle(document.body)
+        .getPropertyValue("--uploads-panel-height")
+        .trim(),
+    ),
+  ).not.toBe("0px");
 });

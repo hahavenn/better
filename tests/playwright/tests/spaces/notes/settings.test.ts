@@ -55,6 +55,7 @@ test(
         element.textContent = "04/26/2026 at 06:49 PM (5 months ago)";
       }
     });
+    await page.mouse.move(0, 0);
     await capture(page, "settings-dropdown.png");
 
     await page

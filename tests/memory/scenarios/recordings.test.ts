@@ -9,6 +9,8 @@ import objectUrlCount from "../helpers/objectUrlCount.js";
 
 import { test } from "../fixtures.js";
 
+const DURATION = /\d+:\d{2}/;
+
 test.use({
   permissions: [
     "microphone",
@@ -102,7 +104,7 @@ test("bounds microphone, camera and preview resources after repeated recording d
     await page
       .getByRole("dialog")
       .getByRole("button", {
-        name: "Close preview",
+        name: "Close dialog",
         exact: true,
       })
       .and(page.locator('button:not([tabindex="-1"])'))
@@ -140,7 +142,9 @@ test("bounds microphone, camera and preview resources after repeated recording d
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("dialog").getByRole("status").first(),
+      page.getByRole("dialog").getByRole("status").filter({
+        hasText: DURATION,
+      }),
     ).not.toContainText("0:00");
     await page
       .getByRole("dialog")
@@ -156,7 +160,7 @@ test("bounds microphone, camera and preview resources after repeated recording d
     await page
       .getByRole("dialog")
       .getByRole("button", {
-        name: "Close preview",
+        name: "Close dialog",
         exact: true,
       })
       .and(page.locator('button:not([tabindex="-1"])'))

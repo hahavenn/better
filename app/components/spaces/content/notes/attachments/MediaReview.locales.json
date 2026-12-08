@@ -1,0 +1,14 @@
+{
+  "en": {
+    "send": "Add files",
+    "save": "Save changes",
+    "replacement_pending": "This attachment has changed or already has a replacement in progress. Finish or cancel that upload and open the preview again.",
+    "failed": "Could not start the upload. Your changes remain in this preview."
+  },
+  "ru": {
+    "send": "Добавить файлы",
+    "save": "Сохранить изменения",
+    "replacement_pending": "Вложение изменилось или для него уже выполняется замена. Завершите или отмените загрузку и откройте предпросмотр заново.",
+    "failed": "Не удалось начать загрузку. Изменения сохранены в этом предпросмотре."
+  }
+}

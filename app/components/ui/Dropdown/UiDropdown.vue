@@ -14,6 +14,7 @@
       <div
         class="dropdown_panel"
         data-context-overlay
+        tabindex="-1"
         v-if="open"
         ref="panelRef"
         :aria-busy="isVisualLoading"
@@ -101,7 +102,7 @@ const activeGradientType = useLoadingGradient(() => isVisualLoading.value);
 const borderColor = computed(() =>
   palette.value === undefined
     ? "var(--surface-default)"
-    : `var(--plt-${palette.value}-border-focus)`,
+    : `var(--plt-${palette.value}-border-default)`,
 );
 
 const panelWidth = shallowRef("var(--s-18)");
@@ -231,18 +232,38 @@ function updatePanelWidth() {
     return;
   }
 
+  const viewport = getViewportBounds();
   const available =
     props.align === "center"
-      ? document.documentElement.clientWidth - sizeTokenToPx("--s-2")
+      ? viewport.right - viewport.left - sizeTokenToPx("--s-2")
       : props.align === "right"
-        ? rootRect.right
-        : document.documentElement.clientWidth - rootRect.left;
+        ? rootRect.right - viewport.left
+        : viewport.right - rootRect.left;
 
   const preferredWidth = props.matchTriggerWidth
     ? `${rootRect.width}px`
     : "var(--s-18)";
 
   panelWidth.value = `min(${preferredWidth}, calc(${available}px - var(--s-2)))`;
+}
+
+/**
+ * Read visible viewport edges in layout-viewport coordinates.
+ *
+ * @description The keyboard and browser zoom can reduce or offset this area.
+ *
+ * @return Visible bounds used for both panel placement and available space.
+ */
+function getViewportBounds() {
+  const viewport = globalThis.visualViewport;
+  const left = viewport?.offsetLeft ?? 0;
+  const top = viewport?.offsetTop ?? 0;
+  return {
+    left,
+    right: left + (viewport?.width ?? document.documentElement.clientWidth),
+    top,
+    bottom: top + (viewport?.height ?? globalThis.innerHeight),
+  };
 }
 
 /**
@@ -261,19 +282,20 @@ function getPanelHorizontalPosition(
   width = 0,
 ): Record<string, string> {
   const layoutWidth = document.documentElement.clientWidth;
+  const viewport = getViewportBounds();
+  const gap = sizeTokenToPx("--s-2");
 
   if (props.align === "right") {
     return {
-      right: `${layoutWidth - rootRect.right}px`,
+      right: `${layoutWidth - Math.min(rootRect.right, viewport.right - gap)}px`,
     };
   }
 
   if (props.align === "center") {
-    const gap = sizeTokenToPx("--s-2");
     const centeredLeft = (rootRect.left + rootRect.right - width) / 2;
     const left = Math.max(
-      gap,
-      Math.min(centeredLeft, layoutWidth - gap - width),
+      viewport.left + gap,
+      Math.min(centeredLeft, viewport.right - gap - width),
     );
 
     return {
@@ -282,7 +304,7 @@ function getPanelHorizontalPosition(
   }
 
   return {
-    left: `${rootRect.left}px`,
+    left: `${Math.max(rootRect.left, viewport.left + gap)}px`,
   };
 }
 
@@ -335,11 +357,9 @@ function fitPanelIntoViewport() {
   }
 
   const gap = sizeTokenToPx("--s-2");
-  const spaceAbove = Math.max(rootRect.top - gap * 2, 0);
-  const spaceBelow = Math.max(
-    window.innerHeight - rootRect.bottom - gap * 2,
-    0,
-  );
+  const viewport = getViewportBounds();
+  const spaceAbove = Math.max(rootRect.top - viewport.top - gap * 2, 0);
+  const spaceBelow = Math.max(viewport.bottom - rootRect.bottom - gap * 2, 0);
   const placeAbove =
     props.side === "top"
       ? panelRect.height <= spaceAbove ||
@@ -361,7 +381,24 @@ function fitPanelIntoViewport() {
   };
 }
 
-watch(open, async (isOpen) => {
+/**
+ * Refit an open panel after the keyboard changes the visible viewport.
+ *
+ * @description Closing before the next render cancels the pending measurement.
+ */
+async function refitPanel() {
+  if (!open.value) {
+    return;
+  }
+  updatePanelWidth();
+  updatePanelPosition();
+  await nextTick();
+  if (open.value) {
+    fitPanelIntoViewport();
+  }
+}
+
+watch(open, async (isOpen, _, onCleanup) => {
   emit("openChange", isOpen);
 
   if (!isOpen) {
@@ -375,10 +412,29 @@ watch(open, async (isOpen) => {
     return;
   }
 
+  if (globalThis.visualViewport) {
+    const stopViewport = useEventListener(
+      globalThis.visualViewport,
+      [
+        "resize",
+        "scroll",
+      ],
+      refitPanel,
+    );
+    onCleanup(stopViewport);
+  }
+
   // The panel is rendered only while open — measure it after render to
   // choose the side and cap its height to the available viewport space
   await nextTick();
-  fitPanelIntoViewport();
+  if (open.value) {
+    fitPanelIntoViewport();
+    if (!panelRef.value?.contains(document.activeElement)) {
+      panelRef.value?.focus({
+        preventScroll: true,
+      });
+    }
+  }
 });
 
 /**
@@ -401,14 +457,33 @@ function toggle() {
 /**
  * Close the dropdown on Esc
  *
- * @param event - Keydown event on the document
+ * @param event - Keydown event bubbling through this dropdown's root.
  */
 function onKeydown(event: KeyboardEvent) {
   if (event.key === "Escape" && open.value && !props.isLoading) {
+    event.preventDefault();
+    event.stopPropagation();
     open.value = false;
   }
 }
-useEventListener(document, "keydown", onKeydown);
+useEventListener(rootRef, "keydown", onKeydown);
+
+/**
+ * Retain keyboard ownership after a project button blurs itself on click.
+ *
+ * @description
+ * Inputs and nested dialogs keep their own focus. A still-open panel only
+ * recovers focus when the click otherwise leaves it on the document body.
+ */
+async function retainPanelFocus() {
+  await nextTick();
+  if (open.value && document.activeElement === document.body) {
+    panelRef.value?.focus({
+      preventScroll: true,
+    });
+  }
+}
+useEventListener(panelRef, "click", retainPanelFocus);
 
 useEventListener(panelRef, "pointerdown", () => {
   isPanelPointerDown = true;
@@ -467,6 +542,8 @@ useEventListener("resize", () => {
 
   if (open.value && widthChanged && !props.isLoading) {
     open.value = false;
+  } else if (open.value) {
+    refitPanel();
   }
 });
 
@@ -495,11 +572,14 @@ defineExpose({
 
   position: fixed;
   z-index: var(--z-header);
+  transition-property:
+    color, background-color, border-color, outline-color, opacity;
 
   display: flex;
   flex-direction: column;
 
   box-sizing: border-box;
+  outline: none;
   width: v-bind(panelWidth);
   min-width: var(--s-19);
   padding: var(--s-3);

@@ -11,6 +11,19 @@ import AttachmentMenu from "~/components/shared/AttachmentMenu/AttachmentMenu.vu
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 
 beforeEach(() => {
+  vi.stubGlobal("AudioContext", class {});
+  vi.stubGlobal("AudioWorkletNode", class {});
+  vi.stubGlobal(
+    "MediaRecorder",
+    class {
+      static isTypeSupported() {
+        return true;
+      }
+    },
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, "captureStream").mockReturnValue(
+    new MediaStream(),
+  );
   vi.stubGlobal(
     "navigator",
     new Proxy(navigator, {
@@ -18,6 +31,7 @@ beforeEach(() => {
         key === "mediaDevices"
           ? {
               getDisplayMedia: vi.fn(),
+              getUserMedia: vi.fn(),
             }
           : Reflect.get(target, key),
     }),
@@ -145,4 +159,19 @@ describe("shared attachment menu", () => {
     expect(wrapper.emitted("capture")).toBeUndefined();
     wrapper.unmount();
   });
+});
+
+it("hides capture actions when their browser prerequisites disappear", async () => {
+  const wrapper = await mountSuspended(AttachmentMenu, {
+    attachTo: document.body,
+  });
+  vi.stubGlobal("AudioContext", undefined);
+  await wrapper.get("button").trigger("click");
+  const labels = wrapper.findAll("button").map((button) => button.text());
+  expect(labels).toContain("Take photo");
+  expect(labels).not.toContain("Record audio");
+  expect(labels).not.toContain("Record video");
+  expect(labels).not.toContain("Record screen");
+  expect(labels).toContain("Choose photos");
+  wrapper.unmount();
 });

@@ -44,7 +44,9 @@ describe("UiConfirmDialog", () => {
     const wrapper = await mountSuspended(UiConfirmDialog, {
       props: REQUIRED_PROPS,
     });
-    const [cancelButton] = document.body.querySelectorAll("button");
+    const cancelButton = [
+      ...document.body.querySelectorAll("button"),
+    ].find((button) => button.textContent?.trim() === "Cancel");
 
     cancelButton?.click();
     await nextTick();
@@ -62,14 +64,19 @@ describe("UiConfirmDialog", () => {
     const wrapper = await mountSuspended(UiConfirmDialog, {
       props: REQUIRED_PROPS,
     });
-    const confirmButton = document.body.querySelectorAll("button")[1];
+    const confirmButton = document.body.querySelector<HTMLButtonElement>(
+      '[data-action-log="entity.delete.confirm"]',
+    );
 
     confirmButton?.click();
     await nextTick();
 
-    expect(wrapper.findAllComponents(UiButton)[1]?.props("palette")).toBe(
-      "green",
-    );
+    expect(
+      wrapper
+        .findAllComponents(UiButton)
+        .find((button) => button.text() === "Delete")
+        ?.props("palette"),
+    ).toBe("green");
     expect(wrapper.emitted("confirm")).toHaveLength(1);
     expect(confirmButton?.dataset["actionLog"]).toBe("entity.delete.confirm");
     expect(wrapper.emitted("update:modelValue")).toBeUndefined();
@@ -83,7 +90,12 @@ describe("UiConfirmDialog", () => {
         type: "danger",
       },
     });
-    const buttons = wrapper.findAllComponents(UiButton);
+    const buttons = wrapper.findAllComponents(UiButton).filter((button) =>
+      [
+        "Cancel",
+        "Delete",
+      ].includes(button.text()),
+    );
 
     expect(buttons[1]?.props("palette")).toBe("red");
     wrapper.unmount();
@@ -110,8 +122,12 @@ describe("UiConfirmDialog", () => {
     const wrapper = await mountSuspended(UiConfirmDialog, {
       props: REQUIRED_PROPS,
     });
-    const [cancelButton, confirmButton] =
-      document.body.querySelectorAll("button");
+    const cancelButton = [
+      ...document.body.querySelectorAll("button"),
+    ].find((button) => button.textContent?.trim() === "Cancel");
+    const confirmButton = document.body.querySelector<HTMLButtonElement>(
+      '[data-action-log="entity.delete.confirm"]',
+    );
 
     cancelButton?.dispatchEvent(
       new KeyboardEvent("keydown", {
@@ -138,7 +154,12 @@ describe("UiConfirmDialog", () => {
       },
       props: REQUIRED_PROPS,
     });
-    const buttons = wrapper.findAllComponents(UiButton);
+    const buttons = wrapper.findAllComponents(UiButton).filter((button) =>
+      [
+        "Cancel",
+        "Delete",
+      ].includes(button.text()),
+    );
     expect(buttons[0]?.props()).toMatchObject({
       palette: "neutral",
       noBackground: true,

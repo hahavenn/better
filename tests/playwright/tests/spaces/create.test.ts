@@ -44,6 +44,7 @@ test("shows the empty state and creates a persistent notes space", {
     })
     .click();
   await expect(page).toHaveURL(CREATE_ROUTE_REGEX);
+  await page.mouse.move(0, 0);
   await capture(page, "space-creation-empty-form.png");
   await page.getByLabel("Name").fill("Playwright space");
   await page.getByLabel("Description").fill("Stable space description");
@@ -57,7 +58,18 @@ test("shows the empty state and creates a persistent notes space", {
       name: "Notes",
     })
     .click();
+  await page.mouse.move(0, 0);
   await capture(page, "space-creation-form.png");
+  await page
+    .getByRole("region", {
+      name: "Space creation tutorial offer",
+      exact: true,
+    })
+    .getByRole("button", {
+      name: "Not now",
+      exact: true,
+    })
+    .click();
 
   await page
     .getByRole("button", {
@@ -78,6 +90,7 @@ test("shows the empty state and creates a persistent notes space", {
     name: "Nothing here yet Create your first note",
   });
   await expect(emptyNoteAction).toBeVisible();
+  await page.mouse.move(0, 0);
   await capture(page, "created-empty-space.png");
 
   await emptyNoteAction.click();

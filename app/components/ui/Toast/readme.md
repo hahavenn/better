@@ -96,3 +96,5 @@ as the queue shifts. All animations are disabled under
 `prefers-reduced-motion: reduce`.
 
 When the application upload panel is visible, `--uploads-panel-height` offsets the toast host upward by the panel's full height, including padding and borders, plus a spacing-token gap so notifications do not cover collapsed or expanded transfer controls. The offset follows panel resizing and returns to zero when the panel is absent. The token defaults to zero outside that panel lifecycle.
+
+An active modal globally suppresses the inherited upload-panel offset for every consumer; inert suspended previews do not. The uploads panel continues measuring on html, so closing the final modal restores its latest height automatically. See [dialog positioning](../Dialog/readme.md#global-modal-positioning).

@@ -1,0 +1,14 @@
+{
+  "en": {
+    "curved": "Curved",
+    "double_head": "Two arrowheads",
+    "dashed": "Dashed",
+    "finish_arrow": "Done"
+  },
+  "ru": {
+    "curved": "Изогнутая",
+    "double_head": "Два наконечника",
+    "dashed": "Пунктир",
+    "finish_arrow": "Готово"
+  }
+}

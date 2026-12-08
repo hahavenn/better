@@ -5,17 +5,19 @@
     :is-loading="props.isLoading"
     @cancel="onDialogCancel"
   >
-    <template #default="{ descriptionId, titleId }">
+    <template #header="{ titleId }">
       <h2 :id="titleId">
         {{ t("title") }}
       </h2>
-
+    </template>
+    <template #default="{ descriptionId }">
       <p :id="descriptionId">
         {{ t("description") }}
       </p>
 
       <form
         :aria-describedby="displayedFormError ? formErrorId : undefined"
+        :id="formId"
         @submit.prevent="confirm"
       >
         <UiInput
@@ -64,26 +66,28 @@
         >
           {{ displayedFormError }}
         </p>
-
-        <div class="actions">
-          <UiButton
-            :disabled="props.isLoading"
-            @click="cancel"
-          >
-            {{ $t("action.cancel") }}
-          </UiButton>
-
-          <UiButton
-            data-action-log="user.account.delete"
-            :is-loading="props.isLoading"
-            :palette="'red'"
-            :type="'submit'"
-            :use-thematic-palette="false"
-          >
-            {{ $t("action.delete") }}
-          </UiButton>
-        </div>
       </form>
+    </template>
+    <template #actions>
+      <UiButton
+        :disabled="props.isLoading"
+        :no-background="true"
+        @click="cancel"
+      >
+        {{ $t("action.cancel") }}
+      </UiButton>
+    </template>
+    <template #primary-action>
+      <UiButton
+        data-action-log="user.account.delete"
+        :form="formId"
+        :is-loading="props.isLoading"
+        :palette="'red'"
+        :type="'submit'"
+        :use-thematic-palette="false"
+      >
+        {{ $t("action.delete") }}
+      </UiButton>
     </template>
   </UiDialog>
 </template>
@@ -148,6 +152,8 @@ const model = defineModel<boolean>({
 const { t } = useI18n({
   useScope: "local",
 });
+
+const formId = useId();
 
 const usernameInputRef =
   useTemplateRef<InstanceType<typeof UiInput>>("usernameInputRef");
@@ -257,16 +263,6 @@ form {
 
   .form_error {
     color: var(--plt-red-text-default);
-  }
-
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--s-4);
-
-    & > * {
-      width: auto;
-    }
   }
 }
 </style>

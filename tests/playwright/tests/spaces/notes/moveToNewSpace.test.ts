@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
 import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
+import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
@@ -16,6 +17,9 @@ test(
   },
   async ({ authenticated }, testInfo) => {
     const { Cookie, page, user } = authenticated;
+    await UserSettingsHelper.update(Cookie, {
+      acknowledgedSpaceCreationTutorial: true,
+    });
     const { data } = await SpacesHelper.create(
       [
         SpacesHelper.notes.createBaseData(user.id, {

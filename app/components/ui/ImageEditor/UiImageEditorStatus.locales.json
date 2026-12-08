@@ -1,0 +1,14 @@
+{
+  "en": {
+    "zoom": "Zoom",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "reset_zoom": "Fit the photo to the workspace"
+  },
+  "ru": {
+    "zoom": "Масштаб",
+    "zoom_in": "Приблизить",
+    "zoom_out": "Отдалить",
+    "reset_zoom": "Вписать фотографию в рабочую область"
+  }
+}

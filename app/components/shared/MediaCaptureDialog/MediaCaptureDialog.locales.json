@@ -20,7 +20,6 @@
     "resume": "Continue",
     "finish": "Finish",
     "cancel": "Cancel",
-    "close": "Close camera",
     "camera": "Camera",
     "camera_number": "Camera {number}",
     "microphone": "Microphone"
@@ -46,7 +45,6 @@
     "resume": "Продолжить",
     "finish": "Завершить",
     "cancel": "Отменить",
-    "close": "Закрыть камеру",
     "camera": "Камера",
     "camera_number": "Камера {number}",
     "microphone": "Микрофон"

@@ -200,7 +200,7 @@ describe("UiDropdown", () => {
       throw new TypeError("Panel action must be an HTML element");
     }
     panelAction.focus();
-    document.dispatchEvent(
+    panelAction.dispatchEvent(
       new KeyboardEvent("keydown", {
         bubbles: true,
         key: "Escape",
@@ -243,6 +243,8 @@ describe("UiDropdown", () => {
       1000,
     );
     vi.stubGlobal("innerWidth", 1017);
+    document.documentElement.style.setProperty("--s-2", "0.125rem");
+    document.documentElement.style.fontSize = "16px";
     const wrapper = await mountDropdown();
     await wrapper.setProps({
       align: "right",
@@ -485,7 +487,7 @@ describe("UiDropdown", () => {
     expect(wrapper.get('[role="status"]').text()).not.toBe("");
 
     await wrapper.get("button").trigger("click");
-    document.dispatchEvent(
+    panel.element.dispatchEvent(
       new KeyboardEvent("keydown", {
         bubbles: true,
         key: "Escape",
