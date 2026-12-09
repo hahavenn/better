@@ -17,6 +17,17 @@ const session = vi.hoisted(() => ({
 mockNuxtImport("useUserSession", () => () => ({
   loggedIn: session.loggedIn,
 }));
+vi.mock("~/composables/useSafeFetch.ts", () => ({
+  default: () =>
+    vi.fn().mockResolvedValue({
+      ok: false,
+      error: {
+        cancelled: false,
+        code: 500,
+        message: null,
+      },
+    }),
+}));
 
 beforeEach(() => {
   session.loggedIn = shallowRef(false);

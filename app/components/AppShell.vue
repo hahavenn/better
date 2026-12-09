@@ -13,8 +13,13 @@
   lang="ts"
   setup
 >
-import { computed } from "vue";
-import { useColorMode, useHead, useUserSession } from "#imports";
+import { computed, provide } from "vue";
+import { useColorMode, useHead, useUserSession, watch } from "#imports";
+
+import THEME_PALETTE_KEY from "~/constants/color/themePaletteKey.js";
+
+import useThemePaletteStore from "~/stores/themePalette.js";
+import useUserSettingsStore from "~/stores/userSettings/index.js";
 
 import AppHeader from "~/components/AppHeader.vue";
 import UploadsPanel from "~/components/shared/uploads/UploadsPanel.vue";
@@ -26,8 +31,43 @@ const props = defineProps<{
 
 const colorMode = useColorMode();
 const { loggedIn } = useUserSession();
+const userSettingsStore = useUserSettingsStore();
+const themePaletteStore = useThemePaletteStore();
+
+/**
+ * Share the user's appearance with regular pages and the global error screen.
+ *
+ * @description
+ * The shell remains the common owner when Nuxt replaces app.vue with error.vue.
+ * Unknown or anonymous settings use neutral; Pinia preserves the document's
+ * random palette across shell replacement. Vue disposes the session watcher
+ * with this shell, while the settings store guards late session responses.
+ */
+const themePalette = computed(() =>
+  loggedIn.value && userSettingsStore.isLoaded
+    ? themePaletteStore.palette
+    : "neutral",
+);
+
+provide(THEME_PALETTE_KEY, themePalette);
+
+watch(loggedIn, async (isLoggedIn) => {
+  if (isLoggedIn) {
+    await userSettingsStore.fetchSettings();
+  } else {
+    userSettingsStore.reset();
+  }
+});
 
 useHead({
+  htmlAttrs: {
+    "data-animations-disabled": computed(() =>
+      userSettingsStore.settings.animationsDisabled ||
+      (loggedIn.value && !userSettingsStore.isLoaded)
+        ? "true"
+        : undefined,
+    ),
+  },
   link: [
     {
       href: computed(() =>
@@ -49,6 +89,10 @@ useHead({
   ],
   title: computed(() => props.title),
 });
+
+if (loggedIn.value && !userSettingsStore.isLoaded) {
+  await userSettingsStore.fetchSettings();
+}
 </script>
 
 <style scoped>

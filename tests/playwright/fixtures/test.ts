@@ -63,7 +63,7 @@ const test = base.extend<Fixtures>({
         const hide = () => {
           const style = document.createElement("style");
           style.textContent =
-            "nuxt-devtools-frame, devframes-onboard, devframes-dock-embedded { display: none !important; }";
+            "nuxt-devtools-frame, devframes-onboard, devframes-dock-embedded, nuxt-error-overlay { display: none !important; }";
           document.head.append(style);
         };
 

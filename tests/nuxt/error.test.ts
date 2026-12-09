@@ -1,6 +1,13 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import type { NuxtError } from "nuxt/app";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useNuxtApp } from "#imports";
+
+import { DEFAULT_USER_SETTINGS } from "~~/shared/constants/users.js";
+
+import useThemePaletteStore from "~/stores/themePalette.js";
+import useUserSettingsStore from "~/stores/userSettings/index.js";
 
 import AppHeader from "~/components/AppHeader.vue";
 import AppHeaderControls from "~/components/AppHeaderControls.vue";
@@ -8,23 +15,30 @@ import AppShell from "~/components/AppShell.vue";
 import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
 import ErrorPage from "~/error.vue";
 
-const { activeError, clearErrorMock, isPageLoading, pageScrollY } = vi.hoisted(
-  () => ({
-    activeError: {
-      __v_isRef: true,
-      value: undefined as NuxtError | undefined,
-    },
-    clearErrorMock: vi.fn(),
-    isPageLoading: {
-      __v_isRef: true,
-      value: false,
-    },
-    pageScrollY: {
-      __v_isRef: true,
-      value: 0,
-    },
-  }),
-);
+const {
+  activeError,
+  clearErrorMock,
+  isPageLoading,
+  loggedIn,
+  pageScrollY,
+  settingsRequestMock,
+} = await vi.hoisted(async () => ({
+  activeError: {
+    __v_isRef: true,
+    value: undefined as NuxtError | undefined,
+  },
+  clearErrorMock: vi.fn(),
+  isPageLoading: {
+    __v_isRef: true,
+    value: false,
+  },
+  loggedIn: (await import("vue")).shallowRef(false),
+  pageScrollY: {
+    __v_isRef: true,
+    value: 0,
+  },
+  settingsRequestMock: vi.fn(),
+}));
 
 mockNuxtImport("clearError", () => clearErrorMock);
 mockNuxtImport("useError", () => () => activeError);
@@ -35,10 +49,7 @@ mockNuxtImport(
 mockNuxtImport("useUserSession", () => () => ({
   clear: vi.fn(),
   fetch: vi.fn(),
-  loggedIn: {
-    __v_isRef: true,
-    value: false,
-  },
+  loggedIn,
   ready: {
     __v_isRef: true,
     value: true,
@@ -66,6 +77,11 @@ vi.mock("~/composables/useBreakpoints.ts", () => ({
 vi.mock("~/composables/usePageLoading.ts", () => ({
   default: () => isPageLoading,
 }));
+vi.mock("~/composables/useSafeFetch.ts", () => ({
+  default: () => settingsRequestMock,
+}));
+
+enableAutoUnmount(afterEach);
 
 function createError(statusCode: number): NuxtError {
   return {
@@ -88,6 +104,16 @@ describe("error page", () => {
     clearErrorMock.mockReset();
     clearErrorMock.mockResolvedValue(undefined);
     sessionStorage.clear();
+    loggedIn.value = false;
+    useUserSettingsStore(useNuxtApp().$pinia).reset();
+    settingsRequestMock.mockReset();
+    settingsRequestMock.mockResolvedValue({
+      ok: true,
+      data: {
+        ...DEFAULT_USER_SETTINGS,
+        themePalette: "forest",
+      },
+    });
   });
 
   it("shows the not-found content for 404", async () => {
@@ -140,6 +166,99 @@ describe("error page", () => {
 
     expect(wrapper.get("h1").text()).toBe("Something went wrong :(");
     expect(wrapper.find("p").exists()).toBe(false);
+  });
+
+  it.each([
+    404,
+    500,
+  ])(
+    "loads the authenticated theme on a direct %i screen and reacts to random and logout",
+    {
+      tags: [
+        "settings",
+        "auth",
+      ],
+    },
+    async (statusCode) => {
+      loggedIn.value = true;
+      const wrapper = await mountSuspended(ErrorPage, {
+        props: {
+          error: createError(statusCode),
+        },
+        global: {
+          stubs: {
+            AppHeader: true,
+            UiToastHost: true,
+            UploadsPanel: true,
+          },
+        },
+      });
+      const button = wrapper.get<HTMLButtonElement>(
+        '[data-action-log="error.home"]',
+      );
+      expect(settingsRequestMock).toHaveBeenCalledOnce();
+      expect(
+        button.element.style.getPropertyValue("--ui-button-bg-default"),
+      ).toBe("var(--plt-forest-bg-default)");
+
+      const settings = useUserSettingsStore(useNuxtApp().$pinia);
+      settings.settings = {
+        ...settings.settings,
+        themePalette: "random",
+      };
+      await flushPromises();
+      expect(
+        button.element.style.getPropertyValue("--ui-button-bg-default"),
+      ).toBe(
+        `var(--plt-${useThemePaletteStore(useNuxtApp().$pinia).randomPalette}-bg-default)`,
+      );
+
+      loggedIn.value = false;
+      await flushPromises();
+      expect(
+        button.element.style.getPropertyValue("--ui-button-bg-default"),
+      ).toBe("var(--plt-neutral-bg-default)");
+      expect(settings.isLoaded).toBe(false);
+    },
+  );
+
+  it("keeps the error screen usable when loading its theme fails", {
+    tags: [
+      "settings",
+    ],
+  }, async () => {
+    loggedIn.value = true;
+    settingsRequestMock.mockResolvedValue({
+      ok: false,
+      error: {
+        cancelled: false,
+        code: 500,
+        message: null,
+      },
+    });
+    const wrapper = await mountSuspended(ErrorPage, {
+      props: {
+        error: createError(500),
+      },
+      global: {
+        stubs: {
+          AppHeader: true,
+          UiToastHost: true,
+          UploadsPanel: true,
+        },
+      },
+    });
+    expect(wrapper.get("h1").text()).toBe("Something went wrong :(");
+    const button = wrapper.get<HTMLButtonElement>(
+      '[data-action-log="error.home"]',
+    );
+    expect(
+      button.element.style.getPropertyValue("--ui-button-bg-default"),
+    ).toBe("var(--plt-neutral-bg-default)");
+    await button.trigger("click");
+    expect(clearErrorMock).toHaveBeenCalledWith({
+      redirect: "/en",
+    });
   });
 
   it("clears the error and redirects home only once while navigation is pending", async () => {

@@ -188,9 +188,9 @@ function mountThemeApp() {
   return mountSuspended(App, {
     global: {
       stubs: {
-        AppShell: {
-          template: "<slot />",
-        },
+        AppHeader: true,
+        UiToastHost: true,
+        UploadsPanel: true,
         NuxtPage: PaletteConsumer,
       },
     },
@@ -915,6 +915,21 @@ describe("app", () => {
     const wrapper = await mountThemeApp();
     expect(wrapper.get("output").text()).toBe("red");
     expect(settingsRequestMock).toHaveBeenCalledOnce();
+  });
+
+  it("releases the shell's session watcher when unmounted", {
+    tags: [
+      "settings",
+    ],
+  }, async () => {
+    const wrapper = await mountThemeApp();
+    expect(wrapper.get("output").text()).toBe("neutral");
+    wrapper.unmount();
+
+    loggedIn.value = true;
+    await flushPromises();
+
+    expect(settingsRequestMock).not.toHaveBeenCalled();
   });
 
   it("keeps neutral after a settings failure and adopts a successful retry", {

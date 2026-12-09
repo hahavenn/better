@@ -15,13 +15,8 @@
   lang="ts"
   setup
 >
-import { computed, provide, type TransitionProps } from "vue";
-import { useHead, useI18n, useRouter, useUserSession, watch } from "#imports";
-
-import THEME_PALETTE_KEY from "~/constants/color/themePaletteKey.js";
-
-import useThemePaletteStore from "~/stores/themePalette.js";
-import useUserSettingsStore from "~/stores/userSettings/index.js";
+import type { TransitionProps } from "vue";
+import { useI18n, useRouter } from "#imports";
 
 import useContextModeEscape from "~/composables/useContextModeEscape.js";
 
@@ -30,29 +25,7 @@ import AppShell from "~/components/AppShell.vue";
 useContextModeEscape();
 
 const { finalizePendingLocaleChange, t } = useI18n();
-const { loggedIn } = useUserSession();
 const router = useRouter();
-const userSettingsStore = useUserSettingsStore();
-const themePaletteStore = useThemePaletteStore();
-const themePalette = computed(() =>
-  loggedIn.value && userSettingsStore.isLoaded
-    ? themePaletteStore.palette
-    : "neutral",
-);
-
-provide(THEME_PALETTE_KEY, themePalette);
-
-if (loggedIn.value && !userSettingsStore.isLoaded) {
-  await userSettingsStore.fetchSettings();
-}
-
-watch(loggedIn, async (isLoggedIn) => {
-  if (isLoggedIn) {
-    await userSettingsStore.fetchSettings();
-  } else {
-    userSettingsStore.reset();
-  }
-});
 
 /**
  * Page transition: the outgoing page fades out before the incoming one fades in
@@ -77,17 +50,6 @@ const PAGE_TRANSITION: TransitionProps = {
     await finalizePendingLocaleChange();
   },
 };
-
-useHead({
-  htmlAttrs: {
-    "data-animations-disabled": computed(() =>
-      userSettingsStore.settings.animationsDisabled ||
-      (loggedIn.value && !userSettingsStore.isLoaded)
-        ? "true"
-        : undefined,
-    ),
-  },
-});
 </script>
 
 <style scoped>
