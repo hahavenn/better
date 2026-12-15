@@ -24,6 +24,10 @@ UI components are reusable visual primitives. Their public inputs come through p
 
 Components under `app/components/shared/` coordinate reusable application-level behavior that does not belong to one space type or feature branch. Unlike UI primitives, they may depend on frontend stores when the shared workflow owns that state. Keep feature-specific behavior in its feature component tree rather than moving it into `shared/` merely for reuse.
 
+Use `DateTimeDisplay` for account-formatted dates and timestamps. Pass a canonical `YYYY-MM-DD` value with `kind="date"` for calendar-only values such as birthdays; default timestamp input is exact UTC ISO with milliseconds. Timestamp `mode` chooses date, time or both; `relative` opts into the user's relative-label preference. Invalid/empty values show `emptyLabel` (default em dash) without a false `<time datetime>` value. Preferences and device timezone come from the scoped `useDateTimePreferences`; do not fetch settings separately for each date. Pure formatting, parsing, masks and calendar operations live in the cohesive `app/utils/dateTime` utility.
+
+Use shared `DatePicker` for automatic locale/date-format/week-start preferences and timezone-aware today. It forwards UiDatePicker's other props, canonical model, `inputState` and exposed `focus()`. Track unfinished drafts through `inputState`; the canonical model alone cannot establish form validity or dirty state. Use [UiDatePicker](https://github.com/hahavenn/better/blob/main/app/components/ui/DatePicker/readme.md) directly only when the consumer supplies those preferences explicitly.
+
 Prefer VueUse composables for common browser and Vue behavior such as event listeners, click-outside handling, focus, element size, and local storage.
 
 ## UI component documentation

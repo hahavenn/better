@@ -99,7 +99,7 @@ test("keeps responsive profile geometry, text emphasis and navigation alignment 
   const date = page.getByLabel("Date of birth", {
     exact: true,
   });
-  await expect(date).toHaveValue("2000-02-29");
+  await expect(date).toHaveValue("02/29/2000");
   const save = page.getByRole("button", {
     name: "Save",
     exact: true,
@@ -134,7 +134,7 @@ test("keeps responsive profile geometry, text emphasis and navigation alignment 
     })
     .click();
   await expect(
-    page.getByText("February 29, 2000", {
+    page.getByText("02/29/2000", {
       exact: true,
     }),
   ).toBeVisible();

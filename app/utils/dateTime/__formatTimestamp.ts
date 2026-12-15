@@ -1,3 +1,9 @@
+import type { DateTimePreferences } from "~~/shared/types/users.js";
+
+import formatDate from "~/utils/dateTime/__formatDate.js";
+import formatTime from "~/utils/dateTime/__formatTime.js";
+import getCalendarDate from "~/utils/dateTime/__getCalendarDate.js";
+
 type RelativeLabels = {
   monthAgo: string;
   today: string;
@@ -9,6 +15,8 @@ type FormatTimestampOptions = {
   locale: string;
   now?: Date;
   relativeLabels: RelativeLabels;
+  preferences?: Partial<DateTimePreferences>;
+  timeZone?: string;
 };
 
 type FormattedTimestamp = {
@@ -20,16 +28,13 @@ type FormattedTimestamp = {
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /**
- * Convert a local calendar date to a timezone-independent day ordinal.
+ * Convert an anchored display-calendar date to a day ordinal.
  *
- * @param date - Date whose local calendar fields are converted
- * @return Integer identifying the local calendar day
+ * @param date - Display date anchored to UTC noon
+ * @return Integer identifying the display calendar day
  */
 function __calendarDayOrdinal(date: Date): number {
-  return (
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) /
-    MILLISECONDS_PER_DAY
-  );
+  return Math.floor(date.getTime() / MILLISECONDS_PER_DAY);
 }
 
 /**
@@ -40,11 +45,13 @@ function __calendarDayOrdinal(date: Date): number {
  * @return Last day number in the month
  */
 function __daysInMonth(year: number, month: number): number {
-  return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const date = new Date(0);
+  date.setUTCFullYear(year, month + 1, 0);
+  return date.getUTCDate();
 }
 
 /**
- * Count completed calendar months between two local dates.
+ * Count completed calendar months between anchored display dates.
  *
  * @description
  * The anniversary day is clamped to the last day of the target month, so a
@@ -53,19 +60,19 @@ function __daysInMonth(year: number, month: number): number {
  *
  * @param timestamp - Earlier timestamp
  * @param now - Current timestamp
- * @return Number of completed local calendar months
+ * @return Number of completed display-calendar months
  */
 function __completedCalendarMonths(timestamp: Date, now: Date): number {
   let months =
-    (now.getFullYear() - timestamp.getFullYear()) * 12 +
-    now.getMonth() -
-    timestamp.getMonth();
+    (now.getUTCFullYear() - timestamp.getUTCFullYear()) * 12 +
+    now.getUTCMonth() -
+    timestamp.getUTCMonth();
   const anniversaryDay = Math.min(
-    timestamp.getDate(),
-    __daysInMonth(now.getFullYear(), now.getMonth()),
+    timestamp.getUTCDate(),
+    __daysInMonth(now.getUTCFullYear(), now.getUTCMonth()),
   );
 
-  if (now.getDate() < anniversaryDay) {
+  if (now.getUTCDate() < anniversaryDay) {
     months -= 1;
   }
 
@@ -73,24 +80,25 @@ function __completedCalendarMonths(timestamp: Date, now: Date): number {
 }
 
 /**
- * Count completed calendar years between two local dates.
+ * Count completed calendar years between anchored display dates.
  *
  * @description
  * A February 29 anniversary is clamped to February 28 in non-leap years.
  *
  * @param timestamp - Earlier timestamp
  * @param now - Current timestamp
- * @return Number of completed local calendar years
+ * @return Number of completed display-calendar years
  */
 function __completedCalendarYears(timestamp: Date, now: Date): number {
-  let years = now.getFullYear() - timestamp.getFullYear();
+  let years = now.getUTCFullYear() - timestamp.getUTCFullYear();
   const anniversaryDay = Math.min(
-    timestamp.getDate(),
-    __daysInMonth(now.getFullYear(), timestamp.getMonth()),
+    timestamp.getUTCDate(),
+    __daysInMonth(now.getUTCFullYear(), timestamp.getUTCMonth()),
   );
   const anniversaryNotReached =
-    now.getMonth() < timestamp.getMonth() ||
-    (now.getMonth() === timestamp.getMonth() && now.getDate() < anniversaryDay);
+    now.getUTCMonth() < timestamp.getUTCMonth() ||
+    (now.getUTCMonth() === timestamp.getUTCMonth() &&
+      now.getUTCDate() < anniversaryDay);
 
   if (anniversaryNotReached) {
     years -= 1;
@@ -103,31 +111,49 @@ function __completedCalendarYears(timestamp: Date, now: Date): number {
  * Format an ISO timestamp for display with a localized calendar-age label.
  *
  * @description
- * Relative age is based on the runtime's local calendar. Dates two to thirty
+ * Relative age uses the display timezone's calendar. Dates two to thirty
  * days old use days; older dates use completed calendar months and years.
  * Future timestamps keep the exact date and time but omit relative text.
  *
  * @param timestamp - Valid ISO timestamp to format
- * @param options - Locale, localized singular labels, and optional current time
+ * @param options - Locale, labels, preferences, display timezone and current time
  * @return Localized date and time parts plus relative text when applicable
  */
 export default function formatTimestamp(
   timestamp: string,
   options: FormatTimestampOptions,
 ): FormattedTimestamp {
-  const date = new Date(timestamp);
-  const now = options.now ?? new Date();
-  const formattedDate = new Intl.DateTimeFormat(options.locale, {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(date);
-  const formattedTime = new Intl.DateTimeFormat(options.locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
-
-  if (date.getTime() > now.getTime()) {
+  const timeZone =
+    options.timeZone ?? options.preferences?.timeZone ?? undefined;
+  const instant = new Date(timestamp);
+  const currentInstant = options.now ?? new Date();
+  const calendarDate = getCalendarDate(instant, timeZone);
+  const calendarNow = getCalendarDate(currentInstant, timeZone);
+  const formattedDate = calendarDate
+    ? formatDate(calendarDate, {
+        locale: options.locale,
+        dateFormat: options.preferences?.dateFormat ?? "locale",
+      })
+    : null;
+  const formattedTime = formatTime(timestamp, {
+    locale: options.locale,
+    timeZone,
+    timeFormat: options.preferences?.timeFormat ?? "locale",
+    timeSecondsEnabled: options.preferences?.timeSecondsEnabled ?? false,
+  });
+  if (!(calendarDate && calendarNow && formattedDate && formattedTime)) {
+    return {
+      date: "—",
+      time: "—",
+      relative: null,
+    };
+  }
+  const date = new Date(`${calendarDate}T12:00:00.000Z`);
+  const now = new Date(`${calendarNow}T12:00:00.000Z`);
+  if (
+    instant.getTime() > currentInstant.getTime() ||
+    options.preferences?.relativeDatesEnabled === false
+  ) {
     return {
       date: formattedDate,
       relative: null,

@@ -82,6 +82,7 @@
         "username": "Change username"
       },
       "application": {
+        "dateTime": "Date and time",
         "animations": "Animations",
         "themePalette": "Theme color",
         "uploads": "Uploads"

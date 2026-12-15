@@ -285,27 +285,17 @@ describe("ThemePaletteSettings", () => {
     });
   });
 
-  it("blocks an unloaded picker and enables it after an explicit reload", async () => {
+  it("blocks an unloaded picker without a local load warning or retry", async () => {
     const { wrapper, store } = await mountPicker("neutral", false);
     const trigger = wrapper.get('button[aria-haspopup="dialog"]');
     expect(trigger.attributes()).toHaveProperty("disabled");
-    expect(wrapper.get('[role="alert"]').text()).toContain(
-      "Could not load your settings",
-    );
-    requestMock.mockResolvedValue({
-      ok: true,
-      data: {
-        ...store.settings,
-        themePalette: "blue",
-      },
-    });
-    await wrapper
-      .get('[data-action-log="userSettings.load.retry"]')
-      .trigger("click");
-    await flushPromises();
-    expect(store.isLoaded).toBe(true);
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(
+      wrapper.find('[data-action-log="userSettings.load.retry"]').exists(),
+    ).toBe(false);
+    store.isLoaded = true;
+    await wrapper.vm.$nextTick();
     expect(trigger.attributes()).not.toHaveProperty("disabled");
-    expect(trigger.text()).toBe("Blue");
   });
   it.each([
     "en",

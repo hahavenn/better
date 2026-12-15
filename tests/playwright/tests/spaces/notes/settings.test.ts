@@ -14,6 +14,7 @@ test(
   },
   async ({ authenticated }, testInfo) => {
     const { Cookie, page, user } = authenticated;
+    await page.clock.setFixedTime(new Date("2026-11-22T12:05:00.000Z"));
     const { data } = await SpacesHelper.create(
       [
         SpacesHelper.notes.createBaseData(user.id, {
@@ -36,6 +37,13 @@ test(
       type: "text",
       value: "Settings item",
     });
+    await SpacesHelper.patch(
+      space.id,
+      {
+        updatedAt: "2026-04-26T15:49:30.472Z",
+      },
+      Cookie,
+    );
     await page.goto("/en");
 
     const openSpaceMenu = async () => {
@@ -48,13 +56,6 @@ test(
     };
 
     await openSpaceMenu();
-    // Child creation updates the space timestamp to the current server
-    // time; keep the visual baseline deterministic without changing behavior.
-    await page.locator(".space_timestamps span").evaluateAll((elements) => {
-      for (const element of elements) {
-        element.textContent = "04/26/2026 at 06:49 PM (5 months ago)";
-      }
-    });
     await page.mouse.move(0, 0);
     await capture(page, "settings-dropdown.png");
 

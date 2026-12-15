@@ -7,7 +7,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
 
-import type { ThemePalette } from "~~/shared/types/users.js";
+import type { UserSettings } from "~~/shared/types/users.js";
 
 import useUserSettingsStore from "~~/app/stores/userSettings/index.js";
 
@@ -38,6 +38,12 @@ describe("userSettings store", () => {
           "notes",
         ],
         animationsDisabled: true,
+        dateFormat: "locale",
+        relativeDatesEnabled: true,
+        timeFormat: "locale",
+        timeSecondsEnabled: false,
+        timeZone: null,
+        weekStartsOn: "locale",
         infoToastsEnabled: false,
         successToastsEnabled: false,
         themePalette: "neutral",
@@ -56,6 +62,12 @@ describe("userSettings store", () => {
         "notes",
       ],
       animationsDisabled: true,
+      dateFormat: "locale",
+      relativeDatesEnabled: true,
+      timeFormat: "locale",
+      timeSecondsEnabled: false,
+      timeZone: null,
+      weekStartsOn: "locale",
       infoToastsEnabled: false,
       successToastsEnabled: false,
       themePalette: "neutral",
@@ -67,18 +79,7 @@ describe("userSettings store", () => {
 
   it("optimistically updates and accepts the server result", async () => {
     let resolveRequest:
-      | ((value: {
-          data: {
-            acknowledgedSpaceCreationTutorial: boolean;
-            acknowledgedSpaceTutorials: string[];
-            animationsDisabled: boolean;
-            infoToastsEnabled: boolean;
-            successToastsEnabled: boolean;
-            themePalette: ThemePalette;
-            uploadsAutoExpandEnabled: boolean;
-          };
-          ok: true;
-        }) => void)
+      | ((value: { data: UserSettings; ok: true }) => void)
       | undefined;
     requestMock.mockReturnValue(
       new Promise((resolve) => {
@@ -96,6 +97,12 @@ describe("userSettings store", () => {
         acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
+        dateFormat: "locale",
+        relativeDatesEnabled: true,
+        timeFormat: "locale",
+        timeSecondsEnabled: false,
+        timeZone: null,
+        weekStartsOn: "locale",
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
@@ -142,6 +149,12 @@ describe("userSettings store", () => {
           acknowledgedSpaceCreationTutorial: false,
           acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
+          dateFormat: "locale",
+          relativeDatesEnabled: true,
+          timeFormat: "locale",
+          timeSecondsEnabled: false,
+          timeZone: null,
+          weekStartsOn: "locale",
           infoToastsEnabled: false,
           successToastsEnabled: true,
           themePalette: "neutral",
@@ -154,6 +167,12 @@ describe("userSettings store", () => {
           acknowledgedSpaceCreationTutorial: false,
           acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
+          dateFormat: "locale",
+          relativeDatesEnabled: true,
+          timeFormat: "locale",
+          timeSecondsEnabled: false,
+          timeZone: null,
+          weekStartsOn: "locale",
           infoToastsEnabled: false,
           successToastsEnabled: false,
           themePalette: "neutral",
@@ -172,6 +191,12 @@ describe("userSettings store", () => {
       acknowledgedSpaceCreationTutorial: false,
       acknowledgedSpaceTutorials: [],
       animationsDisabled: false,
+      dateFormat: "locale",
+      relativeDatesEnabled: true,
+      timeFormat: "locale",
+      timeSecondsEnabled: false,
+      timeZone: null,
+      weekStartsOn: "locale",
       infoToastsEnabled: false,
       successToastsEnabled: false,
       themePalette: "neutral",
@@ -203,6 +228,12 @@ describe("userSettings store", () => {
         "notes",
       ],
       animationsDisabled: true,
+      dateFormat: "long",
+      relativeDatesEnabled: false,
+      timeFormat: "12h",
+      timeSecondsEnabled: true,
+      timeZone: "Asia/Tokyo",
+      weekStartsOn: "sunday",
       infoToastsEnabled: false,
       successToastsEnabled: false,
       themePalette: "forest",
@@ -216,6 +247,12 @@ describe("userSettings store", () => {
       acknowledgedSpaceCreationTutorial: false,
       acknowledgedSpaceTutorials: [],
       animationsDisabled: false,
+      dateFormat: "locale",
+      relativeDatesEnabled: true,
+      timeFormat: "locale",
+      timeSecondsEnabled: false,
+      timeZone: null,
+      weekStartsOn: "locale",
       infoToastsEnabled: true,
       successToastsEnabled: true,
       themePalette: "neutral",

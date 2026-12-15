@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import formatTimestamp from "~~/app/utils/date/formatTimestamp.js";
+import dateTime from "~~/app/utils/dateTime/index.js";
+
+const { formatTimestamp } = dateTime;
 
 const RELATIVE_LABELS = {
   monthAgo: "месяц назад",
@@ -109,5 +111,56 @@ describe("formatTimestamp", () => {
     expect(
       format(localTimestamp(2026, 10, 17), new Date(2026, 9, 16, 12)).relative,
     ).toBeNull();
+  });
+  it("uses calendar days across daylight-saving changes and the selected timezone", () => {
+    const options = {
+      locale: "en",
+      timeZone: "America/New_York",
+      relativeLabels: RELATIVE_LABELS,
+      now: new Date("2026-03-09T04:01:00.000Z"),
+    };
+    expect(formatTimestamp("2026-03-08T05:01:00.000Z", options).relative).toBe(
+      "вчера",
+    );
+    expect(formatTimestamp("2026-03-09T03:59:00.000Z", options).relative).toBe(
+      "вчера",
+    );
+    expect(
+      formatTimestamp("2026-03-09T03:59:00.000Z", {
+        ...options,
+        timeZone: "UTC",
+      }).relative,
+    ).toBe("сегодня");
+  });
+
+  it("applies independent preferences and disables relative labels", () => {
+    expect(
+      formatTimestamp("2026-11-22T22:05:42.000Z", {
+        locale: "en",
+        now: new Date("2026-11-23T12:00:00.000Z"),
+        relativeLabels: RELATIVE_LABELS,
+        preferences: {
+          dateFormat: "yyyy-MM-dd",
+          timeFormat: "12h",
+          timeSecondsEnabled: true,
+          relativeDatesEnabled: false,
+          timeZone: "Asia/Tokyo",
+        },
+      }),
+    ).toEqual({
+      date: "2026-11-23",
+      time: "7:05:42 AM",
+      relative: null,
+    });
+    expect(
+      formatTimestamp("bad", {
+        locale: "en",
+        relativeLabels: RELATIVE_LABELS,
+      }),
+    ).toEqual({
+      date: "—",
+      time: "—",
+      relative: null,
+    });
   });
 });

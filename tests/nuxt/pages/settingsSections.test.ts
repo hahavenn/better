@@ -4,10 +4,11 @@
  * @module-tag settings
  */
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
-import { flushPromises } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import SETTINGS_SECTIONS from "~/constants/settings/sections";
+import { DEFAULT_USER_SETTINGS } from "~~/shared/constants/users.js";
 
 import DeleteAccount from "~/components/settings/account/DeleteAccount.vue";
 import PasswordForm from "~/components/settings/account/PasswordForm.vue";
@@ -61,11 +62,14 @@ vi.mock("~/composables/useToast.ts", () => ({
   }),
 }));
 
+enableAutoUnmount(afterEach);
+
 describe("settings section pages", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     requestMock.mockResolvedValue({
       data: {
+        ...DEFAULT_USER_SETTINGS,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
         infoToastsEnabled: true,
@@ -109,6 +113,7 @@ describe("settings section pages", () => {
         .map((section) => section.attributes("id")),
     ).toEqual([
       "animations",
+      "date-time",
       "theme-color",
       "uploads",
     ]);
@@ -136,6 +141,7 @@ describe("settings section pages", () => {
     requestMock
       .mockResolvedValueOnce({
         data: {
+          ...DEFAULT_USER_SETTINGS,
           acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
           infoToastsEnabled: true,
@@ -147,6 +153,7 @@ describe("settings section pages", () => {
       })
       .mockResolvedValueOnce({
         data: {
+          ...DEFAULT_USER_SETTINGS,
           acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
           infoToastsEnabled: false,

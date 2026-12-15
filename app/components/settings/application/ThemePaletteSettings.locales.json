@@ -5,8 +5,6 @@
     "dialog": "Theme color",
     "colors": "Palettes",
     "random": "Random",
-    "load_error": "Could not load your settings. Retry before choosing a color.",
-    "retry": "Retry",
     "palettes": {
       "neutral": "Neutral",
       "red": "Red",
@@ -50,8 +48,6 @@
     "dialog": "Тематический цвет",
     "colors": "Палитры",
     "random": "Случайный",
-    "load_error": "Не удалось загрузить настройки. Повторите загрузку перед выбором цвета.",
-    "retry": "Повторить",
     "palettes": {
       "neutral": "Нейтральный",
       "red": "Красный",

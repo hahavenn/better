@@ -131,9 +131,34 @@ export type UiSelectProps = {
   fitContent?: boolean;
 
   /**
+   * Hide the check icon beside the selected option.
+   *
+   * @description
+   * Selection, aria-selected and option background highlighting are preserved.
+   *
+   * @default false
+   */
+  hideSelectedCheck?: boolean;
+
+  /**
    * Side of the trigger the listbox sticks to
    */
   listboxAlign?: "left" | "right";
+
+  /**
+   * Position the listbox against the viewport to escape scrolling ancestors.
+   *
+   * @description
+   * Uses at least the trigger width and grows to fit option captions within
+   * the viewport. Fits or flips vertically and scrolls only when neither side
+   * fits all options. DOM ancestry retains nested dropdown clicks, hover and
+   * Escape. Scrolling a trigger ancestor
+   * or leaving with Tab closes the list. Ancestors must not establish a fixed
+   * containing block through transform, filter or containment.
+   *
+   * @default false
+   */
+  listboxFixed?: boolean;
 
   /**
    * Highlight is with red/error color

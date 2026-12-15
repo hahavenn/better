@@ -62,6 +62,7 @@ describe("SettingsNavigation", () => {
       "Change password",
       "Delete account",
       "Animations",
+      "Date and time",
       "Theme color",
       "Uploads",
       "Pop-up notifications",
@@ -71,6 +72,7 @@ describe("SettingsNavigation", () => {
       "/en/settings/account#change-password",
       "/en/settings/account#delete-account",
       "/en/settings/application#animations",
+      "/en/settings/application#date-time",
       "/en/settings/application#theme-color",
       "/en/settings/application#uploads",
       "/en/settings/notifications#pop-up-notifications",
@@ -80,6 +82,7 @@ describe("SettingsNavigation", () => {
     ).toEqual([
       undefined,
       "location",
+      undefined,
       undefined,
       undefined,
       undefined,

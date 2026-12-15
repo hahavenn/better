@@ -18,6 +18,11 @@ test("chooses palettes and random mode by keyboard with restored focus", {
     name: "Choose theme color: Neutral",
     exact: true,
   });
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.evaluate(
+    () =>
+      new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+  );
   await trigger.focus();
   await trigger.press("Enter");
   const picker = page.getByRole("dialog", {

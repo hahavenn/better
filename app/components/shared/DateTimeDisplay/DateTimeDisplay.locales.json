@@ -1,0 +1,20 @@
+{
+  "en": {
+    "today": "today",
+    "yesterday": "yesterday",
+    "month_ago": "a month ago",
+    "year_ago": "a year ago",
+    "date_time": "{date} at {time}",
+    "with_relative": "{exact} ({relative})",
+    "timezone_fallback": "(Timezone unavailable; displayed in UTC)"
+  },
+  "ru": {
+    "today": "сегодня",
+    "yesterday": "вчера",
+    "month_ago": "месяц назад",
+    "year_ago": "год назад",
+    "date_time": "{date} в {time}",
+    "with_relative": "{exact} ({relative})",
+    "timezone_fallback": "(Часовой пояс недоступен; показано время UTC)"
+  }
+}

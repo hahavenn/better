@@ -1,5 +1,5 @@
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { UiSelectOption } from "~/components/ui/Select/types";
 
@@ -29,6 +29,70 @@ const OPTIONS = [
 ];
 
 describe("UiSelect", () => {
+  it("hides only the selected check while preserving the selected option semantics", async () => {
+    const wrapper = await mountSuspended(UiSelect, {
+      props: {
+        options: OPTIONS,
+        modelValue: OPTIONS[1],
+      },
+    });
+    await wrapper.get('[role="combobox"]').trigger("click");
+    const selected = wrapper.get('[role="option"][aria-selected="true"]');
+    expect(selected.text()).toBe("Second");
+    expect(
+      wrapper
+        .findAllComponents(UiIcon)
+        .filter((icon) => selected.element.contains(icon.element))
+        .some((icon) => icon.props("icon") === "check"),
+    ).toBe(true);
+    await wrapper.setProps({
+      hideSelectedCheck: true,
+    });
+    expect(wrapper.get('[role="option"][aria-selected="true"]').text()).toBe(
+      "Second",
+    );
+    expect(
+      wrapper
+        .findAllComponents(UiIcon)
+        .filter((icon) => selected.element.contains(icon.element))
+        .some((icon) => icon.props("icon") === "check"),
+    ).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("releases fixed-list positioning listeners on close and unmount", async () => {
+    const add = vi.spyOn(document, "addEventListener");
+    const remove = vi.spyOn(document, "removeEventListener");
+    const wrapper = await mountSuspended(UiSelect, {
+      attachTo: document.body,
+      props: {
+        listboxFixed: true,
+        options: OPTIONS,
+        modelValue: OPTIONS[0],
+      },
+    });
+    const trigger = wrapper.get('[role="combobox"]');
+    await trigger.trigger("click");
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(true);
+    await trigger.trigger("keydown", {
+      key: "Tab",
+    });
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    await trigger.trigger("click");
+    wrapper.unmount();
+    expect(add.mock.calls.some(([name]) => name === "scroll")).toBe(true);
+    for (const [eventName, listener] of add.mock.calls.filter(
+      ([name]) => name === "scroll",
+    )) {
+      expect(
+        remove.mock.calls.some(
+          ([removedName, removedListener]) =>
+            removedName === eventName && removedListener === listener,
+        ),
+      ).toBe(true);
+    }
+    vi.restoreAllMocks();
+  });
   it("renders its selected value and accessible label", async () => {
     const wrapper = await mountSuspended(UiSelect, {
       props: {

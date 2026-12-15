@@ -213,7 +213,7 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
   });
 
   describe("animationsDisabled", () => {
-    it("creates and returns disabled animations by default", async () => {
+    it("creates and returns the complete default preferences", async () => {
       const registered = await UsersHelper.register({
         password: ApiHelper.generate(),
         username: ApiHelper.generate(),
@@ -226,6 +226,12 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: false,
+        dateFormat: "locale",
+        relativeDatesEnabled: true,
+        timeFormat: "locale",
+        timeSecondsEnabled: false,
+        timeZone: null,
+        weekStartsOn: "locale",
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
@@ -237,6 +243,12 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: false,
+        dateFormat: "locale",
+        relativeDatesEnabled: true,
+        timeFormat: "locale",
+        timeSecondsEnabled: false,
+        timeZone: null,
+        weekStartsOn: "locale",
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
@@ -263,6 +275,12 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
+        dateFormat: "locale",
+        relativeDatesEnabled: true,
+        timeFormat: "locale",
+        timeSecondsEnabled: false,
+        timeZone: null,
+        weekStartsOn: "locale",
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
@@ -274,6 +292,12 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
+        dateFormat: "locale",
+        relativeDatesEnabled: true,
+        timeFormat: "locale",
+        timeSecondsEnabled: false,
+        timeZone: null,
+        weekStartsOn: "locale",
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
@@ -285,6 +309,12 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         acknowledgedSpaceCreationTutorial: false,
         acknowledgedSpaceTutorials: [],
         animationsDisabled: true,
+        dateFormat: "locale",
+        relativeDatesEnabled: true,
+        timeFormat: "locale",
+        timeSecondsEnabled: false,
+        timeZone: null,
+        weekStartsOn: "locale",
         infoToastsEnabled: true,
         successToastsEnabled: true,
         themePalette: "neutral",
@@ -307,6 +337,37 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       );
 
       expect(response.status).toBe(422);
+    });
+  });
+
+  describe("dateFormat", () => {
+    it.each([
+      "locale",
+      "dd.MM.yyyy",
+      "dd/MM/yyyy",
+      "MM/dd/yyyy",
+      "yyyy-MM-dd",
+      "long",
+    ])("persists %s", async (dateFormat) => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+      const response = await updateSettings(
+        {
+          dateFormat,
+        },
+        registered.Cookie,
+      );
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({
+        dateFormat,
+      });
+      await expect(
+        UserSettingsHelper.getByUserIdFromDb(registered.user.id),
+      ).resolves.toMatchObject({
+        dateFormat,
+      });
     });
   });
 
@@ -424,6 +485,12 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
           acknowledgedSpaceCreationTutorial: false,
           acknowledgedSpaceTutorials: [],
           animationsDisabled: false,
+          dateFormat: "locale",
+          relativeDatesEnabled: true,
+          timeFormat: "locale",
+          timeSecondsEnabled: false,
+          timeZone: null,
+          weekStartsOn: "locale",
           infoToastsEnabled: true,
           successToastsEnabled: true,
           themePalette,
@@ -470,6 +537,35 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
         UserSettingsHelper.getByUserIdFromDb(registered.user.id),
       ).resolves.toMatchObject({
         themePalette: "neutral",
+      });
+    });
+  });
+
+  describe("timeZone", () => {
+    it.each([
+      null,
+      "UTC",
+      "America/New_York",
+      "Europe/Moscow",
+    ])("persists zone %s", async (timeZone) => {
+      const registered = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+      const response = await updateSettings(
+        {
+          timeZone,
+        },
+        registered.Cookie,
+      );
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({
+        timeZone,
+      });
+      await expect(
+        UserSettingsHelper.getByUserIdFromDb(registered.user.id),
+      ).resolves.toMatchObject({
+        timeZone,
       });
     });
   });
@@ -596,6 +692,109 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
   });
 
   describe("combined", () => {
+    it("persists all date preferences across sessions, partial updates and account isolation", async () => {
+      const credentials = {
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      };
+      const first = await UsersHelper.register(credentials);
+      const second = await UsersHelper.register({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+      const preferences = {
+        dateFormat: "MM/dd/yyyy",
+        timeFormat: "12h",
+        timeSecondsEnabled: true,
+        relativeDatesEnabled: false,
+        timeZone: "America/New_York",
+        weekStartsOn: "sunday",
+      };
+      const response = await updateSettings(preferences, first.Cookie);
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject(preferences);
+      expect(
+        (
+          await updateSettings(
+            {
+              themePalette: "forest",
+            },
+            first.Cookie,
+          )
+        ).status,
+      ).toBe(200);
+      const signedIn = await UsersHelper.logIn(credentials);
+      await expect(
+        (await getSettings(signedIn.Cookie)).json(),
+      ).resolves.toMatchObject(preferences);
+      await expect(
+        UserSettingsHelper.getByUserIdFromDb(first.user.id),
+      ).resolves.toMatchObject(preferences);
+      await expect(
+        (await getSettings(second.Cookie)).json(),
+      ).resolves.toMatchObject({
+        dateFormat: "locale",
+        timeFormat: "locale",
+        timeSecondsEnabled: false,
+        relativeDatesEnabled: true,
+        timeZone: null,
+        weekStartsOn: "locale",
+      });
+      const invalidUpdates = [
+        {
+          dateFormat: "custom",
+        },
+        {
+          timeFormat: "am/pm",
+        },
+        {
+          timeSecondsEnabled: "true",
+        },
+        {
+          relativeDatesEnabled: null,
+        },
+        {
+          timeZone: "Mars/Unknown",
+        },
+        {
+          timeZone: "",
+        },
+        {
+          weekStartsOn: "saturday",
+        },
+      ];
+      const rejected = await Promise.all(
+        invalidUpdates.map((invalid) => updateSettings(invalid, first.Cookie)),
+      );
+      expect(rejected.map((rejection) => rejection.status)).toEqual(
+        invalidUpdates.map(() => 422),
+      );
+      await expect(
+        (await getSettings(first.Cookie)).json(),
+      ).resolves.toMatchObject(preferences);
+      expect(
+        (
+          await updateSettings(
+            {
+              timeZone: null,
+              weekStartsOn: "monday",
+              timeFormat: "24h",
+              timeSecondsEnabled: false,
+            },
+            first.Cookie,
+          )
+        ).status,
+      ).toBe(200);
+      await expect(
+        (await getSettings(first.Cookie)).json(),
+      ).resolves.toMatchObject({
+        timeZone: null,
+        weekStartsOn: "monday",
+        timeFormat: "24h",
+        timeSecondsEnabled: false,
+      });
+    });
+
     it("updates a palette with another setting and isolates accounts", async () => {
       const first = await UsersHelper.register({
         password: ApiHelper.generate(),
@@ -621,6 +820,12 @@ describe(USERS_ENDPOINTS.ME.SETTINGS, () => {
       ).resolves.toMatchObject({
         themePalette: "forest",
         animationsDisabled: true,
+        dateFormat: "locale",
+        relativeDatesEnabled: true,
+        timeFormat: "locale",
+        timeSecondsEnabled: false,
+        timeZone: null,
+        weekStartsOn: "locale",
         infoToastsEnabled: true,
       });
       await expect(

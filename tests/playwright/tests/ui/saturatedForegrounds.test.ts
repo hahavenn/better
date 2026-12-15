@@ -204,6 +204,28 @@ test("keeps saturated foregrounds readable across live control backgrounds and s
         expect(icon).toHaveCSS("fill", expected.hoverText),
       ),
     );
+    const idle = select.getByRole("option", {
+      name: "Second option",
+      exact: true,
+    });
+    await active.hover();
+    await expect(
+      idle.getByText("Second option", {
+        exact: true,
+      }),
+    ).toHaveCSS("color", expected.surface);
+    await expect(idle.locator("svg")).toHaveCSS("fill", expected.surface);
+    await idle.hover();
+    await expect(
+      idle.getByText("Second option", {
+        exact: true,
+      }),
+    ).toHaveCSS("color", expected.hoverText);
+    await expect(idle.locator("svg")).toHaveCSS("fill", expected.hoverText);
+    await expect(select.locator("svg").first()).toHaveCSS(
+      "fill",
+      expected.surfaceHover,
+    );
     await select.press("Escape");
     const interactive = page.getByRole("combobox", {
       name: "Interactive select",

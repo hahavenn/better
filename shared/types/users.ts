@@ -1,6 +1,7 @@
 import type z from "zod";
 
 import type UserCredentialsSchema from "../schemas/users/credentials.js";
+import type DateTimePreferencesSchema from "../schemas/users/dateTimePreferences.js";
 import type UserSettingsSchema from "../schemas/users/settings.js";
 import type UserSettingsUpdateSchema from "../schemas/users/settingsUpdate.js";
 import type ThemePaletteSchema from "../schemas/users/themePalette.js";
@@ -34,3 +35,8 @@ export type UserCredentialsValidationResult =
         message: string;
       };
     };
+
+export type DateTimePreferences = z.output<typeof DateTimePreferencesSchema>;
+export type DateFormat = DateTimePreferences["dateFormat"];
+export type TimeFormat = DateTimePreferences["timeFormat"];
+export type WeekStartsOn = DateTimePreferences["weekStartsOn"];

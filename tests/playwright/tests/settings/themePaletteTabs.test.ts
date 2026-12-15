@@ -2,7 +2,10 @@ import { expect } from "@playwright/test";
 
 import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
 import colors from "~~/tests/playwright/helpers/colors.js";
-import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
+import {
+  openSettingsDropdown,
+  waitForNuxtHydration,
+} from "~~/tests/playwright/helpers/settings.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
@@ -21,12 +24,12 @@ test("synchronizes successfully saved colors between open tabs without reloading
     await other.goto("/en/settings/application");
     await waitForNuxtHydration(other);
     const documentMarker = await other.evaluate(() => performance.timeOrigin);
-    await page
-      .getByRole("button", {
+    await openSettingsDropdown(
+      page.getByRole("button", {
         name: "Choose theme color: Blue",
         exact: true,
-      })
-      .click();
+      }),
+    );
     await page
       .getByRole("dialog", {
         name: "Theme color",
@@ -49,7 +52,7 @@ test("synchronizes successfully saved colors between open tabs without reloading
     expect(await other.evaluate(() => performance.timeOrigin)).toBe(
       documentMarker,
     );
-    await secondPreview.click();
+    await openSettingsDropdown(secondPreview);
     await other
       .getByRole("dialog", {
         name: "Theme color",
@@ -80,12 +83,12 @@ test("synchronizes successfully saved colors between open tabs without reloading
         }),
       });
     });
-    await page
-      .getByRole("button", {
+    await openSettingsDropdown(
+      page.getByRole("button", {
         name: "Choose theme color: Neutral",
         exact: true,
-      })
-      .click();
+      }),
+    );
     await page
       .getByRole("dialog", {
         name: "Theme color",

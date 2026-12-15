@@ -4,6 +4,8 @@ Applies a thin, palette-colored native scrollbar to its direct slotted child.
 The child itself must create the scroll area with `overflow` and a constrained
 height or width.
 
+The component adds no DOM wrapper. Scrollbar styling is present in server HTML and the matching client render, including children inside slot fragments. Existing elements, refs, listeners and unrelated inline styles are preserved when the palette changes; nested scroll areas keep their own ownership.
+
 ## Usage
 
 ```html
@@ -26,7 +28,7 @@ height or width.
 
 ## Thematic color
 
-The scrollbar thumb uses the effective palette's `border-active` token, updates when the provided theme changes and keeps its track transparent. The scrollbar remains thin. Set `:use-thematic-palette="false"` and pass `palette` to use a fixed color; without a provider, the explicit/default palette applies. The component consumes the shared UI context without importing application stores.
+The scrollbar thumb uses the effective palette's `border-active` token, updates when the provided theme changes and keeps its track transparent. The scrollbar defaults to thin; consumer CSS can override native scrollbar properties, for example to hide the scrollbar on a horizontal tab list. Set `:use-thematic-palette="false"` and pass `palette` to use a fixed color; without a provider, the explicit/default palette applies. The component consumes the shared UI context without importing application stores.
 
 ```html
 <UiCustomScroll

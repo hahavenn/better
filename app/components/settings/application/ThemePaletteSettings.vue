@@ -4,20 +4,6 @@
     :title="$t(SETTINGS_SECTIONS.application.subsections.themePalette.titleKey)"
   >
     <p>{{ t("description") }}</p>
-    <UiAlert
-      type="error"
-      v-if="!(userSettingsStore.isLoaded || userSettingsStore.isLoading)"
-    >
-      {{ t("load_error") }}
-      <UiButton
-        data-action-log="userSettings.load.retry"
-        @click="userSettingsStore.fetchSettings()"
-        >{{
-          t("retry")
-        }}</UiButton
-      >
-    </UiAlert>
-
     <UiDropdown
       class="palette_dropdown"
       v-model:open="open"
@@ -104,7 +90,6 @@ import useThemePaletteStore from "~/stores/themePalette.js";
 import useUserSettingsStore from "~/stores/userSettings/index.js";
 
 import SettingsSubsection from "~/components/settings/SettingsSubsection.vue";
-import UiAlert from "~/components/ui/Alert/UiAlert.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";

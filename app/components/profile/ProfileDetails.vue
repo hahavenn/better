@@ -3,7 +3,7 @@
     class="profile_section"
     novalidate
     ref="formRef"
-    @submit.prevent="save"
+    @submit.prevent="saveProfile"
   >
     <template v-if="saved && draft">
       <ProfileSectionHeader
@@ -15,7 +15,7 @@
           })
         "
         @cancel="cancel"
-        @edit="edit"
+        @edit="editProfile"
       />
       <div class="profile_identity">
         <div
@@ -42,14 +42,18 @@
             :placeholder="$t('profile.empty')"
             :submit-on-enter="true"
           />
-          <UiInput
+          <DatePicker
             autocomplete="bday"
-            type="date"
+            min="0001-01-01"
             v-model="birthDate"
-            :error="errors['birthDate'] ?? null"
+            :disabled="isSaving"
+            :error="
+              birthDateInputState.valid ? (errors['birthDate'] ?? null) : null
+            "
             :label="t('birth_date')"
-            :label-visible="true"
-            :submit-on-enter="true"
+            :max="maximumBirthDate"
+            @focusin="refreshBirthDateLimit"
+            @input-state="updateBirthDateInputState"
           />
           <UiSelect
             :highlight="Boolean(errors['gender'])"
@@ -70,7 +74,13 @@
           </div>
           <div class="profile_value">
             <dt>{{ t("birth_date") }}:</dt>
-            <dd>{{ formattedBirthDate }}</dd>
+            <dd>
+              <DateTimeDisplay
+                kind="date"
+                :empty-label="$t('profile.empty')"
+                :value="saved.birthDate"
+              />
+            </dd>
           </div>
           <div class="profile_value">
             <dt>{{ t("gender") }}:</dt>
@@ -151,9 +161,10 @@
   lang="ts"
   setup
 >
-import { computed, useId } from "vue";
+import { computed, nextTick, shallowRef, useId, watch } from "vue";
 import { useI18n, useUserSession } from "#imports";
 
+import type { UiDatePickerInputState } from "~/components/ui/DatePicker/types.js";
 import type { UiSelectOption } from "~/components/ui/Select/types.js";
 import type { ProfileEntry, UserProfile } from "~~/shared/types/profile.js";
 
@@ -169,19 +180,26 @@ import useProfileSection from "~/composables/useProfileSection.js";
 
 import ProfileEntryList from "~/components/profile/ProfileEntryList.vue";
 import ProfileSectionHeader from "~/components/profile/ProfileSectionHeader.vue";
+import DatePicker from "~/components/shared/DatePicker/DatePicker.vue";
+import DateTimeDisplay from "~/components/shared/DateTimeDisplay/DateTimeDisplay.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
 
-const { t, locale } = useI18n({
+const { t } = useI18n({
   useScope: "local",
 });
 const { t: tGlobal } = useI18n({
   useScope: "global",
 });
 const { user } = useUserSession();
+const birthDateInputState = shallowRef<UiDatePickerInputState>({
+  valid: true,
+  dirty: false,
+});
+const maximumBirthDate = shallowRef(new Date().toISOString().slice(0, 10));
 const {
   cancel,
   draft,
@@ -197,15 +215,22 @@ const {
 } = useProfileSection({
   endpoint: USERS_ENDPOINTS.ME.PROFILE,
   schema: UserProfileSchema,
+  additionalDirty: () => birthDateInputState.value.dirty,
+  inputErrors: () =>
+    birthDateInputState.value.valid
+      ? {}
+      : {
+          birthDate: tGlobal("profile.validation.birthDate"),
+        },
 });
 
 /**
  * Bind a nullable text field without putting empty strings in saved data.
  *
- * @param key - Biography, calendar or full-name field
+ * @param key - Biography or full-name field
  * @return Writable text model for the editor
  */
-function textField(key: "about" | "fullname" | "birthDate") {
+function textField(key: "about" | "fullname") {
   return computed({
     get: () => draft.value?.[key] ?? "",
     set: (value: string) => {
@@ -240,7 +265,61 @@ function entriesField(key: "emails" | "phones" | "links") {
 }
 const about = textField("about");
 const fullname = textField("fullname");
-const birthDate = textField("birthDate");
+/**
+ * Clear submitted feedback when the visible date draft changes.
+ *
+ * @description
+ * Incomplete or invalid drafts retain the previous canonical model. Their local
+ * feedback belongs to the picker; stale form errors must not override it when
+ * the user restores the same previously saved date.
+ *
+ * @param state - Current visible draft validity and dirty state
+ */
+function updateBirthDateInputState(state: UiDatePickerInputState) {
+  birthDateInputState.value = state;
+  if (errors.value["birthDate"]) {
+    const { birthDate: _birthDateError, ...remaining } = errors.value;
+    errors.value = remaining;
+  }
+}
+const birthDate = computed({
+  get: () => draft.value?.birthDate ?? null,
+  set: (value: string | null) => {
+    if (!draft.value || isSaving.value || draft.value.birthDate === value) {
+      return;
+    }
+    globalThis.betterActionLogger?.add("profile.birthDate.change");
+    draft.value = {
+      ...draft.value,
+      birthDate: value,
+    };
+  },
+});
+watch(editing, (active) => {
+  if (!active) {
+    birthDateInputState.value = {
+      valid: true,
+      dirty: false,
+    };
+  }
+});
+function refreshBirthDateLimit() {
+  maximumBirthDate.value = new Date().toISOString().slice(0, 10);
+}
+function editProfile() {
+  refreshBirthDateLimit();
+  return edit();
+}
+/**
+ * Reconcile the UTC date limit before validating a long-lived editor.
+ *
+ * @return Completion of the existing profile save action
+ */
+async function saveProfile() {
+  refreshBirthDateLimit();
+  await nextTick();
+  return save();
+}
 const emails = entriesField("emails");
 const phones = entriesField("phones");
 const links = entriesField("links");
@@ -264,15 +343,6 @@ const selectedGender = computed(
       (option) => option.id === (draft.value?.gender ?? "unspecified"),
     ) ?? null,
 );
-const formattedBirthDate = computed(() =>
-  saved.value?.birthDate
-    ? new Intl.DateTimeFormat(locale.value, {
-        dateStyle: "long",
-        timeZone: "UTC",
-      }).format(new Date(`${saved.value.birthDate}T00:00:00.000Z`))
-    : tGlobal("profile.empty"),
-);
-
 /**
  * Accept only the three supported gender choices.
  *

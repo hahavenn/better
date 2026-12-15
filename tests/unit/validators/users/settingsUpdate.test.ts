@@ -198,6 +198,119 @@ describe("users settingsUpdate validator", () => {
     },
   );
 
+  describe("date and time preferences", () => {
+    it.each([
+      {
+        dateFormat: "locale",
+      },
+      {
+        dateFormat: "dd.MM.yyyy",
+      },
+      {
+        dateFormat: "dd/MM/yyyy",
+      },
+      {
+        dateFormat: "MM/dd/yyyy",
+      },
+      {
+        dateFormat: "yyyy-MM-dd",
+      },
+      {
+        dateFormat: "long",
+      },
+      {
+        timeFormat: "locale",
+      },
+      {
+        timeFormat: "24h",
+      },
+      {
+        timeFormat: "12h",
+      },
+      {
+        timeSecondsEnabled: true,
+      },
+      {
+        timeSecondsEnabled: false,
+      },
+      {
+        relativeDatesEnabled: false,
+      },
+      {
+        relativeDatesEnabled: true,
+      },
+      {
+        timeZone: null,
+      },
+      {
+        timeZone: "UTC",
+      },
+      {
+        timeZone: "Europe/Moscow",
+      },
+      {
+        weekStartsOn: "locale",
+      },
+      {
+        weekStartsOn: "monday",
+      },
+      {
+        weekStartsOn: "sunday",
+      },
+    ])("accepts an independent partial update %j", (data) => {
+      expect(UsersValidator.settingsUpdate(data)).toMatchObject({
+        success: true,
+        data,
+      });
+    });
+    it.each([
+      {
+        dateFormat: "yyyy/MM/dd",
+      },
+      {
+        dateFormat: null,
+      },
+      {
+        timeFormat: "am/pm",
+      },
+      {
+        timeFormat: 24,
+      },
+      {
+        timeSecondsEnabled: "true",
+      },
+      {
+        timeSecondsEnabled: null,
+      },
+      {
+        relativeDatesEnabled: 0,
+      },
+      {
+        relativeDatesEnabled: null,
+      },
+      {
+        timeZone: "Mars/Unknown",
+      },
+      {
+        timeZone: "",
+      },
+      {
+        timeZone: "x".repeat(101),
+      },
+      {
+        timeZone: 3,
+      },
+      {
+        weekStartsOn: "saturday",
+      },
+      {
+        weekStartsOn: 1,
+      },
+    ])("rejects invalid preferences %j", (data) => {
+      expect(UsersValidator.settingsUpdate(data).success).toBe(false);
+    });
+  });
+
   it("rejects an empty update", () => {
     expect(UsersValidator.settingsUpdate({}).success).toBe(false);
   });

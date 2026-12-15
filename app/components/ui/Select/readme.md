@@ -43,8 +43,10 @@ emits `selected` but does not update the model or show a selected checkmark.
 - `noBackground?: boolean` — makes the resting trigger background transparent (default `false`)
 - `interactiveBackground?: boolean` — fills the enabled trigger with the effective palette on hover, active and keyboard focus (default `false`)
 - `fitContent?: boolean` — shrinks the select to its content instead of stretching to the container width (default `false`)
+- `hideSelectedCheck?: boolean` — hides the selected option's check icon while preserving its background and `aria-selected` (default `false`)
 - `highlight?: boolean` — uses the error border and exposes `aria-invalid`
 - `listboxAlign?: "left" | "right"` — listbox alignment (default `"left"`)
+- `listboxFixed?: boolean` — positions the list against the viewport to escape scrolling ancestors (default `false`); see layout constraints below
 - `withoutVModel?: boolean` — action-list mode
 - `selected(option)` — emitted whenever an option is chosen
 
@@ -69,6 +71,10 @@ edges; Enter or Space selects; Escape closes. A click outside also closes the
 list. The active option stays visible while navigating.
 
 The list is at most half the current viewport height (`50dvh`), with internal scrolling for longer lists. Its width is capped to the viewport and recalculated while open on resize.
+
+With `listboxFixed`, the list uses at least the trigger width, grows to fit option names within the viewport, and fits or flips above/below the trigger. It stays in the same DOM tree, so nested dropdown clicks and Escape retain their ownership. Tab or scrolling a trigger ancestor closes it; viewport changes recalculate placement. Scroll listeners and pending positioning work are scoped to the open list and released on close/unmount. Ancestors must not create a fixed containing block through transforms, filters or containment; such ancestors can prevent escape from clipping. This opt-in is useful for the day/month/year menus inside UiDatePicker. Keyboard navigation scrolls only the list's own viewport.
+
+Hover over a list row changes that row's text/icon state and the trigger state, without recoloring other rows. The list establishes its own resting foreground instead of inheriting the trigger's hover color. Keyboard-active and selected background states remain independent of the optional selected check.
 
 `noBorder` and `noBackground` affect only the combobox trigger. The listbox keeps its regular neutral background and palette border.
 

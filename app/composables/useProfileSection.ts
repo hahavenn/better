@@ -26,16 +26,64 @@ import useSafeFetch from "~/composables/useSafeFetch.js";
 import useToast from "~/composables/useToast.js";
 
 /**
+ * Configure profile persistence and validation of local field drafts.
+ *
+ * @template Data - Complete profile DTO validated and saved by this editor
+ */
+type UseProfileSectionOptions<Data extends UserProfile> = {
+  /**
+   * API endpoint used to load and save the profile section.
+   *
+   * @description
+   * Reads the complete DTO with GET and submits validated updates with PATCH.
+   */
+  endpoint: string;
+
+  /**
+   * Schema validating the complete canonical draft before saving.
+   *
+   * @description
+   * Validation failures become field errors. Successful parsed output supplies
+   * the save request body.
+   */
+  schema: z.ZodType<Data>;
+
+  /**
+   * Report unsaved field input outside the canonical profile draft.
+   *
+   * @description
+   * Optional reactive selector combined with canonical-draft changes while
+   * editing. Returning true keeps navigation and unload guards active, even
+   * when incomplete visible text has not changed the DTO.
+   */
+  additionalDirty?: () => boolean;
+
+  /**
+   * Report validation errors for field drafts outside the canonical DTO.
+   *
+   * @description
+   * Evaluated on each save attempt. Keys are form-field paths and values are
+   * ready-to-display localized messages. A non-empty map blocks saving even
+   * when the schema accepts the canonical draft; omit or return an empty map
+   * when no local input errors remain.
+   */
+  inputErrors?: () => Record<string, string>;
+};
+
+/**
  * Own the complete profile's fetch, draft, validation and save lifecycle.
  *
  * @template Data - Complete profile DTO
- * @param options - Schema and endpoint for the complete profile
+ * @description
+ * Local field drafts can report unsaved input and validation errors separately
+ * from the canonical DTO, preventing incomplete text from saving an old value.
+ *
+ * @param options - Schema, endpoint and optional local input-state selectors
  * @return Profile state and explicit editor actions
  */
-export default function <Data extends UserProfile>(options: {
-  endpoint: string;
-  schema: z.ZodType<Data>;
-}) {
+export default function <Data extends UserProfile>(
+  options: UseProfileSectionOptions<Data>,
+) {
   const request = useSafeFetch();
   const headers = import.meta.server
     ? useRequestHeaders([
@@ -61,7 +109,8 @@ export default function <Data extends UserProfile>(options: {
   const dirty = computed(
     () =>
       editing.value &&
-      JSON.stringify(draft.value) !== JSON.stringify(saved.value),
+      (JSON.stringify(draft.value) !== JSON.stringify(saved.value) ||
+        options.additionalDirty?.() === true),
   );
   const owner = draftStore.claim();
   let active = true;
@@ -220,9 +269,12 @@ export default function <Data extends UserProfile>(options: {
       return;
     }
     const validation = options.schema.safeParse(draft.value);
-    if (!validation.success) {
-      const nextErrors: Record<string, string> = {};
-      for (const issue of validation.error.issues) {
+    const inputErrors = options.inputErrors?.() ?? {};
+    if (!validation.success || Object.keys(inputErrors).length > 0) {
+      const nextErrors: Record<string, string> = {
+        ...inputErrors,
+      };
+      for (const issue of validation.success ? [] : validation.error.issues) {
         const path = issue.path.join(".");
         const field =
           issue.path.at(-1) === "label" ? "label" : String(issue.path[0]);

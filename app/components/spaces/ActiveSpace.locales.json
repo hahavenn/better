@@ -37,15 +37,7 @@
     },
     "timestamps": {
       "created_label": "Created:",
-      "relative": {
-        "month_ago": "a month ago",
-        "today": "today",
-        "year_ago": "a year ago",
-        "yesterday": "yesterday"
-      },
-      "updated_label": "Last modified:",
-      "value": "{date} at {time} ({relative})",
-      "value_without_relative": "{date} at {time}"
+      "updated_label": "Last modified:"
     }
   },
   "ru": {
@@ -86,15 +78,7 @@
     },
     "timestamps": {
       "created_label": "Дата создания:",
-      "relative": {
-        "month_ago": "месяц назад",
-        "today": "сегодня",
-        "year_ago": "год назад",
-        "yesterday": "вчера"
-      },
-      "updated_label": "Последнее изменение:",
-      "value": "{date} в {time} ({relative})",
-      "value_without_relative": "{date} в {time}"
+      "updated_label": "Последнее изменение:"
     }
   }
 }

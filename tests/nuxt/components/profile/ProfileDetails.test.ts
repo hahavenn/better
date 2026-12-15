@@ -65,7 +65,7 @@ describe("ProfileDetails", () => {
     ]);
     expect(wrapper.findAll("dd").map((x) => x.text())).toEqual([
       "Alex Example",
-      "February 29, 2000",
+      "02/29/2000",
       "Female",
     ]);
     expect(wrapper.findAll("h3").map((x) => x.text())).toEqual([
@@ -95,8 +95,8 @@ describe("ProfileDetails", () => {
     });
     await wrapper.get('[data-action-log="profile.edit"]').trigger("click");
     expect(
-      wrapper.get<HTMLInputElement>('input[type="date"]').element.value,
-    ).toBe("2000-02-29");
+      wrapper.get<HTMLInputElement>('input[autocomplete="bday"]').element.value,
+    ).toBe("02/29/2000");
     expect(document.activeElement).toBe(
       wrapper.get('input[autocomplete="name"]').element,
     );
@@ -121,8 +121,8 @@ describe("ProfileDetails", () => {
     );
     await wrapper.get('[data-action-log="profile.edit"]').trigger("click");
     expect(
-      wrapper.get<HTMLInputElement>('input[type="date"]').element.value,
-    ).toBe("2000-02-29");
+      wrapper.get<HTMLInputElement>('input[autocomplete="bday"]').element.value,
+    ).toBe("02/29/2000");
   });
 
   it("saves the complete form with empty contact rows removed and returns to text", async () => {
@@ -152,6 +152,31 @@ describe("ProfileDetails", () => {
     expect(wrapper.find("input").exists()).toBe(false);
     expect(wrapper.text()).toContain("New name");
     expect(show).toHaveBeenCalledOnce();
+  });
+
+  it("blocks saving the previous birthday while text is unfinished, clears stale errors and cancels the draft", async () => {
+    const wrapper = await mountSuspended(ProfileDetails, {
+      attachTo: document.body,
+    });
+    await wrapper.get('[data-action-log="profile.edit"]').trigger("click");
+    const input = wrapper.get<HTMLInputElement>('input[autocomplete="bday"]');
+    await input.setValue("02/2");
+    expect(useProfileDraftStore().isDirty).toBe(true);
+    expect(input.attributes("aria-invalid")).toBe("false");
+    await wrapper.get("form").trigger("submit");
+    await flushPromises();
+    expect(request).toHaveBeenCalledOnce();
+    expect(input.element.value).toBe("02/2");
+    await input.setValue("02/29/2000");
+    expect(input.attributes("aria-invalid")).toBe("false");
+    expect(useProfileDraftStore().isDirty).toBe(false);
+    await input.setValue("02/30/2000");
+    expect(input.attributes("aria-invalid")).toBe("true");
+    await wrapper.get('[data-action-log="profile.cancel"]').trigger("click");
+    await wrapper.get('[data-action-log="profile.edit"]').trigger("click");
+    expect(
+      wrapper.get<HTMLInputElement>('input[autocomplete="bday"]').element.value,
+    ).toBe("02/29/2000");
   });
 
   it("retains the full draft after a failed save and allows retry", async () => {

@@ -121,10 +121,16 @@ CREATE TABLE "user_settings" (
 	"acknowledgedSpaceCreationTutorial" boolean DEFAULT false NOT NULL,
 	"acknowledgedSpaceTutorials" text[] DEFAULT '{}'::text[] NOT NULL,
 	"animationsDisabled" boolean DEFAULT false NOT NULL,
+	"dateFormat" text DEFAULT 'locale' NOT NULL,
 	"infoToastsEnabled" boolean DEFAULT true NOT NULL,
+	"relativeDatesEnabled" boolean DEFAULT true NOT NULL,
 	"successToastsEnabled" boolean DEFAULT true NOT NULL,
 	"themePalette" text DEFAULT 'neutral' NOT NULL,
-	"uploadsAutoExpandEnabled" boolean DEFAULT true NOT NULL
+	"timeFormat" text DEFAULT 'locale' NOT NULL,
+	"timeSecondsEnabled" boolean DEFAULT false NOT NULL,
+	"timeZone" text,
+	"uploadsAutoExpandEnabled" boolean DEFAULT true NOT NULL,
+	"weekStartsOn" text DEFAULT 'locale' NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "users" (

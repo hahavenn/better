@@ -1,5 +1,5 @@
 {
-  "id": "6e8656ba-a368-429e-bab2-8ad01a810126",
+  "id": "3167a484-c9ee-4f20-8474-cb40eb8142e3",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1097,8 +1097,22 @@
           "notNull": true,
           "default": false
         },
+        "dateFormat": {
+          "name": "dateFormat",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'locale'"
+        },
         "infoToastsEnabled": {
           "name": "infoToastsEnabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "relativeDatesEnabled": {
+          "name": "relativeDatesEnabled",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -1118,12 +1132,39 @@
           "notNull": true,
           "default": "'neutral'"
         },
+        "timeFormat": {
+          "name": "timeFormat",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'locale'"
+        },
+        "timeSecondsEnabled": {
+          "name": "timeSecondsEnabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "timeZone": {
+          "name": "timeZone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "uploadsAutoExpandEnabled": {
           "name": "uploadsAutoExpandEnabled",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
           "default": true
+        },
+        "weekStartsOn": {
+          "name": "weekStartsOn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'locale'"
         }
       },
       "indexes": {},

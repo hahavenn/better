@@ -82,6 +82,7 @@
         "username": "Смена имени пользователя"
       },
       "application": {
+        "dateTime": "Дата и время",
         "animations": "Анимации",
         "themePalette": "Тематический цвет",
         "uploads": "Загрузки"

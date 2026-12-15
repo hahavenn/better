@@ -44,28 +44,6 @@ const actionLoggerAddMock = vi.fn();
 const { startTutorialMock } = vi.hoisted(() => ({
   startTutorialMock: vi.fn(),
 }));
-const { formatTimestampMock } = vi.hoisted(() => ({
-  formatTimestampMock: vi.fn(
-    (
-      timestamp: string,
-    ): {
-      date: string;
-      relative: string;
-      time: string;
-    } =>
-      timestamp === "2026-10-15T13:34:00.000Z"
-        ? {
-            date: "10/15/2026",
-            relative: "yesterday",
-            time: "04:34 PM",
-          }
-        : {
-            date: "09/15/2026",
-            relative: "a month ago",
-            time: "12:20 PM",
-          },
-  ),
-}));
 
 vi.mock("~/stores/spaces/index.ts", () => ({
   default: () => ({
@@ -107,8 +85,14 @@ vi.mock("~/composables/useToast.ts", () => ({
   }),
 }));
 
-vi.mock("~/utils/date/formatTimestamp.ts", () => ({
-  default: formatTimestampMock,
+vi.mock("~/components/shared/DateTimeDisplay/DateTimeDisplay.vue", () => ({
+  default: {
+    props: [
+      "value",
+      "relative",
+    ],
+    template: '<time :datetime="value">{{ value }}</time>',
+  },
 }));
 
 vi.mock("~/components/spaces/content/_.ts", async () => {
@@ -263,7 +247,6 @@ describe("ActiveSpace", () => {
     featureDeleteActionMock.mockReset();
     startTutorialMock.mockReset();
     selectionDeleteActionMock.mockReset();
-    formatTimestampMock.mockClear();
     trackMock.mockClear();
     updateMock.mockReset().mockResolvedValue({
       data: undefined,
@@ -327,9 +310,11 @@ describe("ActiveSpace", () => {
       "Last modified:",
       "Created:",
     ]);
-    expect(timestampRows.map((row) => row.get("span").text())).toEqual([
-      "10/15/2026 at 04:34 PM (yesterday)",
-      "09/15/2026 at 12:20 PM (a month ago)",
+    expect(
+      timestampRows.map((row) => row.get("time").attributes("datetime")),
+    ).toEqual([
+      "2026-10-15T13:34:00.000Z",
+      "2026-09-15T09:20:00.000Z",
     ]);
     expect(timestampRows.every((row) => row.find("br").exists())).toBe(true);
     expect(dividers).toHaveLength(3);
@@ -340,18 +325,6 @@ describe("ActiveSpace", () => {
       dividers.at(-1)?.element,
     );
     expect(timestamps.find("button, input").exists()).toBe(false);
-    expect(formatTimestampMock).toHaveBeenCalledWith(
-      activeSpace.value?.updatedAt,
-      expect.objectContaining({
-        locale: "en",
-        relativeLabels: {
-          monthAgo: "a month ago",
-          today: "today",
-          yearAgo: "a year ago",
-          yesterday: "yesterday",
-        },
-      }),
-    );
   });
 
   it("links to the active space type documentation in a new tab", async () => {

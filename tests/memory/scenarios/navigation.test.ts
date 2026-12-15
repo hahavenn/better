@@ -88,6 +88,31 @@ test("releases notes pages across repeated animated navigation", {
       }),
     ).toBeVisible();
     await page
+      .getByRole("button", {
+        name: "Edit",
+        exact: true,
+      })
+      .click();
+    await page
+      .getByRole("button", {
+        name: "Choose Date of birth",
+        exact: true,
+      })
+      .click();
+    const calendar = page.getByRole("dialog", {
+      name: "Date of birth",
+      exact: true,
+    });
+    await calendar
+      .getByRole("combobox", {
+        name: "Month",
+        exact: true,
+      })
+      .click();
+    await expect(calendar.getByRole("listbox")).toBeVisible();
+    // Navigate with the nested fixed list still open: its listeners and the
+    // calendar's input/focus observers must leave with the profile scope.
+    await page
       .getByRole("link", {
         name: "Go to main page",
         exact: true,

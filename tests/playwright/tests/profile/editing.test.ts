@@ -33,7 +33,7 @@ test("edits, normalizes and reloads the complete private profile", {
     .getByLabel("Date of birth", {
       exact: true,
     })
-    .fill("2000-02-29");
+    .fill("02/29/2000");
   await page
     .getByRole("combobox", {
       name: "Sex",
@@ -155,7 +155,7 @@ test("edits, normalizes and reloads the complete private profile", {
     }),
   ).toBeVisible();
   await expect(
-    page.getByText("February 29, 2000", {
+    page.getByText("02/29/2000", {
       exact: true,
     }),
   ).toBeVisible();
@@ -188,7 +188,7 @@ test("edits, normalizes and reloads the complete private profile", {
     }),
   ).toHaveAttribute("href", "https://lab4u.ru");
   await expect(
-    page.getByText("29 февраля 2000 г.", {
+    page.getByText("29.02.2000", {
       exact: true,
     }),
   ).toBeVisible();
@@ -202,7 +202,7 @@ test("edits, normalizes and reloads the complete private profile", {
     page.getByLabel("Дата рождения", {
       exact: true,
     }),
-  ).toHaveValue("2000-02-29");
+  ).toHaveValue("29.02.2000");
   await expect(
     page
       .getByRole("group", {
@@ -220,7 +220,7 @@ test("edits, normalizes and reloads the complete private profile", {
     })
     .click();
   await expect(
-    page.getByText("29 февраля 2000 г.", {
+    page.getByText("29.02.2000", {
       exact: true,
     }),
   ).toBeVisible();

@@ -1,0 +1,38 @@
+{
+  "en": {
+    "date_format": "Date format",
+    "time_format": "Time format",
+    "week_starts_on": "First day of the week",
+    "monday": "Monday",
+    "sunday": "Sunday",
+    "seconds": "Show seconds",
+    "timezone": "Time zone",
+    "timezone_unavailable": "This device cannot use the saved time zone. Dates are temporarily displayed in UTC; the saved preference is unchanged.",
+    "relative": "Show relative labels (today, yesterday, 3 days ago and other labels next to the exact date)",
+    "preview": "Preview",
+    "locale": "Follow interface language",
+    "device": "Follow device time zone",
+    "hour24": "24-hour (18:05)",
+    "hour12": "AM/PM (6:05 PM)",
+    "day_first": "day/month/year",
+    "month_first": "month/day/year"
+  },
+  "ru": {
+    "date_format": "Формат даты",
+    "time_format": "Формат времени",
+    "week_starts_on": "Первый день недели",
+    "monday": "Понедельник",
+    "sunday": "Воскресенье",
+    "seconds": "Показывать секунды",
+    "timezone": "Часовой пояс",
+    "timezone_unavailable": "Устройство не поддерживает сохранённый часовой пояс. Даты временно показаны в UTC; сохранённая настройка не изменена.",
+    "relative": "Показывать относительные подписи (сегодня, вчера, 3 дня назад и другие подписи рядом с точной датой)",
+    "preview": "Предпросмотр",
+    "locale": "По языку интерфейса",
+    "device": "Как на устройстве",
+    "hour24": "24 часа (18:05)",
+    "hour12": "AM/PM (6:05 PM)",
+    "day_first": "день/месяц/год",
+    "month_first": "месяц/день/год"
+  }
+}

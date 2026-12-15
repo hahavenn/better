@@ -80,13 +80,19 @@ vi.mock("~/stores/sessionLifecycle.js", () => ({
   }),
 }));
 
-function controller() {
+function controller(
+  options: {
+    additionalDirty?: () => boolean;
+    inputErrors?: () => Record<string, string>;
+  } = {},
+) {
   const scope = effectScope();
   scopes.push(scope);
   const editor = scope.run(() =>
     useProfileSection({
       endpoint: "/profile",
       schema: UserProfileSchema,
+      ...options,
     }),
   );
   if (!editor) {
@@ -207,6 +213,33 @@ describe("useProfileSection", () => {
     expect(editor.errors.value["fullname"]).toBe("profile.validation.fullname");
     expect(editor.error.value).toBeNull();
     expect(editor.editing.value).toBe(true);
+  });
+
+  it("tracks a separate invalid input draft and blocks saving a previously accepted DTO", async () => {
+    const dirty = shallowRef(false);
+    const { editor } = controller({
+      additionalDirty: () => dirty.value,
+      inputErrors: () =>
+        dirty.value
+          ? {
+              birthDate: "Incomplete date",
+            }
+          : {},
+    });
+    await editor.load();
+    await editor.edit();
+    dirty.value = true;
+    await nextTick();
+    expect(useProfileDraftStore().isDirty).toBe(true);
+    request.mockClear();
+    await editor.save();
+    expect(request).not.toHaveBeenCalled();
+    expect(editor.errors.value).toMatchObject({
+      birthDate: "Incomplete date",
+    });
+    dirty.value = false;
+    await nextTick();
+    expect(useProfileDraftStore().isDirty).toBe(false);
   });
 
   it("normalizes the complete save payload, blocks repeats and keeps a failed draft", async () => {

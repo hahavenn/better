@@ -2,7 +2,12 @@ import { sql } from "drizzle-orm";
 import { boolean, pgTable, text, uuid } from "drizzle-orm/pg-core";
 
 import type { SpaceType } from "../../../shared/types/spaces/core.js";
-import type { ThemePalette } from "../../../shared/types/users.js";
+import type {
+  DateFormat,
+  ThemePalette,
+  TimeFormat,
+  WeekStartsOn,
+} from "../../../shared/types/users.js";
 
 import { usersTable } from "./users.js";
 
@@ -16,6 +21,7 @@ export const userSettingsTable = pgTable("user_settings", {
   /**
    * User unique identifier in uuid v4 format.
    *
+   * @description
    * Settings are created together with the user and removed with it
    * (ON DELETE CASCADE)
    */
@@ -49,9 +55,26 @@ export const userSettingsTable = pgTable("user_settings", {
   animationsDisabled: boolean().default(false).notNull(),
 
   /**
+   * Preferred predefined calendar date format.
+   *
+   * @description
+   * Locale follows the interface language. Application schemas validate the
+   * predefined names; UTC timestamp and calendar-date storage are unchanged.
+   */
+  dateFormat: text().$type<DateFormat>().default("locale").notNull(),
+
+  /**
    * Whether informational toast notifications are shown
    */
   infoToastsEnabled: boolean().default(true).notNull(),
+
+  /**
+   * Whether relative calendar-age labels accompany exact timestamps.
+   *
+   * @description
+   * Enabled by default. Relative calendar days use the display timezone.
+   */
+  relativeDatesEnabled: boolean().default(true).notNull(),
 
   /**
    * Whether successful-operation toast notifications are shown
@@ -69,6 +92,31 @@ export const userSettingsTable = pgTable("user_settings", {
   themePalette: text().$type<ThemePalette>().default("neutral").notNull(),
 
   /**
+   * Preferred hour cycle or the interface language's default.
+   *
+   * @description
+   * Application validation accepts locale, 24h and 12h.
+   */
+  timeFormat: text().$type<TimeFormat>().default("locale").notNull(),
+
+  /**
+   * Whether exact timestamp displays include seconds.
+   *
+   * @description
+   * Disabled by default; this does not change stored timestamp precision.
+   */
+  timeSecondsEnabled: boolean().default(false).notNull(),
+
+  /**
+   * Named display timezone, or null to follow the device.
+   *
+   * @description
+   * Application validation checks supported IANA names, including UTC. A null
+   * value is resolved by the browser and never changes date-only values.
+   */
+  timeZone: text(),
+
+  /**
    * Automatically expand uploads when files are added or successfully published.
    *
    * @description
@@ -76,4 +124,13 @@ export const userSettingsTable = pgTable("user_settings", {
    * controls remain available when automatic expansion is disabled.
    */
   uploadsAutoExpandEnabled: boolean().default(true).notNull(),
+
+  /**
+   * First weekday used by calendar grids and week-boundary navigation.
+   *
+   * @description
+   * Defaults to locale, following the interface language. Application schemas
+   * also accept monday and sunday independently of the language of day labels.
+   */
+  weekStartsOn: text().$type<WeekStartsOn>().default("locale").notNull(),
 });

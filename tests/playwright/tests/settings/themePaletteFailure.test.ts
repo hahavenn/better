@@ -1,7 +1,10 @@
 import { expect } from "@playwright/test";
 
 import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
-import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
+import {
+  openSettingsDropdown,
+  waitForNuxtHydration,
+} from "~~/tests/playwright/helpers/settings.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
@@ -19,7 +22,7 @@ test("closes before saving and keeps rollback closed until the user retries", {
     name: "Choose theme color: Blue",
     exact: true,
   });
-  await trigger.click();
+  await openSettingsDropdown(trigger);
   const picker = page.getByRole("dialog", {
     name: "Theme color",
     exact: true,
@@ -73,7 +76,7 @@ test("closes before saving and keeps rollback closed until the user retries", {
       .themePalette,
   ).toBe("blue");
   await page.unroute("**/api/users/me/settings");
-  await trigger.click();
+  await openSettingsDropdown(trigger);
   await expect(
     picker.getByRole("button", {
       name: "Blue",

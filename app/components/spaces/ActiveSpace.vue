@@ -233,19 +233,25 @@
             @close="moreDropdownRef?.toggle()"
           />
 
-          <template v-if="spaceTimestamps">
+          <template v-if="activeSpace">
             <UiDivider :thickness="'--s-1'" />
 
             <div class="space_timestamps">
               <p class="text_small">
                 <strong>{{ t("timestamps.updated_label") }}</strong>
                 <br>
-                <span>{{ spaceTimestamps.updatedAt }}</span>
+                <DateTimeDisplay
+                  relative
+                  :value="activeSpace.updatedAt"
+                />
               </p>
               <p class="text_small">
                 <strong>{{ t("timestamps.created_label") }}</strong>
                 <br>
-                <span>{{ spaceTimestamps.createdAt }}</span>
+                <DateTimeDisplay
+                  relative
+                  :value="activeSpace.createdAt"
+                />
               </p>
             </div>
           </template>
@@ -372,7 +378,6 @@ import LINKS from "~/constants/app/links.ts";
 import { SPACE_PANEL_ID, spaceTabId } from "~/constants/spaces/domIds.js";
 import { SPACE_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/_.js";
 
-import formatTimestamp from "~/utils/date/formatTimestamp.ts";
 import resolveErrorToast from "~/utils/fetch/resolveErrorToast.js";
 
 import useActiveSpaceStore from "~/stores/spaces/active.ts";
@@ -391,6 +396,7 @@ import { ActiveSpaceDeleteActionRegistrationKey } from "./provideInject.js";
 import __spaceTutorialComponentMap from "./tutorial/_.js";
 import { SpaceTutorialEventChannelKey } from "./tutorial/provideInject.js";
 
+import DateTimeDisplay from "~/components/shared/DateTimeDisplay/DateTimeDisplay.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
@@ -406,7 +412,7 @@ const activeSpaceStore = useActiveSpaceStore();
 const activeSpace = useActiveSpace();
 const containerLoading = useContainerLoading();
 const { isDesktop, isMobile } = useBreakpoints();
-const { locale, t } = useI18n({
+const { t } = useI18n({
   useScope: "local",
 });
 const { t: tGlobal } = useI18n({
@@ -447,42 +453,6 @@ provide(SpaceTutorialEventChannelKey, {
     };
   },
 });
-
-/**
- * Format a space timestamp as a localized metadata value.
- *
- * @param timestamp - Space ISO timestamp
- * @return Localized date/time and relative age
- */
-function __formatSpaceTimestamp(timestamp: string): string {
-  const formatted = formatTimestamp(timestamp, {
-    locale: locale.value,
-    relativeLabels: {
-      monthAgo: t("timestamps.relative.month_ago"),
-      today: t("timestamps.relative.today"),
-      yearAgo: t("timestamps.relative.year_ago"),
-      yesterday: t("timestamps.relative.yesterday"),
-    },
-  });
-  const messageKey = formatted.relative
-    ? "timestamps.value"
-    : "timestamps.value_without_relative";
-
-  return t(messageKey, {
-    date: formatted.date,
-    relative: formatted.relative ?? "",
-    time: formatted.time,
-  });
-}
-
-const spaceTimestamps = computed(() =>
-  activeSpace.value
-    ? {
-        createdAt: __formatSpaceTimestamp(activeSpace.value.createdAt),
-        updatedAt: __formatSpaceTimestamp(activeSpace.value.updatedAt),
-      }
-    : null,
-);
 
 const spaceDocumentationLink = computed(() =>
   activeSpace.value
