@@ -28,6 +28,58 @@ describe(NOTES_ENDPOINTS.COPY_MANY.name, () => {
     userId = registered.user.id;
   });
 
+  describe("palette", () => {
+    it.each([
+      "selected",
+      "all",
+    ] as const)(
+      "preserves fixed and inherited palettes in %s mode",
+      async (mode) => {
+        const spaceId = await SpacesHelper.notes.createOne(Cookie, userId);
+        const fixed = await NotesHelper.createOne(spaceId, Cookie, {
+          name: "Fixed",
+          palette: "forest",
+        });
+        const inherited = await NotesHelper.createOne(spaceId, Cookie, {
+          name: "Inherited",
+          palette: null,
+          afterId: fixed,
+        });
+        const targetSpaceId = await SpacesHelper.notes.createOne(
+          Cookie,
+          userId,
+        );
+        const result = await NotesHelper.copyMany(
+          spaceId,
+          {
+            noteIds:
+              mode === "all"
+                ? null
+                : [
+                    fixed,
+                    inherited,
+                  ],
+            targetSpaceId,
+          },
+          Cookie,
+        );
+        expectValue(result.status).toBe(201);
+        expectValue(result.body?.map((note) => note.palette)).toEqual([
+          "forest",
+          null,
+        ]);
+        const fixedCopy = result.body?.[0];
+        const inheritedCopy = result.body?.[1];
+        expectValue(
+          (await NotesHelper.getByIdFromDb(fixedCopy?.id)).palette,
+        ).toBe("forest");
+        expectValue(
+          (await NotesHelper.getByIdFromDb(inheritedCopy?.id)).palette,
+        ).toBeNull();
+      },
+    );
+  });
+
   it("fails without authentication", async ({ expect }) => {
     const sourceSpaceId = await SpacesHelper.notes.createOne(Cookie, userId);
     const sourceNoteId = await NotesHelper.createOne(sourceSpaceId, Cookie);

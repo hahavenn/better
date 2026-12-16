@@ -51,6 +51,7 @@ const mocks = vi.hoisted(() => ({
         {
           afterId: null,
           canBeComplete: true,
+          palette: null,
           createdAt: "2026-01-01T00:00:00.000Z",
           id: "first-note",
           name: "First",
@@ -208,6 +209,7 @@ describe("NotesContent", () => {
       {
         afterId: null,
         canBeComplete: true,
+        palette: null,
         createdAt: "2026-01-01T00:00:00.000Z",
         id: "first-note",
         name: "First",
@@ -499,6 +501,7 @@ describe("NotesContent", () => {
       mocks.fullSpace.value.values.push({
         afterId: "first-note",
         canBeComplete: false,
+        palette: null,
         createdAt: "2026-01-01T00:00:00.000Z",
         id: "second-note",
         name: "Second",

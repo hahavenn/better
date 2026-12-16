@@ -25,6 +25,7 @@ function __createBaseNote(): DbNote {
   return {
     afterId: null,
     canBeComplete: true,
+    palette: null,
     createdAt: "2026-09-01T00:00:00.000Z",
     id: "note-id",
     name: "Note",

@@ -3,7 +3,7 @@
  *
  * @module-tag space/notes
  */
-import { beforeAll, describe, it } from "vitest";
+import { beforeAll, describe, expect as expectPalette, it } from "vitest";
 
 import type {
   NoteBase,
@@ -305,6 +305,89 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
 
       expect(noteAfter).toStrictEqual(noteBefore);
     });
+  });
+
+  describe("palette", () => {
+    it.each([
+      null,
+      "neutral",
+      "forest",
+    ] as const)(
+      "updates the palette to %s and touches its parent",
+      async (palette) => {
+        const before = await createSpaceWithNote({
+          palette: "red",
+        });
+        const response = await NotesHelper.patch(
+          before.spaceId,
+          before.id,
+          Cookie,
+          {
+            palette,
+          },
+        );
+        expectPalette(response.status).toBe(204);
+        const after = await NotesHelper.getByIdFromDb(before.id);
+        expectPalette(after.palette).toBe(palette);
+        expectPalette(after.name).toBe(before.name);
+        expectPalette(after.createdAt).toBe(before.createdAt);
+        expectPalette(
+          (await SpacesHelper.getByIdFromDb(before.spaceId)).updatedAt,
+        ).toBe(after.updatedAt);
+      },
+    );
+
+    it("preserves an own palette when PATCH omits the field", async () => {
+      const before = await createSpaceWithNote({
+        palette: "forest",
+      });
+      expectPalette(
+        (
+          await NotesHelper.patch(before.spaceId, before.id, Cookie, {
+            name: "Renamed",
+          })
+        ).status,
+      ).toBe(204);
+      expectPalette((await NotesHelper.getByIdFromDb(before.id)).palette).toBe(
+        "forest",
+      );
+    });
+
+    it.each(
+      [
+        "random",
+        "#ff0000",
+        "unknown",
+        42,
+        {},
+        [],
+      ].map((palette) => ({
+        palette,
+      })),
+    )(
+      "rejects unsupported palette %j without changing the note",
+      async ({ palette }) => {
+        const before = await createSpaceWithNote({
+          palette: "forest",
+        });
+        const response = await ApiHelper.fetch(
+          NOTES_ENDPOINTS.PATCH(before.spaceId, before.id),
+          {
+            method: "PATCH",
+            headers: {
+              Cookie,
+            },
+            body: JSON.stringify({
+              palette,
+            }),
+          },
+        );
+        expectPalette(response.status).toBe(400);
+        expectPalette(await NotesHelper.getByIdFromDb(before.id)).toEqual(
+          before,
+        );
+      },
+    );
   });
 
   describe("afterId", () => {

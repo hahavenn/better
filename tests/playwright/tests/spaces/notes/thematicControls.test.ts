@@ -240,7 +240,7 @@ test("uses thematic controls and scrollbars with neutral fields and fixed destru
   await expect(editor).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(editor).toHaveCSS("border-top-width", "0px");
   await expect(editor).toHaveCSS("outline-style", "none");
-  await expect(editor).toHaveCSS("color", expected.neutral);
+  await expect(editor).toHaveCSS("color", expected.text);
   await editor.press("Escape");
   const spaceMenu = page.getByRole("button", {
     name: "Space actions",

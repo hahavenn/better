@@ -39,6 +39,7 @@ const __createBaseNote = (
   ({
     afterId: null,
     canBeComplete: true,
+    palette: null,
     createdAt: null,
     id: null,
     name: "note",

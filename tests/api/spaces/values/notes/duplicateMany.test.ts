@@ -28,6 +28,50 @@ describe(NOTES_ENDPOINTS.DUPLICATE_MANY.name, () => {
     userId = user.id;
   });
 
+  describe("palette", () => {
+    it.each([
+      "selected",
+      "all",
+    ] as const)(
+      "preserves fixed and inherited palettes in %s mode",
+      async (mode) => {
+        const spaceId = await SpacesHelper.notes.createOne(Cookie, userId);
+        const fixed = await NotesHelper.createOne(spaceId, Cookie, {
+          name: "Fixed",
+          palette: "forest",
+        });
+        const inherited = await NotesHelper.createOne(spaceId, Cookie, {
+          name: "Inherited",
+          palette: null,
+          afterId: fixed,
+        });
+        const result = await NotesHelper.duplicateMany(
+          spaceId,
+          mode === "all"
+            ? null
+            : [
+                fixed,
+                inherited,
+              ],
+          Cookie,
+        );
+        expectResult(result.status).toBe(201);
+        expectResult(result.body?.map((note) => note.palette)).toEqual([
+          "forest",
+          null,
+        ]);
+        const fixedCopy = result.body?.[0];
+        const inheritedCopy = result.body?.[1];
+        expectResult(
+          (await NotesHelper.getByIdFromDb(fixedCopy?.id)).palette,
+        ).toBe("forest");
+        expectResult(
+          (await NotesHelper.getByIdFromDb(inheritedCopy?.id)).palette,
+        ).toBeNull();
+      },
+    );
+  });
+
   describe("afterId", () => {
     it("places adjacent duplicates immediately before their originals in source order", async ({
       expect,

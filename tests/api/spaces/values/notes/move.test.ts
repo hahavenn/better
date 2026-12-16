@@ -40,6 +40,7 @@ describe(NOTES_ENDPOINTS.MOVE(":spaceId", ":noteId"), () => {
     const noteId = await NotesHelper.createOne(sourceSpaceId, Cookie, {
       afterId: sourcePredecessorId,
       canBeComplete: true,
+      palette: "forest",
       name: "Note to move",
     });
     const sourceFollowerId = await NotesHelper.createOne(
@@ -153,6 +154,7 @@ describe(NOTES_ENDPOINTS.MOVE(":spaceId", ":noteId"), () => {
       expect(response.body).toMatchObject({
         afterId: null,
         canBeComplete: noteBefore.canBeComplete,
+        palette: "forest",
         createdAt: noteBefore.createdAt,
         id: data.noteId,
         name: noteBefore.name,

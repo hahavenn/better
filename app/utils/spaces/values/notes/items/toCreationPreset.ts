@@ -25,6 +25,7 @@ export default function (
       {
         afterId: null,
         canBeComplete: false,
+        palette: null,
         createdAt: null,
         id: null,
         name: null,

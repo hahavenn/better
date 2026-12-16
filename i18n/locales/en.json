@@ -178,5 +178,43 @@
     "failed": "Could not copy to the clipboard",
     "text_copied": "Text copied",
     "text_unavailable": "This browser does not support copying text"
+  },
+  "color": {
+    "palettes": {
+      "neutral": "Neutral",
+      "red": "Red",
+      "vermilion": "Vermilion",
+      "orange": "Orange",
+      "amber": "Amber",
+      "yellow": "Yellow",
+      "chartreuse": "Chartreuse",
+      "green": "Green",
+      "forest": "Forest",
+      "lime": "Lime",
+      "cyan": "Cyan",
+      "azure": "Azure",
+      "blue": "Blue",
+      "indigo": "Indigo",
+      "violet": "Violet",
+      "magenta": "Magenta",
+      "rose": "Rose",
+      "peach": "Peach",
+      "lavender": "Lavender",
+      "mint": "Mint",
+      "raspberry": "Raspberry",
+      "terracotta": "Terracotta",
+      "emerald": "Emerald",
+      "teal": "Teal",
+      "cobalt": "Cobalt",
+      "plum": "Plum",
+      "ruby": "Ruby",
+      "burntOrange": "Deep orange",
+      "mustard": "Mustard",
+      "olive": "Olive",
+      "ocean": "Ocean",
+      "fuchsia": "Fuchsia",
+      "burgundy": "Burgundy",
+      "aubergine": "Aubergine"
+    }
   }
 }

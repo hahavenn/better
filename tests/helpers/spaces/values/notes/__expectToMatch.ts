@@ -43,6 +43,7 @@ export default function (expected: NoteToCreate, received: NoteBase) {
   }
 
   expect(received.canBeComplete).toBe(expected.canBeComplete);
+  expect(received.palette).toBe(expected.palette);
 
   if (expected.createdAt === null) {
     expect(received.createdAt)._toBeISODate();

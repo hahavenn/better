@@ -2,9 +2,12 @@ import {
   type AnyPgColumn,
   boolean,
   pgTable,
+  text,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+
+import type { ThemePalette } from "../../../shared/types/users.js";
 
 import { MAX_NOTE_NAME_LENGTH } from "../../../shared/constants/spaces/values/notes/index.js";
 
@@ -12,6 +15,14 @@ import timestamp from "../customTypes/timestamp.js";
 import { spacesTable } from "./spaces.js";
 
 //#region notesTable
+/**
+ * Persist notes owned by a Notes space.
+ *
+ * @description
+ * Notes and their items are deleted with their parent space. Palette values
+ * are fixed catalog names validated by the application, or null to follow the
+ * application theme.
+ */
 export const notesTable = pgTable("notes", {
   /**
    * Note unique identifier in uuid v4 format
@@ -30,6 +41,14 @@ export const notesTable = pgTable("notes", {
    * If yes - add complete state to note's items.
    */
   canBeComplete: boolean().notNull(),
+  /**
+   * Palette for the note header, border and ordinary controls.
+   *
+   * @description
+   * Null follows the application's current thematic palette for the header,
+   * border and controls. Supported fixed names are application-validated.
+   */
+  palette: text().$type<Exclude<ThemePalette, "random">>(),
 
   /**
    * Relative space identifier

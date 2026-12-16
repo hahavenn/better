@@ -5,7 +5,7 @@
  */
 
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
-import { flushPromises } from "@vue/test-utils";
+import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/index.js";
@@ -33,6 +33,9 @@ import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
+import UiPaletteGrid from "~/components/ui/PaletteGrid/UiPaletteGrid.vue";
+
+enableAutoUnmount(afterEach);
 
 const mocks = vi.hoisted(() => ({
   enqueue: vi.fn(),
@@ -171,6 +174,7 @@ vi.mock("~/composables/useToast.js", () => ({
 const NOTE = {
   afterId: null,
   canBeComplete: true,
+  palette: null,
   createdAt: "2026-01-01T00:00:00.000Z",
   id: "note-id",
   name: "Tasks",
@@ -274,6 +278,7 @@ describe("Note", () => {
     provide: Record<symbol, unknown> = {},
   ) {
     const wrapper = await mountSuspended(Note, {
+      attachTo: document.body,
       global: {
         stubs: {
           MediaReview: true,
@@ -311,6 +316,181 @@ describe("Note", () => {
       wrapper,
     };
   }
+
+  async function __openPalette(
+    wrapper: Awaited<ReturnType<typeof mountNote>>["wrapper"],
+  ) {
+    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
+    const action = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Color");
+    expect(action).toBeDefined();
+    await action?.trigger("click");
+    await flushPromises();
+    expect(wrapper.getComponent(UiDropdown).props("fitContent")).toBe(true);
+  }
+
+  it("follows theme changes until an own palette is selected and resets inheritance through the theme action", async () => {
+    const theme = themePalette("blue");
+    const { wrapper } = await mountNote(
+      undefined,
+      {
+        ...NOTE,
+        palette: "red",
+      },
+      {},
+      theme.provide,
+    );
+    const expand = () =>
+      wrapper
+        .findAllComponents(UiButton)
+        .find(
+          (button) =>
+            button.attributes("data-action-log") === "note.expand.toggle",
+        );
+    expect(expand()?.getComponent(UiIcon).props("palette")).toBe("red");
+    theme.palette.value = "forest";
+    await wrapper.vm.$nextTick();
+    expect(expand()?.getComponent(UiIcon).props("palette")).toBe("red");
+    await __openPalette(wrapper);
+    expect(wrapper.getComponent(UiPaletteGrid).props("selected")).toBe("red");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Red");
+    const reset = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Theme color");
+    expect(reset?.attributes("aria-pressed")).toBe("false");
+    await reset?.trigger("click");
+    await flushPromises();
+    expect(mocks.update).toHaveBeenCalledWith("space-id", "note-id", {
+      palette: null,
+    });
+    expect(expand()?.getComponent(UiIcon).props("palette")).toBe("forest");
+    theme.palette.value = "blue";
+    await wrapper.vm.$nextTick();
+    expect(expand()?.getComponent(UiIcon).props("palette")).toBe("blue");
+  });
+
+  it("closes an unchanged inherited choice without saving and restores focus on Back", async () => {
+    const { wrapper } = await mountNote();
+    await __openPalette(wrapper);
+    expect(document.activeElement?.textContent?.trim()).toBe("Theme color");
+    const back = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Back");
+    await back?.trigger("click");
+    await flushPromises();
+    expect(wrapper.getComponent(UiDropdown).props("fitContent")).toBe(false);
+    expect(document.activeElement?.textContent?.trim()).toBe("Color");
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Color")
+      ?.trigger("click");
+    await flushPromises();
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === "Theme color")
+      ?.trigger("click");
+    await flushPromises();
+    expect(mocks.update).not.toHaveBeenCalled();
+    expect(
+      wrapper
+        .get('[data-action-log="note.menu.toggle"]')
+        .attributes("aria-expanded"),
+    ).toBe("false");
+  });
+
+  it("previews the saved palette, closes the picker and blocks duplicate choices until refresh", async () => {
+    let finish: ((value: { ok: true }) => void) | undefined;
+    mocks.update.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { wrapper, refresh } = await mountNote();
+    await __openPalette(wrapper);
+    const grid = wrapper.getComponent(UiPaletteGrid);
+    await wrapper.get('button[aria-label="Forest"]').trigger("click");
+    const menu = wrapper.get('[data-action-log="note.menu.toggle"]');
+    expect(menu.attributes("aria-expanded")).toBe("false");
+    expect(menu.attributes("aria-busy")).toBe("true");
+    expect(menu.attributes()).toHaveProperty("disabled");
+    grid.vm.$emit("select", "blue");
+    expect(mocks.update).toHaveBeenCalledExactlyOnceWith(
+      "space-id",
+      "note-id",
+      {
+        palette: "forest",
+      },
+    );
+    finish?.({
+      ok: true,
+    });
+    await flushPromises();
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(menu.attributes()).not.toHaveProperty("disabled");
+    await __openPalette(wrapper);
+    expect(wrapper.getComponent(UiPaletteGrid).props("selected")).toBe(
+      "forest",
+    );
+  });
+
+  it("restores the previous palette after a rejected save and permits a retry", async () => {
+    mocks.update.mockResolvedValueOnce({
+      ok: false,
+      error: {
+        code: 500,
+        cancelled: false,
+      },
+    });
+    const { wrapper, refresh } = await mountNote(undefined, {
+      ...NOTE,
+      palette: "blue",
+    });
+    await __openPalette(wrapper);
+    await wrapper.get('button[aria-label="Forest"]').trigger("click");
+    await flushPromises();
+    expect(refresh).not.toHaveBeenCalled();
+    await __openPalette(wrapper);
+    expect(wrapper.getComponent(UiPaletteGrid).props("selected")).toBe("blue");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Blue");
+    await wrapper.get('button[aria-label="Forest"]').trigger("click");
+    await flushPromises();
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    "replace",
+    "unmount",
+  ] as const)(
+    "ignores a late palette completion after owner %s",
+    async (operation) => {
+      let finish: ((value: { ok: true }) => void) | undefined;
+      mocks.update.mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      );
+      const { wrapper, refresh } = await mountNote();
+      await __openPalette(wrapper);
+      await wrapper.get('button[aria-label="Red"]').trigger("click");
+      if (operation === "replace") {
+        await wrapper.setProps({
+          note: {
+            ...NOTE,
+            id: "different-note",
+            palette: "blue",
+          },
+        });
+      } else {
+        wrapper.unmount();
+      }
+      finish?.({
+        ok: true,
+      });
+      await flushPromises();
+      expect(refresh).not.toHaveBeenCalled();
+    },
+  );
 
   it("keeps the decorative header divider in empty, expanded and collapsed notes", async () => {
     const { wrapper } = await mountNote();
@@ -1100,6 +1280,7 @@ describe("Note", () => {
         {
           afterId: null,
           canBeComplete: true,
+          palette: null,
           createdAt: null,
           id: null,
           name: "Tasks",
@@ -1478,9 +1659,7 @@ describe("Note", () => {
         );
       expect(button?.props("useThematicPalette")).toBe(true);
       expect(button?.getComponent(UiIcon).props("palette")).toBe("blue");
-      expect(button?.props("noBackground")).toBe(
-        action !== "noteItem.create.open",
-      );
+      expect(button?.props("noBackground")).toBe(false);
       expect(button?.props("noBorder")).not.toBe(true);
     }
     await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");

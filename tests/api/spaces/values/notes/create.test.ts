@@ -3,7 +3,7 @@
  *
  * @module-tag space/notes
  */
-import { beforeAll, describe, it } from "vitest";
+import { beforeAll, describe, expect as expectPalette, it } from "vitest";
 
 import type { NotesCreateResponse } from "~~/shared/apiResponses/spaces/values/notes/create.js";
 
@@ -276,6 +276,64 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         name: noteName,
         spaceId,
       });
+    });
+  });
+
+  describe("palette", () => {
+    it.each([
+      null,
+      "neutral",
+      "forest",
+      "aubergine",
+    ] as const)("persists the nullable fixed palette %s", async (palette) => {
+      const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id);
+      const noteToCreate = NotesHelper.createBaseData(spaceId, {
+        palette,
+      });
+      const response = await createNotes(spaceId, [
+        noteToCreate,
+      ]);
+      expectPalette(response.status).toBe(201);
+      const body: NotesCreateResponse = await response.json();
+      const note = await NotesHelper.getByIdFromDb(body.success[0]?.id);
+      NotesHelper.expectToMatch(noteToCreate, note);
+    });
+
+    it.each(
+      [
+        "random",
+        "#ff0000",
+        "unknown",
+        42,
+        {},
+        [],
+      ].map((palette) => ({
+        palette,
+      })),
+    )(
+      "rejects unsupported palette %j without inserting a note",
+      async ({ palette }) => {
+        const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id);
+        const response = await createNotes(spaceId, [
+          {
+            ...NotesHelper.createBaseData(spaceId),
+            palette,
+          },
+        ]);
+        expectPalette(response.status).toBe(400);
+        expectPalette(await NotesHelper.getBySpaceId(spaceId)).toEqual([]);
+      },
+    );
+
+    it("requires the palette key even when inheriting the theme", async () => {
+      const spaceId = await SpacesHelper.notes.createOne(Cookie, user.id);
+      const { palette: _palette, ...withoutPalette } =
+        NotesHelper.createBaseData(spaceId);
+      const response = await createNotes(spaceId, [
+        withoutPalette,
+      ]);
+      expectPalette(response.status).toBe(400);
+      expectPalette(await NotesHelper.getBySpaceId(spaceId)).toEqual([]);
     });
   });
 

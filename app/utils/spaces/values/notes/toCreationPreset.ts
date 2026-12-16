@@ -24,6 +24,7 @@ export default function (
     values: notes.map((note) => ({
       afterId: null,
       canBeComplete: note.canBeComplete,
+      palette: note.palette,
       createdAt: null,
       id: null,
       name: note.name,

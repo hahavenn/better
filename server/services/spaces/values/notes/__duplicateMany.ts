@@ -78,6 +78,7 @@ export default async function (
     originals.map((original) => ({
       afterId: displayPredecessors.get(original.id) ?? null,
       canBeComplete: original.canBeComplete,
+      palette: original.palette,
       createdAt: null,
       name: original.name,
       updatedAt: null,

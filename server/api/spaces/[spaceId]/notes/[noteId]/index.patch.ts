@@ -21,7 +21,7 @@ import NotesService from "~~/server/services/spaces/values/notes/index.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Update note by provided id and spaceId.<br>All fields are optional - provide only fields to update.<br>Allowed fields: afterId (uuid v4 | null), canBeComplete (boolean), name (string, max 100 | null), updatedAt (ISO date string).<br>When 'canBeComplete' is updated to false - all note's items lose their complete state.<br>Fields createdAt, id and spaceId cannot be updated.",
+      "Update note by provided id and spaceId.<br>All fields are optional - provide only fields to update.<br>Allowed fields: afterId (uuid v4 | null), canBeComplete (boolean), name (string, max 100 | null), palette (fixed palette name | null), updatedAt (ISO date string).<br>Palette null follows the current application theme; omitting palette preserves its current value.<br>When 'canBeComplete' is updated to false - all note's items lose their complete state.<br>Fields createdAt, id and spaceId cannot be updated.",
     parameters: [
       {
         description: "Id of related space",
@@ -52,6 +52,7 @@ defineRouteMeta({
           example: {
             afterId: null,
             canBeComplete: false,
+            palette: null,
             name: "My new note name",
             updatedAt: "2026-04-26T15:49:30.472Z",
           },

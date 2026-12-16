@@ -3,7 +3,10 @@ import { expect } from "@playwright/test";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
 import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
-import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
+import {
+  openSettingsDropdown,
+  waitForNuxtHydration,
+} from "~~/tests/playwright/helpers/settings.js";
 import repeat from "../helpers/repeat.js";
 import settle from "../helpers/settle.js";
 
@@ -39,6 +42,32 @@ test("releases notes pages across repeated animated navigation", {
     }),
   ).toBeVisible();
   await checkMemory(async () => {
+    const note = page
+      .getByRole("heading", {
+        name: "Memory note 0",
+        exact: true,
+      })
+      .locator("xpath=ancestor::li[1]");
+    await openSettingsDropdown(
+      note.getByRole("button", {
+        name: "Note actions",
+        exact: true,
+      }),
+    );
+    await note
+      .getByRole("button", {
+        name: "Color",
+        exact: true,
+      })
+      .click();
+    await expect(
+      note.getByRole("button", {
+        name: "Theme color",
+        exact: true,
+      }),
+    ).toBeVisible();
+    // Leave the content-sized palette open so its observer must leave with the page.
+
     await page
       .getByRole("link", {
         name: "Go to settings",
@@ -59,6 +88,18 @@ test("releases notes pages across repeated animated navigation", {
       .click();
     await expect(
       page.getByRole("heading", {
+        name: "Theme color",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await openSettingsDropdown(
+      page.getByRole("button", {
+        name: "Choose theme color: Neutral",
+        exact: true,
+      }),
+    );
+    await expect(
+      page.getByRole("dialog", {
         name: "Theme color",
         exact: true,
       }),

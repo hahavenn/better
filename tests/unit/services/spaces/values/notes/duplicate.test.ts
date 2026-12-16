@@ -22,6 +22,7 @@ vi.mock("~~/server/services/spaces/values/notes/__duplicateMany.js", () => ({
 const DUPLICATE = {
   afterId: null,
   canBeComplete: true,
+  palette: null,
   createdAt: "2026-10-22T10:00:00.000Z",
   id: "duplicate-id",
   name: "Note",

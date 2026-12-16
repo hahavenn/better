@@ -44,6 +44,17 @@ export type UiDropdownProps = {
   isLoading?: boolean;
 
   /**
+   * Size the panel to its content instead of the default fixed width.
+   *
+   * @description
+   * Viewport limits still apply. matchTriggerWidth takes priority when both
+   * sizing flags are enabled.
+   *
+   * @default false
+   */
+  fitContent?: boolean;
+
+  /**
    * Whether the panel width should match the trigger root width
    *
    * @description

@@ -62,6 +62,7 @@ const __createBaseOriginal = (overrides: Partial<SpaceFull> = {}): SpaceFull =>
       {
         afterId: "note-1-id",
         canBeComplete: true,
+        palette: null,
         createdAt: "2026-01-01T00:00:00.000Z",
         id: "note-2-id",
         name: "note 2",
@@ -84,6 +85,7 @@ const __createBaseOriginal = (overrides: Partial<SpaceFull> = {}): SpaceFull =>
       {
         afterId: null,
         canBeComplete: false,
+        palette: null,
         createdAt: "2026-01-01T00:00:00.000Z",
         id: "note-1-id",
         name: "note 1",
@@ -124,6 +126,7 @@ describe("spaces service duplicate", () => {
         {
           afterId: null,
           canBeComplete: false,
+          palette: null,
           createdAt: null,
           id: null,
           name: "note 1",

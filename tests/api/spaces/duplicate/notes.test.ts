@@ -50,6 +50,7 @@ describe(`${SPACES_ENDPOINTS.DUPLICATE(":spaceId")} (notes)`, () => {
       // biome-ignore lint/performance/noAwaitInLoops: notes must be created strictly sequentially to keep their afterId chain in creation order
       const noteId = await NotesHelper.createOne(spaceId, Cookie, {
         canBeComplete: true,
+        palette: i === 1 ? "forest" : null,
         name: `Note ${i}`,
       });
       await NoteItemsHelper.createOne(spaceId, noteId, Cookie, {
@@ -128,6 +129,10 @@ describe(`${SPACES_ENDPOINTS.DUPLICATE(":spaceId")} (notes)`, () => {
         await NotesHelper.getBySpaceId(response.body.id),
       );
       expect(duplicateNotes.length).toBe(2);
+      expect(duplicateNotes.map((note) => note.palette)).toEqual([
+        "forest",
+        null,
+      ]);
       expect(duplicateNotes.map((n) => n.name)).toEqual([
         "Note 1",
         "Note 2",

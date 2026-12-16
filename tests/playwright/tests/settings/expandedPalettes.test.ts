@@ -116,17 +116,13 @@ test("shows the expanded palette catalog and persists a saturated selection", {
   const expected = await colors(page, {
     text: "--plt-cobalt-text-default",
     bg: "--plt-cobalt-bg-default",
+    indicator: "--plt-neutral-text-default",
   });
   await expect(selected).toHaveCSS(
     "background-image",
     `linear-gradient(135deg, ${expected.bg} 75%, ${expected.text} 75%)`,
   );
-  await expect(selected.locator("svg")).toHaveCSS(
-    "fill",
-    test.info().project.use.colorScheme === "dark"
-      ? "rgb(255, 255, 255)"
-      : "rgb(0, 0, 0)",
-  );
+  await expect(selected.locator("svg")).toHaveCSS("fill", expected.indicator);
   expect(
     await picker.evaluate((element) => {
       const box = element.getBoundingClientRect();

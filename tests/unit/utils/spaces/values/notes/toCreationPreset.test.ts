@@ -12,6 +12,7 @@ import toCreationPreset from "~~/app/utils/spaces/values/notes/toCreationPreset.
 const NOTE = {
   afterId: "previous-note-id",
   canBeComplete: true,
+  palette: null,
   createdAt: "2026-01-01T00:00:00.000Z",
   id: "note-id",
   name: "Source note",
@@ -49,6 +50,7 @@ describe("note to space creation preset", () => {
         {
           afterId: null,
           canBeComplete: true,
+          palette: null,
           createdAt: null,
           id: null,
           name: "Source note",

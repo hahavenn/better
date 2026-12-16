@@ -72,6 +72,7 @@ CREATE TABLE "notes" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"name" varchar(60),
 	"canBeComplete" boolean NOT NULL,
+	"palette" text,
 	"spaceId" uuid NOT NULL,
 	"afterId" uuid,
 	"createdAt" timestamp(3) with time zone NOT NULL,

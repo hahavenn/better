@@ -58,6 +58,7 @@ defineRouteMeta({
                 {
                   afterId: null,
                   canBeComplete: true,
+                  palette: null,
                   createdAt: "2026-09-28T12:00:00.000Z",
                   id: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
                   name: "My awesome note",

@@ -14,6 +14,7 @@ const PRESET = {
     {
       afterId: null,
       canBeComplete: true,
+      palette: null,
       createdAt: null,
       id: null,
       name: "Source note",

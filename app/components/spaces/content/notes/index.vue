@@ -1210,6 +1210,7 @@ async function createNote(name: string | null) {
             id: null,
             name,
             canBeComplete: isProgressBarVisible.value,
+            palette: null,
             spaceId,
             afterId,
             // The online path delegates timestamp generation to the server.

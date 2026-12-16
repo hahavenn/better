@@ -34,6 +34,7 @@ const createSpaceToCreate = (
     {
       afterId: null,
       canBeComplete: false,
+      palette: null,
       createdAt: null,
       id: null,
       name: "Note",

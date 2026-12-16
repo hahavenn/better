@@ -3,7 +3,7 @@
  *
  * @module-tag space/notes
  */
-import { beforeAll, describe, it } from "vitest";
+import { beforeAll, describe, expect as expectPalette, it } from "vitest";
 
 import { NOTES_ENDPOINTS } from "~~/shared/constants/spaces/values/notes/endpoints.js";
 
@@ -39,6 +39,26 @@ describe(NOTES_ENDPOINTS.DUPLICATE(":spaceId", ":noteId"), () => {
       spaceId,
     };
   }
+
+  describe("palette", () => {
+    it.each([
+      null,
+      "forest",
+    ] as const)("preserves %s in the duplicated note", async (palette) => {
+      const { noteId, spaceId } = await createSpaceWithNote({
+        palette,
+      });
+      const result = await NotesHelper.duplicate(spaceId, noteId, Cookie);
+      expectPalette(result.status).toBe(201);
+      expectPalette(result.body?.palette).toBe(palette);
+      expectPalette(
+        (await NotesHelper.getByIdFromDb(result.body?.id)).palette,
+      ).toBe(palette);
+      expectPalette((await NotesHelper.getByIdFromDb(noteId)).palette).toBe(
+        palette,
+      );
+    });
+  });
 
   describe("afterId", () => {
     it("should place the duplicate right before the original when the original is the list head", async ({

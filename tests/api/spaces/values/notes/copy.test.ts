@@ -32,6 +32,7 @@ describe(NOTES_ENDPOINTS.COPY(":spaceId", ":noteId"), () => {
     const sourceSpaceId = await SpacesHelper.notes.createOne(Cookie, userId);
     const noteId = await NotesHelper.createOne(sourceSpaceId, Cookie, {
       canBeComplete: true,
+      palette: "forest",
       name: "Source note",
     });
     await NoteItemsHelper.createOne(sourceSpaceId, noteId, Cookie, {
@@ -130,6 +131,7 @@ describe(NOTES_ENDPOINTS.COPY(":spaceId", ":noteId"), () => {
       expect(response.body).toMatchObject({
         afterId: null,
         canBeComplete: true,
+        palette: "forest",
         name: "Source note",
         spaceId: targetSpaceId,
       });

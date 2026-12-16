@@ -1,5 +1,5 @@
 {
-  "id": "3167a484-c9ee-4f20-8474-cb40eb8142e3",
+  "id": "06f7094e-0523-4558-9e34-f7c73efb0205",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -722,6 +722,12 @@
           "type": "boolean",
           "primaryKey": false,
           "notNull": true
+        },
+        "palette": {
+          "name": "palette",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "spaceId": {
           "name": "spaceId",

@@ -37,6 +37,7 @@ const createSpaceToCreate = (name: string): SpaceDataToCreate => ({
     {
       afterId: null,
       canBeComplete: false,
+      palette: null,
       createdAt: null,
       id: null,
       name: "Note",

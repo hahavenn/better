@@ -22,6 +22,7 @@ vi.mock("~~/server/services/spaces/values/notes/__copyMany.js", () => ({
 const COPY = {
   afterId: null,
   canBeComplete: true,
+  palette: null,
   createdAt: "2026-10-22T10:00:00.000Z",
   id: "copy-id",
   name: "Source note",

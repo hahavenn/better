@@ -29,7 +29,8 @@
       "delete_note": "Delete note",
       "select_items": "Select items",
       "select_all_items": "Select all items",
-      "clear_item_selection": "Clear selection"
+      "clear_item_selection": "Clear selection",
+      "color": "Color"
     },
     "selection": {
       "copy_to": "Copy selected to…",
@@ -46,7 +47,8 @@
       "untitled_note": "Untitled"
     },
     "delete_confirm_title": "Delete note",
-    "delete_confirm_description": "Are you sure you want to delete the note \"{name}\"? This action cannot be undone Any unfinished uploads for this note will be cancelled."
+    "delete_confirm_description": "Are you sure you want to delete the note \"{name}\"? This action cannot be undone Any unfinished uploads for this note will be cancelled.",
+    "theme_color": "Theme color"
   },
   "ru": {
     "new_item_label": "Введите новый пункт",
@@ -78,7 +80,8 @@
       "delete_note": "Удалить заметку",
       "select_items": "Выбрать пункты",
       "select_all_items": "Выбрать все пункты",
-      "clear_item_selection": "Очистить выбор"
+      "clear_item_selection": "Очистить выбор",
+      "color": "Цвет"
     },
     "selection": {
       "copy_to": "Копировать выбранные в…",
@@ -95,6 +98,7 @@
       "untitled_note": "Без названия"
     },
     "delete_confirm_title": "Удалить заметку",
-    "delete_confirm_description": "Вы уверены, что хотите удалить заметку «{name}»? Это действие нельзя отменить. Незавершённые загрузки этой заметки будут отменены."
+    "delete_confirm_description": "Вы уверены, что хотите удалить заметку «{name}»? Это действие нельзя отменить. Незавершённые загрузки этой заметки будут отменены.",
+    "theme_color": "Тематический цвет"
   }
 }

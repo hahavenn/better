@@ -40,6 +40,7 @@ const __createNote = (
   ({
     afterId: null,
     canBeComplete: true,
+    palette: null,
     createdAt: "2026-01-01T00:00:00.000Z",
     id: "first-note-id",
     name: "First note",
@@ -144,6 +145,7 @@ describe("notes service copyMany", () => {
       {
         afterId: null,
         canBeComplete: true,
+        palette: null,
         createdAt: null,
         name: "First note",
         updatedAt: null,
@@ -163,6 +165,7 @@ describe("notes service copyMany", () => {
       {
         afterId: null,
         canBeComplete: true,
+        palette: null,
         createdAt: null,
         name: "Third note",
         updatedAt: null,

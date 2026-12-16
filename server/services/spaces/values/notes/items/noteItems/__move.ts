@@ -138,6 +138,7 @@ export default async function (
     id: createdNoteId,
     name: null,
     canBeComplete: false,
+    palette: null,
     spaceId: targetSpaceId,
     afterId: null,
     createdAt: updatedAt,

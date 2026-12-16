@@ -167,6 +167,7 @@ describe("spaces service create", () => {
           {
             afterId: null,
             canBeComplete: false,
+            palette: null,
             createdAt: null,
             id: null,
             name: null,
@@ -189,6 +190,7 @@ describe("spaces service create", () => {
       {
         afterId: null,
         canBeComplete: false,
+        palette: null,
         createdAt: null,
         id: null,
         name: null,

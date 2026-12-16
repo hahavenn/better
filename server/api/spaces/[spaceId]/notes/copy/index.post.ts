@@ -84,6 +84,7 @@ defineRouteMeta({
               {
                 afterId: null,
                 canBeComplete: true,
+                palette: null,
                 createdAt: "2026-10-22T12:00:00.000Z",
                 id: "8a1c2e3f-4b5d-4e7f-8a9b-0c1d2e3f4a5b",
                 name: "Copied note",

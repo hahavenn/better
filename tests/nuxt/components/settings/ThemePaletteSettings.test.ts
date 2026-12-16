@@ -23,9 +23,8 @@ import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
-import messages from "~/components/settings/application/ThemePaletteSettings.locales.json" with {
-  type: "json",
-};
+import enRaw from "~~/i18n/locales/en.json?raw";
+import ruRaw from "~~/i18n/locales/ru.json?raw";
 
 const { requestMock } = vi.hoisted(() => ({
   requestMock: vi.fn(),
@@ -35,6 +34,15 @@ vi.mock("~/composables/useSafeFetch.ts", () => ({
 }));
 enableAutoUnmount(afterEach);
 
+const messages: Record<
+  "en" | "ru",
+  {
+    palettes: Record<(typeof palettes)[number], string>;
+  }
+> = {
+  en: JSON.parse(enRaw).color,
+  ru: JSON.parse(ruRaw).color,
+};
 const previousLogger = globalThis.betterActionLogger;
 afterEach(() => {
   if (previousLogger) {
@@ -303,6 +311,7 @@ describe("ThemePaletteSettings", () => {
   ] as const)("exposes translated palette labels in %s", async (locale) => {
     const i18n = useNuxtApp().$i18n;
     const previous = i18n.locale.value;
+    await i18n.loadLocaleMessages(locale);
     i18n.locale.value = locale;
     try {
       const { wrapper } = await mountPicker("forest");

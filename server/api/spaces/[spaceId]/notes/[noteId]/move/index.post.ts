@@ -68,6 +68,7 @@ defineRouteMeta({
               id: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
               name: "Moved note",
               canBeComplete: true,
+              palette: null,
               spaceId: "58b41626-d8c7-4fe7-b992-3092a00d9f36",
               afterId: null,
               createdAt: "2026-10-19T11:00:00.000Z",

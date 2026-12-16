@@ -61,7 +61,12 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { onClickOutside, useEventListener, useId } from "#imports";
+import {
+  onClickOutside,
+  useEventListener,
+  useId,
+  useResizeObserver,
+} from "#imports";
 
 import type { UiDropdownProps } from "./types.js";
 
@@ -80,6 +85,7 @@ const props = withDefaults(defineProps<UiDropdownProps>(), {
   outsideClose: true,
   align: "left",
   side: "bottom",
+  fitContent: false,
 });
 const palette = useUiPalette(props, undefined);
 const emit = defineEmits<{
@@ -106,6 +112,7 @@ const borderColor = computed(() =>
 );
 
 const panelWidth = shallowRef("var(--s-18)");
+const panelMaxWidth = shallowRef("none");
 
 const panelStyle = shallowRef<Record<string, string>>({});
 
@@ -117,6 +124,9 @@ let viewportWidth: number | null = null;
 // panels left by its width
 onMounted(() => {
   viewportWidth = document.documentElement.clientWidth;
+  if (open.value) {
+    refitPanel();
+  }
 });
 
 /**
@@ -219,9 +229,10 @@ function warnOnFixedContainingBlock() {
  * Recalculate the dropdown panel width so it never overflows the viewport
  *
  * @description
- * Matches the trigger root when requested; otherwise caps the panel at
- * `var(--s-18)`. For `left` alignment the available space is measured from
- * the root left edge to the viewport right border, for `right` alignment —
+ * Matches the trigger root when requested, uses intrinsic content width with
+ * fitContent, or caps the panel at `var(--s-18)`. For `left` alignment the
+ * available space is measured from the root left edge to the viewport right
+ * border, for `right` alignment —
  * from the viewport left border to the root right edge. Centered panels may
  * use the full viewport width. A `var(--s-2)` gap is kept at the viewport edges
  */
@@ -244,7 +255,11 @@ function updatePanelWidth() {
     ? `${rootRect.width}px`
     : "var(--s-18)";
 
-  panelWidth.value = `min(${preferredWidth}, calc(${available}px - var(--s-2)))`;
+  panelMaxWidth.value = `calc(${available}px - var(--s-2))`;
+  panelWidth.value =
+    props.fitContent && !props.matchTriggerWidth
+      ? "max-content"
+      : `min(${preferredWidth}, ${panelMaxWidth.value})`;
 }
 
 /**
@@ -397,6 +412,37 @@ async function refitPanel() {
     fitPanelIntoViewport();
   }
 }
+
+watch(
+  [
+    () => props.fitContent,
+    () => props.matchTriggerWidth,
+  ],
+  refitPanel,
+);
+
+// Only an open content-sized panel owns an observer. Its scope follows both
+// visibility and sizing mode, including component teardown.
+watch(
+  [
+    open,
+    () => props.fitContent && !props.matchTriggerWidth,
+  ],
+  ([isOpen, fitsContent], _, onCleanup) => {
+    if (!(isOpen && fitsContent)) {
+      return;
+    }
+    const { stop } = useResizeObserver(panelRef, () => {
+      if (open.value && props.fitContent && !props.matchTriggerWidth) {
+        fitPanelIntoViewport();
+      }
+    });
+    onCleanup(stop);
+  },
+  {
+    immediate: true,
+  },
+);
 
 watch(open, async (isOpen, _, onCleanup) => {
   emit("openChange", isOpen);
@@ -581,6 +627,7 @@ defineExpose({
   box-sizing: border-box;
   outline: none;
   width: v-bind(panelWidth);
+  max-width: v-bind(panelMaxWidth);
   min-width: var(--s-19);
   padding: var(--s-3);
   overflow: clip;

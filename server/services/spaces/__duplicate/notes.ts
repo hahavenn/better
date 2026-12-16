@@ -34,6 +34,7 @@ export default function (original: SpaceFull): NotesPerTypeDataToCreate {
     values: SharedNotesHelper.sortByAfterId(original.values).map((n) => ({
       afterId: null,
       canBeComplete: n.canBeComplete,
+      palette: n.palette,
       createdAt: null,
       id: null,
       name: n.name,

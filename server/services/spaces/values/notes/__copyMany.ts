@@ -81,6 +81,7 @@ export default async function (
     originals.map((original) => ({
       afterId: null,
       canBeComplete: original.canBeComplete,
+      palette: original.palette,
       createdAt: null,
       name: original.name,
       updatedAt: null,

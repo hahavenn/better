@@ -48,6 +48,84 @@ function mountDropdown(props: UiDropdownProps = {}) {
 }
 
 describe("UiDropdown", () => {
+  it("owns a content-size observer only while an intrinsic-width panel is open", async () => {
+    const observers: {
+      disconnect: ReturnType<typeof vi.fn>;
+      observe: ReturnType<typeof vi.fn>;
+    }[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        disconnect = vi.fn();
+        observe = vi.fn();
+        unobserve = vi.fn();
+        constructor() {
+          observers.push(this);
+        }
+      },
+    );
+    const wrapper = await mountDropdown({
+      fitContent: true,
+    });
+    await nextTick();
+    expect(observers).toHaveLength(0);
+    await wrapper.get("#dropdown-trigger").trigger("click");
+    await nextTick();
+    const opened = observers.filter(
+      (observer) => observer.observe.mock.calls.length > 0,
+    );
+    expect(opened.length).toBeGreaterThan(0);
+    await wrapper.get("#dropdown-trigger").trigger("click");
+    for (const observer of opened) {
+      expect(observer.disconnect).toHaveBeenCalled();
+    }
+    await wrapper.get("#dropdown-trigger").trigger("click");
+    await nextTick();
+    const latest = observers.at(-1);
+    expect(latest?.observe).toHaveBeenCalled();
+    wrapper.unmount();
+    expect(latest?.disconnect).toHaveBeenCalled();
+  });
+
+  it("gives trigger width priority and releases content observers when the sizing mode changes", async () => {
+    const observers: {
+      disconnect: ReturnType<typeof vi.fn>;
+      observe: ReturnType<typeof vi.fn>;
+    }[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        disconnect = vi.fn();
+        observe = vi.fn();
+        unobserve = vi.fn();
+        constructor() {
+          observers.push(this);
+        }
+      },
+    );
+    const wrapper = await mountDropdown({
+      fitContent: true,
+      matchTriggerWidth: true,
+    });
+    await wrapper.get("#dropdown-trigger").trigger("click");
+    await nextTick();
+    expect(observers).toHaveLength(0);
+    await wrapper.setProps({
+      matchTriggerWidth: false,
+    });
+    await nextTick();
+    const intrinsic = observers.at(-1);
+    expect(intrinsic?.observe).toHaveBeenCalled();
+    await wrapper.setProps({
+      fitContent: false,
+    });
+    expect(intrinsic?.disconnect).toHaveBeenCalled();
+    expect(wrapper.get("#dropdown-trigger").attributes("aria-expanded")).toBe(
+      "true",
+    );
+    wrapper.unmount();
+  });
+
   it("releases document listeners when an open dropdown is repeatedly unmounted", async () => {
     const added = vi.spyOn(document, "addEventListener");
     const removed = vi.spyOn(document, "removeEventListener");

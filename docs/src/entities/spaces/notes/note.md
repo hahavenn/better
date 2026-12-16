@@ -24,6 +24,16 @@ Creating notes and touching the parent space happen in one transaction. The resp
 
 A note with `canBeComplete: false` cannot be created with completed child items. Updating one, selected, or all notes from completable to non-completable resets every affected child item to `complete: false`; the note updates, resets, and hierarchy timestamp change share one transaction and timestamp. The bulk checklist endpoint accepts either a non-empty unique selected array with per-note `enabled` values or the exact bodyless `checklistAll=true&enabled=true|false` query. The modes cannot be combined, and all-mode on an empty space does not touch it.
 
+## Palette
+
+`palette` is always present in the full note and is either a registered fixed palette name or `null`. New notes use `null`, which follows the application's current thematic color, including the already resolved random theme. A fixed note palette takes priority over later application-theme changes; `random` and arbitrary CSS colors are not accepted as note palettes.
+
+The note menu's Color action replaces the action list with the shared palette grid and Back control. The Theme color button below the grid clears the fixed choice to `null`. Choosing a color or Theme color closes the menu and saves immediately; failures restore the previous value. Repeated saves are blocked until completion. Back returns keyboard focus to Color; opening the picker focuses the selected swatch or Theme color.
+
+The header uses the effective palette's `bg-default`, its title and completion count use `text-default`, and the card border uses `border-default`. Ordinary buttons and checkboxes in the card, its items and menus inherit the effective palette, while destructive actions retain their semantic colors. The item surface and ordinary body text stay unchanged. Selection and upload outlines remain independent of the decorative color.
+
+Creation, reload, copying, duplication and movement preserve the stored fixed key or `null`, including bulk operations and whole-space duplication. PATCH omission preserves the current palette; explicit `null` restores theme inheritance. Palette updates use the existing note transaction and touch the parent space timestamp.
+
 ## Ordering
 
 `afterId` identifies the note immediately preceding the current one. `null` identifies a head. `NotesHelper.sortByAfterId` reconstructs display order, while `NotesHelper.getAfterIdUpdates` finds links required to linearize a visible order.
@@ -36,7 +46,7 @@ Cross-space moving preserves note and item IDs, content, completion state, and c
 
 ## Update and deletion
 
-`NoteToUpdateSchema` permits partial changes to `name`, `canBeComplete`, `afterId`, and `updatedAt`. It excludes `id`, `spaceId`, and `createdAt`.
+`NoteToUpdateSchema` permits partial changes to `name`, `canBeComplete`, `palette`, `afterId`, and `updatedAt`. It excludes `id`, `spaceId`, and `createdAt`.
 
 Deleting a note also deletes its items. Creating, updating, deleting, and duplicating one or more notes touches the parent space's `updatedAt`; an explicit duplicate-all operation on an empty space is a no-op and does not touch it. Moving touches both source and target spaces.
 
@@ -61,7 +71,7 @@ Bulk copy requires exactly one mode. Selected copy uses a strict body with a non
 
 Bulk movement follows the same strict selected/all mode split with `moveAll=true`. Invalid membership rejects the operation before any write, while move-all on an empty source returns an empty array without touching either space.
 
-Copy and move guards validate IDs, require ownership of both spaces, reject an identical source and target, and require the target to be a Notes space. Single move and copy also verify source-note membership; bulk copy verifies the complete selected set inside its service. The server reads authoritative source content rather than accepting it from the client. A copy receives fresh IDs and timestamps; a move preserves identity and creation timestamps. Both preserve the name, `canBeComplete`, items, and their completion states.
+Copy and move guards validate IDs, require ownership of both spaces, reject an identical source and target, and require the target to be a Notes space. Single move and copy also verify source-note membership; bulk copy verifies the complete selected set inside its service. The server reads authoritative source content rather than accepting it from the client. A copy receives fresh IDs and timestamps; a move preserves identity and creation timestamps. Both preserve the name, `canBeComplete`, `palette`, items, and their completion states.
 
 Moving to a newly created space is intentionally a safe two-step client flow rather than one server transaction: the space is created empty, then the normal move endpoint runs. If the second request fails, the new space remains empty and the source note remains unchanged.
 

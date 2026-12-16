@@ -3,11 +3,12 @@ import { expect } from "@playwright/test";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import NotesHelper from "~~/tests/helpers/spaces/values/notes/index.js";
 import NoteItemsHelper from "~~/tests/helpers/spaces/values/notes/items/noteItems/index.js";
+import colors from "~~/tests/playwright/helpers/colors.js";
 import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-test("keeps bordered transparent controls at the upper right and addition at the bottom", {
+test("keeps palette-filled header controls at the upper right and addition at the bottom", {
   tag: "@space/notes",
 }, async ({ authenticated }) => {
   const { Cookie, page, user } = authenticated;
@@ -113,12 +114,15 @@ test("keeps bordered transparent controls at the upper right and addition at the
   expect(menuBox.y + menuBox.height).toBeLessThan(firstRow.y);
   expect(addBox.y).toBeGreaterThan(firstRow.y + firstRow.height);
   await page.mouse.move(0, 0);
+  const expected = await colors(page, {
+    fill: "--plt-neutral-bg-default",
+  });
   await Promise.all(
     [
       collapse,
       menu,
     ].flatMap((control) => [
-      expect(control).toHaveCSS("background-color", "rgba(0, 0, 0, 0)"),
+      expect(control).toHaveCSS("background-color", expected.fill),
       expect(control).toHaveCSS("border-top-style", "solid"),
       expect(control).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)"),
     ]),
