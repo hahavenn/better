@@ -5,7 +5,6 @@ import {
   readBody,
 } from "#imports";
 
-import type { User } from "#auth-utils";
 import type { UsersAuthLogInResponse } from "~~/shared/apiResponses/users/auth/logIn.js";
 
 import setAuthenticatedUserSession from "~~/server/utils/session/setAuthenticatedUserSession.js";
@@ -39,6 +38,7 @@ defineRouteMeta({
             example: {
               id: "efdac001-68e7-4f92-9340-ea462e65c712",
               username: "hahavenn",
+              groups: [],
             },
           },
         },
@@ -123,16 +123,10 @@ export default defineEventHandler({
       });
     }
 
-    const authenticatedUser: User = {
-      id: user.id,
-      username: user.username,
-    };
-    await setAuthenticatedUserSession(event, {
+    return await setAuthenticatedUserSession(event, {
       id: user.id,
       sessionVersion: user.sessionVersion,
       username: user.username,
     });
-
-    return authenticatedUser;
   },
 });

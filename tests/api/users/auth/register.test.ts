@@ -213,6 +213,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
       expect(response.status).toBe(201);
       const body: UsersAuthRegisterResponse = await response.json();
       expect(body).toStrictEqual({
+        groups: [],
         id: expect.any(String),
         username: credentials.username,
       });

@@ -45,6 +45,11 @@ CREATE TABLE "files" (
 	CONSTRAINT "files_size_nonnegative" CHECK ("files"."size" >= 0)
 );
 --> statement-breakpoint
+CREATE TABLE "groups" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"name" text NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "noteFileUploads" (
 	"uploadId" uuid PRIMARY KEY NOT NULL,
 	"expectedFileId" uuid,
@@ -101,6 +106,12 @@ CREATE TABLE "spaces" (
 	"userId" uuid NOT NULL,
 	"createdAt" timestamp(3) with time zone NOT NULL,
 	"updatedAt" timestamp(3) with time zone NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "user_groups" (
+	"groupId" uuid NOT NULL,
+	"userId" uuid NOT NULL,
+	CONSTRAINT "user_groups_userId_groupId_pk" PRIMARY KEY("userId","groupId")
 );
 --> statement-breakpoint
 CREATE TABLE "user_profiles" (
@@ -160,6 +171,8 @@ ALTER TABLE "notes" ADD CONSTRAINT "notes_afterId_notes_id_fk" FOREIGN KEY ("aft
 ALTER TABLE "space_base_settings" ADD CONSTRAINT "space_base_settings_spaceId_spaces_id_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "space_notes_settings" ADD CONSTRAINT "space_notes_settings_spaceId_spaces_id_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "spaces" ADD CONSTRAINT "spaces_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "user_groups" ADD CONSTRAINT "user_groups_groupId_groups_id_fk" FOREIGN KEY ("groupId") REFERENCES "public"."groups"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "user_groups" ADD CONSTRAINT "user_groups_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "user_profiles" ADD CONSTRAINT "user_profiles_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "error_report_attachments_report_idx" ON "error_report_attachments" USING btree ("reportId");--> statement-breakpoint
@@ -173,4 +186,7 @@ CREATE INDEX "note_file_uploads_item_idx" ON "noteFileUploads" USING btree ("ite
 CREATE INDEX "note_file_uploads_replace_item_idx" ON "noteFileUploads" USING btree ("replaceItemId");--> statement-breakpoint
 CREATE UNIQUE INDEX "note_file_uploads_replacement_idx" ON "noteFileUploads" USING btree ("replaceItemId") WHERE "noteFileUploads"."itemId" is null and "noteFileUploads"."replaceItemId" is not null;--> statement-breakpoint
 CREATE INDEX "note_items_file_idx" ON "noteItems" USING btree ("fileId");--> statement-breakpoint
-CREATE INDEX "userId" ON "spaces" USING btree ("userId");
+CREATE INDEX "userId" ON "spaces" USING btree ("userId");--> statement-breakpoint
+CREATE INDEX "user_groups_groupId_idx" ON "user_groups" USING btree ("groupId");
+--> statement-breakpoint
+INSERT INTO "groups" ("id", "name") VALUES ('bcb6aa0e-a974-40ca-bfbc-c363830c27ba', 'Administrators');

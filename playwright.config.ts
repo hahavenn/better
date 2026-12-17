@@ -3,6 +3,9 @@
 import process from "node:process";
 import { defineConfig, devices } from "@playwright/test";
 
+process.env["DATABASE_URL"] ??=
+  "postgresql://better@127.0.0.1:5433/better_test";
+
 const BASE_URL = process.env["SERVER_BASE_URL"] ?? "http://localhost:3002";
 
 const DESKTOP_VIEWPORT = {

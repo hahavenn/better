@@ -234,6 +234,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
       expect(response.status).toBe(200);
       const body: UsersAuthLogInResponse = await response.json();
       expect(body).toStrictEqual({
+        groups: [],
         id: registered.user.id,
         username: credentials.username,
       });

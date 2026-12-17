@@ -142,12 +142,33 @@ describe("error page", () => {
   it("shows safe generic content for another 4xx error", async () => {
     const wrapper = await mountSuspended(ErrorPage, {
       props: {
-        error: createError(403),
+        error: createError(400),
       },
     });
 
     expect(wrapper.get("h1").text()).toBe("Something went wrong :(");
     expect(wrapper.find("p").exists()).toBe(false);
+  });
+
+  it("shows localized forbidden guidance without exposing internal details", {
+    tags: [
+      "admin",
+    ],
+  }, async () => {
+    const wrapper = await mountSuspended(ErrorPage, {
+      props: {
+        error: createError(403),
+      },
+    });
+    expect(wrapper.get("h1").text()).toBe("Access denied");
+    expect(wrapper.get("p").text()).toBe(
+      "You don't have permission to view this page",
+    );
+    expect(wrapper.text()).not.toContain("Sensitive internal");
+    await wrapper.get('[data-action-log="error.home"]').trigger("click");
+    expect(clearErrorMock).toHaveBeenCalledWith({
+      redirect: "/en",
+    });
   });
 
   it("shows safe server guidance for a 5xx error", async () => {

@@ -1,7 +1,15 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
 import { relative, resolve } from "node:path";
 import process from "node:process";
+
+import { USER_GROUP_IDS } from "../../shared/constants/userGroups.js";
 
 const ROOT_DIRECTORY = process.cwd();
 const DRIZZLE_DIRECTORY = resolve(ROOT_DIRECTORY, "drizzle");
@@ -83,4 +91,9 @@ execFileSync(
     cwd: ROOT_DIRECTORY,
     stdio: "inherit",
   },
+);
+
+appendFileSync(
+  resolve(DRIZZLE_DIRECTORY, "0000_init.sql"),
+  `\n--> statement-breakpoint\nINSERT INTO "groups" ("id", "name") VALUES ('${USER_GROUP_IDS.ADMIN}', 'Administrators');\n`,
 );

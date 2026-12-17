@@ -1,3 +1,4 @@
+import __assignAdminGroup from "./__assignAdminGroup.js";
 import __buildAuthenticatedUserEntity from "./__buildAuthenticatedUserEntity.js";
 import __createUser from "./__createUser.js";
 import __deleteAccount from "./__deleteAccount.js";
@@ -9,6 +10,7 @@ import __verifyCurrentPassword from "./__verifyCurrentPassword.js";
 import __verifyUserPassword from "./__verifyUserPassword.js";
 
 const UsersService = {
+  assignAdminGroup: __assignAdminGroup,
   buildAuthenticatedUserEntity: __buildAuthenticatedUserEntity,
   createUser: __createUser,
   deleteAccount: __deleteAccount,

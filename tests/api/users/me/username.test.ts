@@ -53,6 +53,7 @@ describe(USERS_ENDPOINTS.ME.USERNAME, () => {
       expect(response.status).toBe(200);
       const body = (await response.json()) as UsersMeUpdateResponse;
       expect(body).toStrictEqual({
+        groups: [],
         id: registered.user.id,
         username,
       });

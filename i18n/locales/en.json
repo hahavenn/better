@@ -216,5 +216,9 @@
       "burgundy": "Burgundy",
       "aubergine": "Aubergine"
     }
+  },
+  "admin": {
+    "title": "Administration",
+    "overview": "Overview"
   }
 }

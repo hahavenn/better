@@ -5,7 +5,7 @@ import ApiHelper from "../api/index.js";
 /**
  * Send request to reset the database for correct testing process
  *
- * All database tables and the dedicated test file storage are cleared.
+ * Application data and dedicated test file storage are cleared; required system groups are restored.
  */
 export default async function () {
   const response = await ApiHelper.fetch("/api/dev/db/reset", {

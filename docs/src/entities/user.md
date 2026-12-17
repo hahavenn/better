@@ -10,7 +10,7 @@ The user entity has separate representations for submitted credentials, database
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Credentials        | `username`, `password`                                                                                                                                                                                                                                                                 | Input accepted by registration and log-in endpoints.                                                         |
 | Database user      | `id`, `username`, hashed `password`, `sessionVersion`, `createdAt`, `updatedAt`                                                                                                                                                                                                        | Server-only entity persisted in PostgreSQL.                                                                  |
-| Authenticated user | `id`, `username`                                                                                                                                                                                                                                                                       | Public user stored in the session and returned by authentication endpoints.                                  |
+| Authenticated user | `id`, `username`, `groups`                                                                                                                                                                                                                                                             | Public user stored in the session and returned by authentication endpoints.                                  |
 | Private profile    | `avatar`, `about`, `birthDate`, `emails`, `fullname`, `gender`, `links`, `phones`                                                                                                                                                                                                      | Owner-only biography and personal information; saved together, separate from credentials and cookies.        |
 | User settings      | `acknowledgedSpaceCreationTutorial`, `acknowledgedSpaceTutorials`, `animationsDisabled`, `dateFormat`, `infoToastsEnabled`, `relativeDatesEnabled`, `successToastsEnabled`, `themePalette`, `timeFormat`, `timeSecondsEnabled`, `timeZone`, `uploadsAutoExpandEnabled`, `weekStartsOn` | Public per-user application preferences and tutorial acknowledgements persisted separately from credentials. |
 
@@ -57,6 +57,37 @@ The persisted row is defined by `usersTable`:
 
 Application preferences live in the one-to-one `user_settings` table. Its `userId` primary key references `users.id` with `ON DELETE CASCADE`; `acknowledgedSpaceCreationTutorial` is a non-null boolean with a `false` default, `acknowledgedSpaceTutorials` is a non-null `SpaceType[]` with an empty-array default, `animationsDisabled` is a non-null boolean with a `false` default, and `infoToastsEnabled` and `successToastsEnabled` are non-null booleans with `true` defaults. `themePalette` is non-null text with a `neutral` default; application validation accepts generated palette names and `random`. The initial migration creates this column with its required neutral default. `uploadsAutoExpandEnabled` is a non-null boolean with a `true` default; it controls automatic expansion of the shared upload panel. The settings row is created in the same transaction as the user, has no independent ID or timestamps, and is deleted by the database together with the user.
 
+## Groups and administrative access
+
+An account can belong to multiple groups. PostgreSQL stores groups in `groups` (`id`: UUID v4, `name`: display text) and memberships in `user_groups` (`groupId`, `userId`). The pair is unique; both IDs reference existing rows. Deleting an account cascades to its memberships while preserving groups and other accounts. Deleting a referenced group is restricted until its memberships are explicitly removed. Display names have no authorization meaning.
+
+The public authenticated user always contains `groups`, an array of current group UUIDs; ordinary registration returns `[]`. Credentials still accept only `username` and `password`: registration, log-in, profile and settings cannot be used to assign memberships. Password and username changes return the same public representation and preserve memberships when replacing the initiating session.
+
+The administrative group's UUID is generated once and fixed in `USER_GROUP_IDS.ADMIN` under `shared/constants/userGroups.ts`. The initial migration seeds that UUID, and `db:generate:initial` reproduces the seed. Other groups can use the database's generated UUID default. Administrative access is determined by the central `ADMIN_ACCESS_GROUP_IDS` allowlist and shared `hasAdminAccess(groupIds)` function; add another group UUID there to permit that group. Creating or renaming a group alone never grants access. Per-action permissions and group-management UI/API are future work.
+
+### Assign the first administrator
+
+1. Register a normal account and choose its username and password.
+2. Read its UUID from `user.id` in the authenticated `/api/_auth/session` response.
+3. Set the private process environment variable `NUXT_ADMIN_USER_ID` to that account UUID and restart the application. For example, pass it in the shell environment of the existing application launch command. The development script loads `.env.example`; a value stored only in a different dotenv file is not implicitly selected by that command.
+4. Sign in through the existing form using the registered username and password, then open `/admin`.
+
+Startup idempotently adds the existing account to the administrator group. It never creates credentials or a separate administrative account. Empty configuration disables assignment; an invalid UUID or missing account grants nothing and produces a diagnostic without the configured value. A later-created account requires another application start. Changing the configured UUID adds the new account without removing old memberships. Removing the variable does not revoke persisted rights; while it remains configured, a subsequent startup re-adds a removed administrator membership. Resetting the database removes accounts, so a newly registered account needs a new configured UUID.
+
+### Assign an administrator during development
+
+`POST /api/dev/users/admin` accepts exactly one selector: `{ "username": "developer" }` or `{ "userId": "account-uuid" }`. It grants the existing account administrative membership immediately and idempotently, preserves other groups and returns `{ groupId, userId }` with `200`. Unknown accounts return `404`; missing, ambiguous, malformed or unexpected fields return `422`; persistence failures return `500`/`503`. It does not create accounts or require an existing administrator session. The `.dev.ts` route is development tooling and is excluded from production builds.
+
+For example, with the ordinary development app running: `curl -X POST http://localhost:3000/api/dev/users/admin -H 'Content-Type: application/json' -d '{"username":"developer"}'`. No restart or env change is needed for this method. Refresh the page to update the header; server checks already recognize membership with the existing session cookie. The private env-based startup method remains available for production and development.
+
+### Administrative routes and authorization
+
+`/admin` redirects to `/en/admin` or `/ru/admin`, using the supported locale cookie, supported browser locale and application fallback in that order. The parent page uses the same `UiSidebarLayout` as settings and profile, with an Overview section and a child-page outlet. Desktop uses the sidebar; smaller screens use the shared navigation dropdown. Long sidebar headings wrap within the column. The header's general site actions include the `admin_panel_settings` link only for permitted groups; it is not an account-menu action.
+
+The page checks `GET /api/admin/access` before rendering protected content, including SSR cookie forwarding. An anonymous request returns `401` and enters the existing sign-in flow with a safe return URL; an authenticated account without a permitted group receives `403`. The shared error screen shows localized access-denied guidance and the existing home action. Successful checks return `204` with no body and `Cache-Control: private, no-store`. Retryable database errors remain `503`, other persistence failures `500`, rather than becoming false permission denials.
+
+`ensureAdminAccess(userId)` reads current memberships from the database after `ensureAuth(event)`. Cookie groups and hidden links are never authorization evidence. Grants and revocation take effect on the next protected request with the same cookie. Session fetching refreshes public groups without rewriting the cookie; live cross-tab updates of the header are not provided. Each future administrative endpoint must call the server guards independently of page protection. Administrative navigation requests are session-owned, deadline-bounded and aborted when superseded; their temporary navigation hook is always removed.
+
 ## Password handling
 
 Registration passes validated credentials to the user service. `UsersService.createUser` generates the user ID and timestamps and hashes the password with `hashPassword` before calling the repository.
@@ -73,6 +104,7 @@ The plain password must never be persisted, logged, placed in session data, or r
 {
   id: string;
   username: string;
+  groups: string[];
 }
 ```
 
@@ -115,7 +147,7 @@ Expected error statuses include:
 
 Source: [`server/api/users/auth/log-in.post.ts`](https://github.com/hahavenn/better/blob/main/server/api/users/auth/log-in.post.ts)
 
-The success response types live in [`shared/apiResponses/users/auth/`](https://github.com/hahavenn/better/tree/main/shared/apiResponses/users/auth). Both responses contain only `id` and `username`.
+The success response types live in [`shared/apiResponses/users/auth/`](https://github.com/hahavenn/better/tree/main/shared/apiResponses/users/auth). Both responses contain only `id`, `username` and `groups`.
 
 ## Account security endpoints
 

@@ -1,3 +1,5 @@
+import type { UserGroupIds } from "./userGroups.js";
+
 declare module "#auth-utils" {
   // biome-ignore lint/style/useConsistentTypeDefinitions: due to nuxt-auth-utils
   interface User {
@@ -10,6 +12,11 @@ declare module "#auth-utils" {
      * Username
      */
     username: string;
+
+    /**
+     * Current group UUIDs; empty when the account has no memberships.
+     */
+    groups: UserGroupIds;
   }
 
   // biome-ignore lint/style/useConsistentTypeDefinitions: due to nuxt-auth-utils
@@ -28,5 +35,3 @@ declare module "#auth-utils" {
     sessionVersion: number;
   }
 }
-
-export {};

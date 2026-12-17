@@ -38,6 +38,7 @@ defineRouteMeta({
             example: {
               id: "efdac001-68e7-4f92-9340-ea462e65c712",
               username: "hahavenn",
+              groups: [],
             },
           },
         },
@@ -113,7 +114,6 @@ export default defineEventHandler({
       });
     }
 
-    await setAuthenticatedUserSession(event, updateResult.data);
-    return UsersService.buildAuthenticatedUserEntity(updateResult.data);
+    return await setAuthenticatedUserSession(event, updateResult.data);
   },
 });

@@ -2,6 +2,11 @@ import { SPACE_TYPES_TUPLE } from "../shared/constants/spaces/types.js";
 
 export default [
   {
+    name: "admin",
+    description:
+      "User groups, administrative access policy, bootstrap and administration UI.",
+  },
+  {
     name: "profile",
     description:
       "Private user profile validation, persistence, editing and presentation.",

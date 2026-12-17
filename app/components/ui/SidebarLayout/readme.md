@@ -22,7 +22,7 @@ Supply a labelled `nav` in the navigation slot and choose headings appropriate t
 
 ## Layout and interaction
 
-The sidebar takes up to `25%` of the layout, capped at `20rem`. Its navigation scrolls within the viewport below the title. Main content has a desktop maximum width of `48rem` and must be allowed to shrink. The title should fit within the available sidebar height. The layout expects the application `--header-size` and standard page spacing. Keep ancestors free of properties that create a containing block for fixed dropdowns; see the Dropdown caveats.
+The sidebar takes up to `25%` of the layout, capped at `20rem`. Its navigation scrolls within the viewport below the title. Main content has a desktop maximum width of `48rem` and must be allowed to shrink. Long title text wraps within the sidebar width, with automatic language-aware hyphenation where supported and an arbitrary-word break fallback. Consumers still need to keep the resulting title within the available sidebar height. The layout expects the application `--header-size` and standard page spacing. Keep ancestors free of properties that create a containing block for fixed dropdowns; see the Dropdown caveats.
 
 The mobile panel matches its trigger width and inherits Dropdown positioning, scrolling, reduced-motion handling, Escape/outside-click closure and focus restoration. Consumers explicitly call `close` after selection; arbitrary slot clicks do not close the panel automatically. Container loading does not change dropdown loading.
 

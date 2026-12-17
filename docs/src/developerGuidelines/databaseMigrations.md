@@ -37,6 +37,8 @@ While `0000_init` is the sole migration and every database using it can be disca
 npm run db:generate:initial
 ```
 
+The generator also appends the required administrator-group seed using `USER_GROUP_IDS.ADMIN`; this data insert is not part of the structural Drizzle snapshot. Regenerating the initial migration preserves the same system-group UUID.
+
 This command is intentionally destructive only to the committed migration files. It validates that `drizzle/` contains exactly the expected single initial migration and refuses to remove a longer history or unexpected files. It does not alter either PostgreSQL database.
 
 Review the newly generated `drizzle/0000_init.sql`, then explicitly recreate the local databases that should use it:

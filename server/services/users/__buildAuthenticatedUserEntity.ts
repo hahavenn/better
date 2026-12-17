@@ -1,18 +1,23 @@
 import type { User } from "#auth-utils";
+import type { DbUser } from "~~/server/types/user.js";
+import type { UserGroupIds } from "~~/shared/types/userGroups.js";
 
 /**
- * Build authenticated user instance for further usage
+ * Project authenticated identity and authoritative groups into public data.
  *
- * @description
- * This function defines shape of authenticated user instance without
- * miss-exposed properties of user from database
- *
- * @param user to be used as reference
- * @returns authenticated user instance
+ * @param user - Account identity without requiring private credentials
+ * @param groups - Current memberships read by the server
+ * @return Stable public user representation
  */
-export default function (user: User) {
+export default function (
+  user: Pick<DbUser, "id" | "username">,
+  groups: UserGroupIds,
+): User {
   return {
     id: user.id,
+
     username: user.username,
+
+    groups,
   };
 }

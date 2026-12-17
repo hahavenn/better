@@ -53,16 +53,23 @@ const isNavigatingHome = shallowRef(false);
 const statusCode = computed(
   () => props.error.statusCode ?? props.error.status ?? 0,
 );
+const isForbidden = computed(() => statusCode.value === 403);
 const isNotFound = computed(() => statusCode.value === 404);
 const isServerError = computed(
   () => statusCode.value >= 500 && statusCode.value < 600,
 );
-const heading = computed(() =>
-  t(isNotFound.value ? "not_found_title" : "generic_title"),
-);
-const description = computed(() =>
-  isServerError.value ? t("server_description") : null,
-);
+const heading = computed(() => {
+  if (isForbidden.value) {
+    return t("forbidden_title");
+  }
+  return t(isNotFound.value ? "not_found_title" : "generic_title");
+});
+const description = computed(() => {
+  if (isForbidden.value) {
+    return t("forbidden_description");
+  }
+  return isServerError.value ? t("server_description") : null;
+});
 
 /**
  * Clear the global error and return to the localized main page

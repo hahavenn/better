@@ -62,6 +62,21 @@
     />
 
     <UiLinkButton
+      data-action-log="admin.open"
+      v-if="canAccessAdmin"
+      :aria-label="t('admin_go_to')"
+      :icon="{
+        icon: 'admin_panel_settings',
+      }"
+      :no-background="true"
+      :no-border="true"
+      :title="t('admin_go_to')"
+      :to="$localePath(PATHS.ADMIN)"
+    >
+      {{ $t("admin.title") }}
+    </UiLinkButton>
+
+    <UiLinkButton
       data-action-log="settings.open"
       :aria-label="t('settings_go_to')"
       :icon="{
@@ -184,6 +199,24 @@
           {{ t("language") }}
           · {{ currentLocaleOption?.name }}
         </UiButton>
+
+        <UiLinkButton
+          data-action-log="admin.open"
+          v-if="canAccessAdmin"
+          :aria-label="t('admin_go_to')"
+          :content-align="'left'"
+          :icon="{
+            icon: 'admin_panel_settings',
+          }"
+          :no-background="true"
+          :no-border="true"
+          :size="'--s-13'"
+          :title="t('admin_go_to')"
+          :to="$localePath(PATHS.ADMIN)"
+          @click="closeMobileMenu"
+        >
+          {{ $t("admin.title") }}
+        </UiLinkButton>
 
         <UiLinkButton
           data-action-log="settings.open"
@@ -347,6 +380,7 @@ import PATHS from "~/constants/app/paths";
 import { USERS_ENDPOINTS } from "~~/shared/constants/users.js";
 
 import logout from "~/utils/user/logout.js";
+import hasAdminAccess from "~~/shared/helpers/userGroups/hasAdminAccess.js";
 
 import useActionLoggerStore from "~/stores/actionLogger/index.ts";
 import useProfileAvatarStore from "~/stores/profile/avatar.js";
@@ -372,6 +406,7 @@ const { locale, locales, setLocale, t } = useI18n({
 });
 const localePath = useLocalePath();
 const { user } = useUserSession();
+const canAccessAdmin = computed(() => hasAdminAccess(user.value?.groups ?? []));
 const profileDraftStore = useProfileDraftStore();
 const { getAuthLocation } = useAuthRedirect();
 const { isDesktop } = useBreakpoints();

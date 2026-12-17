@@ -186,11 +186,14 @@ function close() {
         align-self: flex-start;
 
         width: 25%;
+        min-width: 0;
         max-width: 20rem;
         max-height: var(--max-navigation-height);
 
         .navigation_title {
           flex-shrink: 0;
+          overflow-wrap: anywhere;
+          hyphens: auto;
         }
 
         .navigation_content {

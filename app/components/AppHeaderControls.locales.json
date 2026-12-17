@@ -7,7 +7,8 @@
     "language_select": "Select language",
     "menu": "Site actions",
     "profile_go_to": "Go to profile page",
-    "settings_go_to": "Go to settings"
+    "settings_go_to": "Go to settings",
+    "admin_go_to": "Go to administration"
   },
   "ru": {
     "auth_go_to": "Перейти на страницу авторизации",
@@ -17,6 +18,7 @@
     "language_select": "Выбрать язык",
     "menu": "Действия на сайте",
     "profile_go_to": "Перейти на страницу профиля",
-    "settings_go_to": "Перейти к настройкам"
+    "settings_go_to": "Перейти к настройкам",
+    "admin_go_to": "Перейти к администрированию"
   }
 }

@@ -3,12 +3,16 @@
     "generic_title": "Something went wrong :(",
     "go_home": "Go to the home page",
     "not_found_title": "Page not found :(",
-    "server_description": "A server error occurred. Contact the administrator so they can review the error logs and, if necessary, pass the details to the developers"
+    "server_description": "A server error occurred. Contact the administrator so they can review the error logs and, if necessary, pass the details to the developers",
+    "forbidden_title": "Access denied",
+    "forbidden_description": "You don't have permission to view this page"
   },
   "ru": {
     "generic_title": "Что-то пошло не так :(",
     "go_home": "Перейти на главную",
     "not_found_title": "Страница не найдена :(",
-    "server_description": "Произошла ошибка на сервере. Сообщите администратору — он проверит журналы ошибок и при необходимости передаст информацию разработчикам"
+    "server_description": "Произошла ошибка на сервере. Сообщите администратору — он проверит журналы ошибок и при необходимости передаст информацию разработчикам",
+    "forbidden_title": "Доступ запрещён",
+    "forbidden_description": "У вас нет прав для просмотра этой страницы"
   }
 }

@@ -3,11 +3,15 @@ import { createError, defineEventHandler, defineRouteMeta } from "#imports";
 
 import type { DevResetDbResponse } from "~~/shared/apiResponses/dev/db/reset";
 
+import { USER_GROUP_IDS } from "~~/shared/constants/userGroups.js";
+
+import { groupsTable } from "~~/server/db/schemas/groups.js";
+
 import db from "~~/server/db";
 
 defineRouteMeta({
   openAPI: {
-    description: "Clear all sql database tables",
+    description: "Clear application data and restore required system groups",
     responses: {
       200: {
         content: {
@@ -33,8 +37,9 @@ defineRouteMeta({
 export default defineEventHandler({
   async handler(): Promise<DevResetDbResponse> {
     try {
-      await db.execute(
-        sql`DO $$
+      await db.transaction(async (tx) => {
+        await tx.execute(
+          sql`DO $$
           DECLARE
             table_names text;
           BEGIN
@@ -48,7 +53,12 @@ export default defineEventHandler({
             END IF;
           END
         $$`,
-      );
+        );
+        await tx.insert(groupsTable).values({
+          id: USER_GROUP_IDS.ADMIN,
+          name: "Administrators",
+        });
+      });
     } catch (error) {
       throw createError({
         status: 500,

@@ -37,6 +37,7 @@ defineRouteMeta({
             example: {
               id: "efdac001-68e7-4f92-9340-ea462e65c712",
               username: "hahavenn",
+              groups: [],
             },
           },
         },
@@ -100,10 +101,10 @@ export default defineEventHandler({
       }
     }
 
-    const authenticatedUser = UsersService.buildAuthenticatedUserEntity(
+    const authenticatedUser = await setAuthenticatedUserSession(
+      event,
       createUserResult.data,
     );
-    await setAuthenticatedUserSession(event, createUserResult.data);
 
     setResponseStatus(event, 201);
     return authenticatedUser;
