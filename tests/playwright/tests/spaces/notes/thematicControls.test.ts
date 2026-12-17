@@ -261,6 +261,10 @@ test("uses thematic controls and scrollbars with neutral fields and fixed destru
     });
     await page.mouse.move(0, 0);
     await expect(handle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(handle.locator("..")).toHaveCSS(
+      "background-color",
+      expected.fill,
+    );
     await expect(handle).toHaveCSS("border-top-color", expected.border);
     await expect(handle.locator("svg")).toHaveCSS("fill", expected.text);
   }

@@ -2,6 +2,7 @@ import tutorialOffer from "~/utils/spaces/tutorialOffer.js";
 
 import useContextModeStore from "~/stores/contextMode.js";
 import usePreviewsStore from "~/stores/previews/index.js";
+import useProfileAvatarStore from "~/stores/profile/avatar.js";
 import useProfileDraftStore from "~/stores/profile/draft.js";
 import useSelectionStore from "~/stores/selection/index.js";
 import useSpaceCreationStore from "~/stores/spaces/creation.js";
@@ -21,7 +22,7 @@ import useUserSettingsStore from "~/stores/userSettings/index.js";
 export default function () {
   useContextModeStore().reset();
   useProfileDraftStore().reset();
-  // Close capture owners before clearing upload/recovery state they reference.
+  useProfileAvatarStore().reset();
   useRecordingsStore().reset();
   useUploadsStore().reset();
   useNoteUploadsStore().reset();

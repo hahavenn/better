@@ -10,6 +10,8 @@ A `.vue` file does not export types, constants, or functions. Types owned by tha
 
 Use props for parent-owned input, emits for child events, `defineModel` for an intentional two-way component contract, and provide/inject for descendant context. Do not use provide/inject to imitate global application state.
 
+Every component prop needs an English multiline JSDoc comment immediately before its declaration, both in adjacent `types.ts` files and inline `defineProps` declarations. Explain its purpose, relevant behavior, units and the meaning of `null` or omission; use `@default` for defaults. Keep comments synchronized with implementation changes. See [JSDoc conventions](../codeStyle.md#comments-and-jsdoc).
+
 ## UI components
 
 Build feature UI from existing components under `app/components/ui/`. They centralize accessibility, loading, focus, palettes, sizing, and interaction behavior. Reuse project CSS tokens rather than embedding equivalent colors, spacing, shadows, or transitions.
@@ -23,6 +25,8 @@ UI components are reusable visual primitives. Their public inputs come through p
 ## Shared application components
 
 Components under `app/components/shared/` coordinate reusable application-level behavior that does not belong to one space type or feature branch. Unlike UI primitives, they may depend on frontend stores when the shared workflow owns that state. Keep feature-specific behavior in its feature component tree rather than moving it into `shared/` merely for reuse.
+
+Use [UserAvatar](https://github.com/hahavenn/better/blob/main/app/components/shared/UserAvatar/readme.md) for profile-photo presentation. Its size token controls both dimensions; corners always use the shared 20% radius. Consumers own the image URL, border and interactive behavior. Header controls opt into inherited fallback-icon coloring with `inheritColor`; ordinary profile presentation keeps the default foreground. The component does not load profile metadata or own editor/camera state.
 
 Use `DateTimeDisplay` for account-formatted dates and timestamps. Pass a canonical `YYYY-MM-DD` value with `kind="date"` for calendar-only values such as birthdays; default timestamp input is exact UTC ISO with milliseconds. Timestamp `mode` chooses date, time or both; `relative` opts into the user's relative-label preference. Invalid/empty values show `emptyLabel` (default em dash) without a false `<time datetime>` value. Preferences and device timezone come from the scoped `useDateTimePreferences`; do not fetch settings separately for each date. Pure formatting, parsing, masks and calendar operations live in the cohesive `app/utils/dateTime` utility.
 

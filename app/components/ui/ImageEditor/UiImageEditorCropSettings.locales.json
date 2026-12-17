@@ -4,13 +4,17 @@
     "free": "Free",
     "width": "Width",
     "height": "Height",
-    "apply_crop": "Crop"
+    "apply_crop": "Crop",
+    "zoom_in": "Zoom photo in",
+    "zoom_out": "Zoom photo out"
   },
   "ru": {
     "ratio": "Пропорции",
     "free": "Свободная",
     "width": "Ширина",
     "height": "Высота",
-    "apply_crop": "Обрезать"
+    "apply_crop": "Обрезать",
+    "zoom_in": "Приблизить фотографию",
+    "zoom_out": "Отдалить фотографию"
   }
 }

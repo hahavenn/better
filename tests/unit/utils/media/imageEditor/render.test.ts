@@ -211,4 +211,52 @@ describe("image rendering", () => {
       surfaces.every((canvas) => canvas.width === 0 && canvas.height === 0),
     ).toBe(true);
   });
+  it("bounds export allocation before compositing a large source without upscaling small crops", () => {
+    const boundedHistory: ImageEditorHistory = {
+      operations: [
+        {
+          kind: "crop",
+          x: 100,
+          y: 0,
+          width: 6000,
+          height: 6000,
+        },
+      ],
+      cursor: 1,
+    };
+    const result = editor.render(source, boundedHistory, 1024);
+    expect([
+      result.width,
+      result.height,
+    ]).toEqual([
+      1024,
+      1024,
+    ]);
+    expect(
+      surfaces.every((canvas) => canvas.width <= 1024 && canvas.height <= 1024),
+    ).toBe(true);
+    const small = editor.render(
+      source,
+      {
+        operations: [
+          {
+            kind: "crop",
+            x: 0,
+            y: 0,
+            width: 32,
+            height: 32,
+          },
+        ],
+        cursor: 1,
+      },
+      1024,
+    );
+    expect([
+      small.width,
+      small.height,
+    ]).toEqual([
+      32,
+      32,
+    ]);
+  });
 });

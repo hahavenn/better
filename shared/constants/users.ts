@@ -11,6 +11,8 @@ export const USERS_ENDPOINTS = {
   },
 
   ME: {
+    AVATAR: `${usersApiPrefix}/me/avatar`,
+    AVATAR_CONTENT: (id: string) => `${usersApiPrefix}/me/avatar/${id}`,
     DELETE: `${usersApiPrefix}/me`,
     PROFILE: `${usersApiPrefix}/me/profile`,
     PASSWORD: `${usersApiPrefix}/me/password`,

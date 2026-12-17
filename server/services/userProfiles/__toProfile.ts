@@ -20,6 +20,7 @@ export default function (row: DbUserProfile | null): UserProfile {
   }
   return {
     about: row.about,
+    avatar: row.avatar,
     birthDate: row.birthDate,
     emails: row.emails.filter(hasEntryValue),
     fullname: row.fullname,

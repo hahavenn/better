@@ -1,0 +1,16 @@
+{
+  "en": {
+    "title": "Take profile photo",
+    "denied": "Camera access was denied. Check browser permissions and try again.",
+    "unavailable": "The camera is unavailable. Check the device and try again.",
+    "interrupted": "Camera access was interrupted. Close this dialog and try again.",
+    "failed": "Could not take a photo. Try again or upload an existing photo."
+  },
+  "ru": {
+    "title": "Сделать фото профиля",
+    "denied": "Доступ к камере не предоставлен. Проверьте разрешения браузера и попробуйте снова.",
+    "unavailable": "Камера недоступна. Проверьте устройство и попробуйте снова.",
+    "interrupted": "Работа камеры прервалась. Закройте это окно и попробуйте снова.",
+    "failed": "Не удалось сделать фото. Попробуйте снова или загрузите готовую фотографию."
+  }
+}

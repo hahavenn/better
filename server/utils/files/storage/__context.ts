@@ -1,7 +1,7 @@
 import { FileStore } from "@tus/file-store";
 import { MemoryLocker } from "@tus/server";
 
-import directory from "~~/server/utils/files/directory.js";
+import __filesContext from "~~/server/utils/files/__filesContext.js";
 
 /**
  * Shared storage dependencies initialized once per module instance.
@@ -12,9 +12,9 @@ import directory from "~~/server/utils/files/directory.js";
  * Node process. The private root comes from the shared directory configuration.
  */
 const STORAGE_CONTEXT = {
-  directory,
+  directory: __filesContext.directory,
   store: new FileStore({
-    directory,
+    directory: __filesContext.directory,
   }),
   locker: new MemoryLocker(),
 };

@@ -2,7 +2,7 @@ import { Readable } from "node:stream";
 import type { H3Event } from "h3";
 import { describe, expect, it, vi } from "vitest";
 
-import readFormBody from "~~/server/utils/files/readFormBody.js";
+import FilesUtils from "~~/server/utils/files/index.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 vi.mock("#imports", () => ({
@@ -35,7 +35,7 @@ function event(
 describe("bounded form request reader", () => {
   it("reads JSON up to the exact actual limit", async () => {
     expect(
-      await readFormBody(
+      await FilesUtils.readFormBody(
         event([
           "{",
           "}",
@@ -45,7 +45,7 @@ describe("bounded form request reader", () => {
       ),
     ).toEqual({});
     await expect(
-      readFormBody(
+      FilesUtils.readFormBody(
         event([
           "{",
           "  }",
@@ -60,7 +60,7 @@ describe("bounded form request reader", () => {
   });
   it("checks declared length and actual chunked bytes independently", async () => {
     await expect(
-      readFormBody(
+      FilesUtils.readFormBody(
         event(
           [
             "{}",
@@ -76,7 +76,7 @@ describe("bounded form request reader", () => {
       message: "Request body too large",
     });
     await expect(
-      readFormBody(
+      FilesUtils.readFormBody(
         event([
           "{",
           "    }",
@@ -89,7 +89,7 @@ describe("bounded form request reader", () => {
       message: "Request body too large",
     });
     await expect(
-      readFormBody(
+      FilesUtils.readFormBody(
         event(
           [
             "{",
@@ -125,7 +125,7 @@ describe("bounded form request reader", () => {
     const response = new Response(body);
     const bytes = Buffer.from(await response.arrayBuffer());
     const type = response.headers.get("content-type") ?? "";
-    const parsed = await readFormBody(
+    const parsed = await FilesUtils.readFormBody(
       event(
         [
           bytes,
@@ -138,7 +138,7 @@ describe("bounded form request reader", () => {
     expect(parsed).toBeInstanceOf(FormData);
     expect((parsed as FormData).get("report")).toBe("{}");
     await expect(
-      readFormBody(
+      FilesUtils.readFormBody(
         event(
           [
             bytes,
@@ -159,7 +159,7 @@ describe("bounded form request reader", () => {
     ],
   }, async () => {
     await expect(
-      readFormBody(
+      FilesUtils.readFormBody(
         event([
           "{",
         ]),
@@ -171,7 +171,7 @@ describe("bounded form request reader", () => {
       message: "Invalid request body",
     });
     await expect(
-      readFormBody(
+      FilesUtils.readFormBody(
         event(
           [
             "{}",
@@ -186,7 +186,7 @@ describe("bounded form request reader", () => {
       message: "Expected JSON or multipart/form-data",
     });
     await expect(
-      readFormBody(
+      FilesUtils.readFormBody(
         event(
           [
             "truncated",
@@ -204,7 +204,7 @@ describe("bounded form request reader", () => {
   it("maps an interrupted request to a validation failure", async () => {
     const source = event([]);
     source.node.req.destroy(new Error("connection lost"));
-    await expect(readFormBody(source, 100, 100)).rejects.toEqual({
+    await expect(FilesUtils.readFormBody(source, 100, 100)).rejects.toEqual({
       code: CustomError.codes.INVALID,
       message: "Incomplete request body",
     });

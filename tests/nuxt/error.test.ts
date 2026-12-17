@@ -78,7 +78,15 @@ vi.mock("~/composables/usePageLoading.ts", () => ({
   default: () => isPageLoading,
 }));
 vi.mock("~/composables/useSafeFetch.ts", () => ({
-  default: () => settingsRequestMock,
+  default: () => (url: string, options?: unknown) =>
+    url === "/api/users/me/avatar"
+      ? Promise.resolve({
+          ok: true,
+          data: {
+            avatar: null,
+          },
+        })
+      : settingsRequestMock(url, options),
 }));
 
 enableAutoUnmount(afterEach);

@@ -36,7 +36,7 @@ export const fileUploadsTable = pgTable(
      * Immutable chained SHA-256 identity checked again against the uploaded
      * bytes before publication.
      *
-     * @see ../../utils/files/fingerprint.ts
+     * @see ../../utils/files/index.ts
      */
     fingerprint: text(),
     /**

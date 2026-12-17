@@ -7,7 +7,7 @@ import { Readable } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
 
 import browserFingerprint from "~~/app/utils/uploads/fingerprint.js";
-import serverFingerprint from "~~/server/utils/files/fingerprint.js";
+import FilesUtils from "~~/server/utils/files/index.js";
 import reference from "~~/tests/helpers/files/__fingerprint.js";
 
 const mocks = vi.hoisted(() => ({
@@ -38,7 +38,7 @@ describe("file fingerprint adapters", () => {
         new AbortController().signal,
       ),
     ).toBe(expected);
-    expect(await serverFingerprint("private-source")).toBe(expected);
+    expect(await FilesUtils.fingerprint("private-source")).toBe(expected);
     expect(destroy).toHaveBeenCalled();
   });
 
@@ -51,7 +51,7 @@ describe("file fingerprint adapters", () => {
     });
     const destroy = vi.spyOn(stream, "destroy");
     mocks.read.mockReturnValue(stream);
-    await expect(serverFingerprint("private-source")).rejects.toBe(error);
+    await expect(FilesUtils.fingerprint("private-source")).rejects.toBe(error);
     expect(destroy).toHaveBeenCalled();
   });
 });

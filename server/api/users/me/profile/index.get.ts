@@ -23,6 +23,7 @@ defineRouteMeta({
           "application/json": {
             example: {
               about: null,
+              avatar: null,
               birthDate: null,
               emails: [],
               fullname: null,

@@ -9,6 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Ref } from "vue";
 import { shallowRef } from "vue";
 
+import useAvatarStore from "~/stores/profile/avatar.js";
+
 import AppShell from "~/components/AppShell.vue";
 
 const session = vi.hoisted(() => ({
@@ -37,7 +39,11 @@ afterEach(() => {
 });
 
 describe("AppShell upload lifecycle", () => {
-  it("mounts one panel only for an authenticated session and removes it on logout", async () => {
+  it("mounts one panel only for an authenticated session and removes it on logout", {
+    tags: [
+      "profile",
+    ],
+  }, async () => {
     const wrapper = await mountSuspended(AppShell, {
       global: {
         stubs: {
@@ -60,8 +66,15 @@ describe("AppShell upload lifecycle", () => {
     session.loggedIn.value = true;
     await wrapper.vm.$nextTick();
     expect(wrapper.findAll('aside[aria-label="Uploads"]')).toHaveLength(1);
+    useAvatarStore().accept({
+      id: "version",
+      width: 8,
+      height: 8,
+      size: 123,
+    });
     session.loggedIn.value = false;
     await wrapper.vm.$nextTick();
+    expect(useAvatarStore().avatar).toBeNull();
     expect(wrapper.findAll('aside[aria-label="Uploads"]')).toHaveLength(0);
     wrapper.unmount();
   });

@@ -9,8 +9,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import createBaseData from "~~/tests/helpers/userProfiles/__createBaseData.js";
 
+import useAvatarStore from "~/stores/profile/avatar.js";
 import useProfileDraftStore from "~/stores/profile/draft.js";
 
+import AvatarEditor from "~/components/profile/ProfileAvatarEditor.vue";
 import ProfileDetails from "~/components/profile/ProfileDetails.vue";
 import ProfileEntryList from "~/components/profile/ProfileEntryList.vue";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
@@ -49,8 +51,11 @@ describe("ProfileDetails", () => {
       data: createBaseData(),
     });
     show.mockReset();
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:profile-draft");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
   });
   afterEach(() => {
+    vi.restoreAllMocks();
     document.body.innerHTML = "";
   });
 
@@ -97,7 +102,7 @@ describe("ProfileDetails", () => {
     expect(
       wrapper.get<HTMLInputElement>('input[autocomplete="bday"]').element.value,
     ).toBe("02/29/2000");
-    expect(document.activeElement).toBe(
+    expect(document.activeElement).not.toBe(
       wrapper.get('input[autocomplete="name"]').element,
     );
     const textarea = wrapper.get("textarea");
@@ -145,9 +150,13 @@ describe("ProfileDetails", () => {
     });
     await wrapper.get("form").trigger("submit");
     await flushPromises();
+    const { avatar: _avatar, ...fields } = canonical;
     expect(request).toHaveBeenLastCalledWith(expect.any(String), {
       method: "PATCH",
-      body: canonical,
+      body: {
+        ...fields,
+        avatarAction: "keep",
+      },
     });
     expect(wrapper.find("input").exists()).toBe(false);
     expect(wrapper.text()).toContain("New name");
@@ -226,5 +235,59 @@ describe("ProfileDetails", () => {
     await wrapper.get('[data-action-log="profile.retry"]').trigger("click");
     await flushPromises();
     expect(wrapper.get("h2").text()).toBe("Profile current_user");
+  });
+  it("keeps a prepared photo after save failure, publishes it through multipart and cancels a deletion draft", async () => {
+    const wrapper = await mountSuspended(ProfileDetails);
+    await wrapper.get('[data-action-log="profile.edit"]').trigger("click");
+    const file = new File(
+      [
+        "png",
+      ],
+      "avatar.png",
+      {
+        type: "image/png",
+      },
+    );
+    const avatarEditor = wrapper.getComponent(AvatarEditor);
+    avatarEditor.vm.$emit("update:file", file);
+    avatarEditor.vm.$emit("update:action", "replace");
+    request.mockResolvedValueOnce({
+      ok: false,
+      error: {
+        code: 500,
+      },
+    });
+    await wrapper.get("form").trigger("submit");
+    await flushPromises();
+    expect(avatarEditor.props("file")).toBe(file);
+    expect(useAvatarStore().avatar).toBeNull();
+    const avatar = {
+      id: "11111111-1111-4111-8111-111111111111",
+      width: 8,
+      height: 8,
+      size: 3,
+    };
+    request.mockResolvedValueOnce({
+      ok: true,
+      data: createBaseData({
+        avatar,
+      }),
+    });
+    await wrapper.get("form").trigger("submit");
+    await flushPromises();
+    const body = request.mock.calls.at(-1)?.[1].body as FormData;
+    expect(body).toBeInstanceOf(FormData);
+    expect(body.get("avatar")).toBeInstanceOf(File);
+    expect(JSON.parse(String(body.get("profile")))).toMatchObject({
+      avatarAction: "replace",
+    });
+    expect(useAvatarStore().avatar).toEqual(avatar);
+    await wrapper.get('[data-action-log="profile.edit"]').trigger("click");
+    wrapper.getComponent(AvatarEditor).vm.$emit("update:action", "remove");
+    await flushPromises();
+    expect(useProfileDraftStore().isDirty).toBe(true);
+    await wrapper.get('[data-action-log="profile.cancel"]').trigger("click");
+    expect(wrapper.getComponent(AvatarEditor).props("action")).toBe("keep");
+    expect(useAvatarStore().avatar).toEqual(avatar);
   });
 });

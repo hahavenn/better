@@ -251,7 +251,7 @@ async function logoutHandler() {
 
     .profile_identity {
       display: grid;
-      grid-template-columns: 16rem minmax(0, 1fr);
+      grid-template-columns: var(--s-22) minmax(0, 1fr);
       align-items: start;
       gap: var(--s-9);
 
@@ -270,20 +270,6 @@ async function logoutHandler() {
         width: 100%;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
-      }
-    }
-
-    .profile_avatar {
-      display: grid;
-      place-items: center;
-      width: 16rem;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: var(--plt-neutral-bg-hover);
-      color: var(--plt-neutral-icon-default);
-
-      @media (width < 48rem) {
-        width: 100%;
       }
     }
 

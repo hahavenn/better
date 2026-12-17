@@ -18,6 +18,7 @@ import { useColorMode, useHead, useUserSession, watch } from "#imports";
 
 import THEME_PALETTE_KEY from "~/constants/color/themePaletteKey.js";
 
+import useProfileAvatarStore from "~/stores/profile/avatar.js";
 import useThemePaletteStore from "~/stores/themePalette.js";
 import useUserSettingsStore from "~/stores/userSettings/index.js";
 
@@ -26,11 +27,15 @@ import UploadsPanel from "~/components/shared/uploads/UploadsPanel.vue";
 import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
 
 const props = defineProps<{
+  /**
+   * Localized document title supplied by the current page or error screen.
+   */
   title: string;
 }>();
 
 const colorMode = useColorMode();
 const { loggedIn } = useUserSession();
+const avatarStore = useProfileAvatarStore();
 const userSettingsStore = useUserSettingsStore();
 const themePaletteStore = useThemePaletteStore();
 
@@ -53,9 +58,13 @@ provide(THEME_PALETTE_KEY, themePalette);
 
 watch(loggedIn, async (isLoggedIn) => {
   if (isLoggedIn) {
-    await userSettingsStore.fetchSettings();
+    await Promise.all([
+      userSettingsStore.fetchSettings(),
+      avatarStore.load(),
+    ]);
   } else {
     userSettingsStore.reset();
+    avatarStore.reset();
   }
 });
 
@@ -90,8 +99,11 @@ useHead({
   title: computed(() => props.title),
 });
 
-if (loggedIn.value && !userSettingsStore.isLoaded) {
-  await userSettingsStore.fetchSettings();
+if (loggedIn.value) {
+  await Promise.all([
+    userSettingsStore.fetchSettings(),
+    avatarStore.load(),
+  ]);
 }
 </script>
 

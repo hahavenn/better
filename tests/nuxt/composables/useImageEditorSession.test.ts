@@ -15,6 +15,8 @@ import type {
 
 import editor from "~/utils/media/imageEditor/index.js";
 
+import useGestures from "~/composables/useImageEditorGestures.js";
+import useNavigation from "~/composables/useImageEditorNavigation.js";
 import useSession from "~/composables/useImageEditorSession.js";
 
 const mocks = vi.hoisted(() => ({
@@ -51,12 +53,18 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
 });
-async function create(history?: ImageEditorHistory) {
+async function create(history?: ImageEditorHistory, avatar = false) {
   const apply = vi.fn();
   const cancel = vi.fn();
   const action = vi.fn();
   const finish = vi.fn(() => true);
   let session: ReturnType<typeof useSession> | undefined;
+  let controls:
+    | {
+        navigation: ReturnType<typeof useNavigation>;
+        gestures: ReturnType<typeof useGestures>;
+      }
+    | undefined;
   const wrapper = await mountSuspended(
     defineComponent(() => {
       session = useSession(
@@ -71,6 +79,14 @@ async function create(history?: ImageEditorHistory) {
           ),
           name: "photo.jpg",
           history,
+          ...(avatar
+            ? {
+                requiredAspectRatio: 1,
+                previewRadius: 0.2,
+                maxOutputSide: 1024,
+                initialTool: "crop" as const,
+              }
+            : {}),
           onAction: action,
         },
         {
@@ -86,6 +102,20 @@ async function create(history?: ImageEditorHistory) {
           }),
         },
       );
+      if (avatar) {
+        const navigation = useNavigation({
+          size: session.size,
+          signal: session.signal,
+          action,
+          finishInteraction: finish,
+        });
+        controls = {
+          navigation,
+          gestures: useGestures(session, navigation, {
+            draw: vi.fn(),
+          }),
+        };
+      }
       return () => null;
     }),
   );
@@ -100,6 +130,7 @@ async function create(history?: ImageEditorHistory) {
     cancel,
     action,
     finish,
+    controls,
   };
 }
 const stroke: ImageEditorStroke = {
@@ -383,6 +414,161 @@ describe("editor session", () => {
     await session.apply();
     expect(cancel).toHaveBeenCalledOnce();
     expect(editor.render).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+  it("keeps avatar export square after reset and tool changes and never returns original bytes", async () => {
+    const canvas = {
+      width: 600,
+      height: 600,
+    };
+    mocks.render.mockReturnValue(canvas);
+    const { wrapper, session, apply, cancel } = await create(undefined, true);
+    expect(session.tool.value).toBe("crop");
+    expect(session.crop.value.width).toBe(session.crop.value.height);
+    session.restoreOriginal();
+    session.selectTool("brush");
+    await session.apply();
+    expect(cancel).not.toHaveBeenCalled();
+    expect(apply).toHaveBeenCalledOnce();
+    const exportedHistory = mocks.render.mock.calls.at(
+      -1,
+    )?.[1] as ImageEditorHistory;
+    expect(exportedHistory.operations.at(-1)).toMatchObject({
+      kind: "crop",
+      width: 600,
+      height: 600,
+    });
+    expect(mocks.render.mock.calls.at(-1)?.[2]).toBe(1024);
+    expect(apply.mock.calls[0]?.[0].file.type).toBe("image/png");
+    expect(canvas.width).toBe(0);
+    wrapper.unmount();
+  });
+  it("keeps pointer crop movement tied to the starting geometry and supports keyboard scaling", async () => {
+    const { wrapper, session, controls } = await create(undefined, true);
+    if (!controls) {
+      throw new Error("Missing avatar controls");
+    }
+    const { navigation, gestures } = controls;
+    const canvas = document.createElement("canvas");
+    let left = 0;
+    vi.spyOn(canvas, "getBoundingClientRect").mockImplementation(
+      () => new DOMRect(left, 0, 1000, 600),
+    );
+    Object.assign(canvas, {
+      setPointerCapture: vi.fn(),
+      hasPointerCapture: () => true,
+      releasePointerCapture: vi.fn(),
+    });
+    navigation.canvasRef.value = canvas;
+    session.scaleCrop(2);
+    const contact = (type: string, x: number, y: number) =>
+      new PointerEvent(type, {
+        pointerId: 1,
+        pointerType: "mouse",
+        button: 0,
+        clientX: x,
+        clientY: y,
+      });
+    gestures.pointerDown(contact("pointerdown", 500, 300));
+    gestures.pointerMove(contact("pointermove", 520, 310));
+    expect(session.crop.value).toMatchObject({
+      x: 330,
+      y: 140,
+      width: 300,
+      height: 300,
+    });
+    left = 20;
+    gestures.pointerMove(contact("pointermove", 540, 320));
+    gestures.pointerUp(contact("pointerup", 540, 320));
+    expect(session.crop.value).toMatchObject({
+      x: 310,
+      y: 130,
+    });
+    gestures.canvasKeydown(
+      new KeyboardEvent("keydown", {
+        key: "+",
+      }),
+    );
+    expect(session.crop.value.width).toBe(240);
+    const before = session.crop.value.x;
+    gestures.canvasKeydown(
+      new KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        shiftKey: true,
+      }),
+    );
+    expect(session.crop.value.x).toBe(before + 10);
+    gestures.canvasKeydown(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+      }),
+    );
+    expect(session.history.value.operations.at(-1)).toMatchObject({
+      kind: "crop",
+      width: 240,
+      height: 240,
+    });
+    wrapper.unmount();
+  });
+  it("scales and pans the retained square with two fingers and logs one completed action", async () => {
+    const { wrapper, session, controls, action } = await create(
+      undefined,
+      true,
+    );
+    if (!controls) {
+      throw new Error("Missing avatar controls");
+    }
+    const { navigation, gestures } = controls;
+    const canvas = document.createElement("canvas");
+    const viewport = document.createElement("div");
+    viewport.append(canvas);
+    navigation.canvasRef.value = canvas;
+    navigation.viewportRef.value = viewport;
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 1000, 600),
+    );
+    session.scaleCrop(2);
+    action.mockClear();
+    const event = (xs: number[]) =>
+      ({
+        target: canvas,
+        touches: xs.map((clientX, identifier) => ({
+          target: canvas,
+          clientX,
+          clientY: 300,
+          identifier,
+        })),
+        changedTouches: [],
+      }) as unknown as TouchEvent;
+    gestures.touchStart(
+      event([
+        400,
+        600,
+      ]),
+    );
+    gestures.touchMove(
+      event([
+        370,
+        670,
+      ]),
+    );
+    expect(session.crop.value).toMatchObject({
+      x: 380,
+      y: 200,
+      width: 200,
+      height: 200,
+    });
+    expect(navigation.zoom.value).toBe(1);
+    expect(session.history.value.operations).toEqual([]);
+    gestures.touchEnd(event([]));
+    expect(action).toHaveBeenCalledExactlyOnceWith("crop.scale");
+    gestures.touchMove(
+      event([
+        100,
+        900,
+      ]),
+    );
+    expect(session.crop.value.width).toBe(200);
     wrapper.unmount();
   });
 });

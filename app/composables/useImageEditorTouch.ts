@@ -30,7 +30,16 @@ const TOUCH_DRAW_THRESHOLD = 4;
 export default function (
   session: Pick<
     ReturnType<typeof useImageEditorSession>,
-    "bitmap" | "loading" | "busy" | "tool" | "signal" | "action"
+    | "bitmap"
+    | "loading"
+    | "busy"
+    | "tool"
+    | "signal"
+    | "action"
+    | "lockedRatio"
+    | "scaleCrop"
+    | "moveCrop"
+    | "size"
   >,
   navigation: ReturnType<typeof useImageEditorNavigation>,
   options: TouchOptions,
@@ -90,6 +99,8 @@ export default function (
       firstId: first.identifier,
       secondId: second.identifier,
       distance,
+      midpointX: (first.clientX + second.clientX) / 2,
+      midpointY: (first.clientY + second.clientY) / 2,
       zoom: zoom.value,
       anchorX: Math.min(
         1,
@@ -116,7 +127,9 @@ export default function (
   function stopPinch(log = true) {
     pinch = null;
     if (touchZoomChanged && log) {
-      action("zoom");
+      action(
+        session.lockedRatio && tool.value === "crop" ? "crop.scale" : "zoom",
+      );
     }
     touchZoomChanged = false;
   }
@@ -204,6 +217,23 @@ export default function (
       first.clientX - second.clientX,
       first.clientY - second.clientY,
     );
+    if (session.lockedRatio && tool.value === "crop") {
+      const rect = canvasRef.value?.getBoundingClientRect();
+      const x = (first.clientX + second.clientX) / 2;
+      const y = (first.clientY + second.clientY) / 2;
+      if (distance > 0 && rect?.width && rect.height) {
+        session.scaleCrop(distance / gesture.distance, false);
+        session.moveCrop(
+          (-(x - gesture.midpointX) * session.size.value.width) / rect.width,
+          (-(y - gesture.midpointY) * session.size.value.height) / rect.height,
+        );
+        gesture.distance = distance;
+        gesture.midpointX = x;
+        gesture.midpointY = y;
+        touchZoomChanged = true;
+      }
+      return;
+    }
     const next = Math.min(
       8,
       Math.max(1, (gesture.zoom * distance) / gesture.distance),

@@ -1,6 +1,9 @@
 <template>
   <div class="settings crop_settings">
-    <fieldset class="tools">
+    <fieldset
+      class="tools"
+      v-if="!lockedRatio"
+    >
       <legend class="a11y_visible">
         {{ t("ratio")
         }}<template v-if="ratio === 'free'">: {{ t("free") }}</template>
@@ -16,6 +19,26 @@
         {{ option.name }}
       </UiButton>
     </fieldset>
+    <template v-if="lockedRatio">
+      <UiButton
+        :aria-label="t('zoom_out')"
+        :icon="{
+          icon: 'zoom_out',
+        }"
+        :no-background="true"
+        :square="true"
+        @click="$emit('scale', 1 / 1.25)"
+      />
+      <UiButton
+        :aria-label="t('zoom_in')"
+        :icon="{
+          icon: 'zoom_in',
+        }"
+        :no-background="true"
+        :square="true"
+        @click="$emit('scale', 1.25)"
+      />
+    </template>
     <template v-if="!mobile">
       <div class="numeric_setting">
         <span>X:</span>
@@ -125,10 +148,29 @@ const CROP_RATIOS = [
   },
 ] as const;
 defineProps<{
+  /**
+   * Use compact mobile controls without the native-pixel numeric fields.
+   */
   mobile: boolean;
+  /**
+   * Current image dimensions in native pixels, used as crop input bounds.
+   */
   size: ImageEditorSize;
+  /**
+   * Working crop position and dimensions in native image pixels.
+   */
   crop: ImageEditorRect;
+  /**
+   * Selected width-to-height ratio encoded as a number string, or "free".
+   */
   ratio: string;
+  /**
+   * Replace aspect-ratio choices with zoom controls for a required final ratio.
+   */
+  lockedRatio: boolean;
+  /**
+   * Allow confirming the current working crop into editor history.
+   */
   canConfirm: boolean;
 }>();
 const inputs = defineModel<Record<keyof ImageEditorRect, string>>("inputs", {
@@ -147,6 +189,9 @@ defineEmits<{
     axis: "width" | "height",
   ];
   confirm: [];
+  scale: [
+    factor: number,
+  ];
 }>();
 const { t } = useI18n({
   useScope: "local",

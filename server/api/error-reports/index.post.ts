@@ -13,7 +13,7 @@ import {
 } from "~~/server/constants/errorReports.js";
 import { ERROR_REPORT_FILE_TOO_LARGE } from "~~/shared/constants/errorReports.js";
 
-import readFormBody from "~~/server/utils/files/readFormBody.js";
+import FilesUtils from "~~/server/utils/files/index.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import ErrorReportsValidator from "~~/shared/validators/errorReports/index.js";
@@ -113,7 +113,7 @@ export default defineEventHandler({
   async handler(event): Promise<ErrorReportsCreateResponse> {
     let body: unknown;
     try {
-      body = await readFormBody(
+      body = await FilesUtils.readFormBody(
         event,
         MAX_ERROR_REPORT_BODY_BYTES,
         MAX_ERROR_REPORT_METADATA_BYTES,

@@ -3,12 +3,55 @@ import type {
   ImageEditorHistory,
   ImageEditorResult,
   ImageEditorSize,
+  ImageEditorTool,
 } from "~/types/media/imageEditor.js";
 
 export type UiImageEditorProps = {
+  /**
+   * Original image bytes borrowed for this editor opening.
+   */
   source: Blob;
+  /**
+   * Original filename used to name the prepared PNG.
+   */
   name: string;
+  /**
+   * Tool selected after the source is prepared.
+   *
+   * @default "pan"
+   */
+  initialTool?: ImageEditorTool | undefined;
+  /**
+   * Required positive final width-to-height ratio.
+   *
+   * @description Omission allows free cropping. A supplied ratio cannot be
+   * unlocked by crop controls and is enforced when exporting.
+   */
+  requiredAspectRatio?: number | undefined;
+  /**
+   * Preview corner radius as a fraction of each frame dimension.
+   *
+   * @description Clamped to zero through one half; never baked into the file.
+   * @default 0
+   */
+  previewRadius?: number | undefined;
+  /**
+   * Maximum output side in pixels, applied before allocating raster layers.
+   *
+   * @description Omission retains native resolution; small images never upscale.
+   */
+  maxOutputSide?: number | undefined;
+  /**
+   * Accepted operations to clone into this opening's independent history.
+   *
+   * @description Omission starts with the original image and no operations.
+   */
   history?: ImageEditorHistory | undefined;
+  /**
+   * Receive stable semantic action suffixes for consumer-owned logging.
+   *
+   * @description Omission disables action reporting for this editor opening.
+   */
   onAction?: ((action: string) => void) | undefined;
 };
 

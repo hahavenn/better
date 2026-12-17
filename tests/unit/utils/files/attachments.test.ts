@@ -10,6 +10,7 @@ import storage from "~~/server/utils/files/attachments/index.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 const mocks = vi.hoisted(() => ({
+  open: vi.fn(),
   mkdir: vi.fn(),
   rm: vi.fn(),
   readdir: vi.fn(),
@@ -18,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   createWriteStream: vi.fn(),
 }));
 vi.mock("node:fs/promises", () => ({
+  open: mocks.open,
   mkdir: mocks.mkdir,
   rm: mocks.rm,
   readdir: mocks.readdir,
@@ -29,8 +31,10 @@ vi.mock("node:fs", () => ({
 vi.mock("node:stream/promises", () => ({
   pipeline: mocks.pipeline,
 }));
-vi.mock("~~/server/utils/files/directory.js", () => ({
-  default: "/private/files",
+vi.mock("~~/server/utils/files/__filesContext.js", () => ({
+  default: {
+    directory: "/private/files",
+  },
 }));
 vi.mock("@tus/file-store", () => {
   throw new Error("One-shot attachments must not import the tus file store");
@@ -250,5 +254,30 @@ describe("one-shot attachment storage", () => {
       return Promise.resolve([]);
     });
     expect(mocks.rm).not.toHaveBeenCalled();
+  });
+  it("returns a correctly sized private handle and releases failed inspections", async () => {
+    const close = vi.fn();
+    const info = vi.fn().mockResolvedValue({
+      isFile: () => true,
+      size: 3,
+    });
+    const handle = {
+      stat: info,
+      close,
+    };
+    mocks.open.mockResolvedValue(handle);
+    await expect(
+      storage.open("errorReports", PARENT, ORIGINAL, 3),
+    ).resolves.toBe(handle);
+    expect(close).not.toHaveBeenCalled();
+    await expect(
+      storage.open("errorReports", PARENT, ORIGINAL, 4),
+    ).rejects.toHaveProperty("code", CustomError.codes.NOT_FOUND);
+    expect(close).toHaveBeenCalledOnce();
+    info.mockRejectedValue(new Error("disk"));
+    await expect(
+      storage.open("errorReports", PARENT, ORIGINAL, 3),
+    ).rejects.toThrow("disk");
+    expect(close).toHaveBeenCalledTimes(2);
   });
 });

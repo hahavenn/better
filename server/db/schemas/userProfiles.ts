@@ -11,6 +11,7 @@ import {
 
 import type {
   ProfileEntry,
+  UserAvatar,
   UserProfile,
 } from "../../../shared/types/profile.js";
 
@@ -39,6 +40,16 @@ export const userProfilesTable = pgTable(
      * whitespace and limits the text length; formatting markup is not rendered.
      */
     about: text(),
+    /**
+     * Current privately stored, prepared avatar version.
+     *
+     * @description
+     * Null means no photo. The profile owns this metadata and inherits account
+     * deletion through userId. Bytes are reconciled by live version IDs after
+     * replacement, removal or account deletion. Dimensions are square, bounded
+     * and validated by the application before publication.
+     */
+    avatar: jsonb().$type<UserAvatar>(),
     /**
      * Optional calendar date of birth.
      *

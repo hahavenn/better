@@ -43,8 +43,14 @@ export default function (
     outputSize,
     error,
   } = session;
+  const fixedFrame = computed(() =>
+    session.lockedRatio && tool.value === "crop" && !angle.value
+      ? crop.value
+      : null,
+  );
   const navigation = useImageEditorNavigation({
     size,
+    frame: fixedFrame,
     signal: session.signal,
     action: session.action,
     finishInteraction: () => gestures.finishInteraction(),
@@ -231,5 +237,40 @@ export default function (
     ...gestures,
     rotationCanvasRef,
     rotationStyle,
+    fixedFrame,
+    displayZoom: computed(() =>
+      fixedFrame.value
+        ? Math.min(
+            size.value.width,
+            size.value.height *
+              (fixedFrame.value.width / fixedFrame.value.height),
+          ) / fixedFrame.value.width
+        : navigation.zoom.value,
+    ),
+    setDisplayZoom: (value: number) => {
+      const frame = fixedFrame.value;
+      if (frame) {
+        const current =
+          Math.min(
+            size.value.width,
+            size.value.height * (frame.width / frame.height),
+          ) / frame.width;
+        gestures.finishInteraction();
+        session.scaleCrop(value / current);
+      } else {
+        navigation.setZoom(value);
+      }
+    },
+    wheelZoom: (event: WheelEvent) => {
+      if (session.lockedRatio && tool.value === "crop") {
+        event.preventDefault();
+        if (Number.isFinite(event.deltaY) && event.deltaY) {
+          gestures.finishInteraction();
+          session.scaleCrop(event.deltaY < 0 ? 1.1 : 1 / 1.1);
+        }
+        return;
+      }
+      return navigation.wheelZoom(event);
+    },
   };
 }

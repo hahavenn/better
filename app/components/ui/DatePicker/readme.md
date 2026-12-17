@@ -46,7 +46,7 @@ An unfinished draft retains its original format when preferences change. A valid
 
 ## Calendar and accessibility
 
-The right-aligned dropdown uses a six-week grid with localized weekday headings, selected-day fill and a today border. Filled previous/next buttons navigate months. Day, month and year selects share one row. The year shortcuts include the current year and 149 previous years, intersected with bounds, plus a viewed year outside that range. Available days follow the viewed month, leap year and bounds. Day selection commits and closes; month/year selection navigates. Clearing is available through text entry.
+The right-aligned dropdown uses a six-week grid with localized weekday headings, selected-day fill and a today border. Filled previous/next buttons navigate months. Day, month and year selects share one row. The year shortcuts include the current year and 149 previous years, intersected with bounds, plus a viewed year outside that range. Available days follow the viewed month, leap year and bounds. Day selection commits, closes and returns focus to the calendar button without focusing the text input or opening a mobile keyboard; month/year selection navigates. Clearing is available through text entry.
 
 The three selects use `listboxFixed` to escape calendar clipping and `hideSelectedCheck` to retain background selection without check icons. Their lists fit the viewport with internal scrolling only when necessary. Ancestors must satisfy [UiSelect's fixed-position constraints](../Select/readme.md#keyboard-and-layout). Scrolling the page closes the calendar through UiDropdown's normal behavior.
 

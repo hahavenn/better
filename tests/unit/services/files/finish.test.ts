@@ -34,8 +34,10 @@ vi.mock("~~/server/repositories/files/index.js", () => ({
 vi.mock("~~/server/utils/files/storage/index.js", () => ({
   default: mocks.storage,
 }));
-vi.mock("~~/server/utils/files/fingerprint.js", () => ({
-  default: mocks.hash,
+vi.mock("~~/server/utils/files/index.js", () => ({
+  default: {
+    fingerprint: mocks.hash,
+  },
 }));
 vi.mock("~~/server/services/files/__consumers/_.js", () => ({
   default: mocks.adapters,

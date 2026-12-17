@@ -27,7 +27,7 @@ export const filesTable = pgTable(
      * Chained SHA-256 over bounded blocks, used for content identity and HTTP
      * ETag rather than cross-upload deduplication.
      *
-     * @see ../../utils/files/fingerprint.ts
+     * @see ../../utils/files/index.ts
      */
     fingerprint: text().notNull(),
     /**

@@ -1,5 +1,5 @@
 {
-  "id": "06f7094e-0523-4558-9e34-f7c73efb0205",
+  "id": "e8166a2d-b0ec-490e-924f-8e97a06ea0d4",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -984,6 +984,12 @@
         "about": {
           "name": "about",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "avatar": {
+          "name": "avatar",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },

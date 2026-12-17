@@ -42,7 +42,10 @@
       </foreignObject>
     </svg>
 
-    <template v-if="isDesktop && isNoteDragging">
+    <div
+      class="drag_controls"
+      v-if="isDesktop && isNoteDragging"
+    >
       <span
         class="a11y_visible"
         :id="noteReorderHintId"
@@ -66,7 +69,7 @@
         @dragstart="notesDnd?.onDragstart(props.note.id, $event)"
         @keydown="onDragHandleKeydown"
       />
-    </template>
+    </div>
 
     <header>
       <UiCheckbox
@@ -2391,20 +2394,32 @@ const headerTextColor = computed(
     }
   }
 
+  .drag_controls {
+    display: flex;
+    justify-content: center;
+    padding: var(--s-6) 0 var(--s-3);
+  }
+
   .drag_handle {
     align-self: center;
 
     width: var(--s-16);
     min-height: var(--s-9);
     height: var(--s-9);
-    margin-top: var(--s-6);
-    margin-bottom: var(--s-3);
 
     cursor: grab;
 
     &:active {
       cursor: grabbing;
     }
+  }
+
+  .drag_controls,
+  header {
+    color: v-bind(headerTextColor);
+    background: v-bind(headerBackground);
+    border-start-start-radius: calc(var(--s-7) - var(--s-1));
+    border-start-end-radius: calc(var(--s-7) - var(--s-1));
   }
 
   header {
@@ -2414,10 +2429,6 @@ const headerTextColor = computed(
     justify-content: space-between;
 
     padding: var(--s-6) var(--s-6) var(--s-5);
-    color: v-bind(headerTextColor);
-    background: v-bind(headerBackground);
-    border-start-start-radius: calc(var(--s-7) - var(--s-1));
-    border-start-end-radius: calc(var(--s-7) - var(--s-1));
 
     .note_name {
       flex: 1;
@@ -2438,8 +2449,10 @@ const headerTextColor = computed(
     }
   }
 
-  .drag_handle + header {
+  .drag_controls + header {
     padding-top: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
   }
 
   .palette_options {

@@ -5,7 +5,8 @@
     "crop_hint": "Drag with a mouse or touch to select a crop. Use X, Y, width and height fields for exact pixel coordinates. Confirm the crop with the check button. Switching tools discards it.",
     "mobile_crop_hint": "Drag to select an area to crop. Confirm with the check button. Switching tools discards the crop.",
     "canvas_hint": "Draw with a mouse or touch. Keyboard: arrow keys move the cursor, Shift moves faster, Space starts and finishes a stroke. Confirm edits with the check button. Switching tools discards unconfirmed edits. Zoom does not change the file dimensions.",
-    "canvas": "Photo editing canvas"
+    "canvas": "Photo editing canvas",
+    "fixed_crop_hint": "Drag the photo beneath the frame. Use zoom buttons, the wheel or a two-finger pinch to change the retained area. The shaded area is hidden in the avatar. Keyboard: arrows move the crop, + and - resize it, Enter confirms."
   },
   "ru": {
     "text_hint": "Выделите рамку и введите текст. Верхний маркер перемещает рамку, боковые изменяют ширину с переносом текста. Правый верхний маркер масштабирует рамку и шрифт без изменения переносов. Нажмите на текущий текст для редактирования. Подтвердите галочкой или Ctrl/Command+Enter. Смена инструмента отменяет неподтверждённый блок.",
@@ -13,6 +14,7 @@
     "crop_hint": "Выделите область мышью или касанием. Точные размеры и положение задаются в полях X, Y, ширины и высоты. Подтвердите обрезку кнопкой с галочкой. Смена инструмента отменяет её.",
     "mobile_crop_hint": "Выделите область для обрезки касанием и перетаскиванием. Подтвердите кнопкой с галочкой. Смена инструмента отменяет обрезку.",
     "canvas_hint": "Рисуйте мышью или касанием. С клавиатуры: стрелки перемещают указатель, Shift ускоряет, пробел начинает и заканчивает штрих. Подтвердите изменения кнопкой с галочкой. Смена инструмента отменяет неподтверждённые правки. Приближение не меняет размер файла.",
-    "canvas": "Область редактирования фотографии"
+    "canvas": "Область редактирования фотографии",
+    "fixed_crop_hint": "Перемещайте фотографию под рамкой. Меняйте видимую область кнопками приближения, колёсиком или жестом двумя пальцами. Затемнённая область не будет видна в аватаре. С клавиатуры: стрелки перемещают область обрезки, + и - меняют её размер, Enter подтверждает."
   }
 }

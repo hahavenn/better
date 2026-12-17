@@ -164,7 +164,9 @@ describe("UiDatePicker", () => {
     expect(
       wrapper.get('button[aria-haspopup="dialog"]').attributes("aria-expanded"),
     ).toBe("false");
-    expect(document.activeElement).toBe(wrapper.get("input").element);
+    expect(document.activeElement).toBe(
+      wrapper.get('button[aria-haspopup="dialog"]').element,
+    );
   });
 
   it("follows the preferred week for headers and Home/End, retains focus after a preference change and closes on Escape", async () => {

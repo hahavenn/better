@@ -105,6 +105,7 @@ CREATE TABLE "spaces" (
 --> statement-breakpoint
 CREATE TABLE "user_profiles" (
 	"about" text,
+	"avatar" jsonb,
 	"birthDate" date,
 	"emails" jsonb DEFAULT '[]'::jsonb NOT NULL,
 	"fullname" varchar(200),

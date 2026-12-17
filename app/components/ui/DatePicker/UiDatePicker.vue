@@ -36,6 +36,7 @@
             aria-haspopup="dialog"
             class="calendar_trigger"
             square
+            ref="calendarTriggerRef"
             :aria-controls="panelId"
             :aria-expanded="open"
             :aria-label="
@@ -279,6 +280,7 @@ let selectionBeforeEdit: {
   direction: "forward" | "backward" | "none";
 } | null = null;
 const inputRef = useTemplateRef("inputRef");
+const calendarTriggerRef = useTemplateRef("calendarTriggerRef");
 const dropdownRef = useTemplateRef("dropdownRef");
 const gridRef = useTemplateRef<HTMLElement>("gridRef");
 const headingId = useId();
@@ -745,6 +747,16 @@ function normalize() {
   };
   text.value = format(model.value);
 }
+/**
+ * Commit a calendar selection and return focus to its opening button.
+ *
+ * @description
+ * Focusing the text input after selection would open the mobile keyboard.
+ * The calendar button retains an accessible tab stop without entering text.
+ *
+ * @param value - Accepted canonical date, or null to clear the date.
+ * @return Completion of closing the calendar and restoring button focus.
+ */
 async function choose(value: string | null) {
   if (props.disabled || (value !== null && !allowed(value))) {
     return;
@@ -757,7 +769,7 @@ async function choose(value: string | null) {
   text.value = format(value);
   open.value = false;
   await nextTick();
-  inputRef.value?.focus();
+  calendarTriggerRef.value?.focus();
 }
 const monthTarget = (offset: number) =>
   clamp(

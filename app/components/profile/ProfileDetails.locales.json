@@ -1,7 +1,6 @@
 {
   "en": {
     "title": "Profile {username}",
-    "avatar": "Profile photo placeholder",
     "about": "About me",
     "fullname": "Full name",
     "birth_date": "Date of birth",
@@ -15,7 +14,6 @@
   },
   "ru": {
     "title": "Профиль {username}",
-    "avatar": "Заглушка фотографии профиля",
     "about": "О себе",
     "fullname": "Полное имя",
     "birth_date": "Дата рождения",

@@ -65,12 +65,12 @@
           :can-redo="canRedo"
           :can-undo="canUndo"
           :disabled="disabled"
-          :size="outputSize"
-          :zoom="workspace.zoom.value"
+          :size="session.exportSize.value"
+          :zoom="workspace.displayZoom.value"
           @redo="session.redo"
           @reset="session.restoreOriginal"
           @undo="session.undo"
-          @zoom="workspace.setZoom"
+          @zoom="workspace.setDisplayZoom"
         />
       </div>
     </template>
@@ -170,7 +170,6 @@ const {
   busy,
   error,
   confirmation,
-  outputSize,
   requestClose,
   confirm,
   apply,

@@ -15,12 +15,13 @@ export default async function (
   Cookie: string,
   data: UserProfile,
 ): Promise<UserProfile> {
+  const { avatar: _avatar, ...fields } = data;
   const response = await ApiHelper.fetch(USERS_ENDPOINTS.ME.PROFILE, {
     method: "PATCH",
     headers: {
       Cookie,
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(fields),
   });
   if (!response.ok) {
     throw new Error(`Profile update failed: ${response.status}`);

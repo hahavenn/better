@@ -1,6 +1,6 @@
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
 
-import fingerprint from "~~/server/utils/files/fingerprint.js";
+import FilesUtils from "~~/server/utils/files/index.js";
 import storage from "~~/server/utils/files/storage/index.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -55,7 +55,7 @@ export default async function (
           }),
         };
       }
-      const actual = await fingerprint(storage.path(id));
+      const actual = await FilesUtils.fingerprint(storage.path(id));
       if (actual !== row.fingerprint) {
         return {
           error: CustomError.create({

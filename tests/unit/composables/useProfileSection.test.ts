@@ -267,16 +267,20 @@ describe("useProfileSection", () => {
     const pending = editor.save();
     await editor.save();
     await editor.cancel();
+    const { avatar: _avatar, ...fields } = createBaseData({
+      emails: [
+        {
+          label: null,
+          value: "arbitrary",
+        },
+      ],
+    });
     expect(request).toHaveBeenCalledExactlyOnceWith("/profile", {
       method: "PATCH",
-      body: createBaseData({
-        emails: [
-          {
-            label: null,
-            value: "arbitrary",
-          },
-        ],
-      }),
+      body: {
+        ...fields,
+        avatarAction: "keep",
+      },
     });
     expect(editor.isSaving.value).toBe(true);
     finish?.({

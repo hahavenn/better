@@ -8,6 +8,7 @@ import {
 
 import hasEntryValue from "~~/shared/helpers/profile/hasEntryValue.js";
 
+import UserAvatarSchema from "./avatar.js";
 import ProfileEntrySchema from "./entry.js";
 
 const UserProfileSchema = z.strictObject({
@@ -17,6 +18,7 @@ const UserProfileSchema = z.strictObject({
     .max(MAX_PROFILE_ABOUT_LENGTH)
     .nullable()
     .transform((value) => value || null),
+  avatar: UserAvatarSchema.nullable(),
   birthDate: z.iso
     .date()
     .refine(

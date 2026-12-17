@@ -98,6 +98,8 @@ export default function (
     rect: ImageEditorRect;
   } | null = null;
 
+  let cropCoordinates: DOMRect | null = null;
+
   let cropStart: ImageEditorPoint | null = null;
 
   let panStart: {
@@ -146,6 +148,7 @@ export default function (
     clearEraserCursor();
     cancelDraft();
     cropStart = null;
+    cropCoordinates = null;
     movingCrop = null;
   }
 
@@ -191,7 +194,7 @@ export default function (
   function point(
     event: Pick<PointerEvent, "clientX" | "clientY">,
   ): ImageEditorPoint {
-    const rect = canvasRef.value?.getBoundingClientRect();
+    const rect = cropCoordinates ?? canvasRef.value?.getBoundingClientRect();
     return rect
       ? {
           x: Math.min(
@@ -309,13 +312,13 @@ export default function (
         (candidate) =>
           Math.hypot(at.x - candidate.x, at.y - candidate.y) <= radius,
       );
-      if (corner && cropChanged.value) {
+      if (corner && (cropChanged.value || session.lockedRatio)) {
         cropStart = {
           x: corner.x === rect.x ? rect.x + rect.width : rect.x,
           y: corner.y === rect.y ? rect.y + rect.height : rect.y,
         };
       } else if (
-        cropChanged.value &&
+        (cropChanged.value || session.lockedRatio) &&
         at.x > rect.x &&
         at.x < rect.x + rect.width &&
         at.y > rect.y &&
@@ -367,8 +370,12 @@ export default function (
     if (movingCrop) {
       crop.value = {
         ...movingCrop.rect,
-        x: movingCrop.rect.x + at.x - movingCrop.start.x,
-        y: movingCrop.rect.y + at.y - movingCrop.start.y,
+        x:
+          movingCrop.rect.x +
+          (session.lockedRatio ? -1 : 1) * (at.x - movingCrop.start.x),
+        y:
+          movingCrop.rect.y +
+          (session.lockedRatio ? -1 : 1) * (at.y - movingCrop.start.y),
       };
       normalizeCrop();
       return;
@@ -430,6 +437,7 @@ export default function (
       return true;
     }
     cropStart = null;
+    cropCoordinates = null;
     movingCrop = null;
     const stroke = draft.value;
     drawing.value = false;
@@ -522,6 +530,9 @@ export default function (
       return true;
     }
     begin(at);
+    if (session.lockedRatio && tool.value === "crop") {
+      cropCoordinates = canvasRef.value?.getBoundingClientRect() ?? null;
+    }
     return true;
   }
 
@@ -633,6 +644,25 @@ export default function (
       }
       return;
     }
+    if (
+      tool.value === "crop" &&
+      session.lockedRatio &&
+      [
+        "+",
+        "=",
+        "-",
+        "Enter",
+        " ",
+      ].includes(event.key)
+    ) {
+      event.preventDefault();
+      if (event.key === "Enter" || event.key === " ") {
+        confirmTool();
+      } else {
+        session.scaleCrop(event.key === "-" ? 1 / 1.25 : 1.25);
+      }
+      return;
+    }
     keyboardActive.value = true;
     const step = event.shiftKey ? 10 : 1;
     if (
@@ -652,6 +682,11 @@ export default function (
             : 0;
       const dy =
         event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0;
+      if (tool.value === "crop" && session.lockedRatio) {
+        session.moveCrop(dx, dy);
+        options.draw();
+        return;
+      }
       if (tool.value === "pan") {
         viewportRef.value?.scrollBy(dx * 10, dy * 10);
         return;
@@ -711,6 +746,7 @@ export default function (
   );
   function clearCropGesture() {
     cropStart = null;
+    cropCoordinates = null;
     movingCrop = null;
   }
   function clampCursor() {

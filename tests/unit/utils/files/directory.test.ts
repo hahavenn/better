@@ -38,8 +38,8 @@ describe("shared private file directory", () => {
     "selects %s defaults under storage/%s/files",
     async (environment, name) => {
       vi.stubEnv("NODE_ENV", environment);
-      const directory = (await import("~~/server/utils/files/directory.js"))
-        .default;
+      const directory = (await import("~~/server/utils/files/index.js")).default
+        .directory;
       expect(directory).toBe(resolve("storage", name, "files"));
     },
   );
@@ -48,15 +48,17 @@ describe("shared private file directory", () => {
     "storage/custom/files",
   ])("resolves the configured volume %s", async (configured) => {
     vi.stubEnv("BETTER_FILES_DIRECTORY", configured);
-    const directory = (await import("~~/server/utils/files/directory.js"))
-      .default;
+    const directory = (await import("~~/server/utils/files/index.js")).default
+      .directory;
     expect(directory).toBe(resolve(configured));
   });
   it("keeps one resolved root for the module lifetime", async () => {
     vi.stubEnv("BETTER_FILES_DIRECTORY", "/private/first-volume");
-    const first = (await import("~~/server/utils/files/directory.js")).default;
+    const first = (await import("~~/server/utils/files/index.js")).default
+      .directory;
     vi.stubEnv("BETTER_FILES_DIRECTORY", "/private/next-volume");
-    const second = (await import("~~/server/utils/files/directory.js")).default;
+    const second = (await import("~~/server/utils/files/index.js")).default
+      .directory;
     expect(first).toBe("/private/first-volume");
     expect(second).toBe(first);
   });

@@ -18,16 +18,13 @@
         @edit="editProfile"
       />
       <div class="profile_identity">
-        <div
-          class="profile_avatar"
-          role="img"
-          :aria-label="t('avatar')"
-        >
-          <UiIcon
-            icon="account_circle"
-            :scale="8"
-          />
-        </div>
+        <ProfileAvatarEditor
+          v-model:file="avatarFile"
+          v-model:action="avatarAction"
+          :disabled="isSaving"
+          :editing="editing"
+          :saved="saved.avatar"
+        />
         <div
           class="profile_fields"
           v-if="editing"
@@ -178,12 +175,12 @@ import UserProfileSchema from "~~/shared/schemas/users/profile/profile.js";
 
 import useProfileSection from "~/composables/useProfileSection.js";
 
+import ProfileAvatarEditor from "~/components/profile/ProfileAvatarEditor.vue";
 import ProfileEntryList from "~/components/profile/ProfileEntryList.vue";
 import ProfileSectionHeader from "~/components/profile/ProfileSectionHeader.vue";
 import DatePicker from "~/components/shared/DatePicker/DatePicker.vue";
 import DateTimeDisplay from "~/components/shared/DateTimeDisplay/DateTimeDisplay.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
-import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
@@ -201,6 +198,8 @@ const birthDateInputState = shallowRef<UiDatePickerInputState>({
 });
 const maximumBirthDate = shallowRef(new Date().toISOString().slice(0, 10));
 const {
+  avatarFile,
+  avatarAction,
   cancel,
   draft,
   edit,

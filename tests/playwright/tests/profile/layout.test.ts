@@ -19,19 +19,13 @@ test("keeps responsive profile geometry, text emphasis and navigation alignment 
   await page.goto("/en/profile");
   await waitForNuxtHydration(page);
   const avatar = page.getByRole("img", {
-    name: "Profile photo placeholder",
+    name: "Profile photo",
   });
   const avatarBox = await avatar.boundingBox();
   if (!avatarBox) {
     throw new Error("Avatar not visible");
   }
-  const mobile = (page.viewportSize()?.width ?? 0) < 768;
-  if (mobile) {
-    const formBox = await page.locator("form").boundingBox();
-    expect(avatarBox.width).toBeCloseTo(formBox?.width ?? 0, 0);
-  } else {
-    expect(avatarBox.width).toBe(256);
-  }
+  expect(avatarBox.width).toBe(256);
   expect(avatarBox.height).toBeCloseTo(avatarBox.width, 0);
   await expect(
     page.getByText("Full name:", {

@@ -1,6 +1,6 @@
 import type { RepositoryResult } from "~~/server/types/repository.js";
 import type { DbUserProfile } from "~~/server/types/userProfile.js";
-import type { UserProfile } from "~~/shared/types/profile.js";
+import type { UserAvatar, UserProfileUpdate } from "~~/shared/types/profile.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
@@ -17,12 +17,14 @@ import db from "~~/server/db/index.js";
  * Atomically save all editable profile fields in one upsert.
  *
  * @param userId - Authenticated owner
- * @param data - Validated complete profile
+ * @param data - Validated complete editable fields.
+ * @param avatar - New metadata, null to remove, undefined to preserve atomically.
  * @return Persisted row or a safe error
  */
 export default async function (
   userId: string,
-  data: UserProfile,
+  data: Omit<UserProfileUpdate, "avatarAction">,
+  avatar?: UserAvatar | null,
 ): RepositoryResult<DbUserProfile> {
   try {
     const now = new Date().toISOString();
@@ -31,6 +33,7 @@ export default async function (
         .insert(userProfilesTable)
         .values({
           ...data,
+          avatar: avatar ?? null,
           userId,
           createdAt: now,
           updatedAt: now,
@@ -39,6 +42,11 @@ export default async function (
           target: userProfilesTable.userId,
           set: {
             ...data,
+            ...(avatar === undefined
+              ? {}
+              : {
+                  avatar,
+                }),
             updatedAt: now,
           },
         })

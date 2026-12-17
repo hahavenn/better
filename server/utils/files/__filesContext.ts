@@ -19,4 +19,7 @@ const FILES_DIRECTORY = resolve(
   process.env["BETTER_FILES_DIRECTORY"] ??
     join("storage", ENVIRONMENT, "files"),
 );
-export default FILES_DIRECTORY;
+const FILES_CONTEXT = {
+  directory: FILES_DIRECTORY,
+};
+export default FILES_CONTEXT;

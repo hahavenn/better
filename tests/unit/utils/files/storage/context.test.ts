@@ -27,8 +27,10 @@ vi.mock("@tus/server", () => ({
     }
   },
 }));
-vi.mock("~~/server/utils/files/directory.js", () => ({
-  default: "/private/shared-originals",
+vi.mock("~~/server/utils/files/__filesContext.js", () => ({
+  default: {
+    directory: "/private/shared-originals",
+  },
 }));
 
 beforeEach(() => {

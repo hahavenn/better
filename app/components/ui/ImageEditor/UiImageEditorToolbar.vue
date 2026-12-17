@@ -69,6 +69,7 @@
       v-model:inputs="cropInputs"
       :can-confirm="hasToolChanges"
       :crop="crop"
+      :locked-ratio="lockedRatio"
       :mobile="isMobile"
       :ratio="ratio"
       :size="size"
@@ -77,6 +78,7 @@
       @preview="previewCropInput"
       @ratio="toggleRatio"
       @resize="resizeCrop"
+      @scale="scaleCrop"
     />
   </DefineCropSettings>
   <DefineTransformSettings>
@@ -330,9 +332,21 @@ import UiImageEditorTextSettings from "./UiImageEditorTextSettings.vue";
 import UiImageEditorTransformSettings from "./UiImageEditorTransformSettings.vue";
 
 const props = defineProps<{
+  /**
+   * Editor-owned tool state and operations shared by the toolbar controls.
+   */
   session: ReturnType<typeof useImageEditorSession>;
+  /**
+   * Render the mobile tool row and collapsible settings layout.
+   */
   mobile: boolean;
+  /**
+   * Compact control groups when the available toolbar width is constrained.
+   */
   compact: boolean;
+  /**
+   * Reflect the current desktop fullscreen state in its toggle control.
+   */
   fullscreen: boolean;
 }>();
 defineEmits<{
@@ -362,6 +376,8 @@ const {
   size,
   crop,
   ratio,
+  lockedRatio,
+  scaleCrop,
   angleInput,
   angle,
   hasToolChanges,

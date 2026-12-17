@@ -1,5 +1,8 @@
 :root {
   --surface-default: #ffffff;
+  --media-overlay-shade: rgb(0 0 0 / 85%);
+  --media-overlay-text: #ffffff;
+  --image-editor-frame-shade: rgb(0 0 0 / 60%);
   --surface-page: #f0f0f0;
 
   @media (prefers-color-scheme: dark) {

@@ -1,0 +1,18 @@
+{
+  "en": {
+    "photo": "Profile photo",
+    "choose": "Add photo",
+    "replace": "Replace photo",
+    "take_photo": "Take photo",
+    "upload_photo": "Upload photo",
+    "remove_photo": "Delete photo"
+  },
+  "ru": {
+    "photo": "Фотография профиля",
+    "choose": "Добавить фото",
+    "replace": "Заменить фото",
+    "take_photo": "Сделать фото",
+    "upload_photo": "Загрузить фото",
+    "remove_photo": "Удалить фото"
+  }
+}

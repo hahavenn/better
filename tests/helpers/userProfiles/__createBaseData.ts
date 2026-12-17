@@ -8,6 +8,7 @@ import type { UserProfile } from "~~/shared/types/profile.js";
  */
 export default function (overrides: Partial<UserProfile> = {}): UserProfile {
   return {
+    avatar: null,
     about: "First line\nSecond line",
     birthDate: "2000-02-29",
     emails: [

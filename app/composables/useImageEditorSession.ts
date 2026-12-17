@@ -73,7 +73,17 @@ export default function (
 
   const transformSettingsOpen = shallowRef(false);
 
-  const tool = shallowRef<ImageEditorTool>("pan");
+  const requiredAspectRatio =
+    Number.isFinite(props.requiredAspectRatio) &&
+    (props.requiredAspectRatio ?? 0) > 0
+      ? props.requiredAspectRatio
+      : undefined;
+  const lockedRatio = Boolean(requiredAspectRatio);
+  const defaultRatio = requiredAspectRatio
+    ? String(requiredAspectRatio)
+    : "free";
+  const previewRadius = Math.min(0.5, Math.max(0, props.previewRadius ?? 0));
+  const tool = shallowRef<ImageEditorTool>(props.initialTool ?? "pan");
 
   const drawingThickness = shallowRef(8);
 
@@ -133,7 +143,7 @@ export default function (
 
   const angle = shallowRef(0);
 
-  const ratio = shallowRef("free");
+  const ratio = shallowRef(defaultRatio);
 
   const crop = ref<ImageEditorRect>({
     x: 0,
@@ -166,6 +176,93 @@ export default function (
       ? imageEditor.rotationSize(size.value, angle.value, true)
       : size.value,
   );
+
+  function centeredFrame(geometry = size.value) {
+    const aspect = requiredAspectRatio ?? geometry.width / geometry.height;
+    const width = Math.max(
+      1,
+      Math.floor(Math.min(geometry.width, geometry.height * aspect)),
+    );
+    const height = Math.max(1, Math.floor(width / aspect));
+    return {
+      x: Math.floor((geometry.width - width) / 2),
+      y: Math.floor((geometry.height - height) / 2),
+      width,
+      height,
+    };
+  }
+  const previewFrame = computed(() =>
+    tool.value === "crop" && !angle.value
+      ? crop.value
+      : centeredFrame(outputSize.value),
+  );
+
+  const exportSize = computed(() => {
+    const frame = requiredAspectRatio ? previewFrame.value : outputSize.value;
+    const scale = props.maxOutputSide
+      ? Math.min(1, props.maxOutputSide / Math.max(frame.width, frame.height))
+      : 1;
+    return {
+      width: Math.max(1, Math.floor(frame.width * scale)),
+      height: Math.max(1, Math.floor(frame.height * scale)),
+    };
+  });
+
+  /**
+   * Change the retained area around its centre without upscaling source pixels.
+   *
+   * @param factor - Magnification relative to the current crop.
+   * @param log - Record a discrete action; touch gestures record on completion.
+   */
+  function scaleCrop(factor: number, log = true) {
+    if (
+      !lockedRatio ||
+      tool.value !== "crop" ||
+      !Number.isFinite(factor) ||
+      factor <= 0 ||
+      loading.value ||
+      busy.value
+    ) {
+      return;
+    }
+    const before = crop.value;
+    const width = Math.max(
+      1,
+      Math.min(
+        size.value.width,
+        size.value.height * (requiredAspectRatio ?? 1),
+        Math.round(before.width / factor),
+      ),
+    );
+    const height = Math.max(1, Math.floor(width / (requiredAspectRatio ?? 1)));
+    if (width === before.width && height === before.height) {
+      return;
+    }
+    crop.value = {
+      x: before.x + (before.width - width) / 2,
+      y: before.y + (before.height - height) / 2,
+      width,
+      height,
+    };
+    normalizeCrop();
+    if (log) {
+      action("crop.scale");
+    }
+  }
+  /**
+   * Move the retained area while keeping it entirely inside the current photo.
+   *
+   * @param dx - Horizontal displacement in native pixels.
+   * @param dy - Vertical displacement in native pixels.
+   */
+  function moveCrop(dx: number, dy: number) {
+    crop.value = {
+      ...crop.value,
+      x: crop.value.x + dx,
+      y: crop.value.y + dy,
+    };
+    normalizeCrop();
+  }
 
   const cropChanged = computed(
     () =>
@@ -291,7 +388,10 @@ export default function (
       y: 0,
       ...size.value,
     };
-    if (fitRatio) {
+    if (lockedRatio) {
+      crop.value = centeredFrame();
+      syncCropInputs();
+    } else if (fitRatio) {
       fitCrop();
     } else {
       syncCropInputs();
@@ -308,6 +408,19 @@ export default function (
       size.value.height,
       Math.max(1, Math.round(Number(rect.height) || 1)),
     );
+    if (requiredAspectRatio) {
+      rect.width = Math.max(
+        1,
+        Math.floor(
+          Math.min(
+            rect.width,
+            rect.height * requiredAspectRatio,
+            size.value.height * requiredAspectRatio,
+          ),
+        ),
+      );
+      rect.height = Math.max(1, Math.floor(rect.width / requiredAspectRatio));
+    }
     rect.x = Math.min(
       size.value.width - rect.width,
       Math.max(0, Math.round(Number(rect.x) || 0)),
@@ -335,10 +448,18 @@ export default function (
         ...crop.value,
         [axis]: input.valueAsNumber,
       };
+      if (lockedRatio && (axis === "width" || axis === "height")) {
+        resizeCrop(axis);
+      } else if (lockedRatio) {
+        normalizeCrop();
+      }
     }
   }
 
   function toggleRatio(value: string) {
+    if (lockedRatio) {
+      return;
+    }
     if (finishInteraction()) {
       ratio.value = ratio.value === value ? "free" : value;
       fitCrop();
@@ -388,7 +509,7 @@ export default function (
     options.interaction()?.clearCropGesture();
     angle.value = 0;
     history.value = confirmedHistory.value;
-    ratio.value = "free";
+    ratio.value = defaultRatio;
     resetCrop(false);
     error.value = "";
   }
@@ -492,7 +613,7 @@ export default function (
       return;
     }
     if (cropChanged.value) {
-      ratio.value = "free";
+      ratio.value = defaultRatio;
       resetCrop();
       return;
     }
@@ -723,14 +844,27 @@ export default function (
     if (!source || loading.value || busy.value || !finishInteraction()) {
       return;
     }
-    if (!hasToolChanges.value && JSON.stringify(history.value) === baseline) {
+    if (
+      !(props.maxOutputSide || lockedRatio || hasToolChanges.value) &&
+      JSON.stringify(history.value) === baseline
+    ) {
       options.cancel();
       return;
     }
     if (!confirmTool()) {
       return;
     }
-    if (history.value.cursor === 0) {
+    if (
+      requiredAspectRatio &&
+      size.value.width / size.value.height !== requiredAspectRatio &&
+      !commit({
+        kind: "crop",
+        ...centeredFrame(),
+      })
+    ) {
+      return;
+    }
+    if (history.value.cursor === 0 && !props.maxOutputSide && !lockedRatio) {
       const file =
         props.source instanceof File
           ? props.source
@@ -756,7 +890,11 @@ export default function (
     try {
       await nextTick();
       controller.signal.throwIfAborted();
-      const outputCanvas = imageEditor.render(source, history.value);
+      const outputCanvas = imageEditor.render(
+        source,
+        history.value,
+        props.maxOutputSide,
+      );
       canvas = outputCanvas;
       const blob = await imageEditor.encode(outputCanvas, controller.signal);
       if (!controller.signal.aborted) {
@@ -874,11 +1012,17 @@ export default function (
     textBackgroundEnabled,
     angle,
     ratio,
+    lockedRatio,
+    previewRadius,
+    previewFrame,
     crop,
     angleInput,
     cropInputs,
     size,
     outputSize,
+    exportSize,
+    scaleCrop,
+    moveCrop,
     cropChanged,
     hasToolChanges,
     action,

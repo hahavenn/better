@@ -3,11 +3,13 @@ import { computed, nextTick, shallowRef, watch } from "vue";
 
 import type {
   ImageEditorPoint,
+  ImageEditorRect,
   ImageEditorSize,
 } from "~/types/media/imageEditor.js";
 
 type NavigationOptions = {
   size: Readonly<Ref<ImageEditorSize>>;
+  frame?: Readonly<Ref<ImageEditorRect | null>>;
   signal: AbortSignal;
   action: (name: string) => void;
   finishInteraction: () => boolean;
@@ -267,6 +269,30 @@ export default function (options: NavigationOptions) {
         Number.parseFloat(viewportStyle?.height ?? "400"),
       ) - verticalPadding,
     );
+    const frame = options.frame?.value;
+    if (frame) {
+      const aspect = frame.width / frame.height;
+      const frameWidth = Math.min(
+        available,
+        availableHeight * aspect,
+        size.value.width,
+        size.value.height * aspect,
+      );
+      const scale = frameWidth / frame.width;
+      canvasStyle.value = {
+        width: `${size.value.width * scale}px`,
+        height: `${size.value.height * scale}px`,
+      };
+      canvasOffset.value = {
+        x: available / 2 - (frame.x + frame.width / 2) * scale,
+        y: availableHeight / 2 - (frame.y + frame.height / 2) * scale,
+      };
+      if (viewport) {
+        viewport.scrollLeft = 0;
+        viewport.scrollTop = 0;
+      }
+      return;
+    }
     const width =
       Math.min(
         size.value.width,
@@ -292,6 +318,12 @@ export default function (options: NavigationOptions) {
     };
   }
 
+  if (options.frame) {
+    watch(options.frame, fitCanvas, {
+      deep: true,
+      flush: "post",
+    });
+  }
   watch(zoom, fitCanvas, {
     flush: "sync",
   });

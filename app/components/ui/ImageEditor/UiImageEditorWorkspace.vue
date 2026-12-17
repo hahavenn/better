@@ -8,6 +8,9 @@
   <UiCustomScroll>
     <div
       class="viewport"
+      :class="{
+        fixed_crop: Boolean(workspace.fixedFrame.value),
+      }"
       :ref="workspace.viewportRef"
       :style="{
         cursor: tool === 'pan' ? 'grab' : 'crosshair',
@@ -111,23 +114,79 @@
           </svg>
           <svg
             aria-hidden="true"
+            class="frame_shading"
+            focusable="false"
+            preserveAspectRatio="none"
+            v-if="bitmap && previewRadius > 0"
+            :viewBox="`0 0 ${outputSize.width} ${outputSize.height}`"
+          >
+            <defs>
+              <mask
+                maskUnits="userSpaceOnUse"
+                :height="outputSize.height"
+                :id="maskId"
+                :width="outputSize.width"
+                :x="0"
+                :y="0"
+              >
+                <rect
+                  fill="white"
+                  :height="outputSize.height"
+                  :width="outputSize.width"
+                />
+                <rect
+                  fill="black"
+                  :height="previewFrame.height"
+                  :rx="previewFrame.width * previewRadius"
+                  :ry="previewFrame.height * previewRadius"
+                  :width="previewFrame.width"
+                  :x="previewFrame.x"
+                  :y="previewFrame.y"
+                />
+              </mask>
+            </defs>
+            <rect
+              class="frame_dim"
+              :height="outputSize.height"
+              :mask="`url(#${maskId})`"
+              :width="outputSize.width"
+            />
+          </svg>
+          <svg
+            aria-hidden="true"
             class="crop_overlay"
             fill="none"
             focusable="false"
             preserveAspectRatio="none"
-            v-if="tool === 'crop' && !angle && bitmap"
-            :viewBox="`0 0 ${size.width} ${size.height}`"
+            v-if="bitmap && (previewRadius > 0 || (tool === 'crop' && !angle))"
+            :viewBox="`0 0 ${outputSize.width} ${outputSize.height}`"
           >
             <rect
               stroke="currentColor"
               stroke-dasharray="6 4"
               stroke-width="2"
               vector-effect="non-scaling-stroke"
-              :height="crop.height"
-              :width="crop.width"
-              :x="crop.x"
-              :y="crop.y"
+              :height="previewRadius > 0 ? previewFrame.height : crop.height"
+              :rx="previewRadius > 0 ? previewFrame.width * previewRadius : 0"
+              :ry="previewRadius > 0 ? previewFrame.height * previewRadius : 0"
+              :width="previewRadius > 0 ? previewFrame.width : crop.width"
+              :x="previewRadius > 0 ? previewFrame.x : crop.x"
+              :y="previewRadius > 0 ? previewFrame.y : crop.y"
             />
+            <template
+              v-if="props.session.lockedRatio && tool === 'crop' && !angle"
+            >
+              <circle
+                stroke="currentColor"
+                stroke-width="2"
+                vector-effect="non-scaling-stroke"
+                v-for="(handle, index) in cropHandles"
+                :key="index"
+                :cx="handle.x"
+                :cy="handle.y"
+                :r="5 / canvasScale"
+              />
+            </template>
           </svg>
           <svg
             aria-hidden="true"
@@ -179,7 +238,13 @@ import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiImageEditorText from "./UiImageEditorText.vue";
 
 const props = defineProps<{
+  /**
+   * Editor-owned photo state and operations rendered by this workspace.
+   */
   session: ReturnType<typeof useImageEditorSession>;
+  /**
+   * Editor-owned canvas geometry, DOM refs and input gesture handlers.
+   */
   workspace: ReturnType<typeof useImageEditorWorkspace>;
 }>();
 const {
@@ -188,6 +253,9 @@ const {
   angle,
   size,
   crop,
+  previewRadius,
+  previewFrame,
+  outputSize,
   thickness,
   loading,
   busy,
@@ -225,11 +293,33 @@ const {
 const { t } = useI18n({
   useScope: "local",
 });
+const cropHandles = computed(() => [
+  {
+    x: crop.value.x,
+    y: crop.value.y,
+  },
+  {
+    x: crop.value.x + crop.value.width,
+    y: crop.value.y,
+  },
+  {
+    x: crop.value.x,
+    y: crop.value.y + crop.value.height,
+  },
+  {
+    x: crop.value.x + crop.value.width,
+    y: crop.value.y + crop.value.height,
+  },
+]);
+const maskId = `image-editor-frame-${useId()}`;
 const hintId = `image-editor-canvas-${useId()}`;
 
 const isMobile = useMediaQuery("(width < 48rem)");
 const { curved } = props.session;
 const hintKey = computed(() => {
+  if (props.session.lockedRatio && tool.value === "crop") {
+    return "fixed_crop_hint";
+  }
   switch (tool.value) {
     case "text":
       return "text_hint";
@@ -270,8 +360,9 @@ onBeforeUnmount(() => {
   overscroll-behavior: contain;
   touch-action: none;
   background: var(--surface-page);
-  padding: var(--s-4);
+  padding: var(--s-7);
 }
+
 .canvas_stage {
   position: relative;
   margin: auto;
@@ -285,6 +376,38 @@ onBeforeUnmount(() => {
   min-width: 100%;
   min-height: 100%;
   overflow: clip;
+  overflow-clip-margin: var(--s-7);
+}
+.viewport.fixed_crop {
+  overflow: hidden;
+  .canvas_workspace {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .canvas_stage {
+    position: absolute;
+    inset: 0 auto auto 0;
+    margin: 0;
+  }
+}
+.frame_shading {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: none;
+
+  /* Mask geometry must follow direct manipulation without global transitions. */
+  mask,
+  rect {
+    transition: none;
+  }
+
+  .frame_dim {
+    fill: var(--image-editor-frame-shade);
+  }
 }
 .crop_overlay,
 .eraser_overlay,

@@ -17,6 +17,7 @@ const {
   userSettingsResetMock,
   spacesResetMock,
   tutorialOfferClearMock,
+  avatarResetMock,
   profileResetMock,
 } = vi.hoisted(() => ({
   recordingsResetMock: vi.fn(),
@@ -30,6 +31,7 @@ const {
   userSettingsResetMock: vi.fn(),
   spacesResetMock: vi.fn(),
   tutorialOfferClearMock: vi.fn(),
+  avatarResetMock: vi.fn(),
   profileResetMock: vi.fn(),
 }));
 
@@ -43,6 +45,12 @@ vi.mock("~~/app/utils/spaces/tutorialOffer.js", () => ({
   default: {
     clear: tutorialOfferClearMock,
   },
+}));
+
+vi.mock("~~/app/stores/profile/avatar.js", () => ({
+  default: () => ({
+    reset: avatarResetMock,
+  }),
 }));
 
 vi.mock("~~/app/stores/profile/draft.js", () => ({
@@ -132,5 +140,6 @@ describe("resetSessionState", () => {
     expect(spacesResetMock).toHaveBeenCalledTimes(1);
     expect(tutorialOfferClearMock).toHaveBeenCalledTimes(1);
     expect(profileResetMock).toHaveBeenCalledOnce();
+    expect(avatarResetMock).toHaveBeenCalledOnce();
   });
 });

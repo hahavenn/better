@@ -171,6 +171,13 @@ test("edits a masked birthday and uses unclipped calendar menus with keyboard fo
     .click();
   await expect(calendar).toBeHidden();
   await expect(input).toHaveValue("02/28/2023");
+  await expect(input).not.toBeFocused();
+  await expect(
+    page.getByRole("button", {
+      name: "Choose Date of birth",
+      exact: true,
+    }),
+  ).toBeFocused();
   await page
     .getByRole("button", {
       name: "Choose Date of birth",

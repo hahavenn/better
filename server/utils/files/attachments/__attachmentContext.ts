@@ -2,7 +2,7 @@ import { join } from "node:path";
 
 import { UUID_V4_REGEX } from "~~/shared/constants/regexes.js";
 
-import directory from "~~/server/utils/files/directory.js";
+import __filesContext from "~~/server/utils/files/__filesContext.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 const NAMESPACE_PATTERN = /^[a-zA-Z]+$/;
@@ -34,8 +34,8 @@ const ATTACHMENT_CONTEXT = {
       });
     }
     return id === undefined
-      ? join(directory, namespace)
-      : join(directory, namespace, id);
+      ? join(__filesContext.directory, namespace)
+      : join(__filesContext.directory, namespace, id);
   },
 };
 export default ATTACHMENT_CONTEXT;

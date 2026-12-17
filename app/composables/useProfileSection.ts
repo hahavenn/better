@@ -16,8 +16,12 @@ import {
   useUserSession,
 } from "#imports";
 
-import type { UserProfile } from "~~/shared/types/profile.js";
+import type {
+  UserProfile,
+  UserProfileUpdate,
+} from "~~/shared/types/profile.js";
 
+import useProfileAvatarStore from "~/stores/profile/avatar.js";
 import useProfileDraftStore from "~/stores/profile/draft.js";
 import useSessionLifecycleStore from "~/stores/sessionLifecycle.js";
 
@@ -91,6 +95,9 @@ export default function <Data extends UserProfile>(
       ])
     : undefined;
   const loading = useContainerLoading();
+  const avatarStore = useProfileAvatarStore();
+  const avatarFile = shallowRef<File | null>(null);
+  const avatarAction = shallowRef<UserProfileUpdate["avatarAction"]>("keep");
   const draftStore = useProfileDraftStore();
   const sessionLifecycle = useSessionLifecycleStore();
   const { loggedIn, user } = useUserSession();
@@ -109,7 +116,8 @@ export default function <Data extends UserProfile>(
   const dirty = computed(
     () =>
       editing.value &&
-      (JSON.stringify(draft.value) !== JSON.stringify(saved.value) ||
+      (avatarAction.value !== "keep" ||
+        JSON.stringify(draft.value) !== JSON.stringify(saved.value) ||
         options.additionalDirty?.() === true),
   );
   const owner = draftStore.claim();
@@ -128,14 +136,22 @@ export default function <Data extends UserProfile>(
       flush: "sync",
     },
   );
-  watch(draft, () => {
-    errors.value = {};
-    error.value = null;
-  });
+  watch(
+    [
+      draft,
+      avatarFile,
+      avatarAction,
+    ],
+    () => {
+      errors.value = {};
+      error.value = null;
+    },
+  );
   onScopeDispose(() => {
     active = false;
     releaseLoad?.();
     releaseLoad = null;
+    avatarFile.value = null;
     draftStore.release(owner);
   });
 
@@ -212,6 +228,7 @@ export default function <Data extends UserProfile>(
           return;
         }
         if (result.ok) {
+          avatarStore.accept(result.data.avatar);
           saved.value = result.data;
           draft.value = structuredClone(result.data);
           error.value = null;
@@ -228,20 +245,16 @@ export default function <Data extends UserProfile>(
   }
 
   /**
-   * Focus the first editable field after entering edit mode.
+   * Open a fresh draft of the saved profile.
    */
-  async function edit() {
+  function edit() {
     if (!saved.value || loading.isLoading.value) {
       return;
     }
+    avatarFile.value = null;
+    avatarAction.value = "keep";
     draft.value = structuredClone(saved.value);
     editing.value = true;
-    await nextTick();
-    formRef.value
-      ?.querySelector<HTMLInputElement | HTMLTextAreaElement>(
-        "input:not(:disabled), textarea:not(:disabled)",
-      )
-      ?.focus();
   }
 
   /**
@@ -251,6 +264,8 @@ export default function <Data extends UserProfile>(
     if (isSaving.value || !saved.value) {
       return;
     }
+    avatarFile.value = null;
+    avatarAction.value = "keep";
     draft.value = structuredClone(saved.value);
     editing.value = false;
     await nextTick();
@@ -288,12 +303,27 @@ export default function <Data extends UserProfile>(
         ?.focus();
       return;
     }
+    const { avatar: _avatar, ...fields } = validation.data;
+    const profile = {
+      ...fields,
+      avatarAction: avatarAction.value,
+    };
+    let body: typeof profile | FormData = profile;
+    if (avatarAction.value === "replace") {
+      if (!avatarFile.value) {
+        return;
+      }
+      const form = new FormData();
+      form.set("profile", JSON.stringify(profile));
+      form.set("avatar", avatarFile.value, "avatar.png");
+      body = form;
+    }
     isSaving.value = true;
     try {
       await loading.track(async () => {
         const result = await request<Data>(options.endpoint, {
           method: "PATCH",
-          body: validation.data,
+          body,
         });
         if (
           !(active && loggedIn.value && draftStore.isOwner(owner)) ||
@@ -303,8 +333,11 @@ export default function <Data extends UserProfile>(
           return;
         }
         if (result.ok) {
+          avatarStore.accept(result.data.avatar);
           saved.value = result.data;
           draft.value = structuredClone(result.data);
+          avatarFile.value = null;
+          avatarAction.value = "keep";
           editing.value = false;
           toast.show({
             type: "success",
@@ -326,6 +359,8 @@ export default function <Data extends UserProfile>(
   }
 
   return {
+    avatarFile,
+    avatarAction,
     cancel,
     draft,
     edit,
