@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 
 import UserProfilesHelper from "~~/tests/helpers/userProfiles/index.js";
 import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
+import subsectionGap from "~~/tests/playwright/helpers/subsectionGap.js";
 import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
@@ -51,4 +52,14 @@ test("matches the populated profile view layout", {
     profile.links.length,
   );
   await capture(page, "profile-view.png");
+  await subsectionGap(
+    page.getByRole("region", {
+      name: "About me",
+      exact: true,
+    }),
+    page.getByRole("group", {
+      name: "Email addresses",
+      exact: true,
+    }),
+  );
 });

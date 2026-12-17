@@ -1,0 +1,7 @@
+<template>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3"><path d="M3,20V16H21v4H3Zm2-1H7V17H5v2ZM3,8V4H21V8H3ZM5,7H7V5H5V7ZM3,14V10H21v4H3Zm2-1H7V11H5v2Z"/></svg>
+</template>
+
+<script lang="ts" setup></script>
+
+<style scoped></style>

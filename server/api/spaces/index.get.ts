@@ -8,7 +8,7 @@ import {
 
 import type { SpacesGetResponse } from "~~/shared/apiResponses/spaces/get.js";
 
-import CustomError from "~~/shared/helpers/error/customError.js";
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 
 import SpacesGetQuerySchema from "~~/shared/schemas/spaces/getQuery.js";
 
@@ -36,6 +36,10 @@ defineRouteMeta({
       },
     ],
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       200: {
         content: {
           "application/json": {
@@ -95,8 +99,7 @@ export default defineEventHandler({
     const resultQuerying = await SpacesService.getWithFilters(userId, filters);
     if (resultQuerying.error) {
       throw createError({
-        status:
-          resultQuerying.error.code === CustomError.codes.RETRY ? 503 : 500,
+        status: serviceErrorStatus(resultQuerying.error),
         statusText: resultQuerying.error.message,
       });
     }

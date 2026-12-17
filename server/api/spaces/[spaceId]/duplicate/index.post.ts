@@ -7,7 +7,7 @@ import {
 
 import type { SpacesDuplicateResponse } from "~~/shared/apiResponses/spaces/duplicate.js";
 
-import CustomError from "~~/shared/helpers/error/customError.js";
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectSpaceId from "~~/server/guards/ensureCorrectSpaceId.js";
@@ -33,6 +33,10 @@ defineRouteMeta({
       },
     ],
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       201: {
         content: {
           "application/json": {
@@ -117,10 +121,7 @@ export default defineEventHandler({
     const spaceDuplicateResult = await SpacesService.duplicate(spaceId);
     if (spaceDuplicateResult.error) {
       throw createError({
-        status:
-          spaceDuplicateResult.error.code === CustomError.codes.RETRY
-            ? 503
-            : 500,
+        status: serviceErrorStatus(spaceDuplicateResult.error),
         statusText: spaceDuplicateResult.error.message,
       });
     }

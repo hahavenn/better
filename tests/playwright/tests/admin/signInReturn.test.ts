@@ -30,6 +30,7 @@ test(
     });
     await GroupsHelper.add(user.id, USER_GROUP_IDS.ADMIN);
     const destination = "/en/admin?source=auth";
+    const resolvedDestination = "/en/admin/storage?source=auth";
     await page.goto(destination);
     await expect(page).toHaveURL(
       (url) =>
@@ -58,12 +59,13 @@ test(
       })
       .click();
     await expect(page).toHaveURL(
-      (url) => `${url.pathname}${url.search}${url.hash}` === destination,
+      (url) =>
+        `${url.pathname}${url.search}${url.hash}` === resolvedDestination,
     );
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "Overview",
+        name: "Storage",
         exact: true,
       }),
     ).toBeVisible();

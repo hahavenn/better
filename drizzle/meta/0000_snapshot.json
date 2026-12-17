@@ -1,5 +1,5 @@
 {
-  "id": "aae161da-13cf-40f7-b2be-690cf11957cc",
+  "id": "ed852159-42b9-4c8e-834a-7bbc6de7b899",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1001,6 +1001,71 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.storageSettings": {
+      "name": "storageSettings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "default": 1
+        },
+        "maxFileBytes": {
+          "name": "maxFileBytes",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "maxStorageBytes": {
+          "name": "maxStorageBytes",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reserveBytes": {
+          "name": "reserveBytes",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "storage_settings_singleton": {
+          "name": "storage_settings_singleton",
+          "value": "\"storageSettings\".\"id\" = 1"
+        },
+        "storage_settings_file_positive": {
+          "name": "storage_settings_file_positive",
+          "value": "\"storageSettings\".\"maxFileBytes\" > 0 AND \"storageSettings\".\"maxFileBytes\" <= \"storageSettings\".\"maxStorageBytes\""
+        },
+        "storage_settings_quota_positive": {
+          "name": "storage_settings_quota_positive",
+          "value": "\"storageSettings\".\"maxStorageBytes\" > 0"
+        },
+        "storage_settings_reserve_nonnegative": {
+          "name": "storage_settings_reserve_nonnegative",
+          "value": "\"storageSettings\".\"reserveBytes\" >= 0"
+        },
+        "storage_settings_revision_positive": {
+          "name": "storage_settings_revision_positive",
+          "value": "\"storageSettings\".\"revision\" > 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.user_groups": {

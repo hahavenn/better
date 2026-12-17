@@ -9,6 +9,8 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import FilesRepository from "~~/server/repositories/files/index.js";
 
+import StorageService from "~~/server/services/storage/index.js";
+
 import __consumerAdapterMap from "./__consumers/_.js";
 import __describeUpload from "./__describeUpload.js";
 
@@ -52,7 +54,9 @@ export default async function (
       }),
     };
   }
-  const result = await FilesRepository.create(userId, input, options);
+  const result = await StorageService.reserve(userId, input, () =>
+    FilesRepository.create(userId, input, options),
+  );
   if (result.error) {
     return {
       error: result.error,

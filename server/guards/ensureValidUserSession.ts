@@ -2,6 +2,7 @@ import { createError, type RequestEvent } from "nuxt/server";
 
 import type { UserSession } from "#auth-utils";
 
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 import invalidateUserSession from "~~/server/utils/session/invalidateUserSession.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -30,9 +31,12 @@ export default async function (event: RequestEvent, session: UserSession) {
 
   const userResult = await UsersService.getSessionFields(user.id);
   if (userResult.error) {
-    if (userResult.error.code === CustomError.codes.RETRY) {
+    if (
+      userResult.error.code === CustomError.codes.RETRY ||
+      userResult.error.code === CustomError.codes.STORAGE
+    ) {
       throw createError({
-        status: 503,
+        status: serviceErrorStatus(userResult.error),
         statusText: userResult.error.message,
       });
     }

@@ -11,13 +11,21 @@ import createBaseData from "~~/tests/helpers/userProfiles/__createBaseData.js";
 
 import saveProfile from "~~/server/services/userProfiles/__saveProfile.js";
 
-const { updateMock, publishMock, loggerMock } = vi.hoisted(() => ({
-  updateMock: vi.fn(),
-  publishMock: vi.fn(),
-  loggerMock: vi.fn(),
-}));
+const { updateMock, publishMock, loggerMock, capacityWriteMock } = vi.hoisted(
+  () => ({
+    updateMock: vi.fn(),
+    publishMock: vi.fn(),
+    loggerMock: vi.fn(),
+    capacityWriteMock: vi.fn(),
+  }),
+);
 vi.mock("#imports", () => ({
   logger: loggerMock,
+}));
+vi.mock("~~/server/services/storage/index.js", () => ({
+  default: {
+    write: capacityWriteMock,
+  },
 }));
 vi.mock("~~/server/utils/files/attachments/index.js", () => ({
   default: {
@@ -35,6 +43,56 @@ describe("saveProfile", () => {
     updateMock.mockReset();
     publishMock.mockReset();
     loggerMock.mockReset();
+    capacityWriteMock
+      .mockReset()
+      .mockImplementation(
+        async (_sizes: number[], run: () => Promise<unknown>) => ({
+          data: await run(),
+        }),
+      );
+  });
+  it("refuses a prepared avatar before publication when shared capacity is exhausted", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
+    const error = CustomError.create({
+      code: CustomError.codes.STORAGE,
+      message: "File storage quota exceeded",
+    });
+    capacityWriteMock.mockResolvedValue({
+      error,
+    });
+    const { avatar: _avatar, ...fields } = createBaseData();
+    const file = new File(
+      [
+        png(),
+      ],
+      "avatar.png",
+      {
+        type: "image/png",
+      },
+    );
+    expect(
+      await saveProfile(
+        "owner",
+        {
+          ...fields,
+          avatarAction: "replace",
+        },
+        file,
+      ),
+    ).toEqual({
+      error,
+    });
+    expect(capacityWriteMock).toHaveBeenCalledWith(
+      [
+        file.size,
+      ],
+      expect.any(Function),
+    );
+    expect(publishMock).not.toHaveBeenCalled();
+    expect(updateMock).not.toHaveBeenCalled();
   });
   it("writes the complete normalized profile once and returns the saved projection", async () => {
     const { avatar: _avatar, ...fields } = createBaseData();

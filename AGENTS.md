@@ -58,6 +58,8 @@ When adding a new top-level directory or materially changing the responsibility 
 
 When changing behavior, architecture, public contracts or development conventions already described in `docs/src/` or an applicable `AGENTS.md`, update those documents in the same task. Before finishing, check whether the changed area is documented and keep that documentation consistent with the implementation. Do not document incidental implementation details that are not useful as durable project guidance.
 
+When adding or changing an administration function, document its access requirements, settings and defaults, behavior, validation, failure handling and recovery in `docs/src/administration/`, and register new pages in the documentation navigation. Keep this documentation aligned with the final implementation in the same task, following the source-review checkpoint of the two-phase workflow below.
+
 ## Task Workflow
 
 ### Starting a new task

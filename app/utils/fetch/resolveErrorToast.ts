@@ -8,11 +8,13 @@ import errorMessageKey from "~/utils/errors/errorMessageKey.js";
  *
  * @param onError - Error reaction passed by the caller
  * @param code - Numeric HTTP status of the failed request
+ * @param message - Optional safe server reason used for storage-specific feedback
  * @return Toast content to show, or `null` when nothing should be shown
  */
 export default function (
   onError: SafeFetchOnError | undefined,
   code: number,
+  message?: string | null,
 ): {
   messageKey: string;
   type: ToastType;
@@ -33,7 +35,7 @@ export default function (
   }
 
   return {
-    messageKey: errorMessageKey(code),
+    messageKey: errorMessageKey(code, message),
     type: "error",
   };
 }

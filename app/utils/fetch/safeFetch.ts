@@ -83,11 +83,20 @@ export default async function <Data = undefined>(
       };
     }
 
+    const body: unknown = error.data;
+    const storageMessage =
+      error.statusCode === 507 &&
+      body &&
+      typeof body === "object" &&
+      "statusMessage" in body &&
+      typeof body.statusMessage === "string"
+        ? body.statusMessage
+        : null;
     return {
       error: {
         cancelled: false,
         code: error.statusCode ?? 0,
-        message: error.statusText ?? null,
+        message: storageMessage ?? error.statusText ?? null,
       },
       ok: false,
     };

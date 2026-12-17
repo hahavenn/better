@@ -17,120 +17,122 @@
         @cancel="cancel"
         @edit="editProfile"
       />
-      <div class="profile_identity">
-        <ProfileAvatarEditor
-          v-model:file="avatarFile"
-          v-model:action="avatarAction"
-          :disabled="isSaving"
-          :editing="editing"
-          :saved="saved.avatar"
-        />
-        <div
-          class="profile_fields"
-          v-if="editing"
-        >
-          <UiInput
-            autocomplete="name"
-            v-model="fullname"
-            :error="errors['fullname'] ?? null"
-            :label="t('fullname')"
-            :label-visible="true"
-            :max-length="MAX_PROFILE_FULLNAME_LENGTH"
-            :placeholder="$t('profile.empty')"
-            :submit-on-enter="true"
-          />
-          <DatePicker
-            autocomplete="bday"
-            min="0001-01-01"
-            v-model="birthDate"
+      <UiSubsections>
+        <div class="profile_identity">
+          <ProfileAvatarEditor
+            v-model:file="avatarFile"
+            v-model:action="avatarAction"
             :disabled="isSaving"
-            :error="
-              birthDateInputState.valid ? (errors['birthDate'] ?? null) : null
-            "
-            :label="t('birth_date')"
-            :max="maximumBirthDate"
-            @focusin="refreshBirthDateLimit"
-            @input-state="updateBirthDateInputState"
+            :editing="editing"
+            :saved="saved.avatar"
           />
-          <UiSelect
-            :highlight="Boolean(errors['gender'])"
-            :label="t('gender')"
-            :label-visible="true"
-            :model-value="selectedGender"
-            :options="genderOptions"
-            @selected="selectGender"
-          />
+          <div
+            class="profile_fields"
+            v-if="editing"
+          >
+            <UiInput
+              autocomplete="name"
+              v-model="fullname"
+              :error="errors['fullname'] ?? null"
+              :label="t('fullname')"
+              :label-visible="true"
+              :max-length="MAX_PROFILE_FULLNAME_LENGTH"
+              :placeholder="$t('profile.empty')"
+              :submit-on-enter="true"
+            />
+            <DatePicker
+              autocomplete="bday"
+              min="0001-01-01"
+              v-model="birthDate"
+              :disabled="isSaving"
+              :error="
+                birthDateInputState.valid ? (errors['birthDate'] ?? null) : null
+              "
+              :label="t('birth_date')"
+              :max="maximumBirthDate"
+              @focusin="refreshBirthDateLimit"
+              @input-state="updateBirthDateInputState"
+            />
+            <UiSelect
+              :highlight="Boolean(errors['gender'])"
+              :label="t('gender')"
+              :label-visible="true"
+              :model-value="selectedGender"
+              :options="genderOptions"
+              @selected="selectGender"
+            />
+          </div>
+          <dl
+            class="profile_fields"
+            v-else
+          >
+            <div class="profile_value">
+              <dt>{{ t("fullname") }}:</dt>
+              <dd>{{ saved.fullname || $t("profile.empty") }}</dd>
+            </div>
+            <div class="profile_value">
+              <dt>{{ t("birth_date") }}:</dt>
+              <dd>
+                <DateTimeDisplay
+                  kind="date"
+                  :empty-label="$t('profile.empty')"
+                  :value="saved.birthDate"
+                />
+              </dd>
+            </div>
+            <div class="profile_value">
+              <dt>{{ t("gender") }}:</dt>
+              <dd>{{ t(saved.gender ?? "unspecified") }}</dd>
+            </div>
+          </dl>
         </div>
-        <dl
-          class="profile_fields"
-          v-else
+        <section
+          class="profile_about"
+          :aria-labelledby="aboutTitleId"
         >
-          <div class="profile_value">
-            <dt>{{ t("fullname") }}:</dt>
-            <dd>{{ saved.fullname || $t("profile.empty") }}</dd>
-          </div>
-          <div class="profile_value">
-            <dt>{{ t("birth_date") }}:</dt>
-            <dd>
-              <DateTimeDisplay
-                kind="date"
-                :empty-label="$t('profile.empty')"
-                :value="saved.birthDate"
-              />
-            </dd>
-          </div>
-          <div class="profile_value">
-            <dt>{{ t("gender") }}:</dt>
-            <dd>{{ t(saved.gender ?? "unspecified") }}</dd>
-          </div>
-        </dl>
-      </div>
-      <section
-        class="profile_about"
-        :aria-labelledby="aboutTitleId"
-      >
-        <h3 :id="aboutTitleId">{{ t("about") }}</h3>
-        <UiTextArea
-          v-if="editing"
-          v-model="about"
-          :error="errors['about'] ?? null"
-          :label="t('about')"
-          :max-length="MAX_PROFILE_ABOUT_LENGTH"
-          :placeholder="$t('profile.empty')"
-          :rows="5"
-          :save-on-enter="false"
+          <h3 :id="aboutTitleId">{{ t("about") }}</h3>
+          <UiTextArea
+            v-if="editing"
+            v-model="about"
+            :error="errors['about'] ?? null"
+            :label="t('about')"
+            :max-length="MAX_PROFILE_ABOUT_LENGTH"
+            :placeholder="$t('profile.empty')"
+            :rows="5"
+            :save-on-enter="false"
+          />
+          <p
+            class="profile_about_text"
+            v-else
+          >
+            {{ about || $t("profile.empty") }}
+          </p>
+        </section>
+        <ProfileEntryList
+          kind="emails"
+          :key="`emails-${editing}`"
+          v-model="emails"
+          :editing="editing"
+          :errors="errors"
+          :title="t('emails')"
         />
-        <p
-          class="profile_about_text"
-          v-else
-        >
-          {{ about || $t("profile.empty") }}
-        </p>
-      </section>
-      <ProfileEntryList
-        kind="emails"
-        :key="`emails-${editing}`"
-        v-model="emails"
-        :editing="editing"
-        :errors="errors"
-        :title="t('emails')"
-      />
-      <ProfileEntryList
-        kind="phones"
-        :key="`phones-${editing}`"
-        v-model="phones"
-        :editing="editing"
-        :errors="errors"
-        :title="t('phones')"
-      />
-      <ProfileEntryList
-        kind="links"
-        :key="`links-${editing}`"
-        v-model="links"
-        :editing="editing"
-        :errors="errors"
-        :title="t('links')"
-      />
+        <ProfileEntryList
+          kind="phones"
+          :key="`phones-${editing}`"
+          v-model="phones"
+          :editing="editing"
+          :errors="errors"
+          :title="t('phones')"
+        />
+        <ProfileEntryList
+          kind="links"
+          :key="`links-${editing}`"
+          v-model="links"
+          :editing="editing"
+          :errors="errors"
+          :title="t('links')"
+        />
+      </UiSubsections>
     </template>
     <p
       class="profile_error"
@@ -183,6 +185,7 @@ import DateTimeDisplay from "~/components/shared/DateTimeDisplay/DateTimeDisplay
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
+import UiSubsections from "~/components/ui/SidebarLayout/UiSubsections.vue";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
 
 const { t } = useI18n({

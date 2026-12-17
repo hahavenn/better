@@ -6,6 +6,7 @@ import type { DbUser } from "~~/server/types/user.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
+import storageError from "~~/server/utils/errors/storageError.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import { spacesTable } from "~~/server/db/schemas/spaces.js";
@@ -65,6 +66,12 @@ export default async function (
       },
     };
   } catch (error) {
+    const capacityError = storageError(error);
+    if (capacityError) {
+      return {
+        error: capacityError,
+      };
+    }
     if (CustomError.check(error)) {
       return {
         error,

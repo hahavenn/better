@@ -13,6 +13,7 @@ import {
 } from "~~/server/constants/errorReports.js";
 import { ERROR_REPORT_FILE_TOO_LARGE } from "~~/shared/constants/errorReports.js";
 
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 import FilesUtils from "~~/server/utils/files/index.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -95,6 +96,10 @@ defineRouteMeta({
       415: {
         description: "Unsupported request Content-Type",
       },
+      507: {
+        description:
+          "File quota, disk reserve, unavailable capacity inspection or database disk exhaustion; automatic retries are disabled",
+      },
       500: {
         description: "Fatal error occurred",
       },
@@ -160,7 +165,10 @@ export default defineEventHandler({
     );
     if (result.error) {
       throw createError({
-        status: result.error.code === CustomError.codes.RETRY ? 503 : 500,
+        status:
+          result.error.code === CustomError.codes.TOO_LARGE
+            ? 413
+            : serviceErrorStatus(result.error),
         statusText: result.error.message,
       });
     }

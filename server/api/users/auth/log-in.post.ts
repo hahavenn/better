@@ -7,6 +7,7 @@ import {
 
 import type { UsersAuthLogInResponse } from "~~/shared/apiResponses/users/auth/logIn.js";
 
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 import setAuthenticatedUserSession from "~~/server/utils/session/setAuthenticatedUserSession.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -32,6 +33,10 @@ defineRouteMeta({
       required: true,
     },
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       200: {
         content: {
           "application/json": {
@@ -86,9 +91,12 @@ export default defineEventHandler({
         statusText: INVALID_CREDENTIALS_MESSAGE,
       });
     }
-    if (findAuthUserFieldsResult.error?.code === CustomError.codes.RETRY) {
+    if (
+      findAuthUserFieldsResult.error?.code === CustomError.codes.RETRY ||
+      findAuthUserFieldsResult.error?.code === CustomError.codes.STORAGE
+    ) {
       throw createError({
-        status: 503,
+        status: serviceErrorStatus(findAuthUserFieldsResult.error),
         statusText: findAuthUserFieldsResult.error.message,
       });
     }

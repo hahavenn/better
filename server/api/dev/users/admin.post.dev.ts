@@ -10,6 +10,7 @@ import type { DevAssignAdminResponse } from "~~/shared/apiResponses/dev/users/ad
 
 import { USER_GROUP_IDS } from "~~/shared/constants/userGroups.js";
 
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import validateAdminAssignment from "~~/shared/validators/dev/users/admin.js";
@@ -95,9 +96,7 @@ export default defineEventHandler(
           status:
             user.error.code === CustomError.codes.NOT_FOUND
               ? 404
-              : user.error.code === CustomError.codes.RETRY
-                ? 503
-                : 500,
+              : serviceErrorStatus(user.error),
           statusText:
             user.error.code === CustomError.codes.NOT_FOUND
               ? "User not found"
@@ -117,7 +116,7 @@ export default defineEventHandler(
     const assignment = await UsersService.assignAdminGroup(userId);
     if (assignment.error) {
       throw createError({
-        status: assignment.error.code === CustomError.codes.RETRY ? 503 : 500,
+        status: serviceErrorStatus(assignment.error),
         statusText: "Unable to grant administrator membership",
       });
     }

@@ -4,6 +4,7 @@ import UserProfilesHelper from "~~/tests/helpers/userProfiles/index.js";
 import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
 import colors from "~~/tests/playwright/helpers/colors.js";
 import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
+import subsectionGap from "~~/tests/playwright/helpers/subsectionGap.js";
 import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
@@ -91,6 +92,16 @@ test("matches the populated profile editor layout", {
     profile.links.length * 2 + 1,
   );
   await capture(page, "profile-edit.png");
+  await subsectionGap(
+    page.getByRole("region", {
+      name: "About me",
+      exact: true,
+    }),
+    page.getByRole("group", {
+      name: "Email addresses",
+      exact: true,
+    }),
+  );
 
   await UserSettingsHelper.update(Cookie, {
     themePalette: "forest",

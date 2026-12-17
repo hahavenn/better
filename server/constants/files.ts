@@ -25,3 +25,8 @@ export const SAFE_INLINE_MIME =
  * constructing its encoded Content-Disposition filename.
  */
 export const ENCODED_FILENAME_CHARACTERS = /[!'()*]/g;
+
+/**
+ * Bounded tus metadata capacity promised with each unfinished original.
+ */
+export const UPLOAD_METADATA_RESERVE_BYTES = 16_384;

@@ -13,6 +13,10 @@ defineRouteMeta({
     description:
       "Check administrative access against current database group memberships without returning protected content",
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       204: {
         description: "Administrative access permitted; no response body",
       },

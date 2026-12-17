@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { ACCOUNT_URL_REGEX } from "~~/tests/playwright/helpers/settings.js";
+import subsectionGap from "~~/tests/playwright/helpers/subsectionGap.js";
 import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
@@ -24,4 +25,9 @@ test("matches the account settings layout", {
     ),
   ).toBe(true);
   await capture(page, "account-settings-page.png");
+  await subsectionGap(
+    page.locator("#change-username"),
+    page.locator("#change-password"),
+    true,
+  );
 });

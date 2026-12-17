@@ -29,6 +29,10 @@ defineRouteMeta({
       required: true,
     },
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       204: {
         description: "Password verified",
       },
@@ -76,6 +80,10 @@ export default defineEventHandler({
       switch (code) {
         case CustomError.codes.INVALID: {
           status = 403;
+          break;
+        }
+        case CustomError.codes.STORAGE: {
+          status = 507;
           break;
         }
         case CustomError.codes.RETRY: {

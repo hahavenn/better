@@ -87,6 +87,7 @@ export default function (): <Data = undefined>(
       const toastContent = resolveErrorToast(
         options?.onError,
         result.error.code,
+        result.error.message,
       );
 
       // Toasts live only in the browser — never enqueue one during SSR

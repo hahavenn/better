@@ -91,6 +91,17 @@ const config: UserConfig<DefaultTheme.Config> = {
 
     sidebar: [
       {
+        text: "Administration",
+        link: "/administration/_.md",
+        collapsed: true,
+        items: [
+          {
+            text: "Storage",
+            link: "/administration/storage.md",
+          },
+        ],
+      },
+      {
         link: "/projectStructure/_.md",
         text: "Project structure",
       },

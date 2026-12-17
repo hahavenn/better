@@ -1,6 +1,6 @@
 import { createError } from "#imports";
 
-import CustomError from "~~/shared/helpers/error/customError.js";
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 import hasAdminAccess from "~~/shared/helpers/userGroups/hasAdminAccess.js";
 
 import UserGroupsService from "~~/server/services/userGroups/index.js";
@@ -15,7 +15,7 @@ export default async function (userId: string) {
   const groups = await UserGroupsService.getByUserId(userId);
   if (groups.error) {
     throw createError({
-      status: groups.error.code === CustomError.codes.RETRY ? 503 : 500,
+      status: serviceErrorStatus(groups.error),
       statusText: groups.error.message,
     });
   }

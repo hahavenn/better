@@ -29,6 +29,10 @@ describe("errorMessageKey", () => {
       "errors.conflict",
     ],
     [
+      413,
+      "errors.file_too_large",
+    ],
+    [
       422,
       "errors.validation",
     ],

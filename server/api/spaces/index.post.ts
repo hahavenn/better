@@ -76,6 +76,10 @@ defineRouteMeta({
       required: true,
     },
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       201: {
         content: {
           "application/json": {

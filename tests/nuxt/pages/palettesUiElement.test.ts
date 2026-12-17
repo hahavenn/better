@@ -26,6 +26,7 @@ describe("palette gallery", () => {
         provide: theme.provide,
         stubs: {
           UiAlert: true,
+          UiSwitcherSegmented: true,
           UiToast: true,
         },
       },

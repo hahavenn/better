@@ -48,6 +48,7 @@ const mocks = vi.hoisted(() => ({
     close: vi.fn(),
   },
   recovery: vi.fn(),
+  show: vi.fn(),
   transfers: [] as {
     file: File;
     options: UploadOptions;
@@ -58,8 +59,18 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("#imports", () => ({
   shallowRef,
+  useNuxtApp: () => ({
+    $i18n: {
+      t: (key: string) => key,
+    },
+  }),
   useUserSession: () => ({
     user: mocks.user,
+  }),
+}));
+vi.mock("~~/app/composables/useToast.js", () => ({
+  default: () => ({
+    show: mocks.show,
   }),
 }));
 vi.mock("~~/app/composables/useSafeFetch.js", () => ({
@@ -194,6 +205,46 @@ async function transmitting(count = 1) {
 }
 
 describe("upload queue", () => {
+  it("pauses on 507, retains the source and refuses automatic tus retries", async () => {
+    const store = useUploadsStore();
+    const source = file();
+    await store.enqueue(
+      [
+        source,
+      ],
+      TARGET,
+    );
+    await transmitting();
+    const transfer = mocks.transfers[0];
+    if (!transfer) {
+      throw new Error("Transfer missing");
+    }
+    const error = {
+      originalResponse: {
+        getStatus: () => 507,
+        getBody: () => "File storage quota exceeded",
+      },
+    };
+    expect(
+      transfer.options.onShouldRetry?.(error as never, 0, transfer.options),
+    ).toBe(false);
+    transfer.options.onError?.(error as never);
+    await vi.waitFor(() =>
+      expect(store.tasks[0]).toMatchObject({
+        status: "paused",
+        error: "storageQuota",
+      }),
+    );
+    expect(mocks.show).toHaveBeenCalledExactlyOnceWith({
+      type: "error",
+      description: "errors.storage_quota",
+    });
+    expect(mocks.cache.remove).not.toHaveBeenCalled();
+    const reservations = mocks.reserve.mock.calls.length;
+    store.resume(store.tasks[0]?.id ?? "");
+    await transmitting(2);
+    expect(mocks.reserve).toHaveBeenCalledTimes(reservations);
+  });
   it("reuses recoverable source IDs while retaining each new file's pairing", async () => {
     const store = useUploadsStore();
     const first = file("first");
@@ -424,6 +475,16 @@ describe("upload queue", () => {
       500,
       "error",
       "failed",
+    ],
+    [
+      507,
+      "paused",
+      "storage",
+    ],
+    [
+      413,
+      "error",
+      "tooLarge",
     ],
   ])("maps fingerprint response %i to %s", async (code, status, error) => {
     mocks.request.mockResolvedValue(fail(Number(code)));

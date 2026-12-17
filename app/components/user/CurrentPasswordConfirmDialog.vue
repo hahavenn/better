@@ -16,6 +16,8 @@
         {{ props.description }}
       </p>
 
+      <slot name="summary"></slot>
+
       <form
         :id="formId"
         @submit.prevent="confirm"
@@ -84,6 +86,15 @@ import UiInput from "~/components/ui/Input/UiInput.vue";
 
 const props = withDefaults(
   defineProps<{
+    /**
+     * Clear the local password immediately after emitting confirmation.
+     *
+     * @description
+     * The owning handler receives the submitted value while the dialog releases
+     * its copy, including when the request fails and the dialog stays open.
+     * @default false
+     */
+    clearOnConfirm?: boolean;
     confirmActionLog?: string;
     confirmLabel: string;
     danger?: boolean;
@@ -93,6 +104,7 @@ const props = withDefaults(
     title: string;
   }>(),
   {
+    clearOnConfirm: false,
     danger: false,
     error: null,
     isLoading: false,
@@ -159,6 +171,9 @@ function confirm() {
   }
 
   emit("confirmed", password.value);
+  if (props.clearOnConfirm) {
+    reset();
+  }
 }
 </script>
 

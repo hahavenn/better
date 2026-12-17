@@ -177,6 +177,72 @@
       </section>
 
       <section
+        aria-labelledby="segmented-switcher-previews"
+        class="variant_group"
+      >
+        <h3 id="segmented-switcher-previews">Segmented switcher</h3>
+        <div class="notification_grid">
+          <figure class="state_preview">
+            <figcaption>Text slots · selected palette</figcaption>
+            <UiSwitcherSegmented
+              title="Storage units preview"
+              v-model="switcherUnit"
+              :palette="palette"
+              :use-thematic-palette="false"
+              :values="SWITCHER_UNITS"
+            >
+              <template #gb>GB</template>
+              <template #mb>MB</template>
+            </UiSwitcherSegmented>
+          </figure>
+          <figure class="state_preview">
+            <figcaption>Icon slots · selected palette</figcaption>
+            <UiSwitcherSegmented
+              title="Storage view preview"
+              v-model="switcherView"
+              :palette="palette"
+              :use-thematic-palette="false"
+              :values="SWITCHER_VIEWS"
+            >
+              <template #disk>
+                <UiIcon icon="hard_drive" />
+                <span class="a11y_visible">Disk</span>
+              </template>
+              <template #storage>
+                <UiIcon icon="storage" />
+                <span class="a11y_visible">Storage</span>
+              </template>
+            </UiSwitcherSegmented>
+          </figure>
+          <figure class="state_preview">
+            <figcaption>Disabled · selected palette</figcaption>
+            <UiSwitcherSegmented
+              disabled
+              model-value="gb"
+              title="Disabled storage units preview"
+              :palette="palette"
+              :use-thematic-palette="false"
+              :values="SWITCHER_UNITS"
+            >
+              <template #gb>GB</template>
+              <template #mb>MB</template>
+            </UiSwitcherSegmented>
+          </figure>
+          <figure class="state_preview">
+            <figcaption>Application theme</figcaption>
+            <UiSwitcherSegmented
+              title="Thematic storage units preview"
+              v-model="thematicSwitcherUnit"
+              :values="SWITCHER_UNITS"
+            >
+              <template #gb>GB</template>
+              <template #mb>MB</template>
+            </UiSwitcherSegmented>
+          </figure>
+        </div>
+      </section>
+
+      <section
         aria-labelledby="live-previews"
         class="variant_group"
       >
@@ -475,6 +541,8 @@
  * the application theme so it cannot override the locally selected palette.
  * Interactive dropdowns compare explicit and omitted palettes. Alert and toast
  * examples keep their semantic colors for side-by-side inspection.
+ * Segmented switchers show text and icon slots, disabled behavior and a
+ * separate application-theme example with page-local selection models.
  */
 import { type CSSProperties, computed, shallowRef } from "vue";
 import { definePageMeta } from "#imports";
@@ -494,6 +562,7 @@ import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiIconText from "~/components/ui/Icon/UiIconText.vue";
 import UiInput from "~/components/ui/Input/UiInput.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
+import UiSwitcherSegmented from "~/components/ui/Switcher/Segmented/UiSwitcherSegmented.vue";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
 import UiToast from "~/components/ui/Toast/UiToast.vue";
 
@@ -515,6 +584,18 @@ const palette = computed(
     palettes.find((paletteName) => paletteName === selectedPalette.value?.id) ??
     DEFAULT_PALETTE,
 );
+
+const SWITCHER_UNITS = [
+  "gb",
+  "mb",
+] as const;
+const SWITCHER_VIEWS = [
+  "disk",
+  "storage",
+] as const;
+const switcherUnit = shallowRef<(typeof SWITCHER_UNITS)[number]>("gb");
+const switcherView = shallowRef<(typeof SWITCHER_VIEWS)[number]>("disk");
+const thematicSwitcherUnit = shallowRef<(typeof SWITCHER_UNITS)[number]>("gb");
 
 const LIVE_OPTIONS: UiSelectOption[] = [
   {

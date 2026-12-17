@@ -7,6 +7,7 @@ import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/not
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
+import storageError from "~~/server/utils/errors/storageError.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import db from "~~/server/db/index.js";
@@ -44,6 +45,12 @@ export default async function (
       data: moved,
     };
   } catch (error) {
+    const capacityError = storageError(error);
+    if (capacityError) {
+      return {
+        error: capacityError,
+      };
+    }
     if (CustomError.check(error)) {
       return {
         error,

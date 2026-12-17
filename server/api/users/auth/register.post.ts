@@ -31,6 +31,10 @@ defineRouteMeta({
       required: true,
     },
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       201: {
         content: {
           "application/json": {
@@ -83,6 +87,12 @@ export default defineEventHandler({
         case CustomError.codes.DUPLICATE: {
           throw createError({
             status: 409,
+            statusText: createUserResult.error.message,
+          });
+        }
+        case CustomError.codes.STORAGE: {
+          throw createError({
+            status: 507,
             statusText: createUserResult.error.message,
           });
         }

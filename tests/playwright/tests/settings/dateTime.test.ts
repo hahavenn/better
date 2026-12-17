@@ -4,6 +4,7 @@ import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import UserProfilesHelper from "~~/tests/helpers/userProfiles/index.js";
 import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
 import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
+import subsectionGap from "~~/tests/playwright/helpers/subsectionGap.js";
 import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
@@ -122,6 +123,11 @@ test("saves independent date/time preferences and applies them to profile and sp
   }
   await page.evaluate(() => globalThis.scrollTo(0, 0));
   await capture(page, "date-time-settings.png");
+  await subsectionGap(
+    page.locator("#animations"),
+    page.locator("#date-time"),
+    true,
+  );
   await page.goto("/en/profile");
   await expect(page.locator('time[datetime="2000-02-29"]')).toHaveText(
     "2000-02-29",

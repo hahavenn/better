@@ -7,6 +7,7 @@ import type { SpacesGetFilters } from "~~/shared/types/spaces/core.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
+import storageError from "~~/server/utils/errors/storageError.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import { spaceBaseSettingsTable } from "~~/server/db/schemas/spaceBaseSettings.js";
@@ -62,6 +63,12 @@ export default async function (
       data: spaces,
     };
   } catch (error) {
+    const capacityError = storageError(error);
+    if (capacityError) {
+      return {
+        error: capacityError,
+      };
+    }
     if (CustomError.check(error)) {
       return {
         error,

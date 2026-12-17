@@ -9,7 +9,7 @@ import type { NotesMoveResponse } from "~~/shared/apiResponses/spaces/values/not
 
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
-import CustomError from "~~/shared/helpers/error/customError.js";
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 
 import NotesValidator from "~~/shared/validators/spaces/values/notes/index.js";
 
@@ -61,6 +61,10 @@ defineRouteMeta({
       required: true,
     },
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       200: {
         content: {
           "application/json": {
@@ -150,7 +154,7 @@ export default defineEventHandler({
     );
     if (moveResult.error) {
       throw createError({
-        status: moveResult.error.code === CustomError.codes.RETRY ? 503 : 500,
+        status: serviceErrorStatus(moveResult.error),
         statusText: moveResult.error.message,
       });
     }

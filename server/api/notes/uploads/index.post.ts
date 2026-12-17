@@ -87,6 +87,13 @@ defineRouteMeta({
       410: {
         description: "Upload expired",
       },
+      413: {
+        description: "File exceeds the administrative size limit",
+      },
+      507: {
+        description:
+          "File quota, disk reserve, unavailable capacity inspection or database disk exhaustion; automatic retries are disabled",
+      },
       500: {
         description: "Unexpected file operation failure",
       },
@@ -123,6 +130,14 @@ export default defineEventHandler(
         }
         case CustomError.codes.EXPIRED: {
           status = 410;
+          break;
+        }
+        case CustomError.codes.TOO_LARGE: {
+          status = 413;
+          break;
+        }
+        case CustomError.codes.STORAGE: {
+          status = 507;
           break;
         }
         case CustomError.codes.RETRY: {

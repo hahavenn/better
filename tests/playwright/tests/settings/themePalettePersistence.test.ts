@@ -8,6 +8,7 @@ import {
   openSettingsDropdown,
   waitForNuxtHydration,
 } from "~~/tests/playwright/helpers/settings.js";
+import subsectionGap from "~~/tests/playwright/helpers/subsectionGap.js";
 import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
@@ -22,6 +23,11 @@ test("saves a fixed theme, preserves SSR colors and restores neutral", {
   });
   await page.goto("/en/settings/application");
   await waitForNuxtHydration(page);
+  await subsectionGap(
+    page.locator("#animations"),
+    page.locator("#date-time"),
+    true,
+  );
   const trigger = page.getByRole("button", {
     name: "Choose theme color: Neutral",
     exact: true,

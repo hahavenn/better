@@ -21,6 +21,8 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import UserProfilesRepository from "~~/server/repositories/userProfiles/index.js";
 
+import StorageService from "~~/server/services/storage/index.js";
+
 import __toProfile from "./__toProfile.js";
 
 /**
@@ -88,17 +90,29 @@ export default async function (
       };
     };
     if (avatarAction === "replace" && avatar && file) {
-      return await storage.publish(
-        AVATAR_STORAGE_NAMESPACE,
-        avatar.id,
+      const preparedAvatar = avatar;
+      const written = await StorageService.write(
         [
-          {
-            id: avatar.id,
-            file,
-          },
+          file.size,
         ],
-        commit,
+        () =>
+          storage.publish(
+            AVATAR_STORAGE_NAMESPACE,
+            preparedAvatar.id,
+            [
+              {
+                id: preparedAvatar.id,
+                file,
+              },
+            ],
+            commit,
+          ),
       );
+      return written.error
+        ? {
+            error: written.error,
+          }
+        : written.data;
     }
     return await commit();
   } catch (error) {

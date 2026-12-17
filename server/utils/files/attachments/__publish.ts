@@ -8,6 +8,7 @@ import type { AttachmentSource } from "~~/server/types/attachments.js";
 
 import { UUID_V4_REGEX } from "~~/shared/constants/regexes.js";
 
+import guard from "~~/server/utils/files/capacity/__guard.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import context from "./__attachmentContext.js";
@@ -56,6 +57,7 @@ export default async function <T>(
       sources.map((source) =>
         pipeline(
           Readable.from(source.file.stream()),
+          guard(),
           createWriteStream(join(directory, source.id), {
             flags: "wx",
             mode: 0o600,

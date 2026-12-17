@@ -27,6 +27,13 @@ const mocks = vi.hoisted(() => ({
 vi.mock("~~/server/repositories/files/index.js", () => ({
   default: mocks.repository,
 }));
+vi.mock("~~/server/services/storage/index.js", () => ({
+  default: {
+    write: async (_sizes: number[], run: () => Promise<unknown>) => ({
+      data: await run(),
+    }),
+  },
+}));
 vi.mock("~~/server/utils/files/storage/index.js", () => ({
   default: mocks.storage,
 }));

@@ -7,7 +7,7 @@ import {
 
 import type { NotesDuplicateResponse } from "~~/shared/apiResponses/spaces/values/notes/duplicate.js";
 
-import CustomError from "~~/shared/helpers/error/customError.js";
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js";
@@ -46,6 +46,10 @@ defineRouteMeta({
       },
     ],
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       201: {
         content: {
           "application/json": {
@@ -111,10 +115,7 @@ export default defineEventHandler({
     const noteDuplicateResult = await NotesService.duplicate(noteId, spaceId);
     if (noteDuplicateResult.error) {
       throw createError({
-        status:
-          noteDuplicateResult.error.code === CustomError.codes.RETRY
-            ? 503
-            : 500,
+        status: serviceErrorStatus(noteDuplicateResult.error),
         statusText: noteDuplicateResult.error.message,
       });
     }

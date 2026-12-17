@@ -14,6 +14,10 @@ describe("CustomError", () => {
         CustomError.codes.DUPLICATE,
       ],
       [
+        "EXPIRED",
+        CustomError.codes.EXPIRED,
+      ],
+      [
         "FATAL",
         CustomError.codes.FATAL,
       ],
@@ -30,12 +34,20 @@ describe("CustomError", () => {
         CustomError.codes.RETRY,
       ],
       [
+        "STORAGE",
+        CustomError.codes.STORAGE,
+      ],
+      [
         "TOO_LARGE",
         CustomError.codes.TOO_LARGE,
       ],
       [
         "UNSUPPORTED",
         CustomError.codes.UNSUPPORTED,
+      ],
+      [
+        "WRONG_PASSWORD",
+        CustomError.codes.WRONG_PASSWORD,
       ],
     ])("returns true for valid error with code %s", (_name, code) => {
       expect(
@@ -139,8 +151,10 @@ describe("CustomError", () => {
         INVALID: "invalid",
         NOT_FOUND: "notFound",
         RETRY: "retry",
+        STORAGE: "storage",
         TOO_LARGE: "tooLarge",
         UNSUPPORTED: "unsupported",
+        WRONG_PASSWORD: "wrongPassword",
       });
     });
   });

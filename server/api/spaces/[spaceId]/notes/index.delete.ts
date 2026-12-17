@@ -68,6 +68,10 @@ defineRouteMeta({
       required: false,
     },
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       204: {
         description: "Success deleting selected or all notes",
       },
@@ -144,6 +148,10 @@ export default defineEventHandler({
       switch (result.error.code) {
         case CustomError.codes.NOT_FOUND: {
           status = 404;
+          break;
+        }
+        case CustomError.codes.STORAGE: {
+          status = 507;
           break;
         }
         case CustomError.codes.RETRY: {

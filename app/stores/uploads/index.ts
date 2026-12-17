@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { Upload } from "tus-js-client";
 import { computed, shallowRef, watch } from "vue";
-import { useUserSession } from "#imports";
+import { useNuxtApp, useUserSession } from "#imports";
 
 import type { LoadingGradientType } from "~/types/loading/gradientTypes.js";
 import type { UploadTarget, UploadTask } from "~/types/uploads.js";
@@ -12,6 +12,7 @@ import {
 } from "~~/shared/constants/files.js";
 
 import createLocalId from "~/utils/createLocalId.js";
+import storageMessageKey from "~/utils/errors/storageMessageKey.js";
 import pickGradientType from "~/utils/loading/pickGradientType.js";
 import __uploadConsumerMap from "~/utils/uploads/consumers/_.js";
 import fingerprint from "~/utils/uploads/fingerprint.js";
@@ -22,6 +23,7 @@ import useSessionLifecycleStore from "~/stores/sessionLifecycle.js";
 import useUserSettingsStateStore from "~/stores/userSettings/state.js";
 
 import useSafeFetch from "~/composables/useSafeFetch.js";
+import useToast from "~/composables/useToast.js";
 
 /**
  * Own the authenticated session's upload queue across in-app navigation.
@@ -34,6 +36,8 @@ import useSafeFetch from "~/composables/useSafeFetch.js";
  */
 const useUploadsStore = defineStore("uploads", () => {
   const request = useSafeFetch();
+  const toast = useToast();
+  const { $i18n } = useNuxtApp();
   const lifecycle = useSessionLifecycleStore();
   const requests = useRequestsStore();
   const userSettings = useUserSettingsStateStore();
@@ -222,12 +226,45 @@ const useUploadsStore = defineStore("uploads", () => {
    * Carry a transport status into the worker's shared failure handling.
    *
    * @param code - HTTP status, or zero when no response is available
+   * @param message - Safe server failure reason for persistent feedback
    * @return Error with the numeric status stored as its cause
    */
-  function __failure(code: number) {
-    return new Error("Upload failed", {
+  function __failure(code: number, message?: string | null) {
+    return new Error(message ?? "Upload failed", {
       cause: code,
     });
+  }
+
+  /**
+   * Explain capacity failures once while keeping each paused task actionable.
+   *
+   * @param code - HTTP failure status
+   * @param message - Safe server message or tus body
+   * @return Persistent task error, with toast deduplication owned by the toast store
+   */
+  function __storageFailure(
+    code: number,
+    message?: string | null,
+  ): UploadTask["error"] {
+    const key =
+      code === 413 ? "errors.file_too_large" : storageMessageKey(message);
+    toast.show({
+      description: $i18n.t(key),
+      type: "error",
+    });
+    if (code === 413) {
+      return "tooLarge";
+    }
+    if (key === "errors.storage_unavailable") {
+      return "storageUnavailable";
+    }
+    if (key === "errors.storage_quota") {
+      return "storageQuota";
+    }
+    if (key === "errors.database_storage") {
+      return "databaseStorage";
+    }
+    return "storage";
   }
 
   /**
@@ -258,8 +295,19 @@ const useUploadsStore = defineStore("uploads", () => {
     }
     if (!response.ok) {
       const code = response.error.code;
+      const storageError =
+        code === 507 || code === 413
+          ? __storageFailure(code, response.error.message)
+          : null;
       for (const task of entries) {
         switch (code) {
+          case 507:
+          case 413:
+            __patch(task.id, {
+              status: code === 507 ? "paused" : "error",
+              error: storageError,
+            });
+            break;
           case 0:
           case 503:
             __patch(task.id, {
@@ -365,6 +413,17 @@ const useUploadsStore = defineStore("uploads", () => {
           10_000,
         ],
         storeFingerprintForResuming: false,
+        onShouldRetry: (error) => {
+          const status = error.originalResponse?.getStatus() ?? 0;
+          return (
+            status !== 507 &&
+            (status < 400 ||
+              status >= 500 ||
+              status === 409 ||
+              status === 423) &&
+            navigator.onLine
+          );
+        },
         onAfterResponse: (_req, response) => {
           if (epoch === generation && response.getStatus() === 401) {
             lifecycle.end();
@@ -383,6 +442,9 @@ const useUploadsStore = defineStore("uploads", () => {
               "originalResponse" in error
                 ? (error.originalResponse?.getStatus() ?? 0)
                 : 0,
+              "originalResponse" in error
+                ? error.originalResponse?.getBody()
+                : null,
             ),
           ),
         onSuccess: () => resolve(),
@@ -479,7 +541,7 @@ const useUploadsStore = defineStore("uploads", () => {
         },
       );
       if (!identity.ok) {
-        throw __failure(identity.error.code);
+        throw __failure(identity.error.code, identity.error.message);
       }
       controller.signal.throwIfAborted();
       __patch(id, {
@@ -497,7 +559,7 @@ const useUploadsStore = defineStore("uploads", () => {
       });
       const finished = await consumer.finish(task, controller.signal);
       if (!finished.ok) {
-        throw __failure(finished.error.code);
+        throw __failure(finished.error.code, finished.error.message);
       }
       if (epoch !== generation) {
         return;
@@ -532,6 +594,16 @@ const useUploadsStore = defineStore("uploads", () => {
         return;
       }
       switch (code) {
+        case 507:
+        case 413:
+          __patch(id, {
+            status: code === 507 ? "paused" : "error",
+            error: __storageFailure(
+              code,
+              error instanceof Error ? error.message : null,
+            ),
+          });
+          break;
         case 0:
         case 503:
           __patch(id, {

@@ -84,6 +84,10 @@ defineRouteMeta({
       },
     ],
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       200: {
         description: "Original stream",
         content: {
@@ -146,6 +150,10 @@ export default defineEventHandler(async (event) => {
       }
       case CustomError.codes.EXPIRED: {
         status = 410;
+        break;
+      }
+      case CustomError.codes.STORAGE: {
+        status = 507;
         break;
       }
       case CustomError.codes.RETRY: {

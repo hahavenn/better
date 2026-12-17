@@ -1,0 +1,130 @@
+{
+  "en": {
+    "explanation": {
+      "file": "Maximum file size limits each new upload. Stricter avatar and report limits still apply.",
+      "reserve": {
+        "name": "Free disk reserve",
+        "description": "— system space reserved for the database, logs and server operations."
+      },
+      "quota": {
+        "name": "Maximum file storage",
+        "description": "— how much space better user files can use, including unfinished uploads. The system reserve is separate from this amount."
+      }
+    },
+    "fields": {
+      "file": "Maximum file size (MB)",
+      "quota": "Maximum file storage (GB)",
+      "reserve": "Free disk reserve (GB)"
+    },
+    "statistics": {
+      "total": "Filesystem total (entire server disk partition)",
+      "free": "Available on disk (free space on this server partition)",
+      "used": "Stored files (better application)",
+      "reserved": "Unfinished uploads and metadata reserve (better application)",
+      "available": "Available for new uploads (better application)",
+      "database": "Database size (better application)"
+    },
+    "confirmation": {
+      "title": "Save storage settings",
+      "description": "Review the changes and enter your current password to apply them together.",
+      "changes": "Settings to change",
+      "setting": "Setting",
+      "before": "Before",
+      "after": "After"
+    },
+    "gb": "GB",
+    "mb": "MB",
+    "statistics_unit": "Storage statistics unit",
+    "capacity_unavailable": "Storage capacity could not be checked. New file writes are temporarily blocked. Reload the page to try again.",
+    "capacity_exhausted": "New uploads cannot be accepted with the current quota and free reserve. Free space or review the limits. Existing files are retained.",
+    "bounds_changed": "Available space has changed. Reload the page and check the values again.",
+    "conflict": "Another administrator changed these settings. Reload the page to get the current settings, then enter and confirm your changes again.",
+    "load_failed": "Unable to load storage settings. Check your administrative access and try again.",
+    "save_failed": "Unable to confirm saving. Your draft is retained. Reload the page to check current settings before trying again.",
+    "save_unknown": "The server did not confirm saving. The result may already have been applied. Reload the page to check current settings before trying again.",
+    "password_failed": "The password is incorrect or administrative access has been revoked.",
+    "saved": "Storage settings saved.",
+    "statistics_columns": {
+      "name": "Name",
+      "space": "Space"
+    },
+    "unavailable": "Unavailable",
+    "validation": {
+      "file_required": "Enter a file size greater than zero.",
+      "quota_required": "Enter a total file storage size greater than zero.",
+      "reserve_required": "Enter a free disk reserve of zero or more.",
+      "too_large": "This value is too large. Reduce it.",
+      "file_exceeds_quota": "A single file cannot be larger than the total file storage limit.",
+      "quota_below_file": "Total file storage cannot be smaller than the maximum size of one file.",
+      "quota_below_used": "Files and current uploads already need more space. Increase the total file storage limit.",
+      "quota_above_disk": "The total file storage limit exceeds the available disk capacity. Reduce the file storage limit.",
+      "reserve_above_disk": "There is not enough disk space for this free reserve. Reduce the reserve.",
+      "quota_with_reserve_above_disk": "The selected file storage limit and free reserve do not fit together. Reduce either value.",
+      "reserve_with_quota_above_disk": "The selected free reserve and file storage limit do not fit together. Reduce either value."
+    }
+  },
+  "ru": {
+    "explanation": {
+      "file": "Максимальный размер файла ограничивает каждую новую загрузку. Более строгие ограничения аватаров и отчётов продолжают действовать.",
+      "reserve": {
+        "name": "Свободный запас",
+        "description": "— служебное зарезервированное место для базы данных, логов и работы сервера."
+      },
+      "quota": {
+        "name": "Максимальный объём файлов",
+        "description": "— сколько места можно использовать для пользовательских файлов better, включая незавершённые загрузки. Служебный запас в этот объём не входит."
+      }
+    },
+    "fields": {
+      "file": "Максимальный размер файла (МБ)",
+      "quota": "Максимальный объём файлов (ГБ)",
+      "reserve": "Свободный запас на диске (ГБ)"
+    },
+    "statistics": {
+      "total": "Объём файловой системы (весь раздел диска сервера)",
+      "free": "Доступно на диске (свободное место в этом разделе сервера)",
+      "used": "Занято файлами (приложение better)",
+      "reserved": "Незавершённые загрузки и резерв метаданных (приложение better)",
+      "available": "Доступно для новых загрузок (приложение better)",
+      "database": "Занято базой данных (приложение better)"
+    },
+    "confirmation": {
+      "title": "Сохранить настройки хранилища",
+      "description": "Проверьте изменения и введите текущий пароль, чтобы применить их вместе.",
+      "changes": "Изменения настроек",
+      "setting": "Настройка",
+      "before": "Было",
+      "after": "Станет"
+    },
+    "gb": "ГБ",
+    "mb": "МБ",
+    "statistics_unit": "Единицы измерения статистики хранилища",
+    "capacity_unavailable": "Не удалось проверить место в хранилище. Запись новых файлов временно запрещена. Перезагрузите страницу для повторной проверки.",
+    "capacity_exhausted": "Текущая квота и свободный запас не позволяют принимать новые загрузки. Освободите место или пересмотрите ограничения. Существующие файлы сохранены.",
+    "bounds_changed": "Свободное место изменилось. Перезагрузите страницу и проверьте значения ещё раз.",
+    "conflict": "Другой администратор изменил настройки. Перезагрузите страницу, чтобы получить текущие настройки, затем введите и подтвердите изменения заново.",
+    "load_failed": "Не удалось загрузить настройки хранилища. Проверьте доступ к администрированию и повторите попытку.",
+    "save_failed": "Не удалось подтвердить сохранение. Черновик сохранён. Перезагрузите страницу и проверьте текущие настройки перед повторной попыткой.",
+    "save_unknown": "Сервер не подтвердил сохранение. Изменения могли примениться. Перезагрузите страницу и проверьте текущие настройки перед повторной попыткой.",
+    "password_failed": "Пароль неверен или административный доступ отозван.",
+    "saved": "Настройки хранилища сохранены.",
+    "statistics_columns": {
+      "name": "Название",
+      "space": "Место"
+    },
+    "unavailable": "Недоступно",
+    "validation": {
+      "file_required": "Введите размер файла больше нуля.",
+      "quota_required": "Введите общий объём файлов больше нуля.",
+      "reserve_required": "Введите свободный запас: 0 или больше.",
+      "too_large": "Значение слишком большое. Уменьшите его.",
+      "file_exceeds_quota": "Максимальный размер файла должен быть не больше общего объёма файлов.",
+      "quota_below_file": "Общий объём файлов должен быть не меньше максимального размера файла.",
+      "quota_below_used": "Уже сохранённым файлам и текущим загрузкам нужно больше места. Увеличьте общий объём файлов.",
+      "quota_above_disk": "Общий объём файлов больше доступного места на диске. Уменьшите объём файлов.",
+      "reserve_above_disk": "Для такого свободного запаса не хватает места на диске. Уменьшите запас.",
+      "quota_with_reserve_above_disk": "Выбранный объём файлов не помещается вместе со свободным запасом. Уменьшите одно из значений.",
+      "reserve_with_quota_above_disk": "Выбранный свободный запас не помещается вместе с объёмом файлов. Уменьшите одно из значений."
+    }
+  }
+}

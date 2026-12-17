@@ -18,6 +18,7 @@ import ThemePaletteSettings from "~/components/settings/application/ThemePalette
 import UiAlert from "~/components/ui/Alert/UiAlert.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
+import UiSubsections from "~/components/ui/SidebarLayout/UiSubsections.vue";
 import AccountSettingsPage from "~/pages/settings/account.vue";
 import ApplicationSettingsPage from "~/pages/settings/application.vue";
 import NotificationsSettingsPage from "~/pages/settings/notifications.vue";
@@ -83,6 +84,7 @@ describe("settings section pages", () => {
 
   it("renders account forms and deletion section separated by dividers", async () => {
     const wrapper = await mountSuspended(AccountSettingsPage);
+    expect(wrapper.findComponent(UiSubsections).exists()).toBe(true);
 
     expect(wrapper.findComponent(UsernameForm).exists()).toBe(true);
     expect(wrapper.findComponent(PasswordForm).exists()).toBe(true);

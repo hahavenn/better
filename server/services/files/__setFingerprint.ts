@@ -5,6 +5,8 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import FilesRepository from "~~/server/repositories/files/index.js";
 
+import StorageService from "~~/server/services/storage/index.js";
+
 import __getUpload from "./__getUpload.js";
 
 /**
@@ -34,49 +36,56 @@ export default async function (
       error: CustomErrorType;
     }
 > {
-  return await storage.exclusive(id, async () => {
-    const original = await __getUpload(userId, id);
-    if (original.error) {
+  const written = await StorageService.write([], () =>
+    storage.exclusive(id, async () => {
+      const original = await __getUpload(userId, id);
+      if (original.error) {
+        return {
+          error: original.error,
+        };
+      }
+      const result = await FilesRepository.fingerprint(id, value);
+      if (result.error) {
+        return {
+          error: result.error,
+        };
+      }
+      const row = result.data;
+      if (!row) {
+        return {
+          error: CustomError.create({
+            code: CustomError.codes.CONFLICT,
+            message: "Selected file does not match the original",
+          }),
+        };
+      }
+      const exists = await storage.store.getUpload(id).catch(() => null);
+      if (
+        exists &&
+        (exists.metadata?.["owner"] !== userId ||
+          exists.metadata?.["reservation"] !== original.data.createdAt)
+      ) {
+        return {
+          error: CustomError.create({
+            code: CustomError.codes.CONFLICT,
+            message: "Resource id is already in use",
+          }),
+        };
+      }
+      if (!exists) {
+        await storage.create(id, row.size, {
+          owner: userId,
+          reservation: row.createdAt,
+        });
+      }
       return {
-        error: original.error,
+        data: null,
       };
-    }
-    const result = await FilesRepository.fingerprint(id, value);
-    if (result.error) {
-      return {
-        error: result.error,
-      };
-    }
-    const row = result.data;
-    if (!row) {
-      return {
-        error: CustomError.create({
-          code: CustomError.codes.CONFLICT,
-          message: "Selected file does not match the original",
-        }),
-      };
-    }
-    const exists = await storage.store.getUpload(id).catch(() => null);
-    if (
-      exists &&
-      (exists.metadata?.["owner"] !== userId ||
-        exists.metadata?.["reservation"] !== original.data.createdAt)
-    ) {
-      return {
-        error: CustomError.create({
-          code: CustomError.codes.CONFLICT,
-          message: "Resource id is already in use",
-        }),
-      };
-    }
-    if (!exists) {
-      await storage.create(id, row.size, {
-        owner: userId,
-        reservation: row.createdAt,
-      });
-    }
-    return {
-      data: null,
-    };
-  });
+    }),
+  );
+  return written.error
+    ? {
+        error: written.error,
+      }
+    : written.data;
 }

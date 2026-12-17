@@ -6,6 +6,7 @@ import { h, nextTick } from "vue";
 import UiContainer from "~/components/ui/Container/UiContainer.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiSidebarLayout from "~/components/ui/SidebarLayout/UiSidebarLayout.vue";
+import UiSubsections from "~/components/ui/SidebarLayout/UiSubsections.vue";
 
 enableAutoUnmount(afterEach);
 afterEach(() => {
@@ -51,6 +52,28 @@ function mountLayout(onNavigationSlot?: (close: () => void) => void) {
 }
 
 describe("UiSidebarLayout", () => {
+  it("renders subsection slot content in order and forwards native attributes", async () => {
+    const wrapper = await mountSuspended(UiSubsections, {
+      attrs: {
+        "aria-label": "Subsections",
+      },
+      slots: {
+        default: () => [
+          h("section", "First"),
+          h("hr"),
+          h("section", "Second"),
+        ],
+      },
+    });
+    expect(wrapper.attributes("aria-label")).toBe("Subsections");
+    expect(wrapper.findAll("section").map((section) => section.text())).toEqual(
+      [
+        "First",
+        "Second",
+      ],
+    );
+    expect(wrapper.find("hr").exists()).toBe(true);
+  });
   it("exposes static sidebar/dropdown placement to slot consumers", {
     tags: [
       "profile",

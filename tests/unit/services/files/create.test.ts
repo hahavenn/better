@@ -16,9 +16,15 @@ const mocks = vi.hoisted(() => ({
   },
   describeUpload: vi.fn(),
   adapters: new Map(),
+  reserve: vi.fn(),
 }));
 vi.mock("~~/server/repositories/files/index.js", () => ({
   default: mocks.repository,
+}));
+vi.mock("~~/server/services/storage/index.js", () => ({
+  default: {
+    reserve: mocks.reserve,
+  },
 }));
 vi.mock("~~/server/services/files/__consumers/_.js", () => ({
   default: mocks.adapters,
@@ -48,6 +54,10 @@ function descriptor() {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.reserve.mockImplementation(
+    async (_owner: string, _input: unknown, run: () => Promise<unknown>) =>
+      await run(),
+  );
   row = descriptor();
   mocks.adapters.clear();
   mocks.adapters.set("fixture", {});
@@ -65,6 +75,30 @@ beforeEach(() => {
 });
 
 describe("FilesService.create", () => {
+  it("applies shared admission before persisting or describing a new batch", async () => {
+    const error = CustomError.create({
+      code: CustomError.codes.STORAGE,
+      message: "File storage quota exceeded",
+    });
+    mocks.reserve.mockResolvedValue({
+      error,
+    });
+    const input = {
+      files: [
+        createBaseData(),
+      ],
+    };
+    expect(await operation("owner", input)).toEqual({
+      error,
+    });
+    expect(mocks.reserve).toHaveBeenCalledWith(
+      "owner",
+      input,
+      expect.any(Function),
+    );
+    expect(mocks.repository.create).not.toHaveBeenCalled();
+    expect(mocks.describeUpload).not.toHaveBeenCalled();
+  });
   it("passes generic descriptors and server-owned options then describes records", async () => {
     const input = {
       files: [

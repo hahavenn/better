@@ -108,6 +108,19 @@ CREATE TABLE "spaces" (
 	"updatedAt" timestamp(3) with time zone NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "storageSettings" (
+	"id" integer PRIMARY KEY DEFAULT 1 NOT NULL,
+	"maxFileBytes" bigint NOT NULL,
+	"maxStorageBytes" bigint NOT NULL,
+	"reserveBytes" bigint NOT NULL,
+	"revision" bigint NOT NULL,
+	CONSTRAINT "storage_settings_singleton" CHECK ("storageSettings"."id" = 1),
+	CONSTRAINT "storage_settings_file_positive" CHECK ("storageSettings"."maxFileBytes" > 0 AND "storageSettings"."maxFileBytes" <= "storageSettings"."maxStorageBytes"),
+	CONSTRAINT "storage_settings_quota_positive" CHECK ("storageSettings"."maxStorageBytes" > 0),
+	CONSTRAINT "storage_settings_reserve_nonnegative" CHECK ("storageSettings"."reserveBytes" >= 0),
+	CONSTRAINT "storage_settings_revision_positive" CHECK ("storageSettings"."revision" > 0)
+);
+--> statement-breakpoint
 CREATE TABLE "user_groups" (
 	"groupId" uuid NOT NULL,
 	"userId" uuid NOT NULL,

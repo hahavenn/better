@@ -95,6 +95,10 @@ defineRouteMeta({
         description:
           "Invalid or incomplete profile; unknown fields are rejected",
       },
+      507: {
+        description:
+          "File quota, disk reserve, unavailable capacity inspection or database disk exhaustion; automatic retries are disabled",
+      },
       500: {
         description: "Unexpected persistence failure",
       },
@@ -154,8 +158,16 @@ export default defineEventHandler({
     if (result.error) {
       let status: number;
       switch (result.error.code) {
+        case CustomError.codes.TOO_LARGE: {
+          status = 413;
+          break;
+        }
         case CustomError.codes.INVALID: {
           status = 422;
+          break;
+        }
+        case CustomError.codes.STORAGE: {
+          status = 507;
           break;
         }
         case CustomError.codes.RETRY: {

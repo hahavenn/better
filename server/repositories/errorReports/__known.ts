@@ -5,6 +5,7 @@ import type { RepositoryResult } from "~~/server/types/repository.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
+import storageError from "~~/server/utils/errors/storageError.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import { errorReportsTable } from "~~/server/db/schemas/errorReports.js";
@@ -36,6 +37,12 @@ export default async function (ids: string[]): RepositoryResult<string[]> {
       data: rows.map((row) => row.id),
     };
   } catch (error) {
+    const capacityError = storageError(error);
+    if (capacityError) {
+      return {
+        error: capacityError,
+      };
+    }
     if (isPostgreSQLError(error)) {
       if (
         [

@@ -6,6 +6,8 @@ const CUSTOM_ERROR_CODES = {
   INVALID: "invalid",
   NOT_FOUND: "notFound",
   RETRY: "retry",
+  STORAGE: "storage",
+  WRONG_PASSWORD: "wrongPassword",
   TOO_LARGE: "tooLarge",
   UNSUPPORTED: "unsupported",
 } as const;

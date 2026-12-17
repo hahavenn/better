@@ -1,12 +1,14 @@
 <template>
-  <template
-    v-for="(subsection, index) in ACCOUNT_SETTINGS_SUBSECTIONS"
-    :key="subsection.key"
-  >
-    <component :is="subsection.component" />
+  <UiSubsections>
+    <template
+      v-for="(subsection, index) in ACCOUNT_SETTINGS_SUBSECTIONS"
+      :key="subsection.key"
+    >
+      <component :is="subsection.component" />
 
-    <UiDivider v-if="index < ACCOUNT_SETTINGS_SUBSECTIONS.length - 1" />
-  </template>
+      <UiDivider v-if="index < ACCOUNT_SETTINGS_SUBSECTIONS.length - 1" />
+    </template>
+  </UiSubsections>
 </template>
 
 <script
@@ -21,6 +23,7 @@ import DeleteAccount from "~/components/settings/account/DeleteAccount.vue";
 import PasswordForm from "~/components/settings/account/PasswordForm.vue";
 import UsernameForm from "~/components/settings/account/UsernameForm.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
+import UiSubsections from "~/components/ui/SidebarLayout/UiSubsections.vue";
 
 type AccountSubsectionKey = keyof typeof SETTINGS_SECTIONS.account.subsections;
 

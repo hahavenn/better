@@ -5,7 +5,7 @@ import {
   setResponseStatus,
 } from "#imports";
 
-import CustomError from "~~/shared/helpers/error/customError.js";
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js";
@@ -56,6 +56,10 @@ defineRouteMeta({
       },
     ],
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       204: {
         description: "Success deleting note item",
       },
@@ -104,10 +108,7 @@ export default defineEventHandler({
     );
     if (noteItemDeleteResult.error) {
       throw createError({
-        status:
-          noteItemDeleteResult.error.code === CustomError.codes.RETRY
-            ? 503
-            : 500,
+        status: serviceErrorStatus(noteItemDeleteResult.error),
         statusText: noteItemDeleteResult.error.message,
       });
     }

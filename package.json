@@ -25,7 +25,7 @@
     "db:migrate:dev": "node --import tsx scripts/dev/postgres.ts migrate-dev",
     "db:migrate:test": "node --import tsx scripts/dev/postgres.ts migrate-test",
     "test": "npm run test:api -- --run && npm run test:nuxt -- --run && npm run test:unit -- --run && npm run test:playwright",
-    "test:api": "vitest --project api",
+    "test:api": "vitest --project api --project apiStorage",
     "test:nuxt": "vitest --config vitest.nuxt.config.ts",
     "test:unit": "vitest --project unit --project unitBrowser",
     "test:memory": "node --import tsx tests/memory/run.ts",

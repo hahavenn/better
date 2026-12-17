@@ -61,7 +61,29 @@ export default defineConfig({
           name: "unitBrowser",
         },
       },
-      {
+      ...[
+        {
+          exclude: [
+            "tests/api/admin/storage.test.ts",
+          ],
+          include: [
+            "tests/api/**/*.{test,spec}.ts",
+          ],
+          name: "api",
+          sequence: {
+            groupOrder: 1,
+          },
+        },
+        {
+          include: [
+            "tests/api/admin/storage.test.ts",
+          ],
+          name: "apiStorage",
+          sequence: {
+            groupOrder: 0,
+          },
+        },
+      ].map((project) => ({
         test: {
           alias: {
             "#imports": new URL(
@@ -74,15 +96,12 @@ export default defineConfig({
           globalSetup: [
             "./tests/setup/api.ts",
           ],
-          include: [
-            "tests/api/**/*.{test,spec}.ts",
-          ],
-          name: "api",
           setupFiles: [
             "./tests/setup/customMatchers.ts",
           ],
+          ...project,
         },
-      },
+      })),
     ],
   },
 });

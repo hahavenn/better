@@ -7,7 +7,7 @@ import {
 
 import type { SpacesGetFullResponse } from "~~/shared/apiResponses/spaces/getFull.js";
 
-import CustomError from "~~/shared/helpers/error/customError.js";
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectSpaceId from "~~/server/guards/ensureCorrectSpaceId.js";
@@ -32,6 +32,10 @@ defineRouteMeta({
       },
     ],
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       200: {
         content: {
           "application/json": {
@@ -112,8 +116,7 @@ export default defineEventHandler({
     const getSpaceResult = await SpacesService.getFullById(spaceId);
     if (getSpaceResult.error) {
       throw createError({
-        status:
-          getSpaceResult.error.code === CustomError.codes.RETRY ? 503 : 500,
+        status: serviceErrorStatus(getSpaceResult.error),
         statusText: getSpaceResult.error.message,
       });
     }

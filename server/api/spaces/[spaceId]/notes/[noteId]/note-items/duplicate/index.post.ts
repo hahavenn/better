@@ -8,6 +8,7 @@ import {
 
 import type { NoteItemsDuplicateManyResponse } from "~~/shared/apiResponses/spaces/values/notes/items/noteItems/duplicateMany.js";
 
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import NoteItemsValidator from "~~/shared/validators/spaces/values/notes/items/noteItems/index.js";
@@ -59,6 +60,10 @@ defineRouteMeta({
       required: true,
     },
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       201: {
         content: {
           "application/json": {
@@ -128,9 +133,7 @@ export default defineEventHandler({
         status:
           result.error.code === CustomError.codes.NOT_FOUND
             ? 404
-            : result.error.code === CustomError.codes.RETRY
-              ? 503
-              : 500,
+            : serviceErrorStatus(result.error),
         statusText: result.error.message,
       });
     }

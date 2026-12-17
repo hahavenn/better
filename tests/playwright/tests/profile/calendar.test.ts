@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import UserProfilesHelper from "~~/tests/helpers/userProfiles/index.js";
 import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
 import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
+import subsectionGap from "~~/tests/playwright/helpers/subsectionGap.js";
 import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
@@ -34,6 +35,16 @@ test("edits a masked birthday and uses unclipped calendar menus with keyboard fo
     name: "Date of birth",
     exact: true,
   });
+  await subsectionGap(
+    page.getByRole("region", {
+      name: "About me",
+      exact: true,
+    }),
+    page.getByRole("group", {
+      name: "Email addresses",
+      exact: true,
+    }),
+  );
   await expect(input).toHaveAttribute("placeholder", "month/day/year");
   await input.fill("");
   await input.pressSequentially("13");

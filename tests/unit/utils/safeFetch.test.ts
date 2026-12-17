@@ -6,6 +6,38 @@ import safeFetch from "~~/app/utils/fetch/safeFetch.js";
 const fetchMock = vi.fn();
 
 describe("safeFetch", () => {
+  it("does not retry storage exhaustion and retains its safe server reason", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
+    const error = new FetchError("Storage exhausted");
+    Object.defineProperties(error, {
+      statusCode: {
+        value: 507,
+      },
+      statusText: {
+        value: "Database storage exhausted",
+      },
+    });
+    fetchMock.mockRejectedValue(error);
+    expect(
+      await safeFetch("/api/uploads", {
+        method: "POST",
+      }),
+    ).toEqual({
+      ok: false,
+      error: {
+        cancelled: false,
+        code: 507,
+        message: "Database storage exhausted",
+      },
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[1]?.retryStatusCodes).toEqual([
+      503,
+    ]);
+  });
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.useRealTimers();

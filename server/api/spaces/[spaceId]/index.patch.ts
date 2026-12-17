@@ -6,7 +6,7 @@ import {
   setResponseStatus,
 } from "#imports";
 
-import CustomError from "~~/shared/helpers/error/customError.js";
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 
 import SpacesValidator from "~~/shared/validators/spaces/index.js";
 
@@ -55,6 +55,10 @@ defineRouteMeta({
       required: true,
     },
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       204: {
         description: "Success updating space",
       },
@@ -119,7 +123,7 @@ export default defineEventHandler({
     );
     if (updateResult.error) {
       throw createError({
-        status: updateResult.error.code === CustomError.codes.RETRY ? 503 : 500,
+        status: serviceErrorStatus(updateResult.error),
         statusText: updateResult.error.message,
       });
     }

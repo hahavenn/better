@@ -2,7 +2,7 @@ import { createError } from "#imports";
 
 import type { DbUser } from "~~/server/types/user.js";
 
-import CustomError from "~~/shared/helpers/error/customError.js";
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 
 import UserGroupsService from "~~/server/services/userGroups/index.js";
 import UsersService from "~~/server/services/users/index.js";
@@ -17,7 +17,7 @@ export default async function (user: Pick<DbUser, "id" | "username">) {
   const groups = await UserGroupsService.getByUserId(user.id);
   if (groups.error) {
     throw createError({
-      status: groups.error.code === CustomError.codes.RETRY ? 503 : 500,
+      status: serviceErrorStatus(groups.error),
       statusText: groups.error.message,
     });
   }

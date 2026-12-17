@@ -9,6 +9,7 @@ import {
 
 import { FILE_ENDPOINTS } from "~~/shared/constants/files.js";
 
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 import storage from "~~/server/utils/files/storage/index.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -16,6 +17,7 @@ import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureFileId from "~~/server/guards/ensureFileId.js";
 
 import FilesService from "~~/server/services/files/index.js";
+import StorageService from "~~/server/services/storage/index.js";
 
 const TUS_SERVER = new Server({
   path: FILE_ENDPOINTS.UPLOADS,
@@ -104,6 +106,10 @@ defineRouteMeta({
       410: {
         description: "Upload expired",
       },
+      507: {
+        description:
+          "File quota, disk reserve, unavailable capacity inspection or database disk exhaustion; automatic retries are disabled",
+      },
       500: {
         description: "Unexpected file operation failure",
       },
@@ -129,6 +135,10 @@ export default defineEventHandler(async (event) => {
       }
       case CustomError.codes.EXPIRED: {
         status = 410;
+        break;
+      }
+      case CustomError.codes.STORAGE: {
+        status = 507;
         break;
       }
       case CustomError.codes.RETRY: {
@@ -164,8 +174,23 @@ export default defineEventHandler(async (event) => {
       statusMessage: "File identity is required",
     });
   }
-  const response = await TUS_SERVER.handleWeb(toWebRequest(event));
-  if (event.method === "PATCH") {
+  const transferred =
+    event.method === "PATCH"
+      ? await StorageService.write([], () =>
+          TUS_SERVER.handleWeb(toWebRequest(event)),
+        )
+      : {
+          data: await TUS_SERVER.handleWeb(toWebRequest(event)),
+          error: undefined,
+        };
+  if (transferred.error) {
+    throw createError({
+      statusCode: serviceErrorStatus(transferred.error),
+      statusMessage: transferred.error.message,
+    });
+  }
+  const response = transferred.data;
+  if (event.method === "PATCH" && response.ok) {
     const touchResult = await FilesService.touch(id);
     if (touchResult.error) {
       const code = touchResult.error.code;
@@ -181,6 +206,10 @@ export default defineEventHandler(async (event) => {
         }
         case CustomError.codes.EXPIRED: {
           status = 410;
+          break;
+        }
+        case CustomError.codes.STORAGE: {
+          status = 507;
           break;
         }
         case CustomError.codes.RETRY: {

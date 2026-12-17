@@ -42,7 +42,7 @@ test("denies ordinary accounts and revokes administration without replacing thei
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "Overview",
+      name: "Storage",
       exact: true,
     }),
   ).toBeVisible();

@@ -1,7 +1,7 @@
-import { FileStore } from "@tus/file-store";
 import { MemoryLocker } from "@tus/server";
 
 import __filesContext from "~~/server/utils/files/__filesContext.js";
+import CapacityFileStore from "~~/server/utils/files/capacity/__fileStore.js";
 
 /**
  * Shared storage dependencies initialized once per module instance.
@@ -13,7 +13,7 @@ import __filesContext from "~~/server/utils/files/__filesContext.js";
  */
 const STORAGE_CONTEXT = {
   directory: __filesContext.directory,
-  store: new FileStore({
+  store: new CapacityFileStore({
     directory: __filesContext.directory,
   }),
   locker: new MemoryLocker(),

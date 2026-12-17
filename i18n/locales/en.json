@@ -59,7 +59,12 @@
     "unavailable": "The service is temporarily unavailable. Please try again later",
     "load_failed": "Failed to load data. Refresh the page or try again later",
     "refresh_failed": "Changes saved, but the data could not be refreshed. Refresh the page",
-    "tutorial_configuration": "The tutorial could not continue. Please contact the administrator."
+    "tutorial_configuration": "The tutorial could not continue. Please contact the administrator.",
+    "storage_quota": "File storage is full. Contact the administrator.",
+    "storage_full": "Not enough disk space to save. Contact the administrator.",
+    "storage_unavailable": "Storage capacity cannot be checked. Uploads are temporarily paused. Try again later.",
+    "database_storage": "Not enough space to save to the database. Contact the administrator.",
+    "file_too_large": "The file exceeds the allowed size."
   },
   "toasts": {
     "success": "Success",
@@ -133,7 +138,12 @@
       "failed": "Could not complete the operation. You can retry.",
       "mismatch": "This file differs from the original. Select the original file.",
       "expired": "Upload is no longer available.",
-      "unavailable": "File checking requires HTTPS or localhost and a browser with Web Crypto."
+      "unavailable": "File checking requires HTTPS or localhost and a browser with Web Crypto.",
+      "storage": "Not enough storage space. Contact the administrator, then resume the upload.",
+      "storageUnavailable": "Storage capacity cannot be checked. Try resuming later.",
+      "tooLarge": "The file exceeds the allowed size.",
+      "storageQuota": "The file storage quota is exhausted. Contact the administrator, then resume the upload.",
+      "databaseStorage": "Not enough database disk space to save. Contact the administrator, then retry."
     }
   },
   "errorReport": {
@@ -219,6 +229,12 @@
   },
   "admin": {
     "title": "Administration",
-    "overview": "Overview"
+    "storage": "Storage",
+    "subsections": {
+      "storage": {
+        "uploads": "Uploads",
+        "disk": "Disk space"
+      }
+    }
   }
 }

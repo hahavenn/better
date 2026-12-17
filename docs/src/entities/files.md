@@ -4,6 +4,14 @@ The common file subsystem owns authenticated transfer, original metadata, conten
 
 [[toc]]
 
+## Administrative capacity policy
+
+All user file entry points share `StorageService`: generic reservations, Notes, prepared avatars and report attachments. Its persisted singleton policy has a maximum individual file size, a file-storage quota and a separate minimum free-disk reserve. Database/log growth is outside the file quota. See [Storage administration](../administration/storage.md) for defaults, statistics, limits, password-confirmed revision updates and recovery.
+
+The supported single-process deployment serializes admission, writes and policy updates through one bounded coordinator. Filesystem measurement counts private bytes until physical deletion, including orphans and partials; database reservations contribute only unwritten originals and remaining metadata commitments, avoiding double counting. Accepted retries remain valid after a stricter individual file limit. The stream guard checks real free space per chunk under the admitted asynchronous policy context. Snapshot results are not cached and the ownership boundary is released in `finally`, including failure/cancellation. The waiting queue is bounded in length and duration.
+
+HTTP 507 reports safe storage reasons, including PostgreSQL `53100` and OS `ENOSPC`/`EDQUOT`, without automatic JSON/tus retries. Uploads pause while retaining their source and resume explicitly after capacity recovery; HTTP 413 rejects new oversized files. Failed inspection refuses writes but does not introduce a read prohibition. Complete bytes with an unknown commit outcome remain until reference-based reconciliation; partial/abandoned bytes continue to count. The optional PostgreSQL database-size query runs after releasing capacity ownership and does not fail an otherwise successful policy save.
+
 ## Data ownership
 
 `files` stores published original metadata, its content fingerprint and owner. Original bytes live in the private `BETTER_FILES_DIRECTORY`, not in PostgreSQL or the public web root. The server never generates thumbnails.

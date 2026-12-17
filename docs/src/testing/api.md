@@ -59,7 +59,7 @@ Authentication failures belong in an `auth` group. Include the cases relevant to
 
 ## Database lifecycle
 
-API test files run in parallel against `better_test`. Global setup resets the database before the project, after the project, and before watch-mode reruns.
+The `test:api` command selects two Vitest projects against `better_test`. `apiStorage` runs `tests/api/admin/storage.test.ts` first with `sequence.groupOrder: 0`; these tests temporarily change the global storage policy and require empty file storage. The `api` project excludes that file and runs the remaining API files in parallel afterward with `sequence.groupOrder: 1`. Both projects use the common database/storage reset hooks before execution, after execution, and before watch-mode reruns. This ordering keeps quota changes from affecting unrelated upload scenarios while preserving parallel execution of ordinary API tests. Keep both projects selected when running the complete API suite.
 
 Tests must generate unique data where required, avoid depending on execution order, and verify their own effects.
 

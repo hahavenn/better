@@ -7,12 +7,27 @@ import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { enableAutoUnmount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import StorageSettings from "~/components/admin/StorageSettings.vue";
 import UiSidebarLayout from "~/components/ui/SidebarLayout/UiSidebarLayout.vue";
 import Overview from "~/pages/admin/index.vue";
+import StoragePage from "~/pages/admin/storage.vue";
 import AdminPage from "~/pages/admin.vue";
 
 const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
+  redirect: vi.fn(),
+}));
+mockNuxtImport("navigateTo", () => mocks.redirect);
+mockNuxtImport("useRoute", () => () => ({
+  path: "/en/admin/storage",
+  fullPath: "/en/admin/storage",
+  matched: [],
+  params: {},
+  meta: {},
+  query: {
+    source: "test",
+  },
+  hash: "#storage-disk-space",
 }));
 mockNuxtImport("useLocalePath", () => () => (path: string) => `/en${path}`);
 vi.mock("~/composables/useNavigation.js", () => ({
@@ -26,7 +41,7 @@ vi.mock("~/composables/useNavigation.js", () => ({
 }));
 enableAutoUnmount(afterEach);
 describe("administrative page", () => {
-  it("uses the shared sidebar with an overview link and a child outlet", async () => {
+  it("uses the shared sidebar with storage subsections and a child outlet", async () => {
     const wrapper = await mountSuspended(AdminPage, {
       global: {
         stubs: {
@@ -44,15 +59,36 @@ describe("administrative page", () => {
       wrapper
         .get('nav[aria-label="Administration navigation"] a')
         .attributes("href"),
-    ).toBe("/en/admin");
+    ).toBe("/en/admin/storage");
+    expect(wrapper.findAll('a[href$="#storage-uploads"]')).not.toHaveLength(0);
+    expect(wrapper.findAll('a[href$="#storage-disk-space"]')).not.toHaveLength(
+      0,
+    );
     expect(wrapper.text()).toContain("Child section");
   });
-  it("renders the minimal overview with an associated section heading", async () => {
-    const wrapper = await mountSuspended(Overview);
-    const heading = wrapper.get("h2");
-    expect(heading.text()).toBe("Overview");
-    expect(wrapper.get("section").attributes("aria-labelledby")).toBe(
-      heading.attributes("id"),
+  it("redirects the administrative root while preserving query and subsection", async () => {
+    await mountSuspended(Overview);
+    expect(mocks.redirect).toHaveBeenCalledWith(
+      {
+        path: "/en/admin/storage",
+        query: {
+          source: "test",
+        },
+        hash: "#storage-disk-space",
+      },
+      {
+        replace: true,
+      },
     );
+  });
+  it("renders the storage settings without an additional container", async () => {
+    const wrapper = await mountSuspended(StoragePage, {
+      global: {
+        stubs: {
+          StorageSettings: true,
+        },
+      },
+    });
+    expect(wrapper.findComponent(StorageSettings).exists()).toBe(true);
   });
 });

@@ -7,14 +7,14 @@
     <template #navigation-trigger="{ open, panelId, toggle }">
       <UiNavigationTrigger
         :icon="{
-          icon: 'admin_panel_settings',
+          icon: 'storage',
         }"
         :is-loading="isNavigating"
         :open="open"
         :panel-id="panelId"
         @click="toggle"
       >
-        {{ $t("admin.overview") }}
+        {{ $t("admin.storage") }}
       </UiNavigationTrigger>
     </template>
 
@@ -26,11 +26,23 @@
       >
         <UiNavigationItem
           :icon="{
-            icon: 'admin_panel_settings',
+            icon: 'storage',
           }"
-          :to="localePath(PATHS.ADMIN)"
+          :to="localePath(PATHS.ADMIN_STORAGE)"
         >
-          {{ $t("admin.overview") }}
+          {{ $t("admin.storage") }}
+          <template #children>
+            <UiNavigationItem
+              v-for="subsection in STORAGE_SUBSECTIONS"
+              :key="subsection.id"
+              :to="{
+                path: localePath(PATHS.ADMIN_STORAGE),
+                hash: `#${subsection.id}`,
+              }"
+            >
+              {{ $t(subsection.titleKey) }}
+            </UiNavigationItem>
+          </template>
         </UiNavigationItem>
       </UiNavigation>
     </template>
@@ -51,6 +63,7 @@
 import type { RouteLocationRaw } from "vue-router";
 import { definePageMeta, useI18n, useLocalePath } from "#imports";
 
+import STORAGE_SUBSECTIONS from "~/constants/admin/storageSubsections.js";
 import PATHS from "~/constants/app/paths.js";
 
 import useNavigation from "~/composables/useNavigation.js";
@@ -80,8 +93,12 @@ const { isNavigating, navigate } = useNavigation();
 function openDestination(destination: RouteLocationRaw, close: () => void) {
   return navigate(destination, {
     onSelect: close,
-    beforeNavigate: () => {
-      globalThis.betterActionLogger?.add("admin.section.open");
+    beforeNavigate: (resolvedDestination) => {
+      globalThis.betterActionLogger?.add(
+        resolvedDestination.hash
+          ? "admin.subsection.open"
+          : "admin.section.open",
+      );
     },
   });
 }

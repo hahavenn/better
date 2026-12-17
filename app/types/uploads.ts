@@ -42,13 +42,51 @@ export type UploadRecord = FileUpload & {
  * Session-local transport state for one upload, independent of its consumer.
  */
 export type UploadTask = UploadRecord & {
+  /**
+   * Bytes accepted or currently reported by the active transfer.
+   *
+   * @description
+   * Used for session-local progress; the server remains authoritative when
+   * resuming a partial upload.
+   */
   bytes: number;
   /**
    * Session-local progress colors shared by every view of this task.
    */
   gradientType: LoadingGradientType;
+  /**
+   * Whether the server has accepted this upload reservation.
+   *
+   * @description
+   * False selections must reserve capacity before a transfer can start or
+   * resume; paused selections retain their local source.
+   */
   reserved: boolean;
-  error: "failed" | "mismatch" | "expired" | "unavailable" | null;
+  /**
+   * Persistent reason shown beside this upload, or null without a failure.
+   *
+   * @description
+   * Capacity failures keep the task paused and distinguish quota exhaustion,
+   * filesystem inspection failure and database storage exhaustion. A later
+   * manual resume can retry after the cause is resolved.
+   */
+  error:
+    | "failed"
+    | "mismatch"
+    | "expired"
+    | "unavailable"
+    | "storage"
+    | "storageQuota"
+    | "databaseStorage"
+    | "storageUnavailable"
+    | "tooLarge"
+    | null;
+  /**
+   * Current stage controlling queue scheduling and available actions.
+   *
+   * @description
+   * Paused tasks retain their source and are not automatically retried.
+   */
   status: UploadStatus;
 };
 

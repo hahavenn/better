@@ -7,6 +7,7 @@ import type { UserSettingsUpdate } from "~~/shared/types/users.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
+import storageError from "~~/server/utils/errors/storageError.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import { userSettingsTable } from "~~/server/db/schemas/userSettings.js";
@@ -45,6 +46,12 @@ export default async function (
       data: settings,
     };
   } catch (error) {
+    const capacityError = storageError(error);
+    if (capacityError) {
+      return {
+        error: capacityError,
+      };
+    }
     if (CustomError.check(error)) {
       return {
         error,

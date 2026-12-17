@@ -15,6 +15,7 @@ import useProfileDraftStore from "~/stores/profile/draft.js";
 import AvatarEditor from "~/components/profile/ProfileAvatarEditor.vue";
 import ProfileDetails from "~/components/profile/ProfileDetails.vue";
 import ProfileEntryList from "~/components/profile/ProfileEntryList.vue";
+import UiSubsections from "~/components/ui/SidebarLayout/UiSubsections.vue";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
 
 const { request, show } = vi.hoisted(() => ({
@@ -61,6 +62,7 @@ describe("ProfileDetails", () => {
 
   it("shows localized personal text and actionable contact values without view-mode controls", async () => {
     const wrapper = await mountSuspended(ProfileDetails);
+    expect(wrapper.getComponent(UiSubsections).findAll("h3")).toHaveLength(4);
     expect(wrapper.get("h2").text()).toBe("Profile current_user");
     expect(wrapper.findAll("input, select, textarea")).toHaveLength(0);
     expect(wrapper.findAll("dt").map((x) => x.text())).toEqual([

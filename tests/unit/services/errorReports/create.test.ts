@@ -10,20 +10,29 @@ import {
   UUID_V4_REGEX,
 } from "~~/shared/constants/regexes.js";
 
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import create from "~~/server/services/errorReports/__create.js";
 
-const { repositoryMock, storageMock, loggerMock } = vi.hoisted(() => ({
-  storageMock: {
-    publish: vi.fn(),
-  },
-  loggerMock: vi.fn(),
-  repositoryMock: {
-    create: vi.fn(),
-  },
-}));
+const { repositoryMock, storageMock, loggerMock, capacityWriteMock } =
+  vi.hoisted(() => ({
+    storageMock: {
+      publish: vi.fn(),
+    },
+    loggerMock: vi.fn(),
+    capacityWriteMock: vi.fn(),
+    repositoryMock: {
+      create: vi.fn(),
+    },
+  }));
 
 vi.mock("#imports", () => ({
   logger: loggerMock,
+}));
+vi.mock("~~/server/services/storage/index.js", () => ({
+  default: {
+    write: capacityWriteMock,
+  },
 }));
 vi.mock("~~/server/utils/files/attachments/index.js", () => ({
   default: storageMock,
@@ -35,6 +44,11 @@ vi.mock("~~/server/repositories/errorReports/index.js", () => ({
 describe("error reports service create", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    capacityWriteMock.mockImplementation(
+      async (_sizes: number[], run: () => Promise<unknown>) => ({
+        data: await run(),
+      }),
+    );
     storageMock.publish.mockImplementation(
       async (_namespace, _id, _sources, commit) => await commit(),
     );
@@ -43,6 +57,53 @@ describe("error reports service create", () => {
         id: "report-id",
       },
     });
+  });
+
+  it("applies shared capacity to anonymous report attachments before writing bytes or metadata", {
+    tags: [
+      "files",
+    ],
+  }, async () => {
+    const error = CustomError.create({
+      code: CustomError.codes.STORAGE,
+      message: "Insufficient free disk space",
+    });
+    capacityWriteMock.mockResolvedValue({
+      error,
+    });
+    const file = new File(
+      [
+        "original",
+      ],
+      "report.txt",
+    );
+    expect(
+      await create(
+        {
+          actions: [],
+          description: "Failure",
+          route: "/en",
+          screen: {
+            devicePixelRatio: 1,
+            height: 100,
+            width: 100,
+          },
+        },
+        [
+          file,
+        ],
+      ),
+    ).toEqual({
+      error,
+    });
+    expect(capacityWriteMock).toHaveBeenCalledWith(
+      [
+        file.size,
+      ],
+      expect.any(Function),
+    );
+    expect(storageMock.publish).not.toHaveBeenCalled();
+    expect(repositoryMock.create).not.toHaveBeenCalled();
   });
 
   it("builds the database entity and delegates creation", async () => {

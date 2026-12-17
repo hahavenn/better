@@ -6,6 +6,7 @@ import type { UserGroupIds } from "~~/shared/types/userGroups.js";
 
 import LOG_TYPES from "~~/server/constants/logs.js";
 
+import storageError from "~~/server/utils/errors/storageError.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 import { userGroupsTable } from "~~/server/db/schemas/userGroups.js";
@@ -33,6 +34,12 @@ export default async function (userId: string): RepositoryResult<UserGroupIds> {
       data: rows.map((row) => row.groupId),
     };
   } catch (error) {
+    const capacityError = storageError(error);
+    if (capacityError) {
+      return {
+        error: capacityError,
+      };
+    }
     if (isPostgreSQLError(error)) {
       if (
         [

@@ -2,7 +2,7 @@ import { createError, defineEventHandler, defineRouteMeta } from "#imports";
 
 import type { UsersMeSettingsResponse } from "~~/shared/apiResponses/users/me/settings.js";
 
-import CustomError from "~~/shared/helpers/error/customError.js";
+import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 
@@ -12,6 +12,10 @@ defineRouteMeta({
   openAPI: {
     description: "Get application settings for the authenticated user",
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       200: {
         content: {
           "application/json": {
@@ -57,7 +61,7 @@ export default defineEventHandler({
     const result = await UserSettingsService.getByUserId(userId);
     if (result.error) {
       throw createError({
-        status: result.error.code === CustomError.codes.RETRY ? 503 : 500,
+        status: serviceErrorStatus(result.error),
         statusText: result.error.message,
       });
     }

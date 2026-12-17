@@ -30,6 +30,10 @@ defineRouteMeta({
       "Note files",
     ],
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       200: {
         description: "Success",
         content: {
@@ -85,6 +89,10 @@ export default defineEventHandler(
         }
         case CustomError.codes.EXPIRED: {
           status = 410;
+          break;
+        }
+        case CustomError.codes.STORAGE: {
+          status = 507;
           break;
         }
         case CustomError.codes.RETRY: {

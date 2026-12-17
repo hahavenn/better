@@ -12,6 +12,8 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 
 import ErrorReportsRepository from "~~/server/repositories/errorReports/index.js";
 
+import StorageService from "~~/server/services/storage/index.js";
+
 /**
  * Persist a complete report with privately stored optional attachments.
  *
@@ -56,18 +58,30 @@ export default async function (
     createdAt: now,
   }));
   try {
-    return await storage.publish(
-      ERROR_REPORT_STORAGE_NAMESPACE,
-      report.id,
-      sources,
-      async () => {
-        const result = await ErrorReportsRepository.create(report, attachments);
-        if (result.error) {
-          throw result.error;
-        }
-        return result;
-      },
+    const written = await StorageService.write(
+      files.map((file) => file.size),
+      () =>
+        storage.publish(
+          ERROR_REPORT_STORAGE_NAMESPACE,
+          report.id,
+          sources,
+          async () => {
+            const result = await ErrorReportsRepository.create(
+              report,
+              attachments,
+            );
+            if (result.error) {
+              throw result.error;
+            }
+            return result;
+          },
+        ),
     );
+    return written.error
+      ? {
+          error: written.error,
+        }
+      : written.data;
   } catch (error) {
     if (CustomError.check(error)) {
       return {

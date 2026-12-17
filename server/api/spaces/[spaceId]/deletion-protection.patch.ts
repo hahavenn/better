@@ -54,6 +54,10 @@ defineRouteMeta({
       required: true,
     },
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       204: {
         description: "Deletion protection updated",
       },
@@ -125,6 +129,10 @@ export default defineEventHandler({
         }
         case CustomError.codes.CONFLICT: {
           status = 409;
+          break;
+        }
+        case CustomError.codes.STORAGE: {
+          status = 507;
           break;
         }
         case CustomError.codes.RETRY: {

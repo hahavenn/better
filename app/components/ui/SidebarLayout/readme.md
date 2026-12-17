@@ -63,3 +63,19 @@ The mobile panel matches its trigger width and inherits Dropdown positioning, sc
 ```
 
 Create `const { isNavigating, navigate } = useNavigation()` once in the persistent parent setup; explicitly import the composable and components. The controller retains pending state when the mobile navigation slot unmounts. Feature-specific lists can wrap UiNavigation while forwarding its destination event.
+
+## Subsections
+
+`UiSubsections.vue` in this folder groups subsections within `UiSidebarLayout` content. It is specific to this layout, not a general-purpose spacing wrapper. Place sections and optional intervening `UiDivider` components directly in its default slot. It supplies a vertical gap of 28px below `80rem` and 32px from `80rem`; do not repeat these values in feature styles or give the divider compensating margins. Internal spacing remains owned by each subsection.
+
+The component has only a default slot and forwards native attributes to its root div. There are no props, models, events, exposed methods or lifecycle resources. Settings, profile and administration use it; single-subsection pages need no extra wrapper.
+
+```vue
+<UiSidebarLayout>
+  <UiSubsections>
+    <section><!-- First subsection --></section>
+    <UiDivider />
+    <section><!-- Second subsection --></section>
+  </UiSubsections>
+</UiSidebarLayout>
+```

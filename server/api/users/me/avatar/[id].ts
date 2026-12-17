@@ -35,6 +35,10 @@ defineRouteMeta({
       },
     ],
     responses: {
+      507: {
+        description:
+          "Storage capacity exhausted; do not automatically retry writes",
+      },
       200: {
         description: "Prepared PNG bytes; HEAD returns headers only",
         content: {
@@ -78,6 +82,10 @@ export default defineEventHandler(async (event) => {
     switch (result.error.code) {
       case CustomError.codes.NOT_FOUND: {
         status = 404;
+        break;
+      }
+      case CustomError.codes.STORAGE: {
+        status = 507;
         break;
       }
       case CustomError.codes.RETRY: {

@@ -28,6 +28,9 @@ vi.mock("node:fs/promises", () => ({
 vi.mock("node:fs", () => ({
   createWriteStream: mocks.createWriteStream,
 }));
+vi.mock("~~/server/utils/files/capacity/__guard.js", () => ({
+  default: () => "reserve-guard",
+}));
 vi.mock("node:stream/promises", () => ({
   pipeline: mocks.pipeline,
 }));

@@ -6,6 +6,7 @@ import type { UserAvatar } from "~~/shared/types/profile.js";
 import LOG_TYPES from "~~/server/constants/logs.js";
 
 import withDbRetry from "~~/server/utils/db/withDbRetry.js";
+import storageError from "~~/server/utils/errors/storageError.js";
 import logger from "~~/server/utils/logger/logger.js";
 import isPostgreSQLError from "~~/server/utils/typeGuards/isPostgreSQLError.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
@@ -36,6 +37,12 @@ export default async function (
       data: rows[0]?.avatar ?? null,
     };
   } catch (error) {
+    const capacityError = storageError(error);
+    if (capacityError) {
+      return {
+        error: capacityError,
+      };
+    }
     if (isPostgreSQLError(error)) {
       if (
         [
