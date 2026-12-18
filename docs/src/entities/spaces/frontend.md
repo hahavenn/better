@@ -85,9 +85,13 @@ create.vue
 └── creation/_.ts      → post-creation action
 ```
 
-Each registry maps a space type to a component. Missing optional UI produces no output; common components do not branch on type-owned settings or values. See [How to add a new space type](../../developerGuidelines/howToAddSpaceType.md#9-implement-the-frontend) for the centralized implementation and registration rules.
+Each registry independently maps known space types to components; the key sets do not have to match. Missing optional UI produces no output; common components do not branch on type-owned settings or values. See [How to add a new space type](../../developerGuidelines/howToAddSpaceType.md#_9-implement-the-frontend) for the centralized implementation and registration rules.
+
+Common duplication support comes from the shared `SPACE_TYPE_CAPABILITIES` registry rather than component presence. `ActiveSpace.vue` hides unsupported duplication and guards a stale or repeated click before dispatch. The server checks support independently; a stale client receiving `422` shows a localized refusal without an additional generic toast. Cancellation and session-ending `401` remain owned by the common request lifecycle.
 
 ## Interactive tutorials
+
+The need for a type tutorial must be decided explicitly during idea formation using the [capability catalog](../../developerGuidelines/howToAddSpaceType.md#space-capability-catalog). A provider is optional, while every type must have a user guide. The common creation-form tutorial is a separate feature.
 
 `SpaceTutorial.vue` is the common coordinator for a registered type tutorial. It validates and consumes the post-creation marker, renders the non-modal `UiActionPrompt`, acknowledges the space type in `user_settings`, composes type steps with the common space-menu, optional switcher and final Create workspaces steps, and exposes manual restart to `ActiveSpace.vue`. Accepting, declining or manually starting acknowledges the type; acknowledgement suppresses later automatic offers across sessions and devices but never removes the menu action.
 

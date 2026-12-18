@@ -57,11 +57,9 @@ export type SpaceDataToUpdate = z.output<typeof SpaceToUpdateSchema> & {
   // makes plain `Partial` incompatible with it
   baseSettings?: z.output<typeof SpaceBaseSettingsToUpdateSchema> | undefined;
   settings?:
-    | {
-        [K in keyof typeof __spaceToUpdateSettingsSchemaMap]: z.output<
-          (typeof __spaceToUpdateSettingsSchemaMap)[K]
-        >;
-      }[keyof typeof __spaceToUpdateSettingsSchemaMap]
+    | z.output<
+        NonNullable<(typeof __spaceToUpdateSettingsSchemaMap)[SpaceType]>
+      >
     | undefined;
 };
 

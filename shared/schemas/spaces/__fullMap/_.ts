@@ -1,8 +1,10 @@
+import type { SpaceTypeSchemaMap } from "~~/shared/types/spaces/registrations.js";
+
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
 import SpacesNotesFullSchema from "./notes.js";
 
 const __spaceFullSchemaMap = {
   [SPACE_TYPES.NOTES]: SpacesNotesFullSchema,
-};
+} satisfies SpaceTypeSchemaMap;
 export default __spaceFullSchemaMap;

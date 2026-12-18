@@ -13,6 +13,8 @@ import ApiHelper from "~~/tests/helpers/api/index.js";
 import SpacesHelper from "~~/tests/helpers/spaces/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
+import fullSchemas from "~~/shared/schemas/spaces/__fullMap/_.js";
+
 describe(SPACES_ENDPOINTS.DUPLICATE(":spaceId"), () => {
   let Cookie: Awaited<ReturnType<typeof UsersHelper.register>>["Cookie"];
   let userId: Awaited<ReturnType<typeof UsersHelper.register>>["user"]["id"];
@@ -242,6 +244,7 @@ describe(SPACES_ENDPOINTS.DUPLICATE(":spaceId"), () => {
       expect,
     }) => {
       const { spaceId } = await createSpaceWithData();
+      const original = (await SpacesHelper.getById(Cookie, spaceId)).space;
 
       const response = await SpacesHelper.duplicate(spaceId, Cookie);
 
@@ -249,6 +252,16 @@ describe(SPACES_ENDPOINTS.DUPLICATE(":spaceId"), () => {
       if (!response.body) {
         throw new Error("Duplicate not created");
       }
+
+      expect(
+        fullSchemas[response.body.type].safeParse(response.body).success,
+      ).toBe(true);
+      expect(
+        (await SpacesHelper.getById(Cookie, response.body.id)).space,
+      ).toEqual(response.body);
+      expect((await SpacesHelper.getById(Cookie, spaceId)).space).toEqual(
+        original,
+      );
 
       // The response body matches the stored duplicate
       const duplicateFromDb = await SpacesHelper.getByIdFromDb(

@@ -14,15 +14,25 @@ import CustomError from "~~/shared/helpers/error/customError.js";
 import duplicate from "~~/server/services/spaces/__duplicate.js";
 
 const {
+  capabilitiesMock,
   createMock,
   duplicateAdapterMapMock,
   duplicateNotesAdapterMock,
   getFullByIdMock,
 } = vi.hoisted(() => ({
+  capabilitiesMock: {
+    notes: {
+      duplicate: true,
+    },
+  },
   createMock: vi.fn(),
   duplicateAdapterMapMock: {} as Record<string, unknown>,
   duplicateNotesAdapterMock: vi.fn(),
   getFullByIdMock: vi.fn(),
+}));
+
+vi.mock("~~/shared/constants/spaces/capabilities.js", () => ({
+  SPACE_TYPE_CAPABILITIES: capabilitiesMock,
 }));
 
 vi.mock("~~/server/services/spaces/__duplicate/_.js", () => ({
@@ -100,6 +110,7 @@ const __createBaseOriginal = (overrides: Partial<SpaceFull> = {}): SpaceFull =>
 describe("spaces service duplicate", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    capabilitiesMock.notes.duplicate = true;
 
     // Register the notes adapter in the mocked adapter map; its return value
     // is irrelevant for the orchestrator (it only spreads the result)
@@ -201,6 +212,23 @@ describe("spaces service duplicate", () => {
     });
     expect(duplicateNotesAdapterMock).not.toHaveBeenCalled();
     expect(createMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects an unsupported type before calling even a stale registered adapter", async () => {
+    capabilitiesMock.notes.duplicate = false;
+    getFullByIdMock.mockResolvedValue({
+      data: __createBaseOriginal(),
+    });
+
+    expect(await duplicate("space-id")).toEqual({
+      error: {
+        code: CustomError.codes.UNSUPPORTED,
+        message: "Space type does not support duplication",
+      },
+    });
+    expect(duplicateNotesAdapterMock).not.toHaveBeenCalled();
+    expect(createMock).not.toHaveBeenCalled();
+    expect(getFullByIdMock).toHaveBeenCalledTimes(1);
   });
 
   it("returns a fatal error when the space type has no registered duplicate adapter", async () => {

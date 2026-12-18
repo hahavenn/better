@@ -116,6 +116,7 @@
 
           <UiButton
             data-action-log="space.duplicate"
+            v-if="isDuplicationSupported"
             :content-align="'left'"
             :icon="{
               icon: 'copy',
@@ -377,6 +378,7 @@ import type { ActiveSpaceDeleteAction } from "./types.js";
 import LINKS from "~/constants/app/links.ts";
 import { SPACE_PANEL_ID, spaceTabId } from "~/constants/spaces/domIds.js";
 import { SPACE_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/_.js";
+import { SPACE_TYPE_CAPABILITIES } from "~~/shared/constants/spaces/capabilities.js";
 
 import resolveErrorToast from "~/utils/fetch/resolveErrorToast.js";
 
@@ -458,6 +460,12 @@ const spaceDocumentationLink = computed(() =>
   activeSpace.value
     ? `${LINKS.DOCUMENTATION}entities/spaces/${activeSpace.value.type}/forUsers.html`
     : LINKS.DOCUMENTATION,
+);
+
+const isDuplicationSupported = computed(
+  () =>
+    activeSpace.value !== null &&
+    SPACE_TYPE_CAPABILITIES[activeSpace.value.type].duplicate,
 );
 
 const contentComponent = computed(() =>
@@ -906,8 +914,8 @@ useEventListener(document, "keydown", onKeydown);
  * Duplicate the active space, activate the copy and refresh its data
  *
  * @description
- * The copy repeats the original fully (name, description, settings, notes
- * with their values), but is never pinned. The created id is activated
+ * The copy keeps common fields and the data prepared by its type's adapter,
+ * but is never pinned. The created id is activated
  * explicitly because refreshing the list preserves the previous active id
  * while that space still exists. Activation happens after the list
  * refresh; the registered space content reacts to the new active id and
@@ -919,13 +927,40 @@ useEventListener(document, "keydown", onKeydown);
  */
 async function duplicateSpace() {
   const spaceId = activeSpace.value?.id;
-  if (!spaceId) {
+  if (
+    !(spaceId && isDuplicationSupported.value) ||
+    containerLoading.isLoading.value
+  ) {
     return;
   }
 
   await containerLoading.track(async () => {
-    const result = await spacesStore.duplicate(spaceId);
+    const result = await spacesStore.duplicate(spaceId, {
+      onError: "silent",
+    });
     if (!result.ok) {
+      if (result.error.cancelled || result.error.code === 401) {
+        return;
+      }
+
+      if (result.error.code === 422) {
+        toast.show({
+          description: t("errors.duplication_unsupported"),
+          type: "error",
+        });
+      } else {
+        const toastContent = resolveErrorToast(
+          undefined,
+          result.error.code,
+          result.error.message,
+        );
+        if (toastContent) {
+          toast.show({
+            description: tGlobal(toastContent.messageKey),
+            type: toastContent.type,
+          });
+        }
+      }
       return;
     }
 

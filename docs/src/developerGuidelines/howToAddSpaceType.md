@@ -1,6 +1,6 @@
 # How to add a new space type
 
-A space type is a vertical feature package that supplies the schemas, persistence adapters, services, API, UI, localization, tests, and documentation needed to turn the common space container into a concrete feature. This guide is the single implementation checklist for adding one. The current [`notes`](../entities/spaces/notes/_.md) type is the reference implementation because it uses every major extension point.
+A space type is a vertical feature package that supplies the schemas, persistence adapters, services, API, UI, localization, tests, and documentation needed to turn the common space container into a concrete feature. This guide is the single idea-stage capability catalog and implementation checklist for adding one. The current [`notes`](../entities/spaces/notes/_.md) type is the reference implementation because it uses every major extension point.
 
 [[toc]]
 
@@ -8,7 +8,7 @@ A space type is a vertical feature package that supplies the schemas, persistenc
 
 Decide which data belongs to the common space and which data the type owns. The common space already supplies `id`, `type`, `name`, `description`, `baseSettings`, `userId`, `createdAt`, and `updatedAt`; do not duplicate these fields in type-owned tables or UI. A full space adds the type-owned `settings` and `values` keys.
 
-Answer these questions first:
+During [idea formation](./workflow/idea.md), use the decision catalog below before planning implementation. Derive answers from the proposal and existing contracts; ask only about material gaps. Answer these questions first:
 
 - What literal identifier will represent the type?
 - Does the type have persisted settings? If not, its full and creation contracts still contain `settings: null`.
@@ -18,7 +18,7 @@ Answer these questions first:
 - Which child operations need API endpoints?
 - Which state is server-owned, shared client UI state, or descendant-only component context?
 
-The core code dispatches through maps keyed by `SpaceType`; it must not switch on fields owned by an individual type. An unsupported optional capability is expressed through the contract: use `null` for a stable entity key, an empty collection when that is the declared value shape, or omit an entry from a `Partial<Record<SpaceType, ...>>` capability registry.
+The core code dispatches through maps keyed by `SpaceType`; it must not switch on fields owned by an individual type. An unsupported optional capability is expressed through the contract: use `null` for a stable entity key, an empty collection when that is the declared value shape, or omit an entry from an optional implementation registry. Common operation support is declared explicitly in `SPACE_TYPE_CAPABILITIES`; duplication uses `false` plus a `null` adapter, never an omitted entry.
 
 ### 1.1. Preserve the ownership boundary
 
@@ -30,6 +30,106 @@ Ownership is determined by responsibility and dependency direction rather than f
 
 Generic tests may use a concrete registered type to exercise a common endpoint or dispatcher, but they obtain valid type data from that type's fixture helper and assert only the common contract. Type-specific defaults, invariants, persistence graphs and behavior stay in type-specific tests. Common documentation explains the shared envelope, lifecycle and extension mechanism; concrete behavior belongs under `docs/src/entities/spaces/<type>/`. A concise, explicitly marked example or reference implementation link is allowed when it clarifies the generic rule without becoming a second source of truth.
 
+### 1.2. Decide applicability using the existing capability catalog {#space-capability-catalog}
+
+For every applicable item, record **Supported**, **Unsupported**, **Not applicable**, or **Deferred**, with a reason, the behavior of the current version, and a verification criterion. A deferred feature still needs a defined current-version refusal or absence. An unresolved decision affecting behavior, architecture, or scope prevents implementation planning. This is a completeness check rather than a requirement to ask the developer every question separately.
+
+Use this compact decision record inside the idea:
+
+| Capability and entity level | Decision                | Current-version behavior and reason                                | Verification                                               |
+| --------------------------- | ----------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Duplicate the whole space   | Supported / Unsupported | What is copied or reset; UI/API behavior                           | Adapter contract, service, route and UI checks             |
+| Interactive tutorial        | Needed / Not needed     | First-use scenarios and steps, or why the user guide is sufficient | Provider and offer/restart behavior, or documented absence |
+
+Inherited common behavior is part of the existing product contract. A new type cannot silently disable deletion protection, pinning, or another inherited action; reconcile any conflict at the idea stage. Documentation and tests are development obligations, not runtime capability flags.
+
+#### Common container actions
+
+| Existing behavior                                                               | Decision or integration check for a new type                                                                                                     |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Create a space, select its type, enter name/description and base settings       | Minimum valid input, empty state, defaults, initial data; batch creation has per-item outcomes                                                   |
+| List spaces, filter the API list by type, retrieve full data                    | Required schemas/getters, stable settings/values keys and ownership                                                                              |
+| Open/switch through desktop tabs/list or mobile select; scroll overflowing tabs | Type loading, keyboard/mobile support and cleanup of temporary state                                                                             |
+| Edit name and description                                                       | Existing common PATCH, saving state, failed-draft recovery                                                                                       |
+| Pin/unpin and reorder spaces with pointer or keyboard                           | Pinning is server-owned; order within pinned/regular groups is local; cross-group moves update pinning and handle failure                        |
+| Enter/leave fullscreen                                                          | Type content and contextual panels fit the common layout; fullscreen is temporary UI state                                                       |
+| Enable/disable password protection and delete the space                         | Separate protection endpoint, current password when disabling protection or deleting a protected space, confirmation, complete ownership cleanup |
+| Delete spaces through account deletion                                          | Owned records and resources disappear; account credential verification replaces per-space prompts                                                |
+| Duplicate the whole space                                                       | Explicit shared support; copy depth, IDs, timestamps, relations, file references and transient work; protection is copied and pinning resets     |
+| Open the user guide                                                             | Mandatory `forUsers.md` and stable documentation URL                                                                                             |
+| Offer, accept/decline, run, close and restart a type tutorial                   | An explicit **needed/not needed** decision; acknowledge per type, define steps/targets and lifecycle if needed                                   |
+| Run the common creation tutorial                                                | Separate shared behavior; it does not replace type-specific onboarding                                                                           |
+| Display created/updated dates                                                   | Correct timestamp propagation; informational content does not need a support flag                                                                |
+
+#### Type extension points and their sources of truth
+
+| Extension                                                                    | Source of applicability and required integration                                                                                                                                                      |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Persisted settings                                                           | The full schema declares an object or `null`. Settings objects require compatible base/create/update schemas, defaults and repository; settings UI is added where the product contract needs controls |
+| Initial values                                                               | The creation schema defines accepted data. Nonempty initial values require a transaction adapter; an exact empty contract omits it                                                                    |
+| Main content, header controls, additional menu entries and creation settings | Independent optional `content`, `controls`, `more` and `settings` component registries; absence is valid and does not imply other components are absent                                               |
+| Type action after common creation                                            | Optional `creation` component registry and a matching type-owned producer/consumer of opaque action data; define completion and failure                                                               |
+| Interactive tutorial                                                         | Optional `tutorial` provider registry, linked to the explicit onboarding decision; no independent shared tutorial flag                                                                                |
+| Display name/icon                                                            | Names for every configured locale are mandatory; the dedicated icon registry is optional                                                                                                              |
+
+Shared operation flags answer a runtime question that both application sides need. Do not duplicate a schema or component registration with an independent boolean when that registration already unambiguously determines applicability. Check the related registrations together using the [consistency rules](#space-registration-consistency).
+
+#### Content operations already implemented by Notes
+
+These are candidates to evaluate for another type, not capabilities automatically promised by the core. Keep their current implementations and business rules in Notes; introduce a generic adapter contract before making an operation cross-type. Consider the whole space, its root collection, and a child entity separately.
+
+| Existing family                                                           | Questions to resolve for another type                                                                                                |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Create and edit root entities/children                                    | Single/batch input, parent relationships, mutable fields, inline/menu editing, drafts, initial insertion position                    |
+| Duplicate one, selected or all entities                                   | Which variants apply, copy depth, fresh identity/timestamps, placement and shared references                                         |
+| Copy into another container                                               | Leave the source intact, target compatibility and access, insertion order and state normalization                                    |
+| Move into another container                                               | Preserve identity where required, update both parents atomically, validate both ownership paths                                      |
+| Create a copy/move destination                                            | Existing or new space/child; a two-request create-then-move can leave an empty destination after failure while preserving the source |
+| Select individual/all entities, clear/close selection, apply bulk actions | Selection scope, stale IDs, atomicity, pending guards and mutually exclusive modes                                                   |
+| Delete one, selected or all entities                                      | Explicit selection differs from an all-entities API operation; confirmation, descendant cleanup and recovery                         |
+| Reorder, collapse/expand one or all, choose an initial expanded state     | Saved order versus temporary UI state, pointer/keyboard behavior and breakpoints                                                     |
+| Enable/disable checklist mode and toggle completion                       | Which entities can complete; effects on descendants when the mode changes or data moves                                              |
+| Show progress and completion feedback                                     | What counts, empty collections, persistence and reduced motion                                                                       |
+| Set content colors or inherit the theme                                   | Entity-owned presentation versus application preferences                                                                             |
+| Open selection/drag modes and contextual panels                           | Mutual exclusion, Escape behavior, blocked transitions during saving and state reset boundaries                                      |
+| Configure confirmation for descendant deletion                            | Separate from whole-space password protection; define the affected entity levels                                                     |
+| Open recognized web links and copy text                                   | Read/edit/selection behavior and browser clipboard lifetime                                                                          |
+
+The current Notes API has single, selected and all-note variants for copy/move/duplicate/delete and selected/all checklist changes, even where the UI exposes only some variants. Items support single/selected copy/move/duplicate/delete. Notes reorder through `afterId`; items are ordered by `createdAt` and have no reorder endpoint. Existing copy/move targets must be Notes; a shared conversion contract between different types does not yet exist. See [Notes entities](../entities/spaces/notes/note.md), [items](../entities/spaces/notes/noteItem.md), and the [user guide](../entities/spaces/notes/forUsers.md) for their actual semantics.
+
+#### Conditional file, media and resource block
+
+For types needing attachments, evaluate the existing [generic file infrastructure](../entities/files.md) and [Notes integration](../entities/spaces/notes/files.md):
+
+- Add one/multiple files through pickers, drag/drop and clipboard; select photo/video/other formats, preserve captions and destination order.
+- Capture photos, video, screen or audio; choose devices/sources and handle unavailable browser APIs or denied permissions.
+- Preview/edit photos, keep draft edit history, accept/cancel, retake and publish.
+- Pause/resume/finish audio recording; manage, preview, send, delete and restore local drafts.
+- Open/play/pause/seek/change playback speed, download originals and copy supported text/images to the clipboard.
+- Replace an attachment while preserving its entity identity and concurrent text edits; handle cancellation and stale publication.
+- Use the upload queue/panel: progress, collapse/expand, clear completed entries, navigate to a destination, individual pause/resume/retry/cancel, reconnect/reload recovery and source reselection. Clearing completed entries does not cancel active uploads; batch pause/resume is not currently provided.
+- Reserve, transfer, fingerprint and finalize through the generic transport; honor storage limits, idempotent publication and safe failure behavior.
+- Preserve live immutable-original references across copies; release abandoned resources and collect the last unreferenced original.
+- Define owners and release boundaries for streams, drafts, object URLs, observers and background work; preserve account/session isolation.
+
+These decisions do not require a shared flag per format, device or control. Generic storage/transport and type-owned bindings have separate owners.
+
+#### Completeness beyond available actions
+
+Also resolve permissions and limits; invariants, timestamps and ordering; transactions/concurrent changes/retries; empty/loading/error states and recovery; responsive/keyboard/focus behavior; all configured locales; semantic action logging; technical/user documentation and navigation; and acceptance tests at the appropriate levels. General import/export, deleted-space undo, version history, cross-type content search, public sharing and collaborative editing are not existing common space contracts; include them only when the proposed feature needs them.
+
+### 1.3. Registration consistency and common operation support {#space-registration-consistency}
+
+[`SPACE_TYPE_CAPABILITIES`](https://github.com/hahavenn/better/blob/main/shared/constants/spaces/capabilities.ts) is the shared source of static support for common operations, currently `duplicate`. Add an entry for every `SpaceType` and an explicit boolean for every capability. Preserve literal values with `as const satisfies Record<SpaceType, SpaceTypeCapabilities>`: the server duplication registry requires an adapter for `true` and `null` for `false`. Missing required adapters are implementation errors. Auth, ownership and current entity state are checked separately; the shared declaration never grants access.
+
+`shared/types/spaces/registrations.ts` checks full/create schema completeness and matching discriminators. Settings applicability derives from the full schema, without a settings flag: its schema/defaults/update/repository entries must agree. Update types retain the actual Zod update schema's mutable fields. Server contracts in `server/types/spaces/registrations.ts` require full-value getters for every type and compatible settings persistence. Initial-values registration is required when the create output permits nonempty values; exact empty-array or null outputs omit it. Use an exact empty-array schema such as `z.tuple([])` when that is the intended input; TypeScript cannot infer an empty output from an arbitrary refinement of a general array schema.
+
+Verify every common creation and retrieval path when proposing a different values representation: current creation defaults/dispatch and full-response fallback assume array collections. A null or non-array representation needs those assumptions reconciled with the opaque-data ownership rule during idea formation, before registering a new type.
+
+Client component maps accept only known types and components, independently. Their keys need not match one another. Tutorial/action producers and consumers must be connected, while missing optional components remain a valid state. Required localized names and optional generated icons retain their own registries.
+
+When adding a common capability, update this catalog, its shared contract, every existing type's decision, owning adapters, UI/API behavior and focused consistency/functional tests in the same task. A new action without a shared runtime decision still belongs in this catalog and its owning documentation. At review, compare declared support with real registrations; a flag alone does not prove implementation.
+
 ## 2. Implementation map
 
 The package is distributed across the existing architectural layers:
@@ -37,6 +137,8 @@ The package is distributed across the existing architectural layers:
 | Concern                                                    | Location                                                                                                                                                                                                                 | Required                                      |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
 | Type identity                                              | [`shared/constants/spaces/types.ts`](https://github.com/hahavenn/better/blob/main/shared/constants/spaces/types.ts)                                                                                                      | Yes                                           |
+| Common operation support                                   | `shared/constants/spaces/capabilities.ts`, `shared/types/spaces/capabilities.ts`                                                                                                                                         | Explicit for every type                       |
+| Registration contracts                                     | `shared/types/spaces/registrations.ts`, `server/types/spaces/registrations.ts`                                                                                                                                           | Satisfied by owning schemas and adapters      |
 | Full and create schemas                                    | [`shared/schemas/spaces/__fullMap/`](https://github.com/hahavenn/better/tree/main/shared/schemas/spaces/__fullMap), [`__toCreateMap/`](https://github.com/hahavenn/better/tree/main/shared/schemas/spaces/__toCreateMap) | Yes                                           |
 | Settings and update schema                                 | `shared/schemas/spaces/settings/<type>/`, [`__toUpdateMap/`](https://github.com/hahavenn/better/tree/main/shared/schemas/spaces/__toUpdateMap)                                                                           | When the type has settings                    |
 | Shared types, constants, endpoint paths, and API responses | `shared/types/spaces/`, `shared/constants/spaces/`, `shared/apiResponses/spaces/`                                                                                                                                        | As applicable                                 |
@@ -58,7 +160,7 @@ Implement dependencies in their allowed direction: API → validators → guards
 
 Add the identifier to both `SPACE_TYPES` and `SPACE_TYPES_TUPLE` in [`shared/constants/spaces/types.ts`](https://github.com/hahavenn/better/blob/main/shared/constants/spaces/types.ts). The duplication is intentional: Zod and Drizzle require a literal tuple. [`tests/unit/constants/spaces/types.test.ts`](https://github.com/hahavenn/better/blob/main/tests/unit/constants/spaces/types.test.ts) keeps the declarations synchronized.
 
-`SpaceType` in [`shared/types/spaces/core.ts`](https://github.com/hahavenn/better/blob/main/shared/types/spaces/core.ts) is derived from `SPACE_TYPES`, so do not manually add a union member. Review all complete `Record<SpaceType, ...>` registries after changing the type: TypeScript will identify registrations that every type must provide. Registries typed as `Partial<Record<SpaceType, ...>>` represent optional capabilities and need an entry only when the type supports that capability.
+`SpaceType` in [`shared/types/spaces/core.ts`](https://github.com/hahavenn/better/blob/main/shared/types/spaces/core.ts) is derived from `SPACE_TYPES`, so do not manually add a union member. Review all complete `Record<SpaceType, ...>` registries after changing the type: TypeScript will identify registrations that every type must provide. Independent UI registries typed as `Partial<Record<SpaceType, ...>>` need an entry only where the type supplies that component. Also declare every shared operation in `SPACE_TYPE_CAPABILITIES` and satisfy its owning adapter contract; omission does not express unsupported duplication.
 
 Add the localized display names in `app/constants/spaces/typeNames/<type>.ts` and register them in [`app/constants/spaces/typeNames/_.ts`](https://github.com/hahavenn/better/blob/main/app/constants/spaces/typeNames/_.ts). Every type must have a name for every configured locale so generic creation UI can present it. If the type has a dedicated generated icon, register it in [`app/constants/spaces/typeIcons.ts`](https://github.com/hahavenn/better/blob/main/app/constants/spaces/typeIcons.ts); absence is valid.
 
@@ -78,7 +180,7 @@ Creation shapes may use `null` for server-generated IDs and timestamps, and may 
 
 ### 4.3. Settings and update schemas
 
-When the type has settings, create the strict base settings schema under `shared/schemas/spaces/settings/<type>/_.ts`, create `shared/schemas/spaces/__toUpdateMap/<type>.ts`, and register the partial update schema in `__toUpdateMap/_.ts`. Creation requires the complete settings object; updates accept only mutable fields and make them optional.
+When the type has settings, register its strict base schema in `shared/schemas/spaces/settings/__schemaMap.ts`, and create it under `shared/schemas/spaces/settings/<type>/_.ts`, create `shared/schemas/spaces/__toUpdateMap/<type>.ts`, and register the partial update schema in `__toUpdateMap/_.ts`. Creation requires the complete settings object; updates accept only mutable fields and make them optional.
 
 When the type has no settings, do not add an update-map or settings-repository entry. Sending `settings` during update must remain invalid, while common fields and `baseSettings` can still be updated.
 
@@ -139,7 +241,7 @@ Check each space lifecycle operation:
 - Creation extracts common, base-settings, type-settings, and values data, builds registered callbacks, and persists them in one transaction.
 - Update extracts non-empty nested settings updates, passes transaction callbacks, and updates the space timestamp.
 - Deletion relies on the ownership foreign keys declared by the type's tables; explicit transaction logic is added only for relationships that cannot be expressed by foreign-key actions.
-- Duplication needs an adapter in `server/services/spaces/__duplicate/<type>.ts`, registered in `server/services/spaces/__duplicate/_.ts`. It converts a full original into fresh per-type creation data. Omit the entry only when duplication is intentionally unsupported.
+- Duplication is explicitly declared in `shared/constants/spaces/capabilities.ts`. For `duplicate: true`, register `server/services/spaces/__duplicate/<type>.ts` in `server/services/spaces/__duplicate/_.ts`; it converts a full original into fresh per-type creation data. For `duplicate: false`, register `null`. The UI hides the action and the authenticated, ownership-checked API returns `422` without creating a copy.
 
 The duplicate keeps user-visible type data but receives fresh IDs and timestamps; the common service forces `baseSettings.pinned` to `false`.
 
@@ -224,6 +326,10 @@ New and changed type-specific tests must declare native `space/<type>` Vitest ta
 
 ### 11.1. Constants, schemas, and validators
 
+Keep the focused shared/server and Nuxt registration consistency tests current. Each new type supplies a valid fixture exercising its accepted initial data, or its declared exact empty contract. Check schema/defaults/update/persistence agreement, complete getters and duplicate support/adapters; client maps may have different key sets. Do not import Vue SFCs into Node unit tests or add a production-only fake type to exercise a refusal.
+
+When every real type supports an operation, cover unsupported behavior through isolated service/handler/UI mocks and state the missing real HTTP scenario explicitly. Add that API scenario when a genuinely unsupported type exists.
+
 - Keep the `SPACE_TYPES`/tuple synchronization test current.
 - Cover full, creation, and settings-update shapes, strict objects, nullable contracts, unsupported capabilities, and cross-field refinements.
 - Update validator unit tests and affected API tests whenever schema behavior changes.
@@ -268,17 +374,21 @@ During implementation, run only the focused tests for files being changed. After
 
 ## 14. Final checklist
 
+- [ ] The [decision catalog](#space-capability-catalog) was reviewed during idea formation; every material applicability decision has a reason, current-version behavior and verification criterion.
 - [ ] The identifier is present in `SPACE_TYPES` and `SPACE_TYPES_TUPLE`.
 - [ ] The type has localized display names for every configured locale.
 - [ ] Full and creation schemas are registered and explicitly declare `type`, `settings`, and `values`.
 - [ ] The settings base, update schema, defaults, table, and repository are either all implemented or intentionally unsupported; creation and active-space settings UI exist where the product contract needs user controls.
 - [ ] Child schemas, shared types, constants, validators, endpoint paths, and response types mirror the entity hierarchy.
 - [ ] Database tables have correct keys, relations, cascades, ordering, and timestamp fields.
-- [ ] Full retrieval, initial-values creation, and duplication adapters are registered where supported; every strictly owned table has an unbroken `ON DELETE CASCADE` path to the space.
+- [ ] Full retrieval is registered for every type; settings/defaults/update/persistence and initial-values adapters match the declared schemas.
+- [ ] Every shared capability is explicit; duplication has its required adapter or `null`, matching UI/API behavior.
+- [ ] Every strictly owned table has an unbroken `ON DELETE CASCADE` path to the space.
 - [ ] Type-specific cascade tests under `tests/api/spaces/delete/<type>/` and `tests/api/users/me/delete/spaces/<type>.test.ts` verify space and account deletion without adding type-owned persistence details to generic endpoint tests.
 - [ ] Services preserve business rules, transaction boundaries, and timestamp propagation.
 - [ ] Child endpoints include validation, guards, ownership checks, OpenAPI metadata, and response contracts.
-- [ ] Applicable content, controls, more-options, settings, tutorials, stores, and narrowing composables are registered.
+- [ ] Applicable content, controls, more-options, settings, post-creation actions, stores, and narrowing composables are registered; independent optional maps and their consumers agree.
+- [ ] Interactive onboarding has an explicit needed/not-needed decision. When needed, the tutorial provider, steps/targets, offers, acknowledgement and manual restart are implemented; when absent, the user-guide alternative is explained.
 - [ ] Every type-owned component string is local and translated into every supported locale.
 - [ ] Key user actions have stable, privacy-safe targets through the appropriate feature-level DOM attribute or documented programmatic result path.
 - [ ] Helpers and unit, API, Nuxt, and Playwright tests cover the implemented behavior at the correct layer.

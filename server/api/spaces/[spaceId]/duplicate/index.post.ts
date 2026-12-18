@@ -8,6 +8,7 @@ import {
 import type { SpacesDuplicateResponse } from "~~/shared/apiResponses/spaces/duplicate.js";
 
 import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
+import CustomError from "~~/shared/helpers/error/customError.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectSpaceId from "~~/server/guards/ensureCorrectSpaceId.js";
@@ -18,7 +19,7 @@ import SpacesService from "~~/server/services/spaces/index.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Duplicate space by provided id.<br>The copy fully repeats the original (name, description, deletion protection, type, type-specific settings and all its notes with their values and complete states in the same display order), but gets a fresh id and fresh server-generated timestamps. The copy is never pinned to the top of the spaces list.",
+      "Duplicate a space when its type supports duplication. The copy keeps its name, description and deletion protection; its registered adapter prepares type-specific settings and content. IDs and timestamps are regenerated, and the copy is never pinned. Unsupported types return 422 without creating a copy.",
     parameters: [
       {
         description: "Id of space to duplicate",
@@ -67,12 +68,14 @@ defineRouteMeta({
                   id: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
                   name: "My awesome note",
                   updatedAt: "2026-09-28T12:00:00.000Z",
-                  values: [
+                  items: [
                     {
                       complete: true,
                       createdAt: "2026-09-28T12:00:00.000Z",
                       id: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",
                       noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
+                      file: null,
+                      fileId: null,
                       type: "text",
                       updatedAt: "2026-09-28T12:00:00.000Z",
                       value: "My note item",
@@ -84,8 +87,7 @@ defineRouteMeta({
             },
           },
         },
-        description:
-          "Created duplicate of space (with its notes and their values)",
+        description: "Created duplicate of the space with its type-owned data",
       },
       400: {
         description: "Invalid space id",
@@ -96,6 +98,9 @@ defineRouteMeta({
       404: {
         description:
           "Space not found or space's userId is different from requester's userId",
+      },
+      422: {
+        description: "This space type does not support duplication",
       },
       500: {
         description: "Fatal error occurred, see logs for details",
@@ -121,7 +126,10 @@ export default defineEventHandler({
     const spaceDuplicateResult = await SpacesService.duplicate(spaceId);
     if (spaceDuplicateResult.error) {
       throw createError({
-        status: serviceErrorStatus(spaceDuplicateResult.error),
+        status:
+          spaceDuplicateResult.error.code === CustomError.codes.UNSUPPORTED
+            ? 422
+            : serviceErrorStatus(spaceDuplicateResult.error),
         statusText: spaceDuplicateResult.error.message,
       });
     }

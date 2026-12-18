@@ -28,6 +28,7 @@ Set successful non-default statuses explicitly with `setResponseStatus`. Common 
 - `401 Unauthorized` when there is no valid authenticated session.
 - `403 Forbidden` when an authenticated user is not allowed to submit the requested operation and revealing the resource is not a concern.
 - `404 Not Found` for missing resources and ownership checks that conceal resource existence.
+- `422 Unprocessable Content` when an endpoint declares a domain refusal for an otherwise valid request, such as duplication unsupported by a space type. Map domain errors at their owning endpoint; `UNSUPPORTED` is not globally tied to this status.
 - `500 Internal Server Error` for unexpected failures.
 - `503 Service Unavailable` for retryable infrastructure failures.
 

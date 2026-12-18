@@ -24,7 +24,8 @@
     "documentation_go_to": "Open documentation for this space type",
     "duplicate_success": "Space duplicated",
     "errors": {
-      "credentials_changed": "Your credentials changed during the operation. Enter your current password and try again"
+      "credentials_changed": "Your credentials changed during the operation. Enter your current password and try again",
+      "duplication_unsupported": "This space type does not support duplication"
     },
     "entities": {
       "description": "description",
@@ -65,7 +66,8 @@
     "documentation_go_to": "Открыть документацию для этого типа пространства",
     "duplicate_success": "Пространство продублировано",
     "errors": {
-      "credentials_changed": "Учётные данные изменились во время операции. Введите текущий пароль и попробуйте снова"
+      "credentials_changed": "Учётные данные изменились во время операции. Введите текущий пароль и попробуйте снова",
+      "duplication_unsupported": "Этот тип пространства не поддерживает дублирование"
     },
     "entities": {
       "description": "описания",

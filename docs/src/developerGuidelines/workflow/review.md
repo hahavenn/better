@@ -118,6 +118,7 @@ Verify applicable rules and real import and call paths:
 - Are `shared/types/`, `server/types/`, `app/types/`, and component-local types used correctly?
 - Are alias, relative-import, and extension rules followed?
 - Do registries, maps, and extension points live in the layer that owns their behavior?
+- For a new space type or common capability, were applicable decisions from the [space capability catalog](../howToAddSpaceType.md#space-capability-catalog) resolved and implemented? Do shared support, schemas/defaults/settings persistence, initial-data adapters and independent UI registrations agree? Is tutorial presence or absence explicit, and was the catalog updated for new actions?
 - Does common space code limit itself to opaque type data and generic dispatch, with concrete behavior implemented by type-owned adapters rather than branches or inline logic in registries?
 - Does a shared abstraction have genuinely justified consumers?
 - Does a new abstraction make a local change unnecessarily complex?

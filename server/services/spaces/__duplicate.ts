@@ -1,9 +1,12 @@
 import type { DbSpace } from "~~/server/types/spaces/index.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
+import type { SpaceTypeCapabilities } from "~~/shared/types/spaces/capabilities.js";
 import type {
   SpaceDataToCreate,
   SpaceFull,
 } from "~~/shared/types/spaces/core.js";
+
+import { SPACE_TYPE_CAPABILITIES } from "~~/shared/constants/spaces/capabilities.js";
 
 import CustomError from "~~/shared/helpers/error/customError.js";
 
@@ -20,10 +23,9 @@ import __getFullById from "./__getFullById.js";
  * but gets a fresh `id` and fresh server-generated timestamps. The copy is
  * never pinned to the top of the spaces list — its `pinned` base setting is
  * always `false` — while deletion protection is copied. The per-type part of
- * the create data is built
- * by the space type's duplicate adapter (see `./__duplicate/_.js`) — a
- * space type without a registered adapter has no duplicate support and
- * duplicating it fails with a fatal error
+ * the create data is built by the space type's duplicate adapter.
+ * Unsupported types return UNSUPPORTED without creating a copy; missing
+ * adapters for supported types are internal configuration failures.
  *
  * @param spaceId - id of space to duplicate
  *
@@ -47,6 +49,17 @@ export default async function (spaceId: DbSpace["id"]): Promise<
   }
 
   const original = originalResult.data;
+
+  const capabilities: SpaceTypeCapabilities =
+    SPACE_TYPE_CAPABILITIES[original.type];
+  if (!capabilities.duplicate) {
+    return {
+      error: CustomError.create({
+        code: CustomError.codes.UNSUPPORTED,
+        message: "Space type does not support duplication",
+      }),
+    };
+  }
 
   const duplicateAdapter = __spaceDuplicateAdapterMap[original.type];
   if (!duplicateAdapter) {

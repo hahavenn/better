@@ -1,3 +1,7 @@
+import type { Component } from "vue";
+
+import type { SpaceType } from "~~/shared/types/spaces/core.js";
+
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
 import SpaceNotesMore from "./notes/index.vue";
@@ -12,7 +16,7 @@ import SpaceNotesMore from "./notes/index.vue";
  * valid state, not an error; the dropdown renders nothing via
  * `<component :is>`
  */
-const __spaceMoreComponentMap = {
+const __spaceMoreComponentMap: Partial<Record<SpaceType, Component>> = {
   [SPACE_TYPES.NOTES]: SpaceNotesMore,
 };
 export default __spaceMoreComponentMap;

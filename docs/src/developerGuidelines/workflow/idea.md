@@ -46,6 +46,7 @@ Before designing a solution, investigate the existing system:
 - Find the current implementation of the behavior and similar features.
 - Find related schemas, types, validators, API endpoints, guards, services, repositories, tables, components, stores, composables, utilities, and tests.
 - Check existing UI components, helpers, constants, registries, and extension points to avoid designing a duplicate solution.
+- For a new space type or a changed common space capability, review the [space capability decision catalog](../howToAddSpaceType.md#space-capability-catalog). Record applicability, rationale, current-version behavior and verification, including the explicit tutorial decision. Check related registrations and inherited common contracts; do not introduce independent flags where an existing schema or registration is authoritative.
 - Determine current dependencies, constraints, and data-flow direction.
 - When necessary, reproduce the existing behavior safely and compare code, tests, and documentation.
 

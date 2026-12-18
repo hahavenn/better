@@ -1,3 +1,7 @@
+import type { Component } from "vue";
+
+import type { SpaceType } from "~~/shared/types/spaces/core.js";
+
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
 import SpaceNotesControls from "./notes/index.vue";
@@ -10,7 +14,7 @@ import SpaceNotesControls from "./notes/index.vue";
  * space delete button). A type without controls has no entry in this
  * map — absence of an entry is a valid state, not an error
  */
-const __spaceControlsComponentMap = {
+const __spaceControlsComponentMap: Partial<Record<SpaceType, Component>> = {
   [SPACE_TYPES.NOTES]: SpaceNotesControls,
 };
 export default __spaceControlsComponentMap;

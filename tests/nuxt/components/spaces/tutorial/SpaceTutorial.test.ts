@@ -142,10 +142,17 @@ vi.mock("~/components/ui/Tutorial/UiTutorial.vue", () => ({
   },
 }));
 
+import tutorialProviders from "~/components/spaces/tutorial/_.js";
+
 import SpaceTutorial from "~/components/spaces/tutorial/SpaceTutorial.vue";
+
+const registeredProvider = tutorialProviders.notes;
 
 describe("SpaceTutorial", () => {
   beforeEach(() => {
+    if (registeredProvider) {
+      tutorialProviders.notes = registeredProvider;
+    }
     activeSpace.value = {
       id: "space-id",
       type: "notes",
@@ -177,11 +184,33 @@ describe("SpaceTutorial", () => {
   });
 
   afterEach(() => {
+    if (registeredProvider) {
+      tutorialProviders.notes = registeredProvider;
+    }
     if (previousActionLogger) {
       globalThis.betterActionLogger = previousActionLogger;
     } else {
       Reflect.deleteProperty(globalThis, "betterActionLogger");
     }
+  });
+
+  it("discards an offer and refuses manual start when the type has no provider", async () => {
+    Reflect.deleteProperty(tutorialProviders, "notes");
+    const wrapper = await mountSuspended(SpaceTutorial);
+    await flushPromises();
+    expect(wrapper.find('[aria-label="Tutorial offer"]').exists()).toBe(false);
+    expect(clearOfferMock).toHaveBeenCalled();
+    await wrapper.vm.startTutorial();
+    expect(
+      wrapper
+        .getComponent({
+          name: "UiTutorialStub",
+        })
+        .props("modelValue"),
+    ).toBe(false);
+    expect(updateSettingsMock).not.toHaveBeenCalled();
+    expect(showToastMock).not.toHaveBeenCalled();
+    wrapper.unmount();
   });
 
   it("accepts a matching offer, acknowledges its type and starts the composed tutorial", async () => {

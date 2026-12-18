@@ -42,7 +42,7 @@ Source: [`server/repositories/spaces/__deleteById.ts`](https://github.com/hahave
 
 `POST /api/spaces/:spaceId/duplicate` loads the full original and dispatches to the type's duplicate adapter. The copy keeps the name, description, deletion protection, type and type-owned data selected by that adapter, but receives fresh identity and timestamps. It is always created with `baseSettings.pinned: false`.
 
-A type without a duplicate adapter does not support duplication.
+Support is explicitly declared in `SPACE_TYPE_CAPABILITIES`. A type declaring `duplicate: false` registers a `null` adapter; the service returns `UNSUPPORTED` and the endpoint maps it to `422` after authentication and ownership checks, without creating a copy. A type declaring support must register an adapter; its absence is an internal configuration error and remains `500`. The conditional adapter-map type checks these declarations against one another.
 
 Source: [`server/services/spaces/__duplicate.ts`](https://github.com/hahavenn/better/blob/main/server/services/spaces/__duplicate.ts)
 

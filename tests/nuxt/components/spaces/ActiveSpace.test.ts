@@ -24,6 +24,7 @@ const isDesktop = shallowRef(true);
 const isMobile = shallowRef(false);
 const isFeatureDeleteActive = shallowRef(false);
 const isSelectionActive = shallowRef(false);
+const isRegionLoading = shallowRef(false);
 const selectionSupportsDelete = shallowRef(false);
 const previousActionLogger = globalThis.betterActionLogger;
 
@@ -35,14 +36,31 @@ const setActiveMock = vi.fn();
 const showToastMock = vi.fn();
 const featureDeleteActionMock = vi.fn();
 const selectionDeleteActionMock = vi.fn();
-const trackMock = vi.fn(async (operation: () => Promise<unknown>) =>
-  operation(),
-);
+const trackMock = vi.fn(async (operation: () => Promise<unknown>) => {
+  isRegionLoading.value = true;
+  try {
+    return await operation();
+  } finally {
+    isRegionLoading.value = false;
+  }
+});
 const updateMock = vi.fn();
 const updateDeletionProtectionMock = vi.fn();
 const actionLoggerAddMock = vi.fn();
-const { startTutorialMock } = vi.hoisted(() => ({
+const { capabilitiesMock, startTutorialMock } = vi.hoisted(() => ({
+  capabilitiesMock: {
+    notes: {
+      duplicate: true,
+    },
+    unsupported: {
+      duplicate: false,
+    },
+  },
   startTutorialMock: vi.fn(),
+}));
+
+vi.mock("~~/shared/constants/spaces/capabilities.js", () => ({
+  SPACE_TYPE_CAPABILITIES: capabilitiesMock,
 }));
 
 vi.mock("~/stores/spaces/index.ts", () => ({
@@ -75,6 +93,7 @@ vi.mock("~/composables/useBreakpoints.ts", () => ({
 
 vi.mock("~/composables/useContainerLoading.ts", () => ({
   default: () => ({
+    isLoading: isRegionLoading,
     track: trackMock,
   }),
 }));
@@ -185,7 +204,7 @@ type Space = {
   id: string;
   name: string | null;
   description: string | null;
-  type: "notes";
+  type: "notes" | "unsupported";
   baseSettings: {
     deleteRequiresPassword: boolean;
     pinned: boolean;
@@ -219,6 +238,8 @@ describe("ActiveSpace", () => {
       isEnabled: () => false,
     };
     activeSpace.value = createSpace();
+    capabilitiesMock.notes.duplicate = true;
+    isRegionLoading.value = false;
     isDesktop.value = true;
     isMobile.value = false;
     isFeatureDeleteActive.value = false;
@@ -629,7 +650,9 @@ describe("ActiveSpace", () => {
     await buttons[3]?.trigger("click");
 
     expect(trackMock).toHaveBeenCalledTimes(1);
-    expect(duplicateMock).toHaveBeenCalledWith("space-id");
+    expect(duplicateMock).toHaveBeenCalledWith("space-id", {
+      onError: "silent",
+    });
     expect(setActiveMock).toHaveBeenCalledWith("duplicate-id");
     expect(showToastMock).toHaveBeenCalledWith({
       description: expect.any(String),
@@ -646,6 +669,8 @@ describe("ActiveSpace", () => {
   it("keeps the current space when duplication fails", async () => {
     duplicateMock.mockResolvedValue({
       error: {
+        cancelled: false,
+        code: 500,
         message: "Duplicate failed",
       },
       ok: false,
@@ -658,8 +683,121 @@ describe("ActiveSpace", () => {
     expect(setActiveMock).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(fetchFullMock).not.toHaveBeenCalled();
-    expect(showToastMock).not.toHaveBeenCalled();
+    expect(showToastMock).toHaveBeenCalledWith({
+      description: expect.any(String),
+      type: "error",
+    });
   });
+
+  it("reacts to the active type and hides unsupported duplication", async () => {
+    const wrapper = await mountSuspended(ActiveSpace);
+    await wrapper.get('[data-action-log="space.menu.toggle"]').trigger("click");
+    expect(wrapper.find('[data-action-log="space.duplicate"]').exists()).toBe(
+      true,
+    );
+
+    activeSpace.value = {
+      ...createSpace(),
+      id: "other-id",
+      type: "unsupported",
+    };
+    await nextTick();
+    expect(wrapper.find('[data-action-log="space.duplicate"]').exists()).toBe(
+      false,
+    );
+    expect(
+      wrapper.find('[data-action-log="space.tutorial.start"]').exists(),
+    ).toBe(false);
+    activeSpace.value = createSpace();
+    await nextTick();
+    expect(wrapper.find('[data-action-log="space.duplicate"]').exists()).toBe(
+      true,
+    );
+    wrapper.unmount();
+  });
+
+  it.each([
+    "unsupported",
+    "missing",
+    "pending",
+  ] as const)(
+    "rejects a stale duplicate click when the space is %s",
+    async (state) => {
+      const wrapper = await mountSuspended(ActiveSpace);
+      await wrapper
+        .get('[data-action-log="space.menu.toggle"]')
+        .trigger("click");
+      const action = wrapper.get('[data-action-log="space.duplicate"]');
+      if (state === "unsupported") {
+        activeSpace.value = {
+          ...createSpace(),
+          type: "unsupported",
+        };
+      } else if (state === "missing") {
+        activeSpace.value = null;
+      } else {
+        isRegionLoading.value = true;
+      }
+      await action.trigger("click");
+      expect(duplicateMock).not.toHaveBeenCalled();
+      expect(trackMock).not.toHaveBeenCalled();
+      expect(setActiveMock).not.toHaveBeenCalled();
+      wrapper.unmount();
+    },
+  );
+
+  it("shows one localized refusal when a stale client receives HTTP 422", async () => {
+    duplicateMock.mockResolvedValue({
+      ok: false,
+      error: {
+        cancelled: false,
+        code: 422,
+        message: "Server message",
+      },
+    });
+    const wrapper = await mountSuspended(ActiveSpace);
+    await wrapper.get('[data-action-log="space.menu.toggle"]').trigger("click");
+    await wrapper.get('[data-action-log="space.duplicate"]').trigger("click");
+    expect(showToastMock).toHaveBeenCalledTimes(1);
+    expect(showToastMock).toHaveBeenCalledWith({
+      description: "This space type does not support duplication",
+      type: "error",
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(setActiveMock).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it.each([
+    {
+      cancelled: true,
+      code: 0,
+    },
+    {
+      cancelled: false,
+      code: 401,
+    },
+  ])(
+    "does not duplicate cancellation/session notifications: %o",
+    async (error) => {
+      duplicateMock.mockResolvedValue({
+        ok: false,
+        error: {
+          ...error,
+          message: null,
+        },
+      });
+      const wrapper = await mountSuspended(ActiveSpace);
+      await wrapper
+        .get('[data-action-log="space.menu.toggle"]')
+        .trigger("click");
+      await wrapper.get('[data-action-log="space.duplicate"]').trigger("click");
+      expect(showToastMock).not.toHaveBeenCalled();
+      expect(setActiveMock).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+      wrapper.unmount();
+    },
+  );
 
   it("persists pinning and refreshes list and full data", async () => {
     const wrapper = await mountSuspended(ActiveSpace);

@@ -11,28 +11,42 @@ import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 import notesCreateTransaction from "./notes/__createTransaction.js";
 
 /**
- * Space type values create transaction adapter
+ * Initial values inferred from the owning type's creation schema.
  *
  * @description
- * Receives the type's values as they arrive in the create data (with
- * `spaceId` and server-generated fields still `null`), prepares them
- * (server-generated ids and timestamps, linked to the created space) and
- * creates them within the given transaction — the one the space itself
- * is created in
+ * An empty-only array or null output does not require a creation adapter.
+ *
+ * @template Type - The type whose initial values are selected
+ */
+type __ValuesToCreate<Type extends SpaceType> = Extract<
+  SpacePerTypeDataToCreate,
+  {
+    type: Type;
+  }
+>["values"];
+
+/**
+ * Transaction adapters required for types accepting nonempty initial values.
+ *
+ * @description
+ * Adapters receive the declared creation values and prepare and persist them
+ * inside the parent space's transaction. Empty-only or null contracts omit
+ * the adapter rather than registering a placeholder implementation.
  */
 type ValuesCreateTransactionMap = {
-  [Type in SpaceType]?: (
+  [Type in SpaceType as __ValuesToCreate<Type> extends null | readonly never[]
+    ? never
+    : Type]: (
     tx: Transaction,
     spaceId: DbSpace["id"],
-    values: Extract<
-      SpacePerTypeDataToCreate,
-      {
-        type: Type;
-      }
-    >["values"],
+    values: __ValuesToCreate<Type>,
   ) => RepositoryResult<{
     success: true;
   }>;
+} & {
+  [Type in SpaceType as __ValuesToCreate<Type> extends null | readonly never[]
+    ? Type
+    : never]?: never;
 };
 
 /**
@@ -40,10 +54,10 @@ type ValuesCreateTransactionMap = {
  *
  * @description
  * Single registration point for space type values creation: a space
- * type with values adds one entry here (preparing its values through its
- * service and inserting them through its repository) and the spaces
- * service picks it up by type. A type without an entry has no values to
- * create
+ * type accepting nonempty initial values adds one entry here, preparing them
+ * through its service and inserting them through its repository. The spaces
+ * service picks it up by type. A type without an entry must declare only
+ * empty or null initial values
  */
 const __valuesCreateTransactionMap: ValuesCreateTransactionMap = {
   [SPACE_TYPES.NOTES]: notesCreateTransaction,

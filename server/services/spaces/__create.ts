@@ -69,7 +69,7 @@ export default async function (
       });
     const valuesCreateTransaction = __valuesCreateTransactionMap[w.type];
     const runValuesCreateTransaction =
-      valuesCreateTransaction && values.length > 0
+      typeof valuesCreateTransaction === "function" && values.length > 0
         ? (tx: Transaction) => valuesCreateTransaction(tx, spaceId, values)
         : undefined;
 
