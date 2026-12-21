@@ -195,9 +195,64 @@ Rules:
 - Exported functions are as a rule anonymous and exported via `export default` — their name comes from the file name
 - Constants are named in `SNAKE_UPPER_CASE`
 
+## Mandatory final code review checklist
+
+Review the full task diff, including staged changes and new untracked files. Apply every relevant check to each affected area. Review source before handing phase 1 to the developer. Review tests and documentation in their authorized phase. Fix and recheck findings within scope. Preserve unrelated work. Follow written rules over conflicting examples.
+
+### 1. Naming
+
+- Use descriptive `camelCase` variables and verb-led functions.
+- Prefer `is`, `has`, `can`, `should` or `was` for booleans where natural. Use plural collections and singular items. Avoid obscure abbreviations and ambiguous short names. Keep domain terms consistent across layers.
+- Check `SNAKE_UPPER_CASE` constants, `PascalCase` types and components, `Ui*` primitives, `useX` composables and `useXStore` stores. Check `_` and `__` against [Naming](#naming). Ordinary local `const` variables use `camelCase`.
+
+### 2. Files and structure
+
+- Compare similar modules for directory, file and folder casing and exceptions, declaration order, imports and dependencies. Keep each responsibility with its owner. Check utility layout and type placement against the rules above.
+- Reuse existing helpers, schemas, constants and components. Remove unjustified wrappers, splits and abstractions.
+
+### 3. Imports and exports
+
+- Verify explicit imports, aliases, relative extensions, Drizzle exceptions, type-only imports/exports and `biome.json` grouping and spacing.
+- Prefer anonymous default function exports. Expose only required contracts. Exclude barrels, wildcard or redundant re-exports, exports from Vue SFCs, cycles and reverse dependencies.
+
+### 4. JSDoc and comments
+
+- Require meaningful English JSDoc for public functions and methods, composables and non-obvious functions.
+- Check mandatory JSDoc sites including props, plugins, middleware, manual preview pages, Drizzle tables and columns.
+- Check [JSDoc](#jsdoc) formatting and tags against actual parameters, results, generics, defaults, units, nullability, constraints and side effects.
+- Explain unusual decisions, ordering, workarounds and edge cases in English. Update stale comments and remove obvious restatements.
+
+### 5. Spacing and readability
+
+- Separate independent steps and declarations with one blank line. Keep related statements together.
+- Separate early exits and final returns from substantial logic where helpful. Keep comments adjacent to their targets.
+- Check indentation and [entity group spacing](#entity-key-ordering). Remove repeated and block-edge blank lines. Simplify nesting, complex conditions and long expressions where possible.
+
+### 6. Architecture and consistency
+
+- Trace layer boundaries and ownership. Match existing function, dependency, error and result patterns. Compare DB, Zod, types, API and consumers for consistent fields, ordering, timestamps and stable keys.
+- Remove unjustified casts, `any` and non-null assertions.
+- Verify handling of failure, cancellation, repeated actions, partial completion and resource ownership and cleanup.
+- Extract meaningful repeated values and magic numbers. Keep changes minimal.
+
+### 7. Area rules
+
+- [Frontend](app/AGENTS.md) and [UI](app/components/ui/AGENTS.md) — check reuse of components, composables and VueUse, reactivity, Pinia ownership, component contracts against types, README and callers.
+- Check CSS tokens and nesting, responsive layouts, themes, motion, semantics, keyboard access, focus, ARIA, all locales, request helpers, loading, errors, cancellation, duplicate submissions, and privacy-safe action logging.
+- [Backend](server/AGENTS.md) — check validation, authentication, ownership, transactions, foreign keys and OpenAPI.
+- [Tests](tests/AGENTS.md) — check placement, naming, tags, helpers and coverage.
+- Verify documentation and examples against current behavior and contracts.
+
+### 8. Final diff
+
+- Reread every task file and its changes against the request and applicable instructions.
+- Search for old names, obsolete paths, dead code, debug output, placeholders, commented-out code and temporary TODOs and FIXMEs.
+- Verify consumers, registrations, configuration, migrations and generated files.
+
 ## Verification
 
-- After every completed task, run both `npm run biome` and `npm run typecheck` yourself and fix any failures they report. Both commands are mandatory, including for documentation-only and non-test tasks.
+- Before final verification, complete the [manual checklist](#mandatory-final-code-review-checklist). Then run `npm run biome` followed by `npm run typecheck` yourself for every task, including documentation-only and non-test tasks. Inspect automatic edits. Fix diagnostics, repeat affected checks and rerun both commands after manual fixes. A skipped mandatory check blocks completion even if both commands pass.
+- Report a brief status for each of the eight groups and both commands. Distinguish passed, inapplicable, deferred and blocked checks. Explain findings, limitations and any checks left undone.
 - `npm run typecheck` generates project sources and Nuxt configuration, checks server declarations before their client/tooling consumers, and checks all test/script contexts sequentially with a bounded heap. Keep static Nuxt types separate from Vitest's runtime mock aliases. Dependency declaration checking follows Nuxt's `skipLibCheck` default; all strict source checks remain enabled. See [type checking](docs/src/testing/_.md#type-checking).
 - During phase 2, run only the specific test files that you modify so their failures can be caught and fixed immediately. Do not run broader test suites after each individual task or step. Run the complete `test:unit`, `test:nuxt`, `test:api`, and `test:playwright` suites only once the whole work is fully finished and the developer explicitly asks for them, then fix any failures they report
 
