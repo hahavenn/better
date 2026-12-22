@@ -19,6 +19,24 @@ cd better
 npm install
 ```
 
+### Set up local HTTPS
+
+Install [mkcert](https://github.com/FiloSottile/mkcert#installation). On Linux, install the NSS tools first (`libnss3-tools` on Debian and Ubuntu) so mkcert can configure Chromium trust. Run the following once as the same user who launches the application and Playwright, then restart your browsers.
+
+```sh
+mkcert -install
+```
+
+Development and test servers require HTTPS. On startup they check the shared certificate and key in the ignored `.certs/` directory. Issuance covers `localhost`, `127.0.0.1`, `::1` and private IPv4 addresses on active interfaces. Restart after changing networks. Missing or invalid files, a different signing CA, a new address or less than 30 days of remaining validity trigger renewal. Simultaneous launches wait for the same generator. If a lock remains after an interrupted launch, confirm that no generator is running before removing the empty `.certs/generate.lock` directory.
+
+Use `npm run certs:generate` to check the pair manually or `npm run certs:generate -- --force` to replace it. Restart running servers after replacement. These commands do not install trust or change production settings.
+
+#### Connect a phone
+
+Use a trusted network shared by the development computer and phone. Transfer only the public `rootCA.pem` from the directory printed by `mkcert -CAROOT` over a trusted channel. Keep `rootCA-key.pem` and the server private key on the computer. Installing the CA lets the device trust certificates issued by that CA, so remove it after testing.
+
+On Android, install the file as a CA certificate in the device security settings. On iOS or iPadOS, install the profile and [enable full trust for the root certificate](https://support.apple.com/en-us/102390). Open the HTTPS network URL printed by Nuxt, for example `https://192.168.1.10:3000/`. Use port `3002` for the test application. Make sure the local firewall allows access from your device.
+
 ### Configure the environment
 
 The development command explicitly loads `.env.example` through Nuxt's `--dotenv` option. Keep the development defaults in this tracked file; a local `.env` file is not read by `npm run dev`.
@@ -51,7 +69,7 @@ In a second terminal, run:
 npm run dev
 ```
 
-The application is available at [`http://localhost:3000/`](http://localhost:3000/). Project documentation is available through the same server at [`http://localhost:3000/docs/`](http://localhost:3000/docs/), and generated OpenAPI documentation is available at [`http://localhost:3000/swagger`](http://localhost:3000/swagger).
+The application is available at [`https://localhost:3000/`](https://localhost:3000/). Project documentation is available through the same server at [`https://localhost:3000/docs/`](https://localhost:3000/docs/), and generated OpenAPI documentation is available at [`https://localhost:3000/swagger`](https://localhost:3000/swagger).
 
 ### Run browser tests
 
@@ -68,7 +86,7 @@ npm run db:migrate:test
 npm run dev:test
 ```
 
-The test application is available at [`http://localhost:3002/`](http://localhost:3002/), while the development application and its data remain available at port `3000`.
+The test application is available at [`https://localhost:3002/`](https://localhost:3002/), while the development application and its data remain available at port `3000`.
 
 Then run the desktop, tablet, and mobile light and dark E2E and visual tests in another terminal:
 
@@ -82,7 +100,7 @@ The suite resets `better_test` before and after the run and executes scenario fi
 npm run test:playwright:update
 ```
 
-See the [testing documentation](http://localhost:3000/docs/testing/_) for the Vitest projects, API server requirements, and Playwright conventions while the development server is running.
+See the [testing documentation](https://localhost:3000/docs/testing/_) for the Vitest projects, API server requirements, and Playwright conventions while the development server is running.
 
 ## FAQ
 

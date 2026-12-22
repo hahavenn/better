@@ -128,7 +128,7 @@ describe(NOTES_ENDPOINTS.MOVE(":spaceId", ":noteId"), () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
       expect((await NotesHelper.getByIdFromDb(data.noteId)).spaceId).toBe(
         data.sourceSpaceId,
       );
@@ -222,7 +222,7 @@ describe(NOTES_ENDPOINTS.MOVE(":spaceId", ":noteId"), () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Target space must be different from source space",
       );
     });
@@ -280,7 +280,7 @@ describe(NOTES_ENDPOINTS.MOVE(":spaceId", ":noteId"), () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Note not found");
+      expect(response.statusMessage).toBe("Note not found");
       expect((await NotesHelper.getByIdFromDb(data.noteId)).spaceId).toBe(
         data.sourceSpaceId,
       );

@@ -213,7 +213,7 @@ describe(NOTES_ENDPOINTS.DUPLICATE_MANY.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
       expect((await NotesHelper.getBySpaceId(spaceId)).length).toBe(1);
     });
 
@@ -235,7 +235,7 @@ describe(NOTES_ENDPOINTS.DUPLICATE_MANY.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Note not found");
+      expect(response.statusMessage).toBe("Note not found");
       expect((await NotesHelper.getBySpaceId(firstSpaceId)).length).toBe(1);
       expect((await NotesHelper.getBySpaceId(secondSpaceId)).length).toBe(1);
     });
@@ -409,7 +409,7 @@ describe(NOTES_ENDPOINTS.DUPLICATE_MANY.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space's id must be uuid v4 string");
+      expect(response.statusMessage).toBe("Space's id must be uuid v4 string");
     });
   });
 });

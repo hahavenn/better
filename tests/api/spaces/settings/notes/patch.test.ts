@@ -113,7 +113,9 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space defaultExpanded must be boolean");
+      expect(response.statusMessage).toBe(
+        "Space defaultExpanded must be boolean",
+      );
 
       const settingsAfter =
         await SpacesNotesSettingsHelper.getBySpaceIdFromDb(spaceId);
@@ -211,7 +213,7 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Space deleteNoteItemsWithoutConfirm must be boolean",
       );
 
@@ -311,7 +313,7 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Space deleteNotesWithoutConfirm must be boolean",
       );
 
@@ -372,7 +374,7 @@ describe(`${SPACES_ENDPOINTS.PATCH.name} (notes settings)`, () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space progressBar must be boolean");
+      expect(response.statusMessage).toBe("Space progressBar must be boolean");
 
       const settingsAfter =
         await SpacesNotesSettingsHelper.getBySpaceIdFromDb(spaceId);

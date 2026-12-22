@@ -84,7 +84,7 @@ describe(SPACES_ENDPOINTS.GET, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Invalid space type");
+      expect(response.statusMessage).toBe("Invalid space type");
     });
   });
 
@@ -133,7 +133,7 @@ describe(SPACES_ENDPOINTS.GET, () => {
       });
 
       expect(response.status).toBe(401);
-      expect(response.statusText).toBe("Unauthorized");
+      expect(response.statusMessage).toBe("Unauthorized");
     });
   });
 
@@ -248,7 +248,7 @@ describe(SPACES_ENDPOINTS.GET, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe('Unrecognized key: "foo"');
+      expect(response.statusMessage).toBe('Unrecognized key: "foo"');
     });
   });
 });

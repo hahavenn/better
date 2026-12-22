@@ -6,6 +6,33 @@ import safeFetch from "~~/app/utils/fetch/safeFetch.js";
 const fetchMock = vi.fn();
 
 describe("safeFetch", () => {
+  it("reads the server reason when HTTP/2 omits the status text", async () => {
+    const error = new FetchError("Validation failed");
+    Object.defineProperties(error, {
+      data: {
+        value: {
+          statusMessage: "Invalid input",
+        },
+      },
+      statusCode: {
+        value: 422,
+      },
+      statusText: {
+        value: "",
+      },
+    });
+    fetchMock.mockRejectedValue(error);
+
+    expect(await safeFetch("/api/example")).toEqual({
+      ok: false,
+      error: {
+        cancelled: false,
+        code: 422,
+        message: "Invalid input",
+      },
+    });
+  });
+
   it("does not retry storage exhaustion and retains its safe server reason", {
     tags: [
       "files",

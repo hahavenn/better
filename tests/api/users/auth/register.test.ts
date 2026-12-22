@@ -122,7 +122,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
       ],
     ])(
       "should not register with %s username",
-      async (_name, username, statusText) => {
+      async (_name, username, statusMessage) => {
         const credentials = {
           password: ApiHelper.generate(),
           username,
@@ -132,7 +132,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
 
         expect(ApiHelper.checkAuth(response)).toBe(false);
         expect(response.status).toBe(422);
-        expect(response.statusText).toBe(statusText);
+        expect(response.statusMessage).toBe(statusMessage);
         if (typeof username === "string") {
           await UsersHelper.ensureNotInDb(username);
         }
@@ -184,7 +184,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
       ],
     ])(
       "should not register with %s password",
-      async (_name, password, statusText) => {
+      async (_name, password, statusMessage) => {
         const username = ApiHelper.generate();
         const credentials = {
           password,
@@ -195,7 +195,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
 
         expect(ApiHelper.checkAuth(response)).toBe(false);
         expect(response.status).toBe(422);
-        expect(response.statusText).toBe(statusText);
+        expect(response.statusMessage).toBe(statusMessage);
         await UsersHelper.ensureNotInDb(username);
       },
     );
@@ -238,7 +238,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
 
       expect(ApiHelper.checkAuth(response)).toBe(false);
       expect(response.status).toBe(409);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         `User with username "${credentials.username}" already exist`,
       );
       expect(
@@ -280,6 +280,25 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
   });
 
   describe("other", () => {
+    it("sets a secure HTTP-only session cookie over HTTPS", async () => {
+      const response = await registerUser({
+        password: ApiHelper.generate(),
+        username: ApiHelper.generate(),
+      });
+
+      expect(response.status).toBe(201);
+      expect(new URL(response.url).protocol).toBe("https:");
+      const session = response.headers
+        .getSetCookie()
+        .find((cookie) => cookie.startsWith("nuxt-auth-session="));
+      expect(session?.split("; ")).toEqual(
+        expect.arrayContaining([
+          "Secure",
+          "HttpOnly",
+        ]),
+      );
+    });
+
     it("should not register with empty body", async () => {
       const response = await registerUser("");
       expect(ApiHelper.checkAuth(response)).toBe(false);
@@ -296,7 +315,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
 
       expect(ApiHelper.checkAuth(response)).toBe(false);
       expect(response.status).toBe(422);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         'Unrecognized key: "unexpectedProperty"',
       );
       await UsersHelper.ensureNotInDb(username);
@@ -314,7 +333,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
 
       expect(ApiHelper.checkAuth(response)).toBe(false);
       expect(response.status).toBe(422);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         'Unrecognized keys: "createdAt", "id", "updatedAt"',
       );
       await UsersHelper.ensureNotInDb(username);
@@ -324,7 +343,7 @@ describe(USERS_ENDPOINTS.AUTH.REGISTER, () => {
       const response = await registerUser(123);
       expect(ApiHelper.checkAuth(response)).toBe(false);
       expect(response.status).toBe(422);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Invalid input: expected object, received number",
       );
     });

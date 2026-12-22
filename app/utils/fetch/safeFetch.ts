@@ -84,8 +84,8 @@ export default async function <Data = undefined>(
     }
 
     const body: unknown = error.data;
-    const storageMessage =
-      error.statusCode === 507 &&
+    // HTTP/2 omits the reason phrase. Nitro supplies it in the error body.
+    const statusMessage =
       body &&
       typeof body === "object" &&
       "statusMessage" in body &&
@@ -96,7 +96,7 @@ export default async function <Data = undefined>(
       error: {
         cancelled: false,
         code: error.statusCode ?? 0,
-        message: storageMessage ?? error.statusText ?? null,
+        message: statusMessage ?? (error.statusText || null),
       },
       ok: false,
     };

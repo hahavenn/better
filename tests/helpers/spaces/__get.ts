@@ -17,14 +17,14 @@ export default async function (Cookie: string) {
     method: "GET",
   });
   if (!response.ok) {
-    throw new Error(response.statusText);
+    throw new Error(response.statusMessage ?? `HTTP ${response.status}`);
   }
 
   const body: SpacesGetResponse = await response.json();
 
   return {
     status: response.status,
-    statusText: response.statusText,
+    statusMessage: response.statusMessage,
     type: response.type,
     spaces: body,
   };

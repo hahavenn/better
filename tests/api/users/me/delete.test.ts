@@ -12,10 +12,7 @@ import UserSettingsHelper from "~~/tests/helpers/userSettings/index.js";
 import UsersHelper from "~~/tests/helpers/users/index.js";
 
 describe(USERS_ENDPOINTS.ME.DELETE, () => {
-  async function deleteAccount(
-    credentials: unknown,
-    Cookie?: string,
-  ): Promise<Response> {
+  async function deleteAccount(credentials: unknown, Cookie?: string) {
     return await ApiHelper.fetch(USERS_ENDPOINTS.ME.DELETE, {
       body: JSON.stringify(credentials),
       ...(Cookie
@@ -59,7 +56,7 @@ describe(USERS_ENDPOINTS.ME.DELETE, () => {
       );
 
       expect(response.status).toBe(403);
-      expect(response.statusText).toBe("Invalid username or password");
+      expect(response.statusMessage).toBe("Invalid username or password");
       expect(response.headers.getSetCookie()).toHaveLength(0);
       await expect(
         UsersHelper.getByUsernameFromDb(credentials.username),
@@ -86,7 +83,7 @@ describe(USERS_ENDPOINTS.ME.DELETE, () => {
       );
 
       expect(response.status).toBe(403);
-      expect(response.statusText).toBe("Invalid username or password");
+      expect(response.statusMessage).toBe("Invalid username or password");
       expect(response.headers.getSetCookie()).toHaveLength(0);
       await expect(
         UsersHelper.getByUsernameFromDb(credentials.username),

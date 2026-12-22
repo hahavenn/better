@@ -17,7 +17,7 @@ import __getByIdFromDb from "./__getByIdFromDb.js";
  * @param noteData note data to create (name defaults to a generated unique string)
  * @param Cookie auth cookies for authenticated request
  *
- * @returns `{ status, statusText, data }` where `data` is the created note from the database
+ * @returns `{ status, statusMessage, data }` where `data` is the created note from the database
  */
 export default async function (
   spaceId: Parameters<typeof NOTES_ENDPOINTS.CREATE>[0],
@@ -50,7 +50,7 @@ export default async function (
   });
 
   if (!response.ok) {
-    throw new Error(response.statusText);
+    throw new Error(response.statusMessage ?? `HTTP ${response.status}`);
   }
 
   const body: NotesCreateResponse = await response.json();
@@ -63,6 +63,6 @@ export default async function (
   return {
     data: await __getByIdFromDb(createdNote.id),
     status: response.status,
-    statusText: response.statusText,
+    statusMessage: response.statusMessage,
   };
 }

@@ -18,6 +18,8 @@ Unhandled errors are recorded by the project logger. Do not catch an error merel
 
 ## Status codes
 
+Read Nitro’s JSON `statusMessage` for the error reason. HTTP/2 omits the HTTP/1.1 reason phrase, so `Response.statusText` may be empty.
+
 Set successful non-default statuses explicitly with `setResponseStatus`. Common responses include:
 
 - `200 OK` for successful reads and updates that return a body.

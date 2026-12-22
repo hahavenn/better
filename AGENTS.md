@@ -32,7 +32,9 @@ npm run biome                # check & fix lint/format (max 5 diagnostics shown)
 npm run biome:full           # check & fix lint/format (full diagnostics shown)
 ```
 
-Project docs (run with `npm run dev`) are available through Nuxt at `http://localhost:3000/docs/`. Port `3001` is the internal direct VitePress server used by `docs:dev`.
+Development and test servers require [local HTTPS setup](readme.md#set-up-local-https). Keep certificate validation enabled for Node and Chromium.
+
+Project docs (run with `npm run dev`) are available through Nuxt at `https://localhost:3000/docs/`. Port `3001` is the internal direct VitePress server used by `docs:dev`.
 
 Agents must start the required test services themselves with `npm run db:test` and `npm run dev:test` before API or Playwright checks when those services are not already running. Keep both processes running for the checks; do not ask the developer to start them and do not substitute a temporary database merely because `.postgres/` is ignored. These commands are explicitly authorized to manage their local test infrastructure and generated runtime files, including the PostgreSQL cluster under `.postgres/`. Manual changes to cluster files and local environment files remain prohibited.
 

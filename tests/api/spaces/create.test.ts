@@ -48,7 +48,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe("Space name must be string");
+      expect(createResponse.statusMessage).toBe("Space name must be string");
 
       await SpacesHelper.ensureNotInDb({
         description,
@@ -75,7 +75,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe("Space name must be string");
+      expect(createResponse.statusMessage).toBe("Space name must be string");
 
       await SpacesHelper.ensureNotInDb({
         description,
@@ -101,7 +101,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         `Max space name length is ${MAX_SPACE_NAME}`,
       );
 
@@ -133,7 +133,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Space description must be string",
       );
 
@@ -164,7 +164,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Space description must be string",
       );
 
@@ -193,7 +193,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         `Max space description length is ${MAX_SPACE_DESCRIPTION}`,
       );
 
@@ -222,7 +222,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe("Incorrect space type");
+      expect(createResponse.statusMessage).toBe("Incorrect space type");
 
       await SpacesHelper.ensureNotInDb({
         name,
@@ -249,7 +249,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe("Incorrect space type");
+      expect(createResponse.statusMessage).toBe("Incorrect space type");
 
       await SpacesHelper.ensureNotInDb({
         name,
@@ -279,7 +279,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Note space's values must be notes to create",
       );
 
@@ -311,7 +311,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "User's id must be uuid v4 string",
       );
 
@@ -338,7 +338,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "User's id must be uuid v4 string",
       );
 
@@ -370,7 +370,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Space baseSettings must be an object with pinned boolean",
       );
 
@@ -402,7 +402,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Space baseSettings must be an object with pinned boolean",
       );
 
@@ -435,7 +435,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe("Space pinned must be boolean");
+      expect(createResponse.statusMessage).toBe("Space pinned must be boolean");
 
       await SpacesHelper.ensureNotInDb({
         name,
@@ -611,7 +611,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Space's createdAt property must be ISO date string",
       );
 
@@ -641,7 +641,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Space's createdAt property must be ISO date string",
       );
 
@@ -671,7 +671,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Space's createdAt property must be ISO date string",
       );
 
@@ -702,7 +702,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Cannot specify updatedAt without createdAt",
       );
 
@@ -732,7 +732,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Space's updatedAt property must be ISO date string",
       );
 
@@ -762,7 +762,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Space's updatedAt property must be ISO date string",
       );
 
@@ -792,7 +792,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Space's updatedAt property must be ISO date string",
       );
 
@@ -821,7 +821,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(401);
-      expect(createResponse.statusText).toBe("Unauthorized");
+      expect(createResponse.statusMessage).toBe("Unauthorized");
 
       await SpacesHelper.ensureNotInDb({
         name,
@@ -853,7 +853,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(403);
-      expect(createResponse.statusText).toBe("Forbidden to create");
+      expect(createResponse.statusMessage).toBe("Forbidden to create");
 
       await SpacesHelper.ensureNotInDb({
         name,
@@ -916,7 +916,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         'Unrecognized key: "unexpectedProperty"',
       );
 
@@ -935,7 +935,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Expected data - array of spaces to create",
       );
     });

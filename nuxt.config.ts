@@ -23,6 +23,10 @@ export default defineNuxtConfig({
 
   devServer: {
     host: process.env["HOST"],
+    https: {
+      cert: resolve(ROOT_DIR, ".certs/localhost.pem"),
+      key: resolve(ROOT_DIR, ".certs/localhost-key.pem"),
+    },
     port: Number.parseInt(process.env["PORT"] ?? "3000", 10),
   },
   devtools: {
@@ -39,8 +43,7 @@ export default defineNuxtConfig({
 
     detectBrowserLanguage: {
       cookieCrossOrigin: false,
-      // Secure cookies don't work over plain HTTP, so keep them only for production
-      cookieSecure: process.env["NODE_ENV"] === "production",
+      cookieSecure: true,
       fallbackLocale: "en",
       redirectOn: "root",
       useCookie: true,
@@ -149,8 +152,7 @@ export default defineNuxtConfig({
         httpOnly: true,
         maxAge: 1 * 60 * 60 * 24,
         sameSite: true,
-        // Secure cookies don't work over plain HTTP, so keep them only for production
-        secure: process.env["NODE_ENV"] === "production",
+        secure: true,
       },
       maxAge: 1 * 60 * 60 * 24,
     },

@@ -104,7 +104,7 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
       );
 
       expect(response.status).toBe(401);
-      expect(response.statusText).toBe("Unauthorized");
+      expect(response.statusMessage).toBe("Unauthorized");
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -126,7 +126,7 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -144,7 +144,7 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Note not found");
+      expect(response.statusMessage).toBe("Note not found");
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -199,7 +199,7 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space's id must be uuid v4 string");
+      expect(response.statusMessage).toBe("Space's id must be uuid v4 string");
     });
 
     it("should fail when space doesn't exist", async ({ expect }) => {
@@ -210,7 +210,7 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
     });
 
     it("should fail with invalid note id", async ({ expect }) => {
@@ -219,7 +219,7 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
       const response = await NotesHelper.delete(spaceId, "invalid_id", Cookie);
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Note's 'id' must be uuid v4 string");
+      expect(response.statusMessage).toBe("Note's 'id' must be uuid v4 string");
     });
 
     it("should fail when note doesn't exist", async ({ expect }) => {
@@ -232,7 +232,7 @@ describe(NOTES_ENDPOINTS.DELETE.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Note not found");
+      expect(response.statusMessage).toBe("Note not found");
     });
   });
 });

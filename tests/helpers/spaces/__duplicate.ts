@@ -27,6 +27,6 @@ export default async function (spaceId: string, Cookie: string) {
   return {
     body,
     status: response.status,
-    statusText: response.statusText,
+    statusMessage: response.statusMessage,
   };
 }

@@ -78,7 +78,7 @@ Startup idempotently adds the existing account to the administrator group. It ne
 
 `POST /api/dev/users/admin` accepts exactly one selector: `{ "username": "developer" }` or `{ "userId": "account-uuid" }`. It grants the existing account administrative membership immediately and idempotently, preserves other groups and returns `{ groupId, userId }` with `200`. Unknown accounts return `404`; missing, ambiguous, malformed or unexpected fields return `422`; persistence failures return `500`/`503`. It does not create accounts or require an existing administrator session. The `.dev.ts` route is development tooling and is excluded from production builds.
 
-For example, with the ordinary development app running: `curl -X POST http://localhost:3000/api/dev/users/admin -H 'Content-Type: application/json' -d '{"username":"developer"}'`. No restart or env change is needed for this method. Refresh the page to update the header; server checks already recognize membership with the existing session cookie. The private env-based startup method remains available for production and development.
+For example, with the ordinary development app running: `curl -X POST https://localhost:3000/api/dev/users/admin -H 'Content-Type: application/json' -d '{"username":"developer"}'`. No restart or env change is needed for this method. Refresh the page to update the header; server checks already recognize membership with the existing session cookie. The private env-based startup method remains available for production and development.
 
 ### Administrative routes and authorization
 
@@ -107,6 +107,8 @@ The plain password must never be persisted, logged, placed in session data, or r
   groups: string[];
 }
 ```
+
+The session and locale cookies use the `Secure` attribute in development, test and production. The session cookie also uses `HttpOnly`.
 
 After successful registration or log-in, the endpoint replaces the session with this public representation and stores `sessionVersion` in the server-only `secure` session data. `nuxt-auth-utils` manages the sealed cookie using the session configuration in `nuxt.config.ts` and derives its sealing key from the private `runtimeConfig.appSecret`, configured through `NUXT_APP_SECRET`. See the [environment setup](../index.md#configure-the-environment) for development defaults and production secret requirements.
 

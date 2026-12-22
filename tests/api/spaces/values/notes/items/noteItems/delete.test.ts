@@ -61,7 +61,7 @@ describe(
         );
 
         expect(response.status).toBe(401);
-        expect(response.statusText).toBe("Unauthorized");
+        expect(response.statusMessage).toBe("Unauthorized");
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -87,7 +87,7 @@ describe(
         );
 
         expect(response.status).toBe(404);
-        expect(response.statusText).toBe("Space not found");
+        expect(response.statusMessage).toBe("Space not found");
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -112,7 +112,7 @@ describe(
         );
 
         expect(response.status).toBe(404);
-        expect(response.statusText).toBe("Note not found");
+        expect(response.statusMessage).toBe("Note not found");
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -134,7 +134,7 @@ describe(
         );
 
         expect(response.status).toBe(404);
-        expect(response.statusText).toBe("NoteItem not found");
+        expect(response.statusMessage).toBe("NoteItem not found");
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -201,7 +201,9 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe("Space's id must be uuid v4 string");
+        expect(response.statusMessage).toBe(
+          "Space's id must be uuid v4 string",
+        );
       });
 
       it("should fail with invalid note id", async ({ expect }) => {
@@ -215,7 +217,9 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe("Note's 'id' must be uuid v4 string");
+        expect(response.statusMessage).toBe(
+          "Note's 'id' must be uuid v4 string",
+        );
       });
 
       it("should fail with invalid note item id", async ({ expect }) => {
@@ -229,7 +233,9 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe("Note's 'id' must be uuid v4 string");
+        expect(response.statusMessage).toBe(
+          "Note's 'id' must be uuid v4 string",
+        );
       });
 
       it("should fail when space doesn't exist", async ({ expect }) => {
@@ -243,7 +249,7 @@ describe(
         );
 
         expect(response.status).toBe(404);
-        expect(response.statusText).toBe("Space not found");
+        expect(response.statusMessage).toBe("Space not found");
       });
 
       it("should fail when note doesn't exist", async ({ expect }) => {
@@ -257,7 +263,7 @@ describe(
         );
 
         expect(response.status).toBe(404);
-        expect(response.statusText).toBe("Note not found");
+        expect(response.statusMessage).toBe("Note not found");
       });
     });
   },

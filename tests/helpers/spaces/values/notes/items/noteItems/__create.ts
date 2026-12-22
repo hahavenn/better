@@ -31,7 +31,7 @@ export default async function (
     },
   );
   if (!response.ok) {
-    throw new Error(response.statusText);
+    throw new Error(response.statusMessage ?? `HTTP ${response.status}`);
   }
 
   return response;

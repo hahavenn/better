@@ -81,7 +81,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
 
       expect(ApiHelper.checkAuth(response)).toBe(false);
       expect(response.status).toBe(401);
-      expect(response.statusText).toBe("Invalid username or password");
+      expect(response.statusMessage).toBe("Invalid username or password");
       await UsersHelper.ensureNotInDb(username);
     });
 
@@ -94,7 +94,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
 
       expect(ApiHelper.checkAuth(response)).toBe(false);
       expect(response.status).toBe(401);
-      expect(response.statusText).toBe("Invalid username or password");
+      expect(response.statusMessage).toBe("Invalid username or password");
       await UsersHelper.ensureNotInDb(username);
     });
 
@@ -131,7 +131,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
       ],
     ])(
       "should not log in with %s username",
-      async (_name, username, statusText) => {
+      async (_name, username, statusMessage) => {
         const credentials = {
           password: ApiHelper.generate(),
           username,
@@ -141,7 +141,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
 
         expect(ApiHelper.checkAuth(response)).toBe(false);
         expect(response.status).toBe(422);
-        expect(response.statusText).toBe(statusText);
+        expect(response.statusMessage).toBe(statusMessage);
       },
     );
   });
@@ -174,7 +174,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
 
       expect(ApiHelper.checkAuth(response)).toBe(false);
       expect(response.status).toBe(401);
-      expect(response.statusText).toBe("Invalid username or password");
+      expect(response.statusMessage).toBe("Invalid username or password");
     });
 
     it.each([
@@ -205,7 +205,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
       ],
     ])(
       "should not log in with %s password",
-      async (_name, password, statusText) => {
+      async (_name, password, statusMessage) => {
         const credentials = {
           password,
           username: ApiHelper.generate(),
@@ -215,7 +215,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
 
         expect(ApiHelper.checkAuth(response)).toBe(false);
         expect(response.status).toBe(422);
-        expect(response.statusText).toBe(statusText);
+        expect(response.statusMessage).toBe(statusMessage);
       },
     );
   });
@@ -293,7 +293,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
 
       expect(ApiHelper.checkAuth(response)).toBe(false);
       expect(response.status).toBe(422);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         'Unrecognized key: "unexpectedProperty"',
       );
     });
@@ -309,7 +309,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
 
       expect(ApiHelper.checkAuth(response)).toBe(false);
       expect(response.status).toBe(422);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         'Unrecognized keys: "createdAt", "id", "updatedAt"',
       );
     });
@@ -318,7 +318,7 @@ describe(USERS_ENDPOINTS.AUTH.LOG_IN, () => {
       const response = await logInUser(123);
       expect(ApiHelper.checkAuth(response)).toBe(false);
       expect(response.status).toBe(422);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Invalid input: expected object, received number",
       );
     });

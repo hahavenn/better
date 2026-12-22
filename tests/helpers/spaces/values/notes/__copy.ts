@@ -39,6 +39,6 @@ export default async function (
   return {
     body,
     status: response.status,
-    statusText: response.statusText,
+    statusMessage: response.statusMessage,
   };
 }

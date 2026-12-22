@@ -184,7 +184,7 @@ describe(SPACES_ENDPOINTS.DUPLICATE(":spaceId"), () => {
       );
 
       expect(response.status).toBe(401);
-      expect(response.statusText).toBe("Unauthorized");
+      expect(response.statusMessage).toBe("Unauthorized");
 
       const spacesAfter = (await SpacesHelper.get(Cookie)).spaces;
       expect(spacesAfter.length).toBe(spacesBefore.length);
@@ -202,7 +202,7 @@ describe(SPACES_ENDPOINTS.DUPLICATE(":spaceId"), () => {
       const response = await SpacesHelper.duplicate(spaceId, foreignCookie);
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
 
       const spacesAfter = (await SpacesHelper.get(Cookie)).spaces;
       expect(spacesAfter.length).toBe(spacesBefore.length);
@@ -280,7 +280,7 @@ describe(SPACES_ENDPOINTS.DUPLICATE(":spaceId"), () => {
       const response = await SpacesHelper.duplicate("invalid_id", Cookie);
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space's id must be uuid v4 string");
+      expect(response.statusMessage).toBe("Space's id must be uuid v4 string");
     });
 
     it("should fail when space doesn't exist", async ({ expect }) => {
@@ -290,7 +290,7 @@ describe(SPACES_ENDPOINTS.DUPLICATE(":spaceId"), () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
     });
   });
 });

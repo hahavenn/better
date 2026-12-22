@@ -28,6 +28,6 @@ export default async function (
 
   return {
     status: response.status,
-    statusText: response.statusText,
+    statusMessage: response.statusMessage,
   };
 }

@@ -26,7 +26,9 @@ npm run test:playwright
 
 Playwright has its own command and is not invoked by any of the Vitest suite commands.
 
-The default server URL is `http://localhost:3002`. The ordinary development application can remain active at `http://localhost:3000`; its database, build artifacts, Vite cache, and browser session are not used by Playwright. Set `SERVER_BASE_URL` when the test application is available at another address.
+Complete [local HTTPS setup](../index.md#set-up-local-https) before running the suite. The npm commands set `NODE_EXTRA_CA_CERTS` for Node helpers. Chromium checks the certificate independently. On Linux, if Chromium reports `ERR_CERT_AUTHORITY_INVALID`, check that `certutil` is available, rerun `mkcert -install` as the test user and restart Chromium.
+
+The default server URL is `https://localhost:3002`. The ordinary development application can remain active at `https://localhost:3000`; its database, build artifacts, Vite cache, and browser session are not used by Playwright. Set `SERVER_BASE_URL` when the test application is available at another address.
 
 Use the interactive runner when developing or diagnosing a scenario:
 

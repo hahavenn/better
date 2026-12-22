@@ -20,14 +20,14 @@ export default async function (Cookie: string, spaceId: SpaceBase["id"]) {
     method: "GET",
   });
   if (!response.ok) {
-    throw new Error(response.statusText);
+    throw new Error(response.statusMessage ?? `HTTP ${response.status}`);
   }
 
   const body: SpacesGetFullResponse = await response.json();
 
   return {
     status: response.status,
-    statusText: response.statusText,
+    statusMessage: response.statusMessage,
     type: response.type,
     space: body,
   };

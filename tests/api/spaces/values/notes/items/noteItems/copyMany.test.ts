@@ -179,7 +179,7 @@ describe(NOTE_ITEMS_ENDPOINTS.COPY_MANY.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Note item not found");
+      expect(response.statusMessage).toBe("Note item not found");
       expect(await NoteItemsHelper.getByNoteId(targetNoteId)).toEqual([]);
     });
   });

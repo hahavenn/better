@@ -85,7 +85,9 @@ describe(`${SPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space defaultExpanded must be boolean");
+      expect(response.statusMessage).toBe(
+        "Space defaultExpanded must be boolean",
+      );
 
       await SpacesHelper.ensureNotInDb({
         name,
@@ -154,7 +156,7 @@ describe(`${SPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Space deleteNoteItemsWithoutConfirm must be boolean",
       );
 
@@ -225,7 +227,7 @@ describe(`${SPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Space deleteNotesWithoutConfirm must be boolean",
       );
 
@@ -296,7 +298,7 @@ describe(`${SPACES_ENDPOINTS.CREATE} (notes settings)`, () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space progressBar must be boolean");
+      expect(response.statusMessage).toBe("Space progressBar must be boolean");
 
       await SpacesHelper.ensureNotInDb({
         name,

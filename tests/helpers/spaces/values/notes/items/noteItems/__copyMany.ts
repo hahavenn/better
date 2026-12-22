@@ -28,6 +28,6 @@ export default async function (
       ? ((await response.json()) as NoteItemsCopyManyResponse)
       : null,
     status: response.status,
-    statusText: response.statusText,
+    statusMessage: response.statusMessage,
   };
 }

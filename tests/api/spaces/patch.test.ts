@@ -54,7 +54,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe('Unrecognized key: "id"');
+      expect(response.statusMessage).toBe('Unrecognized key: "id"');
 
       const spaceAfter = await SpacesHelper.getByIdFromDb(spaceId);
 
@@ -113,7 +113,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space name must be string");
+      expect(response.statusMessage).toBe("Space name must be string");
 
       const spaceAfter = await SpacesHelper.getByIdFromDb(spaceId);
 
@@ -139,7 +139,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         `Max space name length is ${MAX_SPACE_NAME}`,
       );
 
@@ -200,7 +200,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space description must be string");
+      expect(response.statusMessage).toBe("Space description must be string");
 
       const spaceAfter = await SpacesHelper.getByIdFromDb(spaceId);
 
@@ -226,7 +226,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         `Max space description length is ${MAX_SPACE_DESCRIPTION}`,
       );
 
@@ -256,7 +256,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe('Unrecognized key: "type"');
+      expect(response.statusMessage).toBe('Unrecognized key: "type"');
 
       const spaceAfter = await SpacesHelper.getByIdFromDb(spaceId);
 
@@ -319,7 +319,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Space baseSettings must be an object with pinned boolean",
       );
 
@@ -349,7 +349,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space pinned must be boolean");
+      expect(response.statusMessage).toBe("Space pinned must be boolean");
 
       const spaceAfter = await SpacesHelper.getByIdFromDb(spaceId);
 
@@ -401,7 +401,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe('Unrecognized key: "userId"');
+      expect(response.statusMessage).toBe('Unrecognized key: "userId"');
 
       const spaceAfter = await SpacesHelper.getByIdFromDb(spaceId);
 
@@ -493,7 +493,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Space's updatedAt property must be ISO date string",
       );
 
@@ -523,7 +523,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Space's updatedAt property must be ISO date string",
       );
 
@@ -551,7 +551,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe('Unrecognized key: "createdAt"');
+      expect(response.statusMessage).toBe('Unrecognized key: "createdAt"');
 
       const spaceAfter = await SpacesHelper.getByIdFromDb(spaceId);
 
@@ -576,7 +576,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(401);
-      expect(response.statusText).toBe("Unauthorized");
+      expect(response.statusMessage).toBe("Unauthorized");
 
       const spaceAfter = await SpacesHelper.getByIdFromDb(spaceId);
 
@@ -607,7 +607,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
 
       const spaceAfter = await SpacesHelper.getByIdFromDb(spaceId);
 
@@ -676,7 +676,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
     });
 
     it("should fail with invalid space id", async ({ expect }) => {
@@ -694,7 +694,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space's id must be uuid v4 string");
+      expect(response.statusMessage).toBe("Space's id must be uuid v4 string");
     });
 
     it("should fail without body", async ({ expect }) => {
@@ -713,7 +713,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Invalid input: expected object, received undefined",
       );
 
@@ -739,7 +739,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("No data to update");
+      expect(response.statusMessage).toBe("No data to update");
 
       const spaceAfter = await SpacesHelper.getByIdFromDb(spaceId);
 
@@ -765,7 +765,9 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe('Unrecognized key: "unknownProperty"');
+      expect(response.statusMessage).toBe(
+        'Unrecognized key: "unknownProperty"',
+      );
 
       const spaceAfter = await SpacesHelper.getByIdFromDb(spaceId);
 

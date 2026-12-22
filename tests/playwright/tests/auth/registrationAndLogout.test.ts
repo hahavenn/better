@@ -140,6 +140,14 @@ test(
     await registration;
 
     await expect(page).toHaveURL(HOME_URL_REGEX);
+    expect(new URL(page.url()).protocol).toBe("https:");
+    expect(await page.context().cookies(page.url())).toContainEqual(
+      expect.objectContaining({
+        httpOnly: true,
+        name: "nuxt-auth-session",
+        secure: true,
+      }),
+    );
     await openHeaderMenu(page);
     await expect(headerLink(page, "Go to profile page")).toContainText(
       username,

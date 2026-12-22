@@ -6,6 +6,8 @@ API tests send real HTTP requests to the running Nitro server and verify endpoin
 
 ## Running API tests
 
+Complete [local HTTPS setup](../index.md#set-up-local-https) first. The test command passes the mkcert root to Node through `NODE_EXTRA_CA_CERTS`. For failures, assert the numeric status and `response.statusMessage` from `ApiHelper.fetch`. This reads the Nitro JSON error without consuming the response body. HTTP/2 does not provide a reason phrase. Responses without a JSON error message, including HEAD responses, have a null `statusMessage`.
+
 The Vitest API project does not start the database or application. With no project-local PostgreSQL cluster running, start its test owner in one terminal:
 
 ```sh
@@ -26,7 +28,7 @@ Then run the API project in another terminal:
 npm run test:api
 ```
 
-Requests use `http://localhost:3002` by default. Set `SERVER_BASE_URL` to target another local address.
+Requests use `https://localhost:3002` by default. Set `SERVER_BASE_URL` to target another local HTTPS address.
 
 Unit, Nuxt, API, and Playwright suites have separate commands; there is no aggregate test command.
 

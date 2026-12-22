@@ -24,11 +24,11 @@ export default async function (
     method: "PATCH",
   });
   if (!response.ok) {
-    throw new Error(response.statusText);
+    throw new Error(response.statusMessage ?? `HTTP ${response.status}`);
   }
 
   return {
     status: response.status,
-    statusText: response.statusText,
+    statusMessage: response.statusMessage,
   };
 }

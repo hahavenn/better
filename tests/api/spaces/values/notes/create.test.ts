@@ -56,7 +56,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Id of note to create must be null",
       );
 
@@ -101,7 +101,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteWithoutName,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe("Note name must be string");
+      expect(createResponse.statusMessage).toBe("Note name must be string");
 
       const notesDb = await NotesHelper.getBySpaceId(spaceId);
       expect(notesDb.length).toBe(0);
@@ -119,7 +119,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe("Note name must be string");
+      expect(createResponse.statusMessage).toBe("Note name must be string");
 
       const notesDb = await NotesHelper.getBySpaceId(spaceId);
       expect(notesDb.length).toBe(0);
@@ -139,7 +139,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         `Max note name length is ${MAX_NOTE_NAME_LENGTH}`,
       );
 
@@ -164,7 +164,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteWithoutCanBeComplete,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Note 'canBeComplete' must be boolean",
       );
 
@@ -191,7 +191,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Note 'canBeComplete' must be boolean",
       );
 
@@ -218,7 +218,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteWithoutItems,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Note's items must be NoteItems to create",
       );
 
@@ -243,7 +243,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteWithoutSpaceId,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Space's id must be uuid v4 string",
       );
 
@@ -268,7 +268,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         `Note's spaceId '${anotherSpaceId}' is different from given '${spaceId}'`,
       );
 
@@ -413,7 +413,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Note's 'id' must be uuid v4 string",
       );
 
@@ -535,7 +535,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Note's createdAt property must be ISO date string",
       );
 
@@ -560,7 +560,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Note's createdAt property must be ISO date string",
       );
 
@@ -584,7 +584,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Note's updatedAt property must be ISO date string",
       );
 
@@ -610,7 +610,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Note's updatedAt property must be ISO date string",
       );
 
@@ -636,7 +636,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Cannot specify updatedAt without createdAt",
       );
 
@@ -695,7 +695,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         },
       );
       expect(createResponse.status).toBe(401);
-      expect(createResponse.statusText).toBe("Unauthorized");
+      expect(createResponse.statusMessage).toBe("Unauthorized");
 
       await NotesHelper.ensureNotInDb({
         name: noteName,
@@ -724,7 +724,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(404);
-      expect(createResponse.statusText).toBe("Space not found");
+      expect(createResponse.statusMessage).toBe("Space not found");
 
       await NotesHelper.ensureNotInDb({
         name: noteName,
@@ -790,7 +790,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Note item 'complete' can't be true when note's 'canBeComplete' is false",
       );
 
@@ -881,7 +881,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         noteToCreate,
       ]);
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         'Unrecognized key: "unexpectedProperty"',
       );
 
@@ -896,7 +896,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
 
       const createResponse = await createNotes(spaceId, {});
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Expected data - array of notes to create",
       );
 
@@ -926,7 +926,7 @@ describe(`POST ${NOTES_ENDPOINTS.CREATE(":spaceId")}`, () => {
         },
       );
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Space's id must be uuid v4 string",
       );
 

@@ -20,7 +20,7 @@ export default async function (spaces: SpaceDataToCreate[], Cookie: string) {
     method: "POST",
   });
   if (!response.ok) {
-    throw new Error(response.statusText);
+    throw new Error(response.statusMessage ?? `HTTP ${response.status}`);
   }
 
   const body: SpacesCreateResponse = await response.json();
@@ -28,6 +28,6 @@ export default async function (spaces: SpaceDataToCreate[], Cookie: string) {
   return {
     data: body,
     status: response.status,
-    statusText: response.statusText,
+    statusMessage: response.statusMessage,
   };
 }

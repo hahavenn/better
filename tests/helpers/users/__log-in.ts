@@ -18,7 +18,7 @@ export default async function (user: UserCredentials) {
     method: "POST",
   });
   if (!response.ok) {
-    throw new Error(response.statusText);
+    throw new Error(response.statusMessage ?? `HTTP ${response.status}`);
   }
   const Cookie = response.headers.getSetCookie().join("; ");
   const body: UsersAuthLogInResponse = await response.json();
@@ -26,7 +26,7 @@ export default async function (user: UserCredentials) {
   return {
     Cookie,
     status: response.status,
-    statusText: response.statusText,
+    statusMessage: response.statusMessage,
     type: response.type,
     user: body,
   };

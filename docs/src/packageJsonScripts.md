@@ -11,13 +11,14 @@ Replace `<script_name>` with one of the script names listed below.
 ## Application and documentation
 
 - `build` -> Run the project generators, build the VitePress documentation, and then build the Nuxt application for production. See the [Nuxt build documentation](https://nuxt.com/docs/4.x/api/commands/build).
-- `dev` -> Run the generators, Nuxt development server, and VitePress development server. The application uses the `better_dev` database and `storage/dev/files` for originals/tus metadata unless `BETTER_FILES_DIRECTORY` is overridden. It is available at [http://localhost:3000/](http://localhost:3000/); the documentation is exposed through Nuxt at [http://localhost:3000/docs/](http://localhost:3000/docs/).
-- `dev:app` -> Run the generators and the Nuxt application without starting VitePress. `dev` and `dev:test` use this shared internal command with their own environment settings.
-- `dev:test` -> Run a separate Nuxt application at [http://localhost:3002/](http://localhost:3002/) with `DATABASE_URL` targeting `better_test`, `BETTER_FILES_DIRECTORY` set to `storage/test/files` and `.nuxt-test-server` as its build directory. It does not start a second VitePress process, so it can run alongside `dev`; API and Playwright tests use this server by default and preserve `SERVER_BASE_URL` as an explicit override. Prepare both databases with the project-local PostgreSQL cluster before starting the applications.
+- `certs:generate` -> Check the shared local certificate and issue it with mkcert when needed. Use `-- --force` to replace it. See [local HTTPS setup](./index.md#set-up-local-https).
+- `dev` -> Check the certificate and run the generators, Nuxt development server, and VitePress development server. The application uses the `better_dev` database and `storage/dev/files` for originals/tus metadata unless `BETTER_FILES_DIRECTORY` is overridden. It is available at [https://localhost:3000/](https://localhost:3000/); the documentation is exposed through Nuxt at [https://localhost:3000/docs/](https://localhost:3000/docs/).
+- `dev:app` -> Check the certificate and run the generators and Nuxt. Only the parent `dev` command requests VitePress. `dev` and `dev:test` use this shared internal command with their own environment settings.
+- `dev:test` -> Run a separate Nuxt application at [https://localhost:3002/](https://localhost:3002/) with `DATABASE_URL` targeting `better_test`, `BETTER_FILES_DIRECTORY` set to `storage/test/files` and `.nuxt-test-server` as its build directory. It does not start a second VitePress process, so it can run alongside `dev`; API and Playwright tests use this server by default and preserve `SERVER_BASE_URL` as an explicit override. Prepare both databases with the project-local PostgreSQL cluster before starting the applications.
 - `generate` -> Run the project generators, build the VitePress documentation, and then generate the Nuxt application. See the [Nuxt generate documentation](https://nuxt.com/docs/4.x/api/commands/generate).
 - `preview` -> Preview the production Nuxt build. See the [Nuxt preview documentation](https://nuxt.com/docs/4.x/api/commands/preview).
 - `postinstall` -> Generate the Nuxt types and prepare the application after installing dependencies. See the [Nuxt prepare documentation](https://nuxt.com/docs/4.x/api/commands/prepare).
-- `docs:dev` -> Run the internal VitePress development server at [http://localhost:3001/docs/](http://localhost:3001/docs/). Normally, use `dev` to access it through Nuxt at [http://localhost:3000/docs/](http://localhost:3000/docs/).
+- `docs:dev` -> Run the internal VitePress development server at [http://localhost:3001/docs/](http://localhost:3001/docs/). Normally, use `dev` to access it through Nuxt at [https://localhost:3000/docs/](https://localhost:3000/docs/).
 - `docs:build` -> Build the VitePress documentation into `public/docs`. See the [VitePress build documentation](https://vitepress.dev/reference/cli#vitepress-build).
 - `docs:preview` -> Preview the production VitePress build. See the [VitePress preview documentation](https://vitepress.dev/reference/cli#vitepress-preview).
 
@@ -39,7 +40,7 @@ npm run dev
 npm run dev:test
 ```
 
-`db:migrate:test` returns after preparing `better_test` and leaves an already running cluster under the ownership of `db:dev`. Source edits are visible in both applications through HMR, while application data, original files/tus metadata, Nuxt build artifacts, Vite dependency caches, ports, and API/Playwright resets remain isolated. Use [http://localhost:3000/](http://localhost:3000/) for manual prototype checks; automated API and Playwright tests use [http://localhost:3002/](http://localhost:3002/) by default. Do not override development storage with `storage/test/files`; the two databases require separate file roots so cleanup cannot collect the other environment's originals.
+`db:migrate:test` returns after preparing `better_test` and leaves an already running cluster under the ownership of `db:dev`. Source edits are visible in both applications through HMR, while application data, original files/tus metadata, Nuxt build artifacts, Vite dependency caches, ports, and API/Playwright resets remain isolated. Use [https://localhost:3000/](https://localhost:3000/) for manual prototype checks; automated API and Playwright tests use [https://localhost:3002/](https://localhost:3002/) by default. Do not override development storage with `storage/test/files`; the two databases require separate file roots so cleanup cannot collect the other environment's originals.
 
 ## Project scripts
 
@@ -54,11 +55,11 @@ npm run dev:test
 
 ## Tests
 
-- `test:api` -> Run the Vitest API project against `SERVER_BASE_URL`, defaulting to the separately running test application at [http://localhost:3002/](http://localhost:3002/).
+- `test:api` -> Run the Vitest API project against `SERVER_BASE_URL`, defaulting to the separately running test application at [https://localhost:3002/](https://localhost:3002/).
 - `test:nuxt` -> Run the Nuxt component project through its dedicated Vitest configuration.
 - `test:unit` -> Run the Node-based Vitest `unit` and `unitBrowser` projects.
 - `test:memory` -> Build and run the isolated production browser/server memory suite with its own temporary database, storage and one Chromium worker. See [memory testing](./testing/memory.md).
-- `test:playwright` -> Run the Playwright end-to-end and visual tests against `SERVER_BASE_URL`, defaulting to the separately running test application at [http://localhost:3002/](http://localhost:3002/).
+- `test:playwright` -> Run the Playwright end-to-end and visual tests against `SERVER_BASE_URL`, defaulting to the separately running test application at [https://localhost:3002/](https://localhost:3002/).
 - `test:playwright:ui` -> Open the Playwright test runner in UI mode against the same separately running test application.
 - `test:playwright:update` -> Run Playwright against the same separately running test application and update its snapshots.
 

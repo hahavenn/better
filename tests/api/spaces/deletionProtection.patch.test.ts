@@ -110,7 +110,7 @@ describe(SPACES_ENDPOINTS.DELETION_PROTECTION.name, () => {
       });
 
       expect(response.status).toBe(403);
-      expect(response.statusText).toBe("Invalid password");
+      expect(response.statusMessage).toBe("Invalid password");
       expect(await SpacesHelper.getByIdFromDb(spaceId)).toStrictEqual(before);
     });
 

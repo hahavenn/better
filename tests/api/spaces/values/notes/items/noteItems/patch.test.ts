@@ -74,7 +74,7 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe('Unrecognized key: "id"');
+        expect(response.statusMessage).toBe('Unrecognized key: "id"');
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -125,7 +125,7 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe("Note item 'value' must be string");
+        expect(response.statusMessage).toBe("Note item 'value' must be string");
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -186,7 +186,7 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe(
+        expect(response.statusMessage).toBe(
           "Note item 'complete' can't be true when note's 'canBeComplete' is false",
         );
 
@@ -210,7 +210,7 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe(
+        expect(response.statusMessage).toBe(
           "Note item 'complete' must be boolean",
         );
 
@@ -236,7 +236,7 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe('Unrecognized key: "noteId"');
+        expect(response.statusMessage).toBe('Unrecognized key: "noteId"');
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -323,7 +323,7 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe(
+        expect(response.statusMessage).toBe(
           "Note item's updatedAt property must be ISO date string",
         );
 
@@ -350,7 +350,7 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe('Unrecognized key: "createdAt"');
+        expect(response.statusMessage).toBe('Unrecognized key: "createdAt"');
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -374,7 +374,7 @@ describe(
         );
 
         expect(response.status).toBe(401);
-        expect(response.statusText).toBe("Unauthorized");
+        expect(response.statusMessage).toBe("Unauthorized");
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -406,7 +406,7 @@ describe(
         );
 
         expect(response.status).toBe(404);
-        expect(response.statusText).toBe("Space not found");
+        expect(response.statusMessage).toBe("Space not found");
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -434,7 +434,7 @@ describe(
         );
 
         expect(response.status).toBe(404);
-        expect(response.statusText).toBe("Note not found");
+        expect(response.statusMessage).toBe("Note not found");
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -459,7 +459,7 @@ describe(
         );
 
         expect(response.status).toBe(404);
-        expect(response.statusText).toBe("NoteItem not found");
+        expect(response.statusMessage).toBe("NoteItem not found");
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -518,7 +518,7 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe(
+        expect(response.statusMessage).toBe(
           "Invalid input: expected object, received undefined",
         );
 
@@ -540,7 +540,7 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe("No data to update");
+        expect(response.statusMessage).toBe("No data to update");
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -562,7 +562,9 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe('Unrecognized key: "unknownProperty"');
+        expect(response.statusMessage).toBe(
+          'Unrecognized key: "unknownProperty"',
+        );
 
         const noteItemAfter = await NoteItemsHelper.getByIdFromDb(noteItemId);
 
@@ -583,7 +585,9 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe("Space's id must be uuid v4 string");
+        expect(response.statusMessage).toBe(
+          "Space's id must be uuid v4 string",
+        );
       });
 
       it("should fail with invalid note id", async ({ expect }) => {
@@ -600,7 +604,9 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe("Note's 'id' must be uuid v4 string");
+        expect(response.statusMessage).toBe(
+          "Note's 'id' must be uuid v4 string",
+        );
       });
 
       it("should fail with invalid note item id", async ({ expect }) => {
@@ -617,7 +623,9 @@ describe(
         );
 
         expect(response.status).toBe(400);
-        expect(response.statusText).toBe("Note's 'id' must be uuid v4 string");
+        expect(response.statusMessage).toBe(
+          "Note's 'id' must be uuid v4 string",
+        );
       });
 
       it("should fail when space doesn't exist", async ({ expect }) => {
@@ -634,7 +642,7 @@ describe(
         );
 
         expect(response.status).toBe(404);
-        expect(response.statusText).toBe("Space not found");
+        expect(response.statusMessage).toBe("Space not found");
       });
     });
   },

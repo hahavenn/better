@@ -64,7 +64,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe('Unrecognized key: "id"');
+      expect(response.statusMessage).toBe('Unrecognized key: "id"');
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -136,7 +136,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Note name must be string");
+      expect(response.statusMessage).toBe("Note name must be string");
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -156,7 +156,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         `Max note name length is ${MAX_NOTE_NAME_LENGTH}`,
       );
 
@@ -255,7 +255,9 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Note 'canBeComplete' must be boolean");
+      expect(response.statusMessage).toBe(
+        "Note 'canBeComplete' must be boolean",
+      );
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -277,7 +279,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe('Unrecognized key: "items"');
+      expect(response.statusMessage).toBe('Unrecognized key: "items"');
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -299,7 +301,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe('Unrecognized key: "spaceId"');
+      expect(response.statusMessage).toBe('Unrecognized key: "spaceId"');
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -475,7 +477,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Note's 'id' must be uuid v4 string");
+      expect(response.statusMessage).toBe("Note's 'id' must be uuid v4 string");
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -495,7 +497,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Note's after id can't be same as noteId itself",
       );
 
@@ -548,7 +550,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Note's updatedAt property must be ISO date string",
       );
 
@@ -570,7 +572,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe('Unrecognized key: "createdAt"');
+      expect(response.statusMessage).toBe('Unrecognized key: "createdAt"');
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -593,7 +595,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(401);
-      expect(response.statusText).toBe("Unauthorized");
+      expect(response.statusMessage).toBe("Unauthorized");
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -622,7 +624,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -643,7 +645,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Note not found");
+      expect(response.statusMessage).toBe("Note not found");
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -710,7 +712,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Invalid input: expected object, received undefined",
       );
 
@@ -730,7 +732,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("No data to update");
+      expect(response.statusMessage).toBe("No data to update");
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -750,7 +752,9 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe('Unrecognized key: "unknownProperty"');
+      expect(response.statusMessage).toBe(
+        'Unrecognized key: "unknownProperty"',
+      );
 
       const noteAfter = await NotesHelper.getByIdFromDb(noteBefore.id);
 
@@ -768,7 +772,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space's id must be uuid v4 string");
+      expect(response.statusMessage).toBe("Space's id must be uuid v4 string");
     });
 
     it("should fail when space doesn't exist", async ({ expect }) => {
@@ -782,7 +786,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
     });
 
     it("should fail with invalid note id", async ({ expect }) => {
@@ -793,7 +797,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Note's 'id' must be uuid v4 string");
+      expect(response.statusMessage).toBe("Note's 'id' must be uuid v4 string");
     });
 
     it("should fail when note doesn't exist", async ({ expect }) => {
@@ -809,7 +813,7 @@ describe(NOTES_ENDPOINTS.PATCH.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Note not found");
+      expect(response.statusMessage).toBe("Note not found");
     });
   });
 });

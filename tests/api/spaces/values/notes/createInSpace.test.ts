@@ -58,7 +58,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Id of note to create must be null",
       );
 
@@ -154,7 +154,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         `Max note name length is ${MAX_NOTE_NAME_LENGTH}`,
       );
 
@@ -191,7 +191,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe("Note name must be string");
+      expect(createResponse.statusMessage).toBe("Note name must be string");
 
       await SpacesHelper.ensureNotInDb({
         name,
@@ -225,7 +225,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         "Note's spaceId must be null when creating note inside space",
       );
 
@@ -393,7 +393,7 @@ describe(SPACES_ENDPOINTS.CREATE, () => {
       });
 
       expect(createResponse.status).toBe(400);
-      expect(createResponse.statusText).toBe(
+      expect(createResponse.statusMessage).toBe(
         'Unrecognized key: "unexpectedProperty"',
       );
 

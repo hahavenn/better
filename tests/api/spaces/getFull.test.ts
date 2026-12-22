@@ -35,7 +35,7 @@ describe(SPACES_ENDPOINTS.GET_FULL.name, () => {
       );
 
       expect(response.status).toBe(401);
-      expect(response.statusText).toBe("Unauthorized");
+      expect(response.statusMessage).toBe("Unauthorized");
     });
 
     it("should fail when space belongs to another user", async ({ expect }) => {
@@ -57,7 +57,7 @@ describe(SPACES_ENDPOINTS.GET_FULL.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
     });
   });
 
@@ -102,7 +102,7 @@ describe(SPACES_ENDPOINTS.GET_FULL.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space's id must be uuid v4 string");
+      expect(response.statusMessage).toBe("Space's id must be uuid v4 string");
     });
 
     it("should fail when space doesn't exist", async ({ expect }) => {
@@ -117,7 +117,7 @@ describe(SPACES_ENDPOINTS.GET_FULL.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
     });
   });
 });

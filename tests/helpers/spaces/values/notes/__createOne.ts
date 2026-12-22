@@ -38,7 +38,7 @@ export default async function (
     method: "POST",
   });
   if (!response.ok) {
-    throw new Error(response.statusText);
+    throw new Error(response.statusMessage ?? `HTTP ${response.status}`);
   }
 
   const body: NotesCreateResponse = await response.json();

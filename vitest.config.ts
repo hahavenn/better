@@ -12,7 +12,7 @@ export default defineConfig({
        * Named like this because `process.env` has existing variable for `BASE_URL`
        */
       SERVER_BASE_URL:
-        process.env["SERVER_BASE_URL"] ?? "http://localhost:3002",
+        process.env["SERVER_BASE_URL"] ?? "https://localhost:3002",
     },
     projects: [
       {

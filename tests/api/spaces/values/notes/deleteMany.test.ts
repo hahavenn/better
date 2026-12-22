@@ -102,7 +102,7 @@ describe(NOTES_ENDPOINTS.DELETE_MANY.name, () => {
       );
 
       expect(response.status).toBe(401);
-      expect(response.statusText).toBe("Unauthorized");
+      expect(response.statusMessage).toBe("Unauthorized");
       expect((await NotesHelper.getByIdFromDb(noteId)).id).toBe(noteId);
     });
 
@@ -123,7 +123,7 @@ describe(NOTES_ENDPOINTS.DELETE_MANY.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
       expect((await NotesHelper.getByIdFromDb(noteId)).id).toBe(noteId);
     });
 
@@ -145,7 +145,7 @@ describe(NOTES_ENDPOINTS.DELETE_MANY.name, () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Note not found");
+      expect(response.statusMessage).toBe("Note not found");
       expect((await NotesHelper.getByIdFromDb(firstNoteId)).id).toBe(
         firstNoteId,
       );
@@ -292,7 +292,7 @@ describe(NOTES_ENDPOINTS.DELETE_MANY.name, () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe("Space's id must be uuid v4 string");
+      expect(response.statusMessage).toBe("Space's id must be uuid v4 string");
     });
   });
 });

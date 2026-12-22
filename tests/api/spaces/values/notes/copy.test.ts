@@ -90,7 +90,7 @@ describe(NOTES_ENDPOINTS.COPY(":spaceId", ":noteId"), () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
       expect(await NotesHelper.getBySpaceId(targetSpaceId)).toHaveLength(0);
     });
   });
@@ -187,7 +187,7 @@ describe(NOTES_ENDPOINTS.COPY(":spaceId", ":noteId"), () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.statusText).toBe(
+      expect(response.statusMessage).toBe(
         "Target space must be different from source space",
       );
     });
@@ -243,7 +243,7 @@ describe(NOTES_ENDPOINTS.COPY(":spaceId", ":noteId"), () => {
       );
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Note not found");
+      expect(response.statusMessage).toBe("Note not found");
     });
   });
 });

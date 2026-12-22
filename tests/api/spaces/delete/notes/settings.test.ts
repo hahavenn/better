@@ -43,7 +43,7 @@ describe(`${SPACES_ENDPOINTS.DELETE.name} (notes settings)`, () => {
       const response = await SpacesHelper.delete(spaceId, foreignCookie);
 
       expect(response.status).toBe(404);
-      expect(response.statusText).toBe("Space not found");
+      expect(response.statusMessage).toBe("Space not found");
       await expect(
         SpacesNotesSettingsHelper.getBySpaceIdFromDb(spaceId),
       ).resolves.toStrictEqual(settingsBefore);
