@@ -13,6 +13,7 @@ const {
   noteUploadsResetMock,
   creationResetMock,
   notesUiResetMock,
+  passwordsResetMock,
   selectionResetMock,
   userSettingsResetMock,
   spacesResetMock,
@@ -27,6 +28,7 @@ const {
   noteUploadsResetMock: vi.fn(),
   creationResetMock: vi.fn(),
   notesUiResetMock: vi.fn(),
+  passwordsResetMock: vi.fn(),
   selectionResetMock: vi.fn(),
   userSettingsResetMock: vi.fn(),
   spacesResetMock: vi.fn(),
@@ -83,6 +85,12 @@ vi.mock("~~/app/stores/spaces/creation.js", () => ({
   }),
 }));
 
+vi.mock("~~/app/stores/spaces/values/passwords/ui.js", () => ({
+  default: () => ({
+    reset: passwordsResetMock,
+  }),
+}));
+
 vi.mock("~~/app/stores/spaces/values/notes/ui.js", () => ({
   default: () => ({
     reset: notesUiResetMock,
@@ -121,6 +129,7 @@ describe("resetSessionState", () => {
   it("resets every store owned by the current user session", {
     tags: [
       "profile",
+      "space/passwords",
     ],
   }, () => {
     resetSessionState();
@@ -135,6 +144,7 @@ describe("resetSessionState", () => {
 
     expect(creationResetMock).toHaveBeenCalledTimes(1);
     expect(notesUiResetMock).toHaveBeenCalledTimes(1);
+    expect(passwordsResetMock).toHaveBeenCalledOnce();
     expect(selectionResetMock).toHaveBeenCalledTimes(1);
     expect(userSettingsResetMock).toHaveBeenCalledTimes(1);
     expect(spacesResetMock).toHaveBeenCalledTimes(1);

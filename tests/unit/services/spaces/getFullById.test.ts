@@ -215,9 +215,9 @@ describe("spaces service getFullById", () => {
     });
   });
 
-  it("returns empty values when repository returns no data", async () => {
+  it("returns the empty list from the Notes adapter", async () => {
     notesRepositoryMock.getBySpaceId.mockResolvedValue({
-      data: undefined,
+      data: [],
     });
 
     const result = await getFullById("space-id");

@@ -8,6 +8,9 @@ export const API_ROUTER_PARAMETERS = {
   NOTE_ITEMS: {
     ID: "noteItemId",
   },
+  PASSWORD_ENTRIES: {
+    ID: "entryId",
+  },
   SPACES: {
     ID: "spaceId",
   },

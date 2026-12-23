@@ -30,10 +30,10 @@ const {
   NotesSettingsRepositoryMock: {
     runCreateTransaction: vi.fn(),
   },
-  valuesCreateTransactionMapMock: {} as Record<
-    string,
-    ReturnType<typeof vi.fn>
-  >,
+  valuesCreateTransactionMapMock: {
+    notes: vi.fn(),
+    passwords: vi.fn(),
+  },
   spacesRepositoryMock: {
     create: vi.fn(),
     getById: vi.fn(),
@@ -54,8 +54,16 @@ vi.mock("~~/server/repositories/spaces/index.js", () => ({
   default: spacesRepositoryMock,
 }));
 
-vi.mock("~~/server/services/spaces/values/__createTransactionMap.js", () => ({
-  default: valuesCreateTransactionMapMock,
+vi.mock(
+  "~~/server/services/spaces/values/notes/__createTransaction.js",
+  () => ({
+    default: valuesCreateTransactionMapMock.notes,
+  }),
+);
+vi.mock("~~/server/services/spaces/values/passwords/index.js", () => ({
+  default: {
+    createTransaction: valuesCreateTransactionMapMock.passwords,
+  },
 }));
 
 const __createBaseSpace = (
@@ -88,7 +96,7 @@ describe("spaces service create", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    valuesCreateTransactionMapMock[SPACE_TYPES.NOTES] = vi.fn();
+    valuesCreateTransactionMapMock.notes.mockReset();
 
     spacesRepositoryMock.create.mockResolvedValue({
       data: {
@@ -159,7 +167,7 @@ describe("spaces service create", () => {
         success: true,
       },
     });
-    valuesCreateTransactionMapMock[SPACE_TYPES.NOTES] = valuesCreate;
+    valuesCreateTransactionMapMock.notes.mockImplementation(valuesCreate);
 
     await create([
       __createBaseSpace({
@@ -201,12 +209,18 @@ describe("spaces service create", () => {
     ]);
   });
 
-  it("creates space without a values callback when there are no values", async () => {
+  it("binds empty notes to the registered adapter", async () => {
     await create([
       __createBaseSpace(),
     ]);
-
-    expect(spacesRepositoryMock.create.mock.calls[0]?.[3]).toBeUndefined();
+    const [space, , , bind] = spacesRepositoryMock.create.mock.calls[0] ?? [];
+    const tx = {};
+    await bind(tx);
+    expect(valuesCreateTransactionMapMock.notes).toHaveBeenCalledWith(
+      tx,
+      space.id,
+      [],
+    );
   });
 
   it("passes a settings creation callback creating type-specific settings within the space transaction", async () => {
@@ -259,17 +273,38 @@ describe("spaces service create", () => {
     });
   });
 
-  it("creates space without a settings callback when settings are null", async () => {
-    // A type without settings (or a not-yet-registered one) sends
-    // `settings: null`; the value is not part of the current notes-only
-    // create schema, so a widening cast is required
+  it("creates space without a settings callback when settings are null", {
+    tags: [
+      "space/passwords",
+    ],
+  }, async () => {
+    const values = {
+      mode: "server",
+      cryptoContextId: crypto.randomUUID(),
+      envelope: null,
+      fingerprint: null,
+    } as const;
     await create([
       {
         ...__createBaseSpace(),
+        type: SPACE_TYPES.PASSWORDS,
+        baseSettings: {
+          deleteRequiresPassword: true,
+          pinned: false,
+        },
         settings: null,
-      } as unknown as SpaceDataToCreate,
+        values,
+      },
     ]);
-
+    const [space, , , bind] = spacesRepositoryMock.create.mock.calls[0] ?? [];
+    const tx = {};
+    await bind(tx);
+    expect(valuesCreateTransactionMapMock.passwords).toHaveBeenCalledWith(
+      tx,
+      space.id,
+      values,
+    );
+    expect(space).not.toHaveProperty("values");
     expect(spacesRepositoryMock.create.mock.calls[0]?.[1]).toBeUndefined();
     expect(
       NotesSettingsRepositoryMock.runCreateTransaction,

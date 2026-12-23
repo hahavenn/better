@@ -238,6 +238,9 @@
             <UiDivider :thickness="'--s-1'" />
 
             <div class="space_timestamps">
+              <component
+                :is="__spaceInformationComponentMap[activeSpace.type]"
+              />
               <p class="text_small">
                 <strong>{{ t("timestamps.updated_label") }}</strong>
                 <br>
@@ -393,6 +396,7 @@ import useToast from "~/composables/useToast.ts";
 import { SelectionActionsDeleteActionRegistrationKey } from "~/components/shared/SelectionActions/provideInject.js";
 import __spaceContentComponentMap from "./content/_.ts";
 import __spaceControlsComponentMap from "./controls/_.ts";
+import __spaceInformationComponentMap from "./information/_.js";
 import __spaceMoreComponentMap from "./more/_.ts";
 import { ActiveSpaceDeleteActionRegistrationKey } from "./provideInject.js";
 import __spaceTutorialComponentMap from "./tutorial/_.js";
@@ -560,6 +564,7 @@ watch(
 
 const isDeleteDialogOpen = shallowRef(false);
 const deletionPasswordError = shallowRef<string | null>(null);
+
 /**
  * Whether the space deletion request is in flight
  *
@@ -598,6 +603,7 @@ const isPinned = computed(
  * the store data (successful updates refresh it via `fetch` / `fetchFull`)
  */
 const isPinnedModel = shallowRef(isPinned.value);
+
 watch(isPinned, (pinned) => {
   isPinnedModel.value = pinned;
 });
@@ -650,6 +656,7 @@ const isDeletionProtected = computed(
  * Checkbox model mirroring the authoritative deletion-protection state
  */
 const isDeletionProtectedModel = shallowRef(isDeletionProtected.value);
+
 watch(isDeletionProtected, (protectedFromDeletion) => {
   isDeletionProtectedModel.value = protectedFromDeletion;
 });
@@ -908,6 +915,7 @@ function onKeydown(event: KeyboardEvent) {
 
   isFullscreenModel.value = false;
 }
+
 useEventListener(document, "keydown", onKeydown);
 
 /**

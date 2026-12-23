@@ -254,7 +254,7 @@ test("uses thematic controls and scrollbars with neutral fields and fixed destru
         exact: true,
       })
       .click();
-    await page.keyboard.press("Escape");
+    await expect(spaceMenu).toHaveAttribute("aria-expanded", "false");
     const handle = page.getByRole("button", {
       name: "Drag note",
       exact: true,
@@ -297,7 +297,7 @@ test("uses thematic controls and scrollbars with neutral fields and fixed destru
     `[id="${await selected.getAttribute("aria-controls")}"]`,
   );
   const duplicate = actions.getByRole("button", {
-    name: "Duplicate selected",
+    name: "Duplicate",
     exact: true,
   });
   await page.mouse.move(0, 0);

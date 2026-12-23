@@ -48,7 +48,7 @@ test("replaces one attachment after a paused reload while preserving its caption
       })
     ).status,
   ).toBe(204);
-  const initialSpace = (await SpacesHelper.getById(Cookie, spaceId)).space;
+  const initialSpace = await SpacesHelper.notes.getFull(Cookie, spaceId);
   const before = initialSpace.values
     .flatMap((note) => note.items)
     .find((entry) => entry.id === original.itemId);
@@ -129,7 +129,7 @@ test("replaces one attachment after a paused reload while preserving its caption
         exact: false,
       }),
     ).toBeVisible();
-    const pausedSpace = (await SpacesHelper.getById(Cookie, spaceId)).space;
+    const pausedSpace = await SpacesHelper.notes.getFull(Cookie, spaceId);
     expect(pausedSpace.values.flatMap((note) => note.items)).toContainEqual(
       before,
     );
@@ -181,7 +181,7 @@ test("replaces one attachment after a paused reload while preserving its caption
         exact: true,
       }),
     ).toBeVisible();
-    const completedSpace = (await SpacesHelper.getById(Cookie, spaceId)).space;
+    const completedSpace = await SpacesHelper.notes.getFull(Cookie, spaceId);
     const completedItems = completedSpace.values.flatMap((note) => note.items);
     const after = completedItems.find((entry) => entry.id === original.itemId);
     if (!after) {

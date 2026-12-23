@@ -9,6 +9,7 @@ import type {
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
 import notesCreateTransaction from "./notes/__createTransaction.js";
+import PasswordsService from "./passwords/index.js";
 
 /**
  * Initial values inferred from the owning type's creation schema.
@@ -60,6 +61,37 @@ type ValuesCreateTransactionMap = {
  * empty or null initial values
  */
 const __valuesCreateTransactionMap: ValuesCreateTransactionMap = {
+  [SPACE_TYPES.PASSWORDS]: PasswordsService.createTransaction,
   [SPACE_TYPES.NOTES]: notesCreateTransaction,
 };
 export default __valuesCreateTransactionMap;
+
+/**
+ * Bind the selected type's initial values to the parent transaction.
+ *
+ * @template T - Space type that determines the values schema
+ * @param type - Validated space discriminator
+ * @param spaceId - Newly assigned parent ID
+ * @param values - Creation payload for this type
+ * @return Transaction callback, or undefined for types without a values
+ *   adapter
+ */
+export function bindCreation<T extends SpaceType>(
+  type: T,
+  spaceId: string,
+  values: __ValuesToCreate<T>,
+) {
+  const adapters: {
+    [K in SpaceType]?: (
+      tx: Transaction,
+      id: string,
+      data: __ValuesToCreate<K>,
+    ) => RepositoryResult<{
+      success: true;
+    }>;
+  } = __valuesCreateTransactionMap;
+  const adapter = adapters[type];
+  return adapter
+    ? (tx: Transaction) => adapter(tx, spaceId, values)
+    : undefined;
+}

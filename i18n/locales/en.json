@@ -2,6 +2,11 @@
   "action": {
     "back": "Back",
     "create": "Create",
+    "copy_to": "Copy to…",
+    "move_to": "Move to…",
+    "duplicate": "Duplicate",
+    "select_all": "Select all",
+    "clear_selection": "Clear selection",
     "edit": "Edit",
     "delete": "Delete",
     "cancel": "Cancel",
@@ -110,12 +115,22 @@
     "username": "Username"
   },
   "spaces": {
+    "empty_title": "Nothing here yet",
     "delete_requires_password": "Deletion protection (password required to delete)",
     "notes": {
       "add_note": "Add note",
       "settings": {
         "delete_notes_without_confirm": "Delete individual and selected notes without confirmation"
       }
+    },
+    "passwords": {
+      "add": "Add entry",
+      "login": "Login",
+      "password": "Password",
+      "description": "Description",
+      "unlock": "Unlock",
+      "import": "Import entries",
+      "export": "Export entries"
     },
     "pin_to_list": "Pin to list",
     "untitled": "Untitled"

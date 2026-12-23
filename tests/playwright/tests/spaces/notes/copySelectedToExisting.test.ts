@@ -82,7 +82,7 @@ test(
     await page
       .getByRole("button", {
         exact: true,
-        name: "Copy selected to…",
+        name: "Copy to…",
       })
       .click();
 

@@ -5,8 +5,6 @@
  */
 import { beforeAll, describe, it } from "vitest";
 
-import type { SpaceDataToCreate } from "~~/shared/types/spaces/core.js";
-
 import { SPACES_ENDPOINTS } from "~~/shared/constants/spaces/endpoints.js";
 
 import ApiHelper from "~~/tests/helpers/api/index.js";
@@ -29,7 +27,9 @@ describe(SPACES_ENDPOINTS.DUPLICATE(":spaceId"), () => {
     userId = user.id;
   });
 
-  async function createSpaceWithData(spaceData?: Partial<SpaceDataToCreate>) {
+  async function createSpaceWithData(
+    spaceData?: Parameters<typeof SpacesHelper.notes.createBaseData>[1],
+  ) {
     const { data } = await SpacesHelper.create(
       [
         SpacesHelper.notes.createBaseData(userId, spaceData),

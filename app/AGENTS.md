@@ -36,10 +36,16 @@ Size-scale changes must be made in `app/assets/sizes/index.css` and propagated t
 ## app/components/spaces/content/ (type-specific space content)
 
 - `content/_.ts` maps space types to optional main content components rendered by `ActiveSpace.vue`. The complete registration, loading, narrowing, state, and testing requirements for a new type live in [`docs/src/developerGuidelines/howToAddSpaceType.md`](../docs/src/developerGuidelines/howToAddSpaceType.md#9-implement-the-frontend)
+- Report an initial space content load failure once with the standard `errors.load_failed` error toast. Do not render a reload or retry button. Loading, cancellation, switching spaces and leaving the page must never flash an error or empty state. Keep input errors in their form. See section 9.4 of the guide above.
 
 ## app/components/spaces/controls/ (type-specific space controls)
 
 - `controls/_.ts` maps space types to optional controls rendered in the active-space header. See the [new space type guide](../docs/src/developerGuidelines/howToAddSpaceType.md#91-register-applicable-ui-extension-points) for the component contract and registration rules
+
+## Space information and creation panels
+
+- Register read-only type-specific menu facts in `app/components/spaces/information/_.ts`. Keep common timestamps in the shell and omit unused providers.
+- A creation panel under `settings/` may prepare initial values and provide tutorial copy even with `settings: null`. Respect `REQUIRE_CREATION_PROTECTION` and `SENSITIVE_CREATION`. Keep secrets out of shared state, logs and navigation data. Release pending work on departure, reset and cancelled navigation.
 
 ## app/components/spaces/more/ (type-specific "more" dropdown options)
 

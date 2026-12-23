@@ -1,0 +1,24 @@
+{
+  "ru": {
+    "use": "Использовать мастер-пароль ({hint})",
+    "warning": "действует только для этого пространства. Если вы его забудете, восстановить доступ к пространству будет невозможно",
+    "account": "Любой, кто войдёт в ваш аккаунт Better, сможет открыть записи.",
+    "master": "Мастер-пароль",
+    "repeat": "Повторите мастер-пароль",
+    "mismatch": "Введите мастер-пароль и повторите его без изменений.",
+    "failed": "Не удалось подготовить ключ. Проверьте доступность памяти и HTTPS.",
+    "tutorial": "Задайте мастер-пароль и повторите его. Восстановления нет. Если отключить защиту, для доступа достаточно входа в Better.",
+    "unavailable": "Для работы без мастер-пароля администратору нужно настроить ключ сервера."
+  },
+  "en": {
+    "use": "Use a master password ({hint})",
+    "warning": "applies only to this space. If you forget it, you won’t be able to regain access to this space",
+    "account": "Anyone signed in to your Better account can access the entries.",
+    "master": "Master password",
+    "repeat": "Repeat master password",
+    "mismatch": "Enter a nonempty master password and repeat it exactly.",
+    "failed": "Could not prepare the key. Check available memory and HTTPS.",
+    "tutorial": "Set and repeat the master password. It cannot be recovered. Without it, signing in to Better grants access.",
+    "unavailable": "Ask the administrator to configure the server key to use this space without a master password."
+  }
+}

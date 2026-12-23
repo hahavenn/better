@@ -9,6 +9,8 @@ import {
 import type { SpacesCreateResponse } from "~~/shared/apiResponses/spaces/create.js";
 import type { SpacesCreationResult } from "~~/shared/types/spaces/core.js";
 
+import { SENSITIVE_CREATION } from "~~/shared/constants/spaces/creationPolicy.js";
+
 import SpacesHelper from "~~/shared/helpers/spaces/index.js";
 
 import SpacesValidator from "~~/shared/validators/spaces/index.js";
@@ -19,11 +21,32 @@ import SpacesService from "~~/server/services/spaces/index.js";
 
 defineRouteMeta({
   openAPI: {
-    description: "Create spaces with given data",
+    description:
+      "Create spaces with given data. Password spaces require deleteRequiresPassword, null settings and a unique cryptoContextId. For master protection send only the client envelope and key fingerprint.",
     requestBody: {
       content: {
         "application/json": {
           example: [
+            {
+              id: null,
+              type: "passwords",
+              name: null,
+              description: null,
+              userId: "ff1135d7-dad2-4e79-a960-c2271b094b0e",
+              createdAt: null,
+              updatedAt: null,
+              baseSettings: {
+                deleteRequiresPassword: true,
+                pinned: false,
+              },
+              settings: null,
+              values: {
+                cryptoContextId: "8ba1c4ff-b17a-423f-afc6-3973a9ad3319",
+                mode: "server",
+                envelope: null,
+                fingerprint: null,
+              },
+            },
             {
               // Space
               baseSettings: {
@@ -222,17 +245,22 @@ export default defineEventHandler({
       spaces.map((w) => {
         const validationResult = SpacesValidator.toCreate(w);
         if (!validationResult.data) {
+          const type = SpacesHelper.getType(w);
           throw createError({
-            data: w,
             status: 400,
-            statusText: validationResult.error,
+            statusText:
+              type && SENSITIVE_CREATION[type]
+                ? "Invalid space data"
+                : validationResult.error,
           });
         }
 
         // If authorized user is different from space.userId - forbidden to create
         if (validationResult.data.userId !== userId) {
           throw createError({
-            data: validationResult.data.tempId,
+            data: SENSITIVE_CREATION[validationResult.data.type]
+              ? null
+              : validationResult.data.tempId,
             status: 403,
             statusText: "Forbidden to create",
           });

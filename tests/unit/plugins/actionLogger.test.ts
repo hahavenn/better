@@ -4,9 +4,9 @@
  * @module-tag error-reports
  */
 
-import { createPinia, disposePinia, setActivePinia } from "pinia";
+import { createPinia, defineStore, disposePinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { effectScope, onScopeDispose } from "vue";
+import { createApp, effectScope, onScopeDispose } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import type { NuxtApp } from "#app";
@@ -60,6 +60,7 @@ afterEach(() => {
 
 async function start(path: string) {
   const pinia = createPinia();
+  createApp(() => null).use(pinia);
   piniaInstances.push(pinia);
   setActivePinia(pinia);
   const router = createRouter({
@@ -91,6 +92,45 @@ async function start(path: string) {
 }
 
 describe("action logger URL integration", () => {
+  it("excludes vault values and names from password actions", {
+    tags: [
+      "space/passwords",
+    ],
+  }, async () => {
+    const { store } = await start("/en?__errorReports=1");
+    const privateValue = "Synthetic private field";
+    defineStore("activeSpace", {
+      state: () => ({
+        activeId: "vault",
+      }),
+    })();
+    defineStore("spaces", {
+      state: () => ({
+        spaces: [],
+        fullSpace: {
+          id: "vault",
+          type: "passwords",
+          name: privateValue,
+          baseSettings: {
+            pinned: false,
+            deleteRequiresPassword: true,
+          },
+          settings: null,
+          values: {
+            password: privateValue,
+          },
+        },
+      }),
+    })();
+    globalThis.betterActionLogger.add("passwords.reveal");
+    expect(store.actions[0]).toMatchObject({
+      target: "passwords.reveal",
+      spaceType: "passwords",
+      settings: "",
+    });
+    expect(JSON.stringify(store.actions)).not.toContain(privateValue);
+  });
+
   it("applies the initial switch and subsequent links while retaining sanitized diagnostics", async () => {
     const { router, store } = await start("/en?__errorReports=1");
     expect(globalThis.betterActionLogger.isEnabled()).toBe(true);

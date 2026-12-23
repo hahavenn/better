@@ -35,6 +35,7 @@ type SpaceDuplicateAdapterMap = {
  * required adapter is a configuration error, not an unsupported operation.
  */
 const __spaceDuplicateAdapterMap: SpaceDuplicateAdapterMap = {
+  [SPACE_TYPES.PASSWORDS]: null,
   [SPACE_TYPES.NOTES]: duplicateNotes,
 };
 export default __spaceDuplicateAdapterMap;

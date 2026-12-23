@@ -11,3 +11,5 @@ Settings applicability is derived from full schemas, without a separate flag: ob
 During idea formation, review the centralized [capability decision catalog](../../developerGuidelines/howToAddSpaceType.md#space-capability-catalog), including inherited common actions, child/bulk operations, files, lifecycle and onboarding. Tutorial implementation is optional after an explicit decision; technical and user documentation are mandatory. New common capabilities update the catalog and all existing types in the same task.
 
 See [How to add a new space type](../../developerGuidelines/howToAddSpaceType.md) for the centralized cross-stack implementation guide, file map, registration points, tests, localization rules, and final checklist. The current [`notes`](./notes/_.md) implementation is the reference package for a type using every major extension point.
+
+[Passwords](./passwords/_.md) demonstrates a null-settings type with a creation panel, a safe full-space summary and a read-only information component. Its entry commands own data access. Whole-space duplication is disabled. Notes remains responsible for its own empty initial collection and item ordering.

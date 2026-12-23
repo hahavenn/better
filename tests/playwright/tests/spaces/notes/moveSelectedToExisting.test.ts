@@ -81,7 +81,7 @@ test(
     await page
       .getByRole("button", {
         exact: true,
-        name: "Move selected to…",
+        name: "Move to…",
       })
       .click();
     await expect(

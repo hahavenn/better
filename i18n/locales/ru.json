@@ -2,6 +2,11 @@
   "action": {
     "back": "Назад",
     "create": "Создать",
+    "copy_to": "Копировать в…",
+    "move_to": "Переместить в…",
+    "duplicate": "Дублировать",
+    "select_all": "Выбрать все",
+    "clear_selection": "Очистить выбор",
     "edit": "Редактировать",
     "delete": "Удалить",
     "cancel": "Отмена",
@@ -110,12 +115,22 @@
     "username": "Логин"
   },
   "spaces": {
+    "empty_title": "Здесь пока пусто",
     "delete_requires_password": "Защита от удаления (требуется пароль при удалении)",
     "notes": {
       "add_note": "Добавить заметку",
       "settings": {
         "delete_notes_without_confirm": "Удалять отдельные и выбранные заметки без подтверждения"
       }
+    },
+    "passwords": {
+      "add": "Добавить запись",
+      "login": "Логин",
+      "password": "Пароль",
+      "description": "Описание",
+      "unlock": "Разблокировать",
+      "import": "Импорт записей",
+      "export": "Экспорт записей"
     },
     "pin_to_list": "Закрепить в списке",
     "untitled": "Без названия"

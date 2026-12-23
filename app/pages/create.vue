@@ -80,7 +80,16 @@ const postActionComponent = computed(() => {
   return __spaceCreationPostActionComponentMap[postAction.value.type];
 });
 
-async function onCreated(space: Pick<SpaceBase, "id" | "type">) {
+/**
+ * Run the registered post-creation action or open the new space.
+ *
+ * @param space - Newly created space
+ * @param discard - Optional cleanup for an unused first-opening handoff
+ */
+async function onCreated(
+  space: Pick<SpaceBase, "id" | "type">,
+  discard?: () => void,
+) {
   if (
     creationStore.postAction?.type === space.type &&
     __spaceCreationPostActionComponentMap[space.type]
@@ -89,7 +98,7 @@ async function onCreated(space: Pick<SpaceBase, "id" | "type">) {
     return;
   }
 
-  await finishCreation(space);
+  await finishCreation(space, discard);
 }
 
 async function onPostActionCompleted(sessionEnded: boolean) {
@@ -104,7 +113,16 @@ async function onPostActionCompleted(sessionEnded: boolean) {
   }
 }
 
-async function finishCreation(space: Pick<SpaceBase, "id" | "type">) {
+/**
+ * Offer the space tutorial and navigate back to the new space.
+ *
+ * @param space - Target of the tutorial offer
+ * @param discard - Cancel the handoff if navigation fails or is interrupted
+ */
+async function finishCreation(
+  space: Pick<SpaceBase, "id" | "type">,
+  discard?: () => void,
+) {
   tutorialOffer.write({
     spaceId: space.id,
     type: space.type,
@@ -112,10 +130,12 @@ async function finishCreation(space: Pick<SpaceBase, "id" | "type">) {
   creationStore.reset();
   try {
     const navigationResult = await navigateTo(localePath(PATHS.HOME));
-    if (navigationResult === false) {
+    if (navigationResult === false || navigationResult) {
+      discard?.();
       tutorialOffer.clear();
     }
   } catch (error) {
+    discard?.();
     tutorialOffer.clear();
     throw error;
   }

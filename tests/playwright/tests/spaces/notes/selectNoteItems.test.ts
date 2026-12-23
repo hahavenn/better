@@ -123,7 +123,7 @@ test("selects, duplicates and deletes note items", {
   await page
     .getByRole("button", {
       exact: true,
-      name: "Duplicate selected",
+      name: "Duplicate",
     })
     .click();
 
@@ -154,7 +154,7 @@ test("selects, duplicates and deletes note items", {
   await page
     .getByRole("button", {
       exact: true,
-      name: "Delete selected",
+      name: "Delete",
     })
     .click();
 

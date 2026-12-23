@@ -28,6 +28,9 @@ type NotesPerTypeDataToCreate = z.output<typeof SpacesNotesToCreateSchema>;
  * @return per-type part of the create data (`type`, `settings`, `values`)
  */
 export default function (original: SpaceFull): NotesPerTypeDataToCreate {
+  if (original.type !== SPACE_TYPES.NOTES) {
+    throw new Error("Unexpected space type");
+  }
   return {
     settings: original.settings,
     type: SPACE_TYPES.NOTES,

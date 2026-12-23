@@ -268,7 +268,7 @@
           :size="'--s-13'"
           @click="duplicateNoteItem"
         >
-          <span>{{ t("actions.duplicate_item") }}</span>
+          <span>{{ $t("action.duplicate") }}</span>
         </UiButton>
 
         <UiButton
@@ -282,7 +282,7 @@
           :size="'--s-13'"
           @click="openTransfer('copy')"
         >
-          <span>{{ t("actions.copy_to") }}</span>
+          <span>{{ $t("action.copy_to") }}</span>
         </UiButton>
 
         <UiButton
@@ -296,7 +296,7 @@
           :size="'--s-13'"
           @click="openTransfer('move')"
         >
-          <span>{{ t("actions.move_to") }}</span>
+          <span>{{ $t("action.move_to") }}</span>
         </UiButton>
 
         <UiButton

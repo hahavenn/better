@@ -16,7 +16,11 @@ import __extractSettings from "./__extractSettings.js";
  * Base space settings are shared by all types and always present under
  * the `baseSettings` key. Type-specific space settings are optional:
  * only space types with a registered settings repository fetch and merge
- * their settings
+ * their settings. Each values adapter chooses which content can be returned
+ * through this common endpoint.
+ *
+ * @param spaceId - Parent ID checked by the caller
+ * @return Full space with type-specific values or a service error
  */
 export default async function (spaceId: DbSpace["id"]): Promise<
   | {
@@ -74,7 +78,7 @@ export default async function (spaceId: DbSpace["id"]): Promise<
       // with settings, `null` for types without - no key flickering
       // (`spaceId` is a service column and is not merged)
       settings: settingsResult ? __extractSettings(settingsResult.data) : null,
-      values: values.data ?? [],
+      values: values.data,
       // Space types with a settings getter always have their settings row,
       // types without one don't add settings fields - the result always
       // matches the space type's full schema

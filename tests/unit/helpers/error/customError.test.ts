@@ -26,6 +26,10 @@ describe("CustomError", () => {
         CustomError.codes.INVALID,
       ],
       [
+        "INVALID_KEY",
+        CustomError.codes.INVALID_KEY,
+      ],
+      [
         "NOT_FOUND",
         CustomError.codes.NOT_FOUND,
       ],
@@ -149,6 +153,7 @@ describe("CustomError", () => {
         DUPLICATE: "duplicate",
         FATAL: "fatal",
         INVALID: "invalid",
+        INVALID_KEY: "invalidKey",
         NOT_FOUND: "notFound",
         RETRY: "retry",
         STORAGE: "storage",

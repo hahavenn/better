@@ -69,7 +69,7 @@ test("copies selected note items to another note", {
   await page
     .getByRole("button", {
       exact: true,
-      name: "Copy selected to…",
+      name: "Copy to…",
     })
     .click();
   await page

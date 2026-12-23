@@ -7,6 +7,8 @@ import {
 
 import type { NoteItemsDuplicateResponse } from "~~/shared/apiResponses/spaces/values/notes/items/noteItems/duplicate.js";
 
+import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
+
 import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 
 import ensureAuth from "~~/server/guards/ensureAuth.js";
@@ -15,6 +17,7 @@ import ensureCorrectNoteItemId from "~~/server/guards/ensureCorrectNoteItemId.js
 import ensureCorrectSpaceId from "~~/server/guards/ensureCorrectSpaceId.js";
 import ensureNoteHasNoteItem from "~~/server/guards/ensureNoteHasNoteItem.js";
 import ensureSpaceHasNote from "~~/server/guards/ensureSpaceHasNote.js";
+import ensureSpaceType from "~~/server/guards/ensureSpaceType.js";
 import ensureUserOwnSpace from "~~/server/guards/ensureUserOwnSpace.js";
 
 import NoteItemsService from "~~/server/services/spaces/values/notes/items/noteItems/index.js";
@@ -109,6 +112,7 @@ export default defineEventHandler({
 
     const spaceId = ensureCorrectSpaceId(event);
     await ensureUserOwnSpace(userId, spaceId);
+    await ensureSpaceType(spaceId, SPACE_TYPES.NOTES);
 
     const noteId = ensureCorrectNoteId(event);
     await ensureSpaceHasNote(noteId, spaceId);

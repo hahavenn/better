@@ -70,18 +70,19 @@ Closing the tour preserves entered values. Leaving the route, starting creation,
 
 ## Type component registries
 
-Space types plug into six optional UI locations:
+Space types use seven optional UI registries.
 
 ```text
 ActiveSpace.vue
 ├── controls/_.ts  → header controls
+├── information/_.ts → read-only menu information
 ├── more/_.ts      → options dropdown content
 ├── content/_.ts   → main space content
 └── tutorial/_.ts  → renderless type tutorial steps
 
 create.vue
 ├── CreateSpace.vue
-│   └── settings/_.ts  → type settings form
+│   └── settings/_.ts  → type creation panel
 └── creation/_.ts      → post-creation action
 ```
 
@@ -141,5 +142,6 @@ Deletion protection appears in the creation form and the active-space settings m
 
 - [Space lifecycle](./lifecycle.md) describes the matching server operations.
 - [Space settings](./settings.md) describes base and type-specific settings.
-- [Notes frontend](./notes/frontend.md) describes the current type implementation.
+- [Notes frontend](./notes/frontend.md) describes Notes.
+- [Passwords frontend](./passwords/frontend.md) covers secure creation, local snapshots and cancellation.
 - [Frontend state](../../developerGuidelines/frontend/state.md) explains the general store and composable rules.

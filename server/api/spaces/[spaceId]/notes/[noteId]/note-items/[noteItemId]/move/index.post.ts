@@ -126,6 +126,7 @@ export default defineEventHandler({
 
     const sourceSpaceId = ensureCorrectSpaceId(event);
     await ensureUserOwnSpace(userId, sourceSpaceId);
+    await ensureSpaceType(sourceSpaceId, SPACE_TYPES.NOTES);
 
     const sourceNoteId = ensureCorrectNoteId(event);
     await ensureSpaceHasNote(sourceNoteId, sourceSpaceId);

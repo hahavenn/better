@@ -109,7 +109,7 @@ export default async function (
       }
     }
 
-    logger(error);
+    logger("Space creation failed");
     return {
       error: {
         code: CustomError.codes.FATAL,

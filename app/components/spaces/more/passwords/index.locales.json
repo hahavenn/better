@@ -1,0 +1,14 @@
+{
+  "en": {
+    "actions": "Password actions",
+    "delete_all": "Delete all entries",
+    "protection": "Master password",
+    "select": "Select"
+  },
+  "ru": {
+    "actions": "Действия с паролями",
+    "delete_all": "Удалить все записи",
+    "protection": "Мастер-пароль",
+    "select": "Выбрать"
+  }
+}

@@ -35,3 +35,7 @@ An empty update is rejected. A type without a settings schema may update common 
 Shared space types live in [`shared/types/spaces/`](https://github.com/hahavenn/better/tree/main/shared/types/spaces) and are derived from Zod outputs. API response aliases live in [`shared/apiResponses/spaces/`](https://github.com/hahavenn/better/tree/main/shared/apiResponses/spaces), and thin validation wrappers live in [`shared/validators/spaces/`](https://github.com/hahavenn/better/tree/main/shared/validators/spaces).
 
 See the [entity schema guide](../../developerGuidelines/entitiesSchemas.md) for project-wide schema organization and stable-shape rules.
+
+## Sensitive values
+
+[Passwords](./passwords/_.md) declares null settings. Its creation values identify a fresh context and either client or server protection. Full values are limited to a summary. Dedicated command schemas under `shared/schemas/spaces/values/passwords/` validate access, projections, versions and batches. The common layer transports these shapes without inspecting entries.

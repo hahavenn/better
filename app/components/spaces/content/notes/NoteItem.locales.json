@@ -13,9 +13,6 @@
     "actions": {
       "menu": "Note item actions",
       "edit_item": "Edit",
-      "duplicate_item": "Duplicate",
-      "copy_to": "Copy to…",
-      "move_to": "Move to…",
       "create_space": "Create",
       "delete_item": "Delete note item",
       "select_item": "Select note item {value}",
@@ -40,9 +37,6 @@
     "actions": {
       "menu": "Действия с пунктом",
       "edit_item": "Изменить",
-      "duplicate_item": "Дублировать",
-      "copy_to": "Копировать в…",
-      "move_to": "Переместить в…",
       "create_space": "Создать",
       "delete_item": "Удалить пункт",
       "select_item": "Выбрать пункт {value}",

@@ -11,6 +11,9 @@ import { SPACE_TYPES } from "./types.js";
  * determine which implementations the owning registries must provide.
  */
 export const SPACE_TYPE_CAPABILITIES = {
+  [SPACE_TYPES.PASSWORDS]: {
+    duplicate: false,
+  },
   [SPACE_TYPES.NOTES]: {
     duplicate: true,
   },

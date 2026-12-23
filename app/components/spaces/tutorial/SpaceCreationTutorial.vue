@@ -76,7 +76,19 @@ import UiTutorial from "~/components/ui/Tutorial/UiTutorial.vue";
 
 const props = withDefaults(
   defineProps<{
+    /**
+     * Type-specific settings instructions. Omit to use the common text.
+     */
+    settingsHelp?: string | undefined;
+    /**
+     * Suspend the tutorial while creation or its follow-up is running.
+     *
+     * @default false
+     */
     pending?: boolean;
+    /**
+     * Selected type. Null keeps the tutorial on the type selection step.
+     */
     spaceType: SpaceType | null;
   }>(),
   {
@@ -149,7 +161,7 @@ const steps = computed<UiTutorialStep[]>(() => [
     title: t("steps.type.title"),
   },
   {
-    description: t("steps.settings.description"),
+    description: props.settingsHelp ?? t("steps.settings.description"),
     id: SPACE_CREATION_TUTORIAL_TARGETS.SETTINGS,
     nextAction: "none",
     optional: true,

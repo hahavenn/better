@@ -3,12 +3,16 @@ import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
 
 /**
- * Map shared infrastructure failures at an HTTP boundary.
+ * Resolve a service failure using the endpoint's domain status codes.
  *
  * @param error - Safe domain error from a service result
- * @return Capacity exhaustion, retryable contention or unexpected failure status
+ * @param statuses - Optional HTTP statuses for this endpoint's domain errors
+ * @return Endpoint status or the shared infrastructure fallback
  */
-export default function (error: CustomErrorType) {
+export default function (
+  error: CustomErrorType,
+  statuses?: Partial<Record<CustomErrorType["code"], number>>,
+) {
   switch (error.code) {
     case CustomError.codes.STORAGE: {
       return 507;
@@ -17,7 +21,7 @@ export default function (error: CustomErrorType) {
       return 503;
     }
     default: {
-      return 500;
+      return statuses?.[error.code] ?? 500;
     }
   }
 }

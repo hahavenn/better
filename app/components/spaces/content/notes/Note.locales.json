@@ -22,8 +22,6 @@
       "can_be_complete": "Checklist",
       "drag_note": "Drag note",
       "duplicate_note": "Duplicate note",
-      "copy_to": "Copy to…",
-      "move_to": "Move to…",
       "select": "Select note {name}",
       "create_space": "Create",
       "delete_note": "Delete note",
@@ -33,10 +31,6 @@
       "color": "Color"
     },
     "selection": {
-      "copy_to": "Copy selected to…",
-      "move_to": "Move selected to…",
-      "duplicate": "Duplicate selected",
-      "delete": "Delete selected",
       "copy_success": "Selected note items copied",
       "move_success": "Selected note items moved",
       "duplicate_success": "Selected note items duplicated",
@@ -73,8 +67,6 @@
       "can_be_complete": "Чек-лист",
       "drag_note": "Перетащить заметку",
       "duplicate_note": "Дублировать заметку",
-      "copy_to": "Копировать в…",
-      "move_to": "Переместить в…",
       "select": "Выбрать заметку {name}",
       "create_space": "Создать",
       "delete_note": "Удалить заметку",
@@ -84,10 +76,6 @@
       "color": "Цвет"
     },
     "selection": {
-      "copy_to": "Копировать выбранные в…",
-      "move_to": "Переместить выбранные в…",
-      "duplicate": "Дублировать выбранные",
-      "delete": "Удалить выбранные",
       "copy_success": "Выбранные пункты скопированы",
       "move_success": "Выбранные пункты перемещены",
       "duplicate_success": "Выбранные пункты продублированы",

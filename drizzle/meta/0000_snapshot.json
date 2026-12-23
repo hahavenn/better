@@ -1,5 +1,5 @@
 {
-  "id": "ed852159-42b9-4c8e-834a-7bbc6de7b899",
+  "id": "9a19d506-110b-4c6e-bde8-a5101d10d290",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -813,6 +813,465 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.password_entries": {
+      "name": "password_entries",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ciphertext": {
+          "name": "ciphertext",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "iv": {
+          "name": "iv",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "generation": {
+          "name": "generation",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spaceId": {
+          "name": "spaceId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "password_entry_page": {
+          "name": "password_entry_page",
+          "columns": [
+            {
+              "expression": "spaceId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "generation",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "updatedAt",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "password_entries_spaceId_password_vaults_spaceId_fk": {
+          "name": "password_entries_spaceId_password_vaults_spaceId_fk",
+          "tableFrom": "password_entries",
+          "tableTo": "password_vaults",
+          "columnsFrom": [
+            "spaceId"
+          ],
+          "columnsTo": [
+            "spaceId"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "password_entries_spaceId_id_pk": {
+          "name": "password_entries_spaceId_id_pk",
+          "columns": [
+            "spaceId",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.password_operations": {
+      "name": "password_operations",
+      "schema": "",
+      "columns": {
+        "operationId": {
+          "name": "operationId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "protection": {
+          "name": "protection",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resultId": {
+          "name": "resultId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contentRevision": {
+          "name": "contentRevision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offset": {
+          "name": "offset",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "total": {
+          "name": "total",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wrappingRevision": {
+          "name": "wrappingRevision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spaceId": {
+          "name": "spaceId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "targetSpaceId": {
+          "name": "targetSpaceId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expiresAt": {
+          "name": "expiresAt",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "password_operation_expiry": {
+          "name": "password_operation_expiry",
+          "columns": [
+            {
+              "expression": "expiresAt",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "password_operations_spaceId_password_vaults_spaceId_fk": {
+          "name": "password_operations_spaceId_password_vaults_spaceId_fk",
+          "tableFrom": "password_operations",
+          "tableTo": "password_vaults",
+          "columnsFrom": [
+            "spaceId"
+          ],
+          "columnsTo": [
+            "spaceId"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "password_operations_targetSpaceId_password_vaults_spaceId_fk": {
+          "name": "password_operations_targetSpaceId_password_vaults_spaceId_fk",
+          "tableFrom": "password_operations",
+          "tableTo": "password_vaults",
+          "columnsFrom": [
+            "targetSpaceId"
+          ],
+          "columnsTo": [
+            "spaceId"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "password_operations_spaceId_operationId_pk": {
+          "name": "password_operations_spaceId_operationId_pk",
+          "columns": [
+            "spaceId",
+            "operationId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.password_pending_entries": {
+      "name": "password_pending_entries",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ciphertext": {
+          "name": "ciphertext",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "iv": {
+          "name": "iv",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "generation": {
+          "name": "generation",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operationId": {
+          "name": "operationId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spaceId": {
+          "name": "spaceId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "password_pending_entries_spaceId_operationId_password_operations_spaceId_operationId_fk": {
+          "name": "password_pending_entries_spaceId_operationId_password_operations_spaceId_operationId_fk",
+          "tableFrom": "password_pending_entries",
+          "tableTo": "password_operations",
+          "columnsFrom": [
+            "spaceId",
+            "operationId"
+          ],
+          "columnsTo": [
+            "spaceId",
+            "operationId"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "password_pending_entries_spaceId_operationId_id_pk": {
+          "name": "password_pending_entries_spaceId_operationId_id_pk",
+          "columns": [
+            "spaceId",
+            "operationId",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "password_pending_position": {
+          "name": "password_pending_position",
+          "nullsNotDistinct": false,
+          "columns": [
+            "spaceId",
+            "operationId",
+            "position"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.password_vaults": {
+      "name": "password_vaults",
+      "schema": "",
+      "columns": {
+        "cryptoContextId": {
+          "name": "cryptoContextId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clientEnvelope": {
+          "name": "clientEnvelope",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fingerprint": {
+          "name": "fingerprint",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "serverEnvelope": {
+          "name": "serverEnvelope",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contentRevision": {
+          "name": "contentRevision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "generation": {
+          "name": "generation",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "mode": {
+          "name": "mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wrappingRevision": {
+          "name": "wrappingRevision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "spaceId": {
+          "name": "spaceId",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "password_vaults_spaceId_spaces_id_fk": {
+          "name": "password_vaults_spaceId_spaces_id_fk",
+          "tableFrom": "password_vaults",
+          "tableTo": "spaces",
+          "columnsFrom": [
+            "spaceId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "password_vaults_cryptoContextId_unique": {
+          "name": "password_vaults_cryptoContextId_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "cryptoContextId"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "password_mode_envelope": {
+          "name": "password_mode_envelope",
+          "value": "(\"password_vaults\".\"mode\"='master' AND \"password_vaults\".\"clientEnvelope\" IS NOT NULL AND \"password_vaults\".\"serverEnvelope\" IS NULL) OR (\"password_vaults\".\"mode\"='server' AND \"password_vaults\".\"serverEnvelope\" IS NOT NULL AND \"password_vaults\".\"clientEnvelope\" IS NULL)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.space_base_settings": {

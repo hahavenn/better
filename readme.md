@@ -45,6 +45,10 @@ The development command explicitly loads `.env.example` through Nuxt's `--dotenv
 
 To override a value for one launch without changing `.env.example`, pass it through the process environment. For example, enable the user action logger with `NUXT_PUBLIC_ACTION_LOGGER_ENABLED=true npm run dev`.
 
+#### Password space keys
+
+Account-managed Passwords spaces use the private `BETTER_PASSWORDS_KEK_RING` and `BETTER_PASSWORDS_ACTIVE_KEK_ID` variables. The tracked development key is public. Provision independent server keys and retain old key IDs before deploying. See [Password protection and deployment](https://github.com/hahavenn/better/blob/main/docs/src/entities/spaces/passwords/security.md) for recovery, HTTPS and schema requirements.
+
 ### Start the development database
 
 In the first terminal, run:

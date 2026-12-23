@@ -76,6 +76,20 @@ describe("notes space values create transaction adapter", () => {
     expect(result).toBe(repositoryResult);
   });
 
+  it("skips preparation and writes for empty notes", async () => {
+    await expect(
+      createTransaction({} as Transaction, "space-id", []),
+    ).resolves.toEqual({
+      data: {
+        success: true,
+      },
+    });
+    expect(prepareToCreateMock).not.toHaveBeenCalled();
+    expect(
+      notesRepositoryMock.runCreateMultipleWithNoteItemsTransaction,
+    ).not.toHaveBeenCalled();
+  });
+
   it("passes the repository error through", async () => {
     const error = CustomError.create({
       code: CustomError.codes.FATAL,
@@ -89,7 +103,7 @@ describe("notes space values create transaction adapter", () => {
     );
 
     await expect(
-      createTransaction({} as Transaction, "space-id", []),
+      createTransaction({} as Transaction, "space-id", VALUES),
     ).resolves.toEqual({
       error,
     });

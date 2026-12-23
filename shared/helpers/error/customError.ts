@@ -4,6 +4,10 @@ const CUSTOM_ERROR_CODES = {
   EXPIRED: "expired",
   FATAL: "fatal",
   INVALID: "invalid",
+  /**
+   * The supplied key does not grant access to the requested data.
+   */
+  INVALID_KEY: "invalidKey",
   NOT_FOUND: "notFound",
   RETRY: "retry",
   STORAGE: "storage",
@@ -18,11 +22,14 @@ export type CustomErrorType = {
 };
 
 /**
- * Custom error object to handler logic errors
+ * Create and recognize domain errors shared by application layers.
  */
 const CustomError = {
   /**
-   * Check if provided error is `CustomErrorType`
+   * Check the shape and code of a domain error.
+   *
+   * @param error - Value received from a caller or caught during an operation
+   * @return Whether the value matches the type, without verifying its origin
    */
   check(error: unknown): error is CustomErrorType {
     return (
@@ -42,7 +49,10 @@ const CustomError = {
   codes: CUSTOM_ERROR_CODES,
 
   /**
-   * Create and return typed error for further handling
+   * Type-check a domain error without wrapping it in an exception.
+   *
+   * @param error - Domain code and caller-provided message
+   * @return The original error object
    */
   create(error: CustomErrorType) {
     return error;

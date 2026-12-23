@@ -27,6 +27,14 @@ export default async function (
   spaceId: DbSpace["id"],
   values: NotesToCreate["values"],
 ) {
+  if (values.length === 0) {
+    return {
+      data: {
+        success: true as const,
+      },
+    };
+  }
+
   const prepared = await __prepareToCreate(
     values.map((value) => ({
       ...value,

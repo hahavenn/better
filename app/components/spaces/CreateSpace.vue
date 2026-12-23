@@ -11,6 +11,7 @@
 
       <SpaceCreationTutorial
         :pending="isCreating || props.postCreatePending"
+        :settings-help="optionsRef?.tutorial?.()"
         :space-type="spaceTypeModel ? (spaceTypeModel.id as SpaceType) : null"
       />
     </div>
@@ -41,11 +42,13 @@
     <SpaceBaseOptions
       v-model="spaceBaseSettingsModel"
       :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.BASE_SETTINGS"
+      :require-protection="requireProtection"
     />
 
     <UiSelect
       v-model="spaceTypeModel"
       :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.TYPE"
+      :disabled="isCreating || props.postCreatePending"
       :highlight="isCreateAttempted && spaceTypeModel === null"
       :label="t('type')"
       :label-visible="true"
@@ -57,9 +60,10 @@
     <SpaceOptions
       v-if="spaceTypeModel"
       :key="spaceTypeModel.id"
+      ref="optionsRef"
       v-model="spaceSettingsModel"
       :data-tutorial-target="
-        spaceSettingsModel === null
+        spaceSettingsModel === null && !optionsRef?.tutorial?.()
           ? undefined
           : SPACE_CREATION_TUTORIAL_TARGETS.SETTINGS
       "
@@ -92,11 +96,20 @@
   lang="ts"
   setup
 >
-import { computed, shallowRef, useTemplateRef, watch } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { useI18n, useUserSession } from "#imports";
 
 import type { UiSelectOption } from "~/components/ui/Select/types";
-import type { SpaceCreationPreset } from "~/types/spaces/creation.js";
+import type {
+  CreationPreparation,
+  SpaceCreationPreset,
+} from "~/types/spaces/creation.js";
 import type { SpaceBaseSettings } from "~~/shared/types/spaces/baseSettings.js";
 import type {
   SpaceBase,
@@ -107,10 +120,13 @@ import type {
 import { SPACE_CREATION_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/creation.js";
 import typesOptions from "~/constants/spaces/typesOptions.ts";
 import { DEFAULT_BASE_SETTINGS } from "~~/shared/constants/spaces/baseSettings.js";
+import { REQUIRE_CREATION_PROTECTION } from "~~/shared/constants/spaces/creationPolicy.js";
 import {
   MAX_SPACE_DESCRIPTION,
   MAX_SPACE_NAME,
 } from "~~/shared/constants/spaces/index.js";
+
+import SpacesValidator from "~~/shared/validators/spaces/index.js";
 
 import useActiveSpaceStore from "~/stores/spaces/active.ts";
 import useSpacesStore from "~/stores/spaces/index.ts";
@@ -122,20 +138,36 @@ import SpaceOptions from "./SpaceOptions.vue";
 import SpaceCreationTutorial from "./tutorial/SpaceCreationTutorial.vue";
 
 const props = defineProps<{
+  /**
+   * Preselect the requested type. Omit or pass null to start unselected.
+   */
   initialType?: SpaceType | null;
+  /**
+   * Keep submission and the tutorial disabled during post-creation work.
+   *
+   * @default false
+   */
   postCreatePending?: boolean;
+  /**
+   * Supply initial values only for the matching space type.
+   *
+   * @description
+   * Omit or pass null to use the type's normal creation flow.
+   */
   preset?: SpaceCreationPreset | null;
 }>();
 
 const emit = defineEmits<{
   created: [
     space: Pick<SpaceBase, "id" | "type">,
+    discard?: (() => void) | undefined,
   ];
 }>();
 
 const { locale, t } = useI18n({
   useScope: "local",
 });
+
 const spaceStore = useSpacesStore();
 const activeSpaceStore = useActiveSpaceStore();
 const { user } = useUserSession();
@@ -144,6 +176,7 @@ const headingRef = useTemplateRef<HTMLElement>("headingRef");
 
 const spaceNameModel = shallowRef("");
 const spaceDescriptionModel = shallowRef("");
+
 /**
  * Whether the name and description inputs are valid (filled within their
  * max length), reported by `UiInput` via the `isValid` model
@@ -157,6 +190,7 @@ const spaceTypeOptions = computed<UiSelectOption[]>(() =>
     icon: option.icon,
   })),
 );
+
 const spaceTypeModel = shallowRef<UiSelectOption | null>(
   props.initialType
     ? (spaceTypeOptions.value.find(
@@ -164,6 +198,7 @@ const spaceTypeModel = shallowRef<UiSelectOption | null>(
       ) ?? null)
     : null,
 );
+
 /**
  * Space type-specific settings, filled by `SpaceOptions`
  *
@@ -172,6 +207,7 @@ const spaceTypeModel = shallowRef<UiSelectOption | null>(
  * they are not initialized yet; an object of the type's settings otherwise
  */
 const spaceSettingsModel = shallowRef<SpaceFull["settings"] | null>(null);
+
 /**
  * Base space settings, shared by all space types, filled by
  * `SpaceBaseOptions`
@@ -179,10 +215,44 @@ const spaceSettingsModel = shallowRef<SpaceFull["settings"] | null>(null);
 const spaceBaseSettingsModel = shallowRef<SpaceBaseSettings>({
   ...DEFAULT_BASE_SETTINGS,
 });
-// Reset settings model if type changed
-watch(spaceTypeModel, () => {
-  spaceSettingsModel.value = null;
+
+/**
+ * Access type-specific preparation without reading the form's secrets.
+ */
+const optionsRef =
+  useTemplateRef<InstanceType<typeof SpaceOptions>>("optionsRef");
+
+const requireProtection = computed(() =>
+  Boolean(
+    spaceTypeModel.value &&
+      REQUIRE_CREATION_PROTECTION[spaceTypeModel.value.id as SpaceType],
+  ),
+);
+
+/**
+ * Invalidate pending preparation when the form unmounts or changes type.
+ */
+let generation = 0;
+
+onBeforeUnmount(() => {
+  generation++;
 });
+
+watch(
+  spaceTypeModel,
+  () => {
+    generation++;
+    spaceBaseSettingsModel.value = {
+      ...spaceBaseSettingsModel.value,
+      deleteRequiresPassword:
+        requireProtection.value || DEFAULT_BASE_SETTINGS.deleteRequiresPassword,
+    };
+    spaceSettingsModel.value = null;
+  },
+  {
+    immediate: true,
+  },
+);
 
 const isFormCorrect = computed(
   () =>
@@ -190,6 +260,7 @@ const isFormCorrect = computed(
     isNameValid.value &&
     isDescriptionValid.value,
 );
+
 /**
  * Whether the user has already tried to create the space with an
  * incorrect form
@@ -199,6 +270,7 @@ const isFormCorrect = computed(
  * select) stay highlighted until they become correct
  */
 const isCreateAttempted = shallowRef(false);
+
 /**
  * Whether the space creation request is in flight
  *
@@ -208,6 +280,13 @@ const isCreateAttempted = shallowRef(false);
  */
 const isCreating = shallowRef(false);
 
+/**
+ * Prepare, validate and create one space for the current account.
+ *
+ * @description
+ * A type may resolve an interrupted request before retrying. A successful
+ * creation passes any cleanup callback to the navigation owner.
+ */
 async function handler() {
   if (isCreating.value || props.postCreatePending) {
     return;
@@ -218,24 +297,27 @@ async function handler() {
     return;
   }
 
-  if (
-    !(
-      spaceTypeModel.value?.id &&
-      user.value?.id &&
-      spaceSettingsModel.value &&
-      isFormCorrect.value
-    )
-  ) {
+  if (!(spaceTypeModel.value?.id && user.value?.id)) {
     return;
   }
 
   isCreating.value = true;
 
-  // The API accepts an array, but the app creates a single space at a
-  // time (see `spaceStore.create`), so only the first result is handled.
-  // Batch creation will need per-item success/failure reporting
-  const createResponse = await spaceStore.create([
-    {
+  const current = generation;
+  const currentOwner = user.value.id;
+  const isCurrent = () =>
+    current === generation && user.value?.id === currentOwner;
+
+  let preparation: CreationPreparation | null | undefined;
+
+  try {
+    preparation = await optionsRef.value?.prepare?.();
+
+    if (!isCurrent() || preparation === null) {
+      return;
+    }
+
+    const validated = SpacesValidator.toCreate({
       id: null,
       baseSettings: spaceBaseSettingsModel.value,
       createdAt: null,
@@ -246,47 +328,87 @@ async function handler() {
           ? spaceDescriptionModel.value
           : null,
       type: spaceTypeModel.value.id as SpaceType,
-      userId: user.value.id,
+      userId: currentOwner,
       values:
-        props.preset?.type === spaceTypeModel.value.id
+        preparation?.values ??
+        (props.preset?.type === spaceTypeModel.value.id
           ? props.preset.values
-          : [],
+          : []),
       settings: spaceSettingsModel.value,
-    },
-  ]);
-
-  if (!createResponse.ok) {
-    // The error toast is shown by the store request; keep the form as-is, so
-    // the user can retry the creation
-    isCreating.value = false;
-    return;
-  }
-
-  const [createdSpace] = createResponse.data.success;
-  if (!createdSpace) {
-    // The API reports a failed creation without an HTTP error (207) — with a
-    // single space it means nothing was created
-    isCreating.value = false;
-    toast.show({
-      description: t("errors.create_failed"),
-      type: "error",
     });
-    return;
+
+    if (!validated.data) {
+      toast.show({
+        description: t("errors.create_failed"),
+        type: "error",
+      });
+      return;
+    }
+
+    const createResponse = await spaceStore.create([
+      validated.data,
+    ]);
+
+    if (!isCurrent()) {
+      return;
+    }
+
+    const createdSpace = createResponse.ok
+      ? createResponse.data.success[0]
+      : await preparation?.resolve();
+
+    if (!isCurrent()) {
+      return;
+    }
+
+    if (!(createResponse.ok || createdSpace)) {
+      // The error toast is shown by the store request; keep the form as-is, so
+      // the user can retry the creation
+      return;
+    }
+
+    if (!createdSpace) {
+      if (createResponse.ok) {
+        preparation?.failure?.(createResponse.data.failed[0]?.reason);
+      }
+
+      // The API reports a failed creation without an HTTP error (207) — with a
+      // single space it means nothing was created
+      toast.show({
+        description: t("errors.create_failed"),
+        type: "error",
+      });
+      return;
+    }
+
+    // Best-effort refresh of the list so the created space becomes visible;
+    // a failure here is only a warning — the space itself is already created
+    await spaceStore.fetch(undefined, {
+      onError: "warning",
+    });
+
+    if (!isCurrent()) {
+      return;
+    }
+
+    const discard = preparation?.finish(createdSpace.id);
+    preparation = undefined;
+    activeSpaceStore.setActive(createdSpace.id);
+
+    const created = {
+      id: createdSpace.id,
+      type: validated.data.type,
+    };
+
+    if (discard) {
+      emit("created", created, discard);
+    } else {
+      emit("created", created);
+    }
+  } finally {
+    isCreating.value = false;
+    preparation?.finish(null);
   }
-
-  // Best-effort refresh of the list so the created space becomes visible;
-  // a failure here is only a warning — the space itself is already created
-  await spaceStore.fetch(undefined, {
-    onError: "warning",
-  });
-
-  isCreating.value = false;
-
-  activeSpaceStore.setActive(createdSpace.id);
-  emit("created", {
-    id: createdSpace.id,
-    type: spaceTypeModel.value.id as SpaceType,
-  });
 }
 
 defineExpose({

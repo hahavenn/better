@@ -39,7 +39,7 @@
         <EmptyStateAction
           data-action-log="note.create.open"
           :action-label="t('empty.action')"
-          :title="t('empty.title')"
+          :title="$t('spaces.empty_title')"
           @activate="openAddNote"
         />
       </li>
@@ -134,7 +134,7 @@
           :size="'--s-13'"
           @click="openSelectedTransfer('copy')"
         >
-          {{ t("selection.copy_to") }}
+          {{ $t("action.copy_to") }}
         </UiButton>
 
         <UiButton
@@ -149,7 +149,7 @@
           :size="'--s-13'"
           @click="openSelectedTransfer('move')"
         >
-          {{ t("selection.move_to") }}
+          {{ $t("action.move_to") }}
         </UiButton>
 
         <UiButton
@@ -164,7 +164,7 @@
           :size="'--s-13'"
           @click="duplicateSelectedNotes"
         >
-          {{ t("selection.duplicate") }}
+          {{ $t("action.duplicate") }}
         </UiButton>
 
         <UiButton
@@ -214,7 +214,7 @@
           :use-thematic-palette="false"
           @click="requestSelectedDeletion"
         >
-          {{ t("selection.delete") }}
+          {{ $t("action.delete") }}
         </UiButton>
       </template>
 

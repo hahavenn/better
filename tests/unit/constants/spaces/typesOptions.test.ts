@@ -4,6 +4,31 @@ import spaceTypesOptions from "~~/app/constants/spaces/typesOptions.js";
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
 
 describe("spaceTypesOptions", () => {
+  it("offers Passwords with its key icon in both locales", {
+    tags: [
+      "space/passwords",
+    ],
+  }, () => {
+    for (const [locale, name] of [
+      [
+        "en",
+        "Passwords",
+      ],
+      [
+        "ru",
+        "Пароли",
+      ],
+    ] as const) {
+      expect(
+        spaceTypesOptions(locale).find(
+          (option) => option.type === SPACE_TYPES.PASSWORDS,
+        ),
+      ).toMatchObject({
+        name,
+        icon: "key",
+      });
+    }
+  });
   it("returns an option for every space type", {
     tags: [
       "spaces",

@@ -1,0 +1,10 @@
+{
+  "en": {
+    "method": "Encryption method:",
+    "count": "Number of entries:"
+  },
+  "ru": {
+    "method": "Метод шифрования:",
+    "count": "Количество записей:"
+  }
+}

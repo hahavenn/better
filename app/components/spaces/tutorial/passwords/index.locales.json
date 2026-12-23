@@ -1,0 +1,34 @@
+{
+  "en": {
+    "new": "New entry",
+    "start": "Choose Add entry to insert an editable row.",
+    "fill": "Fill in the row",
+    "edit": "Enter a login and a password or use the dice to generate one. The description is optional.",
+    "save": "Save the entry",
+    "commit": "Press the check mark to save your entry in the space.",
+    "read": "Use your entry",
+    "copy": "The eye reveals the password. Each field has its own copy button. Open the three-dot menu and choose Edit to change the entry.",
+    "lock": "Lock the space",
+    "close": "Lock the space before stepping away. Leaving it also locks it. You will need your master password next time. It cannot be recovered.",
+    "mobileStart": "Tap the highlighted button to open the new entry form in full screen.",
+    "mobileFill": "Fill in the form",
+    "mobileCommit": "Tap Save at the bottom of the dialog to save your entry.",
+    "mobileCopy": "Tap the three dots next to the login to open the entry. You can reveal the password, copy a field or edit the entry from the Actions menu at the bottom."
+  },
+  "ru": {
+    "new": "Новая запись",
+    "start": "Нажмите «Добавить запись», чтобы открыть новую строку.",
+    "fill": "Заполните строку",
+    "edit": "Введите логин и пароль или нажмите на кубик, чтобы создать пароль. Описание можно оставить пустым.",
+    "save": "Сохраните запись",
+    "commit": "Нажмите галочку, чтобы сохранить запись в этом пространстве.",
+    "read": "Работа с записью",
+    "copy": "Глаз показывает пароль. У каждого поля есть кнопка копирования. Чтобы изменить запись, откройте меню «…» и выберите «Редактирование».",
+    "lock": "Блокировка",
+    "close": "Нажмите на замок перед уходом. При переходе в другое пространство блокировка сработает автоматически. Для следующего входа потребуется мастер-пароль. Восстановить его нельзя.",
+    "mobileStart": "Нажмите выделенную кнопку, чтобы открыть форму новой записи на весь экран.",
+    "mobileFill": "Заполните форму",
+    "mobileCommit": "Нажмите «Сохранить» внизу окна, чтобы добавить запись.",
+    "mobileCopy": "Нажмите «…» справа от логина. В карточке можно показать пароль, скопировать любое поле или открыть меню «Действия» внизу для редактирования."
+  }
+}

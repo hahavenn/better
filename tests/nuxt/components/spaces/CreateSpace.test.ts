@@ -4,6 +4,7 @@
  * @module-tag spaces
  */
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_BASE_SETTINGS } from "~~/shared/constants/spaces/baseSettings.js";
@@ -51,7 +52,7 @@ const { createMock, fetchMock, setActiveMock, showToastMock, user } =
     showToastMock: vi.fn(),
     user: {
       value: {
-        id: "user-id",
+        id: "c66c2400-a250-4471-9781-812dc47195fb",
       } as {
         id: string;
       } | null,
@@ -103,7 +104,7 @@ async function selectNotes(
 describe("CreateSpace", () => {
   beforeEach(() => {
     user.value = {
-      id: "user-id",
+      id: "c66c2400-a250-4471-9781-812dc47195fb",
     };
     createMock.mockReset();
     fetchMock.mockReset().mockResolvedValue({
@@ -118,9 +119,69 @@ describe("CreateSpace", () => {
     const wrapper = await mountSuspended(CreateSpace);
 
     await wrapper.getComponent(UiButton).trigger("click");
+    await flushPromises();
 
     expect(wrapper.getComponent(UiSelect).props("highlight")).toBe(true);
     expect(createMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps deletion protection when creating without a master password", {
+    tags: [
+      "space/passwords",
+    ],
+  }, async () => {
+    createMock.mockResolvedValue({
+      ok: true,
+      data: {
+        success: [
+          {
+            id: "vault",
+            tempId: null,
+          },
+        ],
+        failed: [],
+      },
+    });
+    const wrapper = await mountSuspended(CreateSpace);
+    const select = wrapper.getComponent(UiSelect);
+    await select.get('[role="combobox"]').trigger("click");
+    const option = select
+      .findAll('[role="option"]')
+      .find((item) => item.text().includes("Passwords"));
+    if (!option) {
+      throw new Error("Missing password option");
+    }
+    await option.trigger("click");
+    await flushPromises();
+    const submit = wrapper.get('[data-action-log="space.create"]');
+    await submit.trigger("click");
+    await flushPromises();
+    expect(createMock).not.toHaveBeenCalled();
+    expect(wrapper.get('[role="alert"]').text()).toContain(
+      "nonempty master password",
+    );
+    await wrapper
+      .get('[data-action-log="passwords.master.toggle"]')
+      .trigger("click");
+    await submit.trigger("click");
+    await flushPromises();
+    expect(createMock).toHaveBeenCalledWith([
+      expect.objectContaining({
+        baseSettings: {
+          ...DEFAULT_BASE_SETTINGS,
+          deleteRequiresPassword: true,
+        },
+        settings: null,
+        type: "passwords",
+        values: {
+          mode: "server",
+          cryptoContextId: expect.any(String),
+          envelope: null,
+          fingerprint: null,
+        },
+      }),
+    ]);
+    wrapper.unmount();
   });
 
   it("creates a notes space and activates it", async () => {
@@ -150,6 +211,7 @@ describe("CreateSpace", () => {
     ).toBe("notes");
 
     await wrapper.getComponent(UiButton).trigger("click");
+    await flushPromises();
 
     expect(createMock).toHaveBeenCalledWith([
       expect.objectContaining({
@@ -158,7 +220,7 @@ describe("CreateSpace", () => {
         name: "Space",
         settings: DEFAULT_NOTES_SETTINGS,
         type: "notes",
-        userId: "user-id",
+        userId: "c66c2400-a250-4471-9781-812dc47195fb",
         values: [],
       }),
     ]);
@@ -197,6 +259,7 @@ describe("CreateSpace", () => {
       ?.get("button")
       .trigger("click");
     await wrapper.getComponent(UiButton).trigger("click");
+    await flushPromises();
 
     expect(createMock).toHaveBeenCalledWith([
       expect.objectContaining({
@@ -216,6 +279,7 @@ describe("CreateSpace", () => {
     });
 
     await wrapper.getComponent(UiButton).trigger("click");
+    await flushPromises();
 
     expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(true);
     expect(
@@ -244,6 +308,7 @@ describe("CreateSpace", () => {
     await selectNotes(wrapper);
 
     await wrapper.getComponent(UiButton).trigger("click");
+    await flushPromises();
 
     expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(false);
     expect(wrapper.emitted("created")).toBeUndefined();
@@ -287,6 +352,7 @@ describe("CreateSpace", () => {
     });
 
     await wrapper.getComponent(UiButton).trigger("click");
+    await flushPromises();
 
     expect(createMock).toHaveBeenCalledWith([
       expect.objectContaining({
@@ -307,6 +373,7 @@ describe("CreateSpace", () => {
     expect(wrapper.getComponent(UiSelect).props("modelValue")).toBeNull();
 
     await wrapper.getComponent(UiButton).trigger("click");
+    await flushPromises();
 
     expect(createMock).not.toHaveBeenCalled();
   });
@@ -328,6 +395,7 @@ describe("CreateSpace", () => {
     await selectNotes(wrapper);
 
     await wrapper.getComponent(UiButton).trigger("click");
+    await flushPromises();
 
     expect(showToastMock).toHaveBeenCalledWith({
       description: expect.any(String),

@@ -10,6 +10,7 @@ import useSpacesStore from "~/stores/spaces/index.js";
 import useRecordingsStore from "~/stores/spaces/values/notes/recordings/index.js";
 import useNotesUiStore from "~/stores/spaces/values/notes/ui.js";
 import useNoteUploadsStore from "~/stores/spaces/values/notes/uploads.js";
+import usePasswordsUiStore from "~/stores/spaces/values/passwords/ui.js";
 import useUploadsStore from "~/stores/uploads/index.js";
 import useUserSettingsStore from "~/stores/userSettings/index.js";
 
@@ -20,6 +21,7 @@ import useUserSettingsStore from "~/stores/userSettings/index.js";
  * Extend this function whenever another session-dependent store is added.
  */
 export default function () {
+  usePasswordsUiStore().reset();
   useContextModeStore().reset();
   useProfileDraftStore().reset();
   useProfileAvatarStore().reset();

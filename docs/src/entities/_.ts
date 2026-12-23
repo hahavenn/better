@@ -61,6 +61,33 @@ const docsEntities: DefaultTheme.SidebarItem[] = [
         link: `/${SPACES_PREFIX}/notes/_.md`,
         text: "Notes",
       },
+      {
+        collapsed: true,
+        items: [
+          {
+            link: `/${SPACES_PREFIX}/passwords/forUsers.md`,
+            text: "For users",
+          },
+          {
+            link: `/${SPACES_PREFIX}/passwords/lifecycle.md`,
+            text: "Lifecycle",
+          },
+          {
+            link: `/${SPACES_PREFIX}/passwords/frontend.md`,
+            text: "Frontend",
+          },
+          {
+            link: `/${SPACES_PREFIX}/passwords/security.md`,
+            text: "Protection and deployment",
+          },
+          {
+            link: `/${SPACES_PREFIX}/passwords/format.md`,
+            text: "File formats",
+          },
+        ],
+        link: `/${SPACES_PREFIX}/passwords/_.md`,
+        text: "Passwords",
+      },
     ],
     link: `/${SPACES_PREFIX}/_.md`,
     text: "Spaces",

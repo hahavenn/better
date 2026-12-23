@@ -9,6 +9,10 @@ export const SPACE_TYPES = {
    * Plain notes
    */
   NOTES: "notes",
+  /**
+   * Encrypted credential entries with optional master password protection.
+   */
+  PASSWORDS: "passwords",
 } as const;
 
 /**
@@ -22,4 +26,5 @@ export const SPACE_TYPES = {
  */
 export const SPACE_TYPES_TUPLE = [
   SPACE_TYPES.NOTES,
+  SPACE_TYPES.PASSWORDS,
 ] as const;

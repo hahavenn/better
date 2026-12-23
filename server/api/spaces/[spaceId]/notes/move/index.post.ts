@@ -131,6 +131,7 @@ export default defineEventHandler({
     const userId = await ensureAuth(event);
     const sourceSpaceId = ensureCorrectSpaceId(event);
     await ensureUserOwnSpace(userId, sourceSpaceId);
+    await ensureSpaceType(sourceSpaceId, SPACE_TYPES.NOTES);
 
     const body = await readBody(event);
     const query = getQuery(event);

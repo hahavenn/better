@@ -67,12 +67,27 @@ Inherited common behavior is part of the existing product contract. A new type c
 | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Persisted settings                                                           | The full schema declares an object or `null`. Settings objects require compatible base/create/update schemas, defaults and repository; settings UI is added where the product contract needs controls |
 | Initial values                                                               | The creation schema defines accepted data. Nonempty initial values require a transaction adapter; an exact empty contract omits it                                                                    |
-| Main content, header controls, additional menu entries and creation settings | Independent optional `content`, `controls`, `more` and `settings` component registries; absence is valid and does not imply other components are absent                                               |
+| Main content, header controls, menu information, actions and creation panels | Independent optional `content`, `controls`, `information`, `more` and `settings` component registries; absence is valid and does not imply other components are absent                                |
 | Type action after common creation                                            | Optional `creation` component registry and a matching type-owned producer/consumer of opaque action data; define completion and failure                                                               |
 | Interactive tutorial                                                         | Optional `tutorial` provider registry, linked to the explicit onboarding decision; no independent shared tutorial flag                                                                                |
 | Display name/icon                                                            | Names for every configured locale are mandatory; the dedicated icon registry is optional                                                                                                              |
 
 Shared operation flags answer a runtime question that both application sides need. Do not duplicate a schema or component registration with an independent boolean when that registration already unambiguously determines applicability. Check the related registrations together using the [consistency rules](#space-registration-consistency).
+
+#### Registration decisions for existing types
+
+| Decision                                                   | Notes                                                            | Passwords                                                                                                         |
+| ---------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Whole-space duplication                                    | Enabled                                                          | Disabled                                                                                                          |
+| Required creation protection and sensitive creation errors | Both optional policies set to false                              | Both required                                                                                                     |
+| Creation panel                                             | Persisted settings                                               | Key preparation with null settings                                                                                |
+| Menu information                                           | Common facts                                                     | Encryption method and capacity                                                                                    |
+| Initial values                                             | Ordered notes and items                                          | Protection metadata                                                                                               |
+| Full retrieval                                             | Notes collection                                                 | Summary, then owner-only entry commands                                                                           |
+| Content operations                                         | Items, checklists, reorder, selection, attachments and transfers | Edit, generate, reveal, copy fields, filter, sort, select, duplicate entries, transfer, delete, import and export |
+| Tutorial                                                   | Notes and attachment workflow                                    | Entry creation, use and applicable lock controls                                                                  |
+
+Register explicit policy decisions in `shared/constants/spaces/creationPolicy.ts`. Enforce required protection both in the form and in validation. Suppress sensitive request details even on creation errors. A panel can expose `prepare` and `tutorial` with null settings. Its preparation owns values, failure reporting, interrupted-request resolution and completion cleanup. Keep type-specific behavior out of the common form.
 
 #### Content operations already implemented by Notes
 
@@ -149,7 +164,7 @@ The package is distributed across the existing architectural layers:
 | Child API                                                  | `server/api/spaces/[spaceId]/<children>/`                                                                                                                                                                                | When child operations exist                   |
 | Display name                                               | [`app/constants/spaces/typeNames/`](https://github.com/hahavenn/better/tree/main/app/constants/spaces/typeNames)                                                                                                         | Yes                                           |
 | Icon                                                       | [`app/constants/spaces/typeIcons.ts`](https://github.com/hahavenn/better/blob/main/app/constants/spaces/typeIcons.ts)                                                                                                    | Optional                                      |
-| Type UI                                                    | `app/components/spaces/{content,controls,more,settings,tutorial}/<type>/`                                                                                                                                                | Each location is optional                     |
+| Type UI                                                    | `app/components/spaces/{content,controls,information,more,settings,creation,tutorial}/<type>/`                                                                                                                           | Each location is optional                     |
 | Client state and narrowing                                 | `app/stores/spaces/values/<type>/`, `app/composables/`                                                                                                                                                                   | As applicable                                 |
 | Test helpers and coverage                                  | `tests/helpers/spaces/`, `tests/{unit,nuxt,api,playwright}/`                                                                                                                                                             | Yes, according to implemented behavior        |
 | Type documentation                                         | `docs/src/entities/spaces/<type>/`                                                                                                                                                                                       | Yes                                           |
@@ -266,16 +281,17 @@ The common space UI operates on `SpaceBase`. Type content that needs `settings` 
 
 ### 9.1. Register applicable UI extension points
 
-The six component registries under `app/components/spaces/` are independent and optional:
+Each of the seven component registries under `app/components/spaces/` is optional.
 
-| Registry        | Type component              | Responsibility                                             |
-| --------------- | --------------------------- | ---------------------------------------------------------- |
-| `content/_.ts`  | `content/<type>/index.vue`  | Main active-space content                                  |
-| `controls/_.ts` | `controls/<type>/index.vue` | Controls beside common space actions                       |
-| `more/_.ts`     | `more/<type>/index.vue`     | Entries inside the common more-options menu                |
-| `settings/_.ts` | `settings/<type>/index.vue` | Type settings used during creation                         |
-| `creation/_.ts` | `creation/<type>/index.vue` | Type-owned action performed after common space creation    |
-| `tutorial/_.ts` | `tutorial/<type>/index.vue` | Renderless provider of localized type-owned tutorial steps |
+| Registry           | Type component                 | Responsibility                                             |
+| ------------------ | ------------------------------ | ---------------------------------------------------------- |
+| `content/_.ts`     | `content/<type>/index.vue`     | Main active-space content                                  |
+| `controls/_.ts`    | `controls/<type>/index.vue`    | Controls beside common space actions                       |
+| `information/_.ts` | `information/<type>/index.vue` | Read-only facts beside common menu timestamps              |
+| `more/_.ts`        | `more/<type>/index.vue`        | Entries inside the common more-options menu                |
+| `settings/_.ts`    | `settings/<type>/index.vue`    | Type settings used during creation                         |
+| `creation/_.ts`    | `creation/<type>/index.vue`    | Type-owned action performed after common space creation    |
+| `tutorial/_.ts`    | `tutorial/<type>/index.vue`    | Renderless provider of localized type-owned tutorial steps |
 
 Do not add placeholder registrations for unsupported locations. A missing entry renders nothing and is a valid state.
 
@@ -285,7 +301,9 @@ Register `tutorial/<type>/index.vue` only when the type has an interactive tutor
 
 ### 9.2. Load and narrow full data
 
-The content root calls `useSpacesStore().fetchFull` on mount and when the active space ID changes. Create a type-specific narrowing composable, like [`app/composables/useNotesFullSpace.ts`](https://github.com/hahavenn/better/blob/main/app/composables/useNotesFullSpace.ts), when multiple consumers need safely narrowed settings or values. Refresh authoritative list or full data after mutations rather than teaching the common store how to rewrite a type-owned structure.
+For content backed by the full response, the root calls `useSpacesStore().fetchFull` on mount and when the active space ID changes. Create a type-specific narrowing composable, like [`app/composables/useNotesFullSpace.ts`](https://github.com/hahavenn/better/blob/main/app/composables/useNotesFullSpace.ts), when multiple consumers need safely narrowed settings or values. Refresh authoritative list or full data after mutations rather than teaching the common store how to rewrite a type-owned structure.
+
+Types with sensitive data may load a safe summary and use separate authenticated requests through their own content component. Follow [Passwords](../entities/spaces/passwords/lifecycle.md) for that flow. Report genuine initial load errors through the shared error notification. Keep loading, cancellation and route changes free of retry controls and transient error messages.
 
 ### 9.3. Choose the correct state owner
 
@@ -294,6 +312,10 @@ Use a type-specific Pinia store under `app/stores/spaces/values/<type>/` for mut
 ### 9.4. Requests and loading
 
 Use `safeFetch` or the existing space store methods; never call `$fetch` directly. Handle both `{ ok: true, data }` and `{ ok: false, error }` explicitly. A control that starts a request or navigation and remains visible must show its loading state and reject repeated execution. Region-wide updates use `useContainerLoading`; background refreshes may use a non-blocking container outline.
+
+When opening a space or switching to it, report an initial content load failure with one standard error toast. Pass `onError: { messageKey: "errors.load_failed", type: "error" }` to the request helper or store. If the type handles a silent request itself, show the same localized toast once. The message tells the user to reload the page or try again later. Do not add a reload or retry button to the space. Keep validation errors such as an incorrect master password in the relevant form.
+
+Show the empty state only after a successful load confirms the space is empty. Missing data during initialization or cleanup does not indicate failure. Cancelled requests and late responses from a previous space must stay silent and must never restore old content.
 
 Do not independently handle authenticated `401` responses in feature components because the centralized session lifecycle owns them.
 
@@ -388,6 +410,7 @@ During implementation, run only the focused tests for files being changed. After
 - [ ] Services preserve business rules, transaction boundaries, and timestamp propagation.
 - [ ] Child endpoints include validation, guards, ownership checks, OpenAPI metadata, and response contracts.
 - [ ] Applicable content, controls, more-options, settings, post-creation actions, stores, and narrowing composables are registered; independent optional maps and their consumers agree.
+- [ ] A failed initial load shows one `errors.load_failed` toast and no retry button. Opening, switching and leaving spaces during loading cause no transient errors, empty states or retry controls.
 - [ ] Interactive onboarding has an explicit needed/not-needed decision. When needed, the tutorial provider, steps/targets, offers, acknowledgement and manual restart are implemented; when absent, the user-guide alternative is explained.
 - [ ] Every type-owned component string is local and translated into every supported locale.
 - [ ] Key user actions have stable, privacy-safe targets through the appropriate feature-level DOM attribute or documented programmatic result path.

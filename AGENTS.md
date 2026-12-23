@@ -38,7 +38,7 @@ Project docs (run with `npm run dev`) are available through Nuxt at `https://loc
 
 Agents must start the required test services themselves with `npm run db:test` and `npm run dev:test` before API or Playwright checks when those services are not already running. Keep both processes running for the checks; do not ask the developer to start them and do not substitute a temporary database merely because `.postgres/` is ignored. These commands are explicitly authorized to manage their local test infrastructure and generated runtime files, including the PostgreSQL cluster under `.postgres/`. Manual changes to cluster files and local environment files remain prohibited.
 
-Domain selection uses native tags from `tests/tags.ts`: `admin`, `profile`, `settings`, `auth`, `spaces`, `files`, `error-reports` and `space/<type>` (currently `space/notes`). Vitest commands accept `-- --tags-filter=settings`; Playwright commands accept `-- --grep=@settings`. New and changed tests for a cataloged domain must carry the corresponding tags, directly or by inheritance; follow `tests/AGENTS.md` for ownership and intersections. Keep package.json commands at the suite level rather than adding per-domain aliases. See [Selecting a domain](docs/src/testing/_.md#selecting-a-domain) for the catalog, examples, listing and setup requirements; the verification scope rules below still apply.
+Domain selection uses native tags from `tests/tags.ts`: `admin`, `profile`, `settings`, `auth`, `spaces`, `files`, `error-reports` and `space/<type>` (currently `space/notes` and `space/passwords`). Vitest commands accept `-- --tags-filter=settings`; Playwright commands accept `-- --grep=@settings`. New and changed tests for a cataloged domain must carry the corresponding tags, directly or by inheritance; follow `tests/AGENTS.md` for ownership and intersections. Keep package.json commands at the suite level rather than adding per-domain aliases. See [Selecting a domain](docs/src/testing/_.md#selecting-a-domain) for the catalog, examples, listing and setup requirements; the verification scope rules below still apply.
 
 ## Project Structure
 
@@ -163,6 +163,7 @@ Markdown prose is written as one logical line per paragraph or list item. Do not
 - Use multiline JSDoc blocks: put `/**` and `*/` on their own lines, align each `*` one space after the containing declaration's indentation, and leave a blank `*` line between the summary and tag sections. Put extended `@description` text on the following lines and wrap prose at about 80 columns, including indentation; keep tag continuations readable rather than stretching comments into long single lines.
 - Every plugin in `server/plugins/` and `app/plugins/`, including client-only and server-only Nuxt plugins, must have a JSDoc comment immediately before its plugin definition explaining why the plugin is needed and which application behavior it initializes or maintains. Explain relevant execution timing and resource cleanup when applicable; do not merely restate the filename or the plugin API call. Follow the same requirement when adding or changing a plugin.
 - Every route middleware in `app/middleware/`, including global and named middleware, must have a JSDoc comment immediately before its middleware definition explaining why it is needed and which navigation behavior or constraint it enforces. Explain relevant checks, redirects and execution conditions when applicable; do not merely restate the filename or the middleware API call. Follow the same requirement when adding or changing middleware.
+- Every Web Worker entry file (`*.worker.ts`) must start with a multiline English JSDoc comment before any imports or executable code. Explain why the worker is needed, which application behavior it supports and what work it performs off the main thread. Describe relevant messages and cleanup when applicable. Keep this comment up to date when adding or changing a worker.
 
 ### Timestamps
 
@@ -220,7 +221,7 @@ Review the full task diff, including staged changes and new untracked files. App
 ### 4. JSDoc and comments
 
 - Require meaningful English JSDoc for public functions and methods, composables and non-obvious functions.
-- Check mandatory JSDoc sites including props, plugins, middleware, manual preview pages, Drizzle tables and columns.
+- Check mandatory JSDoc sites including props, plugins, middleware, Web Worker file headers, manual preview pages, Drizzle tables and columns.
 - Check [JSDoc](#jsdoc) formatting and tags against actual parameters, results, generics, defaults, units, nullability, constraints and side effects.
 - Explain unusual decisions, ordering, workarounds and edge cases in English. Update stale comments and remove obvious restatements.
 

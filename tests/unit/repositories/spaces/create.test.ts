@@ -227,7 +227,7 @@ describe("spaces repository create", () => {
     });
   });
 
-  it("logs and returns fatal error on non-database error", async () => {
+  it("logs a safe summary and returns fatal error on non-database error", async () => {
     const plainError = new Error("unexpected failure");
     dbMock.transaction.mockRejectedValueOnce(plainError);
 
@@ -239,6 +239,9 @@ describe("spaces repository create", () => {
         message: "Fatal",
       },
     });
-    expect(loggerMock.mock.calls[0]?.[0]).toBe(plainError);
+    expect(loggerMock.mock.calls[0]?.[0]).toBe("Space creation failed");
+    expect(JSON.stringify(loggerMock.mock.calls)).not.toContain(
+      plainError.message,
+    );
   });
 });

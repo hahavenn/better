@@ -10,39 +10,48 @@ import timestamp from "../customTypes/timestamp.js";
 import { usersTable } from "./users.js";
 
 //#region spacesTable
+/**
+ * Store the common identity and metadata of every user space.
+ *
+ * @description
+ * The application creates a space and its type-specific data in one
+ * transaction. Deleting the owner cascades to the space and its dependent
+ * records.
+ */
 export const spacesTable = pgTable(
   "spaces",
   {
     /**
-     * Space unique identifier in uuid v4 format
+     * Server-assigned UUID v4 shared with the space's dependent records.
      */
     id: uuid().primaryKey(),
 
     /**
-     * Space type. By space type we reference
-     * tables, that contains entities for spaces.
+     * Select the adapters that own this space's data.
      *
-     * Types and referenced tables:
-     * - `notes` -> `server/db/schemas/notes.ts`
+     * @description
+     * The application accepts `notes` and `passwords`. Their data lives in the
+     * notes and password vault tables respectively. The database stores the
+     * discriminator as text.
      */
     type: text({
       enum: SPACE_TYPES_TUPLE,
     }).notNull(),
     /**
-     * Name of space. Can be null (unnamed space)
+     * Optional display name. Null represents an unnamed space.
      */
     name: varchar({
       length: MAX_SPACE_NAME,
     }),
     /**
-     * Description of space. Can be null
+     * Optional space description. Null means no description was supplied.
      */
     description: varchar({
       length: MAX_SPACE_DESCRIPTION,
     }),
 
     /**
-     * User that owns space
+     * Owner of the space. Deleting the user cascades to this space.
      */
     userId: uuid()
       .references(() => usersTable.id, {
@@ -51,16 +60,15 @@ export const spacesTable = pgTable(
       .notNull(),
 
     /**
-     * When space was created.
-     *
-     * Format -> `new Date().toISOString()`
+     * Creation time in UTC with millisecond precision.
      */
     createdAt: timestamp().notNull(),
     /**
-     * When space was updated.
-     * When creating space - same as `createdAt`
+     * Last modification time in UTC with millisecond precision.
      *
-     * Format -> `new Date().toISOString()`
+     * @description
+     * The service initializes it to `createdAt` and updates it when space
+     * metadata or content changes.
      */
     updatedAt: timestamp().notNull(),
   },

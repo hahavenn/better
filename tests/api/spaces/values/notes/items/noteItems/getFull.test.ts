@@ -62,6 +62,9 @@ describe(`${SPACES_ENDPOINTS.GET_FULL.name} (note items)`, () => {
       );
 
       const body: SpacesGetFullResponse = await response.json();
+      if (body.type !== "notes") {
+        throw new Error("Expected a Notes space");
+      }
       expect(response.status).toBe(200);
 
       const note = body.values.find((n) => n.id === noteId);
@@ -104,6 +107,9 @@ describe(`${SPACES_ENDPOINTS.GET_FULL.name} (note items)`, () => {
       );
 
       const body: SpacesGetFullResponse = await response.json();
+      if (body.type !== "notes") {
+        throw new Error("Expected a Notes space");
+      }
       expect(response.status).toBe(200);
 
       const note = body.values.find((n) => n.id === noteId);
@@ -173,6 +179,9 @@ describe(`${SPACES_ENDPOINTS.GET_FULL.name} (note items)`, () => {
       );
 
       const body: SpacesGetFullResponse = await response.json();
+      if (body.type !== "notes") {
+        throw new Error("Expected a Notes space");
+      }
       expect(response.status).toBe(200);
       expect(body.values).toHaveLength(2);
 
@@ -230,6 +239,9 @@ describe(`${SPACES_ENDPOINTS.GET_FULL.name} (note items)`, () => {
       );
 
       const body: SpacesGetFullResponse = await response.json();
+      if (body.type !== "notes") {
+        throw new Error("Expected a Notes space");
+      }
       expect(response.status).toBe(200);
       expect(body.values).toHaveLength(2);
 

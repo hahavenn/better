@@ -34,7 +34,11 @@
     :size="'--s-13'"
     @click="toggleAllNotes"
   >
-    {{ areAllNotesSelected ? t("clear_selection") : t("select_all") }}
+    {{
+      areAllNotesSelected
+        ? $t("action.clear_selection")
+        : $t("action.select_all")
+    }}
   </UiButton>
 
   <UiButton

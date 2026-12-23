@@ -9,6 +9,7 @@
     <component
       :is="settingsComponent"
       v-if="settingsComponent"
+      ref="panel"
       v-model="settingsModel"
     />
   </div>
@@ -23,9 +24,10 @@
   lang="ts"
   setup
 >
-import { computed, onMounted } from "vue";
+import { computed, onMounted, useTemplateRef } from "vue";
 import { useI18n } from "#imports";
 
+import type { CreationPreparation } from "~/types/spaces/creation.js";
 import type { SpaceFull, SpaceType } from "~~/shared/types/spaces/core.ts";
 
 import SpacesHelper from "~~/shared/helpers/spaces/index.ts";
@@ -54,6 +56,23 @@ const props = defineProps<{
  */
 const settingsModel = defineModel<SpaceFull["settings"] | null>({
   required: true,
+});
+
+/**
+ * Optional creation hooks exposed by the selected type's settings form.
+ *
+ * @description
+ * A missing preparation hook uses the normal preset. A hook returning null
+ * cancels submission and lets the form display its validation error.
+ */
+const panel = useTemplateRef<{
+  prepare?: () => Promise<CreationPreparation | null>;
+  tutorial?: () => string;
+}>("panel");
+
+defineExpose({
+  prepare: () => panel.value?.prepare?.(),
+  tutorial: () => panel.value?.tutorial?.(),
 });
 
 const settingsComponent = computed(

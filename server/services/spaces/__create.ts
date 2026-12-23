@@ -6,13 +6,15 @@ import type {
   SpacesCreationResult,
 } from "~~/shared/types/spaces/core.js";
 
+import { REQUIRE_CREATION_PROTECTION } from "~~/shared/constants/spaces/creationPolicy.js";
+
 import monotonicISOString from "~~/server/utils/dates/monotonicISOString.js";
 
 import BaseSettingsRepository from "~~/server/repositories/spaces/baseSettings/index.js";
 import SpacesRepository from "~~/server/repositories/spaces/index.js";
 import __settingsRepositoryMap from "../../repositories/spaces/settings/_.js";
 
-import __valuesCreateTransactionMap from "./values/__createTransactionMap.js";
+import { bindCreation } from "./values/__createTransactionMap.js";
 
 /**
  * Create `spaces` with specified type
@@ -31,7 +33,8 @@ import __valuesCreateTransactionMap from "./values/__createTransactionMap.js";
  * without values (or without a registered adapter) are created without a
  * values callback
  *
- * @param spaces - list of spaces to create
+ * @param spaces - Validated spaces to create
+ * @return Created IDs and per-space failures for the batch
  */
 export default async function (
   spaces: SpaceDataToCreate[],
@@ -43,6 +46,17 @@ export default async function (
   let lastIssuedCreatedAt: string | null = null;
 
   for (const w of spaces) {
+    if (
+      REQUIRE_CREATION_PROTECTION[w.type] &&
+      !w.baseSettings.deleteRequiresPassword
+    ) {
+      result.failed.push({
+        reason: "Deletion protection required",
+        tempId: w.tempId,
+      });
+      continue;
+    }
+
     const spaceId = v4();
     const createdAt: string =
       w.createdAt ??
@@ -67,11 +81,7 @@ export default async function (
         spaceId,
         ...baseSettings,
       });
-    const valuesCreateTransaction = __valuesCreateTransactionMap[w.type];
-    const runValuesCreateTransaction =
-      typeof valuesCreateTransaction === "function" && values.length > 0
-        ? (tx: Transaction) => valuesCreateTransaction(tx, spaceId, values)
-        : undefined;
+    const runValuesCreateTransaction = bindCreation(w.type, spaceId, values);
 
     // for DB operations safety create one-by-one on loop
     // biome-ignore lint/performance/noAwaitInLoops: spaces are created one-by-one for DB operations safety

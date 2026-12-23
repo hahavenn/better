@@ -16,6 +16,7 @@ import settingsSchemas from "~~/shared/schemas/spaces/settings/__schemaMap.js";
 import content from "~/components/spaces/content/_.js";
 import controls from "~/components/spaces/controls/_.js";
 import creation from "~/components/spaces/creation/_.js";
+import information from "~/components/spaces/information/_.js";
 import more from "~/components/spaces/more/_.js";
 import settings from "~/components/spaces/settings/_.js";
 import tutorial from "~/components/spaces/tutorial/_.js";
@@ -25,6 +26,7 @@ describe("client space registrations", () => {
   it.each(
     Object.entries({
       content,
+      information,
       controls,
       creation,
       more,
@@ -42,9 +44,13 @@ describe("client space registrations", () => {
     }
   });
 
-  it("only offers creation settings for types with a settings schema", () => {
+  it("registers creation panels for settings and password key preparation", () => {
     for (const type of SPACE_TYPES_TUPLE) {
-      if (settings[type]) {
+      if (type === "passwords") {
+        expect(settings[type]).toBeDefined();
+        expect(information[type]).toBeDefined();
+        expect(settingsSchemas[type]).toBeUndefined();
+      } else if (settings[type]) {
         expect(settingsSchemas[type]).toBeDefined();
       }
     }

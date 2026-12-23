@@ -57,6 +57,9 @@ describe(`${SPACES_ENDPOINTS.GET_FULL.name} (notes)`, () => {
       );
 
       const body: SpacesGetFullResponse = await response.json();
+      if (body.type !== "notes") {
+        throw new Error("Expected a Notes space");
+      }
       expect(response.status).toBe(200);
       expect(body.values).toHaveLength(2);
 
@@ -104,6 +107,9 @@ describe(`${SPACES_ENDPOINTS.GET_FULL.name} (notes)`, () => {
       );
 
       const body: SpacesGetFullResponse = await response.json();
+      if (body.type !== "notes") {
+        throw new Error("Expected a Notes space");
+      }
       expect(response.status).toBe(200);
       expect(body.values).toHaveLength(0);
     });

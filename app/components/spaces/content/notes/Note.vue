@@ -279,7 +279,7 @@
               :size="'--s-13'"
               @click="dropdownView = 'copy'"
             >
-              <span>{{ t("actions.copy_to") }}</span>
+              <span>{{ $t("action.copy_to") }}</span>
             </UiButton>
 
             <UiButton
@@ -293,7 +293,7 @@
               :size="'--s-13'"
               @click="dropdownView = 'move'"
             >
-              <span>{{ t("actions.move_to") }}</span>
+              <span>{{ $t("action.move_to") }}</span>
             </UiButton>
 
             <UiButton
@@ -576,7 +576,7 @@
           :size="'--s-13'"
           @click="openItemTransfer('copy')"
         >
-          {{ t("selection.copy_to") }}
+          {{ $t("action.copy_to") }}
         </UiButton>
         <UiButton
           data-action-log="noteItem.selection.move.open"
@@ -590,7 +590,7 @@
           :size="'--s-13'"
           @click="openItemTransfer('move')"
         >
-          {{ t("selection.move_to") }}
+          {{ $t("action.move_to") }}
         </UiButton>
         <UiButton
           data-action-log="noteItem.selection.duplicate"
@@ -604,7 +604,7 @@
           :size="'--s-13'"
           @click="duplicateSelectedItems"
         >
-          {{ t("selection.duplicate") }}
+          {{ $t("action.duplicate") }}
         </UiButton>
         <UiButton
           data-action-log="noteItem.selection.delete.request"
@@ -623,7 +623,7 @@
           :use-thematic-palette="false"
           @click="requestSelectedItemsDeletion"
         >
-          {{ t("selection.delete") }}
+          {{ $t("action.delete") }}
         </UiButton>
       </template>
 

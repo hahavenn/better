@@ -6,6 +6,7 @@
 
     <UiCheckbox
       v-model="spaceDeletionProtected"
+      :disabled="requireProtection"
       :label="$t('spaces.delete_requires_password')"
     />
 
@@ -31,6 +32,15 @@ import { useI18n } from "#imports";
 import type { SpaceBaseSettings } from "~~/shared/types/spaces/baseSettings.js";
 
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
+
+defineProps<{
+  /**
+   * Keep deletion protection enabled for types requiring it at creation.
+   *
+   * @default false
+   */
+  requireProtection?: boolean;
+}>();
 
 const { t } = useI18n({
   useScope: "local",

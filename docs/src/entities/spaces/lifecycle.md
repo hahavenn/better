@@ -4,6 +4,8 @@ Space operations follow the standard `API → validators → guards → services
 
 [[toc]]
 
+See the [Passwords lifecycle](./passwords/lifecycle.md) for encrypted entry requests, key handoff, staging, protection changes and cleanup.
+
 ## List and full retrieval
 
 `GET /api/spaces` returns the authenticated user's spaces and optionally filters by `type`. The repository joins `space_base_settings`, so every item includes `baseSettings`; type-specific settings and values are not loaded.

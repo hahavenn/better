@@ -12,7 +12,12 @@ import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
  */
 export default function (
   noteOrNotes: NoteBaseWithItems | readonly NoteBaseWithItems[],
-): SpaceCreationPreset {
+): Extract<
+  SpaceCreationPreset,
+  {
+    type: typeof SPACE_TYPES.NOTES;
+  }
+> {
   const notes: readonly NoteBaseWithItems[] = Array.isArray(noteOrNotes)
     ? noteOrNotes
     : [

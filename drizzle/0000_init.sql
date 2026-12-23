@@ -84,6 +84,63 @@ CREATE TABLE "notes" (
 	"updatedAt" timestamp(3) with time zone NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "password_entries" (
+	"id" uuid NOT NULL,
+	"ciphertext" text NOT NULL,
+	"iv" text NOT NULL,
+	"generation" integer NOT NULL,
+	"version" integer NOT NULL,
+	"spaceId" uuid NOT NULL,
+	"createdAt" timestamp(3) with time zone NOT NULL,
+	"updatedAt" timestamp(3) with time zone NOT NULL,
+	CONSTRAINT "password_entries_spaceId_id_pk" PRIMARY KEY("spaceId","id")
+);
+--> statement-breakpoint
+CREATE TABLE "password_operations" (
+	"operationId" uuid NOT NULL,
+	"kind" text NOT NULL,
+	"protection" jsonb,
+	"resultId" uuid,
+	"contentRevision" integer NOT NULL,
+	"offset" integer DEFAULT 0 NOT NULL,
+	"state" text NOT NULL,
+	"total" integer NOT NULL,
+	"wrappingRevision" integer NOT NULL,
+	"spaceId" uuid NOT NULL,
+	"targetSpaceId" uuid,
+	"expiresAt" timestamp(3) with time zone NOT NULL,
+	CONSTRAINT "password_operations_spaceId_operationId_pk" PRIMARY KEY("spaceId","operationId")
+);
+--> statement-breakpoint
+CREATE TABLE "password_pending_entries" (
+	"id" uuid NOT NULL,
+	"ciphertext" text NOT NULL,
+	"iv" text NOT NULL,
+	"generation" integer NOT NULL,
+	"position" integer NOT NULL,
+	"version" integer NOT NULL,
+	"operationId" uuid NOT NULL,
+	"spaceId" uuid NOT NULL,
+	"createdAt" timestamp(3) with time zone NOT NULL,
+	"updatedAt" timestamp(3) with time zone NOT NULL,
+	CONSTRAINT "password_pending_entries_spaceId_operationId_id_pk" PRIMARY KEY("spaceId","operationId","id"),
+	CONSTRAINT "password_pending_position" UNIQUE("spaceId","operationId","position")
+);
+--> statement-breakpoint
+CREATE TABLE "password_vaults" (
+	"cryptoContextId" uuid NOT NULL,
+	"clientEnvelope" jsonb,
+	"fingerprint" text NOT NULL,
+	"serverEnvelope" jsonb,
+	"contentRevision" integer DEFAULT 1 NOT NULL,
+	"generation" integer DEFAULT 1 NOT NULL,
+	"mode" text NOT NULL,
+	"wrappingRevision" integer DEFAULT 1 NOT NULL,
+	"spaceId" uuid PRIMARY KEY NOT NULL,
+	CONSTRAINT "password_vaults_cryptoContextId_unique" UNIQUE("cryptoContextId"),
+	CONSTRAINT "password_mode_envelope" CHECK (("password_vaults"."mode"='master' AND "password_vaults"."clientEnvelope" IS NOT NULL AND "password_vaults"."serverEnvelope" IS NULL) OR ("password_vaults"."mode"='server' AND "password_vaults"."serverEnvelope" IS NOT NULL AND "password_vaults"."clientEnvelope" IS NULL))
+);
+--> statement-breakpoint
 CREATE TABLE "space_base_settings" (
 	"spaceId" uuid PRIMARY KEY NOT NULL,
 	"deleteRequiresPassword" boolean DEFAULT false NOT NULL,
@@ -181,6 +238,11 @@ ALTER TABLE "noteItems" ADD CONSTRAINT "noteItems_fileId_files_id_fk" FOREIGN KE
 ALTER TABLE "noteItems" ADD CONSTRAINT "noteItems_noteId_notes_id_fk" FOREIGN KEY ("noteId") REFERENCES "public"."notes"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "notes" ADD CONSTRAINT "notes_spaceId_spaces_id_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "notes" ADD CONSTRAINT "notes_afterId_notes_id_fk" FOREIGN KEY ("afterId") REFERENCES "public"."notes"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "password_entries" ADD CONSTRAINT "password_entries_spaceId_password_vaults_spaceId_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."password_vaults"("spaceId") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "password_operations" ADD CONSTRAINT "password_operations_spaceId_password_vaults_spaceId_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."password_vaults"("spaceId") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "password_operations" ADD CONSTRAINT "password_operations_targetSpaceId_password_vaults_spaceId_fk" FOREIGN KEY ("targetSpaceId") REFERENCES "public"."password_vaults"("spaceId") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "password_pending_entries" ADD CONSTRAINT "password_pending_entries_spaceId_operationId_password_operations_spaceId_operationId_fk" FOREIGN KEY ("spaceId","operationId") REFERENCES "public"."password_operations"("spaceId","operationId") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "password_vaults" ADD CONSTRAINT "password_vaults_spaceId_spaces_id_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "space_base_settings" ADD CONSTRAINT "space_base_settings_spaceId_spaces_id_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "space_notes_settings" ADD CONSTRAINT "space_notes_settings_spaceId_spaces_id_fk" FOREIGN KEY ("spaceId") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "spaces" ADD CONSTRAINT "spaces_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -199,6 +261,8 @@ CREATE INDEX "note_file_uploads_item_idx" ON "noteFileUploads" USING btree ("ite
 CREATE INDEX "note_file_uploads_replace_item_idx" ON "noteFileUploads" USING btree ("replaceItemId");--> statement-breakpoint
 CREATE UNIQUE INDEX "note_file_uploads_replacement_idx" ON "noteFileUploads" USING btree ("replaceItemId") WHERE "noteFileUploads"."itemId" is null and "noteFileUploads"."replaceItemId" is not null;--> statement-breakpoint
 CREATE INDEX "note_items_file_idx" ON "noteItems" USING btree ("fileId");--> statement-breakpoint
+CREATE INDEX "password_entry_page" ON "password_entries" USING btree ("spaceId","generation","updatedAt","id");--> statement-breakpoint
+CREATE INDEX "password_operation_expiry" ON "password_operations" USING btree ("expiresAt");--> statement-breakpoint
 CREATE INDEX "userId" ON "spaces" USING btree ("userId");--> statement-breakpoint
 CREATE INDEX "user_groups_groupId_idx" ON "user_groups" USING btree ("groupId");
 --> statement-breakpoint

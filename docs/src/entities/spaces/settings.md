@@ -44,3 +44,7 @@ Base settings use a separate shared default. `pinned` remains mutable through th
 5. Update affected validator, repository, service, API, frontend, and test coverage.
 
 The common space services and repository do not need structural changes when an already registered type gains a field.
+
+## Creation policy and Passwords
+
+`REQUIRE_CREATION_PROTECTION` requires account-password deletion protection for a new Passwords space. The standard endpoint can disable it later with the account password. The optional master password controls entry access independently. The creation panel produces initial protection values with `settings: null`. There is no per-type settings row or settings update adapter. See [Password protection](./passwords/security.md).

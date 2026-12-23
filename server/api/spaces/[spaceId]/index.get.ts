@@ -17,7 +17,8 @@ import SpacesService from "~~/server/services/spaces/index.js";
 
 defineRouteMeta({
   openAPI: {
-    description: "Get full info about space by provided id",
+    description:
+      "Get full info about space by provided id. Password spaces return only a summary, without credentials or key envelopes.",
     parameters: [
       {
         description: "Id of space to get",
@@ -39,43 +40,70 @@ defineRouteMeta({
       200: {
         content: {
           "application/json": {
-            example: {
-              baseSettings: {
-                deleteRequiresPassword: false,
-                pinned: false,
+            examples: {
+              passwords: {
+                value: {
+                  id: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
+                  type: "passwords",
+                  name: null,
+                  description: null,
+                  userId: "ff1135d7-dad2-4e79-a960-c2271b094b0e",
+                  createdAt: "2026-04-26T15:49:30.472Z",
+                  updatedAt: "2026-04-26T15:49:30.472Z",
+                  baseSettings: {
+                    deleteRequiresPassword: true,
+                    pinned: false,
+                  },
+                  settings: null,
+                  values: {
+                    count: 0,
+                    mode: "master",
+                    generation: 1,
+                    wrappingRevision: 1,
+                    contentRevision: 1,
+                  },
+                },
               },
-              createdAt: "2026-04-26T15:49:30.472Z",
-              description: "My awesome description",
-              id: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
-              name: "My awesome name",
-              settings: {
-                defaultExpanded: true,
-                deleteNoteItemsWithoutConfirm: false,
-                deleteNotesWithoutConfirm: false,
-                progressBar: false,
-              },
-              type: "notes",
-              updatedAt: "2026-04-26T15:49:30.472Z",
-              userId: "ff1135d7-dad2-4e79-a960-c2271b094b0e",
-              values: [
-                {
-                  afterId: null,
-                  canBeComplete: false,
-                  palette: null,
-                  id: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
-                  name: "My awesome note",
+              notes: {
+                value: {
+                  baseSettings: {
+                    deleteRequiresPassword: false,
+                    pinned: false,
+                  },
+                  createdAt: "2026-04-26T15:49:30.472Z",
+                  description: "My awesome description",
+                  id: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
+                  name: "My awesome name",
+                  settings: {
+                    defaultExpanded: true,
+                    deleteNoteItemsWithoutConfirm: false,
+                    deleteNotesWithoutConfirm: false,
+                    progressBar: false,
+                  },
+                  type: "notes",
+                  updatedAt: "2026-04-26T15:49:30.472Z",
+                  userId: "ff1135d7-dad2-4e79-a960-c2271b094b0e",
                   values: [
                     {
-                      complete: false,
-                      id: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",
-                      noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
-                      type: "text",
-                      value: "My note 1",
+                      afterId: null,
+                      canBeComplete: false,
+                      palette: null,
+                      id: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
+                      name: "My awesome note",
+                      values: [
+                        {
+                          complete: false,
+                          id: "5f4b3c2d-1a9e-4c7b-8f2d-6e3a9b0c1d42",
+                          noteId: "2c1f7a72-3e42-4e51-9d1a-4b7c0f1c2a31",
+                          type: "text",
+                          value: "My note 1",
+                        },
+                      ],
+                      spaceId: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
                     },
                   ],
-                  spaceId: "9dde9c41-1ace-4534-925f-e18badd7a5ce",
                 },
-              ],
+              },
             },
           },
         },

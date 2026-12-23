@@ -113,7 +113,7 @@ test("saves an own note palette, rolls back errors and returns to the changing a
   await expect(menu).toHaveAttribute("aria-busy", "false");
   await expect(header).toHaveCSS("background-color", expectedBlue.fill);
   expect(
-    (await SpacesHelper.getById(Cookie, spaceId)).space.values.find(
+    (await SpacesHelper.notes.getFull(Cookie, spaceId)).values.find(
       (entry) => entry.id === noteId,
     )?.palette,
   ).toBeNull();
@@ -144,7 +144,7 @@ test("saves an own note palette, rolls back errors and returns to the changing a
   await expect(header).toHaveCSS("background-color", forest.fill);
   await expect(heading).toHaveCSS("color", forest.text);
   expect(
-    (await SpacesHelper.getById(Cookie, spaceId)).space.values.find(
+    (await SpacesHelper.notes.getFull(Cookie, spaceId)).values.find(
       (entry) => entry.id === noteId,
     )?.palette,
   ).toBe("forest");
@@ -209,7 +209,7 @@ test("saves an own note palette, rolls back errors and returns to the changing a
   await expect
     .poll(
       async () =>
-        (await SpacesHelper.getById(Cookie, spaceId)).space.values.find(
+        (await SpacesHelper.notes.getFull(Cookie, spaceId)).values.find(
           (entry) => entry.id === noteId,
         )?.palette,
     )

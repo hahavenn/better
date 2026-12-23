@@ -6,6 +6,8 @@ import {
   setResponseStatus,
 } from "#imports";
 
+import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
+
 import serviceErrorStatus from "~~/server/utils/errors/serviceErrorStatus.js";
 
 import NotesValidator from "~~/shared/validators/spaces/values/notes/index.js";
@@ -14,6 +16,7 @@ import ensureAuth from "~~/server/guards/ensureAuth.js";
 import ensureCorrectNoteId from "~~/server/guards/ensureCorrectNoteId.js";
 import ensureCorrectSpaceId from "~~/server/guards/ensureCorrectSpaceId.js";
 import ensureSpaceHasNote from "~~/server/guards/ensureSpaceHasNote.js";
+import ensureSpaceType from "~~/server/guards/ensureSpaceType.js";
 import ensureUserOwnSpace from "~~/server/guards/ensureUserOwnSpace.js";
 
 import NotesService from "~~/server/services/spaces/values/notes/index.js";
@@ -99,6 +102,7 @@ export default defineEventHandler({
 
     const spaceId = ensureCorrectSpaceId(event);
     await ensureUserOwnSpace(userId, spaceId);
+    await ensureSpaceType(spaceId, SPACE_TYPES.NOTES);
 
     const noteId = ensureCorrectNoteId(event);
     await ensureSpaceHasNote(noteId, spaceId);

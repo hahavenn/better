@@ -45,3 +45,7 @@ Calling `logger(error)` without options writes the error to `all.logs`.
 ## Logger definition
 
 <<< ../../server/utils/logger/logger.ts#logger
+
+## Password spaces
+
+Record stable actions such as `passwords.save` and the safe status of failures. Exclude request and response bodies, credentials, keys, envelopes, clipboard values, search terms, row fields and imported data from logs, traces and error reports. Apply this restriction at the proxy as well as inside the application. Use synthetic fixtures for diagnostics. See [Passwords deployment](./entities/spaces/passwords/security.md).

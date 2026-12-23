@@ -20,6 +20,7 @@ import {
 } from "~~/shared/constants/spaces/types.js";
 
 import createNotesSpaceData from "~~/tests/helpers/spaces/notes/__createBaseData.js";
+import createPasswordsSpaceData from "~~/tests/helpers/spaces/passwords/__createBaseData.js";
 import createNoteData from "~~/tests/helpers/spaces/values/notes/__createBaseData.js";
 
 import fullSchemas from "~~/shared/schemas/spaces/__fullMap/_.js";
@@ -35,6 +36,14 @@ import valuesCreators from "~~/server/services/spaces/values/__createTransaction
 
 // Each type supplies valid initial data, or its exact empty creation contract.
 const CREATE_FIXTURES: Record<SpaceType, () => SpacePerTypeDataToCreate> = {
+  [SPACE_TYPES.PASSWORDS]: () => {
+    const { type, settings, values } = createPasswordsSpaceData("user-id");
+    return {
+      type,
+      settings,
+      values,
+    };
+  },
   [SPACE_TYPES.NOTES]: () => {
     const { type, settings, values } = createNotesSpaceData("user-id", {
       values: [
