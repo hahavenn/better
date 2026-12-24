@@ -1,5 +1,5 @@
 {
-  "id": "9a19d506-110b-4c6e-bde8-a5101d10d290",
+  "id": "51118183-ecb6-41ba-a9b5-ec1ae21f6cc5",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1402,6 +1402,12 @@
         "description": {
           "name": "description",
           "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archivedAt": {
+          "name": "archivedAt",
+          "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
         },

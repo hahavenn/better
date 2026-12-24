@@ -101,7 +101,7 @@
       <UiButton
         data-action-log="space.create"
         :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.CREATE"
-        :disabled="!(isNameValid && isDescriptionValid)"
+        :disabled="!areFieldsValid"
         :is-loading="pending"
         @click="handler"
       >
@@ -292,11 +292,15 @@ watch(
   },
 );
 
-const isFormCorrect = computed(
+// Keep the type selector's existing validation on the first submit attempt.
+const areFieldsValid = computed(
   () =>
-    spaceTypeModel.value !== null &&
     isNameValid.value &&
-    isDescriptionValid.value,
+    isDescriptionValid.value &&
+    (optionsRef.value?.isValid ?? true),
+);
+const isFormCorrect = computed(
+  () => spaceTypeModel.value !== null && areFieldsValid.value,
 );
 
 /**

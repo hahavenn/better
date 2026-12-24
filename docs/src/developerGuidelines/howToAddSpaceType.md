@@ -45,21 +45,22 @@ Inherited common behavior is part of the existing product contract. A new type c
 
 #### Common container actions
 
-| Existing behavior                                                               | Decision or integration check for a new type                                                                                                     |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Create a space, select its type, enter name/description and base settings       | Minimum valid input, empty state, defaults, initial data; batch creation has per-item outcomes                                                   |
-| List spaces, filter the API list by type, retrieve full data                    | Required schemas/getters, stable settings/values keys and ownership                                                                              |
-| Open/switch through desktop tabs/list or mobile select; scroll overflowing tabs | Type loading, keyboard/mobile support and cleanup of temporary state                                                                             |
-| Edit name and description                                                       | Existing common PATCH, saving state, failed-draft recovery                                                                                       |
-| Pin/unpin and reorder spaces with pointer or keyboard                           | Pinning is server-owned; order within pinned/regular groups is local; cross-group moves update pinning and handle failure                        |
-| Enter/leave fullscreen                                                          | Type content and contextual panels fit the common layout; fullscreen is temporary UI state                                                       |
-| Enable/disable password protection and delete the space                         | Separate protection endpoint, current password when disabling protection or deleting a protected space, confirmation, complete ownership cleanup |
-| Delete spaces through account deletion                                          | Owned records and resources disappear; account credential verification replaces per-space prompts                                                |
-| Duplicate the whole space                                                       | Explicit shared support; copy depth, IDs, timestamps, relations, file references and transient work; protection is copied and pinning resets     |
-| Open the user guide                                                             | Mandatory `forUsers.md` and stable documentation URL                                                                                             |
-| Offer, accept/decline, run, close and restart a type tutorial                   | An explicit **needed/not needed** decision; acknowledge per type, define steps/targets and lifecycle if needed                                   |
-| Run the common creation tutorial                                                | Separate shared behavior; it does not replace type-specific onboarding                                                                           |
-| Display created/updated dates                                                   | Correct timestamp propagation; informational content does not need a support flag                                                                |
+| Existing behavior                                                               | Decision or integration check for a new type                                                                                                                   |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create a space, select its type, enter name/description and base settings       | Minimum valid input, empty state, defaults, initial data; batch creation has per-item outcomes                                                                 |
+| List spaces, filter the API list by type, retrieve full data                    | Required schemas/getters, stable settings/values keys and ownership                                                                                            |
+| Open/switch through desktop tabs/list or mobile select; scroll overflowing tabs | Type loading, keyboard/mobile support and cleanup of temporary state                                                                                           |
+| Edit name and description                                                       | Existing common PATCH, saving state, failed-draft recovery                                                                                                     |
+| Archive and restore a space                                                     | Inherited by every type. Keep content editable under existing access rules, preserve pinning and exclude archived spaces from other spaces’ destination lists. |
+| Pin/unpin and reorder spaces with pointer or keyboard                           | Pinning is server-owned; order within pinned/regular groups is local; cross-group moves update pinning and handle failure                                      |
+| Enter/leave fullscreen                                                          | Type content and contextual panels fit the common layout; fullscreen is temporary UI state                                                                     |
+| Enable/disable password protection and delete the space                         | Separate protection endpoint, current password when disabling protection or deleting a protected space, confirmation, complete ownership cleanup               |
+| Delete spaces through account deletion                                          | Owned records and resources disappear; account credential verification replaces per-space prompts                                                              |
+| Duplicate the whole space                                                       | Explicit shared support; copy depth, IDs, timestamps, relations, file references and transient work; protection is copied and pinning resets                   |
+| Open the user guide                                                             | Mandatory `forUsers.md` and stable documentation URL                                                                                                           |
+| Offer, accept/decline, run, close and restart a type tutorial                   | An explicit **needed/not needed** decision; acknowledge per type, define steps/targets and lifecycle if needed                                                 |
+| Run the common creation tutorial                                                | Separate shared behavior; it does not replace type-specific onboarding                                                                                         |
+| Display created/updated dates                                                   | Correct timestamp propagation; informational content does not need a support flag                                                                              |
 
 #### Type extension points and their sources of truth
 
@@ -83,6 +84,7 @@ Shared operation flags answer a runtime question that both application sides nee
 | Creation panel                                             | Persisted settings                                               | Key preparation with null settings                                                                                |
 | Menu information                                           | Common facts                                                     | Encryption method and capacity                                                                                    |
 | Initial values                                             | Ordered notes and items                                          | Protection metadata                                                                                               |
+| Archive and restore                                        | Supported, including editing and attachments                     | Supported, including normal vault locking and protection                                                          |
 | Full retrieval                                             | Notes collection                                                 | Summary, then owner-only entry commands                                                                           |
 | Content operations                                         | Items, checklists, reorder, selection, attachments and transfers | Edit, generate, reveal, copy fields, filter, sort, select, duplicate entries, transfer, delete, import and export |
 | Tutorial                                                   | Notes and attachment workflow                                    | Entry creation, use and applicable lock controls                                                                  |
@@ -258,7 +260,7 @@ Check each space lifecycle operation:
 - Deletion relies on the ownership foreign keys declared by the type's tables; explicit transaction logic is added only for relationships that cannot be expressed by foreign-key actions.
 - Duplication is explicitly declared in `shared/constants/spaces/capabilities.ts`. For `duplicate: true`, register `server/services/spaces/__duplicate/<type>.ts` in `server/services/spaces/__duplicate/_.ts`; it converts a full original into fresh per-type creation data. For `duplicate: false`, register `null`. The UI hides the action and the authenticated, ownership-checked API returns `422` without creating a copy.
 
-The duplicate keeps user-visible type data but receives fresh IDs and timestamps; the common service forces `baseSettings.pinned` to `false`.
+The duplicate keeps user-visible type data but receives fresh IDs and timestamps; the common service sets `baseSettings.pinned` to `false` and `archivedAt` to `null`.
 
 ## 8. Add child API endpoints
 
@@ -296,6 +298,8 @@ Each of the seven component registries under `app/components/spaces/` is optiona
 Do not add placeholder registrations for unsupported locations. A missing entry renders nothing and is a valid state.
 
 A post-creation action uses the generic `{ type, data: unknown }` envelope in `useSpaceCreationStore`. The initiating type builds the opaque `data`; the registered type component narrows and interprets it, owns its requests and localized feedback, and emits completion to the common creation dialog. The dialog may select the registered component by `SpaceType`, but it must not import a concrete type store, inspect the action data, or branch on a concrete type.
+
+A creation settings panel may expose a reactive `isValid` boolean to block submission until its local fields are valid. Keep sensitive values inside the panel.
 
 Register `tutorial/<type>/index.vue` only when the type has an interactive tutorial. The provider writes only its ordered feature steps to the `steps` model; `SpaceTutorial.vue` appends the common space-menu and optional switcher steps and owns offers, per-user acknowledgement, manual restart, errors and lifecycle cleanup. Put stable technical target values in `app/constants/spaces/tutorialTargets/<type>.ts` and attach them to the real feature controls. For an asynchronous action, emit a type-owned event through `SpaceTutorialEventChannelKey` only after the authoritative result is rendered, then let the provider emit the matching step id through `advance`. Do not move feature requests or business state into the common coordinator.
 

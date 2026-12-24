@@ -3,7 +3,7 @@
     <ClientOnly>
       <div
         class="wrp fullscreen-mode-bound"
-        v-show="spaces.length > 0"
+        v-show="activeSpace !== null"
         ref="wrpRef"
       >
         <SpacesTabList
@@ -44,7 +44,6 @@
   lang="ts"
   setup
 >
-import { storeToRefs } from "pinia";
 import {
   computed,
   nextTick,
@@ -69,7 +68,6 @@ import EmptySpace from "~/components/spaces/EmptySpace.vue";
 import SpacesTabList from "~/components/spaces/SpacesTabList.vue";
 
 const spacesStore = useSpacesStore();
-const { spaces } = storeToRefs(spacesStore);
 const creationStore = useSpaceCreationStore();
 const selectionStore = useSelectionStore();
 const activeSpace = useActiveSpace();
@@ -131,9 +129,21 @@ async function onSelect() {
   tabListRef.value?.focusActive();
 }
 
+const isListReady = shallowRef(false);
+watch(
+  () => spacesStore.isArchive,
+  () => {
+    if (isListReady.value && activeSpace.value) {
+      tabListRef.value?.focusActive();
+    }
+  },
+  {
+    flush: "post",
+  },
+);
+
 const router = useRouter();
 const pagePath = router.currentRoute.value.path;
-const isListReady = shallowRef(false);
 const requestedSpaceId = computed(() => {
   const value = router.currentRoute.value.query["space"];
 
@@ -204,7 +214,10 @@ onMounted(async () => {
 
   const preferredSpaceId = requestedSpaceId.value;
   const result = await spacesStore.fetch(undefined, {
-    preferredSpaceId,
+    preferredSpaceId:
+      preferredSpaceId === undefined && spacesStore.isArchive
+        ? null
+        : preferredSpaceId,
     onError: {
       messageKey: "errors.load_failed",
       type: "error",

@@ -10,7 +10,9 @@
       "edit_name": "Edit name",
       "exit_fullscreen": "Exit fullscreen",
       "menu": "Space actions",
-      "start_tutorial": "Start tutorial"
+      "start_tutorial": "Start tutorial",
+      "archive": "Archive space",
+      "restore": "Restore space"
     },
     "delete_confirm_description": "Are you sure you want to delete \"{name}\"? This action cannot be undone",
     "delete_confirm_title": "Delete space",
@@ -38,8 +40,11 @@
     },
     "timestamps": {
       "created_label": "Created:",
-      "updated_label": "Last modified:"
-    }
+      "updated_label": "Last modified:",
+      "archived_label": "Archived on"
+    },
+    "archived": "Archived",
+    "archive_success": "Space archived"
   },
   "ru": {
     "actions": {
@@ -52,7 +57,9 @@
       "edit_name": "Изменить название",
       "exit_fullscreen": "Выйти из полноэкранного режима",
       "menu": "Действия с пространством",
-      "start_tutorial": "Запустить обучение"
+      "start_tutorial": "Запустить обучение",
+      "archive": "Отправить в архив",
+      "restore": "Вернуть из архива"
     },
     "delete_confirm_description": "Вы уверены, что хотите удалить \"{name}\"? Это действие нельзя отменить",
     "delete_confirm_title": "Удаление пространства",
@@ -80,7 +87,10 @@
     },
     "timestamps": {
       "created_label": "Дата создания:",
-      "updated_label": "Последнее изменение:"
-    }
+      "updated_label": "Последнее изменение:",
+      "archived_label": "В архиве с"
+    },
+    "archived": "В архиве",
+    "archive_success": "Пространство отправлено в архив"
   }
 }

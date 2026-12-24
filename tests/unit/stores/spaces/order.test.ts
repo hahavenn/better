@@ -71,6 +71,52 @@ describe("spaces order store", () => {
     });
   });
 
+  it("retains known archived positions and appends unknown ones only on restore", () => {
+    const store = useSpacesOrderStore();
+    const archivedAt = "2026-01-01T00:00:00.000Z";
+    const known = {
+      ...space("known", true),
+      archivedAt,
+    };
+    const unknown = {
+      ...space("unknown", true),
+      archivedAt,
+    };
+    const other = space("other", true);
+    store.order = {
+      pinned: [
+        "known",
+        "other",
+      ],
+      regular: [],
+    };
+    store.reconcile([
+      unknown,
+      known,
+      other,
+    ]);
+    expect(store.order.pinned).toEqual([
+      "known",
+      "other",
+    ]);
+    store.reconcile([
+      {
+        ...unknown,
+        archivedAt: null,
+      },
+      {
+        ...known,
+        archivedAt: null,
+      },
+      other,
+    ]);
+    expect(store.order.pinned).toEqual([
+      "known",
+      "other",
+      "unknown",
+    ]);
+  });
+
   it("removes missing ids, appends new ids and moves changed groups", () => {
     const store = useSpacesOrderStore();
     store.order = {

@@ -19,7 +19,7 @@ import SpacesService from "~~/server/services/spaces/index.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Update space with provided id.<br>All fields are optional - provide only fields to update.<br>Allowed fields: baseSettings (object with ordinary mutable base settings: pinned (boolean)), description (string, max 200 | null), name (string, max 100 | null), settings (object with type-specific settings, e.g. defaultExpanded (boolean), deleteNoteItemsWithoutConfirm (boolean), deleteNotesWithoutConfirm (boolean), progressBar (boolean) for 'notes'), updatedAt (ISO date string). Deletion protection is changed only through the dedicated password-aware endpoint.<br>Fields createdAt, id, type and userId cannot be updated.",
+      "Update space with provided id.<br>All fields are optional - provide only fields to update.<br>Allowed fields: archivedAt (UTC ISO timestamp with milliseconds to archive and set updatedAt, null to restore), baseSettings (object with ordinary mutable base settings: pinned (boolean)), description (string, max 200 | null), name (string, max 100 | null), settings (object with type-specific settings, e.g. defaultExpanded (boolean), deleteNoteItemsWithoutConfirm (boolean), deleteNotesWithoutConfirm (boolean), progressBar (boolean) for 'notes'), updatedAt (ISO date string). Archive and pin changes must be separate. Deletion protection is changed only through the dedicated password-aware endpoint.<br>Fields createdAt, id, type and userId cannot be updated.",
     parameters: [
       {
         description: "Id of space to update",
@@ -70,6 +70,9 @@ defineRouteMeta({
       },
       404: {
         description: "Space not found to process",
+      },
+      409: {
+        description: "Cannot change pinning of an archived space",
       },
       500: {
         description: "Fatal",
@@ -123,7 +126,10 @@ export default defineEventHandler({
     );
     if (updateResult.error) {
       throw createError({
-        status: serviceErrorStatus(updateResult.error),
+        status: serviceErrorStatus(updateResult.error, {
+          conflict: 409,
+          notFound: 404,
+        }),
         statusText: updateResult.error.message,
       });
     }

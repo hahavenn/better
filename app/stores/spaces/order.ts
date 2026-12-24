@@ -90,6 +90,10 @@ const useSpacesOrderStore = defineStore("spacesOrder", () => {
         continue;
       }
 
+      // Keep known positions, but assign a missing position only on restore.
+      if (space.archivedAt) {
+        continue;
+      }
       targetList.push(space.id);
       keptIds.add(space.id);
     }

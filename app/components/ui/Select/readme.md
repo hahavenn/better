@@ -15,8 +15,7 @@ An accessible single-select combobox with optional icons. It supports a normal
 />
 ```
 
-Each option has a unique string `id`, a displayed `name`, and an optional
-`icon`. The model is `UiSelectOption | null`.
+Each option has a unique string `id`, a displayed `name`, and optional `icon` and `prefixIcon` names. The list and the selected value render the smaller `prefixIcon` before the main icon. An explicit trigger icon replaces both option icons in the closed field. The model is `UiSelectOption | null`.
 
 Pass `icon` to render a persistent icon only in the trigger. It uses the same `UiIconProps` contract as `UiButton`, inherits the select palette by default, and replaces the selected option's icon in the trigger without adding that icon to the listbox.
 

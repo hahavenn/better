@@ -32,6 +32,12 @@ Source: [`server/services/spaces/__updateById.ts`](https://github.com/hahavenn/b
 
 Deletion protection has a dedicated `PATCH /api/spaces/:spaceId/deletion-protection` contract. Enabling it needs no credentials. Disabling it requires the owner's current password. The repository locks the base-settings row, verifies the password through a service callback, locks and checks the verified user session version, then updates the setting and parent timestamp in one transaction.
 
+## Archive and restore
+
+Both operations use the owner-checked `PATCH /api/spaces/:spaceId` endpoint and return 204. The client sends the archive time in `archivedAt` and the service uses that same instant for `updatedAt`. Restoration sends `archivedAt: null` and follows the normal update timestamp rule. Changes to content leave the archive date intact. Both GET endpoints include archived spaces. The normal ownership checks, vault protection, attachment lifecycle and deletion rules continue to apply.
+
+Changing `baseSettings.pinned` and `archivedAt` together returns 400. A pin change on an archived space returns 409. The transaction checks archive state under the space update lock and rolls back the entire change on conflict. Restore before changing pinning. Duplicating a supported archived space creates an unarchived, unpinned copy.
+
 ## Delete
 
 `DELETE /api/spaces/:spaceId` removes the space row. An unprotected space needs no request body. A protected space requires `{ password }`; missing and incorrect passwords leave the complete graph unchanged. The repository locks and rechecks base settings inside the deletion transaction, invokes current-password verification only when protection is enabled, and guards the final mutation with the verified user session version. Ownership foreign keys with `ON DELETE CASCADE` then atomically remove base settings, type settings, and type-owned values without type-specific deletion callbacks.

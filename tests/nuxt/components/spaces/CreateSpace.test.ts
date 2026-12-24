@@ -186,15 +186,25 @@ describe("CreateSpace", () => {
     await option.trigger("click");
     await flushPromises();
     const submit = wrapper.get('[data-action-log="space.create"]');
-    await submit.trigger("click");
-    await flushPromises();
+    const [master, repeat] = wrapper.findAll('input[type="password"]');
+    if (!(master && repeat)) {
+      throw new Error("Missing master password fields");
+    }
+    expect(submit.attributes("disabled")).toBeDefined();
+    await master.setValue("example");
+    expect(submit.attributes("disabled")).toBeDefined();
+    await repeat.setValue("different");
+    expect(submit.attributes("disabled")).toBeDefined();
+    expect(wrapper.text()).toContain("nonempty master password");
+    await repeat.setValue("example");
+    expect(submit.attributes("disabled")).toBeUndefined();
+    await master.setValue("");
+    expect(submit.attributes("disabled")).toBeDefined();
     expect(createMock).not.toHaveBeenCalled();
-    expect(wrapper.get('[role="alert"]').text()).toContain(
-      "nonempty master password",
-    );
     await wrapper
       .get('[data-action-log="passwords.master.toggle"]')
       .trigger("click");
+    expect(submit.attributes("disabled")).toBeUndefined();
     await submit.trigger("click");
     await flushPromises();
     expect(createMock).toHaveBeenCalledWith([

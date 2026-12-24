@@ -32,6 +32,11 @@ const SpaceBaseSchema = z.strictObject({
     })
     .nullable(),
 
+  archivedAt: z.iso
+    .datetime({
+      precision: 3,
+    })
+    .nullable(),
   /**
    * Base space settings, shared by all space types.
    * Always present as an object - no key flickering

@@ -15,8 +15,12 @@ const { orderStore, spacesStore } = vi.hoisted(() => ({
     reconcile: vi.fn(),
   },
   spacesStore: {
+    get unarchivedSpaces() {
+      return this.spaces.filter((space) => !space.archivedAt);
+    },
     spaces: [] as {
       id: string;
+      archivedAt?: string;
     }[],
   },
 }));

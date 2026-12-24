@@ -39,6 +39,26 @@
           </span>
         </UiButton>
 
+        <span
+          class="archive_tag text_small"
+          v-if="activeSpace?.archivedAt"
+          :title="isMobile ? t('archived') : undefined"
+        >
+          <UiIcon
+            icon="archive"
+            on-fill
+            :scale="0.75"
+          />
+          <span
+            :class="{
+              a11y_visible: isMobile,
+            }"
+            >{{
+              t("archived")
+            }}</span
+          >
+        </span>
+
         <component :is="controlsComponent" />
 
         <UiDropdown
@@ -169,6 +189,30 @@
           </UiButton>
 
           <UiButton
+            content-align="left"
+            no-background
+            no-border
+            size="--s-13"
+            :data-action-log="
+              activeSpace?.archivedAt ? 'space.restore' : 'space.archive'
+            "
+            :icon="{
+              icon: activeSpace?.archivedAt ? 'unarchive' : 'archive',
+            }"
+            :is-loading="isChangingArchive"
+            @click="
+              moreDropdownRef?.toggle();
+              changeArchive();
+            "
+          >
+            <span>{{
+              activeSpace?.archivedAt
+                ? t("actions.restore")
+                : t("actions.archive")
+            }}</span>
+          </UiButton>
+
+          <UiButton
             data-action-log="space.delete.request"
             palette="red"
             :content-align="'left'"
@@ -197,6 +241,7 @@
             data-action-log="space.pin.toggle"
             full-hover
             no-background
+            v-if="!activeSpace?.archivedAt"
             v-model="isPinnedModel"
             :label="$t('spaces.pin_to_list')"
             @toggle="
@@ -255,6 +300,17 @@
                 <DateTimeDisplay
                   relative
                   :value="activeSpace.createdAt"
+                />
+              </p>
+              <p
+                class="text_small"
+                v-if="activeSpace.archivedAt"
+              >
+                <strong>{{ t("timestamps.archived_label") }}</strong>
+                <br>
+                <DateTimeDisplay
+                  relative
+                  :value="activeSpace.archivedAt"
                 />
               </p>
             </div>
@@ -387,6 +443,7 @@ import resolveErrorToast from "~/utils/fetch/resolveErrorToast.js";
 
 import useActiveSpaceStore from "~/stores/spaces/active.ts";
 import useSpacesStore from "~/stores/spaces/index.ts";
+import useSpacesOrderStore from "~/stores/spaces/order.js";
 
 import useActiveSpace from "~/composables/useActiveSpace.ts";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
@@ -410,6 +467,7 @@ import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
+import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import CurrentPasswordConfirmDialog from "~/components/user/CurrentPasswordConfirmDialog.vue";
 import SpaceTutorial from "./tutorial/SpaceTutorial.vue";
 
@@ -425,6 +483,55 @@ const { t: tGlobal } = useI18n({
   useScope: "global",
 });
 const toast = useToast();
+const orderStore = useSpacesOrderStore();
+const isChangingArchive = shallowRef(false);
+
+/**
+ * Select a neighbor after archiving, or restore in place.
+ */
+async function changeArchive() {
+  const space = activeSpace.value;
+  if (!space || isChangingArchive.value) {
+    return;
+  }
+
+  const id = space.id;
+  const archivedAt = space.archivedAt ? null : new Date().toISOString();
+  const visibleIds = new Set(
+    spacesStore.unarchivedSpaces.map((item) => item.id),
+  );
+  const tabs = [
+    ...orderStore.order.pinned,
+    ...orderStore.order.regular,
+  ].filter((tab) => visibleIds.has(tab));
+  const index = tabs.indexOf(id);
+  const neighbor = tabs[index + 1] ?? tabs[index - 1];
+
+  isChangingArchive.value = true;
+  try {
+    const changed = await containerLoading.track(() =>
+      spacesStore.setArchive(id, archivedAt, neighbor),
+    );
+    if (!changed) {
+      return;
+    }
+
+    if (archivedAt) {
+      toast.show({
+        description: t("archive_success"),
+        type: "success",
+      });
+    }
+
+    await nextTick();
+    if (activeSpace.value) {
+      document.getElementById(spaceTabId(activeSpace.value.id))?.focus();
+    }
+  } finally {
+    isChangingArchive.value = false;
+  }
+}
+
 const activeSpaceDeleteActions = new Set<ActiveSpaceDeleteAction>();
 const selectionDeleteActions = new Set<SelectionActionsDeleteAction>();
 const tutorialEventListeners = new Set<(event: string) => void>();
@@ -1155,6 +1262,23 @@ async function onDeleteConfirm(password?: string) {
       margin-left: auto;
 
       width: fit-content;
+
+      .archive_tag {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        gap: var(--s-2);
+        margin-inline-end: var(--s-3);
+        padding: var(--s-2) var(--s-6) var(--s-2) var(--s-3);
+        border-radius: var(--br-2);
+        background-color: var(--plt-neutral-bg-active);
+        color: var(--plt-neutral-text-default);
+        white-space: nowrap;
+
+        @media (width < 48rem) {
+          padding: var(--s-2);
+        }
+      }
     }
   }
 

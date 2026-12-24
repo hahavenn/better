@@ -160,6 +160,7 @@ CREATE TABLE "spaces" (
 	"type" text NOT NULL,
 	"name" varchar(100),
 	"description" varchar(200),
+	"archivedAt" timestamp(3) with time zone,
 	"userId" uuid NOT NULL,
 	"createdAt" timestamp(3) with time zone NOT NULL,
 	"updatedAt" timestamp(3) with time zone NOT NULL

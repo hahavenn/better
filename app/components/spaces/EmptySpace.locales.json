@@ -4,13 +4,17 @@
       "action": "Create your first space",
       "title": "You currently have no active spaces"
     },
-    "title": "Spaces"
+    "title": "Spaces",
+    "create": "Create space",
+    "open_archive": "Open archive ({count})"
   },
   "ru": {
     "empty": {
       "action": "Создать первое пространство",
       "title": "У вас сейчас нет активных пространств"
     },
-    "title": "Пространства"
+    "title": "Пространства",
+    "create": "Создать пространство",
+    "open_archive": "Открыть архив ({count})"
   }
 }

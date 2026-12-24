@@ -20,6 +20,11 @@ const { activeStore, orderStore, spacesStore } = vi.hoisted(() => ({
     },
   },
   spacesStore: {
+    archivedSpaces: [
+      {
+        id: "archived",
+      },
+    ],
     fetch: vi.fn(),
     fetchFull: vi.fn(),
     update: vi.fn(),
@@ -98,6 +103,20 @@ describe("useSpacesTabsDragAndDrop", () => {
 
     expect(orderStore.moveWithinGroup).toHaveBeenCalledWith("active-id", 2);
     expect(spacesStore.update).not.toHaveBeenCalled();
+  });
+
+  it("skips archived tabs while reordering visible neighbors", async () => {
+    const drag = useSpacesTabsDragAndDrop({
+      clearUnpinHover: vi.fn(),
+      tablistRef: shallowRef(null),
+    });
+    orderStore.order.regular = [
+      "active-id",
+      "archived",
+      "next-id",
+    ];
+    await drag.onReorderKeydown("ArrowRight");
+    expect(orderStore.moveWithinGroup).toHaveBeenCalledWith("active-id", 3);
   });
 
   it("pins a regular space when moving left across the boundary", async () => {

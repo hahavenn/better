@@ -227,6 +227,51 @@ describe("UiSelect", () => {
     wrapper.unmount();
   });
 
+  it("shows the option marker and icon in the selected value and list", async () => {
+    const choice = {
+      ...OPTIONS[0],
+      icon: "notes",
+      prefixIcon: "keep",
+    } satisfies UiSelectOption;
+    const wrapper = await mountSuspended(UiSelect, {
+      props: {
+        modelValue: choice,
+        options: [
+          choice,
+        ],
+      },
+    });
+    await wrapper.get('[role="combobox"]').trigger("click");
+    const icons = (selector: string) =>
+      wrapper
+        .findAllComponents(UiIcon)
+        .filter((icon) => wrapper.get(selector).element.contains(icon.element))
+        .map((icon) => icon.props("icon"));
+    expect(icons(".selected")).toEqual([
+      "keep",
+      "notes",
+    ]);
+    expect(icons('[role="option"]')).toEqual([
+      "keep",
+      "notes",
+      "check",
+    ]);
+    await wrapper.setProps({
+      icon: {
+        icon: "language",
+      },
+    });
+    expect(icons(".selected")).toEqual([
+      "language",
+    ]);
+    expect(icons('[role="option"]')).toEqual([
+      "keep",
+      "notes",
+      "check",
+    ]);
+    wrapper.unmount();
+  });
+
   it("updates inherited icons when the selected option and palette change", async () => {
     const first = {
       ...OPTIONS[0],

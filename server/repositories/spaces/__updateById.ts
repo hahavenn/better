@@ -18,7 +18,8 @@ import db from "~~/server/db/index.js";
  * Update space by given id
  *
  * @description
- * If `updatedAt` doesn't provided - manually set it to current time
+ * Return the archive state under the update lock to guard dependent
+ * settings changes against concurrent archiving.
  *
  * @param id - id of space to update
  * @param toUpdate - space data to update
@@ -33,7 +34,10 @@ export default async function (
   runSettingsUpdateTransaction?: (tx: Transaction) => RepositoryResult<{
     success: true;
   }>,
-  runBaseSettingsUpdateTransaction?: (tx: Transaction) => RepositoryResult<{
+  runBaseSettingsUpdateTransaction?: (
+    tx: Transaction,
+    archivedAt: DbSpace["archivedAt"],
+  ) => RepositoryResult<{
     success: true;
   }>,
 ): RepositoryResult<{
@@ -42,14 +46,24 @@ export default async function (
   try {
     await withDbRetry(() =>
       db.transaction(async (tx) => {
-        await tx
+        const [updated] = await tx
           .update(spacesTable)
           .set(toUpdate)
-          .where(eq(spacesTable.id, id));
+          .where(eq(spacesTable.id, id))
+          .returning({
+            archivedAt: spacesTable.archivedAt,
+          });
+
+        if (!updated) {
+          throw CustomError.create({
+            code: CustomError.codes.NOT_FOUND,
+            message: "Space not found",
+          });
+        }
 
         if (runBaseSettingsUpdateTransaction) {
           const baseSettingsUpdateResult =
-            await runBaseSettingsUpdateTransaction(tx);
+            await runBaseSettingsUpdateTransaction(tx, updated.archivedAt);
           if (baseSettingsUpdateResult.error) {
             throw baseSettingsUpdateResult.error;
           }

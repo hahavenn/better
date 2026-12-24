@@ -11,6 +11,7 @@ import SpaceBaseSchema from "./_";
  */
 const SpaceToCreateSchema = z.strictObject({
   ...SpaceBaseSchema.omit({
+    archivedAt: true,
     type: true,
   }).shape,
   createdAt: SpaceBaseSchema.shape.createdAt.nullable(),

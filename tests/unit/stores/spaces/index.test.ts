@@ -41,6 +41,73 @@ describe("spaces store", () => {
     requestMock.mockReset();
   });
 
+  it("opens the latest archive by archive time and returns to the chosen tab", async () => {
+    const early = "2026-01-01T00:00:00.000Z";
+    const late = "2026-02-01T00:00:00.000Z";
+    requestMock.mockResolvedValue({
+      ok: true,
+      data: [
+        {
+          id: "older",
+          archivedAt: early,
+          updatedAt: late,
+        },
+        {
+          id: "latest",
+          archivedAt: late,
+          updatedAt: late,
+        },
+        {
+          id: "active",
+          archivedAt: null,
+          updatedAt: early,
+        },
+      ],
+    });
+    const store = useSpacesStore();
+    const active = useActiveSpaceStore();
+    await store.fetch();
+    expect(active.activeId).toBe("active");
+    store.toggleArchive();
+    expect(active.activeId).toBe("latest");
+    store.selectAvailableSpace("older");
+    expect(store.isArchive).toBe(true);
+    store.toggleArchive();
+    expect(active.activeId).toBe("active");
+  });
+
+  it("keeps the current space on failure and ignores duplicate or late writes after reset", async () => {
+    const store = useSpacesStore();
+    const date = "2026-01-01T00:00:00.000Z";
+    requestMock.mockResolvedValueOnce({
+      ok: true,
+      data: [
+        {
+          id: "current",
+          archivedAt: null,
+          updatedAt: date,
+        },
+      ],
+    });
+    await store.fetch();
+    requestMock.mockResolvedValueOnce(FAILURE);
+    expect(await store.setArchive("current", date)).toBe(false);
+    expect(store.archivedSpaces).toEqual([]);
+    expect(useActiveSpaceStore().activeId).toBe("current");
+
+    requestMock.mockResolvedValueOnce({
+      ok: true,
+    });
+    const pending = store.setArchive("current", date);
+    const duplicate = store.setArchive("current", date);
+    store.reset();
+    expect(await pending).toBe(false);
+    expect(await duplicate).toBe(false);
+    expect(requestMock).toHaveBeenCalledTimes(3);
+    expect(store.spaces).toEqual([]);
+    expect(useActiveSpaceStore().activeId).toBeNull();
+  });
+
   it("fetches spaces with filters and activates the latest updated one", async () => {
     const older = {
       id: "older",

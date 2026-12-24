@@ -10,7 +10,10 @@ import type { SpaceBase } from "~~/shared/types/spaces/core.js";
  * `settings` / `values` / `tempId` are not checked here —
  * they are covered by dedicated tests
  */
-type SpaceToCreate = Omit<SpaceBase, "id" | "createdAt" | "updatedAt"> & {
+type SpaceToCreate = Omit<
+  SpaceBase,
+  "id" | "archivedAt" | "createdAt" | "updatedAt"
+> & {
   createdAt: SpaceBase["createdAt"] | null;
   id: null;
   updatedAt: SpaceBase["updatedAt"] | null;
@@ -30,6 +33,7 @@ export default function (
   expected: SpaceToCreate,
   received: DbSpaceWithBaseSettings,
 ) {
+  expect(received.archivedAt).toBeNull();
   expect(received.baseSettings.deleteRequiresPassword).toBe(
     expected.baseSettings.deleteRequiresPassword,
   );

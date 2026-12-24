@@ -34,6 +34,8 @@ const activeStore = reactive({
   setActive: setActiveMock,
 });
 const spacesStore = reactive({
+  isArchive: shallowRef(false),
+  archivedSpaces: shallowRef<Space[]>([]),
   fetch: fetchMock,
   fetchFull: fetchFullMock,
   update: updateMock,
@@ -132,6 +134,7 @@ describe("SpacesTabList", () => {
     const second = space("second", false, "Second");
     second.type = "passwords";
 
+    spacesStore.isArchive = false;
     isMobile.value = false;
     reducedMotion.value = false;
     pinnedSpaces.value = [
@@ -761,6 +764,33 @@ describe("SpacesTabList", () => {
     expect(select.props("modelValue")).toMatchObject({
       id: "first",
       name: "First",
+      icon: "notes",
+    });
+    expect(select.props("options")).toMatchObject([
+      {
+        id: "pinned",
+        prefixIcon: "keep",
+        icon: "notes",
+      },
+      {
+        id: "first",
+        icon: "notes",
+      },
+      {
+        id: "second",
+        icon: "key",
+      },
+    ]);
+    spacesStore.archivedSpaces = [
+      space("pinned", true),
+    ];
+    spacesStore.isArchive = true;
+    activeStore.activeId = "pinned";
+    await wrapper.vm.$nextTick();
+    expect(select.props("modelValue")).toMatchObject({
+      id: "pinned",
+      icon: "notes",
+      prefixIcon: undefined,
     });
     expect(select.attributes("data-action-log")).toBeUndefined();
     expect(select.attributes("style")).toContain("max-width: 320px");
@@ -779,6 +809,7 @@ describe("SpacesTabList", () => {
       untitled,
     ];
     activeSpace.value = untitled;
+    activeStore.activeId = untitled.id;
 
     const wrapper = await mountSuspended(SpacesTabList, {
       props: {
@@ -807,13 +838,13 @@ describe("SpacesTabList", () => {
       .props("options")
       .find((option) => option.id === "second");
 
-    select.vm.$emit("update:modelValue", currentOption);
+    select.vm.$emit("selected", currentOption);
     await wrapper.vm.$nextTick();
 
     expect(loggerAddMock).not.toHaveBeenCalled();
     expect(setActiveMock).not.toHaveBeenCalled();
 
-    select.vm.$emit("update:modelValue", secondOption);
+    select.vm.$emit("selected", secondOption);
     await wrapper.vm.$nextTick();
 
     expect(loggerAddMock).toHaveBeenCalledOnce();

@@ -102,11 +102,11 @@ Open the three-dot **Space actions** menu in the space header to manage the spac
 
 Reading the menu from top to bottom:
 
-1. **Actions** — edit the name or description, duplicate the space, open this documentation or the tutorial, or choose **Delete space**.
+1. **Actions** — edit the name or description, duplicate the space, open this documentation or the tutorial, archive or restore the space, or choose **Delete space**.
 2. **Settings** — pin the space in the list or use fullscreen mode.
 3. **Note actions** — select notes, collapse or expand all notes, or delete them all.
 4. **Note settings** — show progress, choose the initial expanded state, skip deletion confirmation, or temporarily enable note reordering.
-5. Review the space's last-modified and creation dates at the bottom of the menu.
+5. Review the creation and modification dates and, for archived spaces, the archive date.
 
 The common actions let you:
 
@@ -133,6 +133,12 @@ The menu also shows when the space was created and last changed.
 ::: danger Delete without confirmation
 When this setting is enabled, selecting a delete action removes the note or item immediately. Deleted content cannot be restored from the interface.
 :::
+
+## Archive a space
+
+Choose **Space actions** → **Archive space** to put a project away. Use the archive button beside **Create** to open your most recently archived space. The number shows how many spaces are in the archive. If all spaces are archived, use **Open archive** on the empty screen.
+
+You can still edit notes and attachments. **Exit archive** takes you back to your previous space. Choose **Space actions** → **Restore space** to return the selected space to your ordinary tabs. Better keeps its pin and restores its position when available on this device.
 
 ## How changes are saved
 

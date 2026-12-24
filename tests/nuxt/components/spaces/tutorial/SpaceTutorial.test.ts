@@ -47,7 +47,9 @@ const spaces = shallowRef([
   },
 ]);
 const spacesStore = {
-  spaces,
+  isArchive: shallowRef(false),
+  archivedSpaces: spaces,
+  unarchivedSpaces: spaces,
 };
 const userSettingsStore = reactive({
   isLoaded: true,
@@ -297,6 +299,28 @@ describe("SpaceTutorial", () => {
       acknowledgedWrapper.find('[aria-label="Tutorial offer"]').exists(),
     ).toBe(false);
     expect(clearOfferMock).toHaveBeenCalled();
+  });
+
+  it("omits creation and the switcher when browsing a single archived space", async () => {
+    readOfferMock.mockReturnValue(null);
+    spacesStore.isArchive.value = true;
+    const wrapper = await mountSuspended(SpaceTutorial);
+    try {
+      await flushPromises();
+      await wrapper.vm.startTutorial();
+      const tutorial = wrapper.getComponent({
+        name: "UiTutorialStub",
+      });
+      expect(
+        tutorial.props("steps").map((step: UiTutorialStep) => step.id),
+      ).toEqual([
+        "type-step",
+        "space-menu",
+      ]);
+    } finally {
+      wrapper.unmount();
+      spacesStore.isArchive.value = false;
+    }
   });
 
   it("starts manually, adds common steps and forwards provider confirmations", async () => {

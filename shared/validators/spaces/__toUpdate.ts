@@ -59,6 +59,15 @@ export default function (
   }
   const validatedBaseSettings = baseSettingsParsed?.data;
 
+  if (
+    spaceToUpdate.archivedAt !== undefined &&
+    validatedBaseSettings?.pinned !== undefined
+  ) {
+    return {
+      error: "Change archive state and pinning separately",
+    };
+  }
+
   let validatedSettings: SpaceDataToUpdate["settings"];
   if (settings !== undefined) {
     const settingsSchema = __spaceToUpdateSettingsSchemaMap[type];

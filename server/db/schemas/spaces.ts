@@ -51,6 +51,11 @@ export const spacesTable = pgTable(
     }),
 
     /**
+     * UTC time of the latest archive action, null for active spaces.
+     */
+    archivedAt: timestamp(),
+
+    /**
      * Owner of the space. Deleting the user cascades to this space.
      */
     userId: uuid()

@@ -264,6 +264,121 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
     });
   });
 
+  describe("archivedAt", () => {
+    it("retains content and protection, rejects pin changes and restores the same space", async ({
+      expect,
+    }) => {
+      const baseSettings = {
+        deleteRequiresPassword: true,
+        pinned: true,
+      };
+      const id = await SpacesHelper.notes.createOne(Cookie, userId, {
+        baseSettings,
+      });
+      const original = (await SpacesHelper.getById(Cookie, id)).space;
+      expect(original.archivedAt).toBeNull();
+
+      const archivedAt = "2026-06-10T09:12:13.456Z";
+      await SpacesHelper.patch(
+        id,
+        {
+          archivedAt,
+        },
+        Cookie,
+      );
+      const archived = {
+        ...original,
+        archivedAt,
+        updatedAt: archivedAt,
+      };
+      expect((await SpacesHelper.getById(Cookie, id)).space).toStrictEqual(
+        archived,
+      );
+      expect(
+        (await SpacesHelper.get(Cookie)).spaces.find(
+          (space) => space.id === id,
+        ),
+      ).toMatchObject({
+        archivedAt,
+        baseSettings,
+        updatedAt: archivedAt,
+      });
+
+      const conflict = await ApiHelper.fetch(SPACES_ENDPOINTS.PATCH(id), {
+        body: JSON.stringify({
+          name: "Rejected",
+          baseSettings: {
+            pinned: false,
+          },
+        }),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      });
+      expect(conflict.status).toBe(409);
+      expect((await SpacesHelper.getById(Cookie, id)).space).toStrictEqual(
+        archived,
+      );
+
+      await SpacesHelper.patch(
+        id,
+        {
+          name: "Edited",
+        },
+        Cookie,
+      );
+      expect((await SpacesHelper.getByIdFromDb(id)).archivedAt).toBe(
+        archivedAt,
+      );
+      expect(
+        (await SpacesHelper.duplicate(id, Cookie)).body?.archivedAt,
+      ).toBeNull();
+
+      await SpacesHelper.patch(
+        id,
+        {
+          archivedAt: null,
+        },
+        Cookie,
+      );
+      const restored = await SpacesHelper.getByIdFromDb(id);
+      expect(restored).toMatchObject({
+        archivedAt: null,
+        baseSettings,
+        name: "Edited",
+      });
+      expect(restored.updatedAt).not.toBe(archivedAt);
+    });
+
+    it.for([
+      {
+        archivedAt: "2026-01-01T00:00:00Z",
+      },
+      {
+        archivedAt: false,
+      },
+      {
+        archivedAt: null,
+        baseSettings: {
+          pinned: true,
+        },
+      },
+    ])("rejects invalid transitions %j", async (body, { expect }) => {
+      const id = await SpacesHelper.notes.createOne(Cookie, userId);
+      const before = await SpacesHelper.getByIdFromDb(id);
+      const response = await ApiHelper.fetch(SPACES_ENDPOINTS.PATCH(id), {
+        body: JSON.stringify(body),
+        headers: {
+          Cookie,
+        },
+        method: "PATCH",
+      });
+      expect(response.status).toBe(400);
+      expect(await SpacesHelper.getByIdFromDb(id)).toStrictEqual(before);
+    });
+  });
+
   describe("baseSettings", () => {
     it("should update space pinned", async ({ expect }) => {
       const spaceId = await SpacesHelper.notes.createOne(Cookie, userId);
@@ -597,6 +712,7 @@ describe(SPACES_ENDPOINTS.PATCH.name, () => {
         SPACES_ENDPOINTS.PATCH(spaceBefore.id),
         {
           body: JSON.stringify({
+            archivedAt: "2026-06-01T12:00:00.000Z",
             name: ApiHelper.generate(),
           }),
           headers: {

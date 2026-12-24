@@ -46,6 +46,7 @@ defineRouteMeta({
                 deleteRequiresPassword: false,
                 pinned: false,
               },
+              archivedAt: null,
               createdAt: "2026-09-28T12:00:00.000Z",
               description: "My awesome description",
               id: "8a1c2e3f-4b5d-6e7f-8a9b-0c1d2e3f4a5b",

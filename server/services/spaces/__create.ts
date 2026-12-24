@@ -88,6 +88,7 @@ export default async function (
     const createResult = await SpacesRepository.create(
       {
         ...spaceData,
+        archivedAt: null,
         createdAt,
         id: spaceId,
         updatedAt: createdAt,

@@ -11,10 +11,14 @@ Use a Passwords space to keep a login, a password and a description together. Yo
 ## Create and unlock a space
 
 1. Choose **Create**, then **Passwords**. Deletion protection starts enabled.
-2. Leave **Use a master password** checked and enter the same nonempty phrase twice. Each space has its own master password. Better cannot recover a forgotten one. If you clear the checkbox, anyone signed in to your account can read the entries. This mode needs a configured server key.
+2. Leave **Use a master password** checked and enter the same nonempty phrase twice. **Create** stays disabled until both fields match and contain a password. Each space has its own master password. Better cannot recover a forgotten one. If you clear the checkbox, anyone signed in to your account can read the entries. This mode needs a configured server key.
 3. Create the space. It opens immediately. The tutorial walks through adding and using a real entry. You can restart the tutorial from the space menu.
 
 The lock button in the header closes a protected space immediately. Leaving the space, reloading or closing the page also ends access. Switching to another browser tab leaves the current tab unlocked. There is no inactivity timer. On return, enter the master password and press **Enter** or **Unlock**. Each tab opens independently.
+
+## Archive a space
+
+Choose **Space actions** → **Archive space** to hide a space from your everyday tabs. Open the archive beside **Create**, or choose **Open archive** if all spaces are archived. Select the space and unlock it as usual to work with entries. Archiving preserves master password and deletion protection settings. Use **Space actions** → **Restore space** to put it back in your ordinary tabs.
 
 ## Work with entries
 

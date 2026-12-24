@@ -152,6 +152,8 @@ const destinations = computed(() =>
     .filter(
       (space) =>
         space.type === SPACE_TYPES.NOTES &&
+        // Moving items between notes within this space is still editing it.
+        (!space.archivedAt || space.id === source.value?.id) &&
         (props.sourceNoteId || space.id !== source.value?.id),
     )
     .map((space, index) => {

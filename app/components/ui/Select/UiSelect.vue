@@ -48,6 +48,13 @@
     >
       <span class="selected">
         <UiIcon
+          class="trigger_icon prefix_icon"
+          v-if="!props.icon && selectedOption?.prefixIcon"
+          :icon="selectedOption.prefixIcon"
+          :palette="palette"
+          :scale="0.65"
+        />
+        <UiIcon
           class="trigger_icon"
           v-if="triggerIconProps"
           :fixed-state="triggerIconProps.fixedState"
@@ -105,6 +112,13 @@
             :id="`${listboxId}-option-${index}`"
             @click.stop="select(option)"
           >
+            <UiIcon
+              class="prefix_icon"
+              v-if="option.prefixIcon"
+              :icon="option.prefixIcon"
+              :palette="palette"
+              :scale="0.65"
+            />
             <UiIcon
               v-if="option.icon"
               :icon="option.icon"
@@ -757,6 +771,11 @@ defineExpose({
       text-overflow: ellipsis;
       white-space: nowrap;
       color: var(--ui-select-text);
+    }
+
+    .prefix_icon {
+      width: var(--s-8);
+      justify-content: center;
     }
 
     .trigger_icon :deep(svg) {

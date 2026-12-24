@@ -66,11 +66,13 @@ const settingsModel = defineModel<SpaceFull["settings"] | null>({
  * cancels submission and lets the form display its validation error.
  */
 const panel = useTemplateRef<{
+  isValid?: boolean;
   prepare?: () => Promise<CreationPreparation | null>;
   tutorial?: () => string;
 }>("panel");
 
 defineExpose({
+  isValid: computed(() => panel.value?.isValid ?? true),
   prepare: () => panel.value?.prepare?.(),
   tutorial: () => panel.value?.tutorial?.(),
 });

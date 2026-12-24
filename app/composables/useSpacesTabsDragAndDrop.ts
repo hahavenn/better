@@ -136,7 +136,7 @@ export default function (options: UseSpacesTabsDragAndDropOptions) {
     }
 
     const space = spacesStore.spaces.find((w) => w.id === spaceId);
-    if (!space) {
+    if (!space || space.archivedAt) {
       return;
     }
 
@@ -149,11 +149,13 @@ export default function (options: UseSpacesTabsDragAndDropOptions) {
       return;
     }
 
+    // Archived IDs retain their positions but cannot be keyboard targets.
+    const hidden = new Set(spacesStore.archivedSpaces.map((item) => item.id));
     if (key === "ArrowRight") {
-      if (index < groupIds.length - 1) {
-        // "After the right neighbor": +1 for the neighbor, +1 for the position
-        // after it (the group id list index shifts back by one on removal)
-        orderStore.moveWithinGroup(spaceId, index + 2);
+      const next = groupIds.findIndex((id, i) => i > index && !hidden.has(id));
+      if (next !== -1) {
+        // Use the insertion point after the visible neighbor before removal.
+        orderStore.moveWithinGroup(spaceId, next + 1);
         await __focusTab(spaceId);
         return;
       }
@@ -168,9 +170,12 @@ export default function (options: UseSpacesTabsDragAndDropOptions) {
       return;
     }
 
-    if (index > 0) {
+    const previous = groupIds.findLastIndex(
+      (id, i) => i < index && !hidden.has(id),
+    );
+    if (previous !== -1) {
       // "Before the left neighbor"
-      orderStore.moveWithinGroup(spaceId, index - 1);
+      orderStore.moveWithinGroup(spaceId, previous);
       await __focusTab(spaceId);
       return;
     }
@@ -195,6 +200,11 @@ export default function (options: UseSpacesTabsDragAndDropOptions) {
    * @param event - Dragstart event on the tab
    */
   function onDragstart(spaceId: SpaceBase["id"], event: DragEvent) {
+    if (spacesStore.isArchive) {
+      event.preventDefault();
+      return;
+    }
+
     draggedSpaceId.value = spaceId;
 
     if (event.dataTransfer === null) {

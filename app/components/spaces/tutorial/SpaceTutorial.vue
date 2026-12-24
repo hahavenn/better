@@ -75,7 +75,8 @@ const { t } = useI18n({
 });
 const activeSpace = useActiveSpace();
 const spacesStore = useSpacesStore();
-const { spaces } = storeToRefs(spacesStore);
+const { archivedSpaces, unarchivedSpaces, isArchive } =
+  storeToRefs(spacesStore);
 const userSettingsStore = useUserSettingsStore();
 const toast = useToast();
 
@@ -102,7 +103,10 @@ const commonSteps = computed<UiTutorialStep[]>(() => {
     },
   ];
 
-  if (spaces.value.length > 1) {
+  const visible = isArchive.value
+    ? archivedSpaces.value
+    : unarchivedSpaces.value;
+  if (visible.length > 1) {
     result.push({
       description: t("common_steps.switcher.description"),
       id: "space-switcher",
@@ -110,6 +114,10 @@ const commonSteps = computed<UiTutorialStep[]>(() => {
       target: SPACE_TUTORIAL_TARGETS.SWITCHER,
       title: t("common_steps.switcher.title"),
     });
+  }
+
+  if (isArchive.value) {
+    return result;
   }
 
   result.push({

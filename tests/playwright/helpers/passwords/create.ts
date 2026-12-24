@@ -25,30 +25,24 @@ export default async function (page: Page, master: string) {
   const dialog = page.getByRole("dialog", {
     name: "Create your space",
   });
-  await dialog
-    .getByRole("button", {
-      name: "Create",
-      exact: true,
-    })
-    .click();
-  await expect(dialog.getByRole("alert")).toContainText(
-    "nonempty master password",
-  );
+  const submit = dialog.getByRole("button", {
+    name: "Create",
+    exact: true,
+  });
+  await expect(submit).toBeDisabled();
   await page
     .getByLabel("Master password", {
       exact: true,
     })
     .fill(master);
-  await page
-    .getByLabel("Repeat master password", {
-      exact: true,
-    })
-    .fill(master);
-  await page
-    .getByRole("button", {
-      name: "Create",
-      exact: true,
-    })
-    .click();
+  await expect(submit).toBeDisabled();
+  const confirmation = dialog.getByLabel("Repeat master password", {
+    exact: true,
+  });
+  await confirmation.fill(`${master}x`);
+  await expect(submit).toBeDisabled();
+  await confirmation.fill(master);
+  await expect(submit).toBeEnabled();
+  await submit.click();
   await page.locator('[data-action-log="passwords.lock.toggle"]').waitFor();
 }

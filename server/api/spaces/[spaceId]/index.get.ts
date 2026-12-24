@@ -48,6 +48,7 @@ defineRouteMeta({
                   name: null,
                   description: null,
                   userId: "ff1135d7-dad2-4e79-a960-c2271b094b0e",
+                  archivedAt: null,
                   createdAt: "2026-04-26T15:49:30.472Z",
                   updatedAt: "2026-04-26T15:49:30.472Z",
                   baseSettings: {
@@ -70,6 +71,7 @@ defineRouteMeta({
                     deleteRequiresPassword: false,
                     pinned: false,
                   },
+                  archivedAt: null,
                   createdAt: "2026-04-26T15:49:30.472Z",
                   description: "My awesome description",
                   id: "9dde9c41-1ace-4534-925f-e18badd7a5ce",

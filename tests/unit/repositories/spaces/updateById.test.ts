@@ -21,12 +21,18 @@ describe("spaces repository updateById", () => {
     vi.clearAllMocks();
 
     // Default "successful" transaction: runs the callback with a stubbed `tx`
-    // (update builder resolving to nothing). Tests override this with
+    // (update builder returning the archive state). Tests override this with
     // `mockRejectedValueOnce` to simulate specific failures
     const tx = {
       update: vi.fn(() => ({
         set: () => ({
-          where: () => Promise.resolve(),
+          where: () => ({
+            returning: async () => [
+              {
+                archivedAt: null,
+              },
+            ],
+          }),
         }),
       })),
     };

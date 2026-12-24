@@ -1291,7 +1291,7 @@ const targetAvailable = computed(
 const creatingDestination = shallowRef(false);
 const destination = shallowRef<UiSelectOption | null>(null);
 const destinations = computed(() =>
-  spaces.spaces
+  spaces.unarchivedSpaces
     .filter((s) => s.type === SPACE_TYPES.PASSWORDS && s.id !== props.spaceId)
     .map((s, i) => ({
       id: s.id,

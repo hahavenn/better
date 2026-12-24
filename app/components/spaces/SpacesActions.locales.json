@@ -1,8 +1,12 @@
 {
   "en": {
-    "create": "Create space"
+    "create": "Create space",
+    "archive": "Space archive ({count})",
+    "exit": "Exit archive"
   },
   "ru": {
-    "create": "Создать пространство"
+    "create": "Создать пространство",
+    "archive": "Архив пространств ({count})",
+    "exit": "Выйти из архива"
   }
 }

@@ -2,6 +2,8 @@ import type { DbSpace } from "~~/server/types/spaces/index.js";
 import type { CustomErrorType } from "~~/shared/helpers/error/customError.js";
 import type { SpaceDataToUpdate } from "~~/shared/types/spaces/core.js";
 
+import CustomError from "~~/shared/helpers/error/customError.js";
+
 import BaseSettingsRepository from "~~/server/repositories/spaces/baseSettings/index.js";
 import SpacesRepository from "~~/server/repositories/spaces/index.js";
 import __settingsRepositoryMap from "../../repositories/spaces/settings/_.js";
@@ -45,7 +47,10 @@ export default async function (
     spaceId,
     {
       ...spaceToUpdate,
-      updatedAt: spaceToUpdate.updatedAt ?? new Date().toISOString(),
+      updatedAt:
+        spaceToUpdate.archivedAt ??
+        spaceToUpdate.updatedAt ??
+        new Date().toISOString(),
     },
     settingsRepository && settings && Object.keys(settings).length > 0
       ? (tx) =>
@@ -56,12 +61,22 @@ export default async function (
           )
       : undefined,
     baseSettings && Object.keys(baseSettings).length > 0
-      ? (tx) =>
-          BaseSettingsRepository.runUpdateBySpaceIdTransaction(
+      ? async (tx, archivedAt) => {
+          if (archivedAt && baseSettings.pinned !== undefined) {
+            return {
+              error: CustomError.create({
+                code: CustomError.codes.CONFLICT,
+                message: "Restore the space before changing pinning",
+              }),
+            };
+          }
+
+          return await BaseSettingsRepository.runUpdateBySpaceIdTransaction(
             tx,
             spaceId,
             baseSettings,
-          )
+          );
+        }
       : undefined,
   );
 }

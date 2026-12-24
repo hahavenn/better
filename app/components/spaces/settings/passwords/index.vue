@@ -27,6 +27,7 @@
         type="password"
         v-model="repeat"
         :disabled="pending"
+        :error="repeat && !isValid ? t('mismatch') : null"
         :label="t('repeat')"
       />
     </template>
@@ -49,7 +50,7 @@
   lang="ts"
   setup
 >
-import { onBeforeUnmount, shallowRef, watch } from "vue";
+import { computed, onBeforeUnmount, shallowRef, watch } from "vue";
 import { onBeforeRouteLeave, useEventListener, useI18n } from "#imports";
 
 import type { PasswordCreationLookupResponse } from "~~/shared/apiResponses/spaces/values/passwords/index.js";
@@ -73,6 +74,11 @@ const { t } = useI18n({
 const enabled = shallowRef(true);
 const master = shallowRef("");
 const repeat = shallowRef("");
+const isValid = computed(
+  () =>
+    !enabled.value ||
+    (master.value.length > 0 && master.value === repeat.value),
+);
 const error = shallowRef("");
 const pending = shallowRef(false);
 
@@ -130,8 +136,7 @@ onBeforeUnmount(() => {
 async function prepare() {
   error.value = "";
 
-  if (enabled.value && (!master.value || master.value !== repeat.value)) {
-    error.value = t("mismatch");
+  if (!isValid.value) {
     return null;
   }
 
@@ -228,6 +233,7 @@ async function prepare() {
 }
 
 defineExpose({
+  isValid,
   prepare,
   tutorial: () => t("tutorial"),
 });

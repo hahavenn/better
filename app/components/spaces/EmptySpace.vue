@@ -4,7 +4,7 @@
 
     <EmptyStateAction
       data-action-log="space.create.open"
-      :action-label="t('empty.action')"
+      :action-label="archiveCount ? t('create') : t('empty.action')"
       :title="t('empty.title')"
       v-bind="
         user
@@ -15,6 +15,21 @@
       "
       @activate="creationStore.open"
     />
+    <UiButton
+      data-action-log="space.archive.open"
+      no-background
+      v-if="archiveCount"
+      :icon="{
+        icon: 'archive',
+      }"
+      @click="spacesStore.toggleArchive()"
+    >
+      {{
+        t("open_archive", {
+          count: archiveCount,
+        })
+      }}
+    </UiButton>
   </div>
 </template>
 
@@ -31,13 +46,19 @@ import { computed } from "vue";
 import { useI18n, useRoute, useRouter, useUserSession } from "#imports";
 
 import useSpaceCreationStore from "~/stores/spaces/creation.js";
+import useSpacesStore from "~/stores/spaces/index.js";
 
 import useAuthRedirect from "~/composables/useAuthRedirect.js";
 
 import EmptyStateAction from "~/components/shared/EmptyStateAction/EmptyStateAction.vue";
+import UiButton from "~/components/ui/Button/UiButton.vue";
 
-const creationStore = useSpaceCreationStore();
+const spacesStore = useSpacesStore();
 const { user } = useUserSession();
+const archiveCount = computed(() =>
+  user.value ? spacesStore.archivedSpaces.length : 0,
+);
+const creationStore = useSpaceCreationStore();
 const { getAuthLocation } = useAuthRedirect();
 const route = useRoute();
 const router = useRouter();
@@ -63,6 +84,7 @@ const { t } = useI18n({
 .empty {
   display: flex;
   flex-grow: 1;
+  gap: var(--s-4);
   flex-direction: column;
 
   align-items: center;

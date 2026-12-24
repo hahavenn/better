@@ -13,9 +13,8 @@ import useSpacesOrderStore from "~/stores/spaces/order.ts";
  * spaces list from `useSpacesStore` with the order ids from
  * `useSpacesOrderStore`. The stored order is reconciled with the list
  * on every change (and right away when the list is already loaded), so the
- * groups always cover exactly the existing spaces. New spaces are
- * appended to the end of their group, removed ones are dropped from the
- * order
+ * visible groups exclude archived tabs without losing their positions.
+ * New spaces go to the end of their group. Deleted IDs are dropped.
  *
  * @return Object with `pinnedSpaces` and `regularSpaces` — the
  * spaces of each group ordered by the stored order
@@ -39,7 +38,7 @@ export default function (): {
 
   const pinnedSpaces = computed<SpaceBase[]>(() => {
     const byId = new Map(
-      spacesStore.spaces.map((w) => [
+      spacesStore.unarchivedSpaces.map((w) => [
         w.id,
         w,
       ]),
@@ -57,7 +56,7 @@ export default function (): {
 
   const regularSpaces = computed<SpaceBase[]>(() => {
     const byId = new Map(
-      spacesStore.spaces.map((w) => [
+      spacesStore.unarchivedSpaces.map((w) => [
         w.id,
         w,
       ]),
