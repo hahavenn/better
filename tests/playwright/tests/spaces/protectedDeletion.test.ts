@@ -12,8 +12,9 @@ test("requires the current password to delete a protected space", {
   await UserSettingsHelper.update(Cookie, {
     acknowledgedSpaceCreationTutorial: true,
   });
-  await page.goto("/en/create");
+  await page.goto("/en");
   await waitForNuxtHydration(page);
+  await page.locator('[data-action-log="space.create.open"]:visible').click();
 
   await page.getByLabel("Name").fill("Protected space");
   await page

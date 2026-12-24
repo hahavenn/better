@@ -5,6 +5,9 @@
     :class="{
       labelled: props.labelVisible,
     }"
+    :style="{
+      '--ui-date-picker-outline-color': outline,
+    }"
   >
     <div class="field_row">
       <div
@@ -971,7 +974,7 @@ defineExpose({
       color: var(--plt-neutral-text-disabled);
     }
     &[aria-current="date"] {
-      border-color: v-bind(outline);
+      border-color: var(--ui-date-picker-outline-color);
     }
   }
 }

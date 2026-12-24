@@ -3,6 +3,9 @@
     <div
       class="ui_tutorial"
       v-if="model && currentStep"
+      :style="{
+        '--ui-tutorial-border-color': borderColor,
+      }"
     >
       <div
         aria-hidden="true"
@@ -971,7 +974,7 @@ defineExpose({
 
     pointer-events: auto;
     background-color: var(--surface-default);
-    border: var(--s-2) solid v-bind(borderColor);
+    border: var(--s-2) solid var(--ui-tutorial-border-color);
     border-radius: var(--br-3);
     box-shadow: var(--shadow-1);
     outline: none;

@@ -232,7 +232,7 @@ test("completes the interactive Notes tutorial through real controls", {
   await expect(tutorial).toContainText("Step 10 of 10");
   await expect(tutorial).toContainText("+ Create");
   await expect(
-    page.getByRole("link", {
+    page.getByRole("button", {
       name: "Create space",
       exact: true,
     }),

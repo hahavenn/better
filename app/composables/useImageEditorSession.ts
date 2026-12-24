@@ -32,8 +32,7 @@ const FILE_EXTENSION = /\.[^.]+$/;
  * Own one photo's accepted history and unconfirmed tool edits.
  *
  * @description
- * DOM controls may disappear while the close confirmation is shown. This scope
- * retains edits and the source until the editor itself is disposed. Physical
+ * This scope retains edits and the source until the editor is disposed. Physical
  * input is delegated to the workspace before history or tool transitions.
  *
  * @param props - Source and initial history for this opening.
@@ -66,8 +65,6 @@ export default function (
   const busy = shallowRef(false);
 
   const error = shallowRef("");
-
-  const confirmation = shallowRef<"close" | null>(null);
 
   const toolSettingsOpen = shallowRef(false);
 
@@ -803,8 +800,11 @@ export default function (
     action("arrow.style");
   }
 
+  /**
+   * Discard this opening without committing an in-progress gesture.
+   */
   function requestClose() {
-    if (busy.value || !finishInteraction()) {
+    if (busy.value) {
       return;
     }
     if (
@@ -814,10 +814,9 @@ export default function (
       cropChanged.value ||
       JSON.stringify(history.value) !== baseline
     ) {
-      confirmation.value = "close";
-    } else {
-      options.cancel();
+      action("discard");
     }
+    options.cancel();
   }
 
   function restoreOriginal() {
@@ -832,11 +831,6 @@ export default function (
     confirmedHistory.value = history.value;
     resetCrop(false);
     action("reset");
-  }
-
-  function confirm() {
-    action("discard");
-    options.cancel();
   }
 
   async function apply() {
@@ -994,7 +988,6 @@ export default function (
     loading,
     busy,
     error,
-    confirmation,
     toolSettingsOpen,
     transformSettingsOpen,
     tool,
@@ -1053,7 +1046,6 @@ export default function (
     toggleArrowStyle,
     requestClose,
     restoreOriginal,
-    confirm,
     apply,
     canCommit,
     fail,

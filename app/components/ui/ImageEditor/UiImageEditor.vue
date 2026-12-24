@@ -3,7 +3,7 @@
     max-width="var(--s-15)"
     :fullscreen="desktopFullscreen ? true : 'mobile-tablet'"
     :is-loading="busy"
-    :model-value="!confirmation"
+    :model-value="true"
     :scrollable="false"
     @update:model-value="requestClose"
   >
@@ -98,17 +98,6 @@
       >
     </template>
   </UiDialog>
-  <UiConfirmDialog
-    type="danger"
-    v-if="confirmation"
-    :cancel-label="t('keep')"
-    :confirm-label="t('discard')"
-    :description="t('discard_description')"
-    :model-value="true"
-    :title="t('discard_title')"
-    @confirm="confirm"
-    @update:model-value="confirmation = null"
-  />
 </template>
 
 <i18n
@@ -135,7 +124,6 @@ import useImageEditorSession from "~/composables/useImageEditorSession.js";
 import useImageEditorWorkspace from "~/composables/useImageEditorWorkspace.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
-import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDialog from "~/components/ui/Dialog/UiDialog.vue";
 import UiImageEditorHistory from "./UiImageEditorHistory.vue";
 import UiImageEditorStatus from "./UiImageEditorStatus.vue";
@@ -169,9 +157,7 @@ const {
   loading,
   busy,
   error,
-  confirmation,
   requestClose,
-  confirm,
   apply,
   history,
   draft,
@@ -200,12 +186,7 @@ const isDesktop = useMediaQuery("(width >= 80rem)");
  * @return Whether the desktop editor accepted this fullscreen toggle.
  */
 function toggleFullscreen(): boolean {
-  if (
-    !isDesktop.value ||
-    disabled.value ||
-    confirmation.value ||
-    !session.finishInteraction()
-  ) {
+  if (!isDesktop.value || disabled.value || !session.finishInteraction()) {
     return false;
   }
   desktopFullscreen.value = !desktopFullscreen.value;

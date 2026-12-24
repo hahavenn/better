@@ -15,6 +15,7 @@
       noBackground: props.noBackground,
     }"
     :disabled="props.disabled"
+    :style="paletteStyle"
     @click.stop.prevent="checkHandler"
   >
     <span
@@ -90,45 +91,21 @@ async function checkHandler() {
   emit("toggle", checked.value);
 }
 
-const bgColorDefault = computed(() => `var(--plt-${palette.value}-bg-default)`);
-const bgColorHover = computed(() => `var(--plt-${palette.value}-bg-hover)`);
-const bgColorDisabled = computed(
-  () => `var(--plt-${palette.value}-bg-disabled)`,
-);
-
-const borderColorDefault = computed(
-  () => `var(--plt-${palette.value}-border-default)`,
-);
-const borderColorHover = computed(
-  () =>
-    `var(--plt-${palette.value}-border-on-fill-hover, var(--plt-${palette.value}-border-hover))`,
-);
-const borderColorFocus = computed(
-  () => `var(--plt-${palette.value}-border-focus)`,
-);
-const borderColorDisabled = computed(
-  () => `var(--plt-${palette.value}-bg-disabled)`,
-);
-
-const textColorDisabled = computed(
-  () => `var(--plt-${palette.value}-text-disabled)`,
-);
-const textColorDefault = computed(
-  () => `var(--plt-${palette.value}-surface-text-default)`,
-);
-const textColorHover = computed(
-  () => `var(--plt-${palette.value}-surface-text-hover)`,
-);
-const textColorActive = computed(
-  () => `var(--plt-${palette.value}-surface-text-active)`,
-);
-const textColorFocus = computed(
-  () => `var(--plt-${palette.value}-surface-text-focus)`,
-);
-const onFillDefault = computed(
-  () => `var(--plt-${palette.value}-text-default)`,
-);
-const onFillHover = computed(() => `var(--plt-${palette.value}-text-hover)`);
+const paletteStyle = computed(() => ({
+  "--ui-checkbox-bg-default": `var(--plt-${palette.value}-bg-default)`,
+  "--ui-checkbox-bg-hover": `var(--plt-${palette.value}-bg-hover)`,
+  "--ui-checkbox-bg-disabled": `var(--plt-${palette.value}-bg-disabled)`,
+  "--ui-checkbox-border-default": `var(--plt-${palette.value}-border-default)`,
+  "--ui-checkbox-border-hover": `var(--plt-${palette.value}-border-on-fill-hover, var(--plt-${palette.value}-border-hover))`,
+  "--ui-checkbox-border-focus": `var(--plt-${palette.value}-border-focus)`,
+  "--ui-checkbox-text-disabled": `var(--plt-${palette.value}-text-disabled)`,
+  "--ui-checkbox-text-default": `var(--plt-${palette.value}-surface-text-default)`,
+  "--ui-checkbox-text-hover": `var(--plt-${palette.value}-surface-text-hover)`,
+  "--ui-checkbox-text-active": `var(--plt-${palette.value}-surface-text-active)`,
+  "--ui-checkbox-text-focus": `var(--plt-${palette.value}-surface-text-focus)`,
+  "--ui-checkbox-on-fill-default": `var(--plt-${palette.value}-text-default)`,
+  "--ui-checkbox-on-fill-hover": `var(--plt-${palette.value}-text-hover)`,
+}));
 </script>
 
 <style scoped>
@@ -145,7 +122,7 @@ const onFillHover = computed(() => `var(--plt-${palette.value}-text-hover)`);
 
   cursor: pointer;
   background-color: transparent;
-  color: v-bind(textColorDefault);
+  color: var(--ui-checkbox-text-default);
 
   border: none;
   border-radius: var(--br-1);
@@ -161,42 +138,42 @@ const onFillHover = computed(() => `var(--plt-${palette.value}-text-hover)`);
 
   @media (hover: hover) {
     &:hover:where(:not(:disabled)) {
-      color: v-bind(textColorHover);
+      color: var(--ui-checkbox-text-hover);
 
       &.fullHover {
-        color: v-bind(onFillHover);
+        color: var(--ui-checkbox-on-fill-hover);
       }
     }
 
     &:hover:not(:disabled) .box,
     &.fullHover:hover:not(:disabled) {
       cursor: pointer;
-      background-color: v-bind(bgColorHover);
-      border-color: v-bind(borderColorHover);
+      background-color: var(--ui-checkbox-bg-hover);
+      border-color: var(--ui-checkbox-border-hover);
     }
 
     &:hover:not(:disabled) .box {
-      --ui-checkbox-icon-color: v-bind(onFillDefault);
+      --ui-checkbox-icon-color: var(--ui-checkbox-on-fill-default);
     }
   }
 
   &:active {
-    color: v-bind(textColorActive);
+    color: var(--ui-checkbox-text-active);
   }
 
   &:focus-visible {
-    color: v-bind(textColorFocus);
-    outline: var(--outline-1) solid v-bind(borderColorFocus);
+    color: var(--ui-checkbox-text-focus);
+    outline: var(--outline-1) solid var(--ui-checkbox-border-focus);
     outline-offset: var(--s-3);
   }
 
   &:disabled {
     cursor: not-allowed;
-    color: v-bind(textColorDisabled);
+    color: var(--ui-checkbox-text-disabled);
   }
 
   .box {
-    --ui-checkbox-icon-color: v-bind(textColorDefault);
+    --ui-checkbox-icon-color: var(--ui-checkbox-text-default);
 
     display: flex;
     flex-shrink: 0;
@@ -210,13 +187,13 @@ const onFillHover = computed(() => `var(--plt-${palette.value}-text-hover)`);
     height: calc(var(--size));
     background-color: transparent;
 
-    border: var(--s-1) solid v-bind(borderColorDefault);
+    border: var(--s-1) solid var(--ui-checkbox-border-default);
     border-radius: var(--s-3);
 
     .ui_checkbox:where(.checked:not(.noBackground), :active, :focus-visible) & {
-      --ui-checkbox-icon-color: v-bind(onFillDefault);
+      --ui-checkbox-icon-color: var(--ui-checkbox-on-fill-default);
 
-      background-color: v-bind(bgColorDefault);
+      background-color: var(--ui-checkbox-bg-default);
     }
 
     :deep(svg) {
@@ -224,10 +201,10 @@ const onFillHover = computed(() => `var(--plt-${palette.value}-text-hover)`);
     }
 
     .ui_checkbox:disabled & {
-      --ui-checkbox-icon-color: v-bind(textColorDisabled);
+      --ui-checkbox-icon-color: var(--ui-checkbox-text-disabled);
 
-      background-color: v-bind(bgColorDisabled);
-      border-color: v-bind(borderColorDisabled);
+      background-color: var(--ui-checkbox-bg-disabled);
+      border-color: var(--ui-checkbox-bg-disabled);
     }
   }
 }

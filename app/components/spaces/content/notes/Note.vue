@@ -16,6 +16,7 @@
         ? `loading_gradient-${selectionGradientType}`
         : undefined,
     ]"
+    :style="noteStyle"
     @dragover="onNoteCardDragover"
   >
     <svg
@@ -75,7 +76,9 @@
       <UiCheckbox
         class="note_selection"
         data-action-log="note.selection.toggle"
+        no-background
         v-if="isSelectionActive"
+        ref="noteSelectionRef"
         v-model="selected"
         :aria="{
           label: t('actions.select', {
@@ -213,6 +216,21 @@
             </UiButton>
 
             <UiButton
+              data-action-log="note.selection.start"
+              :content-align="'left'"
+              :disabled="isSelectionActive || isContextSwitchBlocked"
+              :icon="{
+                icon: 'check_box',
+              }"
+              :no-background="true"
+              :no-border="true"
+              :size="'--s-13'"
+              @click="startNoteSelection"
+            >
+              <span>{{ t("actions.select_note") }}</span>
+            </UiButton>
+
+            <UiButton
               data-action-log="noteItem.selection.start"
               :content-align="'left'"
               :disabled="
@@ -277,7 +295,7 @@
               :no-background="true"
               :no-border="true"
               :size="'--s-13'"
-              @click="dropdownView = 'copy'"
+              @click="openTransfer('copy')"
             >
               <span>{{ $t("action.copy_to") }}</span>
             </UiButton>
@@ -291,7 +309,7 @@
               :no-background="true"
               :no-border="true"
               :size="'--s-13'"
-              @click="dropdownView = 'move'"
+              @click="openTransfer('move')"
             >
               <span>{{ $t("action.move_to") }}</span>
             </UiButton>
@@ -328,7 +346,7 @@
 
           <fieldset
             class="palette_options"
-            v-else-if="dropdownView === 'palette'"
+            v-else
           >
             <legend class="a11y_visible">{{ t("actions.color") }}</legend>
             <UiButton
@@ -364,59 +382,6 @@
               {{ t("theme_color") }}
             </UiButton>
           </fieldset>
-
-          <template v-else>
-            <UiButton
-              :content-align="'left'"
-              :data-action-log="`note.${dropdownView}.back`"
-              :disabled="isTransferPending"
-              :icon="{
-                icon: 'arrow_back',
-              }"
-              :no-background="true"
-              :no-border="true"
-              :size="'--s-13'"
-              @click="dropdownView = 'actions'"
-            >
-              {{ $t("action.back") }}
-            </UiButton>
-
-            <strong class="dropdown_heading">
-              {{ transferSpaceHeading }}
-            </strong>
-
-            <UiDivider :thickness="'--s-1'" />
-
-            <UiButton
-              :content-align="'left'"
-              :data-action-log="`note.${dropdownView}.createSpace`"
-              :disabled="isTransferPending"
-              :icon="{
-                icon: 'add',
-              }"
-              :is-loading="isNavigatingToCreate"
-              :no-background="true"
-              :size="'--s-13'"
-              @click="transferToNewSpace"
-            >
-              {{ t("actions.create_space") }}
-            </UiButton>
-
-            <UiButton
-              v-for="space in transferTargets"
-              :key="space.id"
-              :content-align="'left'"
-              :data-action-log="`note.${dropdownView}`"
-              :disabled="isTransferPending"
-              :is-loading="selectedTargetId === space.id"
-              :no-background="true"
-              :no-border="true"
-              :size="'--s-13'"
-              @click="transferToSpace(space.id)"
-            >
-              {{ space.name ?? t("untitled_space") }}
-            </UiButton>
-          </template>
         </UiDropdown>
       </div>
     </header>
@@ -443,6 +408,7 @@
           @media-open="openMedia(noteItem.id)"
           @removed="focusAddItemButton"
           @review-replacement="reviewReplacement"
+          @selection-start="startItemSelection(false, noteItem.id)"
           @selection-toggle="emit('itemSelectionToggle', noteItem.id, $event)"
         />
 
@@ -563,161 +529,87 @@
       :selected-count="props.selectedItemIds.length"
       @reset="resetItemSelection"
     >
-      <template v-if="itemSelectionView === 'actions'">
-        <UiButton
-          data-action-log="noteItem.selection.copy.open"
-          :content-align="'left'"
-          :disabled="props.selectedItemIds.length === 0"
-          :icon="{
-            icon: 'copy',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="openItemTransfer('copy')"
-        >
-          {{ $t("action.copy_to") }}
-        </UiButton>
-        <UiButton
-          data-action-log="noteItem.selection.move.open"
-          :content-align="'left'"
-          :disabled="props.selectedItemIds.length === 0"
-          :icon="{
-            icon: 'move_item',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="openItemTransfer('move')"
-        >
-          {{ $t("action.move_to") }}
-        </UiButton>
-        <UiButton
-          data-action-log="noteItem.selection.duplicate"
-          :content-align="'left'"
-          :disabled="props.selectedItemIds.length === 0"
-          :icon="{
-            icon: 'copy',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="duplicateSelectedItems"
-        >
-          {{ $t("action.duplicate") }}
-        </UiButton>
-        <UiButton
-          data-action-log="noteItem.selection.delete.request"
-          palette="red"
-          :content-align="'left'"
-          :disabled="props.selectedItemIds.length === 0"
-          :icon="{
-            icon: 'delete',
-            fixedState: true,
-            palette: 'red',
-            state: 'active',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          :use-thematic-palette="false"
-          @click="requestSelectedItemsDeletion"
-        >
-          {{ $t("action.delete") }}
-        </UiButton>
-      </template>
-
-      <template v-else-if="itemSelectionView === 'spaces'">
-        <UiButton
-          :content-align="'left'"
-          :data-action-log="`noteItem.selection.${itemTransferOperation}.space.back`"
-          :disabled="isItemSelectionPending"
-          :icon="{
-            icon: 'arrow_back',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="backToItemSelectionActions"
-        >
-          {{ $t("action.back") }}
-        </UiButton>
-        <strong class="dropdown_heading">{{ itemTransferSpaceHeading }}</strong>
-        <UiDivider :thickness="'--s-1'" />
-        <UiButton
-          :content-align="'left'"
-          :data-action-log="`noteItem.selection.${itemTransferOperation}.createSpace`"
-          :disabled="isItemSelectionPending"
-          :icon="{
-            icon: 'add',
-          }"
-          :is-loading="isNavigatingWithSelectedItems"
-          :no-background="true"
-          :size="'--s-13'"
-          @click="transferSelectedItemsToNewSpace"
-        >
-          {{ t("actions.create_space") }}
-        </UiButton>
-        <UiButton
-          v-for="space in itemTransferSpaces"
-          :key="space.id"
-          :content-align="'left'"
-          :data-action-log="`noteItem.selection.${itemTransferOperation}.space.select`"
-          :disabled="isItemSelectionPending"
-          :is-loading="selectedItemTransferSpaceId === space.id"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="selectItemTransferSpace(space.id)"
-        >
-          {{ space.name ?? t("untitled_space") }}
-        </UiButton>
-      </template>
-
-      <template v-else>
-        <UiButton
-          :content-align="'left'"
-          :data-action-log="`noteItem.selection.${itemTransferOperation}.note.back`"
-          :disabled="isItemSelectionPending"
-          :icon="{
-            icon: 'arrow_back',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="backToItemTransferSpaces"
-        >
-          {{ $t("action.back") }}
-        </UiButton>
-        <strong class="dropdown_heading">{{
-          selectedItemTransferSpaceName
-        }}</strong>
-        <UiDivider :thickness="'--s-1'" />
-        <p
-          class="empty_targets"
-          v-if="itemTransferTargetNotes.length === 0"
-        >
-          {{ t("selection.no_target_notes") }}
-        </p>
-        <template v-else>
-          <UiButton
-            v-for="targetNote in itemTransferTargetNotes"
-            :key="targetNote.id"
-            :content-align="'left'"
-            :data-action-log="`noteItem.selection.${itemTransferOperation}`"
-            :disabled="isItemSelectionPending"
-            :is-loading="selectedItemTransferNoteId === targetNote.id"
-            :no-background="true"
-            :no-border="true"
-            :size="'--s-13'"
-            @click="transferSelectedItems(targetNote.id)"
-          >
-            {{ targetNote.name ?? t("selection.untitled_note") }}
-          </UiButton>
-        </template>
-      </template>
+      <UiButton
+        data-action-log="noteItem.selection.copy.open"
+        :content-align="'left'"
+        :disabled="props.selectedItemIds.length === 0"
+        :icon="{
+          icon: 'copy',
+        }"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="openItemTransfer('copy')"
+      >
+        {{ $t("action.copy_to") }}
+      </UiButton>
+      <UiButton
+        data-action-log="noteItem.selection.move.open"
+        :content-align="'left'"
+        :disabled="props.selectedItemIds.length === 0"
+        :icon="{
+          icon: 'move_item',
+        }"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="openItemTransfer('move')"
+      >
+        {{ $t("action.move_to") }}
+      </UiButton>
+      <UiButton
+        data-action-log="noteItem.selection.duplicate"
+        :content-align="'left'"
+        :disabled="props.selectedItemIds.length === 0"
+        :icon="{
+          icon: 'copy',
+        }"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="duplicateSelectedItems"
+      >
+        {{ $t("action.duplicate") }}
+      </UiButton>
+      <UiButton
+        data-action-log="noteItem.selection.delete.request"
+        palette="red"
+        :content-align="'left'"
+        :disabled="props.selectedItemIds.length === 0"
+        :icon="{
+          icon: 'delete',
+          fixedState: true,
+          palette: 'red',
+          state: 'active',
+        }"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        :use-thematic-palette="false"
+        @click="requestSelectedItemsDeletion"
+      >
+        {{ $t("action.delete") }}
+      </UiButton>
     </SelectionActions>
-
+    <NoteTransferDialog
+      entity="note"
+      v-if="transferOperation"
+      :operation="transferOperation"
+      :pending="isTransferPending"
+      @close="transferOperation = null"
+      @create="transferToNewSpace"
+      @to-space="transferToSpace"
+    />
+    <NoteTransferDialog
+      entity="noteItem.selection"
+      v-if="itemTransferOperation"
+      :operation="itemTransferOperation"
+      :pending="isItemSelectionPending"
+      :source-note-id="props.note.id"
+      @close="itemTransferOperation = null"
+      @create="transferSelectedItemsToNewSpace"
+      @to-note="transferSelectedItems"
+    />
     <UiConfirmDialog
       confirm-action-log="note.delete.confirm"
       type="danger"
@@ -784,9 +676,10 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { navigateTo, useEventListener, useI18n, useLocalePath } from "#imports";
+import { useEventListener, useI18n } from "#imports";
 
 import type { NotesCreationPostAction } from "~/components/spaces/creation/notes/types.js";
+import type { TransferOperation } from "~/components/spaces/types.js";
 import type { AutoGeneratedPalettes } from "~/types/color/autoGeneratedPalettes.js";
 import type { UploadTarget } from "~/types/uploads.js";
 import type { SpaceBase } from "~~/shared/types/spaces/core.js";
@@ -794,7 +687,6 @@ import type { NoteBaseWithItems } from "~~/shared/types/spaces/values/notes/inde
 import type { NoteFileReplacement } from "~~/shared/types/spaces/values/notes/items/files.js";
 import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
-import PATHS from "~/constants/app/paths.js";
 import THEME_PALETTE_KEY from "~/constants/color/themePaletteKey.js";
 import { NOTES_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/notes.js";
 import { SPACE_TYPES } from "~~/shared/constants/spaces/types.js";
@@ -806,9 +698,9 @@ import createUploadTarget from "~/utils/spaces/values/notes/uploads/createTarget
 import readUploadTarget from "~/utils/spaces/values/notes/uploads/readTarget.js";
 import getItemType from "~~/shared/helpers/files/getItemType.js";
 
+import useContextModeStore from "~/stores/contextMode.js";
 import useSelectionStore from "~/stores/selection/index.js";
 import useSpaceCreationStore from "~/stores/spaces/creation.js";
-import useSpacesStore from "~/stores/spaces/index.js";
 import useNotesStore from "~/stores/spaces/values/notes/index.ts";
 import useNoteItemsStore from "~/stores/spaces/values/notes/items/noteItems.js";
 import useRecordingsStore from "~/stores/spaces/values/notes/recordings/index.js";
@@ -843,12 +735,12 @@ import UiPaletteGrid from "~/components/ui/PaletteGrid/UiPaletteGrid.vue";
 import AttachmentMenu from "./attachments/AttachmentMenu.vue";
 import MediaReview from "./attachments/MediaReview.vue";
 import NoteItem from "./NoteItem.vue";
+import NoteTransferDialog from "./NoteTransferDialog.vue";
 import RecordingDrafts from "./recordings/RecordingDrafts.vue";
 
 const { t } = useI18n({
   useScope: "local",
 });
-const localePath = useLocalePath();
 const { isDesktop } = useBreakpoints();
 const activeSpace = useActiveSpace();
 const containerLoading = useContainerLoading();
@@ -923,8 +815,11 @@ const notesStore = useNotesStore();
 const noteItemsStore = useNoteItemsStore();
 const reducedMotion = useReducedMotion();
 const toast = useToast();
-const spacesStore = useSpacesStore();
-const { spaces } = storeToRefs(spacesStore);
+const { isBlocked: isContextSwitchBlocked } = storeToRefs(
+  useContextModeStore(),
+);
+const noteSelectionRef =
+  useTemplateRef<InstanceType<typeof UiCheckbox>>("noteSelectionRef");
 const selectionStore = useSelectionStore();
 const { isActive: isSelectionActive, selectedIds } =
   storeToRefs(selectionStore);
@@ -968,6 +863,7 @@ const emit = defineEmits<{
   itemSelectionStart: [
     noteId: NoteBaseWithItems["id"],
     selectAll: boolean,
+    initialItemId?: NoteItemBase["id"],
   ];
   itemSelectionToggle: [
     noteItemId: NoteItemBase["id"],
@@ -984,6 +880,13 @@ const controlPalette = computed(
   () => notePalette.value ?? themePalette?.value ?? "neutral",
 );
 provide(THEME_PALETTE_KEY, controlPalette);
+
+// Bind colors before child layout reads can trigger a transition from unset styles.
+const noteStyle = computed(() => ({
+  "--note-border-color": `var(--plt-${controlPalette.value}-border-default)`,
+  "--note-header-background": `var(--plt-${controlPalette.value}-bg-default)`,
+  "--note-header-color": `var(--plt-${controlPalette.value}-text-default)`,
+}));
 
 const paletteGridRef =
   useTemplateRef<InstanceType<typeof UiPaletteGrid>>("paletteGridRef");
@@ -1123,28 +1026,15 @@ async function savePalette(value: NoteBaseWithItems["palette"]) {
   }
 }
 
-type TransferOperation = "copy" | "move";
-
-const dropdownView = shallowRef<"actions" | "palette" | TransferOperation>(
-  "actions",
-);
-const transferSpaceHeading = computed(() =>
-  dropdownView.value === "move"
-    ? t("move_to_space_heading")
-    : t("copy_to_space_heading"),
-);
+const dropdownView = shallowRef<"actions" | "palette">("actions");
 const isDropdownOpen = shallowRef(false);
-const selectedTargetId = shallowRef<SpaceBase["id"] | null>(null);
-const isNavigatingToCreate = shallowRef(false);
-const isTransferPending = computed(
-  () => selectedTargetId.value !== null || isNavigatingToCreate.value,
-);
-const transferTargets = computed(() =>
-  spaces.value.filter(
-    (space) =>
-      space.type === SPACE_TYPES.NOTES && space.id !== activeSpace.value?.id,
-  ),
-);
+const transferOperation = shallowRef<TransferOperation | null>(null);
+const isTransferPending = shallowRef(false);
+
+function openTransfer(operation: TransferOperation) {
+  isDropdownOpen.value = false;
+  transferOperation.value = operation;
+}
 
 const refreshInject = inject(notesRefreshKey);
 const notesDnd = inject(notesDragAndDropKey);
@@ -1217,14 +1107,7 @@ onBeforeUnmount(() => {
   itemSelectionGeneration += 1;
 });
 const isDeleteSelectedItemsDialogOpen = shallowRef(false);
-const isNavigatingWithSelectedItems = shallowRef(false);
-const itemSelectionView = shallowRef<"actions" | "notes" | "spaces">("actions");
 const itemTransferOperation = shallowRef<TransferOperation | null>(null);
-const itemTransferTargetNotes = shallowRef<NoteBaseWithItems[]>([]);
-const selectedItemTransferSpaceId = shallowRef<SpaceBase["id"] | null>(null);
-const selectedItemTransferNoteId = shallowRef<NoteBaseWithItems["id"] | null>(
-  null,
-);
 const selectedItems = computed(() => {
   const selectedIdsSet = new Set(props.selectedItemIds);
   return props.note.items.filter(({ id }) => selectedIdsSet.has(id));
@@ -1235,29 +1118,40 @@ const areAllItemsSelected = computed(
     props.note.items.length > 0 &&
     props.note.items.every(({ id }) => props.selectedItemIds.includes(id)),
 );
-const itemTransferSpaces = computed(() =>
-  spaces.value.filter(({ type }) => type === SPACE_TYPES.NOTES),
-);
-const itemTransferSpaceHeading = computed(() =>
-  itemTransferOperation.value === "move"
-    ? t("move_to_space_heading")
-    : t("copy_to_space_heading"),
-);
-const selectedItemTransferSpaceName = computed(() => {
-  const space = spaces.value.find(
-    ({ id }) => id === selectedItemTransferSpaceId.value,
-  );
-  return space?.name ?? t("untitled_space");
-});
 const isDeleteNoteItemsWithoutConfirm = computed(
   () => notesFullSpace.value?.settings.deleteNoteItemsWithoutConfirm === true,
 );
 
-function startItemSelection(selectAll: boolean) {
+/**
+ * Enter selection mode with this note checked and ready for keyboard input.
+ */
+async function startNoteSelection() {
+  if (isSelectionActive.value || !selectionStore.activate()) {
+    return;
+  }
+
+  selectionStore.select(props.note.id);
   noteDropdownRef.value?.toggle();
+  await nextTick();
+  noteSelectionRef.value?.$el.focus({
+    preventScroll: true,
+  });
+}
+
+/**
+ * Start item selection from either the note menu or an individual item.
+ *
+ * @param selectAll - Preselect all items in the note
+ * @param initialItemId - Item chosen from its own actions menu
+ */
+function startItemSelection(
+  selectAll: boolean,
+  initialItemId?: NoteItemBase["id"],
+) {
+  isDropdownOpen.value = false;
   isItemsExpanded.value = true;
   isEnterNewItemVisible.value = false;
-  emit("itemSelectionStart", props.note.id, selectAll);
+  emit("itemSelectionStart", props.note.id, selectAll, initialItemId);
 }
 
 function toggleAllItems() {
@@ -1277,12 +1171,7 @@ function toggleAllItems() {
 function resetItemSelectionState() {
   isItemSelectionActionsOpen.value = false;
   isDeleteSelectedItemsDialogOpen.value = false;
-  isNavigatingWithSelectedItems.value = false;
-  itemSelectionView.value = "actions";
   itemTransferOperation.value = null;
-  itemTransferTargetNotes.value = [];
-  selectedItemTransferSpaceId.value = null;
-  selectedItemTransferNoteId.value = null;
 }
 
 function resetItemSelection() {
@@ -1296,50 +1185,8 @@ function openItemTransfer(operation: TransferOperation) {
   }
 
   itemTransferOperation.value = operation;
-  itemSelectionView.value = "spaces";
+  isItemSelectionActionsOpen.value = false;
 }
-
-function backToItemSelectionActions() {
-  itemTransferOperation.value = null;
-  itemSelectionView.value = "actions";
-}
-
-function backToItemTransferSpaces() {
-  itemTransferTargetNotes.value = [];
-  selectedItemTransferSpaceId.value = null;
-  itemSelectionView.value = "spaces";
-}
-
-async function selectItemTransferSpace(spaceId: SpaceBase["id"]) {
-  if (isItemSelectionPending.value) {
-    return;
-  }
-
-  selectedItemTransferSpaceId.value = spaceId;
-  let targetNotes: NoteBaseWithItems[];
-  if (spaceId === activeSpace.value?.id) {
-    targetNotes = notesFullSpace.value?.values ?? [];
-  } else {
-    isItemSelectionPending.value = true;
-    const isCurrent = captureItemSelection();
-    const result = await spacesStore.getFull(spaceId);
-    if (!isCurrent()) {
-      return;
-    }
-    isItemSelectionPending.value = false;
-    if (!(result.ok && result.data.type === SPACE_TYPES.NOTES)) {
-      selectedItemTransferSpaceId.value = null;
-      return;
-    }
-    targetNotes = result.data.values;
-  }
-
-  itemTransferTargetNotes.value = targetNotes.filter(
-    ({ id }) => !(spaceId === activeSpace.value?.id && id === props.note.id),
-  );
-  itemSelectionView.value = "notes";
-}
-
 async function duplicateSelectedItems() {
   const spaceId = activeSpace.value?.id;
   if (
@@ -1378,9 +1225,11 @@ async function duplicateSelectedItems() {
   resetItemSelection();
 }
 
-async function transferSelectedItems(targetNoteId: NoteBaseWithItems["id"]) {
+async function transferSelectedItems(
+  targetSpaceId: SpaceBase["id"],
+  targetNoteId: NoteBaseWithItems["id"],
+) {
   const sourceSpaceId = activeSpace.value?.id;
-  const targetSpaceId = selectedItemTransferSpaceId.value;
   const operation = itemTransferOperation.value;
   if (
     !(sourceSpaceId && targetSpaceId && operation) ||
@@ -1390,7 +1239,6 @@ async function transferSelectedItems(targetNoteId: NoteBaseWithItems["id"]) {
     return;
   }
 
-  selectedItemTransferNoteId.value = targetNoteId;
   const isCurrent = captureItemSelection();
   isItemSelectionPending.value = true;
   const result = await noteItemsStore[
@@ -1405,7 +1253,6 @@ async function transferSelectedItems(targetNoteId: NoteBaseWithItems["id"]) {
   if (!isCurrent()) {
     return;
   }
-  selectedItemTransferNoteId.value = null;
 
   if (!result.ok) {
     isItemSelectionPending.value = false;
@@ -1426,7 +1273,10 @@ async function transferSelectedItems(targetNoteId: NoteBaseWithItems["id"]) {
   resetItemSelection();
 }
 
-async function transferSelectedItemsToNewSpace() {
+/**
+ * Snapshot the selected items before closing the destination menu.
+ */
+function transferSelectedItemsToNewSpace() {
   const operation = itemTransferOperation.value;
   const sourceSpaceId = activeSpace.value?.id;
   if (
@@ -1437,9 +1287,6 @@ async function transferSelectedItemsToNewSpace() {
     return;
   }
 
-  isNavigatingWithSelectedItems.value = true;
-  const isCurrent = captureItemSelection();
-  isItemSelectionPending.value = true;
   if (operation === "copy") {
     creationStore.setPreset(noteItemsToCreationPreset(selectedItems.value));
   } else {
@@ -1454,21 +1301,6 @@ async function transferSelectedItemsToNewSpace() {
       } satisfies NotesCreationPostAction,
       type: SPACE_TYPES.NOTES,
     });
-  }
-
-  const navigationResult = await navigateTo({
-    path: localePath(PATHS.CREATE),
-    query: {
-      type: SPACE_TYPES.NOTES,
-    },
-  });
-  if (!isCurrent()) {
-    return;
-  }
-  if (navigationResult === false) {
-    creationStore.reset();
-    isNavigatingWithSelectedItems.value = false;
-    isItemSelectionPending.value = false;
   }
 }
 
@@ -1967,15 +1799,12 @@ function onDropdownOpenChange(open: boolean) {
  */
 async function transferToSpace(targetSpaceId: SpaceBase["id"]) {
   const sourceSpaceId = activeSpace.value?.id;
-  const operation =
-    dropdownView.value === "copy" || dropdownView.value === "move"
-      ? dropdownView.value
-      : null;
+  const operation = transferOperation.value;
   if (!(sourceSpaceId && operation && !isTransferPending.value)) {
     return;
   }
 
-  selectedTargetId.value = targetSpaceId;
+  isTransferPending.value = true;
   const result = await notesStore[operation](
     sourceSpaceId,
     props.note.id,
@@ -1983,7 +1812,7 @@ async function transferToSpace(targetSpaceId: SpaceBase["id"]) {
   );
 
   if (!result.ok) {
-    selectedTargetId.value = null;
+    isTransferPending.value = false;
     return;
   }
 
@@ -1992,31 +1821,25 @@ async function transferToSpace(targetSpaceId: SpaceBase["id"]) {
     type: "success",
   });
 
-  if (isDropdownOpen.value) {
-    noteDropdownRef.value?.toggle();
-  }
+  transferOperation.value = null;
 
   if (operation === "move") {
     await refreshInject?.();
   }
 
-  selectedTargetId.value = null;
+  isTransferPending.value = false;
 }
 
 /**
- * Store a copy preset or move intent and navigate to space creation.
+ * Open the creation dialog with the copy preset or move intent.
  */
-async function transferToNewSpace() {
-  const operation =
-    dropdownView.value === "copy" || dropdownView.value === "move"
-      ? dropdownView.value
-      : null;
+function transferToNewSpace() {
+  const operation = transferOperation.value;
   const sourceSpaceId = activeSpace.value?.id;
   if (!(operation && sourceSpaceId && !isTransferPending.value)) {
     return;
   }
 
-  isNavigatingToCreate.value = true;
   if (operation === "copy") {
     creationStore.setPreset(toCreationPreset(props.note));
   } else {
@@ -2028,17 +1851,6 @@ async function transferToNewSpace() {
       } satisfies NotesCreationPostAction,
       type: SPACE_TYPES.NOTES,
     });
-  }
-
-  const navigationResult = await navigateTo({
-    path: localePath(PATHS.CREATE),
-    query: {
-      type: SPACE_TYPES.NOTES,
-    },
-  });
-  if (navigationResult === false) {
-    creationStore.reset();
-    isNavigatingToCreate.value = false;
   }
 }
 
@@ -2290,17 +2102,6 @@ watch(
     immediate: true,
   },
 );
-
-const textColorDefault = computed(() => `var(--plt-${palette}-text-default)`);
-const noteBorderColor = computed(
-  () => `var(--plt-${controlPalette.value}-border-default)`,
-);
-const headerBackground = computed(
-  () => `var(--plt-${controlPalette.value}-bg-default)`,
-);
-const headerTextColor = computed(
-  () => `var(--plt-${controlPalette.value}-text-default)`,
-);
 </script>
 
 <style scoped>
@@ -2313,9 +2114,9 @@ const headerTextColor = computed(
   height: fit-content;
   padding: 0 0 var(--s-6);
 
-  color: v-bind(textColorDefault);
+  color: var(--plt-neutral-text-default);
   background: var(--surface-default);
-  border: var(--s-1) solid v-bind(noteBorderColor);
+  border: var(--s-1) solid var(--note-border-color);
 
   border-radius: var(--s-7);
 
@@ -2416,8 +2217,8 @@ const headerTextColor = computed(
 
   .drag_controls,
   header {
-    color: v-bind(headerTextColor);
-    background: v-bind(headerBackground);
+    color: var(--note-header-color);
+    background: var(--note-header-background);
     border-start-start-radius: calc(var(--s-7) - var(--s-1));
     border-start-end-radius: calc(var(--s-7) - var(--s-1));
   }
@@ -2465,12 +2266,6 @@ const headerTextColor = computed(
     border: 0;
   }
 
-  .note_menu {
-    .dropdown_heading {
-      padding: var(--s-3);
-    }
-  }
-
   .header_divider {
     width: calc(100% + var(--s-1) * 2);
     margin-block: 0 var(--s-5);
@@ -2481,7 +2276,7 @@ const headerTextColor = computed(
     overflow-wrap: anywhere;
     cursor: text;
 
-    color: v-bind(headerTextColor);
+    color: var(--note-header-color);
   }
 
   ul {
@@ -2509,7 +2304,7 @@ const headerTextColor = computed(
       padding-inline-start: calc(var(--s-6) + var(--s-10) + var(--s-5));
     }
 
-    .note_selection {
+    header > .note_selection {
       position: absolute;
       inset: var(--s-0);
       z-index: 1;
@@ -2523,8 +2318,11 @@ const headerTextColor = computed(
       cursor: pointer;
       border-radius: inherit;
 
-      :deep(.box) {
-        border-color: v-bind(headerTextColor);
+      &:deep(.box) {
+        --ui-checkbox-icon-color: var(--note-header-color);
+
+        background-color: transparent;
+        border-color: var(--note-header-color);
       }
     }
   }

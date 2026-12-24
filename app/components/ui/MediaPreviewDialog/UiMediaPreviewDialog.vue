@@ -264,17 +264,6 @@
     @apply="applyEdit"
     @cancel="editorSource = null"
   />
-  <UiConfirmDialog
-    type="danger"
-    v-if="discardOpen"
-    :cancel-label="t('keep')"
-    :confirm-label="t('discard')"
-    :description="t('discard_description')"
-    :model-value="true"
-    :title="t('discard_title')"
-    @confirm="discardAndClose"
-    @update:model-value="discardOpen = false"
-  />
 </template>
 
 <i18n
@@ -321,7 +310,6 @@ import imageEditor from "~/utils/media/imageEditor/index.js";
 import useDialogLayout from "~/composables/useDialogLayout.ts";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
-import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiCustomScroll from "~/components/ui/CustomScroll/UiCustomScroll.vue";
 import UiDialogActions from "~/components/ui/Dialog/UiDialogActions.vue";
 import UiDialogCloseButton from "~/components/ui/Dialog/UiDialogCloseButton.vue";
@@ -489,9 +477,8 @@ const canReplace = computed(
 const editorSource = shallowRef<Blob | null>(null);
 const preparingEdit = shallowRef(false);
 const editError = shallowRef(false);
-const discardOpen = shallowRef(false);
 const suspended = computed(() =>
-  Boolean(props.suspended || editorSource.value || discardOpen.value),
+  Boolean(props.suspended || editorSource.value),
 );
 const replacementRef = useTemplateRef<HTMLInputElement>("replacementRef");
 let editController: AbortController | null = null;
@@ -647,7 +634,6 @@ function releaseEdits() {
   editController = null;
   preparingEdit.value = false;
   editorSource.value = null;
-  discardOpen.value = false;
   for (const draft of drafts.value.values()) {
     if (draft.url) {
       URL.revokeObjectURL(draft.url);
@@ -656,11 +642,6 @@ function releaseEdits() {
   drafts.value.clear();
   triggerRef(drafts);
   editError.value = false;
-}
-function discardAndClose() {
-  discardOpen.value = false;
-  model.value = false;
-  emit("cancel");
 }
 watch(
   [
@@ -783,12 +764,9 @@ function close(cancelled = false) {
     emit("requestClose");
     return;
   }
-  if (dirty.value) {
-    discardOpen.value = true;
-    return;
-  }
+  const shouldReportCancel = cancelled || dirty.value;
   model.value = false;
-  if (cancelled) {
+  if (shouldReportCancel) {
     emit("cancel");
   }
 }
@@ -839,7 +817,7 @@ function onKeydown(event: KeyboardEvent) {
     event.target instanceof Element
       ? event.target.closest('[role="dialog"], [role="alertdialog"]')
       : null;
-  // A confirmation can close before this event reaches the window listener.
+  // A nested dialog can close before this event reaches the window listener.
   if (targetDialog && !targetDialog.contains(panel)) {
     return;
   }
@@ -1101,7 +1079,7 @@ watch(isReady, async () => {
   }
 });
 
-// A nested confirmation owns focus while this viewer keeps its decoded source.
+// A nested dialog owns focus while this viewer keeps its decoded source.
 // Refit after it becomes visible again; hidden dimensions cannot size the panel.
 watch(suspended, async (hidden) => {
   if (hidden) {

@@ -121,157 +121,110 @@
       :selected-count="selectedIds.length"
       @reset="selectionStore.close"
     >
-      <template v-if="selectionActionsView === 'actions'">
-        <UiButton
-          data-action-log="note.selection.copy.open"
-          :content-align="'left'"
-          :disabled="selectedIds.length === 0"
-          :icon="{
-            icon: 'copy',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="openSelectedTransfer('copy')"
-        >
-          {{ $t("action.copy_to") }}
-        </UiButton>
+      <UiButton
+        data-action-log="note.selection.copy.open"
+        :content-align="'left'"
+        :disabled="selectedIds.length === 0"
+        :icon="{
+          icon: 'copy',
+        }"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="openSelectedTransfer('copy')"
+      >
+        {{ $t("action.copy_to") }}
+      </UiButton>
 
-        <UiButton
-          data-action-log="note.selection.move.open"
-          :content-align="'left'"
-          :disabled="selectedIds.length === 0"
-          :icon="{
-            icon: 'move_item',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="openSelectedTransfer('move')"
-        >
-          {{ $t("action.move_to") }}
-        </UiButton>
+      <UiButton
+        data-action-log="note.selection.move.open"
+        :content-align="'left'"
+        :disabled="selectedIds.length === 0"
+        :icon="{
+          icon: 'move_item',
+        }"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="openSelectedTransfer('move')"
+      >
+        {{ $t("action.move_to") }}
+      </UiButton>
 
-        <UiButton
-          data-action-log="note.selection.duplicate"
-          :content-align="'left'"
-          :disabled="selectedIds.length === 0"
-          :icon="{
-            icon: 'copy',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="duplicateSelectedNotes"
-        >
-          {{ $t("action.duplicate") }}
-        </UiButton>
+      <UiButton
+        data-action-log="note.selection.duplicate"
+        :content-align="'left'"
+        :disabled="selectedIds.length === 0"
+        :icon="{
+          icon: 'copy',
+        }"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="duplicateSelectedNotes"
+      >
+        {{ $t("action.duplicate") }}
+      </UiButton>
 
-        <UiButton
-          data-action-log="note.selection.checklist.enable"
-          :content-align="'left'"
-          :disabled="!canEnableSelectedChecklist"
-          :icon="{
-            icon: 'check_box',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="requestSelectedChecklistUpdate(true)"
-        >
-          {{ t("selection.enable_checklist") }}
-        </UiButton>
+      <UiButton
+        data-action-log="note.selection.checklist.enable"
+        :content-align="'left'"
+        :disabled="!canEnableSelectedChecklist"
+        :icon="{
+          icon: 'check_box',
+        }"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="requestSelectedChecklistUpdate(true)"
+      >
+        {{ t("selection.enable_checklist") }}
+      </UiButton>
 
-        <UiButton
-          data-action-log="note.selection.checklist.disable"
-          :content-align="'left'"
-          :disabled="!canDisableSelectedChecklist"
-          :icon="{
-            icon: 'check_box_outline_blank',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="requestSelectedChecklistUpdate(false)"
-        >
-          {{ t("selection.disable_checklist") }}
-        </UiButton>
+      <UiButton
+        data-action-log="note.selection.checklist.disable"
+        :content-align="'left'"
+        :disabled="!canDisableSelectedChecklist"
+        :icon="{
+          icon: 'check_box_outline_blank',
+        }"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        @click="requestSelectedChecklistUpdate(false)"
+      >
+        {{ t("selection.disable_checklist") }}
+      </UiButton>
 
-        <UiButton
-          data-action-log="note.selection.delete.request"
-          palette="red"
-          :content-align="'left'"
-          :disabled="selectedIds.length === 0"
-          :icon="{
-            icon: 'delete',
-            fixedState: true,
-            palette: 'red',
-            state: 'active',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          :use-thematic-palette="false"
-          @click="requestSelectedDeletion"
-        >
-          {{ $t("action.delete") }}
-        </UiButton>
-      </template>
-
-      <template v-else>
-        <UiButton
-          :content-align="'left'"
-          :data-action-log="`note.selection.${selectionActionsView}.back`"
-          :disabled="isSelectionMutationPending"
-          :icon="{
-            icon: 'arrow_back',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="selectionActionsView = 'actions'"
-        >
-          {{ $t("action.back") }}
-        </UiButton>
-
-        <strong class="dropdown_heading">
-          {{ t(`selection.${selectionActionsView}_to_space_heading`) }}
-        </strong>
-
-        <UiDivider :thickness="'--s-1'" />
-
-        <UiButton
-          :content-align="'left'"
-          :data-action-log="`note.selection.${selectionActionsView}.createSpace`"
-          :disabled="isSelectionMutationPending"
-          :icon="{
-            icon: 'add',
-          }"
-          :is-loading="isNavigatingToCreate"
-          :no-background="true"
-          :size="'--s-13'"
-          @click="transferSelectedToNewSpace"
-        >
-          {{ t("selection.create_space") }}
-        </UiButton>
-
-        <UiButton
-          v-for="space in copyTargets"
-          :key="space.id"
-          :content-align="'left'"
-          :data-action-log="`note.selection.${selectionActionsView}.toSpace`"
-          :disabled="isSelectionMutationPending"
-          :is-loading="selectedCopyTargetId === space.id"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="transferSelectedToSpace(space.id)"
-        >
-          {{ space.name ?? t("selection.untitled_space") }}
-        </UiButton>
-      </template>
+      <UiButton
+        data-action-log="note.selection.delete.request"
+        palette="red"
+        :content-align="'left'"
+        :disabled="selectedIds.length === 0"
+        :icon="{
+          icon: 'delete',
+          fixedState: true,
+          palette: 'red',
+          state: 'active',
+        }"
+        :no-background="true"
+        :no-border="true"
+        :size="'--s-13'"
+        :use-thematic-palette="false"
+        @click="requestSelectedDeletion"
+      >
+        {{ $t("action.delete") }}
+      </UiButton>
     </SelectionActions>
-
+    <NoteTransferDialog
+      entity="note.selection"
+      v-if="transferOperation"
+      :operation="transferOperation"
+      :pending="isSelectionMutationPending"
+      @close="resetSelectedTransfer"
+      @create="transferSelectedToNewSpace"
+      @to-space="transferSelectedToSpace"
+    />
     <UiConfirmDialog
       confirm-action-log="note.selection.delete.confirm"
       type="danger"
@@ -324,16 +277,17 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { navigateTo, useI18n, useLocalePath } from "#imports";
+import { useI18n } from "#imports";
 
+import type { TransferOperation } from "~/components/spaces/types.js";
 import type { SafeFetchOnError } from "~/types/fetch/safeFetch.js";
 import type { SpaceBase } from "~~/shared/types/spaces/core.js";
 import type {
   NoteBase,
   NoteBaseWithItems,
 } from "~~/shared/types/spaces/values/notes/index.js";
+import type { NoteItemBase } from "~~/shared/types/spaces/values/notes/items/noteItems.js";
 
-import PATHS from "~/constants/app/paths.js";
 import {
   ADD_NOTE_CONTROL_ID,
   ADD_NOTE_END_CONTROL_ID,
@@ -368,14 +322,13 @@ import ProgressBar from "~/components/shared/ProgressBar/ProgressBar.vue";
 import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
-import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import Note from "./Note.vue";
 import NotePlaceholder from "./NotePlaceholder.vue";
+import NoteTransferDialog from "./NoteTransferDialog.vue";
 
 const { t } = useI18n({
   useScope: "local",
 });
-const localePath = useLocalePath();
 
 const spacesStore = useSpacesStore();
 const creationStore = useSpaceCreationStore();
@@ -393,6 +346,7 @@ const {
   activate: activateItemSelection,
   reconcile: reconcileItemSelection,
   reset: resetLocalItemSelection,
+  select: selectItem,
   selectAll: selectAllItems,
   toggle: toggleSelectedItem,
 } = useSelectionContext();
@@ -584,7 +538,7 @@ watch(
     // reset them
     notesUiStore.reset();
     isSelectionActionsOpen.value = false;
-    resetSelectedCopy();
+    resetSelectedTransfer();
     isDeleteSelectedDialogOpen.value = false;
     pendingDeleteIds.value = [];
     resetItemSelection();
@@ -592,8 +546,18 @@ watch(
   },
 );
 
-/** Start selection for one note and optionally preselect every item. */
-function startItemSelection(noteId: NoteBase["id"], selectAll: boolean) {
+/**
+ * Start item selection within one note.
+ *
+ * @param noteId - Note owning the selection
+ * @param selectAll - Preselect every item
+ * @param initialItemId - Single item chosen from its menu
+ */
+function startItemSelection(
+  noteId: NoteBase["id"],
+  selectAll: boolean,
+  initialItemId?: NoteItemBase["id"],
+) {
   const note = notes.value.find(({ id }) => id === noteId);
   if (!note || note.items.length === 0) {
     return;
@@ -605,6 +569,11 @@ function startItemSelection(noteId: NoteBase["id"], selectAll: boolean) {
   activeItemSelectionNoteId.value = noteId;
   if (selectAll) {
     selectAllItems(note.items.map(({ id }) => id));
+  } else if (
+    initialItemId &&
+    note.items.some(({ id }) => id === initialItemId)
+  ) {
+    selectItem(initialItemId);
   }
 }
 
@@ -677,29 +646,17 @@ const isSelectionActionsOpen = shallowRef(false);
 const isDeleteAllPending = shallowRef(false);
 const isDeleteSelectedDialogOpen = shallowRef(false);
 const pendingDeleteIds = shallowRef<NoteBase["id"][]>([]);
-const selectionActionsView = shallowRef<"actions" | "copy" | "move">("actions");
-const pendingCopyNotes = shallowRef<NoteBaseWithItems[]>([]);
-const pendingCopySourceSpaceId = shallowRef<SpaceBase["id"] | null>(null);
-const selectedCopyTargetId = shallowRef<SpaceBase["id"] | null>(null);
-const isNavigatingToCreate = shallowRef(false);
-
-const copyTargets = computed(() =>
-  spacesStore.spaces.filter(
-    (space) =>
-      space.type === SPACE_TYPES.NOTES &&
-      space.id !== pendingCopySourceSpaceId.value,
-  ),
-);
+const transferOperation = shallowRef<TransferOperation | null>(null);
+const pendingTransferNotes = shallowRef<NoteBaseWithItems[]>([]);
+const pendingTransferSourceSpaceId = shallowRef<SpaceBase["id"] | null>(null);
 
 /**
- * Reset the nested selected-copy destination flow.
+ * Release the captured notes when the transfer dialog closes.
  */
-function resetSelectedCopy() {
-  selectionActionsView.value = "actions";
-  pendingCopyNotes.value = [];
-  pendingCopySourceSpaceId.value = null;
-  selectedCopyTargetId.value = null;
-  isNavigatingToCreate.value = false;
+function resetSelectedTransfer() {
+  transferOperation.value = null;
+  pendingTransferNotes.value = [];
+  pendingTransferSourceSpaceId.value = null;
 }
 
 watch(
@@ -709,7 +666,7 @@ watch(
       isSelectionActionsOpen.value = false;
       isDeleteSelectedDialogOpen.value = false;
       pendingDeleteIds.value = [];
-      resetSelectedCopy();
+      resetSelectedTransfer();
     }
   },
   {
@@ -796,7 +753,7 @@ async function setSelectedChecklist(
 /**
  * Capture selected notes in source display order and open the destination view.
  */
-function openSelectedTransfer(operation: "copy" | "move") {
+function openSelectedTransfer(operation: TransferOperation) {
   const spaceId = activeSpace.value?.id;
   if (
     !spaceId ||
@@ -814,30 +771,30 @@ function openSelectedTransfer(operation: "copy" | "move") {
     return;
   }
 
-  pendingCopyNotes.value = selectedNotes;
-  pendingCopySourceSpaceId.value = spaceId;
-  selectionActionsView.value = operation;
+  pendingTransferNotes.value = selectedNotes;
+  pendingTransferSourceSpaceId.value = spaceId;
+  isSelectionActionsOpen.value = false;
+  transferOperation.value = operation;
 }
 
 /**
- * Copy the captured notes into an existing Notes space.
+ * Copy or move the captured notes into an existing Notes space.
  *
  * @param targetSpaceId - Destination space id
  */
 async function transferSelectedToSpace(targetSpaceId: SpaceBase["id"]) {
-  const sourceSpaceId = pendingCopySourceSpaceId.value;
-  const noteIds = pendingCopyNotes.value.map((note) => note.id);
-  const operation = selectionActionsView.value;
+  const sourceSpaceId = pendingTransferSourceSpaceId.value;
+  const noteIds = pendingTransferNotes.value.map((note) => note.id);
+  const operation = transferOperation.value;
   if (
     !sourceSpaceId ||
     noteIds.length === 0 ||
-    operation === "actions" ||
+    !operation ||
     isSelectionMutationPending.value
   ) {
     return;
   }
 
-  selectedCopyTargetId.value = targetSpaceId;
   const isCurrent = selectionStore.capture();
   isSelectionMutationPending.value = true;
   const result = await notesStore[
@@ -846,7 +803,6 @@ async function transferSelectedToSpace(targetSpaceId: SpaceBase["id"]) {
   if (!isCurrent()) {
     return;
   }
-  selectedCopyTargetId.value = null;
 
   if (!result.ok) {
     isSelectionMutationPending.value = false;
@@ -866,7 +822,7 @@ async function transferSelectedToSpace(targetSpaceId: SpaceBase["id"]) {
     type: "success",
   });
   isSelectionActionsOpen.value = false;
-  resetSelectedCopy();
+  resetSelectedTransfer();
 
   if (activeSpace.value?.id === sourceSpaceId) {
     selectionStore.reset();
@@ -876,46 +832,28 @@ async function transferSelectedToSpace(targetSpaceId: SpaceBase["id"]) {
 /**
  * Store the captured notes as a creation preset and open space creation.
  */
-async function transferSelectedToNewSpace() {
-  const operation = selectionActionsView.value;
+function transferSelectedToNewSpace() {
+  const operation = transferOperation.value;
   if (
-    pendingCopyNotes.value.length === 0 ||
-    !pendingCopySourceSpaceId.value ||
-    operation === "actions" ||
+    pendingTransferNotes.value.length === 0 ||
+    !pendingTransferSourceSpaceId.value ||
+    !operation ||
     isSelectionMutationPending.value
   ) {
     return;
   }
 
-  isNavigatingToCreate.value = true;
-  const isCurrent = selectionStore.capture();
-  isSelectionMutationPending.value = true;
   if (operation === "copy") {
-    creationStore.setPreset(toCreationPreset(pendingCopyNotes.value));
+    creationStore.setPreset(toCreationPreset(pendingTransferNotes.value));
   } else {
     creationStore.setPostAction({
       data: {
         action: "moveNotes",
-        noteIds: pendingCopyNotes.value.map((note) => note.id),
-        sourceSpaceId: pendingCopySourceSpaceId.value,
+        noteIds: pendingTransferNotes.value.map((note) => note.id),
+        sourceSpaceId: pendingTransferSourceSpaceId.value,
       },
       type: SPACE_TYPES.NOTES,
     });
-  }
-
-  const navigationResult = await navigateTo({
-    path: localePath(PATHS.CREATE),
-    query: {
-      type: SPACE_TYPES.NOTES,
-    },
-  });
-  if (!isCurrent()) {
-    return;
-  }
-  if (navigationResult === false) {
-    creationStore.reset();
-    isNavigatingToCreate.value = false;
-    isSelectionMutationPending.value = false;
   }
 }
 

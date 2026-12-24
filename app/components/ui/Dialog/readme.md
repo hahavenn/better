@@ -19,7 +19,7 @@
 
 See [types.ts](./types.ts). Required `modelValue: boolean` controls visibility. `role` defaults to `dialog`, with `alertdialog` for interrupting confirmations. `hasDescription` defaults to false; set it when a description is present immediately, otherwise the dialog detects it after opening. `maxWidth` accepts CSS, including size tokens. `scrollable` defaults to true; false delegates body scrolling to an inner workspace. `actionsDirection` defaults to `row`. `closeActionLog` optionally supplies the consumer-owned semantic target to the built-in close button.
 
-`fullscreen` defaults to false and accepts true, `mobile` (below 48rem) or `mobile-tablet` (below 80rem). Normal panels remain viewport-bounded; fullscreen removes outer gaps and corner rounding. Visual viewport size/offset follows the on-screen keyboard; listeners exist only while open. The shared surface background matches UiContainer. Header and actions remain outside the central content's themed scroll region. Dialog opening does not lock background scrolling or reserve a permanent scrollbar gutter.
+`fullscreen` defaults to false and accepts true, `mobile` (below 48rem) or `mobile-tablet` (below 80rem). Normal panels leave at least `var(--s-8)` above and below the surface. Fullscreen removes outer gaps and corner rounding. Visual viewport size/offset follows the on-screen keyboard; listeners exist only while open. The shared surface background matches UiContainer. Header and actions remain outside the central content's themed scroll region. Dialog opening does not lock background scrolling or reserve a permanent scrollbar gutter.
 
 ## Slots and dismissal
 

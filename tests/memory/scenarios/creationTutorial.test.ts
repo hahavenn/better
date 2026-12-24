@@ -6,7 +6,7 @@ import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
 
 import { test } from "../fixtures.js";
 
-test("releases the creation tutorial on repeated route departure", {
+test("releases the creation tutorial on repeated dialog closure", {
   tag: [
     "@spaces",
     "@settings",
@@ -23,7 +23,7 @@ test("releases the creation tutorial on repeated route departure", {
   await waitForNuxtHydration(page);
   await checkMemory(async () => {
     await page
-      .getByRole("link", {
+      .getByRole("button", {
         name: "Create space",
         exact: true,
       })
@@ -47,7 +47,7 @@ test("releases the creation tutorial on repeated route departure", {
         name: "Name and description",
       }),
     ).toBeVisible();
-    await page.locator('[data-action-log="space.create.back"]').click();
+    await page.locator('[data-action-log="space.create.close"]').click();
     await expect(
       page.getByRole("heading", {
         name: "Tutorial memory",

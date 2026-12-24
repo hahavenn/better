@@ -11,8 +11,9 @@ test("remembers declining the creation tutorial and allows a Russian manual rest
   ],
 }, async ({ authenticated }) => {
   const { page, Cookie } = authenticated;
-  await page.goto("/ru/create");
+  await page.goto("/ru");
   await waitForNuxtHydration(page);
+  await page.locator('[data-action-log="space.create.open"]:visible').click();
   const offer = page.getByRole("region", {
     name: "Предложение обучения созданию пространства",
   });
@@ -30,6 +31,7 @@ test("remembers declining the creation tutorial and allows a Russian manual rest
   });
   await page.reload();
   await waitForNuxtHydration(page);
+  await page.locator('[data-action-log="space.create.open"]:visible').click();
   await expect(offer).toHaveCount(0);
   await page
     .getByRole("button", {
@@ -54,5 +56,6 @@ test("remembers declining the creation tutorial and allows a Russian manual rest
   });
   await page.reload();
   await waitForNuxtHydration(page);
+  await page.locator('[data-action-log="space.create.open"]:visible').click();
   await expect(offer).toBeVisible();
 });

@@ -72,19 +72,40 @@ test("copies selected note items to another note", {
       name: "Copy to…",
     })
     .click();
-  await page
-    .locator('[data-action-log="noteItem.selection.copy.space.select"]')
-    .filter({
-      hasText: "Selected item copy space",
+  const panel = page.getByRole("dialog");
+  const destination = panel.getByRole("combobox", {
+    name: "Copy to:",
+  });
+  await expect(
+    panel.getByRole("button", {
+      name: "Create space",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(destination).toContainText("(current)");
+  await panel
+    .getByRole("combobox", {
+      name: "Note",
+      exact: true,
     })
     .click();
+  await expect(
+    page.getByRole("option", {
+      name: "Selected item copy source",
+      exact: true,
+    }),
+  ).toHaveCount(0);
   await page
-    .locator('[data-action-log="noteItem.selection.copy"]')
-    .filter({
-      hasText: "Selected item copy target",
+    .getByRole("option", {
+      name: "Selected item copy target",
+      exact: true,
     })
     .click();
-
+  const confirm = panel.getByRole("button", {
+    name: "Confirm",
+    exact: true,
+  });
+  await confirm.click();
   await expect(page.getByText("Selected note items copied")).toBeVisible();
   await expect(
     page.getByText("Selected — 2", {

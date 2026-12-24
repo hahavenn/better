@@ -3,6 +3,7 @@
     :class="{
       hoverEnable: props.hoverEnable,
     }"
+    :style="paletteStyle"
   >
     <slot name="icon"></slot>
     <span>
@@ -31,12 +32,10 @@ const props = withDefaults(
   },
 );
 
-const colorDefault = computed(
-  () => `var(--plt-${props.palette}-surface-text-default)`,
-);
-const colorHover = computed(
-  () => `var(--plt-${props.palette}-surface-text-hover)`,
-);
+const paletteStyle = computed(() => ({
+  "--ui-icon-text-color-default": `var(--plt-${props.palette}-surface-text-default)`,
+  "--ui-icon-text-color-hover": `var(--plt-${props.palette}-surface-text-hover)`,
+}));
 </script>
 
 <style scoped>
@@ -47,21 +46,21 @@ div {
   align-items: center;
 
   span {
-    color: v-bind(colorDefault);
+    color: var(--ui-icon-text-color-default);
   }
   & :deep(svg) {
-    fill: v-bind(colorDefault);
+    fill: var(--ui-icon-text-color-default);
   }
 
   @media (hover: hover) {
     &.hoverEnable:hover {
-      --ui-icon-hover-color: v-bind(colorHover);
+      --ui-icon-hover-color: var(--ui-icon-text-color-hover);
 
       span {
-        color: v-bind(colorHover);
+        color: var(--ui-icon-text-color-hover);
       }
       & :deep(svg) {
-        fill: v-bind(colorHover);
+        fill: var(--ui-icon-text-color-hover);
       }
     }
   }

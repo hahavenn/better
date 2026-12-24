@@ -36,6 +36,21 @@ describe("space creation store", () => {
     setActivePinia(createPinia());
   });
 
+  it("opens a blank dialog without reusing a previous transfer", () => {
+    const store = useSpaceCreationStore();
+    expect(store.isOpen).toBe(false);
+    store.setPreset(PRESET);
+    expect(store.isOpen).toBe(true);
+    store.reset();
+    expect(store.isOpen).toBe(false);
+    store.setPostAction(POST_ACTION);
+    expect(store.isOpen).toBe(true);
+    store.open();
+    expect(store.isOpen).toBe(true);
+    expect(store.preset).toBeNull();
+    expect(store.postAction).toBeNull();
+  });
+
   it("stores a type-specific creation preset", () => {
     const store = useSpaceCreationStore();
 

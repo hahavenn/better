@@ -219,7 +219,7 @@ export type UiMediaPreviewDialogProps = {
  */
 export type UiMediaPreviewDialogEmits = {
   /**
-   * @description Report cancellation by Escape, backdrop or confirmed discard.
+   * @description Report cancellation by Escape, backdrop or discarding unsaved edits.
    */
   cancel: [];
 

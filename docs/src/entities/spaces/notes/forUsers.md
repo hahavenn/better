@@ -30,7 +30,7 @@ The Notes space helps you organize related checklists, reference lists, and shor
 
 ## Start a Notes space
 
-Select **Create**, enter an optional space name and description, choose **Notes** as the type, adjust the initial settings if needed, and confirm the creation. The space name and description remain editable later from the space actions menu.
+Select **Create** beside the tabs to open the dialog. On mobile it fills the screen. Enter an optional space name and description, choose **Notes** as the type, adjust the initial settings if needed, and confirm the creation. The space name and description remain editable later from the space actions menu.
 
 Use a separate space when a group of notes has its own purpose or lifecycle. For example, you might keep a project checklist, a reading queue, and recurring household tasks in different spaces rather than mixing them into one long list.
 
@@ -40,9 +40,9 @@ Select **Add note** in the space header, enter a name, and press <kbd>Enter</kbd
 
 Each note card has an **Add note item** control. Enter an item and press <kbd>Enter</kbd>; the input stays open so you can add several items in succession. Press <kbd>Escape</kbd> to close it. Use the note's actions menu to edit its name, add another item, duplicate the complete note, copy or move it to another Notes space, delete it, or switch its **Checklist** behavior.
 
-**Copy to…** leaves the original note in place and creates an independent copy. **Move to…** keeps the same note and items but removes the card from the source after the server completes the move. In either view, choose an existing Notes space or select **Create space** to name and configure a new one.
+**Copy to…** leaves the original note in place and creates an independent copy. **Move to…** keeps the same note and items but removes the card from the source after the server completes the move. Choose an existing Notes space and press **Confirm**, or select **Create space** to name and configure a new one.
 
-Items use the same actions with a two-step destination picker. Choose a space first and then a note; the current space is marked and the source note is not offered there. Notes without a name appear as **Untitled**. **Create space** opens the normal creation form and places a copy in one untitled note, or safely moves the item after space creation. A moved completed item becomes incomplete when its destination note is not a checklist.
+Items use the same dialog. Choose a space and a note, then press **Confirm**. The current space is marked and the source note is not offered there. Unnamed notes are numbered. **Create space** opens the normal creation form and places a copy in one untitled note, or safely moves the item after space creation. A moved completed item becomes incomplete when its destination note is not a checklist.
 
 Creating a target for a move happens in two safe steps. The application creates an empty space first and then moves the note. If the second step fails, the notification explains that the new space is empty and the original note remains in its source space; return there and retry the move to the space that was just created.
 
@@ -50,23 +50,23 @@ Select an item's text to edit it. Its actions menu also supports editing, duplic
 
 ## Select and change several notes
 
-Open **Space actions** and choose **Select** to show a checkbox on every note. Select individual cards, or use **Select all** in the space menu. Open the selection indicator and choose **Copy selected to…** to place independent copies in an existing Notes space or create a new one. The copies form a block at the beginning of the destination in the same order as the source, while the source remains unchanged. A successful copy ends selection; a failure keeps the selection and destination view available for retry.
+Choose **Select** in a note’s menu to start with that note checked. Open **Space actions** and choose **Select** to show a checkbox on every note. Select individual cards, or use **Select all** in the space menu. Open the selection indicator and choose **Copy to…** to place independent copies in an existing Notes space or create a new one. The copies form a block at the beginning of the destination in the same order as the source, while the source remains unchanged. A successful copy ends selection; a failure keeps the selection and destination view available for retry.
 
 Choose **Duplicate selected** to create each complete copy, including all of its items and completion states, immediately before its original. The originals remain unchanged, and selection mode ends after the refreshed list is visible.
 
-Choose **Move selected to…** to move the same notes into an existing Notes space or a newly created one. They keep their identities and form a block at the beginning of the destination in their source order. A failed move leaves every selected note in the source and keeps the selection available for retry.
+Choose **Move to…** to move the same notes into an existing Notes space or a newly created one. They keep their identities and form a block at the beginning of the destination in their source order. A failed move leaves every selected note in the source and keeps the selection available for retry.
 
 Choose **Enable checklist** or **Disable checklist** to set one explicit mode for every selected note. The unavailable command is disabled when all selected notes already have its target mode; both commands are available for a mixed selection. Both commands apply immediately without confirmation. Disabling resets every completed item in the affected notes, and those marks cannot be restored. A successful change refreshes the space and ends selection, while a failure keeps the selection available for retry.
 
-Copying and duplicating selected notes do not require confirmation because the originals remain available. If a request fails, the current selection stays active so you can retry. Even when every note is selected, the interface sends the explicit selection rather than invoking the separately protected API operation for all notes.
+For an existing destination, check the space and press **Confirm**. Cancelling the creation dialog returns to the picker. If a request fails, the current selection stays active so you can retry. Even when every note is selected, the interface sends the explicit selection rather than invoking the separately protected API operation for all notes.
 
 ## Select and change several items
 
-Open a note's actions menu and choose **Select items** to enter selection mode without choosing anything yet, or choose **Select all items** to select the full note immediately. Selection is limited to one note at a time: starting it in another note replaces the current item selection, and starting note selection ends item selection. The active note has a moving gradient outline, expands to show its rows, and replaces completion controls or bullets with selection checkboxes. Its expand control remains available, while adding and editing items are paused until selection ends.
+Choose **Select** in an item’s menu to begin with that item checked. Open a note's actions menu and choose **Select items** to enter selection mode without choosing anything yet, or choose **Select all items** to select the full note immediately. Selection is limited to one note at a time: starting it in another note replaces the current item selection, and starting note selection ends item selection. The active note has a moving gradient outline, expands to show its rows, and replaces completion controls or bullets with selection checkboxes. Its expand control remains available, while adding and editing items are paused until selection ends.
 
 Choose individual rows or use **Select all items** to fill a partial selection. Once every item is selected, the same menu command becomes **Clear selection**. You can also close the selection from the indicator. Note selection, item selection and drag mode are mutually exclusive: starting one ends the previous mode. While an action is saving, wait for it to finish before switching modes.
 
-The selection indicator supports **Duplicate selected**, **Copy selected to…**, **Move selected to…**, and **Delete selected**. Copy and move first ask for a Notes space and then a destination note; the source note is excluded when choosing inside the current space. Choosing **Create** opens normal space creation and places copied items, or safely moves the selected items after the space is created. Items keep their source order, and completion is reset when the destination note is not a checklist.
+The selection indicator supports **Duplicate selected**, **Copy to…**, **Move to…**, and **Delete selected**. Copy and move first ask for a Notes space and then a destination note; the source note is excluded when choosing inside the current space. Choosing **Create space** opens the creation dialog and places copied items, or safely moves the selected items after the space is created. Items keep their source order, and completion is reset when the destination note is not a checklist.
 
 Every selected-item action is applied as one operation. If any selected ID is no longer valid or another error occurs, none of the items are changed and the current selection remains available for retry. Deletion uses the space's **Delete without confirmation** setting; other selected-item actions do not require confirmation.
 
@@ -103,9 +103,10 @@ Open the three-dot **Space actions** menu in the space header to manage the spac
 Reading the menu from top to bottom:
 
 1. **Actions** — edit the name or description, duplicate the space, open this documentation or the tutorial, or choose **Delete space**.
-2. **Space display** — pin the space in the list or use fullscreen mode.
-3. **Notes behavior** — show progress, choose the initial expanded state, skip deletion confirmation, or temporarily enable note reordering.
-4. **Space information** — review the last-modified and creation dates. These rows are informational rather than actions.
+2. **Settings** — pin the space in the list or use fullscreen mode.
+3. **Note actions** — select notes, collapse or expand all notes, or delete them all.
+4. **Note settings** — show progress, choose the initial expanded state, skip deletion confirmation, or temporarily enable note reordering.
+5. Review the space's last-modified and creation dates at the bottom of the menu.
 
 The common actions let you:
 

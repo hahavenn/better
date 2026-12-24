@@ -290,7 +290,7 @@ describe("editor session", () => {
     expect(session.draft.value.control).toBeNull();
     wrapper.unmount();
   });
-  it("clones initial history and retains pending text through cancelled close confirmation", async () => {
+  it("clones initial history and immediately cancels pending text on close", async () => {
     const history: ImageEditorHistory = {
       cursor: 0,
       operations: [],
@@ -313,9 +313,7 @@ describe("editor session", () => {
     };
     session.textValue.value = "Draft";
     session.requestClose();
-    expect(session.confirmation.value).toBe("close");
-    expect(cancel).not.toHaveBeenCalled();
-    session.confirmation.value = null;
+    expect(cancel).toHaveBeenCalledOnce();
     expect(session.textValue.value).toBe("Draft");
     session.confirmTool();
     expect(history.operations).toEqual([]);
@@ -330,7 +328,6 @@ describe("editor session", () => {
     session.draft.value = stroke;
     session.confirmTool();
     session.restoreOriginal();
-    expect(session.confirmation.value).toBeNull();
     expect(session.history.value.cursor).toBe(0);
     session.redo();
     expect(session.history.value.cursor).toBe(1);

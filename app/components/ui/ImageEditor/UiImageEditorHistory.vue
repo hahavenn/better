@@ -11,6 +11,7 @@
         icon: 'undo',
       }"
       :no-background="true"
+      :no-border="true"
       :square="true"
       @click="$emit('undo')"
     />
@@ -21,6 +22,7 @@
         icon: 'redo',
       }"
       :no-background="true"
+      :no-border="true"
       :square="true"
       @click="$emit('redo')"
     />
@@ -31,6 +33,7 @@
         icon: 'replay',
       }"
       :no-background="true"
+      :no-border="true"
       :square="true"
       @click="$emit('reset')"
     />
@@ -71,7 +74,7 @@ const { t } = useI18n({
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: var(--s-4);
+  gap: var(--s-2);
   border: 0;
   padding: 0;
   min-width: 0;

@@ -85,23 +85,30 @@ test(
         name: "Copy to…",
       })
       .click();
-
+    const panel = page.getByRole("dialog");
+    const destination = panel.getByRole("combobox", {
+      name: "Copy to:",
+    });
     await expect(
-      page.getByRole("button", {
-        name: "Back",
+      panel.getByRole("button", {
+        name: "Create space",
+        exact: true,
       }),
     ).toBeVisible();
-    await expect(
-      page.locator('[data-action-log="note.selection.copy.toSpace"]'),
-    ).toHaveText([
+    await destination.click();
+    await expect(panel.getByRole("option")).toHaveText([
       "Selected copy target",
     ]);
-
     await page
-      .getByRole("button", {
+      .getByRole("option", {
         name: "Selected copy target",
       })
       .click();
+    const confirm = panel.getByRole("button", {
+      name: "Confirm",
+      exact: true,
+    });
+    await confirm.click();
     await expect(page.getByText("Selected notes copied")).toBeVisible();
     await expect(
       page.getByText("Selected — 2", {

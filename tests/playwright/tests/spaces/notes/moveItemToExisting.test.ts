@@ -61,17 +61,46 @@ test(
         name: "Move to…",
       })
       .click();
+    const panel = page.getByRole("dialog");
+    const destination = panel.getByRole("combobox", {
+      name: "Move to:",
+    });
+    await expect(
+      panel.getByRole("button", {
+        name: "Create space",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await destination.click();
     await page
-      .getByRole("button", {
+      .getByRole("option", {
         name: "Item move target space",
+        exact: true,
       })
       .click();
+    await panel
+      .getByRole("combobox", {
+        name: "Note",
+        exact: true,
+      })
+      .click();
+    await expect(
+      page.getByRole("option", {
+        name: "Item move source",
+        exact: true,
+      }),
+    ).toHaveCount(0);
     await page
-      .getByRole("button", {
+      .getByRole("option", {
         name: "Item move target",
+        exact: true,
       })
       .click();
-
+    const confirm = panel.getByRole("button", {
+      name: "Confirm",
+      exact: true,
+    });
+    await confirm.click();
     await expect(page.getByText("Note item moved")).toBeVisible();
     await expect(
       source.getByText("Moved single item", {

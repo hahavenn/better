@@ -218,8 +218,9 @@ test("themes navigation, anchor markers and profile editing while preserving log
     await expect(logout).toHaveCSS("color", expected.red);
   }
 
-  await page.goto("/en/create");
+  await page.goto("/en");
   await waitForNuxtHydration(page);
+  await page.locator('[data-action-log="space.create.open"]:visible').click();
   const type = page.getByRole("combobox", {
     name: "Type",
     exact: true,

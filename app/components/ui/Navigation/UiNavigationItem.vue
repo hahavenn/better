@@ -5,6 +5,9 @@
       active: isActive,
       nested: isNested,
     }"
+    :style="{
+      '--ui-navigation-active-border-color': activeBorderColor,
+    }"
   >
     <UiLinkButton
       class="section_link"
@@ -181,7 +184,7 @@ function openDestination(event: MouseEvent) {
     &.current {
       font-weight: 600;
       opacity: 1;
-      border-inline-start-color: v-bind(activeBorderColor);
+      border-inline-start-color: var(--ui-navigation-active-border-color);
     }
 
     @media (hover: hover) {

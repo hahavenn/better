@@ -1,0 +1,12 @@
+{
+  "en": {
+    "copy": "Copy to:",
+    "move": "Move to:",
+    "create": "Create space"
+  },
+  "ru": {
+    "copy": "Копировать в:",
+    "move": "Переместить в:",
+    "create": "Создать пространство"
+  }
+}

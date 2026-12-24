@@ -2,6 +2,9 @@
   <div
     class="ui_dropdown"
     ref="rootRef"
+    :style="{
+      '--ui-dropdown-border-color': borderColor,
+    }"
   >
     <slot
       name="trigger"
@@ -634,7 +637,7 @@ defineExpose({
   overflow-clip-margin: border-box;
   background-color: var(--surface-default);
 
-  border: var(--s-2) solid v-bind(borderColor);
+  border: var(--s-2) solid var(--ui-dropdown-border-color);
   border-radius: var(--br-1);
   box-shadow: var(--shadow-1);
 

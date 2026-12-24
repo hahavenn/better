@@ -3,7 +3,7 @@
  *
  * @module-tag space/notes
  */
-import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, type ShallowRef, shallowRef } from "vue";
@@ -41,6 +41,7 @@ const mocks = vi.hoisted(() => ({
   fetchFull: vi.fn(),
   fullSpace: {
     value: {
+      id: "space-id",
       settings: {
         defaultExpanded: true,
         deleteNoteItemsWithoutConfirm: false,
@@ -85,16 +86,12 @@ const mocks = vi.hoisted(() => ({
       ] as NoteBaseWithItems[],
     },
   },
-  navigateTo: vi.fn(),
   removeAll: vi.fn(),
   removeMany: vi.fn(),
   setChecklistMany: vi.fn(),
   track: vi.fn(async (operation: () => unknown) => operation()),
   update: vi.fn(),
 }));
-
-mockNuxtImport("navigateTo", () => mocks.navigateTo);
-mockNuxtImport("useLocalePath", () => () => (path: string) => `/en${path}`);
 
 vi.mock("~/composables/useBreakpoints.ts", () => ({
   default: () => ({
@@ -195,7 +192,6 @@ describe("NotesContent", () => {
     mocks.fetchFull.mockResolvedValue({
       ok: true,
     });
-    mocks.navigateTo.mockReset().mockResolvedValue(undefined);
     mocks.copyMany.mockResolvedValue({
       data: [],
       ok: true,
@@ -643,7 +639,7 @@ describe("NotesContent", () => {
     await flushPromises();
     document.body
       .querySelector<HTMLButtonElement>(
-        '[data-action-log="note.selection.copy.toSpace"]',
+        '[data-action-log="note.selection.copy"]',
       )
       ?.click();
     await flushPromises();
@@ -687,7 +683,7 @@ describe("NotesContent", () => {
     await flushPromises();
     document.body
       .querySelector<HTMLButtonElement>(
-        '[data-action-log="note.selection.copy.toSpace"]',
+        '[data-action-log="note.selection.copy"]',
       )
       ?.click();
     await flushPromises();
@@ -697,13 +693,11 @@ describe("NotesContent", () => {
       "first-note",
     ]);
     expect(
-      document.body.querySelector(
-        '[data-action-log="note.selection.copy.toSpace"]',
-      ),
+      document.body.querySelector('[data-action-log="note.selection.copy"]'),
     ).not.toBeNull();
   });
 
-  it("stores an independent preset before navigating to space creation", async () => {
+  it("stores an independent preset when opening the creation dialog", async () => {
     const selectionStore = useSelectionStore();
     selectionStore.activate();
     selectionStore.select("first-note");
@@ -738,16 +732,9 @@ describe("NotesContent", () => {
         },
       ],
     });
-    expect(mocks.navigateTo).toHaveBeenCalledWith({
-      path: "/en/create",
-      query: {
-        type: "notes",
-      },
-    });
   });
 
-  it("restores the copy flow when creation navigation is cancelled", async () => {
-    mocks.navigateTo.mockResolvedValue(false);
+  it("restores the copy flow when creation is cancelled", async () => {
     const selectionStore = useSelectionStore();
     selectionStore.activate();
     selectionStore.select("first-note");
@@ -772,6 +759,9 @@ describe("NotesContent", () => {
       ?.click();
     await flushPromises();
 
+    expect(useSpaceCreationStore().isOpen).toBe(true);
+    useSpaceCreationStore().reset();
+    await flushPromises();
     expect(useSpaceCreationStore().preset).toBeNull();
     expect(selectionStore.isActive).toBe(true);
     expect(
@@ -1365,7 +1355,7 @@ describe("NotesContent", () => {
     await flushPromises();
     document.body
       .querySelector<HTMLButtonElement>(
-        '[data-action-log="note.selection.move.toSpace"]',
+        '[data-action-log="note.selection.move"]',
       )
       ?.click();
     await flushPromises();

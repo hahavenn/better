@@ -131,7 +131,7 @@ describe("image editor controls", () => {
     ).toBeUndefined();
     wrapper.unmount();
   });
-  it("keeps text input through close confirmation and discards it when changing tool", async () => {
+  it("discards text on tool switch and closes immediately with unsaved input", async () => {
     const wrapper = await mount();
     await wrapper.get('button[aria-label="Text"]').trigger("click");
     const canvas = wrapper.get('canvas[tabindex="0"]');
@@ -144,19 +144,6 @@ describe("image editor controls", () => {
     await flushPromises();
     const input = wrapper.get('textarea[aria-label="Photo text"]');
     await input.setValue("Pending text");
-    await wrapper.get('button[aria-label="Close dialog"]').trigger("click");
-    const keep = wrapper
-      .findAll("button")
-      .find((button) => button.text() === "Keep editing");
-    if (!keep) {
-      throw new Error("Missing keep action");
-    }
-    await keep.trigger("click");
-    await flushPromises();
-    expect(
-      wrapper.find('button[aria-label="Edit this text"]').exists() ||
-        wrapper.find('textarea[aria-label="Photo text"]').exists(),
-    ).toBe(true);
     await wrapper.get('button[aria-label="Brush"]').trigger("click");
     expect(wrapper.find('button[aria-label="Edit this text"]').exists()).toBe(
       false,
@@ -164,6 +151,12 @@ describe("image editor controls", () => {
     expect(wrapper.find('textarea[aria-label="Photo text"]').exists()).toBe(
       false,
     );
+    await canvas.trigger("keydown", {
+      key: " ",
+    });
+    await wrapper.get('button[aria-label="Close dialog"]').trigger("click");
+    expect(wrapper.emitted("cancel")).toHaveLength(1);
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false);
     wrapper.unmount();
   });
   it("accepts F after a tool button blurs to body and releases that shortcut on unmount", async () => {

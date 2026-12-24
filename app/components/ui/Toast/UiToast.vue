@@ -3,6 +3,7 @@
     class="ui_toast"
     ref="rootRef"
     :role="role"
+    :style="paletteStyle"
   >
     <UiIcon
       class="icon"
@@ -111,8 +112,10 @@ const { isPending, start, stop } = useTimeout(remaining, {
 const icon = computed(() => TYPE_ICONS[props.type]);
 const palette = computed(() => TYPE_PALETTES[props.type]);
 
-const bgColor = computed(() => `var(--plt-${palette.value}-bg-default)`);
-const textColor = computed(() => `var(--plt-${palette.value}-text-default)`);
+const paletteStyle = computed(() => ({
+  "--ui-toast-bg": `var(--plt-${palette.value}-bg-default)`,
+  "--ui-toast-text": `var(--plt-${palette.value}-text-default)`,
+}));
 
 /**
  * Errors interrupt the user (`alert`), the rest announce politely (`status`)
@@ -183,10 +186,10 @@ onMounted(resume);
   width: 100%;
   padding: var(--s-6) var(--s-7);
 
-  background-color: v-bind(bgColor);
+  background-color: var(--ui-toast-bg);
   border-radius: var(--br-3);
 
-  color: v-bind(textColor);
+  color: var(--ui-toast-text);
 
   cursor: pointer;
 

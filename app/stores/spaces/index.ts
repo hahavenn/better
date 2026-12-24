@@ -39,18 +39,38 @@ const useSpacesStore = defineStore("spaces", () => {
   const fullSpace = computed(() => _fullSpace.value);
 
   /**
+   * Select an available space or fall back to the most recently updated one.
+   *
+   * @param id - Requested id, defaulting to the current selection
+   */
+  function selectAvailableSpace(id: string | null = activeSpaceStore.activeId) {
+    const requested = spaces.value.find((space) => space.id === id);
+    const selected =
+      requested ??
+      spaces.value.toSorted((a, b) =>
+        b.updatedAt.localeCompare(a.updatedAt),
+      )[0];
+
+    activeSpaceStore.setActive(selected?.id ?? null);
+  }
+
+  /**
    * Fetch spaces list and write it to the store state on success.
    * Returns fetch result - use `spaces` computed to read the list
    *
    * @param filters - Optional filters of the spaces to fetch
-   * @param options - Error reaction of the request (see `SafeFetchOnError`)
+   * @param options - Error handling and optional initial space selection
    */
   async function fetch(
     filters?: SpacesGetFilters,
     options?: {
       onError?: SafeFetchOnError;
+      preferredSpaceId?: string | null | undefined;
+      /** Let creation finish its handoff before activating the first space. */
+      deferSelection?: boolean;
     },
   ) {
+    const initialId = activeSpaceStore.activeId;
     const fetchResult = await request<SpacesGetResponse>(
       SPACES_ENDPOINTS.GET,
       filters
@@ -64,18 +84,16 @@ const useSpacesStore = defineStore("spaces", () => {
     if (fetchResult.ok) {
       _spaces.value = fetchResult.data;
 
-      const activeStillExists = spaces.value.some(
-        (space) => space.id === activeSpaceStore.activeId,
-      );
-      if (!activeStillExists) {
-        // Initial load or the previous active space was removed: select
-        // the most recently updated remaining space.
-        const [lastUpdatedSpace] = spaces.value.toSorted((a, b) =>
-          b.updatedAt.localeCompare(a.updatedAt),
-        );
-
-        activeSpaceStore.setActive(lastUpdatedSpace?.id ?? null);
+      if (options?.deferSelection) {
+        return fetchResult;
       }
+
+      // A tab selected while the list was loading takes precedence.
+      selectAvailableSpace(
+        initialId === activeSpaceStore.activeId
+          ? options?.preferredSpaceId
+          : undefined,
+      );
     }
 
     return fetchResult;
@@ -115,17 +133,22 @@ const useSpacesStore = defineStore("spaces", () => {
    * Fetch full space info without changing the rendered full space.
    *
    * @param spaceId - id of the space to fetch
-   * @param options - Error reaction of the request (see `SafeFetchOnError`)
+   * @param options - Error handling and cancellation for the requesting view
    */
   function getFull(
     spaceId: SpaceBase["id"],
     options?: {
       onError?: SafeFetchOnError;
+      signal?: AbortSignal;
     },
   ) {
     return request<SpacesGetFullResponse>(
       SPACES_ENDPOINTS.GET_FULL(spaceId),
-      undefined,
+      options?.signal
+        ? {
+            signal: options.signal,
+          }
+        : undefined,
       options,
     );
   }
@@ -260,6 +283,7 @@ const useSpacesStore = defineStore("spaces", () => {
    * Reset store state
    */
   function reset() {
+    activeSpaceStore.reset();
     _spaces.value = [];
     _fullSpace.value = null;
   }
@@ -273,6 +297,7 @@ const useSpacesStore = defineStore("spaces", () => {
     fullSpace,
     remove,
     reset,
+    selectAvailableSpace,
     update,
     updateDeletionProtection,
     spaces,

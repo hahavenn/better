@@ -93,22 +93,22 @@ Register explicit policy decisions in `shared/constants/spaces/creationPolicy.ts
 
 These are candidates to evaluate for another type, not capabilities automatically promised by the core. Keep their current implementations and business rules in Notes; introduce a generic adapter contract before making an operation cross-type. Consider the whole space, its root collection, and a child entity separately.
 
-| Existing family                                                           | Questions to resolve for another type                                                                                                |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Create and edit root entities/children                                    | Single/batch input, parent relationships, mutable fields, inline/menu editing, drafts, initial insertion position                    |
-| Duplicate one, selected or all entities                                   | Which variants apply, copy depth, fresh identity/timestamps, placement and shared references                                         |
-| Copy into another container                                               | Leave the source intact, target compatibility and access, insertion order and state normalization                                    |
-| Move into another container                                               | Preserve identity where required, update both parents atomically, validate both ownership paths                                      |
-| Create a copy/move destination                                            | Existing or new space/child; a two-request create-then-move can leave an empty destination after failure while preserving the source |
-| Select individual/all entities, clear/close selection, apply bulk actions | Selection scope, stale IDs, atomicity, pending guards and mutually exclusive modes                                                   |
-| Delete one, selected or all entities                                      | Explicit selection differs from an all-entities API operation; confirmation, descendant cleanup and recovery                         |
-| Reorder, collapse/expand one or all, choose an initial expanded state     | Saved order versus temporary UI state, pointer/keyboard behavior and breakpoints                                                     |
-| Enable/disable checklist mode and toggle completion                       | Which entities can complete; effects on descendants when the mode changes or data moves                                              |
-| Show progress and completion feedback                                     | What counts, empty collections, persistence and reduced motion                                                                       |
-| Set content colors or inherit the theme                                   | Entity-owned presentation versus application preferences                                                                             |
-| Open selection/drag modes and contextual panels                           | Mutual exclusion, Escape behavior, blocked transitions during saving and state reset boundaries                                      |
-| Configure confirmation for descendant deletion                            | Separate from whole-space password protection; define the affected entity levels                                                     |
-| Open recognized web links and copy text                                   | Read/edit/selection behavior and browser clipboard lifetime                                                                          |
+| Existing family                                                           | Questions to resolve for another type                                                                                                        |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create and edit root entities/children                                    | Single/batch input, parent relationships, mutable fields, inline/menu editing, drafts, initial insertion position                            |
+| Duplicate one, selected or all entities                                   | Which variants apply, copy depth, fresh identity/timestamps, placement and shared references                                                 |
+| Copy into another container                                               | Leave the source intact, target compatibility and access, insertion order and state normalization                                            |
+| Move into another container                                               | Preserve identity where required, update both parents atomically, validate both ownership paths                                              |
+| Create a copy/move destination                                            | Use the [destination dialog](#copy-and-move-destinations) for existing and new targets. Define child selection and partial failure handling. |
+| Select individual/all entities, clear/close selection, apply bulk actions | Selection scope, stale IDs, atomicity, pending guards and mutually exclusive modes                                                           |
+| Delete one, selected or all entities                                      | Explicit selection differs from an all-entities API operation; confirmation, descendant cleanup and recovery                                 |
+| Reorder, collapse/expand one or all, choose an initial expanded state     | Saved order versus temporary UI state, pointer/keyboard behavior and breakpoints                                                             |
+| Enable/disable checklist mode and toggle completion                       | Which entities can complete; effects on descendants when the mode changes or data moves                                                      |
+| Show progress and completion feedback                                     | What counts, empty collections, persistence and reduced motion                                                                               |
+| Set content colors or inherit the theme                                   | Entity-owned presentation versus application preferences                                                                                     |
+| Open selection/drag modes and contextual panels                           | Mutual exclusion, Escape behavior, blocked transitions during saving and state reset boundaries                                              |
+| Configure confirmation for descendant deletion                            | Separate from whole-space password protection; define the affected entity levels                                                             |
+| Open recognized web links and copy text                                   | Read/edit/selection behavior and browser clipboard lifetime                                                                                  |
 
 The current Notes API has single, selected and all-note variants for copy/move/duplicate/delete and selected/all checklist changes, even where the UI exposes only some variants. Items support single/selected copy/move/duplicate/delete. Notes reorder through `afterId`; items are ordered by `createdAt` and have no reorder endpoint. Existing copy/move targets must be Notes; a shared conversion contract between different types does not yet exist. See [Notes entities](../entities/spaces/notes/note.md), [items](../entities/spaces/notes/noteItem.md), and the [user guide](../entities/spaces/notes/forUsers.md) for their actual semantics.
 
@@ -295,9 +295,34 @@ Each of the seven component registries under `app/components/spaces/` is optiona
 
 Do not add placeholder registrations for unsupported locations. A missing entry renders nothing and is a valid state.
 
-A post-creation action uses the generic `{ type, data: unknown }` envelope in `useSpaceCreationStore`. The initiating type builds the opaque `data`; the registered type component narrows and interprets it, owns its requests and localized feedback, and emits completion to the common create page. The page may select the registered component by `SpaceType`, but it must not import a concrete type store, inspect the action data, or branch on a concrete type.
+A post-creation action uses the generic `{ type, data: unknown }` envelope in `useSpaceCreationStore`. The initiating type builds the opaque `data`; the registered type component narrows and interprets it, owns its requests and localized feedback, and emits completion to the common creation dialog. The dialog may select the registered component by `SpaceType`, but it must not import a concrete type store, inspect the action data, or branch on a concrete type.
 
 Register `tutorial/<type>/index.vue` only when the type has an interactive tutorial. The provider writes only its ordered feature steps to the `steps` model; `SpaceTutorial.vue` appends the common space-menu and optional switcher steps and owns offers, per-user acknowledgement, manual restart, errors and lifecycle cleanup. Put stable technical target values in `app/constants/spaces/tutorialTargets/<type>.ts` and attach them to the real feature controls. For an asynchronous action, emit a type-owned event through `SpaceTutorialEventChannelKey` only after the authoritative result is rendered, then let the provider emit the matching step id through `advance`. Do not move feature requests or business state into the common coordinator.
+
+#### Space menu structure
+
+Every space type must follow this order in the active space menu. The headings below use Notes as an example.
+
+| Order | Heading (English / Russian)         | Content                                          | Owner                          |
+| ----- | ----------------------------------- | ------------------------------------------------ | ------------------------------ |
+| 1     | Actions / Действия                  | Buttons for common space actions                 | `ActiveSpace.vue`              |
+| 2     | Settings / Настройки                | Checkboxes for common space settings             | `ActiveSpace.vue`              |
+| 3     | Note actions / Действия с заметками | Buttons for type-specific actions                | `more/<type>/index.vue`        |
+| 4     | Note settings / Настройки заметок   | Checkboxes for type-specific settings            | `more/<type>/index.vue`        |
+| 5     | No heading                          | Read-only facts specific to the type             | `information/<type>/index.vue` |
+| 6     | No heading                          | Last modified date followed by the creation date | `ActiveSpace.vue`              |
+
+Localize each heading as a complete phrase in the owning component's locale file. Use the grammatical form required by the language, for example **Действия с паролями** and **Настройки паролей**.
+
+Omit empty sections and their headings. Use one `UiDivider` between adjacent action and settings sections and before the information block. Keep type-specific facts and common timestamps together in that block, with type-specific facts first. Avoid leading, trailing or consecutive dividers.
+
+#### Copy and move destinations
+
+Whenever a type supports **Copy to…** or **Move to…**, use the same dialog for individual and selected entities. Close the originating menu and render `SpaceTransferFields` in a `UiDialog`. Show **Create space** above a required destination select labeled **Copy to:** or **Move to:** (**Копировать в:** or **Переместить в:** in Russian). List only eligible spaces. Keep creation available when the list is empty and omit the empty select and its confirmation button.
+
+Put any additional destination fields below the space select. Require a complete destination before enabling **Confirm**. Cancel preserves the source selection. Prevent repeated submissions and keep a failed operation retryable. **Duplicate** stays in the current space.
+
+Open creation over the current page with the compatible type fixed. Cancel returns to the picker. Complete any transfer before activating the new space and keep credentials local to their live owner. Handle partial success explicitly when creation succeeds but the transfer fails. Notes uses a second select for items and a creation preset or registered move action. Passwords uses a live source callback for both operations.
 
 ### 9.2. Load and narrow full data
 
@@ -410,6 +435,7 @@ During implementation, run only the focused tests for files being changed. After
 - [ ] Services preserve business rules, transaction boundaries, and timestamp propagation.
 - [ ] Child endpoints include validation, guards, ownership checks, OpenAPI metadata, and response contracts.
 - [ ] Applicable content, controls, more-options, settings, post-creation actions, stores, and narrowing composables are registered; independent optional maps and their consumers agree.
+- [ ] The [space menu structure](#space-menu-structure) follows the required order, with localized headings, no empty sections and type-specific facts before common timestamps.
 - [ ] A failed initial load shows one `errors.load_failed` toast and no retry button. Opening, switching and leaving spaces during loading cause no transient errors, empty states or retry controls.
 - [ ] Interactive onboarding has an explicit needed/not-needed decision. When needed, the tutorial provider, steps/targets, offers, acknowledgement and manual restart are implemented; when absent, the user-guide alternative is explained.
 - [ ] Every type-owned component string is local and translated into every supported locale.

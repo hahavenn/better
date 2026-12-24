@@ -307,7 +307,7 @@ describe("UiLinkButton", () => {
           icon: {
             icon: "check",
           },
-          to: "/en/create",
+          to: "/en/auth",
         },
         slots: {
           default: "Continue",

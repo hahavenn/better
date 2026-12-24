@@ -6,7 +6,14 @@
       data-action-log="space.create.open"
       :action-label="t('empty.action')"
       :title="t('empty.title')"
-      :to="$localePath(PATHS.CREATE)"
+      v-bind="
+        user
+          ? {}
+          : {
+              to: authLocation,
+            }
+      "
+      @activate="creationStore.open"
     />
   </div>
 </template>
@@ -20,11 +27,32 @@
   lang="ts"
   setup
 >
-import { useI18n } from "#imports";
+import { computed } from "vue";
+import { useI18n, useRoute, useRouter, useUserSession } from "#imports";
 
-import PATHS from "~/constants/app/paths.js";
+import useSpaceCreationStore from "~/stores/spaces/creation.js";
+
+import useAuthRedirect from "~/composables/useAuthRedirect.js";
 
 import EmptyStateAction from "~/components/shared/EmptyStateAction/EmptyStateAction.vue";
+
+const creationStore = useSpaceCreationStore();
+const { user } = useUserSession();
+const { getAuthLocation } = useAuthRedirect();
+const route = useRoute();
+const router = useRouter();
+const authLocation = computed(() =>
+  getAuthLocation(
+    router.resolve({
+      path: route.path,
+      query: {
+        ...route.query,
+        create: "1",
+      },
+      hash: route.hash,
+    }).fullPath,
+  ),
+);
 
 const { t } = useI18n({
   useScope: "local",

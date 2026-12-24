@@ -72,19 +72,40 @@ test("moves selected note items to another note", {
       name: "Move to…",
     })
     .click();
-  await page
-    .locator('[data-action-log="noteItem.selection.move.space.select"]')
-    .filter({
-      hasText: "Selected item move space",
+  const panel = page.getByRole("dialog");
+  const destination = panel.getByRole("combobox", {
+    name: "Move to:",
+  });
+  await expect(
+    panel.getByRole("button", {
+      name: "Create space",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(destination).toContainText("(current)");
+  await panel
+    .getByRole("combobox", {
+      name: "Note",
+      exact: true,
     })
     .click();
+  await expect(
+    page.getByRole("option", {
+      name: "Selected item move source",
+      exact: true,
+    }),
+  ).toHaveCount(0);
   await page
-    .locator('[data-action-log="noteItem.selection.move"]')
-    .filter({
-      hasText: "Selected item move target",
+    .getByRole("option", {
+      name: "Selected item move target",
+      exact: true,
     })
     .click();
-
+  const confirm = panel.getByRole("button", {
+    name: "Confirm",
+    exact: true,
+  });
+  await confirm.click();
   await expect(page.getByText("Selected note items moved")).toBeVisible();
   await expect(
     sourceNote.getByText("First moved selection item", {

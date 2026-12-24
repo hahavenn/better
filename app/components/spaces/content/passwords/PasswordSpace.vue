@@ -163,6 +163,22 @@
           </UiButton>
           <UiButton
             content-align="left"
+            data-action-log="passwords.select"
+            no-background
+            no-border
+            size="--s-13"
+            wrap-text
+            v-if="isMobile && !selectedIds.includes(row.id)"
+            :disabled="blocked || contextMode.isBlocked"
+            :icon="{
+              icon: 'check_box',
+            }"
+            @click="selectMobileEntry(row.id)"
+          >
+            {{ t("menu.select") }}
+          </UiButton>
+          <UiButton
+            content-align="left"
             data-action-log="passwords.duplicate"
             no-background
             no-border
@@ -192,7 +208,7 @@
             v-for="action in transferActions"
             :key="action"
             :data-action-log="`passwords.${action}`"
-            :disabled="blocked || destinations.length === 0"
+            :disabled="blocked"
             :icon="{
               icon: action === 'copyTo' ? 'copy' : 'move_item',
             }"
@@ -407,6 +423,9 @@
         class="tableFrame"
         v-if="hasEntries"
         :data-tutorial-target="ui.unlocked ? targets.TABLE : undefined"
+        :style="{
+          '--password-table-border-color': tableBorderColor,
+        }"
       >
         <table :aria-label="t('table')">
           <thead class="header">
@@ -719,7 +738,7 @@
           v-for="action in transferActions"
           :key="action"
           :data-action-log="`passwords.selection.${action}`"
-          :disabled="!canUseSelection || destinations.length === 0"
+          :disabled="!canUseSelection"
           :icon="{
             icon: action === 'copyTo' ? 'copy' : 'move_item',
           }"
@@ -787,8 +806,14 @@
         @confirm="perform(remove)"
       />
 
+      <CreateSpace
+        v-if="creatingDestination"
+        :initial-type="SPACE_TYPES.PASSWORDS"
+        :transfer="transferToCreatedSpace"
+        @close="creatingDestination = false"
+      />
       <UiDialog
-        v-if="
+        v-else-if="
           dialog === 'move' || dialog === 'copyTo' || dialog === 'protection'
         "
         v-model="dialogOpen"
@@ -852,13 +877,13 @@
             >
           </template>
           <template v-else>
-            <UiSelect
-              label-visible
-              required
+            <SpaceTransferFields
               v-model="destination"
-              :disabled="ui.busy"
-              :label="t('destination')"
+              :create-action-log="`passwords.${dialog}.createSpace`"
+              :operation="dialog === 'move' ? 'move' : 'copy'"
               :options="destinations"
+              :pending="ui.busy"
+              @create="createDestination"
             />
 
             <UiInput
@@ -907,6 +932,7 @@
         <template #primary-action
           ><UiButton
             data-action-log="passwords.dialog.confirm"
+            v-if="dialog === 'protection' || destinations.length"
             :disabled="!canConfirm"
             :is-loading="ui.busy"
             @click="perform(confirm)"
@@ -984,6 +1010,7 @@ import createPasswordClient from "~/utils/spaces/passwords/client/index.js";
 import passwordCrypto from "~/utils/spaces/passwords/crypto/index.js";
 import generate from "~/utils/spaces/passwords/generate.js";
 
+import useContextModeStore from "~/stores/contextMode.js";
 import useSpacesStore from "~/stores/spaces/index.js";
 import usePasswordsUiStore from "~/stores/spaces/values/passwords/ui.js";
 
@@ -1000,6 +1027,8 @@ import { SpaceTutorialEventChannelKey } from "../../tutorial/provideInject.js";
 import DateTimeDisplay from "~/components/shared/DateTimeDisplay/DateTimeDisplay.vue";
 import EmptyStateAction from "~/components/shared/EmptyStateAction/EmptyStateAction.vue";
 import SelectionActions from "~/components/shared/SelectionActions/SelectionActions.vue";
+import CreateSpace from "~/components/spaces/CreateSpace.vue";
+import SpaceTransferFields from "~/components/spaces/SpaceTransferFields.vue";
 import UiAlert from "~/components/ui/Alert/UiAlert.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
@@ -1159,6 +1188,7 @@ const tableBody = useTemplateRef<HTMLTableSectionElement>("tableBody");
 const masterInput = useTemplateRef<InstanceType<typeof UiInput>>("masterInput");
 const editLogin = useTemplateRef<InstanceType<typeof UiInput>>("editLogin");
 
+const contextMode = useContextModeStore();
 const selection = useSelectionContext();
 const { selectedIds } = selection;
 const { rows, loading, clear, load, filter, cancelSearch, getAllRows } =
@@ -1258,6 +1288,7 @@ const deleteTitle = computed(() => {
 const targetAvailable = computed(
   () => MAX_PASSWORD_ENTRIES - (target.value?.count ?? 0),
 );
+const creatingDestination = shallowRef(false);
 const destination = shallowRef<UiSelectOption | null>(null);
 const destinations = computed(() =>
   spaces.spaces
@@ -1423,6 +1454,7 @@ function closeDialog() {
   }
 
   masterError.value = null;
+  creatingDestination.value = false;
   dialog.value = null;
   target.value = null;
   destination.value = null;
@@ -1803,6 +1835,24 @@ watch(
   },
 );
 
+/**
+ * Add the open entry to the selection and return to the mobile table.
+ *
+ * @param id - Entry shown in the details dialog
+ */
+function selectMobileEntry(id: string) {
+  if (
+    blocked.value ||
+    detailId.value !== id ||
+    !(selection.isActive.value || selection.activate())
+  ) {
+    return;
+  }
+
+  selection.select(id);
+  closeDetails();
+}
+
 function toggleSelection(id: string) {
   if (!(selection.isActive.value || selection.activate())) {
     return;
@@ -2094,10 +2144,6 @@ function requestTransfer(
     return;
   }
 
-  if (destinations.value.length === 0) {
-    return;
-  }
-
   failure.value = "";
   pendingEntries.value = entries;
   dialog.value = action;
@@ -2129,23 +2175,86 @@ watch(destination, async (value) => {
 });
 
 /**
+ * Suspend the destination picker without retaining its password input.
+ */
+function createDestination() {
+  currentPassword.value = "";
+  masterError.value = null;
+  failure.value = "";
+  creatingDestination.value = true;
+}
+
+/**
+ * Complete the pending transfer before the source table is unmounted.
+ *
+ * @param id - Newly created destination
+ * @return Whether the new space can be opened
+ */
+async function transferToCreatedSpace(id: string) {
+  const action = dialog.value;
+  if (
+    !creatingDestination.value ||
+    (action !== "copyTo" && action !== "move") ||
+    pendingEntries.value.length === 0
+  ) {
+    return false;
+  }
+
+  const { signal } = owner;
+  let completed = false;
+  await perform(async () => {
+    await transfer(pendingEntries.value, action === "move", id);
+    completed = true;
+  });
+
+  if (signal.aborted) {
+    return false;
+  }
+  if (!completed) {
+    destination.value =
+      destinations.value.find((space) => space.id === id) ?? null;
+    toast.show({
+      type: "error",
+      description: t("createdTransferFailed"),
+    });
+  }
+  return completed;
+}
+
+/**
  * Copy or move the entire selection with one authorization per vault.
  *
  * @param entries - Source identities and expected versions
  * @param move - Remove originals only after all copies succeed
+ * @param createdId - Use the creation handoff for a new destination
  */
-async function transfer(entries: PasswordEntryIdentity[], move: boolean) {
+async function transfer(
+  entries: PasswordEntryIdentity[],
+  move: boolean,
+  createdId?: string,
+) {
   const { api, auth, signal } = session();
-  const id = destination.value?.id ?? props.spaceId;
-  const metadata = target.value;
-  const targetKey = metadata?.envelope
-    ? await passwordCrypto.openKey(
+  const id = createdId ?? destination.value?.id ?? props.spaceId;
+  const metadata = createdId ? await api.getProtection(id) : target.value;
+  signal.throwIfAborted();
+
+  let targetKey: Uint8Array<ArrayBuffer> | null = null;
+  if (metadata?.envelope) {
+    if (createdId) {
+      targetKey = life.take(id, metadata.cryptoContextId);
+      if (!targetKey) {
+        throw new Error("invalid");
+      }
+    } else {
+      targetKey = await passwordCrypto.openKey(
         metadata.cryptoContextId,
         metadata.envelope,
         currentPassword.value,
         signal,
-      )
-    : null;
+      );
+    }
+  }
+
   try {
     await api.send("transfer", {
       access: auth,
@@ -2158,6 +2267,14 @@ async function transfer(entries: PasswordEntryIdentity[], move: boolean) {
       operationId: crypto.randomUUID(),
     });
     signal.throwIfAborted();
+    if (createdId) {
+      // Restore the one-time handoff only for the successful first opening.
+      if (targetKey && metadata) {
+        life.prepare(createdId, metadata.cryptoContextId, targetKey);
+        targetKey = null;
+      }
+      return;
+    }
     closeDialog();
     await refresh();
   } finally {
@@ -2432,7 +2549,7 @@ onBeforeUnmount(() => {
 .tableFrame {
   background: var(--surface-default);
   border-radius: var(--br-3);
-  border: var(--s-1) solid v-bind(tableBorderColor);
+  border: var(--s-1) solid var(--password-table-border-color);
   overflow: clip;
 
   .contents[inert] & {
@@ -2470,7 +2587,7 @@ onBeforeUnmount(() => {
   .grid {
     display: grid;
     grid-template-columns: 3rem minmax(0, 1fr) repeat(2, minmax(0, 1.25fr)) 6rem;
-    border-bottom: var(--s-1) solid v-bind(tableBorderColor);
+    border-bottom: var(--s-1) solid var(--password-table-border-color);
     box-sizing: border-box;
 
     @media (width >= 48rem) {
@@ -2481,7 +2598,7 @@ onBeforeUnmount(() => {
       }
 
       & > * + * {
-        border-inline-start: var(--s-1) solid v-bind(tableBorderColor);
+        border-inline-start: var(--s-1) solid var(--password-table-border-color);
       }
 
       & > .loginHeader {

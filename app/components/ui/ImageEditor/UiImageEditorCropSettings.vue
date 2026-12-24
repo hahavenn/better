@@ -14,6 +14,7 @@
         :aria-pressed="ratio === option.id"
         :is-active="ratio === option.id"
         :no-background="ratio !== option.id"
+        :no-border="ratio !== option.id"
         @click="$emit('ratio', option.id)"
       >
         {{ option.name }}
@@ -26,6 +27,7 @@
           icon: 'zoom_out',
         }"
         :no-background="true"
+        :no-border="true"
         :square="true"
         @click="$emit('scale', 1 / 1.25)"
       />
@@ -35,6 +37,7 @@
           icon: 'zoom_in',
         }"
         :no-background="true"
+        :no-border="true"
         :square="true"
         @click="$emit('scale', 1.25)"
       />

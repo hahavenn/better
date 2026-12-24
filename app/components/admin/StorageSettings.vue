@@ -68,6 +68,48 @@
               <template #mb>{{ t("mb") }}</template>
             </UiSwitcherSegmented>
           </div>
+          <figure
+            class="disk_usage"
+            v-if="diskUsage"
+          >
+            <figcaption>
+              {{
+                t("usage.summary", {
+                  occupied: formatBytes(diskUsage.occupied, statisticsUnit),
+                  total: formatBytes(diskUsage.total, statisticsUnit),
+                })
+              }}
+            </figcaption>
+            <div
+              aria-hidden="true"
+              class="usage_bar"
+            >
+              <span
+                v-for="segment in diskUsage.segments"
+                :key="segment.key"
+                :class="segment.key"
+                :style="{
+                  width: `${(segment.bytes / diskUsage.total) * 100}%`,
+                }"
+              />
+            </div>
+            <ul>
+              <li
+                v-for="segment in diskUsage.segments"
+                :key="segment.key"
+              >
+                <span
+                  aria-hidden="true"
+                  class="swatch"
+                  :class="segment.key"
+                />
+                <span>{{ t(`usage.${segment.key}`) }}</span>
+                <strong>{{
+                  formatBytes(segment.bytes, statisticsUnit)
+                }}</strong>
+              </li>
+            </ul>
+          </figure>
           <table
             class="statistics"
             :aria-labelledby="`${headingId}-disk`"
@@ -439,6 +481,63 @@ const canSave = computed(() =>
       !conflict.value,
   ),
 );
+
+/**
+ * Split the partition snapshot into non-overlapping portions.
+ *
+ * @description
+ * The database may live elsewhere and logical file sizes do not measure
+ * allocated blocks. Use filesystem totals for occupancy. Limit each free
+ * portion to the bytes still present if another process consumed the reserve.
+ */
+const diskUsage = computed(() => {
+  const snapshot = overview.value;
+  if (!snapshot?.capacity?.diskTotalBytes) {
+    return null;
+  }
+
+  const {
+    diskTotalBytes: total,
+    diskFreeBytes: free,
+    reservedBytes,
+    availableBytes,
+  } = snapshot.capacity;
+  const occupied = total - free;
+  const pendingUploads = Math.min(free, reservedBytes);
+  const reserve = Math.min(
+    free - pendingUploads,
+    snapshot.settings.reserveBytes,
+  );
+  const outsideQuota = free - pendingUploads - reserve - availableBytes;
+
+  return {
+    occupied,
+    total,
+    segments: [
+      {
+        key: "occupied",
+        bytes: occupied,
+      },
+      {
+        key: "pending_uploads",
+        bytes: pendingUploads,
+      },
+      {
+        key: "reserve",
+        bytes: reserve,
+      },
+      {
+        key: "available",
+        bytes: availableBytes,
+      },
+      {
+        key: "outside_quota",
+        bytes: outsideQuota,
+      },
+    ],
+  };
+});
+
 const statistics = computed(() => {
   const info = overview.value?.capacity;
   return [
@@ -753,6 +852,65 @@ onMounted(async () => {
     justify-content: space-between;
     gap: var(--s-6);
   }
+  & .disk_usage {
+    display: grid;
+    gap: var(--s-6);
+    margin: 0;
+    min-width: 0;
+
+    figcaption {
+      font-weight: 600;
+    }
+
+    .usage_bar {
+      display: flex;
+      height: var(--s-9);
+      overflow: hidden;
+      border-radius: var(--br-1);
+    }
+
+    ul {
+      display: grid;
+      gap: var(--s-5);
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--s-5);
+      overflow-wrap: anywhere;
+
+      strong {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+    }
+
+    .swatch {
+      width: var(--s-7);
+      height: var(--s-7);
+      border-radius: var(--s-2);
+    }
+
+    .occupied {
+      background-color: var(--plt-cobalt-bg-default);
+    }
+    .pending_uploads {
+      background-color: var(--plt-orange-bg-default);
+    }
+    .reserve {
+      background-color: var(--plt-violet-bg-default);
+    }
+    .available {
+      background-color: var(--plt-emerald-bg-default);
+    }
+    .outside_quota {
+      background-color: var(--plt-neutral-bg-default);
+    }
+  }
+
   & .statistics {
     width: 100%;
     border-collapse: collapse;

@@ -1,90 +1,114 @@
 <template>
-  <form class="creation">
-    <div class="heading">
-      <h1
-        tabindex="-1"
-        ref="headingRef"
+  <UiDialog
+    close-action-log="space.create.close"
+    fullscreen="mobile"
+    :is-loading="pending"
+    :model-value="true"
+    @cancel="emit('close')"
+  >
+    <template #header="{ titleId }">
+      <h2
         :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.INTRO"
+        :id="titleId"
       >
         {{ t("creation_title") }}
-      </h1>
-
+      </h2>
+    </template>
+    <div
+      class="creation"
+      :inert="pending"
+    >
       <SpaceCreationTutorial
-        :pending="isCreating || props.postCreatePending"
+        :pending="pending"
         :settings-help="optionsRef?.tutorial?.()"
         :space-type="spaceTypeModel ? (spaceTypeModel.id as SpaceType) : null"
       />
-    </div>
+      <div
+        class="details"
+        :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.DETAILS"
+      >
+        <UiInput
+          v-model="spaceNameModel"
+          v-model:is-valid="isNameValid"
+          :label="t('name')"
+          :label-visible="true"
+          :max-length="MAX_SPACE_NAME"
+          :placeholder="t('name_example')"
+        />
 
-    <div
-      class="details"
-      :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.DETAILS"
-    >
-      <UiInput
-        v-model="spaceNameModel"
-        v-model:is-valid="isNameValid"
-        :label="t('name')"
-        :label-visible="true"
-        :max-length="MAX_SPACE_NAME"
-        :placeholder="t('name_example')"
+        <UiInput
+          v-model="spaceDescriptionModel"
+          v-model:is-valid="isDescriptionValid"
+          :label="t('description')"
+          :label-visible="true"
+          :max-length="MAX_SPACE_DESCRIPTION"
+          :placeholder="t('description_example')"
+        />
+      </div>
+
+      <SpaceBaseOptions
+        v-model="spaceBaseSettingsModel"
+        :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.BASE_SETTINGS"
+        :require-protection="requireProtection"
       />
 
-      <UiInput
-        v-model="spaceDescriptionModel"
-        v-model:is-valid="isDescriptionValid"
-        :label="t('description')"
+      <UiSelect
+        listbox-fixed
+        v-model="spaceTypeModel"
+        :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.TYPE"
+        :disabled="
+          pending || Boolean(props.transfer || props.preset || props.postAction)
+        "
+        :highlight="isCreateAttempted && spaceTypeModel === null"
+        :label="t('type')"
         :label-visible="true"
-        :max-length="MAX_SPACE_DESCRIPTION"
-        :placeholder="t('description_example')"
+        :options="spaceTypeOptions"
+        :placeholder="t('type_placeholder')"
+        :required="true"
+      />
+
+      <SpaceOptions
+        v-if="spaceTypeModel"
+        :key="spaceTypeModel.id"
+        ref="optionsRef"
+        v-model="spaceSettingsModel"
+        :data-tutorial-target="
+          spaceSettingsModel === null && !optionsRef?.tutorial?.()
+            ? undefined
+            : SPACE_CREATION_TUTORIAL_TARGETS.SETTINGS
+        "
+        :type="spaceTypeModel.id as SpaceType"
       />
     </div>
-
-    <SpaceBaseOptions
-      v-model="spaceBaseSettingsModel"
-      :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.BASE_SETTINGS"
-      :require-protection="requireProtection"
+    <component
+      :is="postActionComponent"
+      v-if="postActionComponent && createdSpace && props.postAction"
+      :data="props.postAction.data"
+      :space-id="createdSpace.id"
+      @completed="completePostAction"
     />
-
-    <UiSelect
-      v-model="spaceTypeModel"
-      :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.TYPE"
-      :disabled="isCreating || props.postCreatePending"
-      :highlight="isCreateAttempted && spaceTypeModel === null"
-      :label="t('type')"
-      :label-visible="true"
-      :options="spaceTypeOptions"
-      :placeholder="t('type_placeholder')"
-      :required="true"
-    />
-
-    <SpaceOptions
-      v-if="spaceTypeModel"
-      :key="spaceTypeModel.id"
-      ref="optionsRef"
-      v-model="spaceSettingsModel"
-      :data-tutorial-target="
-        spaceSettingsModel === null && !optionsRef?.tutorial?.()
-          ? undefined
-          : SPACE_CREATION_TUTORIAL_TARGETS.SETTINGS
-      "
-      :type="spaceTypeModel.id as SpaceType"
-    />
-
-    <!-- Disabled only on overflow (its error is already shown by `UiInput`):
-         a disabled button receives no clicks, so while the type is not
-         selected the button stays clickable and highlights the select -->
-    <UiButton
-      data-action-log="space.create"
-      style="margin-top: var(--s-5);"
-      :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.CREATE"
-      :disabled="!(isNameValid && isDescriptionValid)"
-      :is-loading="isCreating || props.postCreatePending"
-      :type="'button'"
-      @click="handler"
-    >
-      {{ $t("action.create") }}
-    </UiButton>
-  </form>
+    <template #actions>
+      <UiButton
+        data-action-log="space.create.cancel"
+        no-background
+        :disabled="pending"
+        @click="emit('close')"
+      >
+        {{ $t("action.cancel") }}
+      </UiButton>
+    </template>
+    <template #primary-action>
+      <UiButton
+        data-action-log="space.create"
+        :data-tutorial-target="SPACE_CREATION_TUTORIAL_TARGETS.CREATE"
+        :disabled="!(isNameValid && isDescriptionValid)"
+        :is-loading="pending"
+        @click="handler"
+      >
+        {{ $t("action.create") }}
+      </UiButton>
+    </template>
+  </UiDialog>
 </template>
 
 <i18n
@@ -108,6 +132,7 @@ import { useI18n, useUserSession } from "#imports";
 import type { UiSelectOption } from "~/components/ui/Select/types";
 import type {
   CreationPreparation,
+  SpaceCreationPostAction,
   SpaceCreationPreset,
 } from "~/types/spaces/creation.js";
 import type { SpaceBaseSettings } from "~~/shared/types/spaces/baseSettings.js";
@@ -126,6 +151,8 @@ import {
   MAX_SPACE_NAME,
 } from "~~/shared/constants/spaces/index.js";
 
+import tutorialOffer from "~/utils/spaces/tutorialOffer.js";
+
 import SpacesValidator from "~~/shared/validators/spaces/index.js";
 
 import useActiveSpaceStore from "~/stores/spaces/active.ts";
@@ -133,6 +160,9 @@ import useSpacesStore from "~/stores/spaces/index.ts";
 
 import useToast from "~/composables/useToast.ts";
 
+import __spaceCreationPostActionComponentMap from "./creation/_.js";
+
+import UiDialog from "~/components/ui/Dialog/UiDialog.vue";
 import SpaceBaseOptions from "./SpaceBaseOptions.vue";
 import SpaceOptions from "./SpaceOptions.vue";
 import SpaceCreationTutorial from "./tutorial/SpaceCreationTutorial.vue";
@@ -143,11 +173,16 @@ const props = defineProps<{
    */
   initialType?: SpaceType | null;
   /**
-   * Keep submission and the tutorial disabled during post-creation work.
-   *
-   * @default false
+   * Run a registered action after creating a matching space.
    */
-  postCreatePending?: boolean;
+  postAction?: SpaceCreationPostAction | null;
+  /**
+   * Transfer entries from a live source before opening the new space.
+   *
+   * @description
+   * Keeps the destination type fixed. Return false to retain the source.
+   */
+  transfer?: (spaceId: SpaceBase["id"]) => Promise<boolean>;
   /**
    * Supply initial values only for the matching space type.
    *
@@ -158,10 +193,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  created: [
-    space: Pick<SpaceBase, "id" | "type">,
-    discard?: (() => void) | undefined,
-  ];
+  close: [];
 }>();
 
 const { locale, t } = useI18n({
@@ -172,7 +204,13 @@ const spaceStore = useSpacesStore();
 const activeSpaceStore = useActiveSpaceStore();
 const { user } = useUserSession();
 const toast = useToast();
-const headingRef = useTemplateRef<HTMLElement>("headingRef");
+const createdSpace = shallowRef<Pick<SpaceBase, "id" | "type"> | null>(null);
+const postActionComponent = computed(() => {
+  const space = createdSpace.value;
+  return space && props.postAction?.type === space.type
+    ? __spaceCreationPostActionComponentMap[space.type]
+    : undefined;
+});
 
 const spaceNameModel = shallowRef("");
 const spaceDescriptionModel = shallowRef("");
@@ -276,19 +314,47 @@ const isCreateAttempted = shallowRef(false);
  *
  * @description
  * Puts the submit button into the loader state and blocks repeated submits
- * until the create + refetch round trip is finished
+ * until the create and list refresh requests have finished
  */
 const isCreating = shallowRef(false);
+const pending = computed(() => isCreating.value || createdSpace.value !== null);
+
+/**
+ * Offer the tutorial before the newly active space mounts.
+ *
+ * @param space - Created space whose follow-up work has finished
+ */
+function openCreatedSpace(space: Pick<SpaceBase, "id" | "type">) {
+  tutorialOffer.write({
+    spaceId: space.id,
+    type: space.type,
+  });
+  activeSpaceStore.setActive(space.id);
+  emit("close");
+}
+
+/**
+ * Finish the registered action without reopening a terminated session.
+ *
+ * @param sessionEnded - Whether the action lost its session
+ */
+function completePostAction(sessionEnded: boolean) {
+  if (sessionEnded || !createdSpace.value) {
+    emit("close");
+    return;
+  }
+  openCreatedSpace(createdSpace.value);
+}
 
 /**
  * Prepare, validate and create one space for the current account.
  *
  * @description
  * A type may resolve an interrupted request before retrying. A successful
- * creation passes any cleanup callback to the navigation owner.
+ * creation keeps the source mounted until any transfer has finished.
  */
 async function handler() {
-  if (isCreating.value || props.postCreatePending) {
+  if (pending.value) {
     return;
   }
 
@@ -353,7 +419,7 @@ async function handler() {
       return;
     }
 
-    const createdSpace = createResponse.ok
+    const creationResult = createResponse.ok
       ? createResponse.data.success[0]
       : await preparation?.resolve();
 
@@ -361,13 +427,13 @@ async function handler() {
       return;
     }
 
-    if (!(createResponse.ok || createdSpace)) {
+    if (!(createResponse.ok || creationResult)) {
       // The error toast is shown by the store request; keep the form as-is, so
       // the user can retry the creation
       return;
     }
 
-    if (!createdSpace) {
+    if (!creationResult) {
       if (createResponse.ok) {
         preparation?.failure?.(createResponse.data.failed[0]?.reason);
       }
@@ -381,78 +447,68 @@ async function handler() {
       return;
     }
 
-    // Best-effort refresh of the list so the created space becomes visible;
-    // a failure here is only a warning — the space itself is already created
-    await spaceStore.fetch(undefined, {
-      onError: "warning",
-    });
+    // Retry only the list read. Never repeat creation or transfer entries to
+    // a destination that cannot be opened from the local list.
+    const refreshList = () =>
+      spaceStore.fetch(undefined, {
+        deferSelection: true,
+        onError: "silent",
+      });
+    const result = await refreshList();
+    if (!(result.ok || result.error.cancelled) && isCurrent()) {
+      await refreshList();
+    }
 
     if (!isCurrent()) {
       return;
     }
 
-    const discard = preparation?.finish(createdSpace.id);
-    preparation = undefined;
-    activeSpaceStore.setActive(createdSpace.id);
+    if (!spaceStore.spaces.some((space) => space.id === creationResult.id)) {
+      toast.show({
+        description: t("errors.refresh_failed"),
+        type: "warning",
+      });
+      emit("close");
+      return;
+    }
 
     const created = {
-      id: createdSpace.id,
+      id: creationResult.id,
       type: validated.data.type,
     };
+    const discard = preparation?.finish(created.id);
+    preparation = undefined;
+    createdSpace.value = created;
 
-    if (discard) {
-      emit("created", created, discard);
-    } else {
-      emit("created", created);
+    if (postActionComponent.value) {
+      return;
     }
+
+    if (props.transfer) {
+      try {
+        const transferred = await props.transfer(created.id);
+        if (!(transferred && isCurrent())) {
+          emit("close");
+          return;
+        }
+      } finally {
+        discard?.();
+      }
+    }
+    openCreatedSpace(created);
   } finally {
     isCreating.value = false;
     preparation?.finish(null);
   }
 }
-
-defineExpose({
-  focusHeading: () => headingRef.value?.focus(),
-});
 </script>
 
 <style scoped>
-.creation {
+.creation,
+.details {
   display: flex;
-  flex-grow: 1;
   flex-direction: column;
   gap: var(--s-7);
-
-  align-self: center;
-  justify-content: center;
-
-  max-width: 320px;
-
-  align-items: flex-start;
-
-  @media (width < 80rem) {
-    justify-content: flex-start;
-  }
-
-  .heading,
-  .details {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-7);
-    width: 100%;
-  }
-
-  .heading {
-    gap: var(--s-3);
-  }
-
-  h1 {
-    align-self: center;
-    text-align: center;
-  }
-
-  p {
-    text-align: center;
-  }
+  min-width: 0;
 }
 </style>

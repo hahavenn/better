@@ -28,6 +28,18 @@ test("selects, duplicates and deletes notes", {
   await NotesHelper.createOne(space.id, Cookie, {
     name: "Second selectable note",
   });
+  await page.addInitScript(() => {
+    document.addEventListener("transitionrun", (event) => {
+      if (
+        event.target instanceof HTMLLIElement &&
+        event.target.matches("li.note") &&
+        event.propertyName.startsWith("border-") &&
+        event.propertyName.endsWith("-color")
+      ) {
+        event.target.dataset["initialBorderTransition"] = event.propertyName;
+      }
+    });
+  });
   await page.goto("/en");
 
   const firstSelection = page.getByRole("checkbox", {
@@ -38,6 +50,42 @@ test("selects, duplicates and deletes notes", {
   });
   await expect(firstSelection).toHaveCount(0);
   await expect(secondSelection).toHaveCount(0);
+
+  const firstNote = page
+    .getByRole("heading", {
+      name: "First selectable note",
+    })
+    .locator("xpath=ancestor::li[1]");
+  await expect(firstNote).toBeVisible();
+  await firstNote.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      }),
+  );
+  expect(
+    await firstNote.getAttribute("data-initial-border-transition"),
+  ).toBeNull();
+
+  await firstNote
+    .getByRole("button", {
+      name: "Note actions",
+    })
+    .click();
+  await page
+    .locator('[data-action-log="note.selection.start"]:visible')
+    .click();
+  await expect(firstSelection).toBeChecked();
+  await expect(secondSelection).not.toBeChecked();
+  await page.mouse.move(0, 0);
+  await expect(firstSelection.locator(".box")).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await page
+    .locator('[data-action-log="note.selection.reset"]:visible')
+    .click();
+  await expect(firstSelection).toHaveCount(0);
 
   await page
     .getByRole("button", {
@@ -59,11 +107,6 @@ test("selects, duplicates and deletes notes", {
   await expect(firstSelection).toBeVisible();
   await expect(secondSelection).toBeVisible();
 
-  const firstNote = page
-    .getByRole("heading", {
-      name: "First selectable note",
-    })
-    .locator("xpath=ancestor::li[1]");
   await firstNote.click({
     position: {
       x: 120,

@@ -4,7 +4,7 @@ import { waitForNuxtHydration } from "~~/tests/playwright/helpers/settings.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-const HOME_ROUTE_REGEX = /\/en\/?$/;
+const HOME_ROUTE_REGEX = /\/en\/?\?space=[\da-f-]+$/;
 
 test(
   "explains creation, waits for a real type selection and creates only on explicit submission",
@@ -16,8 +16,9 @@ test(
   },
   async ({ authenticated }, testInfo) => {
     const { page } = authenticated;
-    await page.goto("/en/create");
+    await page.goto("/en");
     await waitForNuxtHydration(page);
+    await page.locator('[data-action-log="space.create.open"]:visible').click();
     const offer = page.getByRole("region", {
       name: "Space creation tutorial offer",
     });
@@ -137,18 +138,24 @@ test(
         name: "Next",
       })
       .click();
-    tutorial = page.getByRole("dialog", {
-      name: "Create your space",
-      exact: true,
-    });
+    tutorial = page
+      .getByRole("dialog", {
+        name: "Create your space",
+        exact: true,
+      })
+      .filter({
+        has: page.getByRole("button", {
+          name: "Finish",
+        }),
+      });
     await expect(tutorial).toBeVisible();
     await tutorial
       .getByRole("button", {
         name: "Finish",
       })
       .click();
-    await expect(page).toHaveURL((url) => url.pathname === "/en/create");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL((url) => url.pathname === "/en");
+    await expect(page.getByRole("dialog")).toHaveCount(1);
     await expect(
       page.getByRole("checkbox", {
         name: "Pin to list",
@@ -184,11 +191,24 @@ test(
       acknowledgedSpaceCreationTutorial: true,
       acknowledgedSpaceTutorials: [],
     });
-    await page.goto("/en/create?type=notes");
+    await page.locator('[data-action-log="space.create.open"]:visible').click();
     await waitForNuxtHydration(page);
     await expect(offer).toHaveCount(0);
     await page.reload();
     await waitForNuxtHydration(page);
+    await page.locator('[data-action-log="space.create.open"]:visible').click();
+    await page
+      .getByRole("combobox", {
+        name: "Type",
+        exact: true,
+      })
+      .click();
+    await page
+      .getByRole("option", {
+        name: "Notes",
+        exact: true,
+      })
+      .click();
     await expect(offer).toHaveCount(0);
     await page
       .getByRole("button", {

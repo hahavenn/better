@@ -31,6 +31,8 @@ The table's GB/MB switch changes every displayed size with up to three fractiona
 | Unfinished uploads and metadata reserve | Promised but unwritten bytes and the remaining bounded allowance for resumable metadata. Written bytes are counted once.                    |
 | Available for new uploads               | Capacity permitted by both the file quota and actual free space after the reserve and outstanding promises, never negative.                 |
 
+The colored bar represents the whole upload partition. Its legend reports each segment in the selected unit. **Used or unavailable** includes all applications and filesystem overhead. The remaining space is divided between unfinished uploads, the server reserve, capacity for new uploads and other free disk space outside the file quota. The unfinished upload segment can read zero when no uploads have outstanding commitments. The bar uses saved settings and disappears when disk capacity is unavailable. Database and uploaded file totals in the table overlap partition usage and are not added again.
+
 With an empty file store, a 10 GB quota, 2 GB reserve and 20 GB free, up to 10 GB of new files fits. With only 10 GB free, up to 8 GB fits. Concurrent uploads reserve their full promised sizes before writing; they cannot spend the same remaining capacity. Streamed writes recheck physical free space per chunk, including a conservative filesystem-block margin.
 
 Statistics refresh on page load and after successful saving; there is no polling. Reload for a fresh reading. Failed filesystem inspection shows Unavailable metrics and refuses new file writes until inspection recovers. Database measurement is independently optional: Unavailable there does not fail an otherwise successful settings operation.

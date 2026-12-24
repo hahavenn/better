@@ -38,7 +38,6 @@ export default function (
     bitmap,
     loading,
     busy,
-    confirmation,
     tool,
     draft,
     textDraft,
@@ -728,7 +727,6 @@ export default function (
     [
       tool,
       angle,
-      confirmation,
       busy,
     ],
     clearEraserCursor,

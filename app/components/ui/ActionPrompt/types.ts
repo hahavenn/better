@@ -1,6 +1,13 @@
 export type UiActionPromptAction = "primary" | "secondary";
 
 export type UiActionPromptProps = {
+  /**
+   * Render in the surrounding layout so a dialog can own keyboard focus.
+   *
+   * @default false
+   */
+  inline?: boolean;
+
   /** Accessible name of the non-modal prompt region. */
   label: string;
 

@@ -98,7 +98,7 @@ import SpacesTabList from "~/components/spaces/SpacesTabList.vue";
 type Space = {
   id: string;
   name: string | null;
-  type: "notes";
+  type: "notes" | "passwords";
   baseSettings: {
     deleteRequiresPassword: boolean;
     pinned: boolean;
@@ -130,6 +130,7 @@ describe("SpacesTabList", () => {
     const pinned = space("pinned", true, "Pinned");
     const first = space("first", false, "First");
     const second = space("second", false, "Second");
+    second.type = "passwords";
 
     isMobile.value = false;
     reducedMotion.value = false;
@@ -188,6 +189,12 @@ describe("SpacesTabList", () => {
     });
     const tabs = wrapper.findAll('[role="tab"]');
 
+    expect(
+      tabs.slice(1).map((tab) => tab.getComponent(UiIcon).props("icon")),
+    ).toEqual([
+      "notes",
+      "key",
+    ]);
     expect(tabs.map((tab) => tab.text())).toEqual([
       "Pinned",
       "First",
@@ -251,7 +258,10 @@ describe("SpacesTabList", () => {
         .map((icon) => icon.props("icon")),
     ).toEqual([
       "keep",
+      "notes",
+      "notes",
       "check",
+      "key",
     ]);
     expect(loggerAddMock).not.toHaveBeenCalled();
 

@@ -19,9 +19,8 @@ import useImageEditorNavigation from "~/composables/useImageEditorNavigation.js"
  * Keep preview resources and workspace input attached to the editor's lifetime.
  *
  * @description
- * Rendering controls may remount during a close confirmation. Controllers keep
- * zoom and pending edits while DOM refs reconnect. The preview cache, native
- * canvases and gesture state are released when the owning editor is disposed.
+ * The preview cache, native canvases and gesture state are released when the
+ * owning editor is disposed.
  *
  * @param session - Photo source, history and semantic editing operations.
  * @param translate - Editor-owned error messages.
@@ -31,18 +30,8 @@ export default function (
   session: ReturnType<typeof useImageEditorSession>,
   translate: (key: "rotation_small" | "preview_failed") => string,
 ) {
-  const {
-    bitmap,
-    history,
-    draft,
-    angle,
-    tool,
-    crop,
-    confirmation,
-    size,
-    outputSize,
-    error,
-  } = session;
+  const { bitmap, history, draft, angle, tool, crop, size, outputSize, error } =
+    session;
   const fixedFrame = computed(() =>
     session.lockedRatio && tool.value === "crop" && !angle.value
       ? crop.value
@@ -192,7 +181,6 @@ export default function (
       angle,
       tool,
       crop,
-      confirmation,
       gestures.keyboardActive,
     ],
     () => {

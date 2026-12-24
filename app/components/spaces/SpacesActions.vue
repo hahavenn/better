@@ -1,6 +1,6 @@
 <template>
   <div class="actions_list">
-    <UiLinkButton
+    <UiButton
       data-action-log="space.create.open"
       style="width: auto;"
       :aria-label="t('create')"
@@ -8,10 +8,10 @@
       :icon="{
         icon: 'add',
       }"
-      :to="$localePath(PATHS.CREATE)"
+      @click="creationStore.open"
     >
       {{ $t("action.create") }}
-    </UiLinkButton>
+    </UiButton>
   </div>
 </template>
 
@@ -26,11 +26,13 @@
 >
 import { useI18n } from "#imports";
 
-import PATHS from "~/constants/app/paths.js";
 import { SPACE_TUTORIAL_TARGETS } from "~/constants/spaces/tutorialTargets/_.js";
 
-import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
+import useSpaceCreationStore from "~/stores/spaces/creation.js";
 
+import UiButton from "~/components/ui/Button/UiButton.vue";
+
+const creationStore = useSpaceCreationStore();
 const { t } = useI18n({
   useScope: "local",
 });

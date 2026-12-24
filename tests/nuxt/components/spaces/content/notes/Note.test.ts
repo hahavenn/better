@@ -4,7 +4,7 @@
  * @module-tag space/notes
  */
 
-import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -55,6 +55,7 @@ const mocks = vi.hoisted(() => ({
   duplicateManyItems: vi.fn(),
   fullSpace: {
     value: {
+      id: "space-id",
       settings: {
         defaultExpanded: true,
         deleteNoteItemsWithoutConfirm: true,
@@ -72,10 +73,8 @@ const mocks = vi.hoisted(() => ({
   },
   move: vi.fn(),
   moveManyItems: vi.fn(),
-  navigateTo: vi.fn(),
   remove: vi.fn(),
   removeManyItems: vi.fn(),
-  resetCreation: vi.fn(),
   setPostAction: vi.fn(),
   setPreset: vi.fn(),
   showToast: vi.fn(),
@@ -113,9 +112,6 @@ vi.mock("~/stores/uploads/index.js", () => ({
   }),
 }));
 
-mockNuxtImport("navigateTo", () => mocks.navigateTo);
-mockNuxtImport("useLocalePath", () => () => (path: string) => `/en${path}`);
-
 vi.mock("~/stores/spaces/values/notes/index.ts", () => ({
   default: () => ({
     copy: mocks.copy,
@@ -128,12 +124,11 @@ vi.mock("~/stores/spaces/values/notes/index.ts", () => ({
 vi.mock("~/stores/spaces/index.js", () => ({
   default: () => ({
     getFull: vi.fn(),
-    spaces: mocks.spaces,
+    spaces: mocks.spaces.value,
   }),
 }));
 vi.mock("~/stores/spaces/creation.js", () => ({
   default: () => ({
-    reset: mocks.resetCreation,
     setPostAction: mocks.setPostAction,
     setPreset: mocks.setPreset,
   }),
@@ -238,7 +233,6 @@ describe("Note", () => {
       },
       ok: true,
     });
-    mocks.navigateTo.mockResolvedValue(undefined);
     mocks.remove.mockResolvedValue({
       ok: true,
     });
@@ -282,6 +276,7 @@ describe("Note", () => {
       global: {
         stubs: {
           MediaReview: true,
+          teleport: true,
         },
         provide: {
           ...provide,
@@ -348,6 +343,9 @@ describe("Note", () => {
           (button) =>
             button.attributes("data-action-log") === "note.expand.toggle",
         );
+    const border = () =>
+      wrapper.get("li").element.style.getPropertyValue("--note-border-color");
+    expect(border()).toBe("var(--plt-red-border-default)");
     expect(expand()?.getComponent(UiIcon).props("palette")).toBe("red");
     theme.palette.value = "forest";
     await wrapper.vm.$nextTick();
@@ -364,6 +362,7 @@ describe("Note", () => {
     expect(mocks.update).toHaveBeenCalledWith("space-id", "note-id", {
       palette: null,
     });
+    expect(border()).toBe("var(--plt-forest-border-default)");
     expect(expand()?.getComponent(UiIcon).props("palette")).toBe("forest");
     theme.palette.value = "blue";
     await wrapper.vm.$nextTick();
@@ -616,6 +615,7 @@ describe("Note", () => {
       [
         "note-id",
         false,
+        undefined,
       ],
     ]);
 
@@ -1152,11 +1152,14 @@ describe("Note", () => {
     const createButton = wrapper.get(
       '[data-action-log="note.copy.createSpace"]',
     );
-    const targets = wrapper.findAll('[data-action-log="note.copy"]');
-    expect(wrapper.text()).toContain("Copy to space");
-    expect(createButton.classes()).not.toContain("noBorder");
-    expect(targets).toHaveLength(1);
-    expect(targets[0]?.text()).toContain("Target space");
+    expect(wrapper.text()).toContain("Copy to:");
+    expect(createButton.text()).toBe("Create space");
+    await wrapper.get('[role="combobox"]').trigger("click");
+    expect(
+      wrapper.findAll('[role="option"]').map((option) => option.text()),
+    ).toEqual([
+      "Target space",
+    ]);
     expect(wrapper.text()).not.toContain("Current space");
     expect(wrapper.text()).not.toContain("Other type");
   });
@@ -1180,23 +1183,15 @@ describe("Note", () => {
     expect(wrapper.findAll('[data-action-log="note.copy"]')).toHaveLength(0);
   });
 
-  it("returns to actions with Back and resets the copy view after close", async () => {
+  it("cancels without copying and returns to the note actions", async () => {
     const { wrapper } = await mountNote();
     const trigger = wrapper.get('[data-action-log="note.menu.toggle"]');
-
     await trigger.trigger("click");
     await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
-    await wrapper.get('[data-action-log="note.copy.back"]').trigger("click");
-    expect(wrapper.find('[data-action-log="note.copy"]').exists()).toBe(false);
-    expect(wrapper.find('[data-action-log="note.copy.open"]').exists()).toBe(
-      true,
-    );
-
-    await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
+    await wrapper.get('[data-action-log="note.copy.cancel"]').trigger("click");
+    expect(mocks.copy).not.toHaveBeenCalled();
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
     await trigger.trigger("click");
-    await trigger.trigger("click");
-
-    expect(wrapper.find('[data-action-log="note.copy"]').exists()).toBe(false);
     expect(wrapper.find('[data-action-log="note.copy.open"]').exists()).toBe(
       true,
     );
@@ -1255,7 +1250,7 @@ describe("Note", () => {
     await target.trigger("click");
 
     expect(mocks.copy).toHaveBeenCalledOnce();
-    expect(target.attributes("aria-busy")).toBe("true");
+    expect(wrapper.get('[role="dialog"]').attributes("aria-busy")).toBe("true");
 
     resolveCopy?.({
       data: NOTE,
@@ -1264,7 +1259,7 @@ describe("Note", () => {
     await flushPromises();
   });
 
-  it("stores the note snapshot and navigates to space creation", async () => {
+  it("stores the note snapshot for the creation dialog", async () => {
     const { wrapper } = await mountNote();
     await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
@@ -1290,33 +1285,13 @@ describe("Note", () => {
         },
       ],
     });
-    expect(mocks.navigateTo).toHaveBeenCalledWith({
-      path: "/en/create",
-      query: {
-        type: "notes",
-      },
-    });
-  });
-
-  it("clears the preset when creation navigation is cancelled", async () => {
-    mocks.navigateTo.mockResolvedValue(false);
-    const { wrapper } = await mountNote();
-    await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
-    await wrapper.get('[data-action-log="note.copy.open"]').trigger("click");
-
-    await wrapper
-      .get('[data-action-log="note.copy.createSpace"]')
-      .trigger("click");
-    await flushPromises();
-
-    expect(mocks.resetCreation).toHaveBeenCalledOnce();
   });
 
   it("moves to an existing space, refreshes and closes the menu", async () => {
     const { refresh, wrapper } = await mountNote();
     await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.move.open"]').trigger("click");
-    expect(wrapper.text()).toContain("Move to space");
+    expect(wrapper.text()).toContain("Move to:");
 
     await wrapper.get('[data-action-log="note.move"]').trigger("click");
     await flushPromises();
@@ -1367,7 +1342,7 @@ describe("Note", () => {
     await target.trigger("click");
 
     expect(mocks.move).toHaveBeenCalledOnce();
-    expect(target.attributes("aria-busy")).toBe("true");
+    expect(wrapper.get('[role="dialog"]').attributes("aria-busy")).toBe("true");
 
     resolveMove?.({
       data: NOTE,
@@ -1376,7 +1351,7 @@ describe("Note", () => {
     await flushPromises();
   });
 
-  it("stores a move intent and navigates to space creation", async () => {
+  it("stores a move intent for the creation dialog", async () => {
     const { wrapper } = await mountNote();
     await wrapper.get('[data-action-log="note.menu.toggle"]').trigger("click");
     await wrapper.get('[data-action-log="note.move.open"]').trigger("click");
@@ -1395,12 +1370,6 @@ describe("Note", () => {
       type: "notes",
     });
     expect(mocks.setPreset).not.toHaveBeenCalled();
-    expect(mocks.navigateTo).toHaveBeenCalledWith({
-      path: "/en/create",
-      query: {
-        type: "notes",
-      },
-    });
   });
   it("enqueues a multi-file selection without submitting or clearing the text draft", {
     tags: [

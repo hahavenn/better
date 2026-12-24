@@ -43,6 +43,7 @@ const mocks = vi.hoisted(() => ({
   duplicate: vi.fn(),
   fullSpace: {
     value: {
+      id: "space-id",
       settings: {
         deleteNoteItemsWithoutConfirm: false,
         deleteNotesWithoutConfirm: true,
@@ -154,6 +155,9 @@ describe("NoteItem", () => {
   ) {
     const wrapper = await mountSuspended(NoteItem, {
       global: {
+        stubs: {
+          teleport: true,
+        },
         provide: {
           ...provide,
           [ActiveSpaceDeleteActionRegistrationKey as symbol]: (
@@ -798,17 +802,14 @@ describe("NoteItem", () => {
       .get('[data-action-log="noteItem.copy.open"]')
       .trigger("click");
 
-    expect(wrapper.text()).toContain("Copy to space");
-    const back = wrapper.get('[data-action-log="noteItem.copy.space.back"]');
-    expect(back.text()).toBe("Back");
-    await back.trigger("click");
-
+    await wrapper
+      .get('[data-action-log="noteItem.copy.cancel"]')
+      .trigger("click");
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+    await wrapper.get('[aria-label="Note item actions"]').trigger("click");
     expect(
-      wrapper.find('[data-action-log="noteItem.copy.space.back"]').exists(),
-    ).toBe(false);
-    expect(
-      wrapper.get('[data-action-log="noteItem.copy.open"]').element.tagName,
-    ).toBe("BUTTON");
+      wrapper.find('[data-action-log="noteItem.copy.open"]').exists(),
+    ).toBe(true);
   });
 
   it("marks the current space and excludes the source note", async () => {
@@ -833,18 +834,15 @@ describe("NoteItem", () => {
     const createSpace = wrapper.get(
       '[data-action-log="noteItem.copy.createSpace"]',
     );
-    const current = wrapper.get('[aria-label="Current: Current space"]');
-
-    expect(createSpace.classes()).not.toContain("active");
-    expect(createSpace.classes()).not.toContain("noBorder");
-    expect(current.classes()).toContain("active");
-    expect(current.text()).toContain("Current space");
-    expect(current.find(".ui_icon").exists()).toBe(true);
-
-    await current.trigger("click");
-    expect(wrapper.text()).not.toContain("Source note");
-    expect(wrapper.text()).toContain("Notes in “Current space”");
-    expect(wrapper.text()).toContain("Untitled");
+    expect(createSpace.text()).toBe("Create space");
+    const [space, note] = wrapper.findAll('[role="combobox"]');
+    expect(space?.text()).toContain("Current space (current)");
+    await note?.trigger("click");
+    expect(
+      note?.findAll('[role="option"]').map((option) => option.text()),
+    ).toEqual([
+      "Untitled 1",
+    ]);
   });
 
   it("loads an external space only after it is selected", async () => {
@@ -852,6 +850,12 @@ describe("NoteItem", () => {
     mocks.request
       .mockResolvedValueOnce({
         data: [
+          {
+            id: "space-id",
+            name: "Current space",
+            type: "notes",
+            updatedAt: "2026-01-01T00:00:00.000Z",
+          },
           {
             id: "external-id",
             name: "External space",
@@ -881,20 +885,24 @@ describe("NoteItem", () => {
     await wrapper
       .get('[data-action-log="noteItem.move.open"]')
       .trigger("click");
-    expect(wrapper.text()).toContain("Move to space");
+    expect(wrapper.text()).toContain("Move to:");
     expect(mocks.request).toHaveBeenCalledTimes(1);
-
-    await wrapper
-      .get('[data-action-log="noteItem.move.space.select"]')
-      .trigger("click");
+    await wrapper.get('[role="combobox"]').trigger("click");
+    await wrapper.findAll('[role="option"]')[1]?.trigger("click");
     await flushPromises();
-
     expect(mocks.request).toHaveBeenLastCalledWith(
       SPACES_ENDPOINTS.GET_FULL("external-id"),
-      undefined,
-      undefined,
+      {
+        signal: expect.any(AbortSignal),
+      },
+      {
+        signal: expect.any(AbortSignal),
+      },
     );
-    expect(wrapper.text()).toContain("External note");
+    await wrapper.findAll('[role="combobox"]')[1]?.trigger("click");
+    expect(
+      wrapper.findAll('[role="combobox"]')[1]?.get('[role="option"]').text(),
+    ).toBe("External note");
   });
 
   it("refreshes the current space after copying to its note", async () => {
@@ -916,7 +924,11 @@ describe("NoteItem", () => {
     await wrapper
       .get('[data-action-log="noteItem.copy.open"]')
       .trigger("click");
-    await wrapper.get('[aria-label="Current: Current space"]').trigger("click");
+    await wrapper.findAll('[role="combobox"]')[1]?.trigger("click");
+    await wrapper
+      .findAll('[role="combobox"]')[1]
+      ?.get('[role="option"]')
+      .trigger("click");
     await wrapper.get('[data-action-log="noteItem.copy"]').trigger("click");
     await flushPromises();
 

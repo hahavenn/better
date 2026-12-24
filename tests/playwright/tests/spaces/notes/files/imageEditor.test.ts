@@ -328,11 +328,9 @@ test("reviews mixed media, edits text and crop at native size, confirms before u
       exact: true,
     })
     .click();
-  await expect(
-    page.getByRole("dialog", {
-      name: EDITOR_TITLE,
-    }),
-  ).toHaveCount(0);
+  await editor.waitFor({
+    state: "detached",
+  });
   await expect(page.getByRole("dialog")).toHaveAttribute("aria-busy", "false");
   const resultImage = page.getByRole("dialog").getByRole("img", {
     name: "photo.png",
@@ -396,21 +394,18 @@ test("reviews mixed media, edits text and crop at native size, confirms before u
   const firstThumbnail = await openPhoto.locator("img").getAttribute("src");
   await openPhoto.click();
   await mediaAction(page, "Edit");
-  const remoteEditor = page.getByRole("dialog", {
-    name: EDITOR_TITLE,
-  });
   await expect(
-    remoteEditor.getByRole("button", {
+    editor.getByRole("button", {
       name: "Pan",
       exact: true,
     }),
   ).toBeEnabled();
-  const flip = remoteEditor.getByRole("button", {
+  const flip = editor.getByRole("button", {
     name: "Flip horizontally",
     exact: true,
   });
   if (!(await flip.isVisible())) {
-    await remoteEditor
+    await editor
       .getByRole("button", {
         name: "Rotate and flip",
         exact: true,
@@ -418,18 +413,21 @@ test("reviews mixed media, edits text and crop at native size, confirms before u
       .click();
   }
   await flip.click();
-  await remoteEditor
+  await editor
     .getByRole("button", {
       name: "Confirm tool changes",
       exact: true,
     })
     .click();
-  await remoteEditor
+  await editor
     .getByRole("button", {
       name: "Apply",
       exact: true,
     })
     .click();
+  await editor.waitFor({
+    state: "detached",
+  });
   await expect(page.getByRole("dialog")).toHaveAttribute("aria-busy", "false");
   expect((await readPhoto()).fileId).toBe(published.fileId);
   await page

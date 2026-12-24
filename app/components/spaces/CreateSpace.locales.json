@@ -4,7 +4,8 @@
     "description": "Description",
     "description_example": "My awesome description",
     "errors": {
-      "create_failed": "Failed to create the space. Please try again later"
+      "create_failed": "Failed to create the space. Please try again later",
+      "refresh_failed": "The space was created but could not be opened. Refresh the page."
     },
     "name": "Name",
     "name_example": "My awesome name",
@@ -16,7 +17,8 @@
     "description": "Описание",
     "description_example": "Моё классное описание",
     "errors": {
-      "create_failed": "Не удалось создать пространство. Попробуйте позже"
+      "create_failed": "Не удалось создать пространство. Попробуйте позже",
+      "refresh_failed": "Пространство создано, но открыть его не удалось. Обновите страницу."
     },
     "name": "Название",
     "name_example": "Моё классное название",

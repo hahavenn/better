@@ -10,6 +10,7 @@
       }"
       :is-active="tool === option.id"
       :no-background="tool !== option.id"
+      :no-border="tool !== option.id"
       :square="true"
       :title="t(option.id)"
       @click="selectTool(option.id)"
@@ -28,6 +29,7 @@
         }"
         :is-active="tool === option.id"
         :no-background="tool !== option.id"
+        :no-border="tool !== option.id"
         :square="true"
         :title="t(option.id)"
         @click="selectTool(option.id)"
@@ -42,6 +44,7 @@
         }"
         :is-active="desktopFullscreen"
         :no-background="!desktopFullscreen"
+        :no-border="!desktopFullscreen"
         :square="true"
         :title="`${t(desktopFullscreen ? 'exit_fullscreen' : 'fullscreen')} (F)`"
         @click="$emit('toggle-fullscreen')"
@@ -181,6 +184,7 @@
             }"
             :is-active="tool === 'pan' && !transformSettingsOpen"
             :no-background="tool !== 'pan' || transformSettingsOpen"
+            :no-border="tool !== 'pan' || transformSettingsOpen"
             :square="true"
             :title="t('pan')"
             @click="selectTool('pan')"
@@ -198,6 +202,7 @@
             }"
             :is-active="transformSettingsOpen"
             :no-background="!transformSettingsOpen"
+            :no-border="!transformSettingsOpen"
             :square="true"
             :title="t('rotate')"
             @click="toggleTransformSettings"
@@ -229,6 +234,7 @@
                 rotateTurn: open ? 0.75 : 0.25,
               }"
               :no-background="true"
+              :no-border="true"
               :title="t('tool_settings')"
               @click="toggle"
               >{{
@@ -511,6 +517,7 @@ defineExpose({
   gap: var(--s-4);
 }
 .tools {
+  column-gap: var(--s-2);
   border: 0;
   padding: 0;
   min-width: 0;

@@ -59,31 +59,39 @@ test("copies a note item to another note in the current space", {
       name: "Copy to…",
     })
     .click();
-
-  const current = page.getByRole("button", {
-    name: `Current: ${spaceName}`,
+  const panel = page.getByRole("dialog");
+  const destination = panel.getByRole("combobox", {
+    name: "Copy to:",
   });
-  await expect(current).toBeVisible();
-  await current.click();
-  const notesHeading = page.getByText(`Notes in “${spaceName}”`, {
-    exact: true,
-  });
-  const notesHeadingSize = await notesHeading.evaluate((element) => ({
-    contentHeight: element.scrollHeight,
-    visibleHeight: element.clientHeight,
-  }));
-  expect(notesHeadingSize.contentHeight).toBeGreaterThan(
-    notesHeadingSize.visibleHeight,
-  );
   await expect(
-    page.getByRole("button", {
+    panel.getByRole("button", {
+      name: "Create space",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(destination).toContainText("(current)");
+  await panel
+    .getByRole("combobox", {
+      name: "Note",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByRole("option", {
       name: "Item copy source",
+      exact: true,
     }),
   ).toHaveCount(0);
-  const target = page.getByRole("button", {
-    name: "Item copy target",
+  await page
+    .getByRole("option", {
+      name: "Item copy target",
+      exact: true,
+    })
+    .click();
+  const confirm = panel.getByRole("button", {
+    name: "Confirm",
+    exact: true,
   });
-  const panel = target.locator("xpath=ancestor::div[@aria-busy][1]");
   const panelSizeBeforeLoading = await panel.evaluate((element) => ({
     height: element.clientHeight,
     width: element.clientWidth,
@@ -102,7 +110,7 @@ test("copies a note item to another note in the current space", {
     );
   });
 
-  await target.click();
+  await confirm.click();
   await copyRequestStarted;
   await expect(panel).toHaveAttribute("aria-busy", "true");
   const panelSizeWhileLoading = await panel.evaluate((element) => ({

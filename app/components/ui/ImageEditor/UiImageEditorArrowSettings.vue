@@ -8,6 +8,7 @@
       }"
       :is-active="curved"
       :no-background="!curved"
+      :no-border="!curved"
       :square="true"
       :title="t('curved')"
       @click="$emit('toggle-curve')"
@@ -20,6 +21,7 @@
       }"
       :is-active="doubleHead"
       :no-background="!doubleHead"
+      :no-border="!doubleHead"
       :square="true"
       :title="t('double_head')"
       @click="$emit('toggle-style', 'doubleHead')"
@@ -32,6 +34,7 @@
       }"
       :is-active="dashed"
       :no-background="!dashed"
+      :no-border="!dashed"
       :square="true"
       :title="t('dashed')"
       @click="$emit('toggle-style', 'dashed')"
@@ -82,7 +85,7 @@ const { t } = useI18n({
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--s-4);
+  gap: var(--s-4) var(--s-2);
   @media (width < 48rem) {
     flex-wrap: nowrap;
     min-width: 0;

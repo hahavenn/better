@@ -3,6 +3,9 @@
     aria-hidden="true"
     class="ui_divider"
     :class="props.orientation"
+    :style="{
+      '--ui-divider-color': bgColor,
+    }"
   />
 </template>
 
@@ -35,7 +38,7 @@ const bgColor = computed(() => `var(--plt-${palette.value}-border-default)`);
 .ui_divider {
   flex-shrink: 0;
 
-  background-color: v-bind(bgColor);
+  background-color: var(--ui-divider-color);
 
   &.horizontal {
     width: 100%;

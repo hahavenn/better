@@ -13,6 +13,25 @@ afterEach(() => {
 });
 
 describe("UiActionPrompt", () => {
+  it("keeps inline actions in the owning dialog subtree", async () => {
+    const wrapper = await mountSuspended(UiActionPrompt, {
+      props: {
+        inline: true,
+        label: "Tutorial",
+        modelValue: true,
+      },
+      slots: {
+        primary: "Start",
+      },
+    });
+    expect(wrapper.get("section").attributes("aria-label")).toBe("Tutorial");
+    expect(wrapper.text()).toContain("Start");
+    expect(
+      document.body.querySelector('section[aria-label="Tutorial"]'),
+    ).toBeNull();
+    wrapper.unmount();
+  });
+
   it("renders arbitrary content and named actions in a non-modal region", async () => {
     const wrapper = await mountSuspended(UiActionPrompt, {
       props: {

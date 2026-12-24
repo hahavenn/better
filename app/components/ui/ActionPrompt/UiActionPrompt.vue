@@ -1,11 +1,17 @@
 <template>
-  <Teleport to="body">
+  <Teleport
+    to="body"
+    :disabled="props.inline"
+  >
     <UiTransitionFade leave>
       <section
         class="ui_action_prompt"
         v-if="model"
         :aria-busy="props.pendingAction ? 'true' : undefined"
         :aria-label="props.label"
+        :class="{
+          inline: props.inline,
+        }"
       >
         <div class="content">
           <slot />
@@ -50,6 +56,7 @@ import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiTransitionFade from "~/components/ui/TransitionFade/UiTransitionFade.vue";
 
 const props = withDefaults(defineProps<UiActionPromptProps>(), {
+  inline: false,
   pendingAction: null,
   primaryDisabled: false,
   secondaryDisabled: false,
@@ -121,6 +128,15 @@ watch(
   border: var(--s-1) solid var(--plt-neutral-border-default);
   border-radius: var(--br-3);
   box-shadow: var(--shadow-1);
+
+  &.inline {
+    position: static;
+    z-index: auto;
+    width: 100%;
+    max-width: none;
+    transform: none;
+    box-shadow: none;
+  }
 
   .content {
     display: flex;

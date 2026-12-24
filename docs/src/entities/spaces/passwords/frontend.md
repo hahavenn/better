@@ -21,6 +21,12 @@ The locked view draws fixed placeholder strings using the entry count. Blur cove
 
 The table uses page scrolling and grows with multi-line fields. Each text field has a distinct copy control. Desktop shows row actions alongside the fields. Mobile offers login and details, with the action menu opening above its footer button. Draft actions live in the dialog footer. Editing starts through the menu, and a successful save reloads the list.
 
+## Selection and transfer
+
+Desktop rows expose checkboxes. On mobile, **Select** in entry actions checks that row and closes details. For one entry or a selection, the [destination dialog](../../../developerGuidelines/howToAddSpaceType.md#copy-and-move-destinations) accepts another Passwords space or creates one with its type fixed. Duplicate stays local.
+
+Creation keeps the unlocked source mounted. The transfer uses the new destination’s one-time key handoff when required and restores it for first opening only after success. A failed transfer keeps the source active and identifies the created destination for inspection before retrying. Cancellation returns to the picker and clears any typed destination password. Locking or leaving the source invalidates the operation.
+
 ## Local work and release
 
 `usePasswordTable` owns the complete list and a derived view. The server orders the list by creation time and ID. Oldest first reverses that order. Login sorting uses locale-aware comparison with an ID tie-breaker. The search worker lowercases and removes everything except Unicode letters and numbers from the query and each individual login and description. It returns matching IDs. Symbols alone match the whole table. A new search cancels the previous one.

@@ -11,6 +11,12 @@ import Confirm from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import Editor from "~/components/ui/ImageEditor/UiImageEditor.vue";
 import Preview from "~/components/ui/MediaPreviewDialog/UiMediaPreviewDialog.vue";
 
+vi.mock("~/utils/media/imageEditor/__decode.js", () => ({
+  default: async () => ({
+    close: vi.fn(),
+  }),
+}));
+
 const file = new File(
   [
     "original",
@@ -163,7 +169,7 @@ describe("media drafts", () => {
     wrapper.unmount();
     expect(revoke).toHaveBeenCalled();
   });
-  it("asks before discarding edits, preserves them when kept and releases them on confirmed close", async () => {
+  it("releases applied edits immediately when closing the preview", async () => {
     const wrapper = await mount();
     await ready(wrapper);
     await openEditor(wrapper);
@@ -187,13 +193,7 @@ describe("media drafts", () => {
     await flushPromises();
     await ready(wrapper);
     await wrapper.get('button[aria-label="Close dialog"]').trigger("click");
-    expect(wrapper.getComponent(Confirm).props("modelValue")).toBe(true);
-    wrapper.getComponent(Confirm).vm.$emit("update:modelValue", false);
-    await flushPromises();
     expect(wrapper.findComponent(Confirm).exists()).toBe(false);
-    expect(wrapper.emitted("cancel")).toBeUndefined();
-    await wrapper.get('button[aria-label="Close dialog"]').trigger("click");
-    wrapper.getComponent(Confirm).vm.$emit("confirm");
     await flushPromises();
     expect(wrapper.emitted("cancel")).toHaveLength(1);
     expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([
@@ -201,6 +201,37 @@ describe("media drafts", () => {
     ]);
     wrapper.unmount();
   });
+  it("discards a replacement without confirmation or publication and releases its URL", async () => {
+    const wrapper = await mount();
+    await ready(wrapper);
+    const input = wrapper.get('input[type="file"]');
+    const replacement = new File(
+      [
+        "replacement",
+      ],
+      "replacement.png",
+      {
+        type: "image/png",
+      },
+    );
+    Object.defineProperty(input.element, "files", {
+      value: [
+        replacement,
+      ],
+    });
+    await input.trigger("change");
+    await flushPromises();
+    await ready(wrapper);
+    expect(wrapper.get("img").attributes("src")).toBe("blob:edited-1");
+    await wrapper.get('button[aria-label="Close dialog"]').trigger("click");
+    await flushPromises();
+    expect(wrapper.findComponent(Confirm).exists()).toBe(false);
+    expect(wrapper.emitted("cancel")).toHaveLength(1);
+    expect(wrapper.emitted("save")).toBeUndefined();
+    wrapper.unmount();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:edited-1");
+  });
+
   it("aborts remote byte loading on unmount and ignores late results", async () => {
     let finish: ((blob: Blob) => void) | undefined;
     let signal: AbortSignal | undefined;

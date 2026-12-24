@@ -301,13 +301,7 @@ test("edits color on both square axes, wheels native sliders, erases only ink an
       exact: true,
     })
     .click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", {
-      name: "Discard changes",
-      exact: true,
-    })
-    .click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect(editor).toHaveCount(0);
   await page
     .getByRole("dialog")

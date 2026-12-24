@@ -85,6 +85,60 @@ describe("spaces store", () => {
     expect(useActiveSpaceStore().activeId).toBe("newer");
   });
 
+  it("honors a requested space and falls back only to a loaded id", async () => {
+    requestMock.mockResolvedValue({
+      ok: true,
+      data: [
+        {
+          id: "old",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+        {
+          id: "new",
+          updatedAt: "2026-02-01T00:00:00.000Z",
+        },
+      ],
+    });
+    const store = useSpacesStore();
+    const active = useActiveSpaceStore();
+    await store.fetch(undefined, {
+      preferredSpaceId: "old",
+    });
+    expect(active.activeId).toBe("old");
+    store.selectAvailableSpace("missing");
+    expect(active.activeId).toBe("new");
+    const request = store.fetch(undefined, {
+      preferredSpaceId: "new",
+    });
+    active.setActive("old");
+    await request;
+    expect(active.activeId).toBe("old");
+    requestMock.mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    await store.fetch();
+    expect(active.activeId).toBeNull();
+  });
+
+  it("defers the first selection until creation finishes its handoff", async () => {
+    requestMock.mockResolvedValue({
+      ok: true,
+      data: [
+        {
+          id: "created",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+    });
+    const store = useSpacesStore();
+    await store.fetch(undefined, {
+      deferSelection: true,
+    });
+    expect(store.spaces[0]?.id).toBe("created");
+    expect(useActiveSpaceStore().activeId).toBeNull();
+  });
+
   it("does not replace spaces or active id when fetching fails", async () => {
     requestMock
       .mockResolvedValueOnce({

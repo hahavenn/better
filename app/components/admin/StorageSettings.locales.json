@@ -16,6 +16,14 @@
       "quota": "Maximum file storage (GB)",
       "reserve": "Free disk reserve (GB)"
     },
+    "usage": {
+      "summary": "{occupied} of {total} in use or unavailable",
+      "occupied": "Used or unavailable on this partition",
+      "pending_uploads": "Set aside for unfinished uploads",
+      "reserve": "Free space reserved for server operations",
+      "available": "Available for new uploads",
+      "outside_quota": "Other free disk space"
+    },
     "statistics": {
       "total": "Filesystem total (entire server disk partition)",
       "free": "Available on disk (free space on this server partition)",
@@ -79,6 +87,14 @@
       "file": "Максимальный размер файла (МБ)",
       "quota": "Максимальный объём файлов (ГБ)",
       "reserve": "Свободный запас на диске (ГБ)"
+    },
+    "usage": {
+      "summary": "Занято или недоступно {occupied} из {total}",
+      "occupied": "Занято или недоступно на разделе диска",
+      "pending_uploads": "Резерв для незавершённых загрузок",
+      "reserve": "Свободный запас для работы сервера",
+      "available": "Доступно для новых загрузок",
+      "outside_quota": "Остальное свободное место на диске"
     },
     "statistics": {
       "total": "Объём файловой системы (весь раздел диска сервера)",

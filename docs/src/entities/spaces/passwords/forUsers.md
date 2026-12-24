@@ -18,17 +18,19 @@ The lock button in the header closes a protected space immediately. Leaving the 
 
 ## Work with entries
 
-| Goal               | Action                                                                                                                                                                                                                                  |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Add                | Choose **Add entry** or the empty-state action. Desktop starts a row at the top. On mobile the button below the list opens a full-screen form.                                                                                          |
-| Fill in a password | Enter a value or use the dice in a new entry to generate 20 characters with upper- and lowercase Latin letters, digits and symbols. Login and description are optional. Whitespace is preserved.                                        |
-| Save or cancel     | Use the check mark or cross on desktop and the footer actions on mobile. Save applies the change immediately. Locking discards an unsaved draft.                                                                                        |
-| Inspect or edit    | Use the eye to show or hide the password. Each field has a copy button. On mobile open the three dots beside the login, then use **Actions** at the bottom. The menu contains **Edit** and the creation and modification dates.         |
-| Find a record      | Search checks the login and description locally. It ignores case, punctuation, symbols and spaces. Passwords are excluded. Newest and oldest use creation time. Choose alphabetical order or click the Login heading to sort by login.  |
-| Copy or move       | Use the entry menu or select several entries. Duplicate keeps a copy here. Copy and move require another existing Passwords space with enough room. Enter its master password when asked. Moving removes the originals only on success. |
-| Delete             | Use the trash button or the menu and confirm. A selection takes one confirmation. **Delete all** includes entries hidden by search. There is no trash or version history.                                                               |
+| Goal               | Action                                                                                                                                                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add                | Choose **Add entry** or the empty-state action. Desktop starts a row at the top. On mobile the button below the list opens a full-screen form.                                                                                            |
+| Fill in a password | Enter a value or use the dice in a new entry to generate 20 characters with upper- and lowercase Latin letters, digits and symbols. Login and description are optional. Whitespace is preserved.                                          |
+| Save or cancel     | Use the check mark or cross on desktop and the footer actions on mobile. Save applies the change immediately. Locking discards an unsaved draft.                                                                                          |
+| Inspect or edit    | Use the eye to show or hide the password. Each field has a copy button. On mobile open the three dots beside the login, then use **Actions** at the bottom. The menu contains **Edit** and the creation and modification dates.           |
+| Find a record      | Search checks the login and description locally. It ignores case, punctuation, symbols and spaces. Passwords are excluded. Newest and oldest use creation time. Choose alphabetical order or click the Login heading to sort by login.    |
+| Copy or move       | Choose **Copy to…** or **Move to…**. Pick another Passwords space with enough room, enter its master password if prompted and press **Confirm**. Or choose **Create space** to set up a new destination. **Duplicate** keeps a copy here. |
+| Delete             | Use the trash button or the menu and confirm. A selection takes one confirmation. **Delete all** includes entries hidden by search. There is no trash or version history.                                                                 |
 
 Each space holds 100 entries. Descriptions allow 10,000 UTF-16 code units. Some characters such as emoji use two units. Repeated logins are allowed. The space menu shows the current count and encryption method.
+
+Use the row checkboxes to select several entries. On mobile open an entry’s actions and choose **Select** to start with that entry checked. You can copy or move the selection together. Creating a destination keeps the source unlocked during the operation. If the transfer cannot be confirmed, check the new space before retrying.
 
 ### Example: find and update a library login
 

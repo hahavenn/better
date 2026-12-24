@@ -27,6 +27,15 @@
 
         <EmptySpace v-else />
       </UiContainer>
+      <CreateSpace
+        v-if="user && creationStore.isOpen"
+        :initial-type="
+          creationStore.preset?.type ?? creationStore.postAction?.type ?? null
+        "
+        :post-action="creationStore.postAction"
+        :preset="creationStore.preset"
+        @close="creationStore.reset"
+      />
     </ClientOnly>
   </div>
 </template>
@@ -41,23 +50,27 @@ import {
   nextTick,
   onBeforeUnmount,
   onMounted,
+  shallowRef,
   useTemplateRef,
   watch,
 } from "vue";
-import { useElementSize, useUserSession } from "#imports";
+import { useElementSize, useRouter, useUserSession } from "#imports";
 
 import useSelectionStore from "~/stores/selection/index.js";
 import useSpacesStore from "~/stores/spaces";
+import useSpaceCreationStore from "~/stores/spaces/creation.js";
 
 import useActiveSpace from "~/composables/useActiveSpace";
 import useBreakpoints from "~/composables/useBreakpoints.ts";
 
 import ActiveSpace from "~/components/spaces/ActiveSpace.vue";
+import CreateSpace from "~/components/spaces/CreateSpace.vue";
 import EmptySpace from "~/components/spaces/EmptySpace.vue";
 import SpacesTabList from "~/components/spaces/SpacesTabList.vue";
 
 const spacesStore = useSpacesStore();
 const { spaces } = storeToRefs(spacesStore);
+const creationStore = useSpaceCreationStore();
 const selectionStore = useSelectionStore();
 const activeSpace = useActiveSpace();
 const { isMobile } = useBreakpoints();
@@ -75,6 +88,7 @@ watch(
 );
 
 onBeforeUnmount(selectionStore.reset);
+onBeforeUnmount(creationStore.reset);
 
 const tabListRef =
   useTemplateRef<InstanceType<typeof SpacesTabList>>("tabListRef");
@@ -117,7 +131,53 @@ async function onSelect() {
   tabListRef.value?.focusActive();
 }
 
-onMounted(() => {
+const router = useRouter();
+const pagePath = router.currentRoute.value.path;
+const isListReady = shallowRef(false);
+const requestedSpaceId = computed(() => {
+  const value = router.currentRoute.value.query["space"];
+
+  // Missing keeps the current selection. Repeated or empty keys are invalid.
+  return typeof value === "string" || value === undefined ? value : null;
+});
+
+// Resolve incoming links against the loaded list. Local tab changes only
+// replace the current history entry, including after creation or deletion.
+watch(
+  [
+    isListReady,
+    requestedSpaceId,
+    () => activeSpace.value?.id,
+  ],
+  async ([ready, requestedId], [wasReady, previousId]) => {
+    const { path, query, hash } = router.currentRoute.value;
+    if (!(ready && user.value) || path !== pagePath) {
+      return;
+    }
+
+    if (
+      wasReady &&
+      requestedId !== previousId &&
+      requestedId !== activeSpace.value?.id
+    ) {
+      spacesStore.selectAvailableSpace(requestedId);
+    }
+
+    const id = activeSpace.value?.id;
+    if (query["space"] !== id) {
+      await router.replace({
+        path,
+        query: {
+          ...query,
+          space: id,
+        },
+        hash,
+      });
+    }
+  },
+);
+
+onMounted(async () => {
   // Unauthenticated visitors have no spaces to load: the request would
   // return 401 and only produce an error toast. The list is fetched when the
   // user logs in and the page is mounted again
@@ -125,12 +185,39 @@ onMounted(() => {
     return;
   }
 
-  spacesStore.fetch(undefined, {
+  // Consume the return location once after a guest signs in.
+  const { query, hash } = router.currentRoute.value;
+  if (query["create"] === "1") {
+    await router.replace({
+      path: pagePath,
+      query: {
+        ...query,
+        create: undefined,
+      },
+      hash,
+    });
+    if (router.currentRoute.value.path !== pagePath || !user.value) {
+      return;
+    }
+    creationStore.open();
+  }
+
+  const preferredSpaceId = requestedSpaceId.value;
+  const result = await spacesStore.fetch(undefined, {
+    preferredSpaceId,
     onError: {
       messageKey: "errors.load_failed",
       type: "error",
     },
   });
+  if (!result.ok || router.currentRoute.value.path !== pagePath) {
+    return;
+  }
+
+  if (requestedSpaceId.value !== preferredSpaceId) {
+    spacesStore.selectAvailableSpace(requestedSpaceId.value);
+  }
+  isListReady.value = true;
 });
 </script>
 

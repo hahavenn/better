@@ -24,7 +24,7 @@ Pass `to` when the empty-state action navigates:
 <EmptyStateAction
   :action-label="t('empty.action')"
   :title="t('empty.title')"
-  :to="$localePath(PATHS.CREATE)"
+  :to="$localePath(PATHS.AUTH)"
 />
 ```
 

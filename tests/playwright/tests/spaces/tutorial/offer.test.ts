@@ -6,7 +6,7 @@ import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-const HOME_ROUTE_REGEX = /\/en\/?$/;
+const HOME_ROUTE_REGEX = /\/en\/?\?space=[\da-f-]+$/;
 
 test("offers, declines, remembers, and manually restarts the Notes tutorial", {
   tag: [
@@ -18,8 +18,9 @@ test("offers, declines, remembers, and manually restarts the Notes tutorial", {
   await UserSettingsHelper.update(Cookie, {
     acknowledgedSpaceCreationTutorial: true,
   });
-  await page.goto("/en/create");
+  await page.goto("/en");
   await waitForNuxtHydration(page);
+  await page.locator('[data-action-log="space.create.open"]:visible').click();
   await page.getByLabel("Name").fill("Tutorial offer space");
   await page
     .getByRole("combobox", {
@@ -82,8 +83,9 @@ test("offers, declines, remembers, and manually restarts the Notes tutorial", {
     .click();
   await expect(tutorial).toBeHidden();
 
-  await page.goto("/en/create");
+  await page.goto("/en");
   await waitForNuxtHydration(page);
+  await page.locator('[data-action-log="space.create.open"]:visible').click();
   await page.getByLabel("Name").fill("Second Notes space");
   await page
     .getByRole("combobox", {

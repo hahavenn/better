@@ -60,17 +60,40 @@ test("moves one of two note items to another note without list overflow", {
       name: "Move to…",
     })
     .click();
-  await page
-    .getByRole("button", {
-      name: `Current: ${spaceName}`,
+  const panel = page.getByRole("dialog");
+  const destination = panel.getByRole("combobox", {
+    name: "Move to:",
+  });
+  await expect(
+    panel.getByRole("button", {
+      name: "Create space",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(destination).toContainText("(current)");
+  await panel
+    .getByRole("combobox", {
+      name: "Note",
+      exact: true,
     })
     .click();
+  await expect(
+    page.getByRole("option", {
+      name: "Item move source",
+      exact: true,
+    }),
+  ).toHaveCount(0);
   await page
-    .getByRole("button", {
+    .getByRole("option", {
       name: "Item move target",
+      exact: true,
     })
     .click();
-
+  const confirm = panel.getByRole("button", {
+    name: "Confirm",
+    exact: true,
+  });
+  await confirm.click();
   await expect(page.getByText("Note item moved")).toBeVisible();
   await expect(movedItem).toHaveCount(0);
   await expect(

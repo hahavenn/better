@@ -31,6 +31,7 @@
         aria-hidden="true"
         class="microphone_level_fill"
         :style="{
+          backgroundColor: levelColor,
           width: `${record.level * 100}%`,
         }"
       />
@@ -326,7 +327,6 @@ watch(
     .microphone_level_fill {
       display: block;
       height: 100%;
-      background: v-bind(levelColor);
     }
   }
 }

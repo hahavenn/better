@@ -72,6 +72,46 @@ async function mountSettings() {
 }
 
 describe("StorageSettings", () => {
+  it("partitions disk capacity once and keeps the legend in the selected unit", async () => {
+    const data = overview();
+    if (!data.capacity) {
+      throw new Error("Missing capacity");
+    }
+    Object.assign(data.capacity, {
+      diskTotalBytes: 20_000_000_000,
+      diskFreeBytes: 15_000_000_000,
+      reservedBytes: 1_000_000_000,
+      availableBytes: 9_000_000_000,
+    });
+    mocks.request.mockResolvedValue({
+      ok: true,
+      data,
+    });
+    const wrapper = await mountSettings();
+    const chart = wrapper.get("figure");
+    expect(chart.get("figcaption").text()).toContain("5 GB of 20 GB");
+    expect(chart.findAll("li").map((row) => row.text())).toEqual([
+      "Used or unavailable on this partition5 GB",
+      "Set aside for unfinished uploads1 GB",
+      "Free space reserved for server operations2 GB",
+      "Available for new uploads9 GB",
+      "Other free disk space3 GB",
+    ]);
+    expect(
+      chart
+        .findAll<HTMLElement>('div[aria-hidden="true"] > span')
+        .map((segment) => segment.element.style.width),
+    ).toEqual([
+      "25%",
+      "5%",
+      "10%",
+      "45%",
+      "15%",
+    ]);
+    await wrapper.get('input[type="radio"][value="mb"]').setValue();
+    expect(chart.text()).toContain("1,000 MB");
+  });
+
   it("renders six metrics and switches their decimal units without changing the form or making requests", async () => {
     const wrapper = await mountSettings();
     expect(wrapper.findAll("tbody tr")).toHaveLength(6);
@@ -101,6 +141,7 @@ describe("StorageSettings", () => {
       },
     });
     const wrapper = await mountSettings();
+    expect(wrapper.find("figure").exists()).toBe(false);
     expect(wrapper.findAll("td").every((x) => x.text() === "Unavailable")).toBe(
       true,
     );

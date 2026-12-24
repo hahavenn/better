@@ -1,0 +1,32 @@
+{
+  "en": {
+    "copy": "Copy to another space",
+    "move": "Move to another space",
+    "current": "{name} (current)",
+    "note": "Note",
+    "selectNote": "Select a note",
+    "loading": "Loading notes…",
+    "empty": "No notes available",
+    "retry": "Retry loading notes",
+    "confirm": "Confirm",
+    "items": {
+      "copy": "Copy to another note",
+      "move": "Move to another note"
+    }
+  },
+  "ru": {
+    "copy": "Скопировать в другое пространство",
+    "move": "Перенести в другое пространство",
+    "current": "{name} (текущее)",
+    "note": "Заметка",
+    "selectNote": "Выберите заметку",
+    "loading": "Загрузка заметок…",
+    "empty": "Нет доступных заметок",
+    "retry": "Загрузить заметки ещё раз",
+    "confirm": "Подтвердить",
+    "items": {
+      "copy": "Скопировать в другую заметку",
+      "move": "Переместить в другую заметку"
+    }
+  }
+}

@@ -13,6 +13,7 @@
   </UiButton>
 
   <UiActionPrompt
+    inline
     v-model="isOfferOpen"
     :label="t('offer.aria_label')"
     :pending-action="pendingOfferAction"

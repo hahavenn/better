@@ -84,16 +84,30 @@ test(
         name: "Move to…",
       })
       .click();
+    const panel = page.getByRole("dialog");
+    const destination = panel.getByRole("combobox", {
+      name: "Move to:",
+    });
     await expect(
-      page.locator('[data-action-log="note.selection.move.toSpace"]'),
-    ).toHaveText([
+      panel.getByRole("button", {
+        name: "Create space",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await destination.click();
+    await expect(panel.getByRole("option")).toHaveText([
       "Selected move target",
     ]);
     await page
-      .getByRole("button", {
+      .getByRole("option", {
         name: "Selected move target",
       })
       .click();
+    const confirm = panel.getByRole("button", {
+      name: "Confirm",
+      exact: true,
+    });
+    await confirm.click();
     await expect(page.getByText("Notes moved")).toBeVisible();
 
     await selectSpace("Selected move target");

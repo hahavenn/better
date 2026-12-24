@@ -13,12 +13,14 @@
           icon: 'zoom_out',
         }"
         :no-background="true"
+        :no-border="true"
         :square="true"
         @click="$emit('zoom', zoom / 1.25)"
       />
       <UiButton
         :aria-label="t('reset_zoom')"
         :no-background="true"
+        :no-border="true"
         @click="$emit('zoom', 1)"
       >
         {{ Math.round(zoom * 100) }}%
@@ -30,6 +32,7 @@
           icon: 'zoom_in',
         }"
         :no-background="true"
+        :no-border="true"
         :square="true"
         @click="$emit('zoom', zoom * 1.25)"
       />
@@ -93,6 +96,7 @@ const { t } = useI18n({
   gap: var(--s-4);
 }
 .tools {
+  column-gap: var(--s-2);
   border: 0;
   padding: 0;
   min-width: 0;

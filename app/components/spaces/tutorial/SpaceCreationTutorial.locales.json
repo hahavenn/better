@@ -2,7 +2,7 @@
   "en": {
     "offer": {
       "aria_label": "Space creation tutorial offer",
-      "description": "Take a short tour of the form to learn what a space is, how to create one and where its settings are. You can restart the tutorial from this page at any time.",
+      "description": "Take a short tour of the form to learn what a space is, how to create one and where its settings are. You can restart the tutorial from this dialog at any time.",
       "title": "Let's create your first space"
     },
     "start": "How do I create a space?",
@@ -36,7 +36,7 @@
   "ru": {
     "offer": {
       "aria_label": "Предложение обучения созданию пространства",
-      "description": "Пройдите короткое обучение по форме: узнайте, что такое пространство, как его создать и где находятся настройки. Обучение можно повторно запустить с этой страницы в любой момент.",
+      "description": "Пройдите короткое обучение по форме: узнайте, что такое пространство, как его создать и где находятся настройки. Обучение можно повторно запустить в этом окне в любой момент.",
       "title": "Давайте создадим ваше первое пространство"
     },
     "start": "Как создать пространство?",

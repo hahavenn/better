@@ -5,6 +5,7 @@
       icon: 'flip',
     }"
     :no-background="true"
+    :no-border="true"
     :square="true"
     @click="$emit('flip', 'horizontal')"
   />
@@ -15,6 +16,7 @@
       rotateTurn: 0.25,
     }"
     :no-background="true"
+    :no-border="true"
     :square="true"
     @click="$emit('flip', 'vertical')"
   />
@@ -24,6 +26,7 @@
       icon: 'rotate_ninety_left',
     }"
     :no-background="true"
+    :no-border="true"
     :square="true"
     @click="$emit('rotate', -90)"
   />
@@ -33,6 +36,7 @@
       icon: 'rotate_ninety_right',
     }"
     :no-background="true"
+    :no-border="true"
     :square="true"
     @click="$emit('rotate', 90)"
   />

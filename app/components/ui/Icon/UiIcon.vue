@@ -2,6 +2,9 @@
   <div
     aria-hidden="true"
     class="ui_icon"
+    :style="{
+      '--ui-icon-fill': fill,
+    }"
   >
     <component :is="icon" />
   </div>
@@ -48,7 +51,7 @@ const scale = computed(() => `scale(${props.scale ?? 1})`);
   flex-shrink: 0;
 
   & :deep(svg) {
-    fill: v-bind(fill) !important;
+    fill: var(--ui-icon-fill) !important;
     transform: rotate(v-bind(rotate)) v-bind(scale);
   }
 }

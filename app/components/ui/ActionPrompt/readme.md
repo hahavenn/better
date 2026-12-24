@@ -7,6 +7,7 @@ Its actions match ordinary `UiConfirmDialog` colors: the secondary button uses a
 ## Model and props
 
 - `v-model: boolean` — controls whether the prompt is rendered. The component never closes itself after an action.
+- `inline?: boolean` — defaults to false. Enable it inside dialogs to keep the prompt in normal flow and its buttons inside the dialog focus trap.
 - `label: string` — required accessible name exposed as the prompt region's `aria-label`.
 - `pending-action?: "primary" | "secondary" | null` — marks one action as loading and disables both actions until the consumer clears it. Defaults to `null`.
 - `primary-disabled?: boolean` and `secondary-disabled?: boolean` — disable an individual action. Both default to `false`.
@@ -28,4 +29,4 @@ Repeated activation is guarded within the current render turn. For asynchronous 
 
 ## Layout and accessibility
 
-The prompt teleports to `body`, uses a named non-modal `region`, does not add an overlay, does not move focus and does not trap it. The application remains interactive while it is visible. It is bottom-right on desktop and bottom-center on tablet/mobile; toasts remain above it in the global stacking order.
+By default the prompt teleports to `body`, uses a named non-modal `region`, does not add an overlay, does not move focus and does not trap it. The application remains interactive while it is visible. It is bottom-right on desktop and bottom-center on tablet/mobile; toasts remain above it in the global stacking order.

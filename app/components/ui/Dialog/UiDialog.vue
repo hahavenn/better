@@ -325,7 +325,7 @@ watch(
 .dialog {
   width: min(90dvw, var(--dialog-viewport-width, 100dvw));
   max-width: var(--dialog-max-width, 40rem);
-  max-height: 100%;
+  max-height: calc(100% - 2 * var(--s-8));
   overflow: hidden;
   transition-property:
     color, background-color, border-color, outline-color, opacity;

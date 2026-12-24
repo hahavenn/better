@@ -37,12 +37,12 @@ describe("EmptyStateAction", () => {
       props: {
         actionLabel: "Create your first entity",
         title: "Nothing here yet",
-        to: "/en/create",
+        to: "/en/auth",
       },
     });
     const link = wrapper.getComponent(UiLinkButton);
 
-    expect(link.props("to")).toBe("/en/create");
+    expect(link.props("to")).toBe("/en/auth");
     expect(wrapper.get("a").attributes("data-action-log")).toBe(
       "entity.create.navigate",
     );
@@ -62,7 +62,7 @@ describe("EmptyStateAction", () => {
           actionLabel: "Create",
           ...(asLink
             ? {
-                to: "/en/create",
+                to: "/en/auth",
               }
             : {}),
         },

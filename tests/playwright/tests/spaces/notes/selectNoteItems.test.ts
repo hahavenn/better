@@ -56,6 +56,27 @@ test("selects, duplicates and deletes note items", {
     name: "Select note item Second selectable item",
   });
 
+  const firstItem = note
+    .getByText("First selectable item", {
+      exact: true,
+    })
+    .locator("xpath=ancestor::li[1]");
+  await firstItem.hover();
+  await firstItem
+    .getByRole("button", {
+      name: "Note item actions",
+    })
+    .click();
+  await page
+    .locator('[data-action-log="noteItem.selection.start"]:visible')
+    .click();
+  await expect(firstSelection).toBeChecked();
+  await expect(secondSelection).not.toBeChecked();
+  await page
+    .locator('[data-action-log="noteItem.selection.reset"]:visible')
+    .click();
+  await expect(firstSelection).toHaveCount(0);
+
   await openNoteActions();
   await page
     .getByRole("button", {

@@ -49,11 +49,13 @@ Size-scale changes must be made in `app/assets/sizes/index.css` and propagated t
 
 ## app/components/spaces/more/ (type-specific "more" dropdown options)
 
+- Follow the [space menu structure](../docs/src/developerGuidelines/howToAddSpaceType.md#space-menu-structure) for section order, localized headings, buttons, checkboxes, dividers and read-only information across all space types.
 - `more/_.ts` maps space types to optional content rendered inside the common more-options dropdown. See the [new space type guide](../docs/src/developerGuidelines/howToAddSpaceType.md#91-register-applicable-ui-extension-points) for the component contract and registration rules
+- Implement single and bulk **Copy to…** and **Move to…** through the [destination dialog](../docs/src/developerGuidelines/howToAddSpaceType.md#copy-and-move-destinations) with the shared `SpaceTransferFields` component.
 
 ## app/components/spaces/creation/ (type-specific post-creation actions)
 
-- `creation/_.ts` maps space types to optional components that interpret opaque type-owned action data after the common space form creates a space. The common creation page controls pending state and navigation but never inspects or executes concrete type behavior. Type components own requests, feedback, and local translations, then emit whether centralized session-ending navigation took over
+- `creation/_.ts` maps space types to optional components that interpret opaque type-owned action data after the common space form creates a space. The common creation dialog controls pending state and activation but never inspects or executes concrete type behavior. Type components own requests, feedback, and local translations, then emit whether centralized session-ending navigation took over
 
 ## app/components/spaces/tutorial/ (space creation and type-specific tutorials)
 

@@ -4,8 +4,7 @@ import capture from "~~/tests/playwright/helpers/visual.js";
 
 import { test } from "~~/tests/playwright/fixtures/test.js";
 
-const CREATE_ROUTE_REGEX = /\/en\/create$/;
-const HOME_ROUTE_REGEX = /\/en\/?$/;
+const HOME_ROUTE_REGEX = /\/en\/?\?space=[\da-f-]+$/;
 
 test("shows the empty state and creates a persistent notes space", {
   tag: [
@@ -21,29 +20,25 @@ test("shows the empty state and creates a persistent notes space", {
   ).toBeVisible();
   await capture(page, "empty-space.png");
 
-  await page
-    .getByRole("link", {
-      name: "You currently have no active spaces Create your first space",
-    })
-    .click();
-  await expect(page).toHaveURL(CREATE_ROUTE_REGEX);
-  const backLink = page.getByRole("link", {
-    name: "Back",
+  const open = page.getByRole("button", {
+    name: "You currently have no active spaces Create your first space",
   });
-  await expect(backLink).toBeVisible();
-  const backgroundColor = await backLink.evaluate(
-    (element) => getComputedStyle(element).backgroundColor,
-  );
-  await backLink.hover();
-  await expect(backLink).toHaveCSS("background-color", backgroundColor);
-  await backLink.click();
-  await expect(page).toHaveURL(HOME_ROUTE_REGEX);
-  await page
-    .getByRole("link", {
-      name: "You currently have no active spaces Create your first space",
+  await open.click();
+  const dialog = page.getByRole("dialog", {
+    name: "Create your space",
+  });
+  await expect(dialog).toBeVisible();
+  await dialog
+    .getByRole("button", {
+      name: "Cancel",
     })
     .click();
-  await expect(page).toHaveURL(CREATE_ROUTE_REGEX);
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/en" && !url.searchParams.has("space"),
+  );
+  await open.click();
+  await expect(dialog).toBeVisible();
   await page.mouse.move(0, 0);
   await capture(page, "space-creation-empty-form.png");
   await page.getByLabel("Name").fill("Playwright space");
@@ -71,7 +66,29 @@ test("shows the empty state and creates a persistent notes space", {
     })
     .click();
 
-  await page
+  const viewport = page.viewportSize();
+  if (!viewport) {
+    throw new Error("Expected a fixed viewport");
+  }
+  if (viewport.width < 768) {
+    await expect(dialog).toHaveCSS("height", `${viewport.height}px`);
+    await expect(dialog).toHaveCSS("width", `${viewport.width}px`);
+  } else {
+    const height = 480;
+    await page.setViewportSize({
+      width: viewport.width,
+      height,
+    });
+    await expect
+      .poll(async () => {
+        const box = await dialog.boundingBox();
+        return box ? Math.min(box.y, height - box.y - box.height) : 0;
+      })
+      .toBeGreaterThanOrEqual(16);
+    await page.setViewportSize(viewport);
+  }
+
+  await dialog
     .getByRole("button", {
       name: "Create",
       exact: true,

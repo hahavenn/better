@@ -8,7 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, type ShallowRef } from "vue";
 
 import useSelectionStore from "~/stores/selection/index.js";
+import useSpaceCreationStore from "~/stores/spaces/creation.js";
 
+import CreateSpace from "~/components/spaces/CreateSpace.vue";
 import HomePage from "~/pages/index.vue";
 
 const mocks = vi.hoisted(() => ({
@@ -65,6 +67,7 @@ vi.mock("~/composables/useBreakpoints.ts", () => ({
 const GLOBAL = {
   stubs: {
     ActiveSpace: true,
+    CreateSpace: true,
     EmptySpace: true,
     SpacesActions: true,
     SpacesTabList: true,
@@ -74,6 +77,9 @@ const GLOBAL = {
 describe("home page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.fetch.mockResolvedValue({
+      ok: true,
+    });
     mocks.activeSpace.value = null;
     mocks.user.value = null;
     mocks.spaces.value = [];
@@ -104,6 +110,7 @@ describe("home page", () => {
     });
 
     expect(mocks.fetch).toHaveBeenCalledWith(undefined, {
+      preferredSpaceId: undefined,
       onError: {
         messageKey: "errors.load_failed",
         type: "error",
@@ -111,7 +118,10 @@ describe("home page", () => {
     });
   });
 
-  it("does not embed space creation in the home page", async () => {
+  it("keeps the active space mounted while opening and cancelling creation", async () => {
+    mocks.user.value = {
+      id: "user-id",
+    };
     mocks.spaces.value = [
       {
         id: "space-id",
@@ -124,7 +134,16 @@ describe("home page", () => {
       global: GLOBAL,
     });
 
-    expect(wrapper.find("create-space-stub").exists()).toBe(false);
+    const active = wrapper.get("active-space-stub").element;
+    const creation = useSpaceCreationStore();
+    creation.open();
+    await nextTick();
+    expect(wrapper.get("active-space-stub").element).toBe(active);
+    wrapper.getComponent(CreateSpace).vm.$emit("close");
+    await nextTick();
+    expect(creation.isOpen).toBe(false);
+    expect(wrapper.findComponent(CreateSpace).exists()).toBe(false);
+    expect(wrapper.get("active-space-stub").element).toBe(active);
     expect(wrapper.find("active-space-stub").exists()).toBe(true);
   });
 

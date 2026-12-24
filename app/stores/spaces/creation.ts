@@ -7,6 +7,7 @@ import type {
 } from "~/types/spaces/creation.js";
 
 const useSpaceCreationStore = defineStore("spaceCreation", () => {
+  const isOpen = shallowRef(false);
   const _preset = shallowRef<SpaceCreationPreset | null>(null);
   const _postAction = shallowRef<SpaceCreationPostAction | null>(null);
 
@@ -14,34 +15,47 @@ const useSpaceCreationStore = defineStore("spaceCreation", () => {
   const postAction = computed(() => _postAction.value);
 
   /**
-   * Store temporary type-specific values for space creation.
+   * Open creation with temporary type-specific values.
    *
    * @param value - Creation preset prepared by the owning space type
    */
   function setPreset(value: SpaceCreationPreset) {
     _postAction.value = null;
     _preset.value = value;
+    isOpen.value = true;
   }
 
   /**
-   * Store an opaque type-owned action to perform after space creation.
+   * Open creation with a type-owned action to run after success.
    *
    * @param value - Target space type and type-owned action data
    */
   function setPostAction(value: SpaceCreationPostAction) {
     _preset.value = null;
     _postAction.value = value;
+    isOpen.value = true;
   }
 
   /**
-   * Clear the temporary creation preset.
+   * Open a blank creation form.
+   */
+  function open() {
+    reset();
+    isOpen.value = true;
+  }
+
+  /**
+   * Close creation and release any temporary payload.
    */
   function reset() {
+    isOpen.value = false;
     _postAction.value = null;
     _preset.value = null;
   }
 
   return {
+    isOpen,
+    open,
     postAction,
     preset,
     reset,

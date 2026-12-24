@@ -11,7 +11,6 @@ import { DEFAULT_BASE_SETTINGS } from "~~/shared/constants/spaces/baseSettings.j
 import { DEFAULT_NOTES_SETTINGS } from "~~/shared/constants/spaces/settings/notes.js";
 
 import CreateSpace from "~/components/spaces/CreateSpace.vue";
-import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiCheckbox from "~/components/ui/Checkbox/UiCheckbox.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 
@@ -63,6 +62,31 @@ mockNuxtImport("useUserSession", () => () => ({
   user,
 }));
 
+// Keep form descendants mounted across loading changes in the test renderer.
+vi.mock("~/components/ui/Dialog/UiDialog.vue", () => ({
+  default: {
+    name: "UiDialog",
+    template:
+      '<section role="dialog"><slot name="header" title-id="title"/><slot/><slot name="actions"/><slot name="primary-action"/></section>',
+  },
+}));
+
+vi.mock("~/components/spaces/creation/_.js", () => ({
+  default: {
+    notes: {
+      name: "NoteAction",
+      props: [
+        "data",
+        "spaceId",
+      ],
+      emits: [
+        "completed",
+      ],
+      template: "<div />",
+    },
+  },
+}));
+
 vi.mock("~/components/spaces/tutorial/SpaceCreationTutorial.vue", () => ({
   default: {
     name: "SpaceCreationTutorialStub",
@@ -78,6 +102,14 @@ vi.mock("~/stores/spaces/index.ts", () => ({
   default: () => ({
     create: createMock,
     fetch: fetchMock,
+    spaces: [
+      {
+        id: "space-id",
+      },
+      {
+        id: "vault",
+      },
+    ],
   }),
 }));
 
@@ -118,7 +150,7 @@ describe("CreateSpace", () => {
   it("highlights the required type after an incomplete attempt", async () => {
     const wrapper = await mountSuspended(CreateSpace);
 
-    await wrapper.getComponent(UiButton).trigger("click");
+    await wrapper.get('[data-action-log="space.create"]').trigger("click");
     await flushPromises();
 
     expect(wrapper.getComponent(UiSelect).props("highlight")).toBe(true);
@@ -210,7 +242,7 @@ describe("CreateSpace", () => {
         .props("spaceType"),
     ).toBe("notes");
 
-    await wrapper.getComponent(UiButton).trigger("click");
+    await wrapper.get('[data-action-log="space.create"]').trigger("click");
     await flushPromises();
 
     expect(createMock).toHaveBeenCalledWith([
@@ -225,17 +257,11 @@ describe("CreateSpace", () => {
       }),
     ]);
     expect(fetchMock).toHaveBeenCalledWith(undefined, {
-      onError: "warning",
+      deferSelection: true,
+      onError: "silent",
     });
     expect(setActiveMock).toHaveBeenCalledWith("space-id");
-    expect(wrapper.emitted("created")).toEqual([
-      [
-        {
-          id: "space-id",
-          type: "notes",
-        },
-      ],
-    ]);
+    expect(wrapper.emitted("close")).toHaveLength(1);
   });
 
   it("creates a deletion-protected space", async () => {
@@ -258,7 +284,7 @@ describe("CreateSpace", () => {
       .findAllComponents(UiCheckbox)[0]
       ?.get("button")
       .trigger("click");
-    await wrapper.getComponent(UiButton).trigger("click");
+    await wrapper.get('[data-action-log="space.create"]').trigger("click");
     await flushPromises();
 
     expect(createMock).toHaveBeenCalledWith([
@@ -271,25 +297,125 @@ describe("CreateSpace", () => {
     ]);
   });
 
-  it("keeps creation pending while the parent post-create action runs", async () => {
-    const wrapper = await mountSuspended(CreateSpace, {
-      props: {
-        postCreatePending: true,
+  it("keeps the source active until the transfer finishes and prevents a second submit", async () => {
+    const pending = Promise.withResolvers<boolean>();
+    const transfer = vi.fn(() => pending.promise);
+    createMock.mockResolvedValue({
+      ok: true,
+      data: {
+        success: [
+          {
+            id: "space-id",
+          },
+        ],
+        failed: [],
       },
     });
-
-    await wrapper.getComponent(UiButton).trigger("click");
+    const wrapper = await mountSuspended(CreateSpace, {
+      props: {
+        initialType: "notes",
+        transfer,
+      },
+    });
+    const submit = wrapper.get('[data-action-log="space.create"]');
+    await submit.trigger("click");
     await flushPromises();
+    expect(transfer).toHaveBeenCalledWith("space-id");
+    expect(setActiveMock).not.toHaveBeenCalled();
+    await submit.trigger("click");
+    expect(createMock).toHaveBeenCalledTimes(1);
+    pending.resolve(true);
+    await flushPromises();
+    expect(setActiveMock).toHaveBeenCalledWith("space-id");
+    expect(wrapper.emitted("close")).toHaveLength(1);
+    wrapper.unmount();
+  });
 
-    expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(true);
-    expect(
-      wrapper
-        .getComponent({
-          name: "SpaceCreationTutorialStub",
-        })
-        .props("pending"),
-    ).toBe(true);
-    expect(createMock).not.toHaveBeenCalled();
+  it.each([
+    true,
+    false,
+  ])(
+    "waits for the registered move before activation (session ended: %s)",
+    async (sessionEnded) => {
+      createMock.mockResolvedValue({
+        ok: true,
+        data: {
+          success: [
+            {
+              id: "space-id",
+            },
+          ],
+          failed: [],
+        },
+      });
+      const data = {
+        action: "moveNote",
+        noteId: "source-note",
+      };
+      const wrapper = await mountSuspended(CreateSpace, {
+        props: {
+          initialType: "notes",
+          postAction: {
+            type: "notes",
+            data,
+          },
+        },
+      });
+      await wrapper.get('[data-action-log="space.create"]').trigger("click");
+      await flushPromises();
+      const action = wrapper.getComponent({
+        name: "NoteAction",
+      });
+      expect(action.props()).toMatchObject({
+        spaceId: "space-id",
+        data,
+      });
+      expect(setActiveMock).not.toHaveBeenCalled();
+      action.vm.$emit("completed", sessionEnded);
+      expect(setActiveMock).toHaveBeenCalledTimes(sessionEnded ? 0 : 1);
+      expect(wrapper.emitted("close")).toHaveLength(1);
+      wrapper.unmount();
+    },
+  );
+
+  it("retries only the list read and withholds the transfer when the destination is unavailable", async () => {
+    createMock.mockResolvedValue({
+      ok: true,
+      data: {
+        success: [
+          {
+            id: "missing",
+          },
+        ],
+        failed: [],
+      },
+    });
+    fetchMock.mockResolvedValue({
+      ok: false,
+      error: {
+        cancelled: false,
+      },
+    });
+    const transfer = vi.fn();
+    const wrapper = await mountSuspended(CreateSpace, {
+      props: {
+        initialType: "notes",
+        transfer,
+      },
+    });
+    await wrapper.get('[data-action-log="space.create"]').trigger("click");
+    await flushPromises();
+    expect(createMock).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(transfer).not.toHaveBeenCalled();
+    expect(setActiveMock).not.toHaveBeenCalled();
+    expect(showToastMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "warning",
+      }),
+    );
+    expect(wrapper.emitted("close")).toHaveLength(1);
+    wrapper.unmount();
   });
 
   it("keeps the form available after a request failure", async () => {
@@ -307,11 +433,11 @@ describe("CreateSpace", () => {
       .setValue("Retry description");
     await selectNotes(wrapper);
 
-    await wrapper.getComponent(UiButton).trigger("click");
+    await wrapper.get('[data-action-log="space.create"]').trigger("click");
     await flushPromises();
 
-    expect(wrapper.getComponent(UiButton).props("isLoading")).toBe(false);
-    expect(wrapper.emitted("created")).toBeUndefined();
+    expect(wrapper.getComponent(UiSelect).props("disabled")).toBe(false);
+    expect(wrapper.emitted("close")).toBeUndefined();
     expect(wrapper.get('input[aria-label="Name"]').element).toHaveProperty(
       "value",
       "Retry name",
@@ -324,7 +450,7 @@ describe("CreateSpace", () => {
     });
   });
 
-  it("preselects an editable initial type and sends its preset", async () => {
+  it("preselects a locked transfer type and sends its preset", async () => {
     createMock.mockResolvedValue({
       data: {
         failed: [],
@@ -345,13 +471,13 @@ describe("CreateSpace", () => {
     });
 
     expect(wrapper.getComponent(UiSelect).props()).toMatchObject({
-      disabled: false,
+      disabled: true,
       modelValue: expect.objectContaining({
         id: "notes",
       }),
     });
 
-    await wrapper.getComponent(UiButton).trigger("click");
+    await wrapper.get('[data-action-log="space.create"]').trigger("click");
     await flushPromises();
 
     expect(createMock).toHaveBeenCalledWith([
@@ -372,7 +498,7 @@ describe("CreateSpace", () => {
 
     expect(wrapper.getComponent(UiSelect).props("modelValue")).toBeNull();
 
-    await wrapper.getComponent(UiButton).trigger("click");
+    await wrapper.get('[data-action-log="space.create"]').trigger("click");
     await flushPromises();
 
     expect(createMock).not.toHaveBeenCalled();
@@ -394,7 +520,7 @@ describe("CreateSpace", () => {
     const wrapper = await mountSuspended(CreateSpace);
     await selectNotes(wrapper);
 
-    await wrapper.getComponent(UiButton).trigger("click");
+    await wrapper.get('[data-action-log="space.create"]').trigger("click");
     await flushPromises();
 
     expect(showToastMock).toHaveBeenCalledWith({
@@ -404,14 +530,13 @@ describe("CreateSpace", () => {
     expect(setActiveMock).not.toHaveBeenCalled();
   });
 
-  it("focuses its heading through the exposed API", async () => {
-    const wrapper = await mountSuspended(CreateSpace, {
-      attachTo: document.body,
-    });
-
-    wrapper.vm.focusHeading();
-
-    expect(document.activeElement).toBe(wrapper.get("h1").element);
+  it("closes without creating on cancel", async () => {
+    const wrapper = await mountSuspended(CreateSpace);
+    await wrapper
+      .get('[data-action-log="space.create.cancel"]')
+      .trigger("click");
+    expect(wrapper.emitted("close")).toHaveLength(1);
+    expect(createMock).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 });
