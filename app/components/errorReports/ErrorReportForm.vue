@@ -3,6 +3,16 @@
     class="error_report_form"
     @submit.prevent="submit"
   >
+    <UiSwitcherSegmented
+      v-model="draft.type.value"
+      :disabled="draft.isSubmitting.value"
+      :title="t('type')"
+      :values="REPORT_TYPES"
+      @change="logTypeChange"
+    >
+      <template #error>{{ t("error") }}</template>
+      <template #suggestion>{{ t("suggestion") }}</template>
+    </UiSwitcherSegmented>
     <UiTextArea
       class="report_description"
       label-visible
@@ -18,6 +28,7 @@
       <UiButton
         data-action-log="errorReport.attachments.select"
         no-background
+        no-border
         ref="attachmentButtonRef"
         :aria-describedby="limitsId"
         :disabled="
@@ -124,6 +135,7 @@ import {
   MAX_ERROR_REPORT_DESCRIPTION_LENGTH,
   MAX_ERROR_REPORT_FILE_BYTES,
   MAX_ERROR_REPORT_FILES,
+  REPORT_TYPES,
 } from "~~/shared/constants/errorReports.js";
 
 import formatSize from "~/utils/files/formatSize.js";
@@ -131,12 +143,19 @@ import formatSize from "~/utils/files/formatSize.js";
 import useErrorReportDraft from "~/composables/useErrorReportDraft.js";
 
 import UiButton from "~/components/ui/Button/UiButton.vue";
+import UiSwitcherSegmented from "~/components/ui/Switcher/Segmented/UiSwitcherSegmented.vue";
 import UiTextArea from "~/components/ui/TextArea/UiTextArea.vue";
 
 const props = defineProps<ErrorReportFormProps>();
 const emit = defineEmits<{
   success: [];
 }>();
+
+/**
+ * Text model for a standalone form when the parent supplies no draft.
+ *
+ * @default An empty description
+ */
 const description = defineModel<string>({
   default: "",
 });
@@ -152,6 +171,20 @@ const attachmentButtonRef = useTemplateRef<InstanceType<typeof UiButton>>(
 );
 const limitsId = `report-attachment-limits-${useId()}`;
 
+/**
+ * Record an accepted category change without including the selected value.
+ */
+function logTypeChange() {
+  globalThis.betterActionLogger?.add("errorReport.type.change");
+}
+
+/**
+ * Accept a complete batch only when it fits the remaining attachment limits.
+ *
+ * @description
+ * Clearing the native input allows the user to select the same file again
+ * after validation fails or a previously selected file is removed.
+ */
 function selectFiles() {
   const input = attachmentInputRef.value;
   if (!input) {
@@ -182,6 +215,12 @@ function selectFiles() {
   ];
 }
 
+/**
+ * Remove one selected original and restore keyboard focus after rendering.
+ *
+ * @param index - Zero-based position in the current draft
+ * @return Completion after focus restoration or a pending submission guard
+ */
 async function removeFile(index: number) {
   if (draft.isSubmitting.value) {
     return;
@@ -194,6 +233,11 @@ async function removeFile(index: number) {
   attachmentButtonRef.value?.$el.focus();
 }
 
+/**
+ * Notify the form owner only after the server accepts the draft.
+ *
+ * @return Completion of the guarded submission attempt
+ */
 async function submit() {
   if (await draft.submit()) {
     attachmentError.value = "";
@@ -207,7 +251,7 @@ async function submit() {
   display: flex;
   flex-direction: column;
   gap: var(--s-5);
-  width: calc(var(--s-18) - 2 * (var(--s-3) + var(--s-1)));
+  width: 100%;
   max-width: 100%;
   padding: var(--s-3);
 

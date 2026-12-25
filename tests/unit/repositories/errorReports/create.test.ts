@@ -20,6 +20,8 @@ const REPORT: DbErrorReport = {
   id: "report-id",
 
   description: "Problem",
+  type: "error",
+  status: "new",
   route: "/en",
   value: "[]",
 

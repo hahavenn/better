@@ -21,18 +21,19 @@
 
 The required model is `string | null`: a canonical `YYYY-MM-DD` calendar date, independent of timezone, or `null` for no date. Display text never changes this storage format. See [types.ts](./types.ts) for the complete prop and input-state contracts.
 
-| Prop           | Default                     | Meaning                                                                                                |
-| -------------- | --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `locale`       | Required                    | Language for month/weekday names, field words and localized date formats                               |
-| `dateFormat`   | Required                    | One predefined format from the shared date-format catalog                                              |
-| `label`        | Required                    | Input and calendar accessible name                                                                     |
-| `labelVisible` | `true`                      | Display the input label visually                                                                       |
-| `weekStartsOn` | `"locale"`                  | Locale week rules, `"monday"` or `"sunday"`; controls headers, grid and Home/End                       |
-| `autocomplete` | `"off"`                     | Browser autofill purpose                                                                               |
-| `disabled`     | `false`                     | Disable input and calendar interaction and close an open calendar                                      |
-| `error`        | None                        | External error taking precedence over internal validation feedback                                     |
-| `min` / `max`  | `0001-01-01` / `9999-12-31` | Inclusive canonical bounds; invalid bounds use these defaults                                          |
-| `today`        | Device date                 | Canonical date controlling the today marker and initial empty view; read again on opening when omitted |
+| Prop           | Default                     | Meaning                                                                                                                         |
+| -------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `locale`       | Required                    | Language for month/weekday names, field words and localized date formats                                                        |
+| `dateFormat`   | Required                    | One predefined format from the shared date-format catalog                                                                       |
+| `label`        | Required                    | Input and calendar accessible name                                                                                              |
+| `labelVisible` | `true`                      | Display the input label visually                                                                                                |
+| `weekStartsOn` | `"locale"`                  | Locale week rules, `"monday"` or `"sunday"`; controls headers, grid and Home/End                                                |
+| `autocomplete` | `"off"`                     | Browser autofill purpose                                                                                                        |
+| `disabled`     | `false`                     | Disable input and calendar interaction and close an open calendar                                                               |
+| `error`        | None                        | External error taking precedence over internal validation feedback                                                              |
+| `min` / `max`  | `0001-01-01` / `9999-12-31` | Inclusive canonical bounds; invalid bounds use these defaults                                                                   |
+| `rangeAnchor`  | None                        | Other inclusive endpoint in YYYY-MM-DD form. The calendar marks that endpoint and shades intermediate days in either direction. |
+| `today`        | Device date                 | Canonical date controlling the today marker and initial empty view; read again on opening when omitted                          |
 
 The component emits `update:modelValue` for accepted complete dates and manual clearing. `inputState({ dirty, valid })` is emitted initially and whenever the visible draft's state changes. `dirty` compares visible text with the formatted model; `valid` means empty or a complete real date within bounds. An external `error` does not change this flag. `openChange(boolean)` reports calendar visibility. `focus()` focuses the text field. There are no public slots or provide/inject APIs.
 
@@ -51,3 +52,7 @@ The right-aligned dropdown uses a six-week grid with localized weekday headings,
 The three selects use `listboxFixed` to escape calendar clipping and `hideSelectedCheck` to retain background selection without check icons. Their lists fit the viewport with internal scrolling only when necessary. Ancestors must satisfy [UiSelect's fixed-position constraints](../Select/readme.md#keyboard-and-layout). Scrolling the page closes the calendar through UiDropdown's normal behavior.
 
 Opening focuses one enabled day. Arrow keys move one day/week; Home/End move to the preferred week's edges; Page Up/Down move months, or years with Shift; Enter/Space select. Escape from the grid closes and returns focus to the text input. Escape in an open nested select closes that list first. A single grid day participates in the Tab sequence; changing the week preference preserves the focused date. Moving focus to a control outside the widget closes the calendar without stealing that control's focus. Disabled dates cannot be accepted by mouse, keyboard or text. Labels, pressed/current states, linked validation messages and keyboard instructions remain available to assistive technology. The dropdown fits the visible viewport and uses the shared palette, sizing and reduced-motion behavior.
+
+## Date ranges
+
+Use two shared DatePicker fields, each with its own model. Pass the opposite date as `range-anchor` and separately as the start field’s `max` or the end field’s `min`. An empty field opens on the other valid endpoint. Missing, invalid or out-of-bounds anchors leave single-date behavior unchanged. Screen readers receive descriptions for the opposite endpoint and the dates between the two values.

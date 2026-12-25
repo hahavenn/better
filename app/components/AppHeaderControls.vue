@@ -17,31 +17,20 @@
     </UiLinkButton>
 
     <ClientOnly>
-      <UiDropdown
-        align="right"
+      <UiButton
+        aria-haspopup="dialog"
+        data-action-log="errorReport.open"
+        no-background
+        no-border
         v-if="actionLoggerStore.enabled"
-        v-model:open="desktopReportOpen"
+        :icon="{
+          icon: 'bug_report',
+        }"
+        @click="reportOpen = true"
+        >{{
+          t("error_report")
+        }}</UiButton
       >
-        <template #trigger="{ open, panelId, toggle }">
-          <UiButton
-            aria-haspopup="true"
-            :aria-controls="panelId"
-            :aria-expanded="open"
-            :data-action-log="open ? undefined : 'errorReport.open'"
-            :icon="{
-              icon: 'bug_report',
-            }"
-            :no-background="true"
-            :no-border="true"
-            @click="toggle"
-          >
-            {{ t("error_report") }}
-          </UiButton>
-        </template>
-
-        <ErrorReportForm :draft="reportDraft" />
-      </UiDropdown>
-
       <template #fallback></template>
     </ClientOnly>
 
@@ -147,11 +136,7 @@
         />
       </template>
 
-      <template
-        v-if="
-          view === 'menu' || (view === 'report' && !actionLoggerStore.enabled)
-        "
-      >
+      <template v-if="view === 'menu'">
         <UiLinkButton
           :aria-label="userTitle"
           :content-align="'left'"
@@ -255,6 +240,7 @@
         </UiLinkButton>
 
         <UiButton
+          aria-haspopup="dialog"
           data-action-log="errorReport.open"
           v-if="actionLoggerStore.enabled"
           :content-align="'left'"
@@ -264,7 +250,7 @@
           :no-background="true"
           :no-border="true"
           :size="'--s-13'"
-          @click="view = 'report'"
+          @click="openReport"
         >
           {{ t("error_report") }}
         </UiButton>
@@ -329,27 +315,16 @@
           {{ option.name }}
         </UiButton>
       </template>
-
-      <template v-else-if="actionLoggerStore.enabled">
-        <UiButton
-          data-action-log="errorReport.back"
-          :content-align="'left'"
-          :icon="{
-            icon: 'arrow_back',
-          }"
-          :no-background="true"
-          :no-border="true"
-          :size="'--s-13'"
-          @click="view = 'menu'"
-        >
-          {{ $t("action.back") }}
-        </UiButton>
-
-        <UiDivider :thickness="'--s-1'" />
-
-        <ErrorReportForm :draft="reportDraft" />
-      </template>
     </UiDropdown>
+    <UiDialog
+      fullscreen="mobile"
+      v-model="reportOpen"
+    >
+      <template #header="{ titleId }"
+        ><h2 :id="titleId">{{ t("error_report") }}</h2></template
+      >
+      <ErrorReportForm :draft="reportDraft" />
+    </UiDialog>
   </ClientOnly>
 </template>
 
@@ -362,11 +337,13 @@
   lang="ts"
   setup
 >
+import { useMounted } from "@vueuse/core";
 import {
   computed,
   shallowRef,
   useI18n,
   useLocalePath,
+  useRouter,
   useTemplateRef,
   useUserSession,
   watch,
@@ -394,6 +371,7 @@ import ErrorReportForm from "~/components/errorReports/ErrorReportForm.vue";
 import UserAvatar from "~/components/shared/UserAvatar/UserAvatar.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
+import UiDialog from "~/components/ui/Dialog/UiDialog.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
@@ -413,10 +391,10 @@ const { isDesktop } = useBreakpoints();
 
 const mobileDropdownRef =
   useTemplateRef<InstanceType<typeof UiDropdown>>("mobileDropdownRef");
-const desktopReportOpen = shallowRef(false);
+const reportOpen = shallowRef(false);
 const mobileDropdownOpen = shallowRef(false);
 const reportDraft = useErrorReportDraft(shallowRef(""), closeReport);
-const view = shallowRef<"language" | "menu" | "report">("menu");
+const view = shallowRef<"language" | "menu">("menu");
 const isLoggingOut = shallowRef(false);
 const switchingLocaleCode = shallowRef<string | null>(null);
 
@@ -424,10 +402,7 @@ watch(
   () => actionLoggerStore.enabled,
   (enabled) => {
     if (!enabled) {
-      desktopReportOpen.value = false;
-      if (view.value === "report") {
-        view.value = "menu";
-      }
+      reportOpen.value = false;
     }
   },
 );
@@ -454,33 +429,70 @@ const currentLocaleOption = computed(
 );
 const isSwitchingLocale = computed(() => switchingLocaleCode.value !== null);
 
-const userTo = computed(() =>
-  user.value ? localePath(PATHS.PROFILE) : getAuthLocation(),
-);
+const mounted = useMounted();
+const router = useRouter();
+const userTo = computed(() => {
+  if (user.value) {
+    return localePath(PATHS.PROFILE);
+  }
+  // URL fragments never reach SSR. Restore them after hydration so the
+  // initial sign-in link matches the server and still returns to the anchor.
+  const path = router.currentRoute.value.fullPath;
+  return getAuthLocation(mounted.value ? path : path.split("#")[0]);
+});
 const userTitle = computed(() =>
   user.value ? t("profile_go_to") : t("auth_go_to"),
 );
 
+/**
+ * Dismiss feedback after the draft owner has accepted a successful response.
+ */
 function closeReport() {
-  desktopReportOpen.value = false;
-  mobileDropdownOpen.value = false;
-  view.value = "menu";
+  reportOpen.value = false;
 }
 
+/**
+ * Transfer the mobile menu to the same feedback dialog used on desktop.
+ */
+function openReport() {
+  mobileDropdownOpen.value = false;
+  reportOpen.value = true;
+}
+
+/**
+ * Dismiss the open mobile dropdown through its trigger controller.
+ */
 function closeMobileMenu() {
   mobileDropdownRef.value?.toggle();
 }
 
+/**
+ * Reset the nested language menu for the next opening.
+ *
+ * @param open - Whether the mobile dropdown is now visible
+ */
 function onMobileDropdownOpenChange(open: boolean) {
   if (!open) {
     view.value = "menu";
   }
 }
 
+/**
+ * Compare a menu option with the active application locale.
+ *
+ * @param option - Candidate language
+ * @return Whether the option is already active
+ */
 function isCurrentLocale(option: UiSelectOption) {
   return option.id === locale.value;
 }
 
+/**
+ * Mark the active language in the mobile menu.
+ *
+ * @param option - Candidate language
+ * @return Check icon props for the current language or an empty object
+ */
 function getLocaleOptionButtonIconProps(
   option: UiSelectOption,
 ): Pick<UiButtonProps, "icon"> {
@@ -493,6 +505,13 @@ function getLocaleOptionButtonIconProps(
     : {};
 }
 
+/**
+ * Apply a configured locale once and close the mobile menu on success.
+ *
+ * @param option - Language chosen in the header
+ * @param source - Control responsible for recording the action
+ * @return Completion of the accepted switch or an ignored selection
+ */
 async function selectLocale(
   option: UiSelectOption,
   source: "desktop" | "mobile",
@@ -526,6 +545,11 @@ async function selectLocale(
   }
 }
 
+/**
+ * Guard against duplicate sign-out attempts while checking unsaved edits.
+ *
+ * @return Completion after cancellation or sign-out
+ */
 async function logoutHandler() {
   if (isLoggingOut.value) {
     return;

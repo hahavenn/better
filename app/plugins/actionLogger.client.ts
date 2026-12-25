@@ -1,5 +1,5 @@
 import type { PiniaPluginContext } from "pinia";
-import { defineNuxtPlugin, onScopeDispose, useRuntimeConfig } from "#imports";
+import { defineNuxtPlugin, onScopeDispose, useEventListener } from "#imports";
 
 import type useActiveSpaceStore from "~/stores/spaces/active.js";
 import type useSpacesStore from "~/stores/spaces/index.js";
@@ -17,11 +17,11 @@ import useActionLoggerStore from "~/stores/actionLogger/index.ts";
  * This client-only plugin hydrates the per-tab store and applies internal URL
  * switches before feature setup and after successful navigation. It captures
  * marked clicks before feature handlers run and adds sanitized route and space
- * context. Scope/HMR disposal removes the route hook, click listener and owned
- * console API. Feature components only provide a stable `data-action-log` target.
+ * context. Refresh the site default after mounting and on window focus.
+ * Scope/HMR disposal cancels reads and releases hooks, listeners and the
+ * console API.
  */
 export default defineNuxtPlugin((nuxtApp) => {
-  const config = useRuntimeConfig();
   const actionLoggerStore = useActionLoggerStore();
 
   let activeSpaceStore: ReturnType<typeof useActiveSpaceStore> | null = null;
@@ -50,8 +50,25 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   nuxtApp.$pinia.use(captureSpaceStores);
 
-  const configuredValue = config.public["actionLoggerEnabled"];
-  actionLoggerStore.hydrate(String(configuredValue) === "true");
+  let settingsRequest: AbortController | null = null;
+
+  /**
+   * Replace obsolete reads when the visitor returns to this tab.
+   *
+   * @return Completion of the latest public settings request
+   */
+  function refreshSiteSetting() {
+    settingsRequest?.abort();
+    settingsRequest = new AbortController();
+    return actionLoggerStore.refreshSiteSetting(settingsRequest.signal);
+  }
+
+  actionLoggerStore.hydrate();
+  const removeMountedHook = nuxtApp.hook("app:mounted", () => {
+    // Other mount hooks must not wait for this optional public preference.
+    refreshSiteSetting();
+  });
+  const removeFocusListener = useEventListener("focus", refreshSiteSetting);
   actionLoggerStore.applyInternalQuery(
     nuxtApp.$router.currentRoute.value.query,
   );
@@ -142,11 +159,18 @@ export default defineNuxtPlugin((nuxtApp) => {
   globalThis.betterActionLogger = logger;
 
   let disposed = false;
+
+  /**
+   * Release only the hooks and browser API owned by this plugin instance.
+   */
   function dispose() {
     if (disposed) {
       return;
     }
     disposed = true;
+    settingsRequest?.abort();
+    removeMountedHook();
+    removeFocusListener();
     removeRouteHook();
     document.removeEventListener("click", clickHandler, {
       capture: true,

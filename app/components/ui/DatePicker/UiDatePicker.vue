@@ -168,12 +168,16 @@
                     :aria-label="dayLabel(day)"
                     :aria-pressed="day === model"
                     :class="{
-                      outside: day.slice(0, 7) !== view.slice(0, 7),
+                      outside:
+                        day.slice(0, 7) !== view.slice(0, 7) &&
+                        day !== rangeAnchor &&
+                        !insideRange(day),
+                      in_range: insideRange(day),
                     }"
                     :data-calendar-date="day"
                     :disabled="!allowed(day)"
                     :is-active="day === model"
-                    :no-background="day !== model"
+                    :no-background="day !== model && day !== rangeAnchor"
                     :no-border="day !== currentToday"
                     :tabindex="day === focused ? 0 : -1"
                     @click="choose(day)"
@@ -320,6 +324,26 @@ const allowed = (value: string) =>
   value >= minimum.value &&
   value <= maximum.value;
 const valid = computed(() => parsed.value.valid);
+const rangeAnchor = computed(() =>
+  props.rangeAnchor && allowed(props.rangeAnchor) ? props.rangeAnchor : null,
+);
+
+/**
+ * Distinguish intermediate dates from the two filled endpoint buttons.
+ *
+ * @param day - Canonical date of a calendar cell
+ * @return Whether the day lies strictly between the accepted endpoints
+ */
+function insideRange(day: string) {
+  const anchor = rangeAnchor.value;
+  const selected = model.value;
+  if (!(anchor && selected && valid.value)) {
+    return false;
+  }
+
+  return (anchor < day && day < selected) || (selected < day && day < anchor);
+}
+
 const inputError = computed(() =>
   parsed.value.error ? t(`invalid_${parsed.value.error}`) : null,
 );
@@ -626,11 +650,31 @@ const weekdays = computed(() =>
     },
   ),
 );
-const dayLabel = (value: string) =>
-  dateTime.formatDate(value, {
-    locale: props.locale,
-    dateFormat: "long",
-  }) ?? value;
+
+/**
+ * Announce the opposite endpoint and shading independently of color.
+ *
+ * @param value - Canonical day represented by the button
+ * @return Localized date with its role in a paired selection
+ */
+function dayLabel(value: string) {
+  const date =
+    dateTime.formatDate(value, {
+      locale: props.locale,
+      dateFormat: "long",
+    }) ?? value;
+  if (value === rangeAnchor.value) {
+    return t("range_anchor", {
+      date,
+    });
+  }
+  return insideRange(value)
+    ? t("in_range", {
+        date,
+      })
+    : date;
+}
+
 onMounted(() => {
   today.value = dateTime.getCalendarDate(new Date()) ?? "2000-01-01";
   mounted.value = true;
@@ -735,7 +779,10 @@ async function toggleCalendar() {
   const accepted =
     model.value && dateTime.calendarDateParts(model.value) ? model.value : null;
   view.value = clamp(
-    (valid.value ? parsed.value.value : null) ?? accepted ?? currentToday.value,
+    (valid.value ? parsed.value.value : null) ??
+      accepted ??
+      rangeAnchor.value ??
+      currentToday.value,
   );
   focused.value = view.value;
   await focusDay();
@@ -970,6 +1017,13 @@ defineExpose({
   .day_button {
     min-width: 0;
     padding-inline: var(--s-0);
+    &.in_range:not(:disabled, :hover, :active, :focus-visible) {
+      background-color: color-mix(
+        in srgb,
+        var(--ui-button-bg-active) 24%,
+        transparent
+      );
+    }
     &.outside:not(.active, :disabled, :hover, :active, :focus-visible) {
       color: var(--plt-neutral-text-disabled);
     }

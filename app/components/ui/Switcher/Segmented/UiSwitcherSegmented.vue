@@ -114,7 +114,7 @@ function select(value: Value) {
   width: fit-content;
   min-width: 0;
   max-width: 100%;
-  padding: var(--s-2);
+  padding: var(--s-3);
   border: var(--s-1) solid var(--switcher-border);
   border-radius: var(--br-1);
   background: var(--surface-page);

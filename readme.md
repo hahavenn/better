@@ -43,7 +43,7 @@ The development command explicitly loads `.env.example` through Nuxt's `--dotenv
 
 `NUXT_APP_SECRET` configures the private `runtimeConfig.appSecret` used to derive the session sealing key. The value in `.env.example` is for local development only. In production, set a private, stable secret of at least 32 characters; generate one with `openssl rand -base64 32`. Changing this secret invalidates existing sessions.
 
-To override a value for one launch without changing `.env.example`, pass it through the process environment. For example, enable the user action logger with `NUXT_PUBLIC_ACTION_LOGGER_ENABLED=true npm run dev`.
+To override a value for one launch without changing `.env.example`, pass it through the process environment. For example, set the initial user action logger default before the first administrative save with `NUXT_PUBLIC_ACTION_LOGGER_ENABLED=true npm run dev`.
 
 #### Password space keys
 

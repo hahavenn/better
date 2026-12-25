@@ -54,6 +54,8 @@ describe(ERROR_REPORTS_ENDPOINT, () => {
       .then((rows) => rows[0]);
     expect(stored).toMatchObject({
       description: REPORT.description,
+      type: "error",
+      status: "new",
       devicePixelRatio: 1,
       route: "/en",
       screenHeight: 1080,

@@ -196,3 +196,18 @@ describe("ErrorReportsValidator.toCreate", () => {
     });
   });
 });
+
+it("accepts suggestions but rejects client-selected workflow status", () => {
+  const suggestion = createReport({
+    type: "suggestion",
+  });
+  expect(ErrorReportsValidator.toCreate(suggestion)).toEqual({
+    data: suggestion,
+  });
+  expect(
+    ErrorReportsValidator.toCreate({
+      ...suggestion,
+      status: "resolved",
+    }).error,
+  ).toBeDefined();
+});

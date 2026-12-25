@@ -12,7 +12,9 @@
     "invalid_day": "Invalid day",
     "invalid_month": "Invalid month",
     "invalid_year": "Invalid year",
-    "keyboard_hint": "Use arrow keys to move between days, Home and End for the week, Page Up and Page Down for months, Shift with Page Up or Page Down for years, and Enter to choose a date."
+    "keyboard_hint": "Use arrow keys to move between days, Home and End for the week, Page Up and Page Down for months, Shift with Page Up or Page Down for years, and Enter to choose a date.",
+    "range_anchor": "{date}, other endpoint",
+    "in_range": "{date}, within selected range"
   },
   "ru": {
     "open": "Выбрать: {label}",
@@ -27,6 +29,8 @@
     "invalid_day": "Некорректный день",
     "invalid_month": "Некорректный месяц",
     "invalid_year": "Некорректный год",
-    "keyboard_hint": "Стрелки перемещают по дням, Home и End — по неделе, Page Up и Page Down — по месяцам, с Shift — по годам. Enter выбирает дату."
+    "keyboard_hint": "Стрелки перемещают по дням, Home и End — по неделе, Page Up и Page Down — по месяцам, с Shift — по годам. Enter выбирает дату.",
+    "range_anchor": "{date}, другая граница периода",
+    "in_range": "{date}, в выбранном периоде"
   }
 }

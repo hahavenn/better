@@ -1,70 +1,38 @@
-import { resolve } from "node:path";
-import process from "node:process";
 import pino from "pino";
 
-import LOG_TYPES from "../../constants/logs.js";
+import LOG_TYPES from "~~/server/constants/logs.js";
 
-const LOGS_DIRECTORY = resolve(process.cwd(), "logs");
+import LogStorage from "./logStorage/index.js";
 
-const databaseLogger = pino(
-  {
-    level: "error",
-    nestedKey: "fatalObject",
-  },
-  pino.destination({
-    dest: resolve(LOGS_DIRECTORY, "database.logs"),
-    mkdir: true,
-  }),
-);
-const allLogger = pino(
-  {
-    level: "error",
-    nestedKey: "fatalObject",
-  },
-  pino.destination({
-    dest: resolve(LOGS_DIRECTORY, "all.logs"),
-    mkdir: true,
-  }),
-);
+const pinoOptions = {
+  level: "error",
+  nestedKey: "fatalObject",
+};
+const databaseLogger = pino(pinoOptions, LogStorage.destination("database"));
+const allLogger = pino(pinoOptions, LogStorage.destination("general"));
 
-//#region loggerOptions
+/**
+ * Choose one destination for the error and its call-site stack.
+ */
 type LoggerOptions = {
   /**
-   * Type of logger to use
+   * Route database errors separately from general application errors.
+   *
    * @default LOG_TYPES.ALL
-   * @see `/server/constants/logs`
    */
   type?: (typeof LOG_TYPES)[keyof typeof LOG_TYPES];
 };
-//#endregion loggerOptions
 
-//#region logger
 /**
- * Main logger for writing errors to files in the project's `logs/` directory.
+ * Queue a structured error for the selected Pino channel.
  *
  * @description
- * Logs to `all.logs` when no type is specified.
- *
- * @example
- * ```typescript
- * // Log into specialized log file `database.logs`
- * logger(handled.value.cause, {
- *   type: LOG_TYPES.DATABASE,
- * });
- *
- * // Log into `all.logs` file
- * logger("message to log")
- * ```
+ * The general channel is the default. Development also prints the
+ * value to stderr. Both file destinations share rotation and queue limits.
+ * @param toLog - Diagnostic value to include alongside the call-site stack
+ * @param options - Optional destination selection
  */
-export default function logger(
-  /**
-   * Value to log
-   */
-  toLog: unknown,
-
-  options?: LoggerOptions,
-) {
-  // If dev-mode - log fatal for better development
+export default function (toLog: unknown, options?: LoggerOptions) {
   if (import.meta.dev) {
     console.error(toLog);
   }
@@ -86,4 +54,3 @@ export default function logger(
     }
   }
 }
-//#endregion logger

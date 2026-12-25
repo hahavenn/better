@@ -26,7 +26,6 @@ defineRouteMeta({
       "Development-only tooling: select an existing account by exactly one of username or userId. Repeated calls preserve all other memberships. This route is excluded from production and does not require an administrator session.",
     tags: [
       "Dev",
-      "Admin",
     ],
     requestBody: {
       required: true,

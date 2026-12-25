@@ -7,14 +7,14 @@
     <template #navigation-trigger="{ open, panelId, toggle }">
       <UiNavigationTrigger
         :icon="{
-          icon: 'storage',
+          icon: current?.icon ?? 'storage',
         }"
         :is-loading="isNavigating"
         :open="open"
         :panel-id="panelId"
         @click="toggle"
       >
-        {{ $t("admin.storage") }}
+        {{ current ? t(current.key) : $t("admin.storage") }}
       </UiNavigationTrigger>
     </template>
 
@@ -44,6 +44,17 @@
             </UiNavigationItem>
           </template>
         </UiNavigationItem>
+        <UiNavigationItem
+          v-for="section in sections"
+          :key="section.key"
+          :icon="{
+            icon: section.icon,
+          }"
+          :to="localePath(section.path)"
+          >{{
+            t(section.key)
+          }}</UiNavigationItem
+        >
       </UiNavigation>
     </template>
 
@@ -61,7 +72,13 @@
   setup
 >
 import type { RouteLocationRaw } from "vue-router";
-import { definePageMeta, useI18n, useLocalePath } from "#imports";
+import {
+  computed,
+  definePageMeta,
+  useI18n,
+  useLocalePath,
+  useRoute,
+} from "#imports";
 
 import STORAGE_SUBSECTIONS from "~/constants/admin/storageSubsections.js";
 import PATHS from "~/constants/app/paths.js";
@@ -81,6 +98,27 @@ const { t } = useI18n({
   useScope: "local",
 });
 const localePath = useLocalePath();
+const route = useRoute();
+const sections = [
+  {
+    key: "logs",
+    path: PATHS.ADMIN_LOGS,
+    icon: "notes",
+  },
+  {
+    key: "reports",
+    path: PATHS.ADMIN_REPORTS,
+    icon: "bug_report",
+  },
+  {
+    key: "project",
+    path: PATHS.ADMIN_PROJECT,
+    icon: "info",
+  },
+] as const;
+const current = computed(() =>
+  sections.find((section) => localePath(section.path) === route.path),
+);
 const { isNavigating, navigate } = useNavigation();
 
 /**

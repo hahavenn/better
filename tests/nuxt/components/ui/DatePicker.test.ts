@@ -278,3 +278,26 @@ describe("UiDatePicker", () => {
     expect(document.activeElement).toBe(wrapper.get("input").element);
   });
 });
+
+it("labels both ends and the interior of a range in either direction", async () => {
+  const wrapper = await mountPicker({
+    modelValue: "2000-02-28",
+    rangeAnchor: "2000-02-26",
+  });
+  await wrapper.get('button[aria-haspopup="dialog"]').trigger("click");
+  expect(
+    wrapper.get('[data-calendar-date="2000-02-26"]').attributes("aria-label"),
+  ).toContain("other endpoint");
+  expect(
+    wrapper.get('[data-calendar-date="2000-02-27"]').attributes("aria-label"),
+  ).toContain("within selected range");
+  await wrapper.setProps({
+    modelValue: "2000-02-24",
+  });
+  expect(
+    wrapper.get('[data-calendar-date="2000-02-25"]').attributes("aria-label"),
+  ).toContain("within selected range");
+  expect(
+    wrapper.get('[data-calendar-date="2000-02-27"]').attributes("aria-label"),
+  ).not.toContain("within selected range");
+});

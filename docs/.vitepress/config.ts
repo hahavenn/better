@@ -99,6 +99,10 @@ const config: UserConfig<DefaultTheme.Config> = {
             text: "Storage",
             link: "/administration/storage.md",
           },
+          {
+            text: "Logs, feedback and project versions",
+            link: "/administration/diagnostics.md",
+          },
         ],
       },
       {

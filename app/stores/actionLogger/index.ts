@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { computed, shallowRef } from "vue";
 import type { LocationQuery } from "vue-router";
 
+import type { ErrorReportSettingsResponse } from "~~/shared/apiResponses/errorReports/settings.js";
 import type { ActionLogEntry } from "~~/shared/types/errorReports.js";
 
 import {
@@ -10,7 +11,12 @@ import {
   ACTION_LOGGER_QUERY_ENABLED_STORAGE_KEY,
 } from "~/constants/actionLogger.ts";
 import INTERNAL_QUERY_PARAMETERS from "~/constants/internalQueryParameters.js";
-import { MAX_ACTION_LOG_ENTRIES } from "~~/shared/constants/errorReports.js";
+import {
+  ERROR_REPORT_SETTINGS_ENDPOINT,
+  MAX_ACTION_LOG_ENTRIES,
+} from "~~/shared/constants/errorReports.js";
+
+import safeFetch from "~/utils/fetch/safeFetch.js";
 
 import ActionLogEntrySchema from "~~/shared/schemas/errorReports/action.js";
 
@@ -18,29 +24,42 @@ import ActionLogEntrySchema from "~~/shared/schemas/errorReports/action.js";
  * Per-tab user action logger state.
  *
  * @description
- * Keeps the latest validated actions and combines deployment-level enablement
+ * Keeps the latest validated actions and combines the site default
  * with the current tab's console override, unless a saved internal URL switch
  * explicitly enables or disables diagnostics. Persistence uses `sessionStorage`,
  * so state survives reloads but does not outlive the tab session.
  */
 const useActionLoggerStore = defineStore("actionLogger", () => {
-  /** Oldest-to-newest list of the latest validated user actions. */
+  /**
+   * Oldest-to-newest list of the latest validated user actions.
+   */
   const actions = shallowRef<ActionLogEntry[]>([]);
-  /** Whether the deployment-level public runtime flag enables logging. */
-  const environmentEnabled = shallowRef(false);
-  /** Whether logging was enabled from the console for this tab. */
+  /**
+   * Site-wide default, unknown until the public settings request succeeds.
+   */
+  const siteEnabled = shallowRef<boolean | null>(null);
+  /**
+   * Disable administrative edits when the site preference is unavailable.
+   */
+  const settingsFailed = shallowRef(false);
+  let settingsGeneration = 0;
+
+  /**
+   * Whether logging was enabled from the console for this tab.
+   */
   const sessionEnabled = shallowRef(false);
   /**
-   * Last valid URL selection, or null to use deployment/console enablement.
+   * Last valid URL selection, or null to use site/console enablement.
    */
   const queryEnabled = shallowRef<boolean | null>(null);
 
   /**
-   * A saved URL selection takes precedence over deployment/console flags.
+   * A saved URL selection takes precedence over site/console flags.
    */
   const enabled = computed(
     () =>
-      queryEnabled.value ?? (environmentEnabled.value || sessionEnabled.value),
+      queryEnabled.value ??
+      (siteEnabled.value === true || sessionEnabled.value),
   );
 
   /**
@@ -54,16 +73,16 @@ const useActionLoggerStore = defineStore("actionLogger", () => {
   }
 
   /**
-   * Restore per-tab state and apply the deployment-level enablement flag.
+   * Restore per-tab state independently of the site-wide default.
    *
    * @description
    * Stored actions are parsed through the shared schema before use. Malformed,
    * stale or oversized data is discarded and replaced with an empty array.
    *
-   * @param isEnvironmentEnabled - Whether public runtime configuration enables logging
+   * @param initial - Known site default, or null until settings arrive
    */
-  function hydrate(isEnvironmentEnabled: boolean) {
-    environmentEnabled.value = isEnvironmentEnabled;
+  function hydrate(initial: boolean | null = null) {
+    siteEnabled.value = initial;
     sessionEnabled.value =
       sessionStorage.getItem(ACTION_LOGGER_ENABLED_STORAGE_KEY) === "true";
     const storedQuery = sessionStorage.getItem(
@@ -117,6 +136,42 @@ const useActionLoggerStore = defineStore("actionLogger", () => {
   }
 
   /**
+   * Apply a committed change and invalidate reads started before it.
+   *
+   * @param enabledByDefault - Saved value shared by all visitors
+   */
+  function applySiteSetting(enabledByDefault: boolean) {
+    settingsGeneration += 1;
+    siteEnabled.value = enabledByDefault;
+    settingsFailed.value = false;
+  }
+
+  /**
+   * Refresh the site default while preserving explicit per-tab choices.
+   *
+   * @param signal - Client plugin lifetime or superseding refresh
+   * @return Completion after applying the latest successful response
+   */
+  async function refreshSiteSetting(signal: AbortSignal) {
+    const current = ++settingsGeneration;
+    const result = await safeFetch<ErrorReportSettingsResponse>(
+      ERROR_REPORT_SETTINGS_ENDPOINT,
+      {
+        signal,
+        timeout: 10_000,
+      },
+    );
+    if (signal.aborted || current !== settingsGeneration) {
+      return;
+    }
+    if (result.ok) {
+      applySiteSetting(result.data.enabled);
+    } else if (!result.error.cancelled || siteEnabled.value === null) {
+      settingsFailed.value = true;
+    }
+  }
+
+  /**
    * Enable the console fallback for the current browser tab.
    */
   function enable() {
@@ -128,7 +183,7 @@ const useActionLoggerStore = defineStore("actionLogger", () => {
    * Remove the current tab's console override.
    *
    * @description
-   * This cannot disable a logger enabled by public runtime configuration or
+   * This cannot disable a logger enabled by the site default or
    * override a saved URL selection. Collected actions are retained.
    */
   function disable() {
@@ -158,10 +213,14 @@ const useActionLoggerStore = defineStore("actionLogger", () => {
     actions,
     add,
     applyInternalQuery,
+    applySiteSetting,
     disable,
     enable,
     enabled,
     hydrate,
+    refreshSiteSetting,
+    settingsFailed,
+    siteEnabled,
   };
 });
 export default useActionLoggerStore;

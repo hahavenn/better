@@ -66,6 +66,7 @@ describe("ErrorReportForm", () => {
     expect(JSON.parse(options.body.get("report"))).toEqual({
       actions: [],
       description: "Something went wrong",
+      type: "error",
       route: expect.any(String),
       screen: {
         devicePixelRatio: expect.any(Number),

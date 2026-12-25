@@ -52,10 +52,17 @@ export default function () {
           '[role="dialog"], [role="alertdialog"], [data-context-overlay], [role="combobox"][aria-expanded="true"]',
         ) !== null
       ) {
-        // Existing overlay handlers still receive the event; page shortcuts
-        // can see that this key already belongs to an upper layer.
+        // UiDialog handles Escape on document after nested controls have
+        // had a chance to consume it. Do not preempt that handler here.
         escapeOwned = true;
-        event.preventDefault();
+        if (
+          !(
+            event.target instanceof Element &&
+            event.target.closest('[role="dialog"], [role="alertdialog"]')
+          )
+        ) {
+          event.preventDefault();
+        }
         return;
       }
 

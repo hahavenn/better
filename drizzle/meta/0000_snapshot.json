@@ -1,5 +1,5 @@
 {
-  "id": "51118183-ecb6-41ba-a9b5-ec1ae21f6cc5",
+  "id": "0914ff1a-0dac-48af-9c6b-195d9cd69d21",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -88,6 +88,37 @@
       },
       "isRLSEnabled": false
     },
+    "public.error_report_settings": {
+      "name": "error_report_settings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "default": 1
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "error_report_settings_singleton": {
+          "name": "error_report_settings_singleton",
+          "value": "\"error_report_settings\".\"id\" = 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.error_reports": {
       "name": "error_reports",
       "schema": "",
@@ -109,6 +140,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'error'"
         },
         "value": {
           "name": "value",
@@ -134,6 +172,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'new'"
+        },
         "createdAt": {
           "name": "createdAt",
           "type": "timestamp(3) with time zone",
@@ -141,7 +186,29 @@
           "notNull": true
         }
       },
-      "indexes": {},
+      "indexes": {
+        "error_reports_created_idx": {
+          "name": "error_reports_created_idx",
+          "columns": [
+            {
+              "expression": "createdAt",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},

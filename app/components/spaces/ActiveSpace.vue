@@ -39,25 +39,13 @@
           </span>
         </UiButton>
 
-        <span
-          class="archive_tag text_small"
+        <UiTag
+          class="archive_tag"
+          icon="archive"
           v-if="activeSpace?.archivedAt"
-          :title="isMobile ? t('archived') : undefined"
-        >
-          <UiIcon
-            icon="archive"
-            on-fill
-            :scale="0.75"
-          />
-          <span
-            :class="{
-              a11y_visible: isMobile,
-            }"
-            >{{
-              t("archived")
-            }}</span
-          >
-        </span>
+          :icon-only="isMobile"
+          :label="t('archived')"
+        />
 
         <component :is="controlsComponent" />
 
@@ -467,7 +455,7 @@ import UiConfirmDialog from "~/components/ui/ConfirmDialog/UiConfirmDialog.vue";
 import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiDropdown from "~/components/ui/Dropdown/UiDropdown.vue";
 import UiEditableField from "~/components/ui/EditableField/UiEditableField.vue";
-import UiIcon from "~/components/ui/Icon/UiIcon.vue";
+import UiTag from "~/components/ui/Tag/UiTag.vue";
 import CurrentPasswordConfirmDialog from "~/components/user/CurrentPasswordConfirmDialog.vue";
 import SpaceTutorial from "./tutorial/SpaceTutorial.vue";
 
@@ -1264,20 +1252,7 @@ async function onDeleteConfirm(password?: string) {
       width: fit-content;
 
       .archive_tag {
-        display: inline-flex;
-        align-items: center;
-        flex-shrink: 0;
-        gap: var(--s-2);
         margin-inline-end: var(--s-3);
-        padding: var(--s-2) var(--s-6) var(--s-2) var(--s-3);
-        border-radius: var(--br-2);
-        background-color: var(--plt-neutral-bg-active);
-        color: var(--plt-neutral-text-default);
-        white-space: nowrap;
-
-        @media (width < 48rem) {
-          padding: var(--s-2);
-        }
       }
     }
   }

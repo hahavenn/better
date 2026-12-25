@@ -16,8 +16,8 @@ import {
 import {
   ENCODED_FILENAME_CHARACTERS,
   RANGE_PATTERN,
-  SAFE_INLINE_MIME,
 } from "~~/server/constants/files.js";
+import { SAFE_INLINE_MIME } from "~~/shared/constants/inlineMime.js";
 
 import storage from "~~/server/utils/files/storage/index.js";
 import CustomError from "~~/shared/helpers/error/customError.js";
@@ -121,6 +121,12 @@ defineRouteMeta({
   },
 });
 
+/**
+ * Serve an owned original with conditional and byte-range delivery.
+ *
+ * @param event - Authenticated file request
+ * @return Original stream or a response without a body
+ */
 export default defineEventHandler(async (event) => {
   const userId = await ensureAuth(event);
   const id = ensureFileId(event);

@@ -14,11 +14,11 @@ import useSafeFetch from "~/composables/useSafeFetch.ts";
 import useToast from "~/composables/useToast.ts";
 
 /**
- * Own a report draft and its request independently of the dropdown form.
+ * Own a report draft and its request independently of the dialog form.
  *
  * @description
- * Keep text, selected File objects and pending state for this invocation's
- * lifetime. The owner must outlive the dropdown to retain its draft when the
+ * Keep the category, text, files and request state for this invocation's
+ * lifetime. The owner must outlive the dialog to retain its draft when the
  * form unmounts; reloading the page discards this in-memory state.
  * @param description - Owner-scoped description; defaults to a fresh ref
  * @param onSuccess - Close the owner's report UI after accepted publication
@@ -28,6 +28,7 @@ export default function (
   description: Ref<string> = shallowRef(""),
   onSuccess?: () => void,
 ): ErrorReportDraft {
+  const type = shallowRef<ErrorReportDraft["type"]["value"]>("error");
   const files = shallowRef<File[]>([]);
   const isSubmitting = shallowRef(false);
   const actions = useActionLoggerStore();
@@ -61,6 +62,7 @@ export default function (
           ...actions.actions,
         ],
         description: normalized,
+        type: type.value,
         route: sanitizeRoute(route.path),
         screen: {
           devicePixelRatio: window.devicePixelRatio,
@@ -85,6 +87,7 @@ export default function (
         return false;
       }
       description.value = "";
+      type.value = "error";
       files.value = [];
       toast.show({
         description: t("errorReport.sent"),
@@ -98,6 +101,7 @@ export default function (
   }
   return {
     description,
+    type,
     files,
     isSubmitting,
     submit,

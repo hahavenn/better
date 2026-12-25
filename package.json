@@ -1,12 +1,13 @@
 {
   "name": "better",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "npm run scripts:generators && npm run docs:build && nuxt build",
     "certs:generate": "node --import tsx scripts/dev/generateCertificates.ts",
     "dev": "BETTER_DEV_DOCS=1 npm run dev:app",
-    "dev:app": "npm run certs:generate && npm run scripts:generators && (if [ \"$BETTER_DEV_DOCS\" = 1 ]; then npm run docs:dev & fi; NODE_EXTRA_CA_CERTS=\"$(mkcert -CAROOT)/rootCA.pem\" nuxt dev --dotenv .env.example --host)",
+    "dev:app": "npm run certs:generate && npm run scripts:generators && (if [ \"$BETTER_DEV_DOCS\" = 1 ]; then npm run docs:dev & fi; NUXT_BUILD_DIR=\"${NUXT_BUILD_DIR:-.nuxt-dev}\" NODE_EXTRA_CA_CERTS=\"$(mkcert -CAROOT)/rootCA.pem\" nuxt dev --dotenv .env.example --host)",
     "dev:test": "DATABASE_URL=postgresql://better@127.0.0.1:5433/better_test BETTER_FILES_DIRECTORY=storage/test/files NUXT_BUILD_DIR=.nuxt-test-server PORT=3002 BASE_URL=https://localhost:3002/ npm run dev:app",
     "generate": "npm run scripts:generators && npm run docs:build && nuxt generate",
     "preview": "nuxt preview",

@@ -22,9 +22,23 @@ mockNuxtImport("useUserSession", () => () => ({
   fetch: fetchUserSessionMock,
 }));
 
-vi.mock("~/utils/fetch/safeFetch.js", () => ({
-  default: safeFetchMock,
-}));
+vi.mock("~/utils/fetch/safeFetch.js", async () => {
+  const { ERROR_REPORT_SETTINGS_ENDPOINT } = await import(
+    "~~/shared/constants/errorReports.js"
+  );
+  return {
+    // Keep the application's mount-time preference read separate from auth.
+    default: (url: string, ...args: unknown[]) =>
+      url === ERROR_REPORT_SETTINGS_ENDPOINT
+        ? Promise.resolve({
+            ok: true,
+            data: {
+              enabled: false,
+            },
+          })
+        : safeFetchMock(url, ...args),
+  };
+});
 
 vi.mock("~/composables/useAuthRedirect.js", () => ({
   default: () => ({

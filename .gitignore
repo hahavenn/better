@@ -1,6 +1,7 @@
 .output
 .data
 .nuxt
+.nuxt-dev
 .nuxt-test-server
 .nitro
 .cache

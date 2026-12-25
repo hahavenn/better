@@ -53,6 +53,7 @@ async function mount() {
     attachTo: document.body,
     global: {
       stubs: {
+        teleport: true,
         UiSelect: true,
         UiLinkButton: true,
       },
@@ -103,6 +104,11 @@ describe("header report draft ownership", () => {
       ).toBe(false);
       logger.enabled = true;
       await wrapper.vm.$nextTick();
+      if (!isDesktop) {
+        await wrapper
+          .get('[data-action-log="app.menu.toggle"]')
+          .trigger("click");
+      }
       expect(wrapper.find("form").exists()).toBe(false);
       await wrapper
         .findAll('[data-action-log="errorReport.open"]')
@@ -119,14 +125,14 @@ describe("header report draft ownership", () => {
     await wrapper.get('[data-action-log="errorReport.open"]').trigger("click");
     await wrapper.get("textarea").setValue("Keep draft");
     await chooseFile();
-    await wrapper.get('[aria-expanded="true"]').trigger("click");
+    await wrapper.get('[aria-label="Close dialog"]').trigger("click");
     expect(wrapper.find("textarea").exists()).toBe(false);
     await wrapper.get('[data-action-log="errorReport.open"]').trigger("click");
     expect((wrapper.get("textarea").element as HTMLTextAreaElement).value).toBe(
       "Keep draft",
     );
     expect(wrapper.text()).toContain("evidence.log");
-    await wrapper.get('[aria-expanded="true"]').trigger("click");
+    await wrapper.get('[aria-label="Close dialog"]').trigger("click");
     desktop.value = false;
     await wrapper.vm.$nextTick();
     await wrapper.get('[data-action-log="app.menu.toggle"]').trigger("click");
@@ -150,7 +156,7 @@ describe("header report draft ownership", () => {
     await wrapper.get("textarea").setValue("Problem");
     await chooseFile();
     await wrapper.get("form").trigger("submit");
-    await wrapper.get('[aria-expanded="true"]').trigger("click");
+    await wrapper.get('[aria-label="Close dialog"]').trigger("click");
     expect(wrapper.find("form").exists()).toBe(false);
     await wrapper.get('[data-action-log="errorReport.open"]').trigger("click");
     expect(
@@ -158,7 +164,7 @@ describe("header report draft ownership", () => {
     ).toBeDefined();
     await wrapper.get("form").trigger("submit");
     expect(mocks.request).toHaveBeenCalledTimes(1);
-    await wrapper.get('[aria-expanded="true"]').trigger("click");
+    await wrapper.get('[aria-label="Close dialog"]').trigger("click");
     logger.enabled = false;
     await wrapper.vm.$nextTick();
     deferred.resolve({

@@ -9,23 +9,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp, effectScope, onScopeDispose } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import type { NuxtApp } from "#app";
-
 import useActionLoggerStore from "~~/app/stores/actionLogger/index.js";
 
 import actionLoggerPlugin from "~~/app/plugins/actionLogger.client.js";
 
 const mocks = vi.hoisted(() => ({
-  environmentEnabled: false,
+  hook: vi.fn(),
+  listener: vi.fn(),
+  unhook: vi.fn(),
+  unlisten: vi.fn(),
+  request: vi.fn(),
 }));
 vi.mock("#imports", () => ({
   defineNuxtPlugin: (setup: unknown) => setup,
   onScopeDispose,
-  useRuntimeConfig: () => ({
-    public: {
-      actionLoggerEnabled: mocks.environmentEnabled,
-    },
-  }),
+  useEventListener: mocks.listener,
+}));
+vi.mock("~~/app/utils/fetch/safeFetch.js", () => ({
+  default: mocks.request,
 }));
 
 const storage = new Map<string, string>();
@@ -39,7 +40,14 @@ const documentMock = {
 beforeEach(() => {
   storage.clear();
   vi.clearAllMocks();
-  mocks.environmentEnabled = false;
+  mocks.hook.mockReturnValue(mocks.unhook);
+  mocks.listener.mockReturnValue(mocks.unlisten);
+  mocks.request.mockResolvedValue({
+    ok: true,
+    data: {
+      enabled: false,
+    },
+  });
   vi.stubGlobal("document", documentMock);
   vi.stubGlobal("betterActionLogger", undefined);
   vi.stubGlobal("sessionStorage", {
@@ -77,13 +85,14 @@ async function start(path: string) {
   await router.push(path);
   const scope = effectScope();
   scopes.push(scope);
-  const setup = actionLoggerPlugin as unknown as (app: NuxtApp) => void;
-  scope.run(() =>
-    setup({
-      $pinia: pinia,
-      $router: router,
-    } as NuxtApp),
-  );
+  // The mocked defineNuxtPlugin returns the setup callback itself.
+  const app = {
+    hook: mocks.hook,
+    $pinia: pinia,
+    $router: router,
+  };
+  const setup = actionLoggerPlugin as unknown as (context: typeof app) => void;
+  scope.run(() => setup(app));
   return {
     router,
     scope,
@@ -151,8 +160,15 @@ describe("action logger URL integration", () => {
   });
 
   it("ignores an aborted navigation and disables a deployment-enabled logger", async () => {
-    mocks.environmentEnabled = true;
+    mocks.request.mockResolvedValue({
+      ok: true,
+      data: {
+        enabled: true,
+      },
+    });
     const { router, store } = await start("/en?__errorReports=0");
+    mocks.hook.mock.calls[0]?.[1]();
+    await vi.waitFor(() => expect(store.siteEnabled).toBe(true));
     expect(store.enabled).toBe(false);
     const removeGuard = router.beforeEach(() => false);
     try {
@@ -161,6 +177,25 @@ describe("action logger URL integration", () => {
     } finally {
       removeGuard();
     }
+  });
+
+  it("replaces the mounted read on focus and aborts the final read on disposal", async () => {
+    const { scope } = await start("/en");
+    expect(mocks.hook).toHaveBeenCalledWith(
+      "app:mounted",
+      expect.any(Function),
+    );
+    expect(mocks.listener).toHaveBeenCalledWith("focus", expect.any(Function));
+    mocks.hook.mock.calls[0]?.[1]();
+    const first = mocks.request.mock.calls[0]?.[1].signal;
+    expect(first.aborted).toBe(false);
+    await mocks.listener.mock.calls[0]?.[1]();
+    expect(first.aborted).toBe(true);
+    const last = mocks.request.mock.calls[1]?.[1].signal;
+    scope.stop();
+    expect(last.aborted).toBe(true);
+    expect(mocks.unlisten).toHaveBeenCalledOnce();
+    expect(mocks.unhook).toHaveBeenCalledOnce();
   });
 
   it("removes the route hook, click listener and owned console API on scope disposal", async () => {

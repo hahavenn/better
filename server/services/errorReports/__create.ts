@@ -31,11 +31,13 @@ export default async function (
 
     description: data.description,
     route: data.route,
+    type: data.type ?? "error",
     value: JSON.stringify(data.actions),
 
     devicePixelRatio: data.screen.devicePixelRatio,
     screenHeight: data.screen.height,
     screenWidth: data.screen.width,
+    status: "new",
 
     createdAt: now,
   };

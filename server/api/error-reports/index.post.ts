@@ -24,7 +24,7 @@ import ErrorReportsService from "~~/server/services/errorReports/index.js";
 defineRouteMeta({
   openAPI: {
     description:
-      "Create an error report without requiring or storing the user's identity. Accepts JSON or multipart/form-data with one JSON report field and up to 10 files fields, each at most 20,000,000 bytes. Attachments are private; publication succeeds only after all originals and metadata are saved. The server validates and serializes the latest client action log.",
+      "Create anonymous feedback (type error by default or suggestion) without requiring or storing the user's identity. Accepts JSON or multipart/form-data with one JSON report field and up to 10 files fields, each at most 20,000,000 bytes. Attachments are private; publication succeeds only after all originals and metadata are saved. The server validates and serializes the latest client action log.",
     requestBody: {
       content: {
         "multipart/form-data": {
@@ -53,6 +53,7 @@ defineRouteMeta({
         },
         "application/json": {
           example: {
+            type: "error",
             actions: [
               {
                 baseSettings: '{"deleteRequiresPassword":false,"pinned":false}',
@@ -115,6 +116,12 @@ defineRouteMeta({
 });
 
 export default defineEventHandler({
+  /**
+   * Accept anonymous feedback after validating metadata and originals.
+   *
+   * @param event - JSON or multipart submission
+   * @return Server-generated UUID after successful publication
+   */
   async handler(event): Promise<ErrorReportsCreateResponse> {
     let body: unknown;
     try {

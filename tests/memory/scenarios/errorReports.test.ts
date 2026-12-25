@@ -13,11 +13,11 @@ test("retains the tab diagnostic switch and releases report panels across route 
 }, async ({ authenticated, checkMemory }) => {
   const { page, user, password } = authenticated;
   const report = page.getByRole("button", {
-    name: "Report/suggest",
+    name: "Send feedback",
     exact: true,
   });
   const description = page.getByRole("textbox", {
-    name: "Problem description",
+    name: "Description",
     exact: true,
   });
 
@@ -72,7 +72,7 @@ test("retains the tab diagnostic switch and releases report panels across route 
     .click();
   await expect(
     page.getByRole("button", {
-      name: "Сообщить/предложить",
+      name: "Отправить обращение",
       exact: true,
     }),
   ).toBeVisible();
@@ -179,7 +179,11 @@ test("retains the tab diagnostic switch and releases report panels across route 
     await expect(description).toHaveCount(0);
     await report.click();
     await expect(description).toHaveValue("Keep diagnostic draft");
-    await report.click();
+    await page
+      .getByRole("button", {
+        name: "Close dialog",
+      })
+      .click();
     await expect(description).toHaveCount(0);
   });
 });

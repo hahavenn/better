@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -5,6 +6,47 @@ import { defineNuxtConfig } from "nuxt/config";
 
 const BUILD_DIR = process.env["NUXT_BUILD_DIR"] ?? ".nuxt";
 const ROOT_DIR = fileURLToPath(new URL(".", import.meta.url));
+
+/**
+ * Read the root manifest during configuration while packages are installed.
+ */
+const manifest = JSON.parse(
+  readFileSync(resolve(ROOT_DIR, "package.json"), "utf8"),
+) as {
+  version: string;
+  dependencies: Record<string, string>;
+  devDependencies: Record<string, string>;
+};
+
+/**
+ * Snapshot direct packages before deployment strips development dependencies.
+ *
+ * @param packages - Declared ranges from the project manifest
+ * @return Version information for the private administration endpoint
+ */
+function installedVersions(packages: Record<string, string>) {
+  return Object.entries(packages).map(([name, range]) => {
+    let installed = "";
+    try {
+      const data = JSON.parse(
+        readFileSync(
+          resolve(ROOT_DIR, "node_modules", name, "package.json"),
+          "utf8",
+        ),
+      );
+      if (typeof data.version === "string") {
+        installed = data.version;
+      }
+    } catch {
+      // Optional platform dependencies can be absent from a build.
+    }
+    return {
+      name,
+      range,
+      installed,
+    };
+  });
+}
 
 export default defineNuxtConfig({
   app: {
@@ -142,6 +184,11 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    projectInfo: {
+      version: manifest.version,
+      dependencies: installedVersions(manifest.dependencies),
+      devDependencies: installedVersions(manifest.devDependencies),
+    },
     adminUserId: "",
     appSecret: "",
     public: {

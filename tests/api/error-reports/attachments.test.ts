@@ -331,6 +331,8 @@ describe("POST error-reports multipart attachments", () => {
         {
           id,
           description: "Transaction rollback",
+          type: "error",
+          status: "new",
           route: "/en",
           value: "[]",
           devicePixelRatio: 1,

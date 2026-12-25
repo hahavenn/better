@@ -1,0 +1,24 @@
+{
+  "en": {
+    "failed": "Operation failed. Reload the page and try again.",
+    "empty": "No packages in this group",
+    "title": "About the project",
+    "package": "Package",
+    "installed": "Installed at build time",
+    "range": "Declared",
+    "dependencies": "Dependencies",
+    "devDependencies": "Development dependencies",
+    "missing": "Unavailable"
+  },
+  "ru": {
+    "failed": "Не удалось выполнить операцию. Обновите страницу и повторите попытку.",
+    "empty": "В этой группе нет пакетов",
+    "title": "О проекте",
+    "package": "Пакет",
+    "installed": "Установлено при сборке",
+    "range": "Заявлено",
+    "dependencies": "Зависимости",
+    "devDependencies": "Зависимости разработки",
+    "missing": "Нет данных"
+  }
+}

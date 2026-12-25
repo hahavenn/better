@@ -5,6 +5,9 @@ const PATHS = {
   HOME: "/",
 
   ADMIN: "/admin",
+  ADMIN_LOGS: "/admin/logs",
+  ADMIN_PROJECT: "/admin/project",
+  ADMIN_REPORTS: "/admin/reports",
   ADMIN_STORAGE: "/admin/storage",
 
   AUTH: "/auth",

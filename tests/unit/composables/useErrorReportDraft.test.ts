@@ -81,6 +81,7 @@ describe("report draft lifetime", () => {
   }, async () => {
     const close = vi.fn();
     const draft = useErrorReportDraft(shallowRef("  Keep evidence  "), close);
+    draft.type.value = "suggestion";
     const file = new File(
       [
         "details",
@@ -100,6 +101,7 @@ describe("report draft lifetime", () => {
     expect(JSON.parse(options.body.get("report"))).toEqual({
       actions: [],
       description: "Keep evidence",
+      type: "suggestion",
       route: "/en",
       screen: {
         width: 1920,
@@ -111,6 +113,7 @@ describe("report draft lifetime", () => {
       file,
     ]);
     expect(draft.description.value).toBe("");
+    expect(draft.type.value).toBe("error");
     expect(draft.files.value).toEqual([]);
     expect(draft.isSubmitting.value).toBe(false);
     expect(close).toHaveBeenCalledTimes(1);

@@ -22,7 +22,6 @@ import AppShell from "~/components/AppShell.vue";
 import ErrorReportForm from "~/components/errorReports/ErrorReportForm.vue";
 import UiButton from "~/components/ui/Button/UiButton.vue";
 import UiLinkButton from "~/components/ui/Button/UiLinkButton.vue";
-import UiDivider from "~/components/ui/Divider/UiDivider.vue";
 import UiIcon from "~/components/ui/Icon/UiIcon.vue";
 import UiSelect from "~/components/ui/Select/UiSelect.vue";
 import UiToastHost from "~/components/ui/Toast/UiToastHost.vue";
@@ -178,6 +177,7 @@ function mountApp() {
   return mountSuspended(App, {
     global: {
       stubs: {
+        teleport: true,
         NuxtPage: true,
       },
     },
@@ -691,7 +691,7 @@ describe("app", () => {
     expect(logoutButton.findComponent(UiIcon).props("icon")).toBe("log_out");
   });
 
-  it("shows the error report form in the header dropdown while logging is enabled", {
+  it("shows the error report form in a dialog while logging is enabled", {
     tags: [
       "error-reports",
     ],
@@ -716,30 +716,16 @@ describe("app", () => {
       .get(`#${panelId} [data-action-log="errorReport.open"]`)
       .trigger("click");
 
-    expect(menuTrigger.attributes("aria-expanded")).toBe("true");
+    expect(menuTrigger.attributes("aria-expanded")).toBe("false");
     expect(wrapper.findComponent(AppHeaderControls).exists()).toBe(true);
-    expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(true);
-    expect(wrapper.findComponent(UiDivider).exists()).toBe(true);
     expect(
-      wrapper
-        .get('[data-action-log="errorReport.back"]')
-        .findComponent(UiIcon)
-        .props("icon"),
-    ).toBe("arrow_back");
-
-    await menuTrigger.trigger("click");
-    await menuTrigger.trigger("click");
-
-    expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(false);
-
-    await wrapper
-      .get(`#${panelId} [data-action-log="errorReport.open"]`)
-      .trigger("click");
+      wrapper.get('[role="dialog"]').findComponent(ErrorReportForm).exists(),
+    ).toBe(true);
     await wrapper.get("textarea").setValue("Preserved draft");
-    await wrapper.get('[data-action-log="errorReport.back"]').trigger("click");
+    await wrapper.get('[aria-label="close"]').trigger("click");
 
     expect(wrapper.findComponent(ErrorReportForm).exists()).toBe(false);
-
+    await menuTrigger.trigger("click");
     await wrapper
       .get(`#${panelId} [data-action-log="errorReport.open"]`)
       .trigger("click");
@@ -748,6 +734,7 @@ describe("app", () => {
     actionLoggerStore.disable();
     await wrapper.vm.$nextTick();
 
+    await menuTrigger.trigger("click");
     expect(wrapper.find('[data-action-log="language.open"]').exists()).toBe(
       true,
     );
@@ -775,16 +762,6 @@ describe("app", () => {
 
     const reportTrigger = wrapper.get(
       '.desktop_controls [data-action-log="errorReport.open"]',
-    );
-
-    await reportTrigger.trigger("click");
-
-    expect(reportTrigger.attributes("data-action-log")).toBeUndefined();
-
-    await reportTrigger.trigger("click");
-
-    expect(reportTrigger.attributes("data-action-log")).toBe(
-      "errorReport.open",
     );
 
     await reportTrigger.trigger("click");

@@ -1,5 +1,3 @@
-import { resolve } from "node:path";
-import process from "node:process";
 import type { Mock } from "vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -12,17 +10,19 @@ const { destinationMock, pinoMock } = vi.hoisted(() => {
 
   const pinoFn = vi.fn(() => ({
     error: vi.fn(),
-  })) as Mock & {
-    destination: Mock;
-  };
-
-  pinoFn.destination = destinationFn;
+  })) as Mock;
 
   return {
     destinationMock: destinationFn,
     pinoMock: pinoFn,
   };
 });
+
+vi.mock("~~/server/utils/logger/logStorage/index.js", () => ({
+  default: {
+    destination: destinationMock,
+  },
+}));
 
 // Mock `pino` so no real log files are written during tests
 vi.mock("pino", () => ({
@@ -66,19 +66,18 @@ describe("logger", () => {
     }
   });
 
-  it("creates destinations for database.logs and all.logs", () => {
-    expect(destinationCalls).toHaveLength(2);
-    expect(destinationCalls[0]?.[0]).toEqual({
-      dest: resolve(process.cwd(), "logs", "database.logs"),
-      mkdir: true,
-    });
-    expect(destinationCalls[1]?.[0]).toEqual({
-      dest: resolve(process.cwd(), "logs", "all.logs"),
-      mkdir: true,
-    });
+  it("selects separate rotating destinations", () => {
+    expect(destinationCalls).toEqual([
+      [
+        "database",
+      ],
+      [
+        "general",
+      ],
+    ]);
   });
 
-  it("logs to all.logs by default", () => {
+  it("logs to the general channel by default", () => {
     const value = new Error("fatal failure");
 
     logger(value);
@@ -91,7 +90,7 @@ describe("logger", () => {
     expect(databaseLogger.error).not.toHaveBeenCalled();
   });
 
-  it("logs to all.logs when type is ALL", () => {
+  it("logs to the general channel when type is ALL", () => {
     logger("message", {
       type: LOG_TYPES.ALL,
     });
@@ -104,7 +103,7 @@ describe("logger", () => {
     expect(databaseLogger.error).not.toHaveBeenCalled();
   });
 
-  it("logs to database.logs when type is DATABASE", () => {
+  it("logs to the database channel when type is DATABASE", () => {
     const value = {
       code: "40001",
       message: "serialization failure",

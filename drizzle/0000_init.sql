@@ -8,14 +8,22 @@ CREATE TABLE "error_report_attachments" (
 	CONSTRAINT "error_report_attachments_size_nonnegative" CHECK ("error_report_attachments"."size" >= 0)
 );
 --> statement-breakpoint
+CREATE TABLE "error_report_settings" (
+	"id" integer PRIMARY KEY DEFAULT 1 NOT NULL,
+	"enabled" boolean NOT NULL,
+	CONSTRAINT "error_report_settings_singleton" CHECK ("error_report_settings"."id" = 1)
+);
+--> statement-breakpoint
 CREATE TABLE "error_reports" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"description" varchar(4000) NOT NULL,
 	"route" text NOT NULL,
+	"type" text DEFAULT 'error' NOT NULL,
 	"value" text NOT NULL,
 	"devicePixelRatio" double precision NOT NULL,
 	"screenHeight" integer NOT NULL,
 	"screenWidth" integer NOT NULL,
+	"status" text DEFAULT 'new' NOT NULL,
 	"createdAt" timestamp(3) with time zone NOT NULL
 );
 --> statement-breakpoint
@@ -252,6 +260,7 @@ ALTER TABLE "user_groups" ADD CONSTRAINT "user_groups_userId_users_id_fk" FOREIG
 ALTER TABLE "user_profiles" ADD CONSTRAINT "user_profiles_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "error_report_attachments_report_idx" ON "error_report_attachments" USING btree ("reportId");--> statement-breakpoint
+CREATE INDEX "error_reports_created_idx" ON "error_reports" USING btree ("createdAt","id");--> statement-breakpoint
 CREATE INDEX "file_uploads_owner_idx" ON "fileUploads" USING btree ("userId","fileId");--> statement-breakpoint
 CREATE INDEX "file_uploads_consumer_idx" ON "fileUploads" USING btree ("consumer");--> statement-breakpoint
 CREATE INDEX "file_uploads_file_idx" ON "fileUploads" USING btree ("fileId");--> statement-breakpoint

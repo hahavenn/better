@@ -2,7 +2,7 @@
   "en": {
     "auth_go_to": "Go to authentication page",
     "documentation_go_to": "Go to documentation",
-    "error_report": "Report/suggest",
+    "error_report": "Send feedback",
     "language": "Language",
     "language_select": "Select language",
     "menu": "Site actions",
@@ -13,7 +13,7 @@
   "ru": {
     "auth_go_to": "Перейти на страницу авторизации",
     "documentation_go_to": "Перейти к документации",
-    "error_report": "Сообщить/предложить",
+    "error_report": "Отправить обращение",
     "language": "Язык",
     "language_select": "Выбрать язык",
     "menu": "Действия на сайте",

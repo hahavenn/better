@@ -1,8 +1,14 @@
 {
   "en": {
-    "navigation": "Administration navigation"
+    "navigation": "Administration navigation",
+    "logs": "Logs",
+    "reports": "Feedback",
+    "project": "About the project"
   },
   "ru": {
-    "navigation": "Разделы администрирования"
+    "navigation": "Разделы администрирования",
+    "logs": "Логи",
+    "reports": "Обращения",
+    "project": "О проекте"
   }
 }

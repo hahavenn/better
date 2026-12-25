@@ -91,6 +91,17 @@ export type UiDatePickerProps = {
   error?: string | null | undefined;
 
   /**
+   * Other endpoint of a paired picker in canonical YYYY-MM-DD form.
+   *
+   * @description
+   * Open an empty field on this day and highlight the inclusive interval
+   * once both endpoints are set. Only the model belongs to this field.
+   * Use min or max separately to constrain selection. Null, omitted and
+   * invalid anchors leave the picker in single-date mode.
+   */
+  rangeAnchor?: string | null | undefined;
+
+  /**
    * Inclusive minimum date in canonical YYYY-MM-DD form.
    *
    * @description

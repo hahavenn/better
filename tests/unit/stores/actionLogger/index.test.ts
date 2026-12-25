@@ -220,3 +220,41 @@ describe("action logger store", () => {
     expect(store.actions).toEqual([]);
   });
 });
+
+const fetchSettings = vi.hoisted(() => vi.fn());
+vi.mock("~~/app/utils/fetch/safeFetch.js", () => ({
+  default: fetchSettings,
+}));
+
+it("keeps committed settings when a stale or aborted refresh completes", {
+  tags: [
+    "admin",
+    "error-reports",
+  ],
+}, async () => {
+  setActivePinia(createPinia());
+  storage.clear();
+  const store = useActionLoggerStore();
+  const controller = new AbortController();
+  fetchSettings.mockResolvedValue({
+    ok: true,
+    data: {
+      enabled: false,
+    },
+  });
+  const pending = store.refreshSiteSetting(controller.signal);
+  store.applySiteSetting(true);
+  await pending;
+  expect(store.enabled).toBe(true);
+  const cancelled = store.refreshSiteSetting(controller.signal);
+  controller.abort();
+  await cancelled;
+  expect(store.siteEnabled).toBe(true);
+  await store.refreshSiteSetting(new AbortController().signal);
+  expect(store.enabled).toBe(false);
+  store.applyInternalQuery({
+    __errorReports: "0",
+  });
+  store.applySiteSetting(true);
+  expect(store.enabled).toBe(false);
+});

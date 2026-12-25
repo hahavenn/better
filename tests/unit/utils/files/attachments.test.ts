@@ -284,3 +284,11 @@ describe("one-shot attachment storage", () => {
     expect(close).toHaveBeenCalledTimes(2);
   });
 });
+
+it("reclaims only the selected private directory after deletion", async () => {
+  await storage.remove("errorReports", PARENT);
+  expect(mocks.rm).toHaveBeenCalledWith(DIRECTORY, {
+    recursive: true,
+    force: true,
+  });
+});

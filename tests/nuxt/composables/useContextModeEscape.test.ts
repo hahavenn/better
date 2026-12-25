@@ -107,3 +107,26 @@ describe("context Escape priority", () => {
     wrapper.unmount();
   });
 });
+
+it("lets a focused dialog handle Escape without cancelling the underlying context", async () => {
+  const wrapper = await mountSuspended(Harness);
+  const store = useContextModeStore();
+  const close = vi.fn();
+  store.activate({
+    owner: Symbol("editor"),
+    onClose: close,
+  });
+  const dialog = document.createElement("div");
+  dialog.setAttribute("role", "dialog");
+  const input = document.createElement("textarea");
+  dialog.append(input);
+  document.body.append(dialog);
+  try {
+    expect(pressEscape(input).defaultPrevented).toBe(false);
+    expect(close).not.toHaveBeenCalled();
+  } finally {
+    store.reset();
+    dialog.remove();
+    wrapper.unmount();
+  }
+});

@@ -1,6 +1,3 @@
-import { appendFile, mkdir } from "node:fs/promises";
-import { resolve } from "node:path";
-import process from "node:process";
 import {
   createError,
   defineEventHandler,
@@ -11,9 +8,9 @@ import {
   setResponseStatus,
 } from "#imports";
 
+import LogStorage from "~~/server/utils/logger/logStorage/index.js";
+
 const MAX_EVENT_BYTES = 64 * 1024;
-const LOGS_DIRECTORY = resolve(process.cwd(), "logs");
-const DEV_LOG = resolve(LOGS_DIRECTORY, "dev.logs");
 const PRIVATE_FIELD =
   /password|passphrase|master|secret|token|cookie|authorization|credential|dek$|key$|envelope|ciphertext|fingerprint|login|description/i;
 
@@ -24,7 +21,7 @@ defineRouteMeta({
     ],
     summary: "Record a local development event",
     description:
-      "Append a JSON event to logs/dev.logs before or after sign-in. Development only. Send diagnostic data only. No session required.",
+      "Append a JSON event to the daily file under logs/dev/ before or after sign-in. Development only. Send diagnostic data only. No session required.",
     requestBody: {
       required: true,
       content: {
@@ -63,25 +60,28 @@ defineRouteMeta({
  * Only serialize the supplied event, never request headers or session data.
  * Mask common secret fields as a precaution. Callers must omit private data.
  * @param data - JSON supplied by the developer
+ * @return Completion of the bounded daily write
  */
 async function appendEvent(data: unknown) {
+  const time = Date.now();
   const line = `${JSON.stringify(
     {
-      time: new Date().toISOString(),
+      time: new Date(time).toISOString(),
       data,
     },
     (key, value) => (PRIVATE_FIELD.test(key) ? "[redacted]" : value),
   )}\n`;
 
-  await mkdir(LOGS_DIRECTORY, {
-    recursive: true,
-  });
-  await appendFile(DEV_LOG, line, {
-    mode: 0o600,
-  });
+  await LogStorage.append("dev", line, time);
 }
 
 export default defineEventHandler({
+  /**
+   * Accept a bounded development event without requiring a signed-in session.
+   *
+   * @param event - Same-site JSON submission
+   * @return Empty response after the development log has been written
+   */
   async handler(event) {
     setResponseHeader(event, "Cache-Control", "no-store");
 
