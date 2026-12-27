@@ -22,6 +22,49 @@ Do not change code, documentation, or configuration during this stage unless imp
 - Do not expand the task implicitly. Record adjacent improvements separately and explicitly decide whether they belong to the current scope.
 - Do not proceed to implementation planning while unresolved questions could materially change the product contract, architecture, or task size.
 
+## Discussion iterations
+
+Use this format when the developer chooses to explore an idea. Conduct the discussion in the conversation language. Scale the number of rounds to the decisions that remain. A small change may take one round. If the developer has already settled every material point, go straight to the consolidated summary.
+
+1. **Start with the user's goal.** Briefly describe the scenario and the relevant behavior you verified in Better. Identify what can be reused and which decision affects the most later choices. Start there.
+2. **Discuss one topic at a time.** Use a heading such as “Iteration 2. What happens to unread reminders?” Number the questions so the developer can answer by number or comment on individual passages. Keep each group small enough to address in one reply. Wait for that reply before moving to the next topic.
+3. **Make the decision concrete.** Show a realistic example with the resulting behavior. For meaningful alternatives, use short labeled options or a comparison table. Recommend one option, explain why it helps this user, and name its main trade-off. For a simple choice, propose a default and ask whether it fits. Explain the value and scope of any suggested addition before asking whether to include it.
+4. **Process the reply before continuing.** Address each answer, correction, annotation and question. Answer requests for clarification first. Acknowledge the actual choice even when it differs from the recommendation. Briefly summarize what changed and how it affects earlier decisions. Keep unresolved points open. Silence or a question alone does not approve a proposal.
+5. **Follow the consequences.** Update affected examples and check for contradictions, missing cases and dependencies. Continue the same numbered round for unresolved details, then move to the next topic. Avoid repeating settled questions unless new evidence changes the decision. If the developer requests a recap, reproduce the requested round with the latest corrections.
+
+### Showing behavior before implementation
+
+For UI decisions, include a compact text sketch of the relevant screen, form, menu or dialog. Use the proposed labels, example content and action order. Explain what opens it, what a selection changes and what the user sees after saving or cancelling. Show the mobile layout or an empty, loading, overflow, error or confirmation state when it changes the choice. Keep sketches in the discussion until a working record is authorized.
+
+For example, when deciding how to move several appointments, show the preview the user would see before saving.
+
+```text
+Move 2 appointments                                  ×
+New start     [10 March] [10:00]
+☑ Keep the gaps between appointments
+
+Preview
+English       1 March, 12:00  →  10 March, 10:00
+Maths         2 March, 14:00  →  11 March, 12:00
+                                  [Cancel] [Apply]
+```
+
+> **1. Should “Keep the gaps between appointments” be selected by default?**
+>
+> **A. Keep the gaps.** Maths moves to 11 March at 12:00, still 26 hours after English.
+>
+> **B. Use the same start for both.** Both lessons move to 10 March at 10:00 and overlap.
+>
+> I recommend A because it preserves the lesson schedule. Someone moving both lessons to a shared start would need to clear the checkbox.
+
+For changes without a UI, use an example request and response, state transition or before-and-after data when it clarifies the decision.
+
+### Keeping decisions and closing the discussion
+
+Maintain a concise record of accepted decisions, rejected or deferred alternatives, assumptions and outstanding questions. Keep it in the conversation by default. If the developer explicitly asks for a running draft in a file, update only the authorized record after each round. Respect existing file ownership and overwrite instructions. Recording an idea does not authorize writing an implementation plan or starting implementation.
+
+Before asking for final approval, reconcile the whole proposal across rounds. Check the main paths, failure and recovery, implications for existing features and the boundaries of the first release. Resolve remaining material conflicts in a focused round. Then present the consolidated behavior, key examples, scope, exclusions and any assumptions that need acceptance. Ask for explicit approval of the idea as a whole unless already given. Follow the authorized scope of the next stage, including any request to stop after planning.
+
 ## 1. Initial description
 
 The input may be an idea draft in any form and at any level of detail. The list below checks completeness rather than requiring separate answers. Extract known answers from the draft, supplement them with verified repository evidence, and only then ask about remaining material gaps. Briefly mark inapplicable points as such.

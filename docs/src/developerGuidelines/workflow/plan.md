@@ -59,6 +59,7 @@ Before planning, collect or confirm:
 - scope and non-goals;
 - product rules and acceptance criteria;
 - the selected approach and rejected meaningful alternatives;
+- the latest agreed examples from [discussion iterations](./idea.md#discussion-iterations), including interface sketches and corrections;
 - established facts, accepted decisions, and explicit assumptions;
 - known risks and mitigations;
 - the affected-area map;
@@ -366,6 +367,7 @@ At minimum, root `/plan.md` should contain:
 
 - the task title, goal, and desired observable result;
 - the approved product contract, scope, and non-goals needed during implementation;
+- agreed examples and text mockups alongside the steps and acceptance checks they illustrate, or in a linked section of the same plan. Preserve the latest labels, action order, relevant mobile and failure states, and any fallback the developer asked to retain. Mark fallback designs separately so they do not become extra implementation requirements. Resolve contradictions between an earlier example and a later decision before handoff;
 - accepted architectural decisions and implementation constraints;
 - numbered implementation steps with their dependencies, completion conditions, and verification methods;
 - separate source-code and tests/documentation phases, the developer-approval checkpoint, and its current authorization status;
